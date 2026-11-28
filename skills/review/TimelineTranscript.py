@@ -60,7 +60,10 @@ def timeline_transcript(root, since_ms, until_ms, max_chars=14000):
         stamp = time.strftime("%m-%d %H:%M", time.localtime(ts / 1000))
         label = {"user": "用户", "assistant": "我", "task": "任务"}.get(role, role)
         lines.append("[%s %s] %s" % (stamp, label, text))
+    # 任务回执本身就是可复核的素材；没有用户对话时也要让复盘继续，否则真实任务永远进不了沉淀。
+    task_texts = [text for _, role, text in picked if role == "task" and len(text) >= 16]
     return {"text": "\n".join(lines),
+            "evidence": task_texts[-3:],
             "start_ts": picked[0][0],
             "end_ts": picked[-1][0],
             "turns": len([item for item in picked if item[1] == "user"]),

@@ -210,7 +210,8 @@ def _review_once(cfg, dry_run=False, since_hours=None, notify=True):
     staged = result.get("staged") or []
     failed = bool(result.get("error"))
     log(log_path, f"完成：新增 {len(saved)} {saved}，待审 {len(staged)} {staged}，"
-                  f"模型降级={result.get('fallback')}，错误={result.get('error') or '无'}")
+                  f"模型降级={result.get('fallback')}，错误={result.get('error') or '无'}，"
+                  f"摘要={(result.get('summary') or '')[:200]}")
 
     if not dry_run:
         state.update({

@@ -140,8 +140,12 @@ class CodexDispatcher:
         if work is not None:
             archive = self.home / ("source-" + str(time.time_ns()) + ".zip")
             with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as writer:
+                skip = {"node_modules", ".venv", "__pycache__", "dist", "build", "coverage",
+                        "runtime", "fork", ".pytest_cache", "target"}
                 for file in sorted(Path(work).rglob("*")):
                     rel = file.relative_to(work)
+                    if any(part in skip for part in rel.parts):
+                        continue
                     if file.is_file() and ".git" not in rel.parts:
                         writer.write(file, rel.as_posix())
                         digest.update(rel.as_posix().encode())

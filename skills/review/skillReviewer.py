@@ -89,6 +89,7 @@ class skillReviewer:
             tools.finished = self._handle_single_shot(tools, content)
             if not tools.finished:
                 error = "复盘未返回有效技能或明确结束标记，保留处理游标"
+                self.last_content = content[:400]
             break
 
         result = tools.result()
@@ -97,6 +98,8 @@ class skillReviewer:
         result["summary"] = (result.get("summary") or "") if isinstance(result.get("summary"), str) else ""
         if error:
             result["error"] = error
+            if getattr(self, "last_content", ""):
+                result["summary"] = "模型原文：" + self.last_content
         elif not tools.finished and not result.get("error"):
             result["error"] = "复盘达到迭代上限但未完成，保留处理游标"
         if result["finished"] and not result["summary"]:
@@ -115,10 +118,12 @@ class skillReviewer:
             if lines and lines[-1].strip() == "```":
                 lines = lines[:-1]
             text = "\n".join(lines).strip()
-        # 模型可能先写一段说明再给 SKILL.md；从第一个 frontmatter 起点截取。
-        marker = text.find("\n---")
-        if marker > 0:
-            text = text[marker + 1:].strip()
+        # 模型可能先写一段说明再给 SKILL.md；只有正文不以 --- 开始时才截取，
+        # 否则会把已经合法的 frontmatter 从尾部截断，导致 name 解析不到。
+        if not text.startswith("---"):
+            marker = text.find("\n---")
+            if marker > 0:
+                text = text[marker + 1:].strip()
         if not text.startswith("---"):
             return False
         name = _frontmatter_name(text)

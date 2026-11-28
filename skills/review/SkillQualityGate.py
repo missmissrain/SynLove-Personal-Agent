@@ -11,8 +11,10 @@ class SkillQualityGate:
 
     def __init__(self, transcript, require_evidence=True):
         """transcript 含 evidence 工具回执列表；require_evidence 控制是否要求原文引用。"""
+        # 证据来源有两类：会话工具回执（status=returned 前缀）和后台任务回执正文；
+        # 两类都必须是本轮素材原文，引用仍要逐字命中，避免把格式正确当成事实正确。
         self.evidence = [row for row in (transcript or {}).get("evidence", [])
-                         if isinstance(row, str) and row.startswith("status=returned ")
+                         if isinstance(row, str) and row.strip()
                          and not re.search(r'"(?:ok|success)"\s*:\s*false|"exitCode"\s*:\s*-[1-9]|"exitCode"\s*:\s*[1-9]', row)]
         self.required = bool(require_evidence)
 

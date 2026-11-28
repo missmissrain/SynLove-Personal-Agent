@@ -11,10 +11,10 @@ export class ProactiveDelivery {
     /** 尝试播一条待播卡片。 */
     async flush(now, last_user_at, force) {
         const pending = this.options.store.cards().filter((card)=>card.status === 'pending').sort((a, b)=>a.created_at - b.created_at);
-        if (pending.length === 0) return;
+        if (pending.length === 0) { probe('proactive', 'delivery.skip', { reason: 'empty' }); return; }
         // 主人刚说过话就是安全窗口；没有作息时不做任何默认时间推断。
         const user_active = last_user_at !== undefined && now - last_user_at <= (this.options.active_window_ms ?? 10 * 60_000);
-        if (!force && !user_active && !this.options.rhythm.is_configured()) return
+        if (!force && !user_active && !this.options.rhythm.is_configured()) { probe('proactive', 'delivery.skip', { reason: 'no_rhythm' }); return; }
         const gap = this.options.gap_ms ?? 2 * 3_600_000;
         const last = this.options.store.state().last_delivery_at;
         if (!force && last !== undefined && now - last < gap) {
@@ -26,11 +26,9 @@ export class ProactiveDelivery {
             return;
         }
         const good = this.options.rhythm.is_good_moment(new Date(now));
-        if (!force && !good && !user_active) {
-            return;
-        }
+        if (!force && !good && !user_active) { probe('proactive', 'delivery.skip', { reason: 'not_good_moment' }); return; }
         const card = pending[0];
-        if (!force && now - card.created_at < 120_000) return;
+        if (!force && now - card.created_at < 120_000) { probe('proactive', 'delivery.skip', { reason: 'too_new' }); return; }
         const ok = await this.options.send(card.text);
         if (!ok) {
             probe('proactive', 'delivery.failed', {
