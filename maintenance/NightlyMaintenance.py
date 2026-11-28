@@ -99,7 +99,8 @@ class NightlyMaintenance:
         prompt = (self.root / "prompts/NightlyMaintenance.md").read_text(encoding="utf-8")
         evidence = self.home / "recentEvidence.txt"
         text = evidence.read_text(encoding="utf-8") if evidence.exists() else "本轮没有新增运行证据，检查明显缺陷；没有可靠问题就不改。"
-        prompt += "\n仓库：" + row["name"] + "\n近期脱敏证据：\n" + text[:18000]
+        prompt += "\n仓库：" + row["name"] + "\n近期脱敏证据：\n" + text[:3000]
+        prompt += "\n\n本轮约束：最多修改 1 个文件；先看 README 与给定证据，不要遍历整仓；没有可靠问题就回复 Nothing to change 并保持文件不变。\n"
         telemetry = RuntimeTelemetry(self.root, hours=72).build()
         if telemetry:
             prompt += "\n\n" + telemetry

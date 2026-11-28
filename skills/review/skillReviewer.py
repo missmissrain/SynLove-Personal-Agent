@@ -115,6 +115,10 @@ class skillReviewer:
             if lines and lines[-1].strip() == "```":
                 lines = lines[:-1]
             text = "\n".join(lines).strip()
+        # 模型可能先写一段说明再给 SKILL.md；从第一个 frontmatter 起点截取。
+        marker = text.find("\n---")
+        if marker > 0:
+            text = text[marker + 1:].strip()
         if not text.startswith("---"):
             return False
         name = _frontmatter_name(text)
