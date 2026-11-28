@@ -24,6 +24,28 @@ class ServiceClient:
         """config 为 ServiceRegistry.get_service 的结果，密钥按每次请求读取环境。"""
         self.config = config
 
+    @staticmethod
+    def _loopback(cfg):
+        """cfg 为服务配置；判断 baseURL 是否指向本机回环地址。"""
+        from urllib.parse import urlsplit
+        host = (urlsplit(cfg.get("baseURL") or "").hostname or "").lower()
+        return host in ("127.0.0.1", "localhost", "::1", "0.0.0.0")
+
+    def _build_opener(self, cfg):
+        """cfg 为服务配置；回环服务禁用系统代理，外网服务保留默认代理解析。
+
+        服务器环境为 Web 搜索设置了 HTTP(S)_PROXY；urllib 默认会把回环请求也送进代理，
+        结果是 Clash 返回 502，TTS/ASR 全链路失败。这里只对回环地址显式禁用代理。
+        """
+        handlers = [urllib.request.HTTPSHandler(context=ServiceTls.create_context(cfg))]
+        if self._loopback(cfg):
+            handlers.insert(0, urllib.request.ProxyHandler({}))
+        opener = urllib.request.build_opener(*handlers)
+        for handler in opener.handlers:
+            if isinstance(handler, urllib.request.HTTPRedirectHandler):
+                handler.redirect_request = lambda *args, **kwargs: None
+        return opener
+
     def request(self, path, body=None, content_type=None, limit=MAX_AUDIO):
         """path 为 API 相对路径；body 为字节；limit 为完整响应字节上限；返回字节与 MIME。"""
         cfg = self.config
@@ -36,12 +58,8 @@ class ServiceClient:
         if key:
             headers["Authorization"] = "Bearer " + key
         req = urllib.request.Request(cfg["baseURL"] + path, data=body, headers=headers)
-        # 禁止自动跟随跳转，避免认证跨主机传播。
-        opener = urllib.request.build_opener(
-            urllib.request.HTTPSHandler(context=ServiceTls.create_context(cfg)))
-        for handler in opener.handlers:
-            if isinstance(handler, urllib.request.HTTPRedirectHandler):
-                handler.redirect_request = lambda *args, **kwargs: None
+        # 禁止自动跟随跳转，避免认证跨主机传播；回环服务不走系统代理。
+        opener = self._build_opener(cfg)
         try:
             with opener.open(req, timeout=cfg["timeoutSeconds"]) as res:
                 data = res.read(limit + 1)
@@ -63,11 +81,8 @@ class ServiceClient:
         if key:
             headers["Authorization"] = "Bearer " + key
         req = urllib.request.Request(cfg["baseURL"] + path, data=body, headers=headers)
-        opener = urllib.request.build_opener(
-            urllib.request.HTTPSHandler(context=ServiceTls.create_context(cfg)))
-        for handler in opener.handlers:
-            if isinstance(handler, urllib.request.HTTPRedirectHandler):
-                handler.redirect_request = lambda *args, **kwargs: None
+        # 回环服务不走系统代理，否则流式语音也会被 Clash 转发并返回 502。
+        opener = self._build_opener(cfg)
         try:
             response = opener.open(req, timeout=cfg["timeoutSeconds"])
         except urllib.error.HTTPError as error:
