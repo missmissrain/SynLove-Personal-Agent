@@ -16,14 +16,14 @@ PROXY = os.environ.get("SYNLOVE_FORK_PROXY") or "http://127.0.0.1:7901"
 
 def git(repo, *args, proxy=None, timeout=300):
     """repo为仓库，args为参数；proxy为HTTP代理；返回完成结果。"""
-    command = ["git", "-C", str(repo), "-c", "credential.helper="]
-    if proxy:
+    command = ["git", "-C", str(repo)]
+    if proxy == "":
+        command += ["-c", "http.proxy=", "-c", "https.proxy="]
+    elif proxy:
         command += ["-c", "http.proxy=" + proxy, "-c", "https.proxy=" + proxy]
     command += list(args)
-    env = dict(os.environ)
-    env["GIT_TERMINAL_PROMPT"] = "0"
     return subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=timeout, env=env)
+                          errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
 
 
 def github_url(repo):
@@ -46,12 +46,19 @@ def main():
         if not (repo / ".git").is_dir():
             continue
         row = {"name": name}
+        # 推送已验证 gh-proxy 直连可用，同步同样先走 origin 直连，再退回代理与 GitHub 原始地址。
+        # 服务器环境变量里带 7901 代理时，gh-proxy 会拒绝请求；清空代理直连已验证可用。
+        attempts = [("origin-clear-proxy", lambda: git(repo, "fetch", "--quiet", "origin", "main", proxy="")),
+                    ("origin-proxy", lambda: git(repo, "fetch", "--quiet", "origin", "main", proxy=PROXY))]
         url = github_url(repo)
-        done = git(repo, "fetch", "--quiet", url, "main", proxy=PROXY) if url else None
-        if done is None or done.returncode != 0:
-            done = git(repo, "fetch", "--quiet", url, "main") if url else None
-        if done is None or done.returncode != 0:
-            done = git(repo, "fetch", "--quiet", "origin", proxy=PROXY)
+        if url and not url.startswith("https://gh-proxy.com/"):
+            attempts.append(("github-proxy", lambda: git(repo, "fetch", "--quiet", url, "main", proxy=PROXY)))
+        done = None
+        for label, action in attempts:
+            done = action()
+            if done.returncode == 0:
+                row["via"] = label
+                break
         row["fetch"] = done.returncode
         if done.returncode == 0:
             row["reset"] = git(repo, "reset", "--hard", "FETCH_HEAD").returncode

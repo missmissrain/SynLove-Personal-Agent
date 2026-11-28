@@ -142,11 +142,16 @@ class CodexDispatcher:
             with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as writer:
                 skip = {"node_modules", ".venv", "__pycache__", "dist", "build", "coverage",
                         "runtime", "fork", ".pytest_cache", "target"}
+                # 终端对源码包有 100MB/10000 文件预算；只收代码与文本，二进制素材不进包。
+                allow = {".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".json", ".md", ".yml",
+                         ".yaml", ".toml", ".txt", ".css", ".html", ".sql", ".sh", ".cmd",
+                         ".ps1", ".bat", ".gradle", ".xml", ".properties", ".kt", ".java",
+                         ".gitignore", ".env.example", ".editorconfig", ".lock"}
                 for file in sorted(Path(work).rglob("*")):
                     rel = file.relative_to(work)
                     if any(part in skip for part in rel.parts):
                         continue
-                    if file.is_file() and ".git" not in rel.parts:
+                    if file.is_file() and file.suffix.lower() in allow and ".git" not in rel.parts:
                         writer.write(file, rel.as_posix())
                         digest.update(rel.as_posix().encode())
                         digest.update(file.read_bytes())
