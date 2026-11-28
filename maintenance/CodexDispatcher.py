@@ -6,6 +6,7 @@
 import base64
 import hashlib
 import json
+import os
 import sys
 import time
 import zipfile
@@ -17,7 +18,14 @@ class CodexDispatcher:
 
     def __init__(self, root, settings):
         """root为主仓库；settings含primaryDevice、fallbackLocal、primaryInbox与timeoutSec。"""
-        self.root, self.settings = Path(root), settings
+        self.root, self.settings = Path(root), dict(settings)
+        # 收件箱允许用环境变量指向终端目录；这里统一展开，未展开则明确报错。
+        inbox = str(self.settings.get("primaryInbox") or "")
+        if inbox:
+            inbox = os.path.expandvars(inbox)
+            if "%" in inbox or not os.path.isabs(inbox):
+                raise RuntimeError("primaryInbox 未解析为绝对路径：" + inbox)
+            self.settings["primaryInbox"] = inbox
         config = self.root / "config/terminalConnection.json"
         bridge = json.loads(config.read_text(encoding="utf-8-sig"))
         repo = (self.root / (bridge.get("repositoryRoot") or "../terminal-pc")).resolve()
@@ -56,7 +64,42 @@ class CodexDispatcher:
         return value
 
     def upload_file(self, device, file, target):
-        """file为本轮源码ZIP，target为终端既有runtime下的唯一文件；提交校验哈希。"""
+        """file为本轮源码ZIP，target为终端收件箱路径；优先走 file.stream 直传，回退到分块命令。"""
+        data = Path(file).read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        try:
+            from fileTransfer.StreamFileClient import StreamFileClient
+            config = self.root / "config" / "terminalConnection.json"
+            bridge = json.loads(config.read_text(encoding="utf-8-sig"))
+            repo = (self.root / (bridge.get("repositoryRoot") or "../terminal-pc")).resolve()
+            server_config = json.loads((repo / "config" / "ServerConfig.json").read_text("utf-8-sig"))
+            for name in ("runtimeDir", "keyPath", "tlsCaFile"):
+                if server_config.get(name) and not os.path.isabs(server_config[name]):
+                    server_config[name] = str((repo / server_config[name]).resolve())
+            stream = StreamFileClient(server_config)
+            try:
+                begin = stream.execute_file(device, {"action": "begin", "path": target,
+                                                     "overwrite": True}, timeout=60)
+                upload_id = begin.get("uploadId") if isinstance(begin, dict) else None
+                if not upload_id:
+                    raise RuntimeError("终端未确认流式上传")
+                offset = 0
+                while offset < len(data):
+                    piece = data[offset:offset + 4 * 1024 * 1024]
+                    written = stream.execute_file(device, {"action": "write", "uploadId": upload_id,
+                                                           "offset": offset}, piece, timeout=180)
+                    if isinstance(written, dict) and written.get("ok") is False:
+                        raise RuntimeError("流式写入失败")
+                    offset += len(piece)
+                committed = stream.execute_file(device, {"action": "commit", "uploadId": upload_id,
+                                                         "sha256": digest, "overwrite": True}, timeout=120)
+                if isinstance(committed, dict) and committed.get("ok") is False:
+                    raise RuntimeError("流式提交失败")
+                return
+            finally:
+                stream.close()
+        except Exception as error:
+            print("  file.stream 直传失败，回退分块命令：", type(error).__name__, flush=True)
         begin = self.remote_request(device, "file", {"action": "begin", "path": target})
         ident, offset = begin["uploadId"], 0
         digest = hashlib.sha256()
@@ -66,7 +109,8 @@ class CodexDispatcher:
                     "offset": offset, "data": base64.b64encode(part).decode()})
                 digest.update(part)
                 offset += len(part)
-        self.remote_request(device, "file", {"action": "commit", "uploadId": ident, "sha256": digest.hexdigest()})
+        self.remote_request(device, "file", {"action": "commit", "uploadId": ident,
+                                             "sha256": digest.hexdigest()})
 
     def read_file(self, device, path, size, digest):
         """读取完成产物，校验长度及SHA256；超过2MiB拒绝，不将源码输出塞进模型上下文。"""

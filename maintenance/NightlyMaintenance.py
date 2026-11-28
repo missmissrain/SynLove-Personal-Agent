@@ -167,6 +167,15 @@ class NightlyMaintenance:
             state_path = self.home / "state.json"
             state = self.writer.read_json(state_path)
             today = time.strftime("%Y-%m-%d")
+            # 审批闸门优先于间隔：上一轮没确认就绝不开新一轮。
+            pending_path = self.home / "pending.json"
+            if pending_path.is_file():
+                try:
+                    pending = json.loads(pending_path.read_text(encoding="utf-8-sig"))
+                except Exception:
+                    pending = {}
+                return {"ok": True, "skipped": "pending_approval",
+                        "pendingRound": pending.get("round", "")}
             interval_days = max(1, int(self.config.get("intervalDays", 3)))
             last_run = state.get("lastRunDay") or state.get("lastDay")
             if last_run:

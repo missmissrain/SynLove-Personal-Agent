@@ -102,7 +102,7 @@ export function start_graph_scheduler(options: GraphSchedulerOptions): GraphSche
 
       probe('graph', 'scheduler.started_update', { records: records.length, since })
       const result = await update_graph_from_records(
-        { graph: options.graph, complete: options.complete, ...(backfill && backfill_full ? { full_scan: true } : {}) },
+        { graph: options.graph, complete: options.complete, chunk_chars: 2500, ...(backfill && backfill_full ? { full_scan: true } : {}) },
         records,
       )
       if (backfill) {

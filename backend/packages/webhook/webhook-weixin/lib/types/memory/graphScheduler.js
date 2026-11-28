@@ -45,7 +45,7 @@ export function start_graph_scheduler(options) {
             const result = await update_graph_from_records({
                 graph: options.graph,
                 complete: options.complete,
-                ...(backfill && backfill_full ? { full_scan: true } : {})
+                chunk_chars: 2500, ...(backfill && backfill_full ? { full_scan: true } : {})
             }, records);
             if (backfill) {
                 try { unlinkSync(marker); } catch { }

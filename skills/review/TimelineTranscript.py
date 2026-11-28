@@ -7,6 +7,8 @@
 - 只读 role=user / role=assistant，跳过 role=rehearsal，避免预演经验混进真实技能。
 """
 import json
+import os
+import sqlite3
 import time
 from pathlib import Path
 
@@ -40,6 +42,7 @@ def timeline_transcript(root, since_ms, until_ms, max_chars=14000):
             if not text:
                 continue
             rows.append((ts, role, text))
+    rows.extend(_task_rows(root, since_ms, until_ms))
     if not rows:
         return None
     rows.sort(key=lambda item: item[0])
@@ -55,10 +58,43 @@ def timeline_transcript(root, since_ms, until_ms, max_chars=14000):
     lines = []
     for ts, role, text in picked:
         stamp = time.strftime("%m-%d %H:%M", time.localtime(ts / 1000))
-        lines.append("[%s %s] %s" % (stamp, "用户" if role == "user" else "我", text))
+        label = {"user": "用户", "assistant": "我", "task": "任务"}.get(role, role)
+        lines.append("[%s %s] %s" % (stamp, label, text))
     return {"text": "\n".join(lines),
             "start_ts": picked[0][0],
             "end_ts": picked[-1][0],
             "turns": len([item for item in picked if item[1] == "user"]),
             "truncated": len(picked) < len(rows),
             "processed_until": picked[-1][0] + 1}
+
+
+def _task_rows(root, since_ms, until_ms):
+    """root为仓库根；把窗口内后台任务的目标、结果与最近步骤并入复盘素材。"""
+    path = Path(root) / "runtime" / "agentTasks" / "taskStore.sqlite"
+    if not path.is_file():
+        return []
+    out = []
+    try:
+        con = sqlite3.connect("file:%s?mode=ro" % path.as_posix(), uri=True, timeout=5)
+        con.row_factory = sqlite3.Row
+        rows = con.execute(
+            "select id,request,result,error,notice,updated,progress from agentTasks "
+            "where updated>=? and updated<? order by updated", (since_ms, until_ms)).fetchall()
+        con.close()
+    except Exception:
+        return []
+    for row in rows:
+        stamp = int(row["updated"] or 0)
+        head = str(row["request"] or "").strip().replace("\n", " ")[:240]
+        result = str(row["result"] or row["notice"] or row["error"] or "").strip()
+        result = result.replace("\n", " ")[:700]
+        lines = ["目标：" + head]
+        if result and result != "None":
+            lines.append("结果：" + result)
+        progress = str(row["progress"] or "").strip()
+        if progress and progress != "None":
+            steps = [item.strip() for item in progress.splitlines() if item.strip()][-3:]
+            if steps:
+                lines.append("步骤：" + " / ".join(item[:200] for item in steps))
+        out.append((stamp, "task", "\n".join(lines)))
+    return out

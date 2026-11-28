@@ -128,6 +128,23 @@ def apply_round(round_id, do_restart=True, defer_seconds=None):
             ok_all = False
             continue
         git(repo, "apply", str(patch))
+        # 审批通过后同步 README：写一条带轮次与摘要的更新记录，失败不影响应用。
+        readme = Path(repo) / "README.md"
+        try:
+            if readme.is_file():
+                body = readme.read_text(encoding="utf-8-sig")
+                entry = "\n- %s `%s`：%s（%d 个文件）\n" % (
+                    time.strftime("%Y-%m-%d"), round_id,
+                    (row.get("headline") or "自动维护补丁").strip()[:120], len(files))
+                marker = "## 自动迭代记录"
+                if marker in body:
+                    body = body.replace(marker, marker + entry, 1)
+                else:
+                    body = body.rstrip() + "\n\n" + marker + entry
+                readme.write_text(body, encoding="utf-8")
+                files = list(files) + ["README.md"]
+        except Exception as error:
+            print("  README 更新失败（继续发布）：", type(error).__name__)
         git(repo, "add", "--", *files)
         message = "auto(iter): %s %s" % (round_id, row.get("headline") or "自动维护补丁")
         commit = git(repo, "commit", "-m", message, check=False)

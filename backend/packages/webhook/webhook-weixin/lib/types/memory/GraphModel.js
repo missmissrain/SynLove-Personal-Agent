@@ -18,7 +18,7 @@ export class GraphModel {
         let finished = false;
         for await (const chunk of llm.stream({
             ...route,
-            maxTokens: 4096,
+            maxTokens: 16384,
             signal,
             messages: [
                 createUserMessage({
@@ -39,7 +39,7 @@ export class GraphModel {
             blocks.push(chunk);
             if (chunk.type === 'finish') {
                 finished = true;
-                if (chunk.reason.kind !== 'stop') throw Error(`图谱主模型未正常完成：${chunk.reason.kind}`);
+                if (chunk.reason.kind !== 'stop') throw Error(`图谱主模型未正常完成：${chunk.reason.kind} route=${route.provider}/${route.model}`);
             }
         }
         signal.throwIfAborted();

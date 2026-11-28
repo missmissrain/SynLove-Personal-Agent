@@ -236,7 +236,7 @@ export class WeixinConnector {
             provider: options.provider ?? '',
             model: options.model ?? ''
         };
-        this.graph_model = new GraphModel(()=>this.ctx.get('llm'), ()=>this.current_model);
+        this.graph_model = new GraphModel(()=>this.ctx.get('llm'), ()=>{const raw=(process.env.DSH_GRAPH_MODEL||'').trim();const cut=raw.indexOf('/');return cut>0?{provider:raw.slice(0,cut),model:raw.slice(cut+1)}:this.current_model;});
         probe('graph', 'model.configured', {
             engine: 'main',
             ...this.current_model
@@ -1003,7 +1003,8 @@ export class WeixinConnector {
                 plan_prompt_path,
                 summary_prompt_path,
                 on_profile_changed: ()=>this.profile_context.refresh(),
-                max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
+                        search_timeout_ms: Math.max(30, Number(process.env.DSH_PROACTIVE_SEARCH_TIMEOUT_SEC ?? '240')) * 1000,
+max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
                 min_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MIN ?? '48')) * 3_600_000,
                 max_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MAX ?? '72')) * 3_600_000
             });
