@@ -188,6 +188,15 @@ export class ProactiveResearcher {
       fresh_hours: this.fresh_hours_for(candidate),
       created_at: now,
     })
+    this.options.store.append_card({
+      id: `proactive-${now}-${Math.random().toString(16).slice(2, 8)}`,
+      topic_id: `inference-${candidate.key}`,
+      title: `推断：${candidate.key}`,
+      text,
+      sources: sources.map(item => item.url).slice(0, 3),
+      created_at: now,
+      status: 'pending',
+    })
     this.options.store.mark_skipped(candidate.key, 0)
     const marked = await this.options.profile.mark_researched(candidate.key, local_date(now))
     await this.options.on_profile_changed?.()

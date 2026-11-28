@@ -11,9 +11,10 @@ export class ProactiveDelivery {
     /** 尝试播一条待播卡片。 */
     async flush(now, last_user_at, force) {
         const pending = this.options.store.cards().filter((card)=>card.status === 'pending').sort((a, b)=>a.created_at - b.created_at);
-        // 图谱里没写作息就不主动打扰，不做任何默认时间推断。
-        if (!force && !this.options.rhythm.is_configured()) return
         if (pending.length === 0) return;
+        // 主人刚说过话就是安全窗口；没有作息时不做任何默认时间推断。
+        const user_active = last_user_at !== undefined && now - last_user_at <= (this.options.active_window_ms ?? 10 * 60_000);
+        if (!force && !user_active && !this.options.rhythm.is_configured()) return
         const gap = this.options.gap_ms ?? 2 * 3_600_000;
         const last = this.options.store.state().last_delivery_at;
         if (!force && last !== undefined && now - last < gap) {
@@ -24,7 +25,6 @@ export class ProactiveDelivery {
             probe('proactive', 'delivery.sleep');
             return;
         }
-        const user_active = last_user_at !== undefined && now - last_user_at <= (this.options.active_window_ms ?? 10 * 60_000);
         const good = this.options.rhythm.is_good_moment(new Date(now));
         if (!force && !good && !user_active) {
             return;

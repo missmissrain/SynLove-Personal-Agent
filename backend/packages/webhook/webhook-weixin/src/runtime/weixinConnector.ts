@@ -1225,7 +1225,7 @@ export class WeixinConnector {
         store,
         notebook,
         profile,
-        web: this.ctx.get('web') as ProactiveWebLike | undefined,
+        web: make_bing_web(this.ctx.get('web')) as ProactiveWebLike | undefined,
         complete: (prompt, max_tokens) =>
           this.gemma.run('proactive', () => complete_chain(prompt, max_tokens)),
         plan_prompt_path,
@@ -2110,4 +2110,37 @@ function read_news_push_openid(): string | undefined {
     }
   }
   return undefined
+}
+
+/** 用 Bing RSS 实现 web.search，避开 Responses 搜索的固定 120 秒上限。 */
+function make_bing_web(service) {
+  if (service === undefined) return undefined
+  return {
+    search: async (request, signal) => {
+      const query = String(request?.query ?? '').trim()
+      if (!query) throw Error('搜索词为空')
+      const url = new URL('https://cn.bing.com/search')
+      url.searchParams.set('q', query)
+      url.searchParams.set('format', 'rss')
+      url.searchParams.set('count', String(Math.min(8, Number(request?.maxResults ?? 6))))
+      const result = await service.fetch({ url: url.href }, signal)
+      if (result.statusCode !== 200 || result.truncated) throw Error('公共搜索不可用：HTTP ' + result.statusCode)
+      const xml = result.body?.content ?? ''
+      const sources = []
+      for (const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)) {
+        const get = tag => {
+          const hit = match[1].match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + tag + '>', 'i'))
+          return (hit?.[1] ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]*>/g, '').trim()
+        }
+        const link = get('link')
+        try {
+          const item = new URL(link)
+          if (!['http:', 'https:'].includes(item.protocol)) continue
+        } catch { continue }
+        sources.push({ url: link, title: get('title'), snippet: get('description') })
+      }
+      const content = sources.map(item => item.title + '\n' + (item.snippet ?? '')).join('\n\n').slice(0, 6000)
+      return { content, sources: sources.slice(0, 8) }
+    },
+  }
 }
