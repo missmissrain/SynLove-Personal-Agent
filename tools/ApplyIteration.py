@@ -60,7 +60,8 @@ def load_round(round_id):
 
 def changed_repos(record):
     """record为轮次档案；返回带分支的仓库结果列表。"""
-    return [row for row in record.get("results", []) if row.get("state") == "branch_ready" and row.get("branch")]
+    return [row for row in record.get("results", [])
+            if row.get("state") in ("branch_ready", "patch_ready") and row.get("files")]
 
 
 def list_pending():
@@ -111,12 +112,12 @@ def apply_round(round_id, do_restart=True, defer_seconds=None):
     record = load_round(round_id)
     ok_all = True
     for row in changed_repos(record):
-        name, branch = row["name"], row["branch"]
+        name, branch = row["name"], row.get("branch", "")
         repo = Path([item["path"] for item in load_config_repos() if item["name"] == name][0])
         patch = MAINT / round_id / name / "changes.patch"
         files = row.get("files") or []
         print("=" * 60)
-        print("仓库", name, "分支", branch, "文件", len(files))
+        print("仓库", name, ("分支 " + branch) if branch else "补丁", "文件", len(files))
         if not patch.is_file():
             print("  失败：补丁不存在", patch)
             ok_all = False
@@ -167,8 +168,9 @@ def apply_round(round_id, do_restart=True, defer_seconds=None):
             ok_all = False
             print("  推送未成功，分支保留，可稍后重试")
             continue
-        git(repo, "branch", "-D", branch, check=False)
-        print("  已删除临时分支", branch)
+        if branch:
+            git(repo, "branch", "-D", branch, check=False)
+            print("  已删除临时分支", branch)
     if ok_all:
         if PENDING.is_file():
             PENDING.unlink()
@@ -185,8 +187,10 @@ def discard_round(round_id):
     record = load_round(round_id)
     for row in changed_repos(record):
         repo = Path([item["path"] for item in load_config_repos() if item["name"] == row["name"]][0])
-        git(repo, "branch", "-D", row["branch"], check=False)
-        print("已删除分支", row["branch"])
+        branch = row.get("branch", "")
+        if branch:
+            git(repo, "branch", "-D", branch, check=False)
+            print("已删除分支", branch)
     if PENDING.is_file():
         PENDING.unlink()
     print("轮次", round_id, "已丢弃")

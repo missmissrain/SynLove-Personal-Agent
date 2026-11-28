@@ -38,6 +38,8 @@ class NightlyMaintenance:
             if raw:
                 row["path"] = str((self.root / raw).resolve())
         self.writer = durableFile()
+        # 自迭代默认工作区：项目根目录 fork/，存放各 GitHub 库最新代码
+        self.fork = self.root / "fork"
 
     def run_process(self, args, cwd, timeout, log):
         """args为参数数组，cwd为隔离区，timeout为秒，log为私有日志；超时终止整棵进程树。"""
@@ -63,11 +65,37 @@ class NightlyMaintenance:
         with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=5) as db:
             return db.execute("SELECT count(*) FROM agentTasks WHERE state IN ('queued','running','cancelling')").fetchone()[0] > 0
 
+    def git(self, repo, *args, timeout=600):
+        """repo为工作区，args为Git参数；在指定目录执行并返回输出。"""
+        done = subprocess.run(["git", "-C", str(repo)] + list(args), capture_output=True,
+                              check=True, timeout=timeout,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return done.stdout.decode("utf-8", "replace")
+
+    def fork_repo(self, name):
+        """name为配置里的仓库名；返回 fork/ 下已同步到 origin/main 的干净工作区。"""
+        mapping = {"personalAgent": "personal-agent", "backendService": "backend-service",
+                   "terminalConnection": "terminal-pc", "remoteControl": "remote-control"}
+        pool = {"personal-agent": "personal-agent", "backend-service": "backend-service",
+                "terminal-pc": "terminal-pc", "remote-control": "remote-control"}
+        key = mapping.get(name, name)
+        path = self.fork / key
+        if not (path / ".git").is_dir():
+            raise RuntimeError("fork 工作区不存在：" + str(path))
+        try:
+            self.git(path, "fetch", "--quiet", "origin")
+            self.git(path, "reset", "--hard", "origin/main")
+        except Exception as error:
+            print("  fork 同步失败，使用现有副本：", type(error).__name__, flush=True)
+            self.git(path, "reset", "--hard", "HEAD")
+        self.git(path, "clean", "-fdq")
+        return path
+
     def run_repository(self, row, folder, codex, round_id):
-        """row为单仓库配置，folder为本轮私有输出目录，codex为已验证CLI，round_id为轮次标识。"""
+        """row为单仓库配置，folder为本轮输出目录；在 fork 工作区用 Codex 改动，不建分支。"""
         folder.mkdir(parents=True, exist_ok=False)
-        box = RepositoryWorkspace(row["path"], folder / "source")
-        snapshot = box.prepare_workspace()
+        work = self.fork_repo(row["name"])
+        baseline = self.git(work, "rev-parse", "HEAD").strip()
         prompt = (self.root / "prompts/NightlyMaintenance.md").read_text(encoding="utf-8")
         evidence = self.home / "recentEvidence.txt"
         text = evidence.read_text(encoding="utf-8") if evidence.exists() else "本轮没有新增运行证据，检查明显缺陷；没有可靠问题就不改。"
@@ -79,56 +107,69 @@ class NightlyMaintenance:
         if not checks:
             raise RuntimeError("仓库没有登记验收命令，不允许自动维护")
         from maintenance.CodexDispatcher import CodexDispatcher
-        result = CodexDispatcher(self.root, self.config.get("execution", {})).execute_task(
-            prompt, box.work, int(self.config.get("execution", {}).get("timeoutSec", row.get("timeoutSec", 900))))
-        (folder / "summary.txt").write_text(result["text"], encoding="utf-8")
-        if result["patch"]:
-            received = folder / "received.patch"
-            received.write_bytes(result["patch"])
-            box.git_run("apply", "--check", str(received.resolve()))
-            box.git_run("apply", str(received.resolve()))
-        names = box.collect_patch(folder / "changes.patch")
-        rejected = list(getattr(box, "rejected", []))
-        if not names:
-            return {"name": row["name"], "state": "unchanged", "snapshot": snapshot,
-                    "rejected": rejected}
-        for name in names:
-            file = box.work / name
-            if file.suffix == ".py":
-                ast.parse(file.read_text(encoding="utf-8-sig"), filename=name)
-            elif file.suffix == ".json":
-                json.loads(file.read_text(encoding="utf-8-sig"))
-        # 按改动范围追加回归：例如改了 webhook 就跑记忆/主动研究门槛。
-        effective_checks = list(checks)
-        for scope in row.get("scopeChecks", []):
-            prefix = str(scope.get("prefix") or "")
-            if prefix == "" or not any(name.startswith(prefix) for name in names):
-                continue
-            for command in scope.get("checks", []):
-                if command not in effective_checks:
-                    effective_checks.append(command)
-        for index, command in enumerate(effective_checks):
-            expanded = [str(part).replace("{python}", sys.executable)
-                        .replace("{source}", row["path"]).replace("{root}", str(self.root))
-                        for part in command]
-            if self.run_process(expanded, box.work, 300, folder / f"check{index}.log") != 0:
-                raise RuntimeError("维护补丁未通过验收，未提交分支")
-        # 补丁已经过静态检查与验收，提交到独立分支等待确认；生产文件保持不动。
-        branch = IterationBranch(row["path"], round_id, folder / "changes.patch", names,
-                                 note=row["name"]).create()
-        summary = result["text"].strip().splitlines()
-        headline = next((line.strip() for line in summary if line.strip()), "")[:300]
-        return {"name": row["name"], "state": "branch_ready", "files": names,
-                "branch": branch["branch"], "commit": branch["commit"],
-                "headline": headline, "rejected": rejected,
-                "device": result["device"], "jobId": result["jobId"]}
+        try:
+            result = CodexDispatcher(self.root, self.config.get("execution", {})).execute_task(
+                prompt, work, int(self.config.get("execution", {}).get("timeoutSec", row.get("timeoutSec", 900))))
+            if result.get("patch"):
+                received = folder / "received.patch"
+                received.write_bytes(result["patch"])
+                self.git(work, "apply", "--check", str(received.resolve()))
+                self.git(work, "apply", str(received.resolve()))
+            self.git(work, "add", "-A")
+            names = [name for name in self.git(work, "diff", "--cached", "--name-only").splitlines() if name]
+            from maintenance.RepositoryWorkspace import RepositoryWorkspace
+            rejected = [name for name in names if not RepositoryWorkspace.allowed_path(name)]
+            if rejected:
+                raise RuntimeError("本轮改动包含禁止修改的文件：" + "、".join(rejected[:5]))
+            if not names:
+                return {"name": row["name"], "state": "unchanged"}
+            if len(names) > 20:
+                raise RuntimeError("单轮维护改动超过20个文件，保留 fork 工作区供人工审阅")
+            for name in names:
+                path = work / name
+                if not path.is_file():
+                    raise RuntimeError("改动文件不存在：" + name)
+                if path.suffix == ".py":
+                    ast.parse(path.read_text(encoding="utf-8-sig"), filename=name)
+                elif path.suffix == ".json":
+                    json.loads(path.read_text(encoding="utf-8-sig"))
+            patch_bytes = subprocess.run(["git", "-C", str(work), "diff", "--cached", "--binary"],
+                                          capture_output=True, check=True, timeout=300).stdout
+            if len(patch_bytes) > 2 * 1024 * 1024:
+                raise RuntimeError("维护补丁超过2MiB，需要人工审阅")
+            (folder / "changes.patch").write_bytes(patch_bytes)
+            effective = list(checks)
+            for scope in row.get("scopeChecks", []):
+                prefix = str(scope.get("prefix") or "")
+                if prefix == "" or not any(name.startswith(prefix) for name in names):
+                    continue
+                for command in scope.get("checks", []):
+                    if command not in effective:
+                        effective.append(command)
+            for index, command in enumerate(effective):
+                expanded = [str(part).replace("{python}", sys.executable)
+                            .replace("{source}", str(work)).replace("{root}", str(self.root))
+                            for part in command]
+                if self.run_process(expanded, work, 300, folder / ("check%d.log" % index)) != 0:
+                    raise RuntimeError("维护补丁未通过验收，未生成待确认轮次")
+            summary = result["text"].strip().splitlines()
+            headline = next((line.strip() for line in summary if line.strip()), "")[:300]
+            return {"name": row["name"], "state": "patch_ready", "files": names,
+                    "headline": headline, "device": result["device"], "jobId": result["jobId"],
+                    "fork": str(work)}
+        finally:
+            try:
+                self.git(work, "reset", "--hard", baseline)
+                self.git(work, "clean", "-fdq")
+            except Exception as error:
+                print("  fork 清理失败：", type(error).__name__, flush=True)
 
     def build_report(self, round_id, results):
         """round_id为轮次，results为逐仓库结果；返回给主人看的变更摘要与待确认记录。"""
         lines = []
         changed = []
         for row in results:
-            if row.get("state") == "branch_ready":
+            if row.get("state") in ("branch_ready", "patch_ready"):
                 changed.append(row)
                 files = row.get("files") or []
                 lines.append("· %s：%d 个文件（%s）" % (row["name"], len(files),
@@ -141,8 +182,8 @@ class NightlyMaintenance:
                 lines.append("· %s：无需改动" % row["name"])
         if not changed:
             return {"round": round_id, "changed": [], "text": "本轮没有改动：" + "；".join(lines)}
-        text = ("本轮自动迭代完成，已提交到分支 " + changed[0]["branch"] +
-                "，生产代码没动。\n" + "\n".join(lines) +
+        text = ("本轮自迭代完成，已在 fork 工作区生成待确认补丁，生产代码没动。\n" +
+                "\n".join(lines) +
                 "\n\n要更新实例吗？回复「更新实例」我就合并、推 GitHub 并重启；回「不要」我就丢弃这些分支。")
         return {"round": round_id, "changed": changed, "text": text}
 

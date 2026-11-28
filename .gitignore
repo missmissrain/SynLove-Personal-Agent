@@ -104,3 +104,5 @@ skills/config/skillReview.json
 /tmp_shots/
 /console/public/Avatar/actions/
 /kwsTraining/data/
+# 自迭代工作区（只存代码，不随生产仓库提交）
+/fork/

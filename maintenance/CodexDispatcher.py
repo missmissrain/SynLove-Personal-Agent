@@ -154,6 +154,8 @@ class CodexDispatcher:
             submitted = record.get("submitted", False)
         else:
             device, submitted = self.select_device(), False
+        engine = str(self.settings.get("engine") or "codex")
+        kind = "opencode_job" if engine == "opencode" else "codex_job"
         request = {"action": "start", "jobId": ident, "prompt": prompt, "timeoutSec": timeout}
         if archive:
             if device is None:
@@ -167,7 +169,7 @@ class CodexDispatcher:
                                        "state": "submission_started"}), encoding="utf-8")
         # jobId幂等；网络丢失重查同一jobId，不选择另一设备。
         value = (self.local.run_request(request) if device is None
-                 else self.remote_request(device, "codex_job", request))
+                 else self.remote_request(device, kind, request))
         deadline = time.monotonic() + timeout + 120
         while value.get("state") not in ("done", "failed"):
             if time.monotonic() > deadline:
@@ -175,11 +177,11 @@ class CodexDispatcher:
             time.sleep(2)
             query = {"action": "status", "jobId": ident}
             value = (self.local.run_request(query) if device is None
-                     else self.remote_request(device, "codex_job", query))
+                     else self.remote_request(device, kind, query))
         receipt.write_text(json.dumps({"device": device, "jobId": ident, "submitted": True,
                                        "state": value["state"]}), encoding="utf-8")
         if value["state"] != "done":
-            raise RuntimeError("Codex独立任务失败：" + value.get("error", "unknown"))
+            raise RuntimeError("编码独立任务失败：" + value.get("error", "unknown"))
         output = self.read_file(device, value["resultPath"], value["resultBytes"], value["resultSha256"]).decode("utf-8")
         patch = self.read_file(device, value["patchPath"], value["patchBytes"], value["patchSha256"]) if work is not None else None
         return {"text": output, "patch": patch, "device": device or "server", "jobId": ident}
