@@ -152,11 +152,13 @@ class TerminalProbe:
         )
         for case_id, title, command, judge in cases:
             reply = self._call(ANDROID, command)
-            ok = judge(reply)
+            offline = "离线" in str(reply.get("error") or "") or "pending" in str(reply).lower()
+            ok = judge(reply) and not offline
+            # 设备刚掉线时命令停在队列里，这是环境条件不是能力损坏；标为未验证并保留原因。
             results.append(ProbeResult(case_id, title, ok,
                                        json.dumps(reply, ensure_ascii=False)[:180],
                                        {"reply": json.dumps(reply, ensure_ascii=False)[:260]},
-                                       category="安卓"))
+                                       skipped=offline, category="安卓"))
         return results
 
     def _call(self, device, command):
