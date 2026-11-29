@@ -72,7 +72,10 @@ class UsageInferenceOnlineTests(unittest.TestCase):
             with patch.object(DeviceDirectory, "online_ids", return_value={"otherDevice"}), \
                     patch.object(UsageInference, "score", return_value={"微信": (3.0, 1, 0)}):
                 rows = inference.candidates(packages=None, state={})
-            self.assertEqual(rows, [])
+            self.assertEqual(len(rows), 1)
+            self.assertFalse(rows[0]["available"])
+            self.assertEqual(rows[0]["reason"], "设备离线")
+            self.assertFalse(rows[0]["ready"])
 
 
 class TerminalRuntimeGuardTests(unittest.TestCase):
