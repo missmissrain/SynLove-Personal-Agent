@@ -11,6 +11,7 @@ import shutil
 import sys
 import time
 import zipfile
+from services.TerminalRepo import TerminalRepo
 from pathlib import Path
 
 
@@ -27,12 +28,9 @@ class CodexDispatcher:
             if "%" in inbox or not os.path.isabs(inbox):
                 raise RuntimeError("primaryInbox 未解析为绝对路径：" + inbox)
             self.settings["primaryInbox"] = inbox
-        config = self.root / "config/terminalConnection.json"
-        bridge = json.loads(config.read_text(encoding="utf-8-sig"))
-        repo = (self.root / (bridge.get("repositoryRoot") or "../terminal-pc")).resolve()
-        if not repo.is_absolute():
-            repo = self.root / repo
-        sys.path.insert(0, str(repo))
+        self.terminal = TerminalRepo(self.root)
+        self.terminal.ensure_importable()
+        bridge = self.terminal.bridge()
         from terminalConnection.client.TerminalApiClient import TerminalApiClient
         from terminalConnection.client.CodexJob import CodexJob
         self.client = TerminalApiClient(bridge)
@@ -75,9 +73,7 @@ class CodexDispatcher:
             return
         try:
             from fileTransfer.StreamFileClient import StreamFileClient
-            config = self.root / "config" / "terminalConnection.json"
-            bridge = json.loads(config.read_text(encoding="utf-8-sig"))
-            repo = (self.root / (bridge.get("repositoryRoot") or "../terminal-pc")).resolve()
+            repo = self.terminal.ensure_importable()
             server_config = json.loads((repo / "config" / "ServerConfig.json").read_text("utf-8-sig"))
             for name in ("runtimeDir", "keyPath", "tlsCaFile"):
                 if server_config.get(name) and not os.path.isabs(server_config[name]):
@@ -161,8 +157,7 @@ class CodexDispatcher:
             data = None
             try:
                 from fileTransfer.StreamFileClient import StreamFileClient
-                bridge = json.loads((self.root / "config" / "terminalConnection.json").read_text(encoding="utf-8-sig"))
-                repo = (self.root / (bridge.get("repositoryRoot") or "../terminal-pc")).resolve()
+                repo = self.terminal.ensure_importable()
                 server_config = json.loads((repo / "config" / "ServerConfig.json").read_text("utf-8-sig"))
                 for key in ("runtimeDir", "keyPath", "tlsCaFile"):
                     if server_config.get(key) and not os.path.isabs(server_config[key]):

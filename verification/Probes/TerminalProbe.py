@@ -10,6 +10,7 @@ import json
 import os
 import sys
 
+from services.TerminalRepo import TerminalRepo
 from verification.ProbeResult import ProbeResult
 
 TIANXUAN = "tianxuanLaptop"
@@ -28,9 +29,7 @@ class TerminalProbe:
 
     def _build_client(self):
         """无参数；用现有 terminalConnection.json 构造客户端，不复制任何凭据状态。"""
-        repo = os.path.join(os.path.dirname(self.root), "terminal-pc")
-        if os.path.isdir(repo):
-            sys.path.insert(0, repo)
+        TerminalRepo(self.root).ensure_importable()
         from terminalConnection.client.TerminalApiClient import TerminalApiClient
         return TerminalApiClient(os.path.join(self.root, "config", "terminalConnection.json"))
 

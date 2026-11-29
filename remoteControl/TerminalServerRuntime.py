@@ -7,6 +7,7 @@ import json
 import sys
 import threading
 from http.server import ThreadingHTTPServer
+from services.TerminalRepo import TerminalRepo
 from pathlib import Path
 
 
@@ -25,12 +26,7 @@ class TerminalServerRuntime:
         bridge = self.root / "config/terminalConnection.json"
         if not bridge.is_file():
             return False
-        cfg = json.loads(bridge.read_text(encoding="utf-8-sig"))
-        repo = (self.root / cfg["repositoryRoot"]).resolve()
-        sys.path.insert(0, str(repo))
-        sys.path.insert(0, str(repo.parent / "backend-service"))
-        if (repo / "runtime/dependencies").is_dir():
-            sys.path.insert(0, str(repo / "runtime/dependencies"))
+        repo = TerminalRepo(self.root).ensure_importable()
         from fleetService.TerminalManager import TerminalManager
         from fleetService.TerminalAdminHandler import TerminalAdminHandler
         from terminalConnection.server.RelayServerNode import RelayServerNode

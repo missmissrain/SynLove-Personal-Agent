@@ -13,7 +13,9 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(os.path.dirname(ROOT), "terminal-pc"))
+from services.TerminalRepo import TerminalRepo  # noqa: E402
+
+TerminalRepo(ROOT).ensure_importable()
 
 
 class AndroidUpdatePusher:
