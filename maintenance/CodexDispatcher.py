@@ -105,8 +105,20 @@ class CodexDispatcher:
         digest = hashlib.sha256()
         with Path(file).open("rb") as stream:
             for part in iter(lambda: stream.read(16384), b""):
-                self.remote_request(device, "file", {"action": "write", "uploadId": ident,
-                    "offset": offset, "data": base64.b64encode(part).decode()})
+                payload = {"action": "write", "uploadId": ident,
+                           "offset": offset, "data": base64.b64encode(part).decode()}
+                # 分块写入偶发“提交未确认”，同一 offset 重试是幂等的（服务端会核对内容）。
+                last_error = None
+                for attempt in range(3):
+                    try:
+                        self.remote_request(device, "file", payload)
+                        last_error = None
+                        break
+                    except RuntimeError as error:
+                        last_error = error
+                        time.sleep(1 + attempt)
+                if last_error is not None:
+                    raise last_error
                 digest.update(part)
                 offset += len(part)
         self.remote_request(device, "file", {"action": "commit", "uploadId": ident,
