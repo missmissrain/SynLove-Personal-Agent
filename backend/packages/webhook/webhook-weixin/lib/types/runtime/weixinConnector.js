@@ -603,6 +603,10 @@ export class WeixinConnector {
                 return await this.memory_tick();
             case 'proactive-tick':
                 return await this.proactive_tick();
+            case 'proactive-flush':
+                if (this.proactive_delivery === undefined) throw new Error('主动播报器未装配');
+                await this.proactive_delivery.flush(Date.now(), undefined, true);
+                return { ok: true };
             case 'send-text':
                 return await this.send_text(body);
             case 'clear-queue':
@@ -1008,7 +1012,12 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
                 min_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MIN ?? '48')) * 3_600_000,
                 max_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MAX ?? '72')) * 3_600_000
             });
-            const delivery = new NotebookNudge({
+            const card_delivery = new ProactiveDelivery({
+                store,
+                rhythm,
+                send: (text)=>this.send_proactive_text(text)
+            });
+            const nudge = new NotebookNudge({
                 store: notebook,
                 rhythm,
                 complete: (prompt, max_tokens)=>this.gemma.run('notebook-nudge', ()=>complete_chain(prompt, max_tokens)),
@@ -1017,6 +1026,13 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
                 min_gap_ms: 48 * 3_600_000,
                 max_gap_ms: 72 * 3_600_000
             });
+            const delivery = {
+                flush: async (now, last_user_at, force)=>{
+                    await card_delivery.flush(now, last_user_at, force);
+                    await nudge.flush(now, last_user_at, force);
+                }
+            };
+            this.proactive_delivery = card_delivery;
             this.proactive_scheduler = new ProactiveScheduler({
                 store,
                 researcher,

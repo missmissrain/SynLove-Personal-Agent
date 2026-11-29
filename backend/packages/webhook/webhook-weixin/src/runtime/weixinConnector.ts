@@ -1236,7 +1236,12 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
         min_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MIN ?? '48')) * 3_600_000,
         max_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MAX ?? '72')) * 3_600_000,
       })
-      const delivery = new NotebookNudge({
+      const card_delivery = new ProactiveDelivery({
+                store,
+                rhythm,
+                send: (text: string) => this.send_proactive_text(text),
+            })
+            const nudge = new NotebookNudge({
         store: notebook,
         rhythm,
         complete: (prompt, max_tokens) =>

@@ -67,6 +67,11 @@ class CodexDispatcher:
         """file为本轮源码ZIP，target为终端收件箱路径；优先走 file.stream 直传，回退到分块命令。"""
         data = Path(file).read_bytes()
         digest = hashlib.sha256(data).hexdigest()
+        if device == "server":
+            shutil.copyfile(file, target)
+            if hashlib.sha256(Path(target).read_bytes()).hexdigest() != digest:
+                raise RuntimeError("本机文件写入校验失败")
+            return
         try:
             from fileTransfer.StreamFileClient import StreamFileClient
             config = self.root / "config" / "terminalConnection.json"
@@ -128,9 +133,37 @@ class CodexDispatcher:
         """读取完成产物，校验长度及SHA256；超过2MiB拒绝，不将源码输出塞进模型上下文。"""
         if size > 2 * 1024 * 1024 or size < 0:
             raise RuntimeError("Codex产物超限")
-        if device is None:
+        if device is None or device == "server":
             data = Path(path).read_bytes()
         else:
+            data = None
+            try:
+                from fileTransfer.StreamFileClient import StreamFileClient
+                bridge = json.loads((self.root / "config" / "terminalConnection.json").read_text(encoding="utf-8-sig"))
+                repo = (self.root / (bridge.get("repositoryRoot") or "../terminal-pc")).resolve()
+                server_config = json.loads((repo / "config" / "ServerConfig.json").read_text("utf-8-sig"))
+                for key in ("runtimeDir", "keyPath", "tlsCaFile"):
+                    if server_config.get(key) and not os.path.isabs(server_config[key]):
+                        server_config[key] = str((repo / server_config[key]).resolve())
+                stream = StreamFileClient(server_config)
+                try:
+                    buf = bytearray()
+                    while len(buf) < size:
+                        window = min(4 * 1024 * 1024, size - len(buf))
+                        row = stream.execute_file(device, {"action": "read", "path": path,
+                                                           "offset": len(buf), "size": window}, timeout=180)
+                        if isinstance(row, dict) and row.get("ok") is False:
+                            raise RuntimeError("流式读取被拒绝")
+                        chunk = row.get("rawData", b"") if isinstance(row, dict) else b""
+                        if not chunk:
+                            raise RuntimeError("远端提前结束")
+                        buf.extend(chunk)
+                    data = bytes(buf)
+                finally:
+                    stream.close()
+            except Exception:
+                data = None
+        if data is None:
             data = bytearray()
             while len(data) < size:
                 row = self.remote_request(device, "file", {"action": "read", "path": path,
