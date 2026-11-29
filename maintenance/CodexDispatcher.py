@@ -82,29 +82,50 @@ class CodexDispatcher:
             for name in ("runtimeDir", "keyPath", "tlsCaFile"):
                 if server_config.get(name) and not os.path.isabs(server_config[name]):
                     server_config[name] = str((repo / server_config[name]).resolve())
-            stream = StreamFileClient(server_config)
-            try:
-                begin = stream.execute_file(device, {"action": "begin", "path": target,
-                                                     "overwrite": True}, timeout=60)
-                upload_id = begin.get("uploadId") if isinstance(begin, dict) else None
-                if not upload_id:
-                    raise RuntimeError("终端未确认流式上传")
-                offset = 0
-                while offset < len(data):
-                    piece = data[offset:offset + 4 * 1024 * 1024]
-                    written = stream.execute_file(device, {"action": "write", "uploadId": upload_id,
-                                                           "offset": offset}, piece, timeout=180)
-                    if isinstance(written, dict) and written.get("ok") is False:
-                        raise RuntimeError("流式写入失败")
-                    offset += len(piece)
-                committed = stream.execute_file(device, {"action": "commit", "uploadId": upload_id,
-                                                         "sha256": digest, "overwrite": True}, timeout=120)
-                if isinstance(committed, dict) and committed.get("ok") is False:
-                    raise RuntimeError("流式提交失败")
-                return
-            finally:
-                stream.close()
+            total = len(data)
+            # 固定 uploadId：重试与断线都命中手机端同一个暂存文件，从已写入位置继续。
+            upload_id = hashlib.md5((str(device) + "|" + str(target) + "|" + digest)
+                                    .encode("utf-8")).hexdigest()
+            attempts = 0
+            while True:
+                stream = StreamFileClient(server_config)
+                try:
+                    begin = stream.execute_file(device, {"action": "begin", "path": target,
+                                                         "overwrite": True,
+                                                         "uploadId": upload_id}, timeout=60)
+                    if not isinstance(begin, dict) or not begin.get("uploadId"):
+                        raise RuntimeError("终端未确认流式上传")
+                    offset = int(begin.get("staged") or 0)
+                    if offset < 0 or offset > total:
+                        offset = 0
+                    while offset < total:
+                        # 1MiB 窗口：手机端 base64 峰值更低，断线也只损失一个窗口。
+                        piece = data[offset:offset + 1024 * 1024]
+                        written = stream.execute_file(device, {"action": "write", "uploadId": upload_id,
+                                                               "offset": offset}, piece, timeout=180)
+                        if isinstance(written, dict) and written.get("ok") is False:
+                            raise RuntimeError("流式写入失败")
+                        offset += len(piece)
+                    committed = stream.execute_file(device, {"action": "commit",
+                                                             "uploadId": upload_id,
+                                                             "sha256": digest,
+                                                             "overwrite": True}, timeout=180)
+                    if isinstance(committed, dict) and committed.get("ok") is False:
+                        raise RuntimeError("流式提交失败")
+                    return
+                except Exception as error:  # noqa: BLE001
+                    attempts += 1
+                    print("  流式上传中断，第 %d 次续传：%s" % (attempts, type(error).__name__),
+                          flush=True)
+                    if attempts >= 8:
+                        raise
+                    time.sleep(2 + attempts)
+                finally:
+                    stream.close()
         except Exception as error:
+            # 大文件走 16KB 分块命令必然超时，直接抛出交给上层整轮重试。
+            if len(data) > 8 * 1024 * 1024:
+                raise
             print("  file.stream 直传失败，回退分块命令：", type(error).__name__, flush=True)
         begin = self.remote_request(device, "file", {"action": "begin", "path": target})
         ident, offset = begin["uploadId"], 0

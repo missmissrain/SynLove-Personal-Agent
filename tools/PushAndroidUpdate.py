@@ -33,25 +33,28 @@ class AndroidUpdatePusher:
         self.client = TerminalApiClient(os.path.join(ROOT, "config", "terminalConnection.json"))
 
     def push(self):
-        """无参数；上传安装包到 cache/update.apk 并返回 (字节数, 摘要, 秒数)。"""
+        """无参数；上传安装包到 cache/update.apk 并返回 (字节数, 摘要, 秒数)。
+
+        中继链路对 170MB 级安装包偶发中途断开，这里整轮重试最多三次。
+        """
         digest = hashlib.sha256(open(self.apk, "rb").read()).hexdigest()
         size = os.path.getsize(self.apk)
-        started = time.time()
-        self.dispatcher.upload_file(self.device, self.apk, "cache/update.apk")
-        return size, digest, round(time.time() - started, 1)
+        last = None
+        for attempt in range(3):
+            started = time.time()
+            try:
+                self.dispatcher.upload_file(self.device, self.apk, "cache/update.apk")
+                return size, digest, round(time.time() - started, 1)
+            except Exception as error:  # noqa: BLE001
+                last = error
+                time.sleep(5)
+        raise RuntimeError("安装包推送失败：%s" % last)
 
     def install_cached(self, digest):
         """digest 为安装包摘要；调用 update install useCache，返回回执。"""
         return self.client.execute_command(self.device, {
             "type": "update", "action": "install", "useCache": True, "sha256": digest},
             wait_seconds=180)
-
-    def open_installer(self):
-        """无参数；让终端执行 am start 打开安装界面（前台时等同点通知）。"""
-        return self.client.execute_command(self.device, {
-            "type": "shell.exec",
-            "command": "am start -n com.synlove.androidterminal/.MainActivity --ez installUpdate true",
-            "timeoutMs": 15000}, wait_seconds=60)
 
 
 def main():
@@ -70,7 +73,6 @@ def main():
     if args.no_install:
         return 0
     print(json.dumps(pusher.install_cached(digest), ensure_ascii=False)[:400])
-    print(json.dumps(pusher.open_installer(), ensure_ascii=False)[:300])
     return 0
 
 
