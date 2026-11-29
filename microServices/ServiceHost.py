@@ -57,21 +57,8 @@ class ServiceHost:
         self.snapshot_data = None
         self.database_lease = None
         self.terminal_runtime = None
-        if (name == "core" and self.cfg.get("terminalRuntime", True)
-                and (self.root / "config/terminalConnection.json").is_file()):
-            from remoteControl.TerminalServerRuntime import TerminalServerRuntime
-            self.terminal_runtime = TerminalServerRuntime(self.root)
-            try:
-                self.terminal_runtime.start_runtime()
-            except OSError as error:
-                # 设备管理已由独立的 RunTerminal --role server 占用端口时，核心服务只记录并继续，
-                # 不跟着崩溃：两者是同一能力的两种宿主方式，端口只能有一个主人。
-                self.terminal_runtime = None
-                log = self.root / "runtime" / "terminal-runtime.log"
-                log.parent.mkdir(parents=True, exist_ok=True)
-                with log.open("a", encoding="utf-8") as handle:
-                    handle.write("%s 终端运行时未启用：%s\n" % (
-                        time.strftime("%Y-%m-%d %H:%M:%S"), error))
+        if name == "core":
+            self._ensure_terminal_runtime()
         if name in ("reminders", "digest"):
             env = self.worker_environment()
             key = "SYNLOVE_" + name.upper() + "_DB"
@@ -82,6 +69,25 @@ class ServiceHost:
             except BaseException:
                 self.close()
                 raise
+
+    def _ensure_terminal_runtime(self):
+        """无参数；core 可选托管设备管理。端口已被独立终端服务占用时只记录，不中断核心服务。"""
+        if not self.cfg.get("terminalRuntime", True):
+            return
+        if not (self.root / "config/terminalConnection.json").is_file():
+            return
+        from remoteControl.TerminalServerRuntime import TerminalServerRuntime
+        self.terminal_runtime = TerminalServerRuntime(self.root)
+        try:
+            self.terminal_runtime.start_runtime()
+        except OSError as error:
+            # 同一能力只能有一个宿主：RunTerminal --role server 已占用端口时，这里让位。
+            self.terminal_runtime = None
+            log = self.root / "runtime" / "terminal-runtime.log"
+            log.parent.mkdir(parents=True, exist_ok=True)
+            with log.open("a", encoding="utf-8") as handle:
+                handle.write("%s 终端运行时未启用：%s\n" % (
+                    time.strftime("%Y-%m-%d %H:%M:%S"), error))
 
     def worker_environment(self):
         """无参数；统一业务执行与只读API的服务端路径，避免读写落到不同数据库。"""
