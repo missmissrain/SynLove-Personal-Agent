@@ -69,7 +69,7 @@ class UsageInferenceOnlineTests(unittest.TestCase):
             config = {"appCatalog": [{"name": "微信", "device": "pcOne", "kind": "windows"}],
                       "devices": {"pcOne": {"kind": "windows"}}}
             inference = UsageInference(root, config)
-            with patch.object(DeviceDirectory, "online_ids", return_value=set()), \
+            with patch.object(DeviceDirectory, "online_ids", return_value={"otherDevice"}), \
                     patch.object(UsageInference, "score", return_value={"微信": (3.0, 1, 0)}):
                 rows = inference.candidates(packages=None, state={})
             self.assertEqual(rows, [])

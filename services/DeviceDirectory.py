@@ -38,9 +38,10 @@ class DeviceDirectory:
                               timeout=self.timeout)
 
     def list_devices(self):
-        """无参数；返回设备字典列表；接口不可达时返回空列表。"""
+        """无参数；返回设备字典列表；接口不可达时返回空列表（配置缺失仍按错误抛出）。"""
+        client = self._client()
         try:
-            payload = self._client().request_json("GET", "/v1/devices")
+            payload = client.request_json("GET", "/v1/devices")
         except Exception:  # noqa: BLE001
             return []
         devices = payload.get("devices") if isinstance(payload, dict) else None
