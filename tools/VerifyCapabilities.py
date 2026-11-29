@@ -9,6 +9,7 @@ import argparse
 import io
 import json
 import os
+import subprocess
 import sys
 import time
 
@@ -16,6 +17,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from verification.CapabilityCatalog import CapabilityCatalog  # noqa: E402
+
+
+def read_git_head():
+    """无传入参数；执行 git rev-parse --short HEAD 返回仓库提交号，任何失败都返回空字符串。"""
+    try:
+        done = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ""
+    if done.returncode != 0:
+        return ""
+    return done.stdout.decode("utf-8", "replace").strip()
 
 
 def render_table(results):
@@ -46,7 +59,9 @@ def main(argv=None):
     skipped = [item for item in results if item.skipped]
 
     os.makedirs(args.out, exist_ok=True)
+    git_head = read_git_head()
     payload = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "deep": args.deep,
+               "git_head": git_head,
                "seconds": round(time.time() - started, 1),
                "total": len(results), "passed": len(passed), "failed": len(failed),
                "skipped": len(skipped), "results": [item.to_dict() for item in results]}
@@ -55,6 +70,7 @@ def main(argv=None):
         json.dumps(payload, ensure_ascii=False, indent=2))
 
     md = ["# 欣爱能力自检报告", "",
+          "提交：%s" % (git_head or "未知"),
           "时间：%s　模式：%s　耗时：%.1fs" % (payload["at"], "深度" if args.deep else "标准", payload["seconds"]),
           "总计 %d 项：通过 %d，失败 %d，跳过 %d" % (len(results), len(passed), len(failed), len(skipped)),
           "", render_table(results), ""]
