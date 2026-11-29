@@ -61,7 +61,17 @@ class ServiceHost:
                 and (self.root / "config/terminalConnection.json").is_file()):
             from remoteControl.TerminalServerRuntime import TerminalServerRuntime
             self.terminal_runtime = TerminalServerRuntime(self.root)
-            self.terminal_runtime.start_runtime()
+            try:
+                self.terminal_runtime.start_runtime()
+            except OSError as error:
+                # 设备管理已由独立的 RunTerminal --role server 占用端口时，核心服务只记录并继续，
+                # 不跟着崩溃：两者是同一能力的两种宿主方式，端口只能有一个主人。
+                self.terminal_runtime = None
+                log = self.root / "runtime" / "terminal-runtime.log"
+                log.parent.mkdir(parents=True, exist_ok=True)
+                with log.open("a", encoding="utf-8") as handle:
+                    handle.write("%s 终端运行时未启用：%s\n" % (
+                        time.strftime("%Y-%m-%d %H:%M:%S"), error))
         if name in ("reminders", "digest"):
             env = self.worker_environment()
             key = "SYNLOVE_" + name.upper() + "_DB"

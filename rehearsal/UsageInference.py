@@ -6,7 +6,7 @@
 - appCatalog：软件清单，含 name/device/package/aliases/flow。
 - lookbackDays：回看天数，默认 7。
 - cooldownHours：同一软件两次预演的最小间隔，默认 48。
-- deviceSnapshot：终端设备快照，用于判断 Windows 设备是否在线。
+- devices：设备族与能力说明；在线状态改由 services/DeviceDirectory 查询设备管理接口。
 """
 import json
 import os
@@ -82,15 +82,9 @@ class UsageInference:
         return set(str(item) for item in (packages or []))
 
     def online_devices(self):
-        """无参数；从终端快照读出在线设备 id 集合。"""
-        path = self.root / str(self.data.get("deviceSnapshot") or "")
-        if not path.is_file():
-            return set()
-        try:
-            data = json.loads(path.read_text(encoding="utf-8", errors="replace"))
-        except Exception:
-            return set()
-        return {str(item.get("id")) for item in data.get("devices", []) if item.get("online")}
+        """无参数；通过设备管理接口读取在线设备 id 集合；接口不可达时返回空集合（按未知处理）。"""
+        from services.DeviceDirectory import DeviceDirectory
+        return DeviceDirectory(self.root).online_ids()
 
     def score(self, rows, graph_text, days):
         """rows为 [(ts, text)]；返回 {软件名: (分数, 命中次数, 最近时间)}。"""
