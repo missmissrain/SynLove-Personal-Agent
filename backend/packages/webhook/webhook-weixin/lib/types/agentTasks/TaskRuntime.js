@@ -280,8 +280,7 @@ export class TaskRuntime {
             ].includes(source.plugin)) continue;
             if (source?.kind === 'plugin' && ![
                 'dsh-webhook-weixin',
-                'webhook-qq',
-                'test'
+                'webhook-qq'
             ].includes(source.plugin)) continue;
             const key = source?.taskOriginId;
             if (!key) continue;
@@ -294,7 +293,10 @@ export class TaskRuntime {
         }
         if (!origins.length) {
             const latest = this.store.latest_origin(owner.session);
-            if (latest) origins.push({ ...latest.data, key: latest.key });
+            if (latest) origins.push({
+                ...latest.data,
+                key: latest.key
+            });
         }
         if (!origins.length) throw new Error('尚未绑定用户输入');
         if (id !== undefined) {

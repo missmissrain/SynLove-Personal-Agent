@@ -114,7 +114,7 @@ export class OutboundCoordinator {
             }));
     }
     enqueue_notice(input) {
-        if (!input.text.trim()) return;
+        if (!input.text.trim()) return undefined;
         if (input.turn === undefined) {
             const trimmed = this.store.trim_pending_notices(input.session_id);
             if (trimmed instanceof Promise) void trimmed;

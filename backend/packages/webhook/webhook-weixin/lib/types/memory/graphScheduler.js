@@ -10,7 +10,6 @@ export function start_graph_scheduler(options) {
     let stopped = false;
     const execute = async (now)=>{
         try {
-            // 回溯重跑：存在 runtime/graph-backfill.request 时，从 0 号游标重扫指定天数。
             const marker = join(process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh'), 'graph-backfill.request');
             let backfill = false;
             let backfill_days = max_days;
@@ -21,9 +20,13 @@ export function start_graph_scheduler(options) {
                     backfill = true;
                     backfill_days = Math.max(1, Math.min(90, Number(raw.days ?? 30)));
                     backfill_full = raw.full_scan === true;
-                    probe('graph', 'backfill.requested', { days: backfill_days });
+                    probe('graph', 'backfill.requested', {
+                        days: backfill_days
+                    });
                 }
-            } catch { backfill = false; }
+            } catch  {
+                backfill = false;
+            }
             const since = backfill ? 0 : await options.graph.last_update_ms() ?? 0;
             const done_ids = new Set(await options.graph.last_update_ids());
             const days = (await options.timeline.list_days()).slice(-(backfill ? backfill_days : max_days));
@@ -45,11 +48,18 @@ export function start_graph_scheduler(options) {
             const result = await update_graph_from_records({
                 graph: options.graph,
                 complete: options.complete,
-                chunk_chars: 2500, ...(backfill && backfill_full ? { full_scan: true } : {})
+                chunk_chars: 2500,
+                ...backfill && backfill_full ? {
+                    full_scan: true
+                } : {}
             }, records);
             if (backfill) {
-                try { unlinkSync(marker); } catch { }
-                probe('graph', 'backfill.done', { ...result });
+                try {
+                    unlinkSync(marker);
+                } catch  {}
+                probe('graph', 'backfill.done', {
+                    ...result
+                });
             }
             await options.graph.set_last_update(last_ts, ids_at_watermark);
             options.on_update?.(result);
@@ -69,19 +79,17 @@ export function start_graph_scheduler(options) {
         current = execute(now);
         try {
             return await current;
-        } finally {
+        } finally{
             current = undefined;
         }
     };
     const ready = async ()=>{
-        while (current !== undefined) await current.catch(() => undefined);
+        while(current !== undefined)await current.catch(()=>undefined);
     };
-    // 外部调度（自迭代服务）时只提供 run_once，不自己起定时器。
     const timer = options.auto_start === false ? undefined : setInterval(()=>{
         void run_once();
     }, interval_ms);
     if (timer !== undefined) {
-        // 启动先跑一次：有回溯标记时立刻生效。
         void run_once();
         timer.unref?.();
     }

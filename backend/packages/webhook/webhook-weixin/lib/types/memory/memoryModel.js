@@ -72,58 +72,59 @@ export function create_memory_model(options) {
         api_key = process.env[process.env.SYNLOVE_LLM_API_KEY_ENV ?? 'SYNLOVE_LLM_API_KEY'];
         label = `本地 Gemma（${model}）`;
     }
-const make_chat = (target_base_url, target_model, target_key, target_label) => async (content, max_tokens) => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeout_ms);
-        try {
-            const response = await fetch_impl(`${target_base_url}/chat/completions`, {
-                redirect: 'error',
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...target_key === undefined ? {} : { Authorization: `Bearer ${target_key}` }
-                },
-                body: JSON.stringify({
-                    model: target_model,
-                    messages: [{ role: 'user', content }],
-                    temperature: 0.2,
-                    max_tokens,
-                    stream: false
-                }),
-                signal: controller.signal
-            });
-            if (!response.ok) {
-                const detail = await response.text().catch(() => '');
-                throw new Error(`记忆模型 HTTP ${response.status}（${target_label}）${detail.slice(0, 120)}`);
+    const make_chat = (target_base_url, target_model, target_key, target_label)=>async (content, max_tokens)=>{
+            const controller = new AbortController();
+            const timer = setTimeout(()=>controller.abort(), timeout_ms);
+            try {
+                const response = await fetch_impl(`${target_base_url}/chat/completions`, {
+                    redirect: 'error',
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...target_key === undefined ? {} : {
+                            Authorization: `Bearer ${target_key}`
+                        }
+                    },
+                    body: JSON.stringify({
+                        model: target_model,
+                        messages: [
+                            {
+                                role: 'user',
+                                content
+                            }
+                        ],
+                        temperature: 0.2,
+                        max_tokens,
+                        stream: false
+                    }),
+                    signal: controller.signal
+                });
+                if (!response.ok) {
+                    const detail = await response.text().catch(()=>'');
+                    throw new Error(`记忆模型 HTTP ${response.status}（${target_label}）${detail.slice(0, 120)}`);
+                }
+                const parsed = await response.json();
+                probe('memory-model', 'completion', {
+                    label: target_label,
+                    prompt_tokens: parsed.usage?.prompt_tokens,
+                    completion_tokens: parsed.usage?.completion_tokens
+                });
+                const text = parsed.choices?.[0]?.message?.content;
+                if (typeof text !== 'string' || !text.trim()) throw new Error('记忆模型未返回有效正文，保留原记忆等待重试');
+                return text;
+            } finally{
+                clearTimeout(timer);
             }
-            const parsed = await response.json();
-            probe('memory-model', 'completion', {
-                label: target_label,
-                prompt_tokens: parsed.usage?.prompt_tokens,
-                completion_tokens: parsed.usage?.completion_tokens
-            });
-            const text = parsed.choices?.[0]?.message?.content;
-            if (typeof text !== 'string' || !text.trim())
-                throw new Error('记忆模型未返回有效正文，保留原记忆等待重试');
-            return text;
-        } finally {
-            clearTimeout(timer);
-        }
-    };
+        };
     const chat = make_chat(base_url, model, api_key, label);
-    const fallback_wanted = engine === 'cloud'
-        ? (options.cloud_fallback?.trim() || process.env.DSH_MEMORY_CLOUD_FALLBACK?.trim() || '')
-        : '';
-    const fallback_target = fallback_wanted === ''
-        ? undefined : resolve_cloud_target(config_path, fallback_wanted);
-    const fallback_chat = fallback_target === undefined ? undefined
-        : make_chat(fallback_target.base_url, fallback_target.model, fallback_target.api_key, `云端备用 ${fallback_wanted}`);
-    const complete = async (content, max_tokens) => {
+    const fallback_wanted = engine === 'cloud' ? options.cloud_fallback?.trim() || process.env.DSH_MEMORY_CLOUD_FALLBACK?.trim() || '' : '';
+    const fallback_target = fallback_wanted === '' ? undefined : resolve_cloud_target(config_path, fallback_wanted);
+    const fallback_chat = fallback_target === undefined ? undefined : make_chat(fallback_target.base_url, fallback_target.model, fallback_target.api_key, `云端备用 ${fallback_wanted}`);
+    const complete = async (content, max_tokens)=>{
         try {
             return await chat(content, max_tokens);
         } catch (error) {
-            if (fallback_chat === undefined)
-                throw error;
+            if (fallback_chat === undefined) throw error;
             probe('memory-model', 'fallback', {
                 from: label,
                 error: String(error).slice(0, 200)
@@ -133,9 +134,9 @@ const make_chat = (target_base_url, target_model, target_key, target_label) => a
     };
     return {
         label,
-        complete: (prompt, max_tokens) => complete(prompt, max_tokens ?? 2000),
-        describe_image: async (input) => {
-            const instruction = '用一句中文描述这张图片的主要内容（谁/什么、在哪/在做什么、明显的文字）。' + '只输出这一句话，不要评价、不要客套。';
+        complete: (prompt, max_tokens)=>complete(prompt, max_tokens ?? 2000),
+        describe_image: async (input)=>{
+            const instruction = '用一句中文描述这张图片的主要内容（谁/什么、在哪、在做什么、明显的文字）。' + '只输出这一句话，不要评价、不要客套。';
             return complete([
                 {
                     type: 'text',

@@ -28,7 +28,6 @@ export function start_timeline_scheduler(options) {
             busy = false;
         }
     };
-    // 外部调度（自迭代服务）时只提供 run_once，不自己起定时器。
     const timer = options.auto_start === false ? undefined : setInterval(()=>{
         void run_once();
     }, interval_ms);

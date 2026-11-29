@@ -1,10 +1,10 @@
 import { appendFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-const observation_recorder = (() => {
+const observation_recorder = (()=>{
     try {
-        return createRequire(import.meta.url)('@deepseek-ai/dsh-llm').ObservationRecorder;
-    }
-    catch {
+        const loaded = createRequire(import.meta.url)('@deepseek-ai/dsh-llm');
+        return loaded.ObservationRecorder;
+    } catch  {
         return undefined;
     }
 })();

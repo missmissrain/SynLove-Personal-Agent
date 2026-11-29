@@ -51,9 +51,7 @@ const EXTRACT_RULES = [
     '   换不出来就写 未绑定|指代词|原文片段，不要猜。',
     '4. 不要把寒暄、情绪、语气词写成事实。',
     '5. 不确定的宁可不写。',
-        '6. 主人明确表达喜好、厌恶、习惯、目标、当前项目或现实约束时，必须落一条带标签的备注：'
-            + '属性|主人|备注|偏好：… / 厌恶：… / 沟通：… / 习惯：… / 目标：… / 项目：… / 约束：…；'
-            + '临时计划要带日期，例如“计划：11-20 去南京”。',
+    '6. 主人明确表达喜好、厌恶、习惯、目标、当前项目或现实约束时，必须落一条带标签的备注：' + '属性|主人|备注|偏好：… / 厌恶：… / 沟通：… / 习惯：… / 目标：… / 项目：… / 约束：…；' + '临时计划要带日期，例如“计划：11-20 去南京”。'
 ].join('\n');
 const MERGE_RULES = [
     '你在压缩一份"人物事实"的上下文，压缩后会继续用来处理后面的聊天记录。',
@@ -258,9 +256,7 @@ export async function update_graph_from_records(options, records) {
         const node = await graph.find(name);
         if (node === undefined) continue;
         const related = all_facts.filter((item)=>item.fact.kind === 'attribute' && item.fact.name === name || item.fact.kind === 'person' && item.fact.name === name);
-        // 回溯时只强制审核主人：其它节点没有本轮事实就不动，避免无谓的模型调用。
         if (related.length === 0 && !(options.full_scan === true && name === '主人')) continue;
-        // 画像回溯：把最近的原始对话一起给模型，便于从行为里推断。
         const excerpt = options.full_scan === true && name === '主人' ? [
             '',
             '【本轮对话片段（用于推断画像，不是逐字事实来源）】',
@@ -275,7 +271,7 @@ export async function update_graph_from_records(options, records) {
             '',
             '【本次事实】',
             related.length === 0 ? '（无）' : related.map((item)=>render_fact(item.fact)).join('\n'),
-            ...excerpt,
+            ...excerpt
         ].join('\n');
         const parsed = parse_facts_review(await options.complete(prompt));
         bad_lines += parsed.bad_lines.length;
@@ -313,7 +309,7 @@ export async function update_graph_from_records(options, records) {
         }
         if (Object.keys(patch).length === 0) continue;
         if (typeof patch.notes === 'string' && existing?.notes) {
-        patch.notes = merge_profile_notes(existing.notes, patch.notes);
+            patch.notes = merge_profile_notes(existing.notes, patch.notes);
         }
         await graph.upsert_person({
             name: item.fact.name,
@@ -560,13 +556,6 @@ function parse_facts_review(text) {
         bad_lines
     };
 }
-/**
- * 合并画像备注：按“标签”去重，新值覆盖同标签旧值，其余旧条目保留。
- *
- * @param existing - 现有备注。
- * @param incoming - 本轮新备注。
- * @returns 合并后的单行备注（用中文分号分隔）。
- */
 function merge_profile_notes(existing, incoming) {
     const split = (text)=>text.split(/[;；\n]/).map((item)=>item.trim()).filter((item)=>item !== '');
     const key_of = (item)=>item.split(/[：:]/)[0].trim();
@@ -574,12 +563,11 @@ function merge_profile_notes(existing, incoming) {
     for (const item of [
         ...split(existing),
         ...split(incoming)
-    ]) merged.set(key_of(item), item);
+    ])merged.set(key_of(item), item);
     return [
         ...merged.values()
     ].join('；');
 }
-
 function patch_from_updates(updates) {
     const patch = {};
     for (const { field, value } of updates){
