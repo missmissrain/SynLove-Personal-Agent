@@ -3,12 +3,12 @@
 注册参数root为主项目路径、senders为通道发送器字典、agent为可选的推理入口。
 本类不实现具体发送与推理：sender 由各通道类注入，agent 由主逻辑注入；缺失时明确报错，不静默降级。
 """
-import json
 import time
 from pathlib import Path
 
 from channels.ChannelState import ChannelState
 from channels.MessageEnvelope import MessageEnvelope
+from channels.NotificationRelay import NotificationRelay
 
 
 class MessageGateway:
@@ -18,6 +18,7 @@ class MessageGateway:
         """root为主项目Path；senders为 {channel: callable(envelope, text)}；agent为 callable(envelope)->text。"""
         self.root = Path(root)
         self.senders = dict(senders or {})
+        self.relay = NotificationRelay(root, senders=self.senders)
         self.agent = agent
         self.state = ChannelState(root, "gateway")
 
@@ -36,21 +37,15 @@ class MessageGateway:
 
     def dispatch(self, envelope, text):
         """envelope为消息、text为要发送的文本；按通道发送，返回发送结果。"""
-        sender = self.senders.get(envelope.channel)
-        if sender is None:
-            raise RuntimeError("通道未注册发送器：" + envelope.channel)
-        value = sender(envelope, text)
-        if not isinstance(value, dict) or not value.get("ok"):
-            raise RuntimeError("通道发送失败：" + envelope.channel)
+        value = self.relay.send_envelope(envelope, text)
+        if not value["ok"]:
+            raise RuntimeError("通道发送失败：" + envelope.channel + "；" + value.get("detail", ""))
         return value
 
     def dispatch_text(self, channel, target, text, meta=None):
         """channel/target/text 为纯文本外发（主动消息）；返回发送结果。"""
         envelope = MessageEnvelope(channel, sender=target, text=text, meta=meta or {})
-        sender = self.senders.get(channel)
-        if sender is None:
-            raise RuntimeError("通道未注册发送器：" + channel)
-        value = sender(envelope, text)
+        value = self.dispatch(envelope, text)
         self._record("outbound", envelope, len(text), time.time())
         return value
 

@@ -42,7 +42,8 @@ class QqSender:
             raise RuntimeError("QQ 被动回复失败：" + type(error).__name__)
         if not value.get("ok"):
             raise RuntimeError("QQ 被动回复失败：" + str(value.get("error") or "")[:120])
-        return {"ok": True, "channel": "qq", "id": msg_id, "mode": "passive"}
+        return {"ok": True, "channel": "qq", "id": msg_id, "mode": "passive",
+                "state": value.get("state") or "pending"}
 
     def _send_initiative(self, target, text):
         """target 为收件人、text 为正文；走终端主动消息收件箱。"""
@@ -56,4 +57,4 @@ class QqSender:
             raise RuntimeError("QQ 投递失败：" + type(error).__name__)
         if not value.get("ok"):
             raise RuntimeError("QQ 投递被拒绝")
-        return {"ok": True, "channel": "qq", "id": payload["id"], "mode": "active"}
+        return {"ok": True, "channel": "qq", "id": payload["id"], "mode": "active", "state": "queued"}

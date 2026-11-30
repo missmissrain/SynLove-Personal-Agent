@@ -1,13 +1,11 @@
-"""功能：主动通知的统一出口——QQ 队列、终端通知、更新提醒共用同一套四态回执。
-
-实现：终端走 kernel.terminal.TerminalGateway 的 notices 指令；QQ 通过注入的发送函数入队；
-     更新提醒由终端在安装包就绪后自行弹窗，这里只返回 pending。
-     回执统一为 queued / delivered / pending / failed，调用方不需要理解各通道差异。
-注册参数：root 为仓库根；terminal/qq_sender 可注入（便于测试）；
-         默认 timeout 45 秒；未配置 QQ 发送器时明确返回 failed 而不是静默丢弃。
+"""功能：通道投递统一出口，消息信封与终端通知共用四态回执。
+实现：仅调用注入的所属发送器或终端网关；未知成功状态保留待确认，不推断送达。
+注册参数：root 为仓库根；terminal/qq_sender 为兼容适配；senders 为信封发送器；
+timeout 默认45秒。不自动重试、不切换通道；持久幂等由后续事实服务提供。
 """
 
 from pathlib import Path
+from channels.MessageEnvelope import MessageEnvelope
 
 
 class NotificationRelay:
@@ -15,12 +13,13 @@ class NotificationRelay:
 
     STATES = ("queued", "delivered", "pending", "failed")
 
-    def __init__(self, root, terminal=None, qq_sender=None, timeout=45):
-        """root 为仓库根；terminal 为指令网关；qq_sender 为入队函数；timeout 为等待秒数。"""
+    def __init__(self, root, terminal=None, qq_sender=None, timeout=45, senders=None):
+        """root 为仓库根；terminal/qq_sender/senders 可注入；timeout 为终端等待秒数。"""
         self.root = Path(root).resolve()
         self.timeout = int(timeout)
         self._terminal = terminal
         self._qq_sender = qq_sender
+        self.senders = dict(senders or {})
 
     def terminal(self):
         """无参数；懒加载终端指令网关。"""
@@ -29,53 +28,55 @@ class NotificationRelay:
             self._terminal = TerminalGateway(self.root, timeout=self.timeout)
         return self._terminal
 
-    def send(self, channel, target, text, kind="text", extra=None):
-        """channel 为 qq/terminal/update；target 为会话或设备；text 为正文。
+    def send_envelope(self, envelope, text):
+        """envelope 为信封；text 为正文；保留元数据供发送器判断回复方式。"""
+        channel, target = envelope.channel, envelope.sender
+        if not isinstance(text, str) or not text.strip():
+            return self._receipt("failed", channel, "正文为空", target=target)
+        sender = self.senders.get(channel)
+        try:
+            if sender is not None:
+                value = sender(envelope, text)
+            elif channel == "qq" and self._qq_sender is not None:
+                value = self._qq_sender(target, {"kind": envelope.meta.get("kind", "text"), "text": text})
+                value = {"ok": value, "state": "queued"} if isinstance(value, bool) else value
+            else:
+                raise RuntimeError("未配置通道发送器：" + channel)
+            return self._normalize(channel, target, value)
+        except Exception as error:
+            return self._receipt("failed", channel, str(error)[:160], target=target)
 
-        kind 为内容类型（text/media）；extra 为附加字段；返回统一回执字典。
-        """
+    def send(self, channel, target, text, kind="text", extra=None):
+        """channel 为通道；target/text/kind/extra 为目标、正文、类型和元数据。"""
         if not isinstance(text, str) or not text.strip():
             return self._receipt("failed", channel, "正文为空")
-        if channel == "terminal":
-            return self._send_terminal(target, text, kind, extra or {})
-        if channel == "qq":
-            return self._send_qq(target, text, kind)
         if channel == "update":
-            return self._receipt("pending", channel, "等待用户在系统弹窗确认",
-                                 target=target)
-        return self._receipt("failed", channel, "未知通道：" + str(channel))
-
-    def _send_terminal(self, device, text, kind, extra):
-        """device 为设备 ID；text/kind/extra 为通知内容；返回归一化回执。"""
-        payload = {"action": "post", "kind": kind, "text": text}
-        payload.update(extra)
+            return self._receipt("pending", channel, "等待用户在系统弹窗确认", target=target)
+        if channel != "terminal":
+            if channel not in ("qq", "weixin", "voice", "test"):
+                return self._receipt("failed", channel, "未知通道：" + str(channel))
+            return self.send_envelope(MessageEnvelope(channel, sender=target,
+                                      meta={**(extra or {}), "kind": kind}), text)
         try:
-            reply = self.terminal().dispatch(device, "notices", payload)
-        except Exception as error:  # noqa: BLE001
-            return self._receipt("failed", "terminal", str(error)[:160], target=device)
-        if reply.get("pending"):
-            return self._receipt("pending", "terminal", "终端尚未确认", target=device)
-        if not reply.get("ok"):
-            return self._receipt("failed", "terminal", str(reply.get("error") or "")[:160],
-                                 target=device)
-        return self._receipt("delivered", "terminal", "", target=device)
+            value = self.terminal().dispatch(target, "notices", {**(extra or {}),
+                                               "action": "post", "kind": kind, "text": text})
+            return self._normalize(channel, target, value)
+        except Exception as error:
+            return self._receipt("failed", channel, str(error)[:160], target=target)
 
-    def _send_qq(self, target, text, kind):
-        """target 为会话/用户；text/kind 为内容；返回入队回执。"""
-        if self._qq_sender is None:
-            return self._receipt("failed", "qq", "未配置 QQ 发送器", target=target)
-        try:
-            queued = self._qq_sender(target, {"kind": kind, "text": text})
-        except Exception as error:  # noqa: BLE001
-            return self._receipt("failed", "qq", str(error)[:160], target=target)
-        if not queued:
-            return self._receipt("failed", "qq", "入队被拒绝", target=target)
-        return self._receipt("queued", "qq", "", target=target)
+    def _normalize(self, channel, target, value):
+        """channel/target 为目标；value 为原回执，不能将非空失败字典当成功。"""
+        if not isinstance(value, dict) or value.get("ok") is not True or value.get("state") == "failed":
+            detail = str(value.get("error") or value.get("detail") or "投递被拒绝") if isinstance(value, dict) else "发送器回执无效"
+            return self._receipt("failed", channel, detail[:160], target=target)
+        state = value.get("state")
+        if value.get("pending"):
+            state = "pending"
+        elif state not in self.STATES:
+            state = "delivered" if value.get("delivered") is True or state == "spoken" else "pending"
+        return {**value, **self._receipt(state, channel, target=value.get("target") or target)}
 
     def _receipt(self, state, channel, detail="", **extra):
         """state 为四态之一；返回统一回执结构。"""
-        receipt = {"ok": state != "failed", "state": state, "channel": channel}
-        if detail:
-            receipt["detail"] = detail
-        receipt.update(extra)
-        return receipt
+        return {"ok": state != "failed", "state": state, "channel": channel,
+                **({"detail": detail} if detail else {}), **extra}

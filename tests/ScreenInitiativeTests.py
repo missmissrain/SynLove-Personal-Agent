@@ -7,7 +7,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from screenInitiative.screenInitiative import ScreenInitiative
 from screenInitiative.screenModel import ScreenModel
 from screenInitiative.screenPolicy import ScreenPolicy
@@ -15,6 +15,17 @@ from screenInitiative.screenPolicy import ScreenPolicy
 
 class ScreenInitiativeTests(unittest.TestCase):
     """验证用户状态变化能够阻止错误打扰，模型不能突破投递规则。"""
+
+    def setUp(self):
+        """无参数；事实接口与模型配置只使用测试替身，禁止访问运行服务与生产凭据。"""
+        facts = patch("screenInitiative.screenInitiative.facts_client")
+        self.facts = facts.start().return_value
+        self.addCleanup(facts.stop)
+        self.facts.presence.return_value = {}
+        paths = patch("screenInitiative.screenModel.model_config",
+                      side_effect=lambda root, name: Path(root) / "config" / name)
+        paths.start()
+        self.addCleanup(paths.stop)
 
     def make_config(self):
         """无参数；返回非安静时段的测试配置，不影响生产设置。"""
