@@ -13,10 +13,20 @@ class SkillQualityGate:
         """transcript 含 evidence 工具回执列表；require_evidence 控制是否要求原文引用。"""
         # 证据来源有两类：会话工具回执（status=returned 前缀）和后台任务回执正文；
         # 两类都必须是本轮素材原文，引用仍要逐字命中，避免把格式正确当成事实正确。
+        # 失败回执（status=error / ok:false / 非零退出码）一律不能作为"操作已跑通"的依据。
         self.evidence = [row for row in (transcript or {}).get("evidence", [])
-                         if isinstance(row, str) and row.strip()
-                         and not re.search(r'"(?:ok|success)"\s*:\s*false|"exitCode"\s*:\s*-[1-9]|"exitCode"\s*:\s*[1-9]', row)]
+                         if isinstance(row, str) and row.strip() and not self._failed(row)]
         self.required = bool(require_evidence)
+
+    def _failed(self, row):
+        """row 为一条证据原文；返回它是否代表失败或未确认的回执。"""
+        if re.match(r"^\s*status\s*=\s*(?!returned)\w+", row, re.I):
+            return True
+        if re.search(r'"(?:ok|success)"\s*:\s*false', row):
+            return True
+        if re.search(r'"exitCode"\s*:\s*-?[1-9]', row):
+            return True
+        return False
 
     def review_content(self, content, fallback=False):
         """content 为完整技能正文；fallback 表示使用降级模型；返回需要暂存审查的原因。"""
