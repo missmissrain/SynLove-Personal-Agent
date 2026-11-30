@@ -32,9 +32,12 @@ class ReminderService:
         sent = 0
         for key, text, _, daily in rows:
             try:
-                ok = bool(sender and sender(text).get("ok"))
-            except Exception:
+                result = sender(text) if sender else {"ok": False, "detail": "未配置提醒接收通道"}
+                ok, detail = bool(result.get("ok")), str(result.get("detail", ""))[:120]
+            except Exception as error:
                 ok = False
+                detail = f"{type(error).__name__}: {error}"[:120]
+            print(f"[提醒] #{key} {now} 推送{'成功' if ok else '失败'}：{detail}", flush=True)
             if not ok:
                 continue
             next_at = (time.strftime("%Y-%m-%d", time.localtime(time.time() + 86400))
