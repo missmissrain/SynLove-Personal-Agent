@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from pluginService.plugins.reminders.Plugin import Plugin
 from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
+from pluginService.plugins.reminders.ReminderScheduler import ReminderScheduler
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
 from microServices.McpWorker import McpWorker
@@ -134,3 +135,26 @@ class ReminderPluginTests(unittest.TestCase):
         self.assertEqual(service.fire_due(), 0)
         self.assertEqual(self.repo.pending(), [])
         self.assertEqual(self.repo.snapshot()["events"][0]["id"], key)
+
+    def test_scheduler_failure_retry_and_daily_rollover(self):
+        """固定时钟下，失败保持 pending，成功的一次性和每日提醒各只推进一次。"""
+        one = self.repo.add("一次", "2000-01-01 00:00:00", None, "2000-01-01 00:00:00")
+        daily = self.repo.add("每日", "2000-01-01 00:00:00", "08:30", "2000-01-01 00:00:00")
+        sender = lambda text, key, expires: {"ok": False}
+        scheduler = ReminderScheduler(self.repo, sender, clock=lambda: self.now)
+        self.assertEqual(scheduler.fire_due(), 0)
+        self.assertEqual({row[0] for row in self.repo.pending()}, {one, daily})
+        calls = []
+
+        def successful(text, key, expires):
+            """记录投递参数并返回成功回执。"""
+            calls.append((text, key, expires))
+            return {"ok": True, "state": "queued"}
+
+        scheduler.sender = successful
+        self.assertEqual(scheduler.fire_due(), 2)
+        self.assertEqual(len(calls), 2)
+        remaining = self.repo.pending()
+        self.assertEqual([row[0] for row in remaining], [daily])
+        self.assertEqual(remaining[0][2], "2030-01-02 08:30:00")
+        self.assertEqual(self.repo.snapshot()["events"][0]["id"], daily)

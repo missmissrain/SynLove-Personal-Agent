@@ -8,6 +8,7 @@ import re
 import time
 from pathlib import Path
 from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
+from pluginService.plugins.reminders.ReminderScheduler import ReminderScheduler
 
 
 class Plugin:
@@ -23,6 +24,10 @@ class Plugin:
     def capabilities(self):
         """无参数；返回插件提供的能力名。"""
         return ["reminders"]
+
+    def fire_due(self, sender=None):
+        """sender 为投递适配器；扫描并推进到期提醒，返回成功数量。"""
+        return ReminderScheduler(self.repo, sender, self.clock).fire_due()
 
     def handle(self, action, payload):
         """action 为应用动作；payload 为参数；内部迁移桥动作不注册为 MCP 工具。"""

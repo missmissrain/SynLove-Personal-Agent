@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from channels.QqDeliveryClient import QqDeliveryClient
+from pluginService.plugins.reminders.ReminderScheduler import ReminderScheduler
 
 
 class ReminderService:
@@ -25,21 +26,21 @@ class ReminderService:
 
     def fire_due(self):
         """无参数；成功投递后推进记录，失败保留 pending；旧调度语义暂时保持。"""
+        sender = self.sender or self._sender()
+        if not hasattr(self.app, "_plugin"):
+            return self._fire_compat(sender)
+        plugin = self.app._plugin(self.app.loader.get("reminders"))
+        adapter = (lambda text, key, expires: sender(text)) if sender else None
+        return plugin.fire_due(adapter)
+
+    def _fire_compat(self, sender):
+        """sender 为兼容测试桥的投递器；通过旧应用动作完成一次迁移期回执。"""
         now = time.strftime("%Y-%m-%d %H:%M:%S")
         rows = self.app.invoke("reminders", "pending", {"now": now})
-        if not rows:
-            return 0
-        sender = self.sender or self._sender()
         sent = 0
         for key, text, _, daily in rows:
-            try:
-                result = sender(text) if sender else {"ok": False, "detail": "未配置提醒接收通道"}
-                ok, detail = bool(result.get("ok")), str(result.get("detail", ""))[:120]
-            except Exception as error:
-                ok = False
-                detail = f"{type(error).__name__}: {error}"[:120]
-            print(f"[提醒] #{key} {now} 推送{'成功' if ok else '失败'}：{detail}", flush=True)
-            if not ok:
+            result = sender(text) if sender else {"ok": False}
+            if not isinstance(result, dict) or result.get("ok") is not True:
                 continue
             next_at = (time.strftime("%Y-%m-%d", time.localtime(time.time() + 86400))
                        + " " + daily + ":00") if daily else None

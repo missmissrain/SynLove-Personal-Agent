@@ -1,7 +1,7 @@
 {
   "name": "reminders", "version": "0.1.0", "entry": "Plugin.py",
   "capabilities": ["reminders"], "enabled": true,
-  "description": "持久提醒增删查与只读展示；调度投递仍由迁移期旧入口承担。",
+  "description": "持久提醒增删查、只读展示和到期调度规则；投递由 Channels 注入。",
   "tools": [
     {"name": "remind_add", "action": "add", "resultMode": "mcp",
       "description": "创建持久提醒；时间三选一，到期投递仍可能因通道离线延迟。",
