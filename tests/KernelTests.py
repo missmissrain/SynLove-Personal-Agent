@@ -1,0 +1,146 @@
+"""功能：内核五层的契约测试——存储、仓储、进程、服务目录、终端网关。
+
+注册参数：无；使用临时库、临时目录与桩对象，不访问网络、不启动真实终端。
+"""
+
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from kernel.process.ProcessManager import ProcessManager, ProcessSpec
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.storage.Repository import Repository
+from kernel.storage.SqlDatabase import SqlDatabase
+from kernel.terminal.TerminalGateway import TerminalGateway
+from services.HttpJson import JsonHttpClient as LegacyClient
+from kernel.transport.HttpJson import JsonHttpClient as KernelClient
+
+
+class SqlStorageTests(unittest.TestCase):
+    """连接、事务、只读与仓储原语。"""
+
+    def test_migrate_and_repository_roundtrip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            database = SqlDatabase(Path(tmp) / "kernel.sqlite")
+            database.migrate(["CREATE TABLE IF NOT EXISTS items (id TEXT PRIMARY KEY, value TEXT)"])
+            repository = Repository(database)
+            repository.execute("INSERT INTO items (id, value) VALUES (?, ?)", ("a", "1"))
+            self.assertEqual(repository.scalar("SELECT value FROM items WHERE id=?", ("a",)), "1")
+            self.assertEqual(repository.query("SELECT id, value FROM items"), [{"id": "a", "value": "1"}])
+
+    def test_read_only_rejects_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "kernel.sqlite"
+            SqlDatabase(path).migrate(["CREATE TABLE IF NOT EXISTS t (id TEXT)"])
+            with self.assertRaises(Exception):
+                with SqlDatabase(path, read_only=True).session() as connection:
+                    connection.execute("INSERT INTO t (id) VALUES ('x')")
+
+    def test_transaction_rolls_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            database = SqlDatabase(Path(tmp) / "kernel.sqlite")
+            database.migrate(["CREATE TABLE IF NOT EXISTS t (id TEXT)"])
+            with self.assertRaises(RuntimeError):
+                with database.session() as connection:
+                    connection.execute("INSERT INTO t (id) VALUES ('x')")
+                    raise RuntimeError("boom")
+            self.assertEqual(Repository(database).query("SELECT id FROM t"), [])
+
+
+class ProcessManagerTests(unittest.TestCase):
+    """进程唤起、状态与停止。"""
+
+    def test_spawn_status_stop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = ProcessManager(tmp)
+            spec = ProcessSpec("sleeper", [sys.executable, "-c", "import time; time.sleep(5)"])
+            manager.spawn(spec)
+            self.assertTrue(manager.status("sleeper")["running"])
+            self.assertTrue(manager.stop("sleeper", timeout=5))
+            self.assertFalse(manager.status("sleeper")["running"])
+
+    def test_ensure_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = ProcessManager(tmp)
+            spec = ProcessSpec("idle", [sys.executable, "-c", "import time; time.sleep(5)"])
+            first = manager.ensure(spec)
+            second = manager.ensure(spec)
+            self.assertEqual(first, second)
+            manager.stop("idle", timeout=5)
+
+
+class ServiceCatalogTests(unittest.TestCase):
+    """注册表与看门狗合并，注册表优先。"""
+
+    class _Registry:
+        DEFAULTS = {"core": {"port": 8790}, "state": {"port": 8798}}
+
+        def get_service(self, name):
+            ports = {"core": 8790, "state": 8798}
+            return {"port": ports[name], "baseURL": "http://127.0.0.1:%s/v1" % ports[name],
+                    "timeoutSeconds": 120, "healthPath": "/health"}
+
+    def test_merge_prefers_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config" / "watchdog.json").write_text(
+                '{"services": [{"name": "core", "port": 8790, "task": "SynLove-CoreService"},'
+                ' {"name": "fleet", "url": "http://127.0.0.1:17864/health"}]}', encoding="utf-8")
+            catalog = ServiceCatalog(root, registry=self._Registry())
+            self.assertEqual(catalog.port("core"), 8790)
+            self.assertEqual(catalog.get("core")["task"], "SynLove-CoreService")
+            self.assertEqual(catalog.port("fleet"), 17864)
+            self.assertEqual(catalog.health_url("fleet"), "http://127.0.0.1:17864/health")
+
+    def test_unknown_service_raises(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = ServiceCatalog(Path(tmp), registry=self._Registry())
+            with self.assertRaises(KeyError):
+                catalog.get("notExist")
+
+
+class TerminalGatewayTests(unittest.TestCase):
+    """指令出口统一封装超时与错误语义。"""
+
+    class _Client:
+        def __init__(self, reply=None, error=None):
+            self.reply = reply or {"ok": True}
+            self.error = error
+            self.calls = []
+
+        def execute_command(self, device, command, wait_seconds=None):
+            self.calls.append((device, command, wait_seconds))
+            if self.error:
+                raise self.error
+            return self.reply
+
+    def test_dispatch_passes_kind_and_params(self):
+        gateway = TerminalGateway(Path("."))
+        client = self._Client({"ok": True, "stdout": "hi"})
+        with patch.object(TerminalGateway, "client", return_value=client):
+            reply = gateway.dispatch("phone", "shell.exec", {"command": "echo hi"})
+        self.assertTrue(reply["ok"])
+        self.assertEqual(client.calls[0][1], {"type": "shell.exec", "command": "echo hi"})
+
+    def test_dispatch_wraps_error(self):
+        gateway = TerminalGateway(Path("."))
+        client = self._Client(error=OSError("refused"))
+        with patch.object(TerminalGateway, "client", return_value=client):
+            with self.assertRaises(RuntimeError) as context:
+                gateway.dispatch("phone", "device.probe")
+        self.assertIn("device=phone", str(context.exception))
+
+
+class ReExportTests(unittest.TestCase):
+    """迁移后原导入路径必须仍然指向同一实现。"""
+
+    def test_http_json_identity(self):
+        self.assertIs(LegacyClient, KernelClient)
+
+
+if __name__ == "__main__":
+    unittest.main()
