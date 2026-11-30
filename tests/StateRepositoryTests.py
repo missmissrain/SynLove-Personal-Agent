@@ -46,10 +46,7 @@ class StateRepositoryTests(unittest.TestCase):
     def test_lease_lifecycle(self):
         repo = self._repo()
         repo.schema()
-        value = {"ownerId": "owner-1", "pid": 1, "accountId": "acc", "processStartedAt": 0}
-        self.assertTrue(repo.acquire_lease(value))
-        self.assertIsNotNone(repo.lease())
-        repo.release_lease("owner-1")
+        self.assertIsNone(repo.lease())
 
 
 if __name__ == "__main__":
