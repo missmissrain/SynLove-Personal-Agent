@@ -11,6 +11,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from microServices.McpAdapter import McpAdapter
+
 
 class ObservationServiceTests(unittest.TestCase):
     """观测服务最小回归。"""
@@ -20,8 +22,8 @@ class ObservationServiceTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         os.environ["SYNLOVE_OBSERVATION_DB"] = str(Path(self.temp.name) / "observation.db")
         import importlib
-        from observation import observationService
-        self.service = importlib.reload(observationService)
+        from facts.observation import ObservationRpc
+        self.service = importlib.reload(ObservationRpc)
 
     def tearDown(self):
         """清理临时目录和环境变量。"""
@@ -45,6 +47,24 @@ class ObservationServiceTests(unittest.TestCase):
         self.assertFalse(self.call("observation_append", {"record": record})["inserted"])
         self.assertEqual(self.call("observation_snapshot", {})["count"], 1)
         self.assertEqual(len(self.call("observation_recent", {"limit": 10})["records"]), 1)
+
+    def test_worker_uses_existing_database_and_rejects_oversized_records(self):
+        """无参数；真实 Worker 读到已有观测，拒绝超限记录且数据库保持原样。"""
+        record = {"eventId": "old-event", "kind": "tool", "at": "2026-11-30T00:00:00Z"}
+        self.call("observation_append", {"record": record})
+        root = Path(__file__).resolve().parents[1]
+        env = {"SYNLOVE_OBSERVATION_DB": str(Path(self.temp.name) / "observation.db")}
+
+        def worker_call(name, args):
+            """name、args 为观测工具及参数；使用独立 Worker 执行。"""
+            return McpAdapter(root, "observation", 15, env).call({
+                "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                "params": {"name": name, "arguments": args},
+            })["result"]
+
+        self.assertEqual(worker_call("observation_recent", {})["structuredContent"], {"records": [record]})
+        self.assertTrue(worker_call("observation_append", {"record": {"data": "测试" * 3000}})["isError"])
+        self.assertEqual(self.call("observation_snapshot", {}), {"count": 1, "latest": record["at"]})
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@
 """
 
 from facts.qq.QqRepository import QqRepository
+from facts.FactToolRpc import FactToolRpc
 
 TOOLS = [
     {"name": "qq_enqueue", "description": "幂等加入 QQ 出站队列。",
@@ -35,24 +36,4 @@ TOOLS = [
     {"name": "qq_snapshot", "description": "读取 QQ 状态快照。",
      "inputSchema": {"type": "object"}},
 ]
-TOOL_ACTIONS = {tool["name"]: tool["name"][3:] for tool in TOOLS}
-
-
-def handle(message, repository=None):
-    """message 为 MCP JSON-RPC；repository 为可选仓储；返回原有协议响应。"""
-    method = message.get("method")
-    key = message.get("id")
-    if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": key, "result": {"tools": TOOLS}}
-    if method == "tools/call":
-        params = message.get("params") or {}
-        try:
-            name = params.get("name")
-            action = TOOL_ACTIONS.get(name)
-            if action is None:
-                raise ValueError("未知 QQ 状态工具")
-            result = getattr(repository or QqRepository(), action)(params.get("arguments") or {})
-            return {"jsonrpc": "2.0", "id": key, "result": {"structuredContent": result}}
-        except Exception as error:
-            return {"jsonrpc": "2.0", "id": key, "result": {"isError": True, "content": [{"type": "text", "text": str(error)}]}}
-    return {"jsonrpc": "2.0", "id": key, "result": {}}
+handle = FactToolRpc(TOOLS, "qq_", QqRepository).handle
