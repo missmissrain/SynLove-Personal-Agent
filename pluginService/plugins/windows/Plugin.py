@@ -15,7 +15,7 @@ class Plugin:
 
     def __init__(self, root=None):
         """root 为仓库根；不传时按本文件位置推断。"""
-        self.root = Path(root).resolve() if root else Path(__file__).resolve().parents[3]
+        self.root = Path(root).resolve() if root else Path(__file__).resolve().parents[4]
         self._impl = None
 
     def capabilities(self):

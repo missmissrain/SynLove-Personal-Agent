@@ -7,8 +7,8 @@
 
 from pathlib import Path
 
-from pluginService.PluginLoader import PluginLoader
-from pluginService.PluginModule import PluginModule
+from pluginService.service.PluginLoader import PluginLoader
+from pluginService.service.PluginModule import PluginModule
 
 
 class PluginServiceApp:
@@ -27,14 +27,7 @@ class PluginServiceApp:
     def handle(self, name, action, payload=None):
         """name 为插件名；action 为动作；payload 为参数；返回统一回执。"""
         try:
-            manifest = self.loader.get(name)
-        except KeyError:
-            return {"ok": False, "error": "未登记的插件：" + str(name)}
-        if not manifest.enabled:
-            return {"ok": False, "error": "插件已禁用：" + name}
-        try:
-            plugin = self._plugin(manifest)
-            result = plugin.handle(action, payload or {})
+            result = self.invoke(name, action, payload or {})
         except NotImplementedError as error:
             return {"ok": False, "error": str(error)}
         except Exception as error:  # noqa: BLE001
@@ -42,6 +35,13 @@ class PluginServiceApp:
         if isinstance(result, dict):
             return result
         return {"ok": True, "result": result}
+
+    def invoke(self, name, action, payload):
+        """name/action 为已注册调用目标；payload 为参数；异常交统一 MCP 层处理。"""
+        manifest = self.loader.get(name)
+        if not manifest.enabled:
+            raise ValueError("插件已禁用：" + name)
+        return self._plugin(manifest).handle(action, payload)
 
     def _plugin(self, manifest):
         """manifest 为清单；返回已实例化插件（按名称缓存）。"""

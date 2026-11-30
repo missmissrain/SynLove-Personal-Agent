@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
 sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
 from services.LogBus import bind, capture_stdio, install_excepthook  # noqa: E402
-from plugins.PluginService import PluginService  # noqa: E402
+from pluginService.service.PluginService import PluginService  # noqa: E402
 
 LOG = bind("plugins", ROOT)
 capture_stdio("plugins", ROOT)

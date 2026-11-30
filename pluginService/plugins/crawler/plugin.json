@@ -1,11 +1,50 @@
 {
   "name": "crawler",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "entry": "Plugin.py",
   "capabilities": [
     "crawler"
   ],
   "enabled": true,
-  "description": "网页采集适配",
-  "source": "microServices.CrawlerAdapter"
+  "description": "公开网页正文与 RSS/Atom 采集",
+  "tools": [
+    {
+      "name": "crawler_fetch",
+      "action": "raw",
+      "description": "抓取公开HTTP(S)网页；拒绝私网地址、重定向和超过2MiB的响应。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {"type": "string", "minLength": 1},
+          "mode": {"type": "string", "enum": ["http"]},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50}
+        },
+        "required": ["url"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "crawler_text",
+      "action": "fetch",
+      "description": "抓取公开网页并提取正文，返回总字符数和截断标记。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"url": {"type": "string", "minLength": 1}, "maxChars": {"type": "integer", "minimum": 1, "maximum": 2000000}},
+        "required": ["url"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "crawler_feed",
+      "action": "feed",
+      "description": "抓取配置的 RSSHub 路由或公开 RSS/Atom 地址。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {"route": {"type": "string", "minLength": 1}, "limit": {"type": "integer", "minimum": 1, "maximum": 50}},
+        "required": ["route"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "skills": [{"name": "usage", "path": "skills/Usage.md", "description": "网页与订阅源采集的工具选择、返回值和限制"}]
 }

@@ -23,7 +23,8 @@ from http.server import ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from microServices.CrawlerAdapter import CrawlerAdapter
+from kernel.transport.HttpText import HttpText
+from pluginService.plugins.crawler.Plugin import Plugin as CrawlerPlugin
 from microServices.McpAdapter import McpAdapter
 from microServices.ReportBundle import ReportBundle
 from microServices.ArtifactStore import ArtifactStore
@@ -77,13 +78,16 @@ class MicroServiceStressTests(unittest.TestCase):
 
     def test_all_actual_worker_tool_discovery(self):
         """无参数；六类真实Worker均可列出工具，无任何工具执行或模型调用。"""
-        counts = {"reminders": 3, "digest": 2, "video": 1, "history": 2, "coding": 2, "crawler": 1}
+        counts = {"reminders": 3, "digest": 2, "video": 1, "history": 2, "coding": 2, "crawler": 3}
         for name, count in counts.items():
             with self.subTest(name=name):
                 result = McpAdapter(ROOT, name, 15, {
                     "SYNLOVE_SERVICE_DATA_DIR": str(self.root / name)}).call({
                         "jsonrpc": "2.0", "id": 1, "method": "tools/list"})
                 self.assertEqual(len(result["result"]["tools"]), count)
+                if name == "crawler":
+                    self.assertEqual({tool["name"] for tool in result["result"]["tools"]},
+                                     {"crawler_fetch", "crawler_text", "crawler_feed"})
 
     def test_parallel_same_request_runs_once(self):
         """无参数；60次并发提交同一写请求，业务只执行一次，服务之后仍能响应。"""
@@ -157,14 +161,13 @@ class MicroServiceStressTests(unittest.TestCase):
 
     def test_crawler_rejects_private_and_browser(self):
         """无参数；公开域名解析到私网也拒绝，浏览器不能绕过网络边界。"""
-        crawler = CrawlerAdapter(ROOT)
+        crawler = CrawlerPlugin(ROOT)
         with patch("socket.getaddrinfo", return_value=[
                 (2, 1, 6, "", ("127.0.0.1", 443))]):
             with self.assertRaises(ValueError):
-                crawler.validate_url("https://example.com")
+                HttpText().validate_url("https://example.com")
         with self.assertRaisesRegex(ValueError, "浏览器"):
-            crawler.handle({"id": 1, "method": "tools/call", "params": {
-                "name": "crawler_fetch", "arguments": {"url": "https://example.com", "mode": "browser"}}})
+            crawler.handle("raw", {"url": "https://example.com", "mode": "browser"})
 
     def test_partial_upload_has_no_orphan(self):
         """无参数；上传中断不留下看似成功的文件。"""

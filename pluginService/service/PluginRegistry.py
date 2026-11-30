@@ -1,7 +1,8 @@
-"""功能：插件登记表。只描述插件怎么做，不关心 HTTP 与调度。
+"""功能：尚未迁移插件的旧 HTTP 兼容登记表；新工具统一通过 PluginMcp 注册。
 
 注册参数 root 为主项目 Path、config 为可选配置；默认读 config/plugins.json。
 每项登记 name、module、class、description；启动时实例化一次，全部失败都明确报错。
+所有插件迁移完成后删除本兼容类，不再向此登记表添加插件。
 """
 import importlib
 import json
@@ -27,6 +28,8 @@ class PluginRegistry:
             class_name = str(item.get("class") or "").strip()
             if not name or not module_name or not class_name:
                 raise ValueError("插件登记缺少 name/module/class")
+            if (module_name, class_name) == ("plugins.crawl.CrawlPlugin", "CrawlPlugin"):
+                module_name, class_name = "pluginService.plugins.crawler.Plugin", "Plugin"
             module = importlib.import_module(module_name)
             factory = getattr(module, class_name)
             self.plugins[name] = factory(self.root, item.get("config") or {})

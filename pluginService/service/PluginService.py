@@ -1,0 +1,39 @@
+"""功能：插件服务唯一 HTTP 监听与装配。
+实现：公共 MCP 层注册插件；HTTP 处理器单独分文件，保留迁移期旧路由。
+注册参数：root 为项目根；host/port 默认读取既有插件配置，仅允许本机监听。
+"""
+from functools import partial
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+import threading
+from pluginService.service.PluginRegistry import PluginRegistry
+from pluginService.service.PluginHttpHandler import PluginHttpHandler
+from pluginService.service.PluginServiceApp import PluginServiceApp
+from pluginService.service.mcp.PluginMcp import PluginMcp
+
+
+class PluginService:
+    """公共服务壳，插件不得自行创建另一套协议入口。"""
+
+    def __init__(self, root, host=None, port=None):
+        """root 为项目根；host/port 可覆盖监听配置，0 为随机端口。"""
+        self.registry = PluginRegistry(root)
+        self.host = host or self.registry.host
+        if self.host not in ("127.0.0.1", "localhost"):
+            raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
+        self.port = int(self.registry.port if port is None else port)
+        self.mcp = PluginMcp(PluginServiceApp(Path(root) / "pluginService"))
+        self.server = None
+
+    def serve_forever(self):
+        """无参数；阻塞监听，处理器只委托同一公共层。"""
+        server = ThreadingHTTPServer(
+            (self.host, self.port), partial(PluginHttpHandler, service=self))
+        server.daemon_threads = True
+        self.server = server
+        server.serve_forever()
+
+    def start(self):
+        """无参数；后台启动并返回实例，生命周期由外层运行时管理。"""
+        threading.Thread(target=self.serve_forever, daemon=True, name="SynLovePlugins").start()
+        return self

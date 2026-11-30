@@ -207,8 +207,8 @@ class ServiceHost:
                         "youtube.com", "youtu.be", "weibo.com", "zhihu.com"])
                     if not any(host == name or host.endswith("." + name) for name in allowed):
                         raise ValueError("该视频域名不在服务端allowedVideoHosts中；可以先上传视频文件")
-                    from microServices.CrawlerAdapter import CrawlerAdapter
-                    CrawlerAdapter(self.root).validate_url(target)
+                    from kernel.transport.HttpText import HttpText
+                    HttpText().validate_url(target)
             self.adapter = McpAdapter(self.root, self.name, self.cfg["timeoutSeconds"], self.worker_environment())
             if self.closed.is_set():
                 raise RuntimeError("服务正在关闭，任务未执行")

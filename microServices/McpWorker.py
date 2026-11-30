@@ -36,8 +36,10 @@ class McpWorker:
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": BusinessSnapshot(self.name, ROOT).read_snapshot()}
         if self.name == "crawler":
-            from microServices.CrawlerAdapter import CrawlerAdapter
-            return CrawlerAdapter(ROOT).handle(message)
+            from pluginService.service.PluginServiceApp import PluginServiceApp
+            from pluginService.service.mcp.PluginMcp import PluginMcp
+            return PluginMcp(PluginServiceApp(ROOT / "pluginService")).handle(
+                {"jsonrpc": "2.0", **message}, allowed_plugin="crawler")
         if self.name == "coding":
             from microServices.CodingAdapter import CodingAdapter
             return CodingAdapter(ROOT).handle(message)

@@ -7,5 +7,21 @@
   ],
   "enabled": true,
   "description": "桌面窗口查询与操作",
-  "source": "plugins.windows"
+  "source": "plugins.windows",
+  "tools": [
+    {
+      "name": "windows_tools",
+      "action": "tools",
+      "description": "列出桌面终端提供的 MCP 工具；不执行桌面操作。",
+      "inputSchema": {"type": "object", "additionalProperties": false}
+    },
+    {
+      "name": "windows_call",
+      "resultMode": "mcp",
+      "action": "call",
+      "description": "调用已连接桌面终端的指定 MCP 工具。",
+      "inputSchema": {"type": "object", "properties": {"tool": {"type": "string", "minLength": 1}, "arguments": {"type": "object"}}, "required": ["tool"], "additionalProperties": false}
+    }
+  ],
+  "skills": [{"name": "usage", "path": "skills/Usage.md", "description": "桌面工具发现与操作规则"}]
 }

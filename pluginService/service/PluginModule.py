@@ -20,6 +20,8 @@ class PluginModule:
     def load(self):
         """无参数；返回 Plugin 实例，失败抛 ValueError。"""
         path = self.directory / self.manifest.entry
+        if not path.resolve().is_relative_to(self.directory.resolve()):
+            raise ValueError("插件入口越界：" + self.manifest.name)
         if not path.is_file():
             raise ValueError("插件入口不存在：" + str(path))
         module_name = "plugin_entry_" + self.manifest.name

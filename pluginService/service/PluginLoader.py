@@ -7,26 +7,7 @@
 
 import json
 from pathlib import Path
-
-
-class PluginManifest:
-    """单个插件的声明；不可变，加载后只读。"""
-
-    def __init__(self, name, version, entry, capabilities, enabled, description=""):
-        """name 为插件名；version 为版本；entry 为入口文件名；capabilities 为能力名列表；
-        enabled 控制是否装配；description 为中文说明。"""
-        self.name = str(name)
-        self.version = str(version)
-        self.entry = str(entry)
-        self.capabilities = list(capabilities or [])
-        self.enabled = bool(enabled)
-        self.description = str(description or "")
-
-    def as_dict(self):
-        """无参数；返回可序列化字典。"""
-        return {"name": self.name, "version": self.version, "entry": self.entry,
-                "capabilities": list(self.capabilities), "enabled": self.enabled,
-                "description": self.description}
+from pluginService.service.PluginManifest import PluginManifest
 
 
 class PluginLoader:
@@ -68,7 +49,10 @@ class PluginLoader:
         entry = str(raw.get("entry") or self.default_entry)
         if name != directory.name:
             raise ValueError("插件目录名与清单不一致：%s != %s" % (directory.name, name))
-        if not (directory / entry).is_file():
+        path = (directory / entry).resolve()
+        if directory.resolve().parent != self.plugins_dir.resolve() or not path.is_relative_to(directory.resolve()):
+            raise ValueError("插件入口必须位于自己的目录：" + name)
+        if not path.is_file():
             raise ValueError("插件入口不存在：%s/%s" % (directory.name, entry))
         version = raw.get("version")
         if not isinstance(version, str) or not version.strip():
@@ -77,4 +61,5 @@ class PluginLoader:
         if not isinstance(capabilities, list):
             raise ValueError("capabilities 必须是数组：" + name)
         return PluginManifest(name, version, entry, capabilities,
-                              raw.get("enabled", True), raw.get("description", ""))
+                              raw.get("enabled", True), raw.get("description", ""),
+                              raw.get("tools", []), raw.get("skills", []))

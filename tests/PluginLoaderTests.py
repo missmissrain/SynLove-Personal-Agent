@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pluginService.PluginLoader import PluginLoader
+from pluginService.service.PluginLoader import PluginLoader
 
 
 def _plugin(root, name, create=True, **overrides):
