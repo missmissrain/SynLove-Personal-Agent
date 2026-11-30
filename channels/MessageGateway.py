@@ -26,7 +26,7 @@ class MessageGateway:
         """payload为入站字典；交给 agent 生成回复后再按原通道分发，返回处理结果。"""
         envelope = MessageEnvelope.from_dict(payload)
         envelope.meta = {key: value for key, value in envelope.meta.items()
-                         if key not in ("officialQq", "allowWakeupFallback")}
+                         if key not in ("officialQq", "allowWakeupFallback", "deliveryId", "deliveryExpiry")}
         started = time.time()
         if self.agent is None:
             raise RuntimeError("消息网关未注入推理入口")
@@ -46,7 +46,9 @@ class MessageGateway:
 
     def dispatch_text(self, channel, target, text, meta=None):
         """channel/target/text 为纯文本外发（主动消息）；返回发送结果。"""
-        envelope = MessageEnvelope(channel, sender=target, text=text, meta=meta or {})
+        meta = {key: value for key, value in meta.items()
+                if key not in ("deliveryId", "deliveryExpiry")} if isinstance(meta, dict) else {}
+        envelope = MessageEnvelope(channel, sender=target, text=text, meta=meta)
         value = self.dispatch(envelope, text)
         self._record("outbound", envelope, len(text), time.time())
         return value

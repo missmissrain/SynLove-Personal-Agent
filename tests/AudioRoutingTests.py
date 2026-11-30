@@ -7,7 +7,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from voiceRouting.AudioRoutePolicy import AudioRoutePolicy
 from voiceRouting.AudioRouteService import AudioRouteService
 from voiceRouting.AudioRouteStore import AudioRouteStore
@@ -185,7 +185,9 @@ class AudioRoutingTests(unittest.TestCase):
             terminal.observe_device.side_effect = lambda key, args: self.states[key]
             service = AudioRouteService(root, terminal)
             before = service.store.read_state()
-            route = service.handle_request({"action": "status"})["route"]
+            with patch("voiceRouting.AudioRouteService.facts_client") as facts:
+                facts.return_value.presence.return_value = {}
+                route = service.handle_request({"action": "status"})["route"]
             self.assertEqual(service.store.read_state(), before)
             terminal.queue_text.assert_not_called()
             self.assertTrue(service.ask_target(route)["asked"])

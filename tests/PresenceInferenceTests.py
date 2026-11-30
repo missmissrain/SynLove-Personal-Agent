@@ -2,7 +2,7 @@
 import tempfile
 import time
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from screenInitiative.PresenceInference import PresenceInference
 from screenInitiative.screenInitiative import ScreenInitiative
 from screenInitiative.screenPolicy import ScreenPolicy
@@ -86,8 +86,9 @@ class PresenceInferenceTests(unittest.TestCase):
                              "b": self.make_state(10100, 0, media=True)})
         self.assertEqual(result["state"], "unknown")
 
-    def test_presence_runs_during_cooldown_without_model_or_camera(self):
-        """冷却期间仍查询轻量状态，不截图、不调用视觉或语音模型。"""
+    @patch("screenInitiative.screenInitiative.facts_client")
+    def test_presence_runs_during_cooldown_without_model_or_camera(self, facts):
+        """facts 为事实服务替身；冷却期间仍更新轻量在场证据。"""
         with tempfile.TemporaryDirectory() as folder:
             terminal, model, pipe = Mock(), Mock(), Mock()
             terminal.list_devices.return_value = [
@@ -100,13 +101,15 @@ class PresenceInferenceTests(unittest.TestCase):
                    "minChatIntervalSeconds": 1800, "presenceIntervalSeconds": 90}
             worker.tick_once(cfg)
             self.assertEqual(worker.state["presence"]["deviceId"], "a")
+            facts.return_value.update_presence_section.assert_called_once()
             self.assertEqual(worker.status["state"], "quietOrCooldown")
             terminal.read_frame.assert_not_called()
             model.decide_screen.assert_not_called()
             pipe.process_reply.assert_not_called()
 
-    def test_new_sample_is_not_misread_as_future_after_slow_network(self):
-        """采样开始与结束间隔超过5秒时，使用完成时间验证返回状态。"""
+    @patch("screenInitiative.screenInitiative.facts_client")
+    def test_new_sample_is_not_misread_as_future_after_slow_network(self, facts):
+        """facts 为事实服务替身；使用采样完成时间校验返回状态。"""
         with tempfile.TemporaryDirectory() as folder:
             terminal = Mock()
             terminal.list_devices.return_value = [
@@ -116,6 +119,7 @@ class PresenceInferenceTests(unittest.TestCase):
             result = worker.update_presence({"devices": ["a"]}, terminal, ScreenPolicy({}),
                                             time.time() - 20, force=True)
             self.assertEqual(result["state"], "known")
+            facts.return_value.update_presence_section.assert_called_once()
 
     def test_source_headphones_do_not_authorize_other_device_speaker(self):
         """采音设备有耳机不等于另一台输出设备可外放，不允许跨设备误用证据。"""

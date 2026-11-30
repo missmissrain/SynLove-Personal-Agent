@@ -4,7 +4,6 @@
 被动回复最多 1000 字，主动消息最多 160 字。失败抛 RuntimeError，不重试、不降级。
 """
 import time
-import urllib.error
 import uuid
 
 from kernel.transport.HttpJson import JsonHttpClient
@@ -35,7 +34,7 @@ class QqSender:
         msg_id = str(meta.get("msgId") or "").strip()
         if msg_id and self.admin_url:
             return self._reply_passive(meta, target, msg_id, text)
-        return self._send_initiative(target, text)
+        return self._send_initiative(target, text, meta.get("deliveryId"), meta.get("deliveryExpiry"))
 
     def _reply_passive(self, meta, target, msg_id, text):
         """meta/target/msg_id/text 为被动回复参数；返回回执，失败抛 RuntimeError。"""
@@ -44,23 +43,23 @@ class QqSender:
         admin = JsonHttpClient(base=self.admin_url, timeout=20)
         try:
             value = admin.request_json("POST", "/send", body)
-        except (urllib.error.URLError, OSError, ValueError) as error:
+        except (OSError, ValueError) as error:
             raise RuntimeError("QQ 被动回复失败：" + type(error).__name__)
         if not value.get("ok"):
             raise RuntimeError("QQ 被动回复失败：" + str(value.get("error") or "")[:120])
         return {"ok": True, "channel": "qq", "id": msg_id, "mode": "passive",
                 "state": value.get("state") or "pending"}
 
-    def _send_initiative(self, target, text):
-        """target 为收件人、text 为正文；走终端主动消息收件箱。"""
-        payload = {"id": uuid.uuid4().hex, "text": text.strip()[:160],
-                   "expiresAt": time.time() + 240}
+    def _send_initiative(self, target, text, ident=None, expires=None):
+        """target/text 为收件人与正文；ident/expires 可沿用主动计划的幂等键与时效。"""
+        payload = {"id": ident or uuid.uuid4().hex, "text": text.strip()[:160],
+                   "expiresAt": expires if expires is not None else time.time() + 150}
         if target:
             payload["user_id"] = target
         try:
             value = self.client.request_json("POST", "/v1/initiative/text", payload)
-        except (urllib.error.URLError, OSError, ValueError) as error:
+        except (OSError, ValueError) as error:
             raise RuntimeError("QQ 投递失败：" + type(error).__name__)
-        if not value.get("ok"):
+        if value.get("ok") is not True:
             raise RuntimeError("QQ 投递被拒绝")
         return {"ok": True, "channel": "qq", "id": payload["id"], "mode": "active", "state": "queued"}

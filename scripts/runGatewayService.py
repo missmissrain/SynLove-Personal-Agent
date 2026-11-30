@@ -58,14 +58,14 @@ def main():
     pipeline = VoicePipeline(registry=VoiceServiceRegistry(), agent=PrimaryAgentClient())
     active = threading.Event()
     # 判断在事实层（8802），这里只保留投递执行器。
-    initiative = InitiativeExecutor(ROOT, pipeline, audio_router=routes)
+    service = GatewayService(ROOT, host=config.get("host", "127.0.0.1"),
+                             port=int(config.get("port", 8805)),
+                             senders=senders, agent=AgentBridge())
+    initiative = InitiativeExecutor(ROOT, pipeline, service.gateway.relay, audio_router=routes)
     voice = VoiceGateway(pipeline=pipeline, activity=active, initiative=initiative,
                          audio_router=routes, listening_router=listening)
     threading.Thread(target=voice.serve_forever, daemon=True,
                      name="SynLoveVoiceInMessageService").start()
-    service = GatewayService(ROOT, host=config.get("host", "127.0.0.1"),
-                             port=int(config.get("port", 8805)),
-                             senders=senders, agent=AgentBridge())
     service.gateway.voice_inbound = VoiceInbound(audio_router)
     service.initiative = initiative
     service.activity = active

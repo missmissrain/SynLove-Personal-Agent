@@ -1,11 +1,9 @@
 """功能：事实服务的唯一客户端，主进程只通过它读写事实，不直接碰文件。
 
-注册参数base_url默认 127.0.0.1:8794，timeout为单次请求秒数；禁用系统代理。
+注册参数base_url默认 127.0.0.1:8802，timeout为单次请求秒数；禁用系统代理。
 失败时抛出 RuntimeError，由调用方决定降级；本类不做本地兜底，避免出现第二事实源。
 """
-import json
-import urllib.error
-import urllib.request
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class FactsClient:
@@ -15,7 +13,7 @@ class FactsClient:
         """base_url为事实服务地址；timeout为单次请求秒数。"""
         self.base_url = base_url.rstrip("/")
         self.timeout = float(timeout)
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self.http = JsonHttpClient(base=self.base_url, timeout=self.timeout, token=None)
 
     def healthy(self):
         """无参数；服务可用返回 True，不抛异常。"""
@@ -53,15 +51,19 @@ class FactsClient:
                               {"value": value or {}, "source": source})
         return reply.get("value") or {}
 
-    def _request(self, method, path, body=None):
-        """method/path/body为请求要素；返回解析后的 JSON，失败抛 RuntimeError。"""
-        data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
-        request = urllib.request.Request(self.base_url + path, data=data, method=method,
-                                         headers={"Content-Type": "application/json"})
+    def activation(self):
+        """无参数；返回主动激活状态。"""
+        return self._request("GET", "/v1/facts/activation").get("value") or {}
+
+    def activation_route(self, device):
+        """device 为原观察设备；查询当前可用投递路由。"""
+        return self._request("POST", "/v1/facts/activation/route", {"deviceId": device}, 5).get("value") or {}
+
+    def _request(self, method, path, body=None, timeout=None):
+        """method/path/body为请求要素；timeout 为可选请求超时；失败抛 RuntimeError。"""
         try:
-            with self.opener.open(request, timeout=self.timeout) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except (urllib.error.URLError, OSError, ValueError) as error:
+            return self.http.request_json(method, path, body, timeout=timeout)
+        except (OSError, ValueError) as error:
             raise RuntimeError("事实服务不可用：" + type(error).__name__)
 
 
