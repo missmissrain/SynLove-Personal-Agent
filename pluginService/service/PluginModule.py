@@ -6,16 +6,18 @@
 """
 
 import importlib.util
+import inspect
 import sys
 
 
 class PluginModule:
     """插件入口模块的加载器；一个实例只加载一个插件。"""
 
-    def __init__(self, manifest, directory):
-        """manifest 为 PluginManifest；directory 为插件目录。"""
+    def __init__(self, manifest, directory, root=None):
+        """manifest 为清单；directory 为插件目录；root 为注入的项目根。"""
         self.manifest = manifest
         self.directory = directory
+        self.root = root
 
     def load(self):
         """无参数；返回 Plugin 实例，失败抛 ValueError。"""
@@ -37,4 +39,5 @@ class PluginModule:
         plugin_class = getattr(module, "Plugin", None)
         if plugin_class is None:
             raise ValueError("插件缺少 Plugin 类：" + self.manifest.name)
-        return plugin_class()
+        params = inspect.signature(plugin_class).parameters
+        return plugin_class(root=self.root) if self.root is not None and "root" in params else plugin_class()

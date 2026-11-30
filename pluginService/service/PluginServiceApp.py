@@ -47,5 +47,5 @@ class PluginServiceApp:
         """manifest 为清单；返回已实例化插件（按名称缓存）。"""
         if manifest.name not in self._loaded:
             directory = self.loader.plugins_dir / manifest.name
-            self._loaded[manifest.name] = PluginModule(manifest, directory).load()
+            self._loaded[manifest.name] = PluginModule(manifest, directory, self.root.parent).load()
         return self._loaded[manifest.name]

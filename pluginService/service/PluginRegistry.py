@@ -30,6 +30,8 @@ class PluginRegistry:
                 raise ValueError("插件登记缺少 name/module/class")
             if (module_name, class_name) == ("plugins.crawl.CrawlPlugin", "CrawlPlugin"):
                 module_name, class_name = "pluginService.plugins.crawler.Plugin", "Plugin"
+            if (module_name, class_name) == ("plugins.windows.WindowsPlugin", "WindowsPlugin"):
+                module_name, class_name = "pluginService.plugins.windows.Plugin", "Plugin"
             module = importlib.import_module(module_name)
             factory = getattr(module, class_name)
             self.plugins[name] = factory(self.root, item.get("config") or {})

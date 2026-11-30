@@ -1,4 +1,4 @@
-"""功能：极简 MCP 客户端（streamable HTTP）。只做 initialize 与工具调用，不实现业务。
+"""功能：统一 MCP HTTP 通讯客户端，提供初始化、会话头与工具请求。
 
 注册参数 url 为 /mcp 地址、token 为可选 Bearer、timeout 为单次请求秒数。
 连接失败、协议错误、SSE 解析失败都抛 RuntimeError，不返回空结果冒充成功。

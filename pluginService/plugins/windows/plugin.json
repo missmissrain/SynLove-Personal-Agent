@@ -1,13 +1,12 @@
 {
   "name": "windows",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "entry": "Plugin.py",
   "capabilities": [
     "windows"
   ],
   "enabled": true,
   "description": "桌面窗口查询与操作",
-  "source": "plugins.windows",
   "tools": [
     {
       "name": "windows_tools",
