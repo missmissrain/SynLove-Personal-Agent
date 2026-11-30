@@ -9,8 +9,8 @@ import random
 
 import numpy as np
 
-from kwsTraining.LogMel import LogMel
-from kwsTraining.ProgressBar import DqtmBar
+from tools.offline.kwsTraining.LogMel import LogMel
+from tools.offline.kwsTraining.ProgressBar import DqtmBar
 
 
 class DatasetBuilder:

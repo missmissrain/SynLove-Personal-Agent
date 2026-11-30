@@ -1,4 +1,4 @@
-"""多说话人 TTS 合成器。
+"""离线多说话人 TTS 合成器。
 
 功能：用 sherpa-onnx 的 aishell3 VITS 模型合成中文语音，供 KWS 训练造数据。
 注册参数 config 为 KwsConfig；首次调用才加载模型，合成结果按文本/说话人/速度缓存。

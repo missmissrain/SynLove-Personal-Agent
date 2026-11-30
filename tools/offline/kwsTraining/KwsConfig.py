@@ -12,17 +12,17 @@ class KwsConfig:
     """训练与数据生成的唯一配置源。"""
 
     def __init__(self, root=None):
-        """root 为项目根目录；缺省为本文件上两级。"""
-        self.root = Path(root or Path(__file__).resolve().parents[1])
+        """root 为项目根目录；默认从离线工具目录回溯，保持原数据与模型目录。"""
+        self.root = Path(root or Path(__file__).resolve().parents[3])
         self.tts_dir = Path(os.environ.get(
             "SYNLOVE_KWS_TTS_DIR",
-        str(Path(__file__).resolve().parents[3] / "SynLove-models" / "tts" / "vits-zh-aishell3")))
+            str(self.root.parents[1] / "SynLove-models" / "tts" / "vits-zh-aishell3")))
         self.data_dir = Path(os.environ.get(
             "SYNLOVE_KWS_DATA", str(self.root / "runtime" / "kwsTraining" / "data")))
         self.cache_dir = self.data_dir / "ttsCache"
         self.model_dir = Path(os.environ.get(
             "SYNLOVE_KWS_MODEL",
-        str(Path(__file__).resolve().parents[3] / "SynLove-models" / "kws-cnn")))
+            str(self.root.parents[1] / "SynLove-models" / "kws-cnn")))
         self.log_dir = self.root / "runtime" / "kwsTraining"
         for path in (self.data_dir, self.cache_dir, self.model_dir, self.log_dir):
             path.mkdir(parents=True, exist_ok=True)
@@ -60,7 +60,7 @@ class KwsConfig:
             "心爱", "新爱", "恩爱", "心挨", "欣艾", "心爱呀", "新爱呀",
             "小爱同学", "亲爱", "喜爱", "心爱在吗", "新爱在吗",
         ]
-        self.negative_sentences_file = self.root / "kwsTraining" / "prompts" / "NegativeSentences.txt"
+        self.negative_sentences_file = Path(__file__).resolve().parent / "prompts/NegativeSentences.txt"
 
         # 训练
         self.batch_size = 64

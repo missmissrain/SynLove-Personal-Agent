@@ -9,7 +9,7 @@ import wave
 
 import numpy as np
 
-from kwsTraining.LogMel import LogMel
+from tools.offline.kwsTraining.LogMel import LogMel
 
 
 class Evaluator:
@@ -48,7 +48,7 @@ class Evaluator:
     def _load_torch(self):
         """无参数；加载 PyTorch 权重。"""
         import torch
-        from kwsTraining.WakeModel import WakeModel
+        from tools.offline.kwsTraining.WakeModel import WakeModel
         self.model = WakeModel()
         self.model.load_state_dict(torch.load(str(self.config.model_dir / "best.pt"),
                                              map_location="cpu"))

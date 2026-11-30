@@ -12,14 +12,10 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
-from kwsTraining.DatasetBuilder import DatasetBuilder
-from kwsTraining.Evaluator import Evaluator
-from kwsTraining.KwsConfig import KwsConfig
-from kwsTraining.Trainer import Trainer
-from kwsTraining.TtsSynthesizer import TtsSynthesizer
+from tools.offline.kwsTraining.KwsConfig import KwsConfig
 
 
 def log_handle(config):
@@ -37,7 +33,7 @@ def main():
     parser.add_argument("--limit-sids", type=int, default=None)
     parser.add_argument("--limit-sentences", type=int, default=None)
     parser.add_argument("--epochs", type=int, default=None)
-    parser.add_argument("--wav", default=str(Path(__file__).resolve().parents[1] / "runtime" / "kwsTraining" / "live_probe.wav"))
+    parser.add_argument("--wav", default=str(ROOT / "runtime" / "kwsTraining" / "live_probe.wav"))
     parser.add_argument("--positive-start", type=float, default=10.0)
     parser.add_argument("--positive-end", type=float, default=12.5)
     args = parser.parse_args()
@@ -57,17 +53,21 @@ def main():
     if args.all:
         args.generate = args.train = args.eval = True
     if args.generate:
+        from tools.offline.kwsTraining.DatasetBuilder import DatasetBuilder
+        from tools.offline.kwsTraining.TtsSynthesizer import TtsSynthesizer
         synth = TtsSynthesizer(config)
         builder = DatasetBuilder(config, synth)
         stats = builder.build(args.limit_sids, args.limit_sentences)
         emit("DATASET " + json.dumps(stats, ensure_ascii=False))
     if args.train:
+        from tools.offline.kwsTraining.Trainer import Trainer
         trainer = Trainer(config)
         best = trainer.train()
         handle.write("BEST %s\n" % {k: v for k, v in best.items() if k != "state"})
         emit("BEST epoch=%s recall=%.3f auc=%.4f fpr=%.3f" % (
             best["epoch"], best["recall"], best.get("auc", 0), best.get("fpr", 0)))
     if args.eval:
+        from tools.offline.kwsTraining.Evaluator import Evaluator
         evaluator = Evaluator(config)
         emit("TEST " + json.dumps(evaluator.evaluate_dataset(), ensure_ascii=False))
         if Path(args.wav).is_file():

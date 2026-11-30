@@ -13,8 +13,8 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from kwsTraining.ProgressBar import DqtmBar
-from kwsTraining.WakeModel import WakeModel
+from tools.offline.kwsTraining.ProgressBar import DqtmBar
+from tools.offline.kwsTraining.WakeModel import WakeModel
 
 
 class Trainer:
