@@ -151,8 +151,7 @@ class MicroServiceStressTests(unittest.TestCase):
     def test_schedule_submission_failure_does_not_consume_day(self):
         """无参数；调度入队前失败可再次领取，相同日期确认后不再领取。"""
         store = ScheduleStore(self.root, self.root / "schedule.sqlite")
-        with store.connect() as conn:
-            conn.execute("UPDATE schedule SET enabled=1,hhmm='00:00'")
+        store.configure({"action": "set", "time": "00:00"}, None)
         key = store.claim_due()
         self.assertIsNotNone(key)
         self.assertEqual(store.claim_due(), key)
@@ -466,6 +465,16 @@ class MicroServiceStressTests(unittest.TestCase):
             store.configure({"action": "enable"}, None)
         with self.assertRaisesRegex(ValueError, "布尔"):
             store.configure({"action": "enable", "time": "09:00", "enabled": "false"}, None)
+
+    def test_legacy_schedule_import_preserves_existing_preferences(self):
+        """无参数；迁移当天不重复推送，旧日程不会覆盖用户修改过的时间。"""
+        store = ScheduleStore(self.root, self.root / "schedule.sqlite")
+        store.import_legacy({"time": "00:00", "enabled": True}, existed=False)
+        self.assertIsNone(store.claim_due())
+        store.configure({"action": "set", "time": "09:15", "enabled": False}, None)
+        store.import_legacy({"time": "00:00", "enabled": True}, existed=True)
+        result = json.loads(store.configure({"action": "get"}, None))
+        self.assertEqual((result["time"], result["enabled"]), ("09:15", False))
 
 
 if __name__ == "__main__":

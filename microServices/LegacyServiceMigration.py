@@ -135,14 +135,7 @@ class LegacyServiceMigration:
                 state = self.root / state
             existed = (state / "schedule.sqlite").is_file()
             store = ScheduleStore(self.root, state / "schedule.sqlite")
-            with store.connect() as conn:
-                # 已经存在的 schedule.sqlite 是新服务当前生效的配置，重复迁移
-                # 不能再用旧计划任务的时间覆盖用户后来调整过的时刻。
-                if not existed:
-                    conn.execute("UPDATE schedule SET hhmm=?,enabled=? WHERE id=1",
-                                 (task["time"], int(task["enabled"])))
-                # 不知道旧任务今天是否已发过，迁移当天不补发新闻；明日起使用新调度。
-                conn.execute("UPDATE schedule SET day=? WHERE id=1", (time.strftime("%Y-%m-%d"),))
+            store.import_legacy(task, existed)
         notify = self.root / "reminders" / "config" / "reminderConfig.json"
         if not notify.exists():
             old = self.root / "newsDigest" / "config" / "newsDigest.json"

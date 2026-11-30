@@ -3,9 +3,9 @@
 import json
 import os
 import re
-import sqlite3
 import time
 from pathlib import Path
+from kernel.storage.SqlDatabase import SqlDatabase
 
 
 class ScheduleStore:
@@ -16,15 +16,19 @@ class ScheduleStore:
         data = os.environ.get("SYNLOVE_SERVICE_DATA_DIR")
         self.path = Path(path or (Path(data) / "schedule.sqlite" if data else
                                  root / "runtime" / "microServices" / "digest" / "schedule.sqlite"))
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connect() as conn:
+        self.database = SqlDatabase(self.path, timeout=10)
+        with self.database.session() as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS schedule "
                          "(id INTEGER PRIMARY KEY CHECK(id=1), hhmm TEXT, enabled INTEGER, day TEXT)")
             conn.execute("INSERT OR IGNORE INTO schedule VALUES(1,'08:55',0,'')")
 
-    def connect(self):
-        """无参数；为每个请求创建独立连接。"""
-        return sqlite3.connect(str(self.path), timeout=10)
+    def import_legacy(self, task, existed):
+        """task 含旧日程和启用状态；existed 为原计划是否存在。迁移当天跳过补发。"""
+        with self.database.session() as conn:
+            if not existed:
+                conn.execute("UPDATE schedule SET hhmm=?,enabled=? WHERE id=1",
+                             (task["time"], int(task["enabled"])))
+            conn.execute("UPDATE schedule SET day=? WHERE id=1", (time.strftime("%Y-%m-%d"),))
 
     def configure(self, args, module):
         """args为原digest_schedule参数；module提供画像配置读写，不再操作操作系统任务。"""
@@ -37,7 +41,7 @@ class ScheduleStore:
         if hhmm is not None and not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", str(hhmm)):
             raise ValueError("time必须为HH:MM")
         if action in ("set", "enable") and args.get("enabled", True):
-            with self.connect() as conn:
+            with self.database.snapshot() as conn:
                 prior = conn.execute("SELECT hhmm FROM schedule WHERE id=1").fetchone()[0]
             if not (hhmm or prior):
                 raise ValueError("启用计划前必须先设置time")
@@ -54,7 +58,7 @@ class ScheduleStore:
                     raise ValueError("interest必须为非空文本")
                 config["interest"] = str(args["interest"])
             module.write_config(config)
-        with self.connect() as conn:
+        with self.database.session() as conn:
             if action == "delete":
                 conn.execute("UPDATE schedule SET enabled=0,day='',hhmm=NULL WHERE id=1")
             elif action in ("set", "enable", "disable"):
@@ -67,7 +71,7 @@ class ScheduleStore:
     def claim_due(self):
         """无参数；查询今日到点计划，持久任务提交成功前不消费日期。"""
         day, hhmm = time.strftime("%Y-%m-%d"), time.strftime("%H:%M")
-        with self.connect() as conn:
+        with self.database.session() as conn:
             conn.execute("BEGIN IMMEDIATE")
             row = conn.execute("SELECT hhmm,enabled,day FROM schedule WHERE id=1").fetchone()
             if not row[1] or not row[0] or hhmm < row[0] or row[2] == day:
@@ -79,5 +83,5 @@ class ScheduleStore:
         day = key.removeprefix("digest-schedule-")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
             raise ValueError("非法调度ID")
-        with self.connect() as conn:
+        with self.database.session() as conn:
             conn.execute("UPDATE schedule SET day=? WHERE id=1", (day,))
