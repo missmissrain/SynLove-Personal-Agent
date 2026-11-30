@@ -13,10 +13,10 @@ class Plugin:
 
     description = MusicService.description
 
-    def __init__(self, root=None, service=None):
-        """root 为项目根；service 为可选音乐业务替身。"""
+    def __init__(self, root=None, service=None, config=None):
+        """root 为项目根；service 为可选替身；config 覆盖部署配置。"""
         self.root = Path(root) if root else Path(__file__).resolve().parents[3]
-        self.service = service or MusicService(self.root)
+        self.service = service or MusicService(self.root, config)
         self.lock = RLock()
 
     def capabilities(self):

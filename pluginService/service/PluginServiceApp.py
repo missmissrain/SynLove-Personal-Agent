@@ -5,6 +5,8 @@
 注册参数：root 为插件服务根（其下 plugins/）；loader/module_loader 可注入便于测试。
 """
 
+import json
+import time
 from pathlib import Path
 from threading import RLock
 
@@ -15,12 +17,24 @@ from pluginService.service.PluginModule import PluginModule
 class PluginServiceApp:
     """插件动作的唯一入口；HTTP 层只负责鉴权与 JSON。"""
 
-    def __init__(self, root, loader=None):
-        """root 为插件服务根；loader 可注入已构造的 PluginLoader。"""
+    LEGACY_NAMES = {"crawl": "crawler", "music": "music", "windows": "windows"}
+
+    def __init__(self, root, loader=None, settings=None):
+        """root 为插件服务根；loader 和 settings 可注入，默认读取部署配置。"""
         self.root = Path(root).resolve()
         self.loader = loader or PluginLoader(self.root)
         self._loaded = {}
         self._load_lock = RLock()
+        path = self.root.parent / "config/plugins.json"
+        if settings is None:
+            settings = json.loads(path.read_text("utf-8-sig")) if path.is_file() else {}
+        self.host = str(settings.get("host") or "127.0.0.1")
+        self.port = int(settings.get("port") or 8830)
+        self.overrides = {}
+        for row in settings.get("plugins", []):
+            name = self.LEGACY_NAMES.get(row["name"], row["name"])
+            self.loader.get(name)
+            self.overrides[name] = row.get("config") or {}
 
     def catalog(self):
         """无参数；返回 {ok, plugins:[清单]}，不加载插件代码。"""
@@ -49,10 +63,28 @@ class PluginServiceApp:
             raise ValueError("插件已禁用：" + name)
         return self._plugin(manifest)
 
+    def legacy_plugin(self, name):
+        """name 为旧 HTTP 插件别名；只开放已发布迁移路由。"""
+        if name not in (*self.LEGACY_NAMES, "crawler"):
+            raise KeyError(name)
+        manifest = self.loader.get(self.LEGACY_NAMES.get(name, name))
+        if not manifest.enabled:
+            raise KeyError(name)
+        return self._plugin(manifest)
+
+    def legacy_catalog(self):
+        """无参数；从已启用清单导出旧调用方所需的目录形状。"""
+        enabled = {entry.name: entry for entry in self.loader.enabled()}
+        items = [{"name": alias, "description": enabled[name].description,
+                  "actions": self.legacy_plugin(alias).actions()}
+                 for alias, name in self.LEGACY_NAMES.items() if name in enabled]
+        return {"updatedAt": time.time(), "plugins": items}
+
     def _plugin(self, manifest):
         """manifest 为清单；返回已实例化插件（按名称缓存）。"""
         with self._load_lock:
             if manifest.name not in self._loaded:
                 directory = self.loader.plugins_dir / manifest.name
-                self._loaded[manifest.name] = PluginModule(manifest, directory, self.root.parent).load()
+                self._loaded[manifest.name] = PluginModule(
+                    manifest, directory, self.root.parent, self.overrides.get(manifest.name)).load()
             return self._loaded[manifest.name]

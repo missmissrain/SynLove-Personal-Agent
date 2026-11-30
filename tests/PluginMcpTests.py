@@ -12,7 +12,6 @@ from pathlib import Path
 from unittest.mock import patch
 from kernel.transport.HttpJson import JsonHttpClient
 from pluginService.service.PluginService import PluginService
-from pluginService.service.PluginRegistry import PluginRegistry
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
 from microServices.McpWorker import McpWorker
@@ -121,12 +120,37 @@ class PluginMcpTests(unittest.TestCase):
         self.assertIn("error", self.request("resources/list"))
 
     def test_legacy_config_maps_to_single_crawler_implementation(self):
-        """无参数；旧配置可定位唯一 crawler 源码，无需恢复被删实现。"""
-        registry = PluginRegistry(self.root, {"plugins": [{
-            "name": "crawler", "module": "plugins.crawl.CrawlPlugin", "class": "CrawlPlugin",
+        """无参数；旧配置的别名与公共 MCP 共用同一实例和配置。"""
+        svc = self.root / "pluginService"
+        folder = svc / "plugins/crawler"
+        folder.mkdir()
+        source = Path(__file__).resolve().parents[1] / "pluginService/plugins/crawler"
+        for name in ("Plugin.py", "plugin.json"):
+            (folder / name).write_bytes((source / name).read_bytes())
+        app = PluginServiceApp(svc, settings={"plugins": [{
+            "name": "crawl", "module": "plugins.crawl.CrawlPlugin", "class": "CrawlPlugin",
             "config": {"rsshub": "http://localhost:1201"}}]})
-        plugin = registry.get("crawler")
-        self.assertEqual(type(plugin).__module__, "pluginService.plugins.crawler.Plugin")
+        plugin = app.legacy_plugin("crawl")
+        self.assertIs(plugin, app.plugin("crawler"))
+        self.assertEqual(plugin.rsshub, "http://localhost:1201")
+        path = folder / "plugin.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps({**manifest, "enabled": False}), encoding="utf-8")
+        self.assertEqual(app.legacy_catalog()["plugins"], [])
+        with self.assertRaises(KeyError):
+            app.legacy_plugin("crawl")
+
+    def test_real_manifests_share_one_tool_and_skill_catalog(self):
+        """无参数；发现实际插件和技能，确认登记无重复且发现阶段不加载业务实现。"""
+        app = PluginServiceApp(Path(__file__).resolve().parents[1] / "pluginService", settings={})
+        mcp = PluginMcp(app)
+        self.assertEqual({entry.name for entry in app.loader.enabled()},
+                         {"coding", "crawler", "memory", "music", "news", "reminders", "video", "weather", "windows"})
+        registrations = mcp.registrations()
+        self.assertEqual({row[0] for row in registrations.values()},
+                         {entry.name for entry in app.loader.enabled()})
+        self.assertTrue(mcp.skills.catalog())
+        self.assertEqual(app._loaded, {})
 
     def test_remote_listener_requires_authentication_design(self):
         """无参数；新增桌面工具入口不能意外向公网开放。"""

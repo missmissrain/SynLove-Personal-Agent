@@ -6,7 +6,6 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 import threading
-from pluginService.service.PluginRegistry import PluginRegistry
 from pluginService.service.PluginHttpHandler import PluginHttpHandler
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
@@ -17,13 +16,12 @@ class PluginService:
 
     def __init__(self, root, host=None, port=None):
         """root 为项目根；host/port 可覆盖监听配置，0 为随机端口。"""
-        app = PluginServiceApp(Path(root) / "pluginService")
-        self.registry = PluginRegistry(root, app=app)
-        self.host = host or self.registry.host
+        self.app = PluginServiceApp(Path(root) / "pluginService")
+        self.host = host or self.app.host
         if self.host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
-        self.port = int(self.registry.port if port is None else port)
-        self.mcp = PluginMcp(app)
+        self.port = int(self.app.port if port is None else port)
+        self.mcp = PluginMcp(self.app)
         self.server = None
 
     def serve_forever(self):

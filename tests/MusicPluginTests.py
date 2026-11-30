@@ -62,8 +62,8 @@ class MusicPluginTests(unittest.TestCase):
             api.playlist_page.return_value = [song]
             player.play.return_value = {"ok": True, "song": song}
             player.status.return_value = {"ok": True, "song": song}
-            service.registry.get("music").service.api = api
-            service.registry.get("music").service.playback = player
+            music = service.app.plugin("music").service
+            music.api, music.playback = api, player
             thread = threading.Thread(target=service.serve_forever, daemon=True)
             thread.start()
             try:

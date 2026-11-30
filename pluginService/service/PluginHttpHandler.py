@@ -41,7 +41,7 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
             return self._reply(200, {"ok": True, "service": "plugins",
                                     "count": len(self.service.mcp.app.loader.enabled())})
         if path == "/v1/plugins":
-            return self._reply(200, {"ok": True, "value": self.service.registry.catalog()})
+            return self._reply(200, {"ok": True, "value": self.service.app.legacy_catalog()})
         if path in (WeatherHttp.FORECAST, WeatherHttp.SEARCH):
             return self._reply(*WeatherHttp(self.service.mcp).handle(path, query))
         return self._reply(404, {"ok": False, "error": "未找到该路由"})
@@ -49,7 +49,7 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         """无参数；校验传输后交给 MCP 层或迁移期兼容路由。"""
         path = self.path.partition("?")[0]
-        if path == "/mcp" and self.headers.get("Origin"):
+        if self.headers.get("Origin"):
             return self._reply(403, {"ok": False, "error": "不接受浏览器跨源插件调用"})
         try:
             length = int(self.headers.get("Content-Length") or 0)
@@ -64,8 +64,9 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         parts = path.strip("/").split("/")
         if len(parts) != 4 or parts[:2] != ["v1", "plugins"]:
             return self._reply(404, {"ok": False, "error": "未找到该路由"})
-        plugin = self.service.registry.get(parts[2])
-        if plugin is None:
+        try:
+            plugin = self.service.app.legacy_plugin(parts[2])
+        except KeyError:
             return self._reply(404, {"ok": False, "error": "未登记插件：" + parts[2]})
         try:
             value = plugin.call(parts[3], body if isinstance(body, dict) else {})

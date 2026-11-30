@@ -8,7 +8,6 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from pluginService.plugins.windows.Plugin import Plugin
-from pluginService.service.PluginRegistry import PluginRegistry
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
 
@@ -58,11 +57,16 @@ class WindowsPluginTests(unittest.TestCase):
 
     def test_legacy_configuration_uses_new_implementation(self):
         """无参数；旧注册配置定位新源码，兼容动作复用同一实现。"""
-        registry = PluginRegistry(self.root, {"plugins": [{
+        source = Path(__file__).resolve().parents[1] / "pluginService/plugins/windows"
+        folder = self.root / "pluginService/plugins/windows"
+        folder.mkdir(parents=True)
+        for name in ("Plugin.py", "plugin.json"):
+            (folder / name).write_bytes((source / name).read_bytes())
+        app = PluginServiceApp(self.root / "pluginService", settings={"plugins": [{
             "name": "windows", "module": "plugins.windows.WindowsPlugin",
             "class": "WindowsPlugin", "config": {"token": "fake"}}]})
-        plugin = registry.get("windows")
-        self.assertIsInstance(plugin, Plugin)
+        plugin = app.legacy_plugin("windows")
+        self.assertIs(plugin, app.plugin("windows"))
         self.assertEqual(plugin.token, "fake")
         self.assertEqual([row["name"] for row in plugin.actions()], ["tools", "call"])
         with patch.object(plugin, "handle", return_value={"ok": True}) as handle:
