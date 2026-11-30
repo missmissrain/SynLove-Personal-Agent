@@ -30,27 +30,30 @@ class ServiceCatalog:
         return {str(row.get("name")): row for row in data.get("services", []) if row.get("name")}
 
     def services(self):
-        """无参数；返回 {name: {port, baseURL, timeoutSeconds, health, task, source}}。"""
+        """无参数；返回完整服务配置与健康、计划任务元数据。"""
         if self._services is not None:
             return self._services
         result = {}
-        for name, row in self._watchdog_entries().items():
+        watchdog = self._watchdog_entries()
+        for name, row in watchdog.items():
             port = row.get("port")
             url = row.get("url") or ""
             if port is None and "://" in url:
                 port = int(url.split(":")[2].split("/")[0])
             result[name] = {"port": port, "baseURL": "", "timeoutSeconds": None,
-                            "health": url, "task": row.get("task") or "", "source": "watchdog"}
+                            "health": url, "healthPath": "", "task": row.get("task") or "",
+                            "source": "watchdog"}
         for name in getattr(self.registry, "DEFAULTS", {}):
             try:
                 service = self.registry.get_service(name)
             except Exception:  # noqa: BLE001
                 continue
-            entry = result.setdefault(name, {"source": "registry"})
-            entry.update({"port": service.get("port"), "baseURL": service.get("baseURL"),
-                          "timeoutSeconds": service.get("timeoutSeconds"),
+            entry = result.setdefault(name, {})
+            # 注册表是配置唯一来源，看门狗只提供运行期的探活目标与任务名。
+            entry.update(dict(service))
+            entry.update({"port": service.get("port"),
                           "health": service.get("healthPath") or entry.get("health", ""),
-                          "source": "registry"})
+                          "task": entry.get("task", ""), "source": "registry"})
         self._services = result
         return result
 

@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from microServices.ServiceTransport import ServiceTransport
 from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.process.ProcessLaunch import console_python, spawn_hidden
 
 
@@ -23,11 +24,16 @@ class ServiceManager:
         """root为代码根目录；registry可指定独立配置文件。"""
         self.root = Path(root or Path(__file__).resolve().parents[1])
         self.registry = registry or ServiceRegistry()
+        self.catalog = ServiceCatalog(self.root, registry=self.registry)
         self.children = {}
+
+    def _service(self, name):
+        """name 为服务名；从统一目录读取启动、传输和生命周期配置。"""
+        return self.catalog.get(name)
 
     def is_ready(self, name):
         """name为业务服务名；验证健康协议和服务身份，防止端口被其他程序占用。"""
-        cfg = self.registry.get_service(name)
+        cfg = self._service(name)
         try:
             timeout = 30 if cfg.get("transport") == "relay" else 1
             data = json.loads(ServiceTransport({**cfg, "timeoutSeconds": timeout}).request("GET", "/health"))
@@ -37,7 +43,7 @@ class ServiceManager:
 
     def ensure_service(self, name):
         """name为业务服务名；托管服务独占启动，远端不可用直接报错。"""
-        cfg = self.registry.get_service(name)
+        cfg = self._service(name)
         if cfg["management"] == "disabled":
             raise RuntimeError(name + "服务已禁用")
         if self.is_ready(name):
@@ -125,7 +131,7 @@ class ServiceManager:
 
     def stop_service(self, name):
         """name为服务名；只关闭配置为managed且身份匹配的端点，不接管external。"""
-        cfg = self.registry.get_service(name)
+        cfg = self._service(name)
         if cfg["management"] != "managed":
             return False
 

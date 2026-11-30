@@ -126,6 +126,22 @@ class ServiceCatalogTests(unittest.TestCase):
             with self.assertRaises(KeyError):
                 catalog.get("notExist")
 
+    def test_catalog_keeps_lifecycle_configuration(self):
+        """无参数；统一目录必须保留注册表提供的生命周期字段，供管理器直接消费。"""
+        class Registry(self._Registry):
+            def get_service(self, name):
+                value = super().get_service(name)
+                value.update({"management": "external", "dataDir": "runtime/state",
+                              "apiKeyEnv": "SYNLOVE_STATE_API_KEY"})
+                return value
+
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = ServiceCatalog(Path(tmp), registry=Registry())
+            entry = catalog.get("state")
+            self.assertEqual(entry["management"], "external")
+            self.assertEqual(entry["dataDir"], "runtime/state")
+            self.assertEqual(entry["apiKeyEnv"], "SYNLOVE_STATE_API_KEY")
+
 
 class TerminalGatewayTests(unittest.TestCase):
     """指令出口统一封装超时与错误语义。"""
