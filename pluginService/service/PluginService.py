@@ -17,12 +17,13 @@ class PluginService:
 
     def __init__(self, root, host=None, port=None):
         """root 为项目根；host/port 可覆盖监听配置，0 为随机端口。"""
-        self.registry = PluginRegistry(root)
+        app = PluginServiceApp(Path(root) / "pluginService")
+        self.registry = PluginRegistry(root, app=app)
         self.host = host or self.registry.host
         if self.host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
         self.port = int(self.registry.port if port is None else port)
-        self.mcp = PluginMcp(PluginServiceApp(Path(root) / "pluginService"))
+        self.mcp = PluginMcp(app)
         self.server = None
 
     def serve_forever(self):

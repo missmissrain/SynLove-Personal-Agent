@@ -2,14 +2,226 @@
   "name": "music",
   "version": "0.1.0",
   "entry": "Plugin.py",
-  "capabilities": ["music"],
+  "capabilities": [
+    "music"
+  ],
   "enabled": true,
   "description": "酷狗音乐搜索、播放、控制和歌单。",
   "tools": [
-    {"name": "music_search", "action": "search", "description": "搜索歌曲。", "inputSchema": {"type": "object", "required": ["query"], "properties": {"query": {"type": "string", "minLength": 1}, "limit": {"type": "integer", "minimum": 1, "maximum": 30}}}},
-    {"name": "music_play", "action": "play", "description": "搜索并播放歌曲。", "inputSchema": {"type": "object", "required": ["query"], "properties": {"query": {"type": "string", "minLength": 1}}}},
-    {"name": "music_control", "action": "control", "description": "控制播放。", "inputSchema": {"type": "object", "required": ["action"], "properties": {"action": {"type": "string", "enum": ["next", "prev", "pause", "resume", "stop"]}}}},
-    {"name": "music_status", "action": "status", "description": "查询播放状态。", "inputSchema": {"type": "object", "properties": {}}}
+    {
+      "name": "music_search",
+      "action": "search",
+      "description": "搜索歌曲。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        }
+      }
+    },
+    {
+      "name": "music_play",
+      "action": "play",
+      "description": "搜索并播放歌曲。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "music_control",
+      "action": "control",
+      "description": "控制播放。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "next",
+              "prev",
+              "pause",
+              "resume",
+              "stop"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "music_status",
+      "action": "status",
+      "description": "查询播放状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "kugou_search",
+      "description": "在酷狗音乐里搜索歌曲，返回歌名/歌手/hash 等。只想确认有没有某首歌时用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "description": "歌名或 歌手+歌名"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "返回条数，默认 10"
+          }
+        },
+        "required": [
+          "keyword"
+        ]
+      },
+      "action": "kugou_search"
+    },
+    {
+      "name": "kugou_fetch",
+      "description": "只取单曲：搜索并把一首音频下载到服务器文件，返回可传输的音频路径。单曲播放把 path 交给 terminal_media_play；歌单/列表请改用 kugou_play_playlist 一次入队，不要逐首取。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "歌名，或 歌手+歌名"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "候选数量，默认 1"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "128",
+              "320",
+              "flac"
+            ],
+            "description": "码率，默认128（小文件便于传输）；无损用flac"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "action": "kugou_fetch"
+    },
+    {
+      "name": "kugou_control",
+      "description": "控制当前点播：play 继续、pause 暂停、next 下一首、prev 上一首、stop 停止。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "play",
+              "pause",
+              "next",
+              "prev",
+              "stop"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "action": "kugou_control"
+    },
+    {
+      "name": "kugou_status",
+      "description": "查看酷狗服务、登录状态与当前在放的歌。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "action": "kugou_status"
+    },
+    {
+      "name": "kugou_playlists",
+      "description": "查看登录账号的歌单（需要先登录）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "action": "kugou_playlists"
+    },
+    {
+      "name": "kugou_playlist_tracks",
+      "description": "查看某个歌单里有哪些歌（按名字或 collection id）。只读，不播放。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlist": {
+            "type": "string",
+            "description": "歌单名字（如“战歌”）或 collection id"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "最多列几首，默认 20"
+          }
+        },
+        "required": [
+          "playlist"
+        ]
+      },
+      "action": "kugou_playlist_tracks"
+    },
+    {
+      "name": "kugou_play_playlist",
+      "description": "把歌单前 limit 首加入服务器轮询队列：服务端逐首下载音频、经 file.stream 直传到目标终端并自动续播。调用一次即可，不要自己循环点歌，也不要先 fetch 第一首再自己接。用户说“放我的XX歌单/歌单里的歌”时用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "playlist": {
+            "type": "string",
+            "description": "歌单名字（如“战歌”）或 collection id"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "最多播多少首，默认 30；服务端自动轮询续播"
+          }
+        },
+        "required": [
+          "playlist"
+        ]
+      },
+      "action": "kugou_play_playlist"
+    },
+    {
+      "name": "kugou_login",
+      "description": "生成酷狗登录二维码（用户用酷狗 App 扫码一次，之后就能取 VIP 歌曲地址）。生成后把二维码图片发给用户。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "action": "kugou_login"
+    }
   ],
   "skills": []
 }

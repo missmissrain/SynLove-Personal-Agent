@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 
-class MusicPlugin:
+class MusicService:
     """酷狗音乐的唯一调用出口。"""
 
     description = "酷狗音乐：搜索、播放、暂停/继续/切歌、歌单"
@@ -51,8 +51,8 @@ class MusicPlugin:
             songs = api.search(query, 1)
             if not songs:
                 raise RuntimeError("没有搜到：" + query)
-            playback.play([songs[0]], 0)
-            return {"song": songs[0], "status": playback.status()}
+            result = playback.play([songs[0]], 0)
+            return {**result, "song": result.get("song") or songs[0], "status": playback.status()}
         if action == "control":
             name = str(payload.get("action") or "").strip()
             if name == "next":
@@ -86,8 +86,9 @@ class MusicPlugin:
             songs = api.playlist_page(gcid, 1, limit)
             if not songs:
                 raise RuntimeError("歌单里没有取到歌曲：" + name)
-            playback.play(songs, 0)
-            return {"playlist": name, "song": songs[0], "status": playback.status()}
+            result = playback.play(songs, 0)
+            return {**result, "playlist": name, "song": result.get("song") or songs[0],
+                    "status": playback.status()}
         raise KeyError("未知动作：" + action)
 
     def _ensure(self):

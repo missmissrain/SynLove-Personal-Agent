@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from kugou.client.RemoteMusicPlayback import RemoteMusicPlayback
+from plugins.music.kugou.client.RemoteMusicPlayback import RemoteMusicPlayback
 
 
 class TerminalMusicAdapterTests(unittest.TestCase):
@@ -63,16 +63,21 @@ class TerminalMusicAdapterTests(unittest.TestCase):
         self.assertIn("FileNotFoundError", result["error"])
         popen.assert_not_called()
 
-    def test_default_target_uses_registered_server_device(self):
-        """无参数；未单独指定扬声器时，使用桥接登记的服务器终端ID，也必须经过终端API。"""
+    def test_default_target_uses_online_playback_capable_device(self):
+        """无参数；自动路由只选在线且开放音乐播放的设备，排除服务器。"""
         root = Path(self.temp.name)
         (root / "config").mkdir()
         (root / "config/terminalConnection.json").write_text(
             json.dumps({"serverDeviceId": "registeredServer"}), encoding="utf-8")
         player = RemoteMusicPlayback(root, Mock(), {}, client=self.client)
+        self.client.request_json.return_value = {"devices": [
+            {"id": "server", "online": True, "capabilities": ["music.play"]},
+            {"id": "offline", "online": False, "capabilities": ["music.play"]},
+            {"id": "registeredSpeaker", "online": True, "capabilities": ["music.play"]},
+        ]}
         self.client.execute_command.return_value = {"ok": True}
         self.assertTrue(player.status()["ok"])
-        self.assertEqual(self.client.execute_command.call_args.args[0], "registeredServer")
+        self.assertEqual(self.client.execute_command.call_args.args[0], "registeredSpeaker")
 
     def test_queue_navigation_and_refill_preserve_terminal_only_dispatch(self):
         """无参数；上下首和补页仍可用，队列的实际播放入口始终由终端适配器接管。"""

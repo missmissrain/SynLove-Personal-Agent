@@ -6,6 +6,7 @@
 """
 
 from pathlib import Path
+from threading import RLock
 
 from pluginService.service.PluginLoader import PluginLoader
 from pluginService.service.PluginModule import PluginModule
@@ -19,6 +20,7 @@ class PluginServiceApp:
         self.root = Path(root).resolve()
         self.loader = loader or PluginLoader(self.root)
         self._loaded = {}
+        self._load_lock = RLock()
 
     def catalog(self):
         """无参数；返回 {ok, plugins:[清单]}，不加载插件代码。"""
@@ -38,14 +40,19 @@ class PluginServiceApp:
 
     def invoke(self, name, action, payload):
         """name/action 为已注册调用目标；payload 为参数；异常交统一 MCP 层处理。"""
+        return self.plugin(name).handle(action, payload)
+
+    def plugin(self, name):
+        """name 为插件名；返回已启用的共享实例。"""
         manifest = self.loader.get(name)
         if not manifest.enabled:
             raise ValueError("插件已禁用：" + name)
-        return self._plugin(manifest).handle(action, payload)
+        return self._plugin(manifest)
 
     def _plugin(self, manifest):
         """manifest 为清单；返回已实例化插件（按名称缓存）。"""
-        if manifest.name not in self._loaded:
-            directory = self.loader.plugins_dir / manifest.name
-            self._loaded[manifest.name] = PluginModule(manifest, directory, self.root.parent).load()
-        return self._loaded[manifest.name]
+        with self._load_lock:
+            if manifest.name not in self._loaded:
+                directory = self.loader.plugins_dir / manifest.name
+                self._loaded[manifest.name] = PluginModule(manifest, directory, self.root.parent).load()
+            return self._loaded[manifest.name]

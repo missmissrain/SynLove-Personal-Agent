@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parents[4]
 CONFIG = json.loads((ROOT / "plugins" / "music" / "kugou" / "config" / "kugou.json").read_text(encoding="utf-8-sig"))
 BASE = CONFIG.get("apiBase", "http://127.0.0.1:3001").rstrip("/")
 AUTH_FILE = ROOT / CONFIG.get("authFile", "plugins/music/kugou/config/auth.json")

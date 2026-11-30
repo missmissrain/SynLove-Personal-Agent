@@ -12,8 +12,8 @@ from pathlib import Path
 class PluginRegistry:
     """按配置加载插件实例，提供目录与查找。"""
 
-    def __init__(self, root, config=None):
-        """root 为主项目 Path；config 为可选配置（默认 config/plugins.json）。"""
+    def __init__(self, root, config=None, app=None):
+        """root 为项目根；config 可覆盖登记；app 复用已迁插件的实例。"""
         self.root = Path(root)
         path = self.root / "config" / "plugins.json"
         data = dict(config or {})
@@ -28,6 +28,14 @@ class PluginRegistry:
             class_name = str(item.get("class") or "").strip()
             if not name or not module_name or not class_name:
                 raise ValueError("插件登记缺少 name/module/class")
+            if (module_name, class_name) == ("plugins.music.MusicPlugin", "MusicPlugin"):
+                if app is None:
+                    from pluginService.service.PluginServiceApp import PluginServiceApp
+                    app = PluginServiceApp(self.root / "pluginService")
+                plugin = app.plugin("music")
+                plugin.service.overrides.update(item.get("config") or {})
+                self.plugins[name] = plugin
+                continue
             if (module_name, class_name) == ("plugins.crawl.CrawlPlugin", "CrawlPlugin"):
                 module_name, class_name = "pluginService.plugins.crawler.Plugin", "Plugin"
             if (module_name, class_name) == ("plugins.windows.WindowsPlugin", "WindowsPlugin"):
