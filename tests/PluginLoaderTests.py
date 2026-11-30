@@ -11,12 +11,13 @@ from pathlib import Path
 from pluginService.PluginLoader import PluginLoader
 
 
-def _plugin(root, name, **overrides):
-    """root 为插件根；name 为插件名；创建插件目录、入口与清单。"""
+def _plugin(root, name, create=True, **overrides):
+    """root 为插件根；name 为插件名；create 控制是否创建入口文件，其余为清单覆盖。"""
     folder = Path(root) / "plugins" / name
     folder.mkdir(parents=True)
     entry = overrides.get("entry", "Plugin.py")
-    (folder / entry).write_text("class Plugin:\n    pass\n", encoding="utf-8")
+    if create:
+        (folder / entry).write_text("class Plugin:\n    pass\n", encoding="utf-8")
     manifest = {"name": name, "version": overrides.get("version", "1.0.0"),
                 "entry": entry, "capabilities": overrides.get("capabilities", ["demo"]),
                 "enabled": overrides.get("enabled", True),
@@ -45,7 +46,7 @@ class PluginLoaderTests(unittest.TestCase):
 
     def test_missing_entry_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
-            _plugin(tmp, "broken", entry="Missing.py")
+            _plugin(tmp, "broken", create=False, entry="Missing.py")
             with self.assertRaises(ValueError):
                 PluginLoader(tmp).manifests()
 
