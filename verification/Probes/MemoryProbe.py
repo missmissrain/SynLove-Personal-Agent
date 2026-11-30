@@ -11,6 +11,7 @@ import os
 import time
 
 from verification.ProbeResult import ProbeResult
+from pluginService.plugins.memory.MemoryClient import MemoryClient
 
 
 class MemoryProbe:
@@ -39,19 +40,12 @@ class MemoryProbe:
                            rows, category="记忆")
 
     def _graph(self):
-        """无参数；检查画像图谱节点与主人节点。"""
-        path = os.path.join(self.root, "runtime", "dsh", "graph", "nodes.jsonl")
-        if not os.path.isfile(path):
-            return ProbeResult("memory-graph", "画像图谱", False, "缺少 nodes.jsonl：" + path,
+        """无参数；经记忆接口检查画像图谱与主人节点。"""
+        try:
+            nodes = MemoryClient().call("graph_snapshot", {})["nodes"]
+        except Exception as error:
+            return ProbeResult("memory-graph", "画像图谱", False, "记忆服务读取失败：" + type(error).__name__,
                                category="记忆")
-        nodes = []
-        for line in io.open(path, encoding="utf-8", errors="replace").read().splitlines():
-            if not line.strip():
-                continue
-            try:
-                nodes.append(json.loads(line))
-            except Exception:
-                continue
         master = next((node for node in nodes if node.get("name") == "主人"), None)
         ok = len(nodes) >= 2 and master is not None
         detail = "节点 %d 个；主人备注 %d 字" % (len(nodes), len(str((master or {}).get("notes") or "")))
@@ -59,17 +53,17 @@ class MemoryProbe:
                            {"nodes": len(nodes), "has_master": master is not None}, category="记忆")
 
     def _timeline(self):
-        """无参数；检查当天时间线文件是否生成。"""
-        days = os.path.join(self.root, "runtime", "dsh", "timeline", "days")
-        if not os.path.isdir(days):
-            return ProbeResult("memory-timeline", "时间线", False, "缺少时间线目录", category="记忆")
+        """无参数；经记忆接口检查最近的时间线日期索引。"""
+        try:
+            days = MemoryClient().call("memory_days", {"limit": 100})["days"]
+        except Exception as error:
+            return ProbeResult("memory-timeline", "时间线", False, "记忆服务读取失败：" + type(error).__name__,
+                               category="记忆")
         today = time.strftime("%Y-%m-%d")
-        files = sorted(os.listdir(days))
-        hit = [name for name in files if today in name]
-        ok = bool(files)
-        detail = "共 %d 个日文件；今天=%s" % (len(files), hit[-1] if hit else "无")
-        return ProbeResult("memory-timeline", "时间线", ok, detail,
-                           {"files": len(files), "today": hit[-1] if hit else ""}, category="记忆")
+        hit = today if any(row.get("date") == today for row in days) else ""
+        detail = "最近 %d 个记录日期；今天=%s" % (len(days), hit or "无")
+        return ProbeResult("memory-timeline", "时间线", bool(days), detail,
+                           {"files": len(days), "today": hit}, category="记忆")
 
     def _notebook(self):
         """无参数；检查记事簿最近条目。"""

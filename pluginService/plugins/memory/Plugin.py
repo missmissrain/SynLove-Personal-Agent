@@ -24,15 +24,10 @@ class Plugin:
         """action 为清单登记的工具，payload 为已校验参数。"""
         if os.environ.get("SYNLOVE_SERVICE_WORKER") != "1":
             from microServices.ServiceManager import ServiceManager
-            from microServices.ServiceTransport import ServiceTransport
+            from pluginService.plugins.memory.MemoryClient import MemoryClient
             manager = ServiceManager(self.root)
             manager.ensure_service("memory")
-            reply = ServiceTransport(manager.registry.get_service("memory")).call({
-                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                "params": {"name": action, "arguments": payload}})
-            if "error" in reply:
-                raise RuntimeError(reply["error"]["message"])
-            return reply["result"]
+            return MemoryClient(manager.registry.get_service("memory")).call_mcp(action, payload)
         timeline = TimelineRepository(os.environ.get("SYNLOVE_MEMORY_TIMELINE_DIR") or self.root / "runtime/timeline")
         graph = GraphRepository(os.environ.get("SYNLOVE_MEMORY_GRAPH_DIR") or self.root / "runtime/graph")
         result = self._apply(action, payload, timeline, graph)

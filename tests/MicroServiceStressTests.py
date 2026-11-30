@@ -266,6 +266,7 @@ class MicroServiceStressTests(unittest.TestCase):
     def test_memory_reads_existing_data_and_routes_profile(self):
         """无参数；旧磁盘数据、写入幂等和画像读取均通过真实 HTTP 与 Worker。"""
         from profilePresence.GraphProfileAdapter import GraphProfileAdapter
+        from verification.Probes.MemoryProbe import MemoryProbe
         host, client = self.start_host("memory")
         timeline, graph = self.root / "timeline", self.root / "graph"
         (timeline / "days").mkdir(parents=True)
@@ -299,6 +300,9 @@ class MicroServiceStressTests(unittest.TestCase):
         with patch.object(ServiceRegistry, "get_service", return_value=client.cfg), \
                 patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path}):
             schedule = GraphProfileAdapter().load_profile()["schedule"]
+            probe = MemoryProbe(self.root, None, {})
+            self.assertTrue(probe._graph().ok)
+            self.assertTrue(probe._timeline().ok)
         self.assertEqual((schedule[0]["start"], schedule[0]["end"]), ("09:00", "18:00"))
 
     def test_video_failure_returns_mcp_error(self):

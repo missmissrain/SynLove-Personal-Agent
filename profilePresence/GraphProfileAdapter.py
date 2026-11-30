@@ -16,13 +16,8 @@ class GraphProfileAdapter:
     def _default_snapshot(self):
         """无参数；调用既有graph_snapshot实现，失败时返回空快照。"""
         try:
-            from microServices.ServiceTransport import ServiceTransport
-            from services.ServiceRegistry import ServiceRegistry
-            config = ServiceRegistry().get_service("memory")
-            result = ServiceTransport(config).call({
-                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                "params": {"name": "graph_snapshot", "arguments": {}}})
-            return result["result"]["structuredContent"]
+            from pluginService.plugins.memory.MemoryClient import MemoryClient
+            return MemoryClient().call("graph_snapshot", {})
         except Exception:
             return {"nodes": [], "edges": []}
 
