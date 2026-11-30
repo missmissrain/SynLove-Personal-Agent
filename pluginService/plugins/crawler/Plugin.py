@@ -1,21 +1,31 @@
-"""功能：网页采集适配 的插件入口（迁移期存根）。
+"""功能：网页采集插件的服务入口——把动作转交给 CrawlerAdapter。
 
-实现：声明插件名、能力与当前实现所在模块（SOURCE）；真正迁移完成后由本文件
-     直接实现 handle()，不再引用旧模块。
-注册参数：无；由插件服务按 plugin.json 的 entry 加载本文件。
+实现：迁移期直接复用既有 CrawlerAdapter.handle，保持抓取策略与安全校验只有一份；
+     插件服务只负责发现与分发。迁移完成后本文件可内联实现。
+注册参数：root 为仓库根（默认按文件位置推断）；无状态、无缓存。
 """
+
+from pathlib import Path
 
 
 class Plugin:
-    """插件服务统一装载的入口类；迁移期只暴露能力声明。"""
+    """采集插件的唯一入口；只做参数转发与错误归一。"""
 
     name = "crawler"
-    SOURCE = "microServices.CrawlerAdapter"
+
+    def __init__(self, root=None):
+        """root 为仓库根；不传时按本文件位置推断。"""
+        self.root = Path(root).resolve() if root else Path(__file__).resolve().parents[3]
 
     def capabilities(self):
-        """无参数；返回本插件提供的能力名列表。"""
-        return ['crawler']
+        """无参数；返回本插件能力名。"""
+        return ["crawler"]
 
     def handle(self, action, payload):
-        """action/payload 为动作与参数；迁移完成前明确拒绝，避免静默不可用。"""
-        raise NotImplementedError("插件尚未迁移到插件服务：" + self.name)
+        """action 为动作名（如 fetch）；payload 为参数；返回适配器结果。"""
+        from microServices.CrawlerAdapter import CrawlerAdapter
+        adapter = CrawlerAdapter(self.root)
+        message = dict(payload or {})
+        if action and "action" not in message:
+            message["action"] = action
+        return adapter.handle(message)
