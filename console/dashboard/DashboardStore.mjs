@@ -235,15 +235,13 @@ export class DashboardStore {
   /** 无参数；读取终端管理器的当前设备结论。 */
   async remote_channel() {
     const value = { id: 'remote', tab: 'remote', name: '远程连接' }
-    if (!this.terminals || !existsSync(join(this.project, 'config', 'terminalConnection.json')))
-      return { ...value, status: 'unconfigured', label: '未配置', detail: '在设备管理中添加终端' }
+    if (!this.facts)
+      return { ...value, status: 'unknown', label: '待确认', detail: 'Facts 服务未装配' }
     try {
-      const source = this.facts
-        ? await this.facts.request_json('GET', '/v1/facts/devices')
-        : await this.terminals.request_json('GET', '/v1/devices')
-      if (this.facts && (source.service !== 'facts' || source.protocol !== 1 || !Array.isArray(source.value?.devices)))
+      const source = await this.facts.request_json('GET', '/v1/facts/devices')
+      if (source.service !== 'facts' || source.protocol !== 1 || !Array.isArray(source.value?.devices))
         throw new Error('终端事实协议版本不匹配')
-      const devices = this.facts ? source.value.devices : source.devices
+      const devices = source.value.devices
       const online = devices.filter(row => row.online === true && row.enabled === true).length
       return { ...value, status: online ? 'connected' : 'offline', label: `${online} 台在线`,
         detail: `已登记 ${devices.length} 台设备` }
