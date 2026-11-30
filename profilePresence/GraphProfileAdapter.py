@@ -1,6 +1,6 @@
 """功能：通过既有graph_snapshot基础设施读取主人画像，转换为位置推理所需的脱敏先验。
 
-注册参数snapshot_provider为graph_snapshot调用函数；默认使用memoryService现有快照实现。
+注册参数snapshot_provider为graph_snapshot调用函数；默认请求记忆服务的快照接口。
 只读取主人画像备注，不写图谱、不保存原始定位，不把单次设备事实升级为长期画像。
 """
 import re
@@ -10,14 +10,19 @@ class GraphProfileAdapter:
     """把知识图谱节点适配为ProfilePresenceReasoner的输入格式。"""
 
     def __init__(self, snapshot_provider=None):
-        """snapshot_provider无参数并返回nodes/edges快照；未提供时读取现有memoryService。"""
+        """snapshot_provider无参数并返回nodes/edges快照；未提供时请求记忆服务。"""
         self.snapshot_provider = snapshot_provider or self._default_snapshot
 
     def _default_snapshot(self):
         """无参数；调用既有graph_snapshot实现，失败时返回空快照。"""
         try:
-            from memory.memoryService import snapshot
-            return snapshot()
+            from microServices.ServiceTransport import ServiceTransport
+            from services.ServiceRegistry import ServiceRegistry
+            config = ServiceRegistry().get_service("memory")
+            result = ServiceTransport(config).call({
+                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": "graph_snapshot", "arguments": {}}})
+            return result["result"]["structuredContent"]
         except Exception:
             return {"nodes": [], "edges": []}
 

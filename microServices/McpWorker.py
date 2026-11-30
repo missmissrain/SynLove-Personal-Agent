@@ -16,7 +16,6 @@ class McpWorker:
 
     MODULES = {
         "history": "selfMemory/mcp/selfMemoryMcp.py",
-        "memory": "memory/memoryService.py",
         "state": "state/stateService.py",
         "qqstate": "qqState/qqStateService.py",
         "observation": "facts/observation/ObservationRpc.py",
@@ -33,7 +32,7 @@ class McpWorker:
             from reminders.reminderService import ReminderService
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": {"fired": ReminderService(ROOT).fire_due()}}
-        if self.name in ("crawler", "reminders", "coding", "news", "digest", "video"):
+        if self.name in ("crawler", "reminders", "coding", "news", "digest", "video", "memory"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
             app = PluginServiceApp(ROOT / "pluginService")

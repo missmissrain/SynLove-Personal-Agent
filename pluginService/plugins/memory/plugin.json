@@ -1,0 +1,227 @@
+{
+  "name": "memory",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": [
+    "memory"
+  ],
+  "enabled": true,
+  "description": "长期记忆时间线与知识图谱。",
+  "tools": [
+    {
+      "name": "memory_append",
+      "description": "幂等追加一条用户或助手对话到指定日期的时间线。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "entry"
+        ],
+        "properties": {
+          "entry": {
+            "type": "object"
+          }
+        }
+      },
+      "action": "memory_append",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "memory_days",
+      "description": "列出时间线日期和记录数量。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "action": "memory_days",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "memory_read",
+      "description": "读取某一天的摘要和对话记录。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "includeEntries": {
+            "type": "boolean"
+          }
+        }
+      },
+      "action": "memory_read",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "memory_search",
+      "description": "在时间线中搜索关键词。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "keyword"
+        ],
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        }
+      },
+      "action": "memory_search",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "memory_update_entry",
+      "description": "按日期和稳定 ID 更新一条时间线记录的字段。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "date",
+          "entryId",
+          "patch"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "object"
+          }
+        }
+      },
+      "action": "memory_update_entry",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "memory_update_summary",
+      "description": "原子更新指定日期的摘要。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "date",
+          "summary"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
+      },
+      "action": "memory_update_summary",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "memory_update_attachment",
+      "description": "更新一条记录中指定附件的描述。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "date",
+          "entryId",
+          "attachmentId",
+          "description"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "attachmentId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "action": "memory_update_attachment",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "graph_snapshot",
+      "description": "读取知识图谱节点和关系边快照。",
+      "inputSchema": {
+        "type": "object"
+      },
+      "action": "graph_snapshot",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "graph_ensure_center",
+      "description": "确保欣爱和主人两个中心节点及互相称呼存在。",
+      "inputSchema": {
+        "type": "object"
+      },
+      "action": "graph_ensure_center",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "graph_upsert_person",
+      "description": "幂等新增或更新人物节点。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "person"
+        ],
+        "properties": {
+          "person": {
+            "type": "object"
+          }
+        }
+      },
+      "action": "graph_upsert_person",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "graph_upsert_edge",
+      "description": "幂等新增或更新人物关系边。",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "edge"
+        ],
+        "properties": {
+          "edge": {
+            "type": "object"
+          }
+        }
+      },
+      "action": "graph_upsert_edge",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "graph_watermark",
+      "description": "读取或提交图谱增量更新复合水位。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "update": {
+            "type": "object"
+          }
+        }
+      },
+      "action": "graph_watermark",
+      "resultMode": "mcp"
+    }
+  ]
+}

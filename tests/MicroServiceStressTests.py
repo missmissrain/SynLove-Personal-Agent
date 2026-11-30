@@ -77,8 +77,9 @@ class MicroServiceStressTests(unittest.TestCase):
         return host, ServiceTransport(cfg)
 
     def test_all_actual_worker_tool_discovery(self):
-        """无参数；六类真实Worker均可列出工具，无任何工具执行或模型调用。"""
-        counts = {"reminders": 3, "digest": 2, "video": 1, "history": 2, "coding": 2, "crawler": 3}
+        """无参数；真实 Worker 均可列出工具，无任何工具执行或模型调用。"""
+        counts = {"reminders": 3, "digest": 2, "video": 1, "history": 2, "coding": 2, "crawler": 3,
+                  "memory": 12}
         for name, count in counts.items():
             with self.subTest(name=name):
                 result = McpAdapter(ROOT, name, 15, {
@@ -261,6 +262,44 @@ class MicroServiceStressTests(unittest.TestCase):
         service = ReminderService(app=app, sender=lambda text: {"ok": False})
         self.assertEqual(service.fire_due(), 0)
         self.assertEqual(repo.pending()[0][0], key)
+
+    def test_memory_reads_existing_data_and_routes_profile(self):
+        """无参数；旧磁盘数据、写入幂等和画像读取均通过真实 HTTP 与 Worker。"""
+        from profilePresence.GraphProfileAdapter import GraphProfileAdapter
+        host, client = self.start_host("memory")
+        timeline, graph = self.root / "timeline", self.root / "graph"
+        (timeline / "days").mkdir(parents=True)
+        graph.mkdir()
+        host.cfg.update(timelineDir=timeline, graphDir=graph)
+        day = "2026-11-30"
+        entry = {"date": day, "role": "user", "id": "existing", "ts": 1, "text": "原有记忆"}
+        source = json.dumps(entry, ensure_ascii=False) + "\n"
+        path = timeline / "days" / (day + ".jsonl")
+        path.write_text(source, encoding="utf-8")
+        (graph / "nodes.jsonl").write_text(
+            '{"id":"master","name":"主人","notes":"上班 09:00-18:00"}\n', encoding="utf-8")
+
+        def call(name, args):
+            """name 为工具名，args 为参数，返回成功响应的结构化内容。"""
+            reply = client.call({"jsonrpc": "2.0", "id": name, "method": "tools/call",
+                                 "params": {"name": name, "arguments": args}})
+            self.assertFalse(reply["result"].get("isError"), reply)
+            return reply["result"]["structuredContent"]
+
+        self.assertEqual(call("memory_read", {"date": day})["entries"], [entry])
+        self.assertEqual(call("memory_append", {"entry": entry}), {"written": False})
+        self.assertEqual(path.read_text(encoding="utf-8"), source)
+        self.assertEqual(call("memory_update_entry", {"date": day, "entryId": "existing",
+                                                       "patch": {"text": "已更新"}}), {"updated": True})
+        self.assertEqual(call("memory_read", {"date": day})["entries"], [{**entry, "text": "已更新"}])
+        self.assertEqual(call("memory_update_summary", {"date": day, "summary": "新摘要"}), {"updated": True})
+        self.assertEqual(call("memory_read", {"date": day})["summary"], "新摘要")
+        self.assertEqual(call("graph_ensure_center", {}), {"updated": True})
+        self.assertEqual(len(call("graph_snapshot", {})["edges"]), 2)
+        with patch.object(ServiceRegistry, "get_service", return_value=client.cfg), \
+                patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path}):
+            schedule = GraphProfileAdapter().load_profile()["schedule"]
+        self.assertEqual((schedule[0]["start"], schedule[0]["end"]), ("09:00", "18:00"))
 
     def test_video_failure_returns_mcp_error(self):
         """无参数；视频执行失败必须携带isError，不能伪装成成功文本。"""
