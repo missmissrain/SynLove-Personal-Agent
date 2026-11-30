@@ -80,51 +80,16 @@ def save_state(path, state):
 
 
 def run_once(config, dry_run=False, since_hours=None, notify=None):
-    """跑一次复盘（外面套一层单实例锁，防计划任务与兜底巡检并排跑）。
+    """跑一次复盘：委托给 SkillReviewService，本函数保留为兼容入口。
 
     参数 config：skillReviewConfig；dry_run：只校验不落盘、不推进水位；
     since_hours：覆盖回看窗口（小时）；notify：是否推 QQ，None 表示按配置的 notifyQQ
     （默认 False：技能沉淀自动完成即可，不打扰主人）。
-    抢不到锁时返回 ok=True + skipped=locked，这样计划任务不会被判成"失败"。
+    ROOT 与 skillReviewer 仍从本模块读取，测试可继续打桩。
     """
-    cfg = config
-    if notify is None:
-        notify = bool(cfg.get("notifyQQ", False))
-    iteration = ROOT / "config/nightlyMaintenance.json"
-    if iteration.is_file() and not json.loads(iteration.read_text(encoding="utf-8-sig")).get("skillEnabled", True):
-        return {"ok": True, "skipped": "disabled_in_gui"}
-    if since_hours is None and not dry_run:
-        previous = load_state(cfg.get("stateFile"))
-        # 间隔按「上次真正复盘成功」计算：失败或素材不足不会占掉整个窗口，守护可以按半小时节奏重试。
-        last_run = previous.get("last_ok_at") or previous.get("last_run_at")
-        interval_hours = max(1, int(cfg.get("intervalHours", 72)))
-        if last_run:
-            try:
-                elapsed = time.time() - time.mktime(time.strptime(last_run, "%Y-%m-%d %H:%M:%S"))
-                if elapsed < interval_hours * 3600:
-                    remaining = round((interval_hours * 3600 - elapsed) / 3600, 1)
-                    log(cfg.get("logFile"),
-                        f"未到复盘间隔（{interval_hours} 小时），本轮跳过，还需 {remaining} 小时")
-                    return {"ok": True, "skipped": "interval",
-                            "nextAfterHours": remaining}
-            except (TypeError, ValueError, OverflowError):
-                log(cfg.get("logFile"), "旧的复盘时间格式无效，本轮按可执行处理")
-    lock = runLock(cfg.get("lockFile"), stale_seconds=int(cfg.get("lockStaleSeconds", 6 * 3600)))
-    if not lock.acquire():
-        holder = lock.holder()
-        log(cfg.get("logFile"),
-            f"已有一轮在跑（pid={holder.get('pid')}，起始 {holder.get('acquired_text')}），本轮跳过")
-        return {"ok": True, "skipped": "locked"}
-    try:
-        write_heartbeat(cfg, dry_run)
-        return _review_once(cfg, dry_run=dry_run, since_hours=since_hours, notify=notify)
-    finally:
-        if not dry_run:
-            FILE_WRITER.write_text(cfg.get("heartbeatFile"), json.dumps({
-                "pid": os.getpid(), "running": False,
-                "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-            }, ensure_ascii=False))
-        lock.release()
+    from skills.review.SkillReviewService import SkillReviewService
+    return SkillReviewService(ROOT, config).run_once(dry_run=dry_run, since_hours=since_hours,
+                                                     notify=notify)
 
 
 def write_heartbeat(config, dry_run):
