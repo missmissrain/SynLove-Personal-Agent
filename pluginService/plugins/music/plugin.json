@@ -1,0 +1,15 @@
+{
+  "name": "music",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": ["music"],
+  "enabled": true,
+  "description": "酷狗音乐搜索、播放、控制和歌单。",
+  "tools": [
+    {"name": "music_search", "action": "search", "description": "搜索歌曲。", "inputSchema": {"type": "object", "required": ["query"], "properties": {"query": {"type": "string", "minLength": 1}, "limit": {"type": "integer", "minimum": 1, "maximum": 30}}}},
+    {"name": "music_play", "action": "play", "description": "搜索并播放歌曲。", "inputSchema": {"type": "object", "required": ["query"], "properties": {"query": {"type": "string", "minLength": 1}}}},
+    {"name": "music_control", "action": "control", "description": "控制播放。", "inputSchema": {"type": "object", "required": ["action"], "properties": {"action": {"type": "string", "enum": ["next", "prev", "pause", "resume", "stop"]}}}},
+    {"name": "music_status", "action": "status", "description": "查询播放状态。", "inputSchema": {"type": "object", "properties": {}}}
+  ],
+  "skills": []
+}
