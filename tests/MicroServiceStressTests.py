@@ -32,7 +32,7 @@ from microServices.OperationStore import OperationStore
 from microServices.LegacyServiceMigration import LegacyServiceMigration
 from microServices.ServiceHost import ServiceHost
 from microServices.ServiceManager import ServiceManager
-from microServices.ServiceLease import ServiceLease
+from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceTransport import ServiceTransport
 from services.ServiceRegistry import ServiceRegistry
 

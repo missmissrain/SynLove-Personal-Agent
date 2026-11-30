@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from rehearsal.UsageInference import UsageInference
 from services.DeviceDirectory import DeviceDirectory
-from services.HttpJson import JsonHttpClient
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 def _bridge(root, payload=None):

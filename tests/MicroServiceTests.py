@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 from microServices.ArtifactStore import ArtifactStore
 from microServices.OperationStore import OperationStore
 from microServices.ServiceHost import ServiceHost
-from microServices.ServiceLease import ServiceLease
+from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceManager import ServiceManager
 from microServices.ServiceMcpBridge import ServiceMcpBridge
 from microServices.ServiceTransport import ServiceTransport

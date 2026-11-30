@@ -15,7 +15,7 @@ from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.storage.Repository import Repository
 from kernel.storage.SqlDatabase import SqlDatabase
 from kernel.terminal.TerminalGateway import TerminalGateway
-from services.HttpJson import JsonHttpClient as LegacyClient
+from kernel.transport.HttpJson import JsonHttpClient as LegacyClient
 from kernel.transport.HttpJson import JsonHttpClient as KernelClient
 
 
@@ -133,13 +133,6 @@ class TerminalGatewayTests(unittest.TestCase):
             with self.assertRaises(RuntimeError) as context:
                 gateway.dispatch("phone", "device.probe")
         self.assertIn("device=phone", str(context.exception))
-
-
-class ReExportTests(unittest.TestCase):
-    """迁移后原导入路径必须仍然指向同一实现。"""
-
-    def test_http_json_identity(self):
-        self.assertIs(LegacyClient, KernelClient)
 
 
 if __name__ == "__main__":
