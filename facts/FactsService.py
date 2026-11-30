@@ -19,14 +19,15 @@ LOG = logging.getLogger("synlove.facts")
 class FactsService:
     """把事实维护类包装成 HTTP API。"""
 
-    def __init__(self, root, host="127.0.0.1", port=8794):
-        """root为主项目Path；host/port为监听地址。"""
+    def __init__(self, root, host="127.0.0.1", port=8794, devices=None):
+        """root为主项目Path；host/port为监听地址；devices为终端服务只读查询器。"""
         self.root = root
         self.host = host
         self.port = int(port)
         self.server = None
         self.presence = presence_fact(root)
         self.listening = listening_fact(root)
+        self.devices = devices
 
     def serve_forever(self):
         """无参数；阻塞运行 HTTP 服务。"""
@@ -85,6 +86,15 @@ class FactsService:
                     if watchdog is None:
                         return self._reply(503, {"ok": False, "error": "看门狗未装配"})
                     return self._reply(200, {"ok": True, "value": watchdog.snapshot()})
+                if parsed.path == "/v1/facts/devices":
+                    reader = getattr(service, "devices", None)
+                    if reader is None:
+                        return self._reply(503, {"ok": False, "error": "终端事实查询未装配"})
+                    value = reader() if callable(reader) else reader
+                    if not isinstance(value, dict) or not isinstance(value.get("devices"), list):
+                        return self._reply(502, {"ok": False, "error": "终端事实格式无效"})
+                    return self._reply(200, {"ok": True, "service": "facts", "protocol": 1,
+                                             "value": value})
                 if parsed.path == "/v1/facts/capabilities":
                     return self._reply(200, {"ok": True, "commands": CapabilityTable.COMMANDS,
                                              "aliases": CapabilityTable.ALIASES})

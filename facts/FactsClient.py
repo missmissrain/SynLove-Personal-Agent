@@ -55,6 +55,16 @@ class FactsClient:
         """无参数；返回主动激活状态。"""
         return self._request("GET", "/v1/facts/activation").get("value") or {}
 
+    def devices(self):
+        """无参数；读取 Facts 服务确认过的终端状态，不直接访问终端数据库。"""
+        reply = self._request("GET", "/v1/facts/devices")
+        if reply.get("service") != "facts" or reply.get("protocol") != 1:
+            raise RuntimeError("终端事实协议版本不匹配")
+        value = reply.get("value")
+        if not isinstance(value, dict) or not isinstance(value.get("devices"), list):
+            raise RuntimeError("终端事实格式无效")
+        return value
+
     def activation_route(self, device):
         """device 为原观察设备；查询当前可用投递路由。"""
         return self._request("POST", "/v1/facts/activation/route", {"deviceId": device}, 5).get("value") or {}
