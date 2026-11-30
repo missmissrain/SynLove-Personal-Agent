@@ -24,13 +24,8 @@ class BusinessSnapshot:
     def read_snapshot(self):
         """无参数；返回提醒列表/投递元数据，或新闻推送元数据与每日计划。"""
         if self.name == "reminders":
-            path = Path(os.environ.get("SYNLOVE_REMINDERS_DB") or self.root / "runtime" / "reminders.db")
-            rows = self.read_rows(path, "SELECT id,text,next_at,daily_at FROM reminders "
-                                  "WHERE status='pending' ORDER BY next_at LIMIT 20")
-            count = self.read_rows(path, "SELECT COUNT(*) AS n FROM reminders WHERE status='pending'")
-            events = self.read_rows(path, "SELECT id,fired_at FROM reminders "
-                                    "WHERE fired_at IS NOT NULL ORDER BY fired_at DESC LIMIT 4")
-            return {"total": count[0]["n"] if count else 0, "rows": rows, "events": events}
+            from pluginService.service.PluginServiceApp import PluginServiceApp
+            return PluginServiceApp(self.root / "pluginService").invoke("reminders", "snapshot", {})
         if self.name == "digest":
             path = Path(os.environ.get("SYNLOVE_DIGEST_DB") or self.root / "runtime" / "newsDigest.db")
             events = self.read_rows(path, "SELECT id,created_at,channel,ok FROM pushes ORDER BY id DESC LIMIT 8")

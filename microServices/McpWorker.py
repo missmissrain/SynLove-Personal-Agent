@@ -15,7 +15,6 @@ class McpWorker:
     """按固定服务名加载已有实现，不接受客户端指定Python模块或任意命令。"""
 
     MODULES = {
-        "reminders": "reminders/mcp/reminderMcp.py",
         "digest": "newsDigest/mcp/digestMcp.py",
         "video": "videoDigest/mcp/videoMcp.py",
         "history": "selfMemory/mcp/selfMemoryMcp.py",
@@ -31,15 +30,19 @@ class McpWorker:
 
     def handle(self, message):
         """message为MCP JSON-RPC请求；调用已有工具分发，保持原有工具名和参数。"""
+        if self.name == "reminders" and message.get("method") == "service/tick":
+            from reminders.reminderService import ReminderService
+            return {"jsonrpc": "2.0", "id": message.get("id"),
+                    "result": {"fired": ReminderService(ROOT).fire_due()}}
         if message.get("method") == "service/snapshot" and self.name in ("reminders", "digest"):
             from microServices.BusinessSnapshot import BusinessSnapshot
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": BusinessSnapshot(self.name, ROOT).read_snapshot()}
-        if self.name == "crawler":
+        if self.name in ("crawler", "reminders"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
             return PluginMcp(PluginServiceApp(ROOT / "pluginService")).handle(
-                {"jsonrpc": "2.0", **message}, allowed_plugin="crawler")
+                {"jsonrpc": "2.0", **message}, allowed_plugin=self.name)
         if self.name == "coding":
             from microServices.CodingAdapter import CodingAdapter
             return CodingAdapter(ROOT).handle(message)
@@ -48,9 +51,6 @@ class McpWorker:
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
         spec.loader.exec_module(module)
-        if message.get("method") == "service/tick" and self.name == "reminders":
-            count = module.svc.fire_due()
-            return {"jsonrpc": "2.0", "id": message.get("id"), "result": {"fired": count}}
         handler = module.handle_request if self.name == "digest" else module.handle
         return handler(message)
 

@@ -250,21 +250,18 @@ class MicroServiceStressTests(unittest.TestCase):
 
     def test_failed_reminder_is_not_marked_done(self):
         """无参数；假推送失败后一次性提醒仍pending，绝不向真实QQ发送消息。"""
-        spec = importlib.util.spec_from_file_location("isolatedReminder", ROOT / "reminders" / "reminderService.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        config = self.root / "newsDigest" / "config"
-        config.mkdir(parents=True)
-        (config / "newsDigest.json").write_text(json.dumps({"push": {"userOpenid": "fake-user"}}))
-        module.ROOT, module.DB = self.root, self.root / "reminders.sqlite"
-        key, _ = module.add("isolated-failure", in_seconds=600)
-        with module.connect() as conn:
+        from reminders.reminderService import ReminderService
+        from pluginService.plugins.reminders.Plugin import Plugin
+        from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
+        repo = ReminderRepository(self.root / "reminders.sqlite")
+        plugin = Plugin(repo=repo)
+        key, _ = plugin.add({"text": "isolated-failure", "inSeconds": 600})
+        with repo.db.session() as conn:
             conn.execute("UPDATE reminders SET next_at='2000-01-01 00:00:00' WHERE id=?", (key,))
-        fake = types.SimpleNamespace(qqPush=lambda *args: types.SimpleNamespace(
-            push=lambda text: {"ok": False, "detail": "isolated offline"}))
-        with patch.dict(sys.modules, {"newsDigest.push.qqPush": fake}):
-            self.assertEqual(module.fire_due(), 0)
-        self.assertEqual(module.pending()[0][0], key)
+        app = types.SimpleNamespace(invoke=lambda name, action, payload: plugin.handle(action, payload))
+        service = ReminderService(app=app, sender=lambda text: {"ok": False})
+        self.assertEqual(service.fire_due(), 0)
+        self.assertEqual(repo.pending()[0][0], key)
 
     def test_video_failure_returns_mcp_error(self):
         """无参数；视频执行失败必须携带isError，不能伪装成成功文本。"""

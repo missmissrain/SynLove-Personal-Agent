@@ -77,8 +77,9 @@ class MicroServiceTests(unittest.TestCase):
         config = json.loads(self.config.read_text())
         config["services"]["reminders"]["baseURL"] = self.cfg["baseURL"]
         self.config.write_text(json.dumps(config))
-        bridge = ServiceMcpBridge("reminders", ROOT)
-        bridge.manager = ServiceManager(ROOT, ServiceRegistry(self.config))
+        manager = ServiceManager(ROOT, ServiceRegistry(self.config))
+        with patch("microServices.ServiceMcpBridge.ServiceManager", return_value=manager):
+            bridge = ServiceMcpBridge("reminders", ROOT)
         def call(name, args):
             return bridge.handle({"jsonrpc": "2.0", "id": 7, "method": "tools/call",
                                   "params": {"name": name, "arguments": args}})
@@ -182,7 +183,10 @@ class MicroServiceTests(unittest.TestCase):
                            ("remind_add", {"text": "bad", "at": "2099-01-01 12:00", "dailyAt": "12:00"})):
             response = self.client.call({"id": 2, "method": "tools/call", "params": {
                 "name": name, "arguments": args}})
-            self.assertTrue(response["result"].get("isError", False))
+            if "error" in response:
+                self.assertEqual(response["error"]["code"], -32602)
+            else:
+                self.assertTrue(response["result"].get("isError", False))
         state = json.loads(self.client.request("GET", "/snapshot"))
         self.assertEqual(state["total"], 1)
         self.assertEqual(state["rows"][0]["text"], "protected")
