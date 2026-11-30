@@ -1,0 +1,22 @@
+{
+  "name": "news",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": ["news"],
+  "enabled": true,
+  "description": "新闻采集、筛选、摘要与每日计划入口；流水线迁移期保留旧实现。",
+  "tools": [
+    {"name": "news_schedule", "action": "schedule", "resultMode": "mcp",
+     "description": "查询或修改新闻每日计划。",
+     "inputSchema": {"type": "object", "required": ["action"], "properties": {
+       "action": {"type": "string"}, "time": {"type": "string"}, "enabled": {"type": "boolean"},
+       "interest": {"type": "string"}, "maxItems": {"type": "integer"}, "maxChars": {"type": "integer"}
+     }}},
+    {"name": "news_run", "action": "run", "resultMode": "mcp",
+     "description": "运行新闻采集、筛选与摘要；dry_run 不发送。",
+     "inputSchema": {"type": "object", "properties": {
+       "dry_run": {"type": "boolean"}, "limit": {"type": "integer", "minimum": 1, "maximum": 200}
+     }}}
+  ],
+  "skills": [{"name": "usage", "path": "skills/Usage.md", "description": "新闻插件调用边界"}]
+}

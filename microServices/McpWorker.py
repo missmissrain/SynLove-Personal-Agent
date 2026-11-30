@@ -15,6 +15,7 @@ class McpWorker:
     """按固定服务名加载已有实现，不接受客户端指定Python模块或任意命令。"""
 
     MODULES = {
+        "news": "pluginService/plugins/news/Plugin.py",
         "digest": "newsDigest/mcp/digestMcp.py",
         "video": "videoDigest/mcp/videoMcp.py",
         "history": "selfMemory/mcp/selfMemoryMcp.py",
@@ -38,7 +39,7 @@ class McpWorker:
             from microServices.BusinessSnapshot import BusinessSnapshot
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": BusinessSnapshot(self.name, ROOT).read_snapshot()}
-        if self.name in ("crawler", "reminders", "coding"):
+        if self.name in ("crawler", "reminders", "coding", "news"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
             return PluginMcp(PluginServiceApp(ROOT / "pluginService")).handle(
