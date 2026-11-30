@@ -1,0 +1,14 @@
+{
+  "name": "weather",
+  "version": "0.1.0",
+  "capabilities": ["weather"],
+  "enabled": true,
+  "description": "城市查询与当天的天气预报。",
+  "tools": [
+    {"name":"weather_forecast","action":"forecast","description":"按经纬度查当天气温和天气。",
+     "inputSchema":{"type":"object","required":["latitude","longitude"],"properties":{
+       "latitude":{"type":"number","minimum":-90,"maximum":90},"longitude":{"type":"number","minimum":-180,"maximum":180}}}},
+    {"name":"weather_search","action":"search","description":"根据城市名称搜索公开地点。",
+     "inputSchema":{"type":"object","required":["name"],"properties":{"name":{"type":"string","minLength":1,"maxLength":80}}}}
+  ]
+}

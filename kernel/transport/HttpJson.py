@@ -10,9 +10,24 @@ tls_context 可选，用于指定保持证书验证的 SSLContext。
 import json
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 DEFAULT_LIMIT = 1024 * 1024
+
+
+def query_path(path, fields):
+    """path 为固定接口路径，fields 为查询参数；编码参数后返回完整路径。"""
+    return path + "?" + urllib.parse.urlencode(fields)
+
+
+def query_fields(query, limit=16):
+    """query 为客户端查询串，limit 为参数个数上限；只接受字段唯一的参数。"""
+    pairs = urllib.parse.parse_qsl(query, keep_blank_values=True, max_num_fields=limit)
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("查询参数重复")
+    return fields
 
 
 def encode_json(data):

@@ -5,6 +5,7 @@
 import json
 import logging
 from http.server import BaseHTTPRequestHandler
+from pluginService.plugins.weather.WeatherHttp import WeatherHttp
 
 
 class PluginHttpHandler(BaseHTTPRequestHandler):
@@ -35,12 +36,14 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         """无参数；读取健康状态或迁移期目录。"""
-        path = self.path.partition("?")[0]
+        path, _, query = self.path.partition("?")
         if path == "/health":
             return self._reply(200, {"ok": True, "service": "plugins",
                                     "count": len(self.service.mcp.app.loader.enabled())})
         if path == "/v1/plugins":
             return self._reply(200, {"ok": True, "value": self.service.registry.catalog()})
+        if path in (WeatherHttp.FORECAST, WeatherHttp.SEARCH):
+            return self._reply(*WeatherHttp(self.service.mcp).handle(path, query))
         return self._reply(404, {"ok": False, "error": "未找到该路由"})
 
     def do_POST(self):
