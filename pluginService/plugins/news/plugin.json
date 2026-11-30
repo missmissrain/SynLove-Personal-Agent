@@ -4,13 +4,15 @@
   "entry": "Plugin.py",
   "capabilities": ["news"],
   "enabled": true,
-  "description": "新闻采集、筛选、摘要与每日计划入口；流水线迁移期保留旧实现。",
+  "description": "新闻采集、筛选、摘要与每日计划。",
   "tools": [
-    {"name": "news_schedule", "action": "schedule", "resultMode": "mcp",
+    {"name": "news_schedule", "action": "schedule",
      "description": "查询或修改新闻每日计划。",
      "inputSchema": {"type": "object", "required": ["action"], "properties": {
-       "action": {"type": "string"}, "time": {"type": "string"}, "enabled": {"type": "boolean"},
-       "interest": {"type": "string"}, "maxItems": {"type": "integer"}, "maxChars": {"type": "integer"}
+       "action": {"type": "string", "enum": ["get", "set", "enable", "disable", "delete"]},
+       "time": {"type": "string"}, "enabled": {"type": "boolean"},
+       "interest": {"type": "string"}, "maxItems": {"type": "integer", "minimum": 1, "maximum": 8},
+       "maxChars": {"type": "integer", "minimum": 60, "maximum": 400}
      }}},
     {"name": "news_run", "action": "run", "resultMode": "mcp",
      "description": "运行新闻采集、筛选与摘要；dry_run 不发送。",

@@ -13,13 +13,11 @@
 """
 
 import json
-import sys
 import urllib.parse
-import urllib.request
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from kernel.transport.HttpText import HttpText
+from .RsshubSource import RsshubSource, UA
 
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122 Safari/537.36"
 RSSHUB_HOT = (
     ("知乎热榜", "/zhihu/pin/hotlist"),
     ("36氪热榜", "/36kr/hot-list"),
@@ -27,12 +25,12 @@ RSSHUB_HOT = (
 )
 
 
-class hotSource:
+class HotSource:
     """各平台热搜/热榜聚合（无浏览器）。"""
 
     def __init__(self, rsshub_base="http://127.0.0.1:1200", max_weibo=3, max_bilibili=2, max_rsshub=2):
         """见模块说明。"""
-        self.rsshub_base = str(rsshub_base).rstrip("/")
+        self.rsshub = RsshubSource(rsshub_base)
         self.max_weibo = int(max_weibo)
         self.max_bilibili = int(max_bilibili)
         self.max_rsshub = int(max_rsshub)
@@ -100,29 +98,13 @@ class hotSource:
 
     def rsshub_hot(self, path, label):
         """RSSHub 热榜：取前 N 条标题。"""
-        import xml.etree.ElementTree as ET
-
-        url = self.rsshub_base + path
-        request = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            root = ET.fromstring(response.read())
-        out = []
-        for item in root.iter("item"):
-            title = (item.findtext("title") or "").strip()
-            link = (item.findtext("link") or "").strip()
-            if not title or not link:
-                continue
-            out.append({"source": label, "title": title, "url": link, "heat": ""})
-            if len(out) >= self.max_rsshub:
-                break
-        return out
+        return [{"source": label, "title": row["title"], "url": row["url"], "heat": ""}
+                for row in self.rsshub.fetch(path, self.max_rsshub)]
 
     @staticmethod
     def _get_json(url, referer=None):
-        """GET JSON。"""
+        """url 为固定平台地址；referer 为来源站；返回解析后的 JSON。"""
         headers = {"User-Agent": UA, "Accept": "application/json"}
         if referer:
             headers["Referer"] = referer
-        request = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(request, timeout=25) as response:
-            return json.loads(response.read().decode("utf-8", "replace"))
+        return json.loads(HttpText(25).get(url, headers=headers))

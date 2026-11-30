@@ -47,10 +47,10 @@ node dist\index.mjs
 | `/coolapk/hot` | 酷安热榜 |
 | `/bilibili/popular/all` | B 站热门（也直接读官方公开 API） |
 
-微博热搜、B 站热搜在 `newsDigest/sources/hotSource.py` 里走**官方公开 API**，不经过 RSSHub。
+微博热搜、B 站热搜在 `pluginService/plugins/news/sources/HotSource.py` 里走**官方公开 API**，不经过 RSSHub。
 
 ## 说明
 
 - 只监听 `127.0.0.1`，不要暴露到公网；
 - 上游是第三方项目，规则随平台改版会失效；某条路由 404 时新闻会跳过它并继续，
-  不会把整份日报拖死（降级顺序见 `newsDigest/sources/rsshubSource.py`）。
+  不会把整份日报拖死（各热点源的失败处理见 `pluginService/plugins/news/sources/HotSource.py`）。

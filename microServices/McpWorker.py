@@ -15,8 +15,6 @@ class McpWorker:
     """按固定服务名加载已有实现，不接受客户端指定Python模块或任意命令。"""
 
     MODULES = {
-        "news": "pluginService/plugins/news/Plugin.py",
-        "digest": "newsDigest/mcp/digestMcp.py",
         "video": "videoDigest/mcp/videoMcp.py",
         "history": "selfMemory/mcp/selfMemoryMcp.py",
         "memory": "memory/memoryService.py",
@@ -24,6 +22,7 @@ class McpWorker:
         "qqstate": "qqState/qqStateService.py",
         "observation": "observation/observationService.py",
     }
+    NEWS_ALIASES = {"digest_schedule": "news_schedule", "digest_run": "news_run"}
 
     def __init__(self, name):
         """name为白名单服务名；业务实现只在实际调用时加载。"""
@@ -39,18 +38,34 @@ class McpWorker:
             from microServices.BusinessSnapshot import BusinessSnapshot
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": BusinessSnapshot(self.name, ROOT).read_snapshot()}
-        if self.name in ("crawler", "reminders", "coding", "news"):
+        if self.name in ("crawler", "reminders", "coding", "news", "digest"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
-            return PluginMcp(PluginServiceApp(ROOT / "pluginService")).handle(
-                {"jsonrpc": "2.0", **message}, allowed_plugin=self.name)
+            mcp = PluginMcp(PluginServiceApp(ROOT / "pluginService"))
+            if self.name == "digest":
+                return self._handle_digest(mcp, message)
+            return mcp.handle({"jsonrpc": "2.0", **message}, allowed_plugin=self.name)
         spec = importlib.util.spec_from_file_location("synlove_worker_" + self.name,
                                                      ROOT / self.MODULES[self.name])
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
         spec.loader.exec_module(module)
-        handler = module.handle_request if self.name == "digest" else module.handle
-        return handler(message)
+        return module.handle(message)
+
+    def _handle_digest(self, mcp, message):
+        """mcp 为插件协议层；message 为旧端点请求，沿用已发布的 digest 工具名。"""
+        request = {"jsonrpc": "2.0", **message}
+        params = request.get("params")
+        if request.get("method") == "tools/call" and isinstance(params, dict):
+            name = params.get("name")
+            if isinstance(name, str) and name in self.NEWS_ALIASES:
+                request["params"] = {**params, "name": self.NEWS_ALIASES[name]}
+        response = mcp.handle(request, allowed_plugin="news")
+        if request.get("method") == "tools/list" and response and "result" in response:
+            aliases = {name: alias for alias, name in self.NEWS_ALIASES.items()}
+            for tool in response["result"]["tools"]:
+                tool["name"] = aliases.get(tool["name"], tool["name"])
+        return response
 
 
 if __name__ == "__main__":

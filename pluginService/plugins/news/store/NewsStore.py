@@ -9,10 +9,10 @@
     dbPath：数据库路径，默认 runtime/newsDigest.db
 """
 
-import sqlite3
 import sys
 import time
 from pathlib import Path
+from kernel.storage.SqlDatabase import SqlDatabase
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -40,14 +40,13 @@ CREATE TABLE IF NOT EXISTS pushes (
 """
 
 
-class newsStore:
+class NewsStore:
     """新闻去重库。"""
 
     def __init__(self, db_path):
         """db_path：SQLite 文件路径（不存在会自动建目录与表）。"""
         self.path = Path(db_path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(str(self.path))
+        self.conn = SqlDatabase(self.path, timeout=5).connect()
         self.conn.executescript(SCHEMA)
         self.conn.commit()
 

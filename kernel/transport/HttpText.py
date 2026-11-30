@@ -34,8 +34,8 @@ class HttpText:
             raise ValueError("禁止爬取内网和本机地址，或目标没有可用地址")
         return url, rows[0][4][0]
 
-    def get(self, value, trusted_origin=None):
-        """value 为目标 URL；trusted_origin 为服务端配置，返回限长解码文本。"""
+    def get(self, value, trusted_origin=None, headers=None, raw=False):
+        """value 为目标 URL；trusted_origin 为服务端配置；headers 可选；raw 保留原始字节。"""
         url, ip = self.validate_url(value, trusted_origin)
         port = url.port or (443 if url.scheme == "https" else 80)
         kind = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
@@ -44,13 +44,15 @@ class HttpText:
             (ip, port), timeout, source_address)
         try:
             target = (url.path or "/") + ("?" + url.query if url.query else "")
-            conn.request("GET", target, headers={"User-Agent": "SynLoveCrawler/1.0"})
+            conn.request("GET", target, headers={"User-Agent": "SynLoveCrawler/1.0", **(headers or {})})
             response = conn.getresponse()
             if not 200 <= response.status < 300:
                 raise ValueError("网页返回HTTP %s；不自动跟随跳转" % response.status)
             data = response.read(2 * 1024 * 1024 + 1)
             if len(data) > 2 * 1024 * 1024:
                 raise ValueError("网页超过2MiB")
+            if raw:
+                return data
             headers = Message()
             headers["Content-Type"] = response.getheader("Content-Type", "")
             return data.decode(headers.get_content_charset() or "utf-8", errors="replace")

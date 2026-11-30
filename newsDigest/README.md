@@ -7,12 +7,12 @@
 ```
 本机 RSSHub :1200（/chinanews）        无浏览器，HTTP 拉 RSS
         ↓
-newsDigest/sources/hotSource.py        微博热搜 + B站热搜（公开 API）
+pluginService/plugins/news/sources/HotSource.py   微博热搜 + B站热搜（公开 API）
                                        + 知乎/36氪/酷安热榜（RSSHub）
         ↓
-newsDigest/store/newsStore.py          SQLite 去重（runtime/newsDigest.db）
+pluginService/plugins/news/store/NewsStore.py    SQLite 去重（runtime/newsDigest.db）
         ↓ 新出现的条目
-newsDigest/filter/gemmaFilter.py       llama-server :8080（gemma-4-E4B）
+pluginService/plugins/news/filter/GemmaFilter.py llama-server :8080（gemma-4-E4B）
         ↓
 newsDigest/push/qqPush.py              QQ 主动消息（失败自动 is_wakeup 召回重试）
         ↓
@@ -29,7 +29,7 @@ runtime/news-digest.log                每次运行都有记录
 | 手动跑一次 | `newsDigest\runDigest.cmd`（前台，能看到每一步） |
 | 只生成不推送 | `newsDigest\runDigest.cmd --dry-run` |
 | 临时多抓一些 | `newsDigest\runDigest.cmd --limit=80` |
-| 定时（已注册） | 计划任务 **SynLoveNewsDigest**，每天 **08:55**（默认推 QQ） |
+| 每日计划 | 通过 `digest_schedule` 或 `news_schedule` 查询、设置，由新闻服务调度 |
 
 ## 配置
 

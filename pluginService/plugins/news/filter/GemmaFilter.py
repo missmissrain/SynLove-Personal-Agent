@@ -13,29 +13,17 @@
     maxItems        一条消息最多写几条（由调用方传入，默认 5）
 """
 
-import json
-import os
-import sys
 import time
 import urllib.error
-import urllib.request
-
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-except AttributeError:  # 极老的解释器没有 reconfigure
-    pass
+from pathlib import Path
 
 
-class gemmaFilter:
+class GemmaFilter:
     """用本机 Gemma 做"挑几条 + 改写成一条消息"。"""
 
     def __init__(self, gemma_config):
         """gemma_config：配置里的 gemma 段（endpoint/model/timeoutSeconds）。"""
-        self.endpoint = gemma_config["endpoint"]
         self.model = gemma_config["model"]
-        self.timeout = int(gemma_config.get("timeoutSeconds", 240))
-        self.key_env = gemma_config.get("apiKeyEnv", "")
         from services.ServiceRegistry import ServiceRegistry
         from services.ServiceClient import ServiceClient
         self.client = ServiceClient(ServiceRegistry().get_service("llm"))
@@ -43,29 +31,9 @@ class gemmaFilter:
     def build_prompt(self, items, interest, max_items, max_chars):
         """拼提示词：关注画像 + 标题清单 + 硬约束 + 一个范例（防止退化成"分点复述标题"）。"""
         titles = "\n".join(f"- [{item.get('time', '')}] {item['title']}" for item in items)
-        return f"""你是一个家庭助理，要发一条新闻简报给家里人。
-
-关注方向：{interest}
-
-这是新闻标题列表：
-{titles}
-
-要求：
-1. 只挑 {max_items} 条以内真正符合关注方向的，其余全部丢掉；一条都不符合就只回复"没有值得说的"；
-2. 第一行先写一句 15~25 字的概括：今天最值得留意的是什么；
-3. 后面每条新闻单独一行，以"· "开头；每行必须写清"谁/哪个地方/做了什么"，能带数字就带数字（照抄，不要写"某地""有关消息"）；
-4. 标题本身是疑问句、你又回答不了的，不要选它；不许用"有消息说""有人问""据说"开头；
-5. 不允许出现"值得关注""挺热门的""很重要"这类空话，也不要编造标题里没有的细节；
-6. 总共不超过 {max_chars} 字；
-7. 只输出简报正文，不要编号、不要"以下是"。
-
-范例（模仿这种结构和口气，不要照抄内容）：
-今天值得留意的是政策落地和民生两件事。
-· 武汉启动脑机接口数据集项目，覆盖医疗、工业等场景
-· 郑州前三季度 GDP 11862 亿元，同比增长 4.9%
-· 流感季比往年提前，有症状别硬扛，尽早去医院
-
-请先在心里筛，然后直接输出简报。"""
+        path = Path(__file__).resolve().parents[1] / "prompts" / "NewsSummary.md"
+        return path.read_text(encoding="utf-8").rstrip().format(
+            interest=interest, titles=titles, max_items=max_items, max_chars=max_chars)
 
     def run(self, items, interest, max_items=5, max_chars=300):
         """按业务字数返回消息；网络异常最多重试一次，HTTP 鉴权或参数错误直接上抛。"""

@@ -13,14 +13,9 @@
 
 import json
 import os
-import sys
+import tempfile
 from pathlib import Path
-
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-except AttributeError:  # 极老的解释器没有 reconfigure
-    pass
+from services.ServiceRegistry import ServiceRegistry
 
 DEFAULT = {
     "enabled": True,
@@ -43,7 +38,7 @@ DEFAULT = {
 }
 
 
-class configLoader:
+class NewsConfig:
     """读取并规范化采集/筛选/推送配置。"""
 
     def __init__(self, project_root, config_path=None):
@@ -51,17 +46,35 @@ class configLoader:
         self.root = Path(project_root)
         self.path = Path(config_path or os.environ.get("SYNLOVE_DIGEST_CONFIG") or
                          self.root / "newsDigest" / "config" / "newsDigest.json")
-        self.data = self._load()
 
-    def _load(self):
+    def read_config(self):
+        """无参数；读取原配置对象，失败时保留原文件。"""
+        config = json.loads(self.path.read_text(encoding="utf-8-sig"))
+        if not isinstance(config, dict):
+            raise ValueError("新闻配置必须为对象")
+        return config
+
+    def write_config(self, config):
+        """config 为完整配置；同目录原子替换，失败时保留原文件。"""
+        name = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.path.parent,
+                                             prefix=".digest-", suffix=".tmp", delete=False) as handle:
+                name = handle.name
+                json.dump(config, handle, ensure_ascii=False, indent=2)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(name, self.path)
+        finally:
+            if name:
+                Path(name).unlink(missing_ok=True)
+
+    def load(self):
         """读配置并与默认值做浅合并-深合并，返回规范化后的 dict。"""
-        if not self.path.exists():
-            raise FileNotFoundError(f"配置文件不存在：{self.path}")
-        raw = json.loads(self.path.read_text(encoding="utf-8-sig"))
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-        from services.ServiceRegistry import ServiceRegistry
-        service = ServiceRegistry().get_service("llm")
-        rsshub = ServiceRegistry().get_service("rsshub")
+        raw = self.read_config()
+        registry = ServiceRegistry()
+        service = registry.get_service("llm")
+        rsshub = registry.get_service("rsshub")
         merged = json.loads(json.dumps(DEFAULT))
         for key, value in raw.items():
             if isinstance(value, dict) and isinstance(merged.get(key), dict):
@@ -84,7 +97,3 @@ class configLoader:
         if merged["push"]["channel"] == "qq" and not merged["push"]["userOpenid"]:
             raise ValueError("push.userOpenid 不能为空：QQ 主动消息需要收件人 openid")
         return merged
-
-    def get(self, key, default=None):
-        """按 key 取配置项，不存在时返回默认值。"""
-        return self.data.get(key, default)

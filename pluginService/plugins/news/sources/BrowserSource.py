@@ -14,10 +14,10 @@
 """
 
 import json
-import subprocess
 import sys
 import time
 from pathlib import Path
+from kernel.process.ProcessManager import ProcessManager
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -26,7 +26,7 @@ except AttributeError:  # 极老的解释器没有 reconfigure
     pass
 
 
-class browserSource:
+class BrowserSource:
     """把"某个新闻列表页"抓成结构化条目列表。"""
 
     def __init__(self, root, browser_config):
@@ -53,12 +53,9 @@ class browserSource:
         ]
         started = time.time()
         print(f"[采集] 启动浏览器 {Path(self.script).name} …", flush=True)
-        result = subprocess.run(
-            command, cwd=str(self.root), capture_output=True, text=True,
-            encoding="utf-8", errors="replace", timeout=self.timeout,
-        )
+        result = ProcessManager(self.root).run(command, timeout=self.timeout)
         if result.returncode != 0:
-            detail = (result.stderr or result.stdout or "").strip()[-1200:]
+            detail = (result.stderr or result.stdout or b"").decode("utf-8", "replace").strip()[-1200:]
             raise RuntimeError(f"浏览器采集失败（退出码 {result.returncode}）：{detail}")
         if not out_path.exists():
             raise RuntimeError(f"采集脚本没有产出文件：{out_path}")

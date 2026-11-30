@@ -8,30 +8,26 @@
 注册参数（构造）：base（RSSHub 根地址）、timeout（秒）
 """
 
-import sys
-import urllib.request
 import xml.etree.ElementTree as ET
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from kernel.transport.HttpText import HttpText
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122 Safari/537.36"
 
 
-class rsshubSource:
+class RsshubSource:
     """RSSHub RSS 读取器。"""
 
     def __init__(self, base="http://127.0.0.1:1200", timeout=30):
         """base：RSSHub 地址；timeout：单次请求超时。"""
         self.base = str(base).rstrip("/")
-        self.timeout = int(timeout)
+        self.client = HttpText(timeout)
 
     def fetch(self, path, limit=40):
         """拉取一个 RSS 路由，返回 [{title, url, time}]。"""
         url = self.base + ("/" + str(path).lstrip("/"))
-        request = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml"})
-        with urllib.request.urlopen(request, timeout=self.timeout) as response:
-            raw = response.read()
-        root = ET.fromstring(raw)
+        root = ET.fromstring(self.client.get(url, trusted_origin=self.base, raw=True, headers={
+            "User-Agent": UA, "Accept": "application/rss+xml, application/xml"}))
         items = []
         for item in root.iter("item"):
             title = (item.findtext("title") or "").strip()

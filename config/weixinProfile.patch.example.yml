@@ -121,7 +121,7 @@
         transport: stdio
         serverName: digest
         command: 'python'
-        args: ['<项目根>/newsDigest/mcp/digestMcp.py']
+        args: ['<项目根>/microServices/ServiceMcpBridge.py', 'digest']
         env:
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
