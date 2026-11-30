@@ -27,7 +27,7 @@ class SqlDatabase:
     def connect(self):
         """无参数；返回 sqlite3 连接；只读模式使用 URI，避免误写。"""
         if self.read_only:
-            connection = sqlite3.connect("file:%s?mode=ro" % self.path.as_posix().replace("\\", "/"),
+            connection = sqlite3.connect(self.path.resolve().as_uri() + "?mode=ro",
                                          uri=True, timeout=self.timeout, isolation_level=self.isolation_level)
         else:
             self.path.parent.mkdir(parents=True, exist_ok=True)

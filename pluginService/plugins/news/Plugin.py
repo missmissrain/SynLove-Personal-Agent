@@ -10,6 +10,7 @@ from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
 from microServices.ScheduleStore import ScheduleStore
 from pluginService.plugins.news.config.NewsConfig import NewsConfig
+from pluginService.plugins.news.store.NewsStore import NewsStore
 
 
 class Plugin:
@@ -18,14 +19,17 @@ class Plugin:
     def __init__(self, root=None, executor=None):
         """root 为项目根；executor 为进程执行器，默认使用共享 ProcessManager。"""
         self.root = Path(root) if root else Path(__file__).resolve().parents[3]
-        self.executor = executor or ProcessManager(self.root)
+        self.executor = executor
 
     def capabilities(self):
         """无参数；返回插件能力名。"""
         return ["news"]
 
     def handle(self, action, payload):
-        """action 为 schedule/run；payload 为对应参数；返回 MCP 可渲染结果。"""
+        """action 为计划、执行或内部快照；payload 为对应参数。"""
+        if action == "snapshot":
+            return {"events": NewsStore.push_snapshot(self.root),
+                    "schedule": ScheduleStore(self.root, read_only=True).snapshot()}
         if action == "schedule":
             return ScheduleStore(self.root).configure(payload, NewsConfig(self.root))
         if action == "run":
@@ -39,7 +43,7 @@ class Plugin:
             command.append("--dry-run")
         if "limit" in payload:
             command.append("--limit=" + str(int(payload["limit"])))
-        result = self.executor.run(command, cwd=self.root, timeout=900)
+        result = (self.executor or ProcessManager(self.root)).run(command, cwd=self.root, timeout=900)
         output = ((result.stdout or b"") + (result.stderr or b"")).decode("utf-8", "replace")
         if result.returncode:
             raise RuntimeError("新闻摘要失败：" + output[-4000:])

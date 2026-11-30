@@ -63,7 +63,7 @@ def main():
     browser = config.get("browser")
     chrome = BrowserSource(ROOT, browser) if browser else None
     rsshub = RsshubSource(config.get("rsshubBase") or "http://127.0.0.1:1200")
-    store = NewsStore(Path(os.environ.get("SYNLOVE_DIGEST_DB") or ROOT / "runtime" / "newsDigest.db"))
+    store = NewsStore(NewsStore.database_path(ROOT))
     try:
         total_fresh = []
         for item_source in config.get("sources", []):

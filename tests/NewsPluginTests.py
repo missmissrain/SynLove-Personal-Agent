@@ -10,8 +10,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from microServices.McpAdapter import McpAdapter
 from microServices.McpWorker import McpWorker
+from microServices.ScheduleStore import ScheduleStore
 from pluginService.plugins.news.Plugin import Plugin
+from pluginService.plugins.news.store.NewsStore import NewsStore
 
 
 class FakeResult:
@@ -79,6 +82,35 @@ class NewsPluginTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaisesRegex(ValueError, "未知新闻动作"):
                 Plugin(temp, FakeExecutor()).handle("unknown", {})
+
+    def test_worker_snapshot_reads_metadata_without_creating_missing_databases(self):
+        """无参数；真实 Worker 在缺库时不建库，有库时只返回有限元数据。"""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(__file__).resolve().parents[1]
+            folder = Path(temp) / "新闻 #归档"
+            path = folder / "新闻 #历史.db"
+            environment = {"SYNLOVE_SERVICE_DATA_DIR": str(folder), "SYNLOVE_DIGEST_DB": str(path)}
+
+            def snapshot():
+                """无参数；从独立业务 Worker 读取内部快照。"""
+                return McpAdapter(root, "digest", 15, environment).call({
+                    "id": 1, "method": "service/snapshot",
+                })["result"]
+
+            self.assertEqual(snapshot(), {"events": [], "schedule": None})
+            self.assertFalse(folder.exists())
+            store = NewsStore(path)
+            try:
+                for number in range(10):
+                    store.record_push("qq", bool(number % 2), "仅用于测试的正文", "测试错误")
+            finally:
+                store.close()
+            plan = ScheduleStore(root, folder / "schedule.sqlite")
+            plan.configure({"action": "set", "time": "09:15"}, None)
+            result = snapshot()
+            self.assertEqual([event["id"] for event in result["events"]], list(range(10, 2, -1)))
+            self.assertEqual(set(result["events"][0]), {"id", "created_at", "channel", "ok"})
+            self.assertEqual(result["schedule"], {"hhmm": "09:15", "enabled": 1, "day": ""})
 
 
 if __name__ == "__main__":

@@ -5,22 +5,31 @@ import os
 import re
 import time
 from pathlib import Path
+from kernel.storage.Repository import Repository
 from kernel.storage.SqlDatabase import SqlDatabase
 
 
 class ScheduleStore:
     """调度定义只有服务端一份；先事务领取日期，再提交确定ID的任务。"""
 
-    def __init__(self, root, path=None):
-        """root为项目根目录；默认不启用计划，旧计划须显式迁移。"""
+    def __init__(self, root, path=None, read_only=False):
+        """root/path 定位日程；read_only 为真时不初始化或修改数据库。"""
         data = os.environ.get("SYNLOVE_SERVICE_DATA_DIR")
         self.path = Path(path or (Path(data) / "schedule.sqlite" if data else
                                  root / "runtime" / "microServices" / "digest" / "schedule.sqlite"))
-        self.database = SqlDatabase(self.path, timeout=10)
-        with self.database.session() as conn:
-            conn.execute("CREATE TABLE IF NOT EXISTS schedule "
-                         "(id INTEGER PRIMARY KEY CHECK(id=1), hhmm TEXT, enabled INTEGER, day TEXT)")
-            conn.execute("INSERT OR IGNORE INTO schedule VALUES(1,'08:55',0,'')")
+        self.database = SqlDatabase(self.path, timeout=2 if read_only else 10, read_only=read_only)
+        if not read_only:
+            self.database.migrate((
+                "CREATE TABLE IF NOT EXISTS schedule "
+                "(id INTEGER PRIMARY KEY CHECK(id=1), hhmm TEXT, enabled INTEGER, day TEXT)",
+                "INSERT OR IGNORE INTO schedule VALUES(1,'08:55',0,'')",
+            ))
+
+    def snapshot(self):
+        """无参数；读取计划元数据，缺库或缺计划时返回空。"""
+        if self.path.is_file():
+            rows = Repository(self.database).query("SELECT hhmm,enabled,day FROM schedule WHERE id=1")
+            return rows[0] if rows else None
 
     def import_legacy(self, task, existed):
         """task 含旧日程和启用状态；existed 为原计划是否存在。迁移当天跳过补发。"""

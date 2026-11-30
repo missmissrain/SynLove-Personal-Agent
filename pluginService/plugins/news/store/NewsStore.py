@@ -9,16 +9,11 @@
     dbPath：数据库路径，默认 runtime/newsDigest.db
 """
 
-import sys
+import os
 import time
 from pathlib import Path
+from kernel.storage.Repository import Repository
 from kernel.storage.SqlDatabase import SqlDatabase
-
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-except AttributeError:  # 极老的解释器没有 reconfigure
-    pass
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items (
@@ -49,6 +44,20 @@ class NewsStore:
         self.conn = SqlDatabase(self.path, timeout=5).connect()
         self.conn.executescript(SCHEMA)
         self.conn.commit()
+
+    @staticmethod
+    def database_path(root):
+        """root 为项目根；返回实际新闻库路径。"""
+        return Path(os.environ.get("SYNLOVE_DIGEST_DB") or root / "runtime/newsDigest.db")
+
+    @classmethod
+    def push_snapshot(cls, root):
+        """root 为项目根；只读返回最多八条推送元数据，不读取正文或错误内容。"""
+        path = cls.database_path(root)
+        if not path.is_file():
+            return []
+        repo = Repository(SqlDatabase(path, read_only=True, timeout=2))
+        return repo.query("SELECT id,created_at,channel,ok FROM pushes ORDER BY id DESC LIMIT 8")
 
     def take_new(self, items, record=True):
         """返回本次**新出现**的条目（按 url 判重）。record=False 时只算不写（给 --dry-run 用）。"""

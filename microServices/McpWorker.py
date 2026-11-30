@@ -34,14 +34,14 @@ class McpWorker:
             from reminders.reminderService import ReminderService
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": {"fired": ReminderService(ROOT).fire_due()}}
-        if message.get("method") == "service/snapshot" and self.name in ("reminders", "digest"):
-            from microServices.BusinessSnapshot import BusinessSnapshot
-            return {"jsonrpc": "2.0", "id": message.get("id"),
-                    "result": BusinessSnapshot(self.name, ROOT).read_snapshot()}
         if self.name in ("crawler", "reminders", "coding", "news", "digest"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
-            mcp = PluginMcp(PluginServiceApp(ROOT / "pluginService"))
+            app = PluginServiceApp(ROOT / "pluginService")
+            if message.get("method") == "service/snapshot" and self.name in ("reminders", "digest"):
+                plugin = "news" if self.name == "digest" else self.name
+                return {"jsonrpc": "2.0", "id": message.get("id"), "result": app.invoke(plugin, "snapshot", {})}
+            mcp = PluginMcp(app)
             if self.name == "digest":
                 return self._handle_digest(mcp, message)
             return mcp.handle({"jsonrpc": "2.0", **message}, allowed_plugin=self.name)

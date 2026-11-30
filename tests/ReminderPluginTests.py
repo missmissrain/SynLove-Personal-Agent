@@ -14,7 +14,6 @@ from pluginService.plugins.reminders.Plugin import Plugin
 from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
-from microServices.BusinessSnapshot import BusinessSnapshot
 from microServices.McpWorker import McpWorker
 from reminders.reminderService import ReminderService
 
@@ -49,7 +48,7 @@ class ReminderPluginTests(unittest.TestCase):
         result = McpWorker("reminders").handle({"id": 1, "method": "tools/list"})
         self.assertEqual({item["name"] for item in result["result"]["tools"]},
                          {"remind_add", "remind_list", "remind_delete"})
-        self.assertEqual(BusinessSnapshot("reminders", ROOT).read_snapshot(),
+        self.assertEqual(McpWorker("reminders").handle({"method": "service/snapshot"})["result"],
                          {"total": 0, "rows": [], "events": []})
         self.assertFalse(self.path.exists())
 
@@ -58,7 +57,7 @@ class ReminderPluginTests(unittest.TestCase):
         result = self.call("remind_add", {"text": "只在测试库", "at": "2099-01-01 12:00"})
         self.assertIn("已创建提醒 #1", result["result"]["content"][0]["text"])
         self.assertIn("只在测试库", self.call("remind_list", {})["result"]["content"][0]["text"])
-        snap = BusinessSnapshot("reminders", ROOT).read_snapshot()
+        snap = McpWorker("reminders").handle({"method": "service/snapshot"})["result"]
         self.assertEqual(snap["total"], 1)
         self.assertEqual(snap["rows"][0]["id"], 1)
         self.assertIn("已删除", self.call("remind_delete", {"id": 1})["result"]["content"][0]["text"])
