@@ -23,6 +23,19 @@ class OperationStore:
         """无参数；返回独立连接，等待事务锁最多10秒。"""
         return sqlite3.connect(self.path, timeout=10)
 
+    @contextmanager
+    def _session(self):
+        """无参数；自动提交并确保关闭连接（sqlite3 的 with 只管事务，不关文件）。"""
+        conn = self.connect()
+        try:
+            yield conn
+            conn.commit()
+        except BaseException:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
     def begin(self, key, payload):
         """key为调用方稳定ID；payload为请求对象；同ID不同内容拒绝，重复返回已存状态。"""
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
