@@ -74,7 +74,7 @@ class KugouTools:
         """无参数；启动登录助手并返回本次生成的二维码位置。"""
         qr = self.root / "runtime/kugou-login-qr.png"
         qr.unlink(missing_ok=True)
-        script = self.root / "plugins/music/kugou/tools/kugouLogin.py"
+        script = self.root / "pluginService/plugins/music/tools/KugouLogin.py"
         child = ProcessManager(self.root).spawn(ProcessSpec("kugou-login", [sys.executable, str(script), "--qr"],
             env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}))
         for _ in range(20):

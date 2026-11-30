@@ -15,7 +15,7 @@
 | `transport` | 使用 `terminal`，通过主程序私有桥接配置访问终端管理器 |
 | `volume` | 播放音量，0至100，默认35 |
 
-未填写 `target` 时使用桥接配置的 `serverDeviceId`，仍经终端接口播放；目标设备需要运行终端客户端。终端配置缺失时搜歌和登录工具仍可加载，播放控制明确返回失败。私有配置不提交仓库，修改后需重新加载音乐MCP。
+未填写 `target` 时选择在线且具备音乐播放能力的终端，排除服务器。终端配置缺失时搜歌和登录工具仍可加载，播放控制明确返回失败。私有配置不提交仓库，修改后需重新加载插件服务。
 
 服务器仍负责歌单和逐首取地址，本机接收器统一维护播放器进程及实际播放状态。控制使用播放ID核对归属；目标离线明确失败，不自动在服务器出声。音乐MCP会等待本机音频时钟前进再报告正在播放；超时提示先查状态，避免重复点播。
 
@@ -29,13 +29,12 @@ kugou/
 ├── config/kugou.json       # API 端口、音质、限速、缓存、冷却
 ├── config/auth.example.json# 登录凭据模板（token/userid/mid）
 ├── config/auth.json        # 真实凭据，扫码后自动生成（.gitignore 已挡）
-├── client/kugouApi.py      # API 客户端：串行限速、TTL 缓存、失败冷却、dfid 持久化
-├── client/MusicQueue.py    # 服务器曲目队列与补页
-├── client/RemoteMusicPlayback.py # 独立终端API适配器
-├── tools/kugouLogin.py     # 扫码登录助手
-├── mcp/kugouMcp.py         # 给欣爱的工具（MCP stdio）
+├── tools/kugouLogin.py     # 旧登录助手转接
+├── mcp/kugouMcp.py         # 旧 MCP stdio 转接
 └── README.md
 ```
+
+实际 API 客户端、播放队列及登录助手位于 `pluginService/plugins/music/`。
 
 ## 安装上游 API
 
@@ -50,7 +49,7 @@ npm install
 
 ## 启动
 
-API 由 `kugouApi.ensure_server()` 懒启动（第一次调用工具时自动拉起，端口 3001）。
+API 由 `KugouApi.ensure_server()` 懒启动（第一次调用工具时自动拉起，端口 3001）。
 手动启动：
 
 ```bat
@@ -82,7 +81,7 @@ python kugou\tools\kugouLogin.py --cookie "token=...; userid=..."
 | 工具 | 用途 |
 |---|---|
 | `kugou_search` | 搜歌（歌名/歌手/hash） |
-| `kugou_play` | 点歌并立即播放 |
+| `kugou_fetch` | 下载单曲并返回供终端播放的文件 |
 | `kugou_playlists` | 查看登录账号的歌单 |
 | `kugou_playlist_tracks` | 查看歌单里有哪些歌 |
 | `kugou_play_playlist` | 播放整个歌单（逐首取地址、自动连播） |

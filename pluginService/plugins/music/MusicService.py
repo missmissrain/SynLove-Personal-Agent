@@ -94,12 +94,12 @@ class MusicService:
     def _ensure(self):
         """无参数；按需创建酷狗 API 与远控播放器。"""
         if self.api is None or self.playback is None:
-            from plugins.music.kugou.client.kugouApi import kugouApi
-            from plugins.music.kugou.client.RemoteMusicPlayback import RemoteMusicPlayback
+            from pluginService.plugins.music.client.KugouApi import KugouApi
+            from pluginService.plugins.music.client.RemoteMusicPlayback import RemoteMusicPlayback
             path = self.root / "plugins" / "music" / "kugou" / "config" / "kugou.json"
             config = json.loads(path.read_text("utf-8-sig")) if path.is_file() else {}
             config.update(self.overrides)
-            api = kugouApi(self.root, config)
+            api = KugouApi(self.root, config)
             playback_path = self.root / "config" / "musicPlayback.json"
             playback_config = (json.loads(playback_path.read_text("utf-8-sig"))
                                if playback_path.is_file() else {})

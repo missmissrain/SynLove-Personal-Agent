@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from plugins.music.kugou.client.RemoteMusicPlayback import RemoteMusicPlayback
+from pluginService.plugins.music.client.RemoteMusicPlayback import RemoteMusicPlayback
 
 
 class TerminalMusicAdapterTests(unittest.TestCase):

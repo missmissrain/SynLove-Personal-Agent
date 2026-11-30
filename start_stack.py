@@ -931,7 +931,7 @@ def ensure_rsshub(env: dict[str, str]) -> str:
 
 def ensure_kugou_api(env: dict[str, str]) -> str:
     """无参数；读取 kugou.json，确保本机 KuGouMusicApi 在 3001 端口运行。"""
-    from plugins.music.kugou.client.kugouApi import kugouApi
+    from pluginService.plugins.music.client.KugouApi import KugouApi
     path = PROJECT_ROOT / "plugins" / "music" / "kugou" / "config" / "kugou.json"
     try:
         config = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -939,7 +939,7 @@ def ensure_kugou_api(env: dict[str, str]) -> str:
         return "missing_config"
     if config.get("enabled") is False:
         return "disabled"
-    api = kugouApi(PROJECT_ROOT, config)
+    api = KugouApi(PROJECT_ROOT, config)
     return "server_ready" if api.ensure_server() else "start_failed"
 
 

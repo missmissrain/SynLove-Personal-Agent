@@ -18,7 +18,7 @@ import threading
 import time
 import uuid
 
-from plugins.music.kugou.client.MusicQueue import MusicQueue
+from pluginService.plugins.music.client.MusicQueue import MusicQueue
 
 
 class RemoteMusicPlayback(MusicQueue):

@@ -29,7 +29,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
-class kugouApi:
+class KugouApi:
     """酷狗 API 的轻量客户端（线程安全、带缓存与冷却）。"""
 
     def __init__(self, root, config):
