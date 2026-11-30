@@ -152,7 +152,7 @@ async function refresh_overview() {
   $('status-strip').textContent =
     `${up}/${services.length} 项功能可用`
 
-  $('outbox').innerHTML = data.outbox.length === 0
+  $('outbox').innerHTML = data.state_available === false ? '微信状态服务暂不可用' : data.outbox.length === 0
     ? '<span class="hint">队列为空</span>'
     : `<table><tr><th>状态</th><th>类型</th><th class="num">数量</th></tr>${data.outbox.map(row => `
         <tr><td>${escape_service(row.status)}</td><td>${escape_service(row.kind)}</td><td class="num">${num(row.n)}</td></tr>`).join('')}</table>`

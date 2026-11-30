@@ -292,6 +292,14 @@ class MicroServiceStressTests(unittest.TestCase):
         self.assertIn("fixture", output.getvalue())
         self.assertIn("pending", output.getvalue())
         self.assertNotIn("private diagnostic fixture", output.getvalue())
+        setting = "/state/notification-preference"
+        for invalid in ({"target": "other", "enabled": True}, {"target": "codex", "enabled": 1}):
+            with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
+                client.request("POST", setting, json.dumps(invalid).encode())
+        body = json.dumps({"target": "codex", "enabled": False}).encode()
+        self.assertEqual(json.loads(client.request("POST", setting, body)), {"ok": True})
+        with StateRepository(path).session() as state:
+            self.assertEqual(state.get_meta("notify.codex"), "0")
 
     def test_memory_reads_existing_data_and_routes_profile(self):
         """无参数；旧磁盘数据、写入幂等和画像读取均通过真实 HTTP 与 Worker。"""

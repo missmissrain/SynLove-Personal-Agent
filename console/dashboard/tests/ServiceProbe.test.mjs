@@ -7,9 +7,34 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { ServiceProbe } from '../ServiceProbe.mjs'
+import { BusinessEndpoint } from '../BusinessEndpoint.mjs'
 
 const refused = async () => { throw Object.assign(new Error('offline'), { cause: { code: 'ECONNREFUSED' } }) }
 const cfg = { baseURL: 'http://127.0.0.1:1/v1', management: 'managed' }
+
+test('微信状态查询和开关写入使用固定 Facts HTTP 路径', async t => {
+  const calls = []
+  const server = createServer(async (req, res) => {
+    const body = []
+    for await (const chunk of req) body.push(chunk)
+    calls.push({ method: req.method, url: req.url, key: req.headers.authorization,
+      body: body.length ? JSON.parse(Buffer.concat(body)) : null })
+    res.setHeader('Content-Type', 'application/json')
+    res.end(req.method === 'GET' ? '{"queue":[],"delivery":{}}' : '{"ok":true}')
+  })
+  t.after(() => server.close())
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const api = new BusinessEndpoint({ baseURL: `http://127.0.0.1:${server.address().port}/v1` }, fetch, 'fixture')
+  assert.deepEqual(await api.read_status('/state/status'), { queue: [], delivery: {} })
+  assert.deepEqual(await api.set_notification_preference('opencode', false), { ok: true })
+  await assert.rejects(api.read_status('/state/unknown'), /只允许/)
+  assert.deepEqual(calls, [
+    { method: 'GET', url: '/v1/state/status', key: 'Bearer fixture', body: null },
+    { method: 'POST', url: '/v1/state/notification-preference', key: 'Bearer fixture',
+      body: { target: 'opencode', enabled: false } },
+  ])
+})
 
 test('Relay必须鉴权并检查指定能力；节点繁忙仍可用，缺能力或零容量显示灰灯', async () => {
   let caps = [{ name: 'tts', nodes: 1, capacity: 1, load: 1 }]

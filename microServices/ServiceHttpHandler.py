@@ -104,6 +104,10 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
             data = self.rfile.read(size)
             if len(data) != size:
                 raise ValueError("请求提前断开")
+            if self.command == "POST" and route.path == "/v1/state/notification-preference" and service.name == "state":
+                if "application/json" not in self.headers.get("Content-Type", ""):
+                    return self.send_json(415, {"error": "JSON required"})
+                return self.send_json(200, service.set_notification_preference(json.loads(data)))
             if route.path == "/v1/core":
                 output = service.core_request(self.command, query.get("path", [""])[0],
                                               data if self.command == "POST" else None)

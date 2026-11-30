@@ -8,7 +8,7 @@
  * - 模型默认值 → config/modelConfig.json 的 defaultModel
  * - **密钥**（apiKey / 微信 token / TTS 凭据）→ config/secrets.json（与模型定义分开存放）
  * - 需要重启才生效的开关 → config/console.env（start_stack.py 会读它注入环境）
- * - 即时生效的开关（通知开关）→ 状态库 meta 表
+ * - 即时生效的开关（通知开关）→ Facts 状态接口
  * - 观测评分与中转观测副本 → 独立 runtime/observations.sqlite，不写业务状态
  *
  * 用法：node console/server.mjs [端口]，默认 3082。
@@ -20,7 +20,6 @@ import { execFileSync } from 'node:child_process'
 import {
   closeSync, copyFileSync, existsSync, openSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs'
-import { DatabaseSync } from 'node:sqlite'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Heartbeat } from './heartbeat.mjs'
@@ -29,6 +28,7 @@ import { ObservationRoutes } from './observation/ObservationRoutes.mjs'
 import { DashboardStore } from './dashboard/DashboardStore.mjs'
 import { ServiceReadiness } from './dashboard/ServiceReadiness.mjs'
 import { ServiceProbe } from './dashboard/ServiceProbe.mjs'
+import { BusinessEndpoint } from './dashboard/BusinessEndpoint.mjs'
 import { ServiceProxy } from './ServiceProxy.mjs'
 import { TerminalConnectionStore as RemoteConnectionStore } from './remote/TerminalConnectionStore.mjs'
 import { RemoteConnectionHeartbeat } from './remote/RemoteConnectionHeartbeat.mjs'
@@ -513,11 +513,14 @@ function port_listening(port) {
   })
 }
 
-/** 打开状态库（只读用；写 meta 才需要可写）。 */
-function open_state_db() {
-  const path = join(DSH_HOME, 'weixin-state.db')
-  if (!existsSync(path)) return undefined
-  return new DatabaseSync(path)
+/** 无参数；从当前服务配置建立只访问 Facts 状态的 HTTP 客户端。 */
+function state_endpoint() {
+  const path = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
+  const cfg = read_json(path, {}).services?.state ?? {}
+  const env = process.env
+  if ((env.SYNLOVE_STATE_MANAGEMENT ?? cfg.management) === 'disabled') throw new Error('状态服务已禁用')
+  return new BusinessEndpoint({ ...cfg, baseURL: env.SYNLOVE_STATE_BASE_URL || cfg.baseURL || 'http://127.0.0.1:8798/v1' },
+    fetch, env[cfg.apiKeyEnv || 'SYNLOVE_STATE_API_KEY'] || '')
 }
 
 /** 读日志尾部若干行。 */
@@ -1347,16 +1350,17 @@ const api = {
       readiness: music.status === 'connected' ? 'running' : 'unavailable',
       detail: music.detail,
     })
-    const state = open_state_db()
     let outbox = []
     let deliveries = 0
-    if (state) {
-      try {
-        outbox = state.prepare('SELECT status, kind, COUNT(*) AS n FROM outbox GROUP BY status, kind').all()
-        deliveries = state.prepare('SELECT COUNT(*) AS n FROM delivery').get()?.n ?? 0
-      } catch { /* 库可能还没建表 */ }
-      state.close()
-    }
+    let state_available = false
+    try {
+      const state = await state_endpoint().read_status('/state/status')
+      if (!Array.isArray(state.queue) || !state.delivery || typeof state.delivery !== 'object')
+        throw new Error('状态服务响应格式无效')
+      outbox = state.queue
+      deliveries = Object.values(state.delivery).reduce((sum, count) => sum + count, 0)
+      state_available = true
+    } catch { /* 保留其它服务状态，并单独标明微信状态服务不可用。 */ }
     const timeline_index = read_json(join(DSH_HOME, 'timeline', 'index.json'), { days: {} })
     const days = Object.keys(timeline_index.days ?? {})
     return {
@@ -1365,6 +1369,7 @@ const api = {
       project_root: PROJECT,
       outbox,
       deliveries,
+      state_available,
       memory: {
         timeline_days: days.length,
         last_day: days.sort().at(-1) ?? null,
@@ -1879,11 +1884,8 @@ const api = {
     if (key.startsWith('notify.')) {
       const target = key.slice('notify.'.length)
       if (!['codex', 'opencode'].includes(target)) throw new Error('未知通知开关')
-      const state = open_state_db()
-      if (state === undefined) throw new Error('状态库不存在')
-      state.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
-        .run(key, value === '1' || value === 'true' ? '1' : '0')
-      state.close()
+      const result = await state_endpoint().set_notification_preference(target, value === '1' || value === 'true')
+      if (result.ok !== true) throw new Error('状态服务未确认开关已保存')
       return { ok: true, note: '已即时生效' }
     }
     if (!ENV_TOGGLES.some(item => item.key === key)) throw new Error(`未知开关：${key}`)

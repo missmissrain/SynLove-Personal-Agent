@@ -132,6 +132,19 @@ class ServiceHost:
         path = self.worker_environment().get("SYNLOVE_STATE_DB")
         return StateRepository(path).diagnostics()
 
+    def set_notification_preference(self, data):
+        """data 包含 target/enabled；状态仓储设置既有微信完成通知标志。"""
+        from facts.weixin.StateRepository import StateRepository
+        if not isinstance(data, dict) or data.get("target") not in ("codex", "opencode") or type(data.get("enabled")) is not bool:
+            raise ValueError("无效通知设置")
+        path = self.worker_environment().get("SYNLOVE_STATE_DB")
+        repository = StateRepository(path)
+        if not repository.database.path.is_file():
+            raise FileNotFoundError("微信状态库尚未初始化")
+        with repository.session(initialize=False) as state:
+            state.set_meta("notify." + data["target"], "1" if data["enabled"] else "0")
+        return {"ok": True}
+
     def tool_catalog(self):
         """无参数；独立读取无副作用工具定义，长任务执行时仍能完成MCP挂载。"""
         if self.name == "core" and self.cfg.get("terminalRuntime", True):
