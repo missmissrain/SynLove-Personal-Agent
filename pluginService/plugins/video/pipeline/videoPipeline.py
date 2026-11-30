@@ -14,15 +14,12 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = Path(__file__).resolve().parents[4]
 
-sys.path.insert(0, str(ROOT))
-
-from steps.videoDownloader import videoDownloader  # noqa: E402
-from steps.audioSteps import audioExtractor, speechRecognizer  # noqa: E402
-from steps.visionSteps import frameSampler, contactSheetBuilder, visionDescriber  # noqa: E402
-from report.reportBuilder import reportBuilder  # noqa: E402
+from pluginService.plugins.video.steps.videoDownloader import videoDownloader
+from pluginService.plugins.video.steps.audioSteps import audioExtractor, speechRecognizer
+from pluginService.plugins.video.steps.visionSteps import frameSampler, contactSheetBuilder, visionDescriber
+from pluginService.plugins.video.report.reportBuilder import reportBuilder
 
 
 class videoPipeline:

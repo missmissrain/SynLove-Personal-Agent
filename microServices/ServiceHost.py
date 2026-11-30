@@ -230,19 +230,17 @@ class ServiceHost:
     def publish_reports(self, result):
         """result为视频MCP结果；只发布reports目录内报表，附带下载ID替代跨机路径。"""
         body = result.get("result", {})
-        for block in body.get("content", []):
-            text = block.get("text", "")
-            match = re.search(r"(?:报表：|已生成报表：)\s*(.+)", text)
-            if match and Path(match[1].strip()).is_file():
-                report = Path(match[1].strip()).resolve()
-                work = self.root / self.cfg["workDir"] if self.cfg.get("workDir") else self.root / "runtime"
-                allowed = (work / "reports").resolve()
-                if not report.is_relative_to(allowed):
-                    raise ValueError("报表不在视频服务输出目录内")
-                from microServices.ReportBundle import ReportBundle
-                key = ReportBundle(work).publish(report, self.files)
-                block["text"] = text[:match.start()] + "报表文件ID：" + key
-                body.setdefault("artifacts", []).append({"id": key, "name": "report.zip"})
+        path = body.pop("reportPath", None)
+        if path is None:
+            return
+        report = Path(path).resolve()
+        work = self.root / (self.cfg.get("workDir") or "runtime")
+        if not report.is_relative_to((work / "reports").resolve()) or not report.is_file():
+            raise ValueError("报表不存在或不在视频服务输出目录内")
+        from pluginService.plugins.video.report.ReportBundle import ReportBundle
+        key = ReportBundle(work).publish(report, self.files)
+        body["content"].append({"type": "text", "text": "报表文件ID：" + key})
+        body["artifacts"] = [{"id": key, "name": "report.zip"}]
 
     def core_request(self, method, path, body=None):
         """method/path为GUI请求；只转发固定本机控制台API，禁止客户端选择上游地址。"""

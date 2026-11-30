@@ -296,7 +296,7 @@ class ServiceBoundaryTest(unittest.TestCase):
 
     def test_video_uses_upload_and_never_unloads_external(self):
         """视频 ASR 也上传字节，external 模式不发送卸载请求。"""
-        from videoDigest.steps.audioSteps import speechRecognizer
+        from pluginService.plugins.video.steps.audioSteps import speechRecognizer
         with server_fixture(whisper) as (cfg, calls, audio):
             with patch.object(ServiceRegistry, "get_service", return_value=cfg):
                 recognizer = speechRecognizer({})
@@ -307,7 +307,7 @@ class ServiceBoundaryTest(unittest.TestCase):
 
     def test_video_large_wav_chunks(self):
         """长音频分块上传并还原每块的时间偏移。"""
-        import videoDigest.steps.audioSteps as steps
+        import pluginService.plugins.video.steps.audioSteps as steps
         with server_fixture(whisper) as (cfg, calls, _):
             original = whisper.transcribe
 

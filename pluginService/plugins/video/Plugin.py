@@ -1,20 +1,18 @@
 """功能：视频插件统一入口，负责参数校验并调用视频分析流水线。
-实现：分析进程统一经 ProcessManager 执行，输出只接受服务报告目录内的可验证报表。
-注册参数：root 为项目根；executor 可注入假执行器，默认使用共享进程管理器。
+实现：公共入口提交至视频服务做输入授权与产物发布，隔离 Worker 执行所属流水线。
+注册参数：root 为项目根；pipeline 可注入测试流水线；默认按服务配置执行。
 """
-import sys
+import json
+import os
 from pathlib import Path
-
-from kernel.process.ProcessManager import ProcessManager
-
 
 class Plugin:
     """视频分析能力的插件入口。"""
 
-    def __init__(self, root=None, executor=None):
-        """root 为项目根；executor 为测试用进程执行器。"""
+    def __init__(self, root=None, pipeline=None):
+        """root 为项目根；pipeline 为可选的隔离测试流水线。"""
         self.root = Path(root) if root else Path(__file__).resolve().parents[3]
-        self.executor = executor
+        self.pipeline = pipeline
 
     def capabilities(self):
         """无参数；返回视频插件能力名。"""
@@ -27,19 +25,30 @@ class Plugin:
         target = str((payload or {}).get("pathOrUrl") or "").strip()
         if not target:
             raise ValueError("pathOrUrl 不能为空")
-        command = [sys.executable, "-X", "utf8", str(self.root / "videoDigest" / "runVideoDigest.py")]
-        command += ["--url", target] if target.lower().startswith(("http://", "https://")) else ["--file", target]
-        if payload.get("frames") is not None:
-            command += ["--frames", str(int(payload["frames"]))]
-        if payload.get("language"):
-            command += ["--language", str(payload["language"])]
-        result = (self.executor or ProcessManager(self.root)).run(command, cwd=self.root, timeout=3600)
-        output = ((result.stdout or b"") + (result.stderr or b"")).decode("utf-8", "replace")
-        report = next((line[3:].strip() for line in output.splitlines() if line.startswith("报表：")), "")
-        if result.returncode or not report:
-            raise RuntimeError("视频分析失败：" + output[-4000:])
+        if os.environ.get("SYNLOVE_SERVICE_WORKER") != "1":
+            if not target.startswith(("artifact:", "http://", "https://")):
+                raise ValueError("视频文件必须先上传为 artifact")
+            from microServices.ServiceManager import ServiceManager
+            from microServices.ServiceTransport import ServiceTransport
+            manager = ServiceManager(self.root)
+            manager.ensure_service("video")
+            response = ServiceTransport(manager.registry.get_service("video")).call({
+                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": "video_digest", "arguments": {**payload, "pathOrUrl": target}}})
+            if "error" in response:
+                raise RuntimeError(response["error"]["message"])
+            return response["result"]
+        config = Path(__file__).parent / "config" / "videoDigest.json"
+        from pluginService.plugins.video.steps.videoDownloader import loginRequired
+        if self.pipeline is None:
+            from pluginService.plugins.video.pipeline.videoPipeline import videoPipeline
+            self.pipeline = videoPipeline(json.loads(config.read_text(encoding="utf-8-sig")), self.root)
+        try:
+            report, summary = self.pipeline.run(target, frames=payload.get("frames"), language=payload.get("language"))
+        except loginRequired as error:
+            raise RuntimeError(f"服务端站点需要登录：{error}。请配置登录凭据后重试。") from error
         report_path = Path(report).resolve()
-        allowed = (self.root / "runtime" / "reports").resolve()
-        if allowed not in report_path.parents and report_path != allowed:
-            raise RuntimeError("报表不在服务输出目录内")
-        return {"content": [{"type": "text", "text": output[-4000:]}], "report": str(report_path)}
+        allowed = Path(self.pipeline.report_dir).resolve()
+        if not report_path.is_relative_to(allowed) or not report_path.is_file():
+            raise RuntimeError("视频报表不存在或不在服务输出目录内")
+        return {"content": [{"type": "text", "text": summary}], "reportPath": str(report_path)}

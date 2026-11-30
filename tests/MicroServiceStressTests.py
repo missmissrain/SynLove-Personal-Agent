@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 from kernel.transport.HttpText import HttpText
 from pluginService.plugins.crawler.Plugin import Plugin as CrawlerPlugin
 from microServices.McpAdapter import McpAdapter
-from microServices.ReportBundle import ReportBundle
+from pluginService.plugins.video.report.ReportBundle import ReportBundle
 from microServices.ArtifactStore import ArtifactStore
 from microServices.ScheduleStore import ScheduleStore
 from microServices.OperationStore import OperationStore
@@ -264,14 +264,14 @@ class MicroServiceStressTests(unittest.TestCase):
 
     def test_video_failure_returns_mcp_error(self):
         """无参数；视频执行失败必须携带isError，不能伪装成成功文本。"""
-        spec = importlib.util.spec_from_file_location("isolatedVideo", ROOT / "videoDigest" / "mcp" / "videoMcp.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        fake = types.SimpleNamespace(returncode=1, stdout="isolated pipeline failure", stderr="")
-        with patch.object(module.subprocess, "run", return_value=fake):
-            result = module.handle({"id": 1, "method": "tools/call", "params": {
+        from microServices.McpWorker import McpWorker
+        from pluginService.plugins.video.pipeline.videoPipeline import videoPipeline
+        with patch.dict(os.environ, {"SYNLOVE_SERVICE_WORKER": "1"}), patch.object(
+                videoPipeline, "run", side_effect=RuntimeError("isolated pipeline failure")):
+            result = McpWorker("video").handle({"id": 1, "method": "tools/call", "params": {
                 "name": "video_digest", "arguments": {"pathOrUrl": "https://example.com/video"}}})
         self.assertTrue(result["result"]["isError"])
+        self.assertIn("isolated pipeline failure", result["result"]["content"][0]["text"])
 
     def test_expired_result_keeps_idempotency_tombstone(self):
         """无参数；正文过期后仍保留写操作ID，不会重新执行历史任务。"""
@@ -318,6 +318,7 @@ class MicroServiceStressTests(unittest.TestCase):
                 "params": {"name": "video_digest", "arguments": {
                     "pathOrUrl": "artifact:" + file_id, "frames": 2}}})
             self.assertFalse(result["result"].get("isError", False), result)
+            self.assertNotIn("reportPath", result["result"])
             artifacts = result["result"]["artifacts"]
             content = client.download(artifacts[0]["id"])
             with zipfile.ZipFile(io.BytesIO(content)) as archive:

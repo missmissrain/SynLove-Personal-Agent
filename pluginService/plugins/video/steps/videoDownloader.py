@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parents[4]
 SERVICE = ROOT / "services" / "ytdlpService.py"
 LOG = ROOT / "runtime" / "ytdlp-server.log"
 EDGE_SESSION = ROOT / "tools" / "edgeSession.mjs"
