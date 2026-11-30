@@ -10,13 +10,14 @@ import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
 export class DashboardStore {
   /** 参数 options：项目根目录、状态目录和可选依赖；初始化仅用于展示的读取游标与缓存。 */
-  constructor({ project, home, credentials = () => ({}), tasks, musicProbe, terminals, env = process.env, fetcher = fetch } = {}) {
+  constructor({ project, home, credentials = () => ({}), tasks, musicProbe, terminals, facts, env = process.env, fetcher = fetch } = {}) {
     this.project = project
     this.home = home
     this.credentials = credentials
     this.tasks = tasks ?? (() => this.query_windows_tasks())
     this.musicProbe = musicProbe
     this.terminals = terminals
+    this.facts = facts
     this.env = env
     this.fetcher = fetcher
     this.offset = 0
@@ -237,7 +238,12 @@ export class DashboardStore {
     if (!this.terminals || !existsSync(join(this.project, 'config', 'terminalConnection.json')))
       return { ...value, status: 'unconfigured', label: '未配置', detail: '在设备管理中添加终端' }
     try {
-      const { devices } = await this.terminals.request_json('GET', '/v1/devices')
+      const source = this.facts
+        ? await this.facts.request_json('GET', '/v1/facts/devices')
+        : await this.terminals.request_json('GET', '/v1/devices')
+      if (this.facts && (source.service !== 'facts' || source.protocol !== 1 || !Array.isArray(source.value?.devices)))
+        throw new Error('终端事实协议版本不匹配')
+      const devices = this.facts ? source.value.devices : source.devices
       const online = devices.filter(row => row.online === true && row.enabled === true).length
       return { ...value, status: online ? 'connected' : 'offline', label: `${online} 台在线`,
         detail: `已登记 ${devices.length} 台设备` }

@@ -17,6 +17,7 @@ from facts.FactsService import FactsService  # noqa: E402
 from facts.PresenceRuntime import PresenceRuntime  # noqa: E402
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
 from facts.ActivationRuntime import ActivationRuntime  # noqa: E402
+from terminalConnection.client.TerminalApiClient import TerminalApiClient  # noqa: E402
 
 
 def main():
@@ -32,8 +33,19 @@ def main():
     runtime = PresenceRuntime(ROOT, config=reasoning).start()
     watchdog = ServiceWatchdog(ROOT).start()
     activation = ActivationRuntime(ROOT).start()
+    terminal = None
+    terminal_config = ROOT / "config" / "terminalConnection.json"
+    if terminal_config.is_file():
+        terminal = TerminalApiClient(terminal_config)
+
+    def read_devices():
+        """无参数；通过终端管理 HTTP 读取设备状态，供 Facts 对外发布。"""
+        if terminal is None:
+            raise RuntimeError("终端管理未配置")
+        return terminal.request_json("GET", "/v1/devices")
+
     service = FactsService(ROOT, host=config.get("host", "127.0.0.1"),
-                           port=int(config.get("port", 8794)))
+                           port=int(config.get("port", 8794)), devices=read_devices)
     service.watchdog = watchdog
     service.activation = activation
     print("facts service on %s:%d" % (service.host, service.port), flush=True)

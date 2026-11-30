@@ -56,6 +56,16 @@ const PORT = Number(process.argv[2] ?? process.env.CONSOLE_PORT ?? '3082')
 const remote_connections = new RemoteConnectionStore({
   project: PROJECT, python: process.env.PYTHON || join(PROJECT, '.venv', 'Scripts', 'python.exe'),
 })
+const facts_endpoint = {
+  /** method/path 为 Facts 只读请求；不暴露任意上游地址。 */
+  async request_json(method, path) {
+    if (method !== 'GET' || path !== '/v1/facts/devices') throw new Error('非法 Facts 请求')
+    const base = process.env.SYNLOVE_FACTS_BASE_URL ?? 'http://127.0.0.1:8794'
+    const response = await fetch(base.replace(/\/$/, '') + path, { method, redirect: 'error', signal: AbortSignal.timeout(2500) })
+    if (!response.ok) throw new Error(`Facts HTTP ${response.status}`)
+    return response.json()
+  },
+}
 const remote_routes = new RemoteConnectionRoutes(remote_connections, PORT, new PairingQrRenderer(resolve_python))
 const remote_heartbeat = new RemoteConnectionHeartbeat(remote_connections)
 const serviceReadiness = new ServiceReadiness({ project: PROJECT })
@@ -78,6 +88,7 @@ const dashboard = new DashboardStore({
   project: PROJECT,
   home: DSH_HOME,
   terminals: remote_connections,
+  facts: facts_endpoint,
   credentials: () => {
     const secrets = read_secrets()
     const config = read_json(join(CONFIG, 'modelConfig.json'), {})

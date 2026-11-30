@@ -185,3 +185,20 @@ test('设备状态使用终端管理器，接口失联时显示待确认', async
   f.store.terminals.request_json = async () => { throw Error('离线') }
   assert.equal((await f.store.snapshot()).channels.find(row => row.id === 'remote').status, 'unknown')
 })
+
+test('设备状态优先使用 Facts 快照并校验协议身份', async t => {
+  const f = fixture(t)
+  mkdirSync(join(f.root, 'config'))
+  writeFileSync(join(f.root, 'config', 'terminalConnection.json'), '{}')
+  f.store.facts = { request_json: async (method, path) => {
+    assert.equal(method, 'GET')
+    assert.equal(path, '/v1/facts/devices')
+    return { service: 'facts', protocol: 1, value: { devices: [
+      { enabled: true, online: true }, { enabled: true, online: false },
+    ] } }
+  } }
+  f.store.terminals = { request_json: async () => { throw Error('不应直连终端') } }
+  assert.equal((await f.store.snapshot()).channels.find(row => row.id === 'remote').label, '1 台在线')
+  f.store.facts.request_json = async () => ({ service: 'other', protocol: 1, value: { devices: [] } })
+  assert.equal((await f.store.snapshot()).channels.find(row => row.id === 'remote').status, 'unknown')
+})
