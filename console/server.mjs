@@ -15,7 +15,6 @@
  */
 
 import { createServer } from 'node:http'
-import { BackendResults } from './dashboard/BackendResults.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { execFileSync } from 'node:child_process'
 import {
@@ -2157,10 +2156,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   console.log(`Agent 控制台已启动: http://127.0.0.1:${PORT}`)
   console.log(`项目目录: ${PROJECT}`)
   remote_heartbeat.start_heartbeat()
-  const backend_results = new BackendResults(PROJECT,
-    process.env.PYTHON || join(PROJECT, '.venv', 'Scripts', 'python.exe'), DSH_HOME)
-  if (service_proxy.mode !== 'external') backend_results.start_receiving()
-  server.once('close', () => backend_results.stop_receiving())
   // 后端守护：定时探活，掉线到阈值就自动重启（前端页面也会发心跳触发检查）
   if (service_proxy.mode !== 'external') heartbeat.start()
   // 复用控制台进程低频导入；关闭 GUI 标签页后仍保留远端片段，不启动业务消费者。

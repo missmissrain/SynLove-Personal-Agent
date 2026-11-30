@@ -18,7 +18,7 @@ class BusinessRelayTests {
   /** 无参数；只解析既有仓库、依赖路径，临时目录保留供失败排查。 */
   constructor() {
     this.agent = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-    this.backend = resolve(this.agent, '../SynLove-Backend-Service')
+    this.backend = process.env.SYNLOVE_TEST_BACKEND_ROOT || resolve(this.agent, '../SynLove-Backend-Service')
     this.temp = mkdtempSync(join(tmpdir(), 'SynLoveBusiness-'))
     this.children = []
     this.token = 'isolated-test-token'
@@ -182,7 +182,7 @@ class BusinessRelayTests {
       reminders: config, digest: { ...config, relayCapability: 'crawlerCenter' },
     } }))
     const home = join(local, 'runtime/dsh')
-    const pullScript = 'from pathlib import Path;from microServices.NotificationPuller import NotificationPuller;' +
+    const pullScript = 'from pathlib import Path;from channels.NotificationPuller import NotificationPuller;' +
       'import json,sys;print(json.dumps(NotificationPuller(Path(sys.argv[1])).pull_results()))'
     const pulled = JSON.parse((await this.run_command(this.python, ['-c', pullScript, local], this.agent,
       { SYNLOVE_SERVICE_CONFIG: fullConfig, DSH_HOME: home })).trim())

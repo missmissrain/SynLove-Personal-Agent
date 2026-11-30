@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
 
 from channels.AgentBridge import AgentBridge  # noqa: E402
 from channels.GatewayService import GatewayService  # noqa: E402
+from channels.NotificationPuller import NotificationPuller  # noqa: E402
 from channels.QqSender import QqSender  # noqa: E402
 from channels.TestSender import TestSender  # noqa: E402
 from channels.VoiceInbound import VoiceInbound  # noqa: E402
@@ -69,7 +70,14 @@ def main():
     service.initiative = initiative
     service.activity = active
     print("message gateway on %s:%d" % (service.host, service.port), flush=True)
-    service.serve_forever()
+    closed = threading.Event()
+    receiver = NotificationPuller(ROOT)
+    threading.Thread(target=receiver.run_background, args=(closed,), daemon=True,
+                     name="SynLoveBackendNotifications").start()
+    try:
+        service.serve_forever()
+    finally:
+        closed.set()
 
 
 if __name__ == "__main__":
