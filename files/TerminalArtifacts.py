@@ -5,9 +5,8 @@
 
 import base64
 import hashlib
-import json
-import os
 import shutil
+import tempfile
 import time
 from pathlib import Path
 
@@ -36,11 +35,7 @@ class TerminalArtifacts:
         """无参数；解析终端流式配置，并为本次传输建立独立客户端。"""
         repo = self.terminal.ensure_importable()
         from fileTransfer.StreamFileClient import StreamFileClient
-        config = json.loads((repo / "config/ServerConfig.json").read_text(encoding="utf-8-sig"))
-        for name in ("runtimeDir", "keyPath", "tlsCaFile"):
-            if config.get(name) and not os.path.isabs(config[name]):
-                config[name] = str((repo / config[name]).resolve())
-        return StreamFileClient(config)
+        return StreamFileClient.from_repository(repo)
 
     def upload_file(self, device, file, target):
         """device 为目的设备；file 和 target 为源与目标，流式失败时小文件可走分块命令。"""
@@ -122,42 +117,23 @@ class TerminalArtifacts:
                                              "sha256": digest.hexdigest()})
 
     def read_file(self, device, path, size, digest):
-        """读取完成产物，校验长度及SHA256；超过2MiB拒绝，不将源码输出塞进模型上下文。"""
+        """device/path 指向交付产物；最多读取2MiB，校验 size 和 SHA-256。"""
         if size > 2 * 1024 * 1024 or size < 0:
             raise RuntimeError("Codex产物超限")
-        if device is None or device == "server":
-            data = Path(path).read_bytes()
-        else:
-            data = None
-            try:
-                stream = self.open_stream()
-                try:
-                    buf = bytearray()
-                    while len(buf) < size:
-                        window = min(4 * 1024 * 1024, size - len(buf))
-                        row = stream.execute_file(device, {"action": "read", "path": path,
-                                                           "offset": len(buf), "size": window}, timeout=180)
-                        if isinstance(row, dict) and row.get("ok") is False:
-                            raise RuntimeError("流式读取被拒绝")
-                        chunk = row.get("rawData", b"") if isinstance(row, dict) else b""
-                        if not chunk:
-                            raise RuntimeError("远端提前结束")
-                        buf.extend(chunk)
-                    data = bytes(buf)
-                finally:
-                    stream.close()
-            except Exception:
-                data = None
-        if data is None:
-            data = bytearray()
-            while len(data) < size:
-                row = self.remote_request(device, {"action": "read", "path": path,
-                    "offset": len(data), "size": min(16384, size - len(data))})
-                chunk = base64.b64decode(row["data"], validate=True)
-                if not chunk:
-                    raise RuntimeError("远端产物提前结束")
-                data.extend(chunk)
-            data = bytes(data)
+        if device not in (None, "server"):
+            with tempfile.TemporaryDirectory() as folder:
+                target = Path(folder) / "artifact"
+                self.download_file(device, path, target, size, digest)
+                return self.read_file(None, target, size, digest)
+        with Path(path).open("rb") as stream:
+            data = stream.read(size + 1)
         if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
             raise RuntimeError("Codex产物校验失败")
         return data
+
+    def download_file(self, device, path, target, size, digest):
+        """device/path 为已登记设备及绝对路径；target 为本机路径，按回执验证后发布。"""
+        repo = self.terminal.ensure_importable()
+        from fileTransfer.DeviceFileService import DeviceFileService
+        service = DeviceFileService(None, self.gateway.client(), relay_root=repo)
+        return service.transfer_file(device, path, "local", str(target), expected_size=size, expected_sha256=digest)
