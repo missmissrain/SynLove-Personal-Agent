@@ -71,6 +71,8 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 return self.send_json(200, service.tool_catalog())
             if self.command == "GET" and route.path == "/v1/snapshot":
                 return self.send_json(200, service.business_snapshot())
+            if self.command == "GET" and route.path == "/v1/state/status" and service.name == "state":
+                return self.send_json(200, service.state_diagnostics())
             if self.command == "GET" and route.path.startswith("/v1/operations/"):
                 result = service.store.get(route.path.rsplit("/", 1)[1])
                 return self.send_json(200 if result else 404, result or {"error": "not found"})

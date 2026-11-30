@@ -32,3 +32,11 @@ class StateRepository:
             if initialize:
                 session.ensure_schema()
             yield session
+
+    def diagnostics(self):
+        """无参数；在只读事务内导出一致快照，不创建或迁移状态库。"""
+        database = SqlDatabase(self.database.path, read_only=True, timeout=self.database.timeout,
+                               row_factory=SqlDatabase.NAMED_ROW)
+        with database.snapshot() as connection:
+            connection.execute("BEGIN")
+            return StateSession(connection).diagnostics()

@@ -464,6 +464,21 @@ class StateSession:
             "lease": self.get_lease(),
         }
 
+    def diagnostics(self):
+        """无参数；返回诊断所需的队列、投递和租约元数据。"""
+        data = self.snapshot()
+        if data["lease"]:
+            data["lease"].pop("account_id", None)
+        latest = self._db.execute(
+            "SELECT status,received_at FROM delivery ORDER BY received_at DESC LIMIT 1").fetchone()
+        return {**data, "schemaVersion": self.get_meta("schema_version"),
+                "queue": [dict(row) for row in self._db.execute(
+                    "SELECT status,kind,COUNT(*) AS n FROM outbox GROUP BY status,kind ORDER BY status,kind")],
+                "recent": [dict(row) for row in self._db.execute(
+                    "SELECT sequence,status,kind,turn,attempt,length(last_error)>0 AS has_error "
+                    "FROM outbox WHERE status <> 'sent' ORDER BY sequence DESC LIMIT 10")],
+                "latestDelivery": dict(latest) if latest else None}
+
     def prune_parked_results(self, max_age, now=None):
         """max_age 为保留毫秒数；now 为可选当前时间，返回删除数。"""
         cutoff = int(now if now is not None else time.time() * 1000) - int(max_age)

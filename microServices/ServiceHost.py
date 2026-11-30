@@ -126,6 +126,12 @@ class ServiceHost:
                 self.snapshot_at = time.monotonic()
             return self.snapshot_data
 
+    def state_diagnostics(self):
+        """无参数；从微信状态服务所属仓储取只读诊断快照。"""
+        from facts.weixin.StateRepository import StateRepository
+        path = self.worker_environment().get("SYNLOVE_STATE_DB")
+        return StateRepository(path).diagnostics()
+
     def tool_catalog(self):
         """无参数；独立读取无副作用工具定义，长任务执行时仍能完成MCP挂载。"""
         if self.name == "core" and self.cfg.get("terminalRuntime", True):
