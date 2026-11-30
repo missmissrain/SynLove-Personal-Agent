@@ -28,14 +28,12 @@ class TerminalGateway:
             self._client = TerminalApiClient(str(repo.bridge_path))
         return self._client
 
-    def dispatch(self, device, kind, params=None, wait_seconds=None):
+    def dispatch(self, device, kind, params=None, wait_seconds=None, nested=False):
         """device 为设备 ID；kind 为指令类型；params 为参数字典；返回真实回执。
 
-        失败统一抛 RuntimeError，消息里带设备与类型，调用方不需要理解底层协议。
+        nested 为 PC 文件及作业协议启用嵌套参数；默认保留旧终端的扁平参数。
         """
-        command = {"type": kind}
-        if params:
-            command.update(params)
+        command = {"type": kind, "params": dict(params or {})} if nested else {**(params or {}), "type": kind}
         try:
             reply = self.client().execute_command(device, command,
                                                   wait_seconds=self.timeout if wait_seconds is None

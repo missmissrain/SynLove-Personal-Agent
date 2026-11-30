@@ -76,8 +76,8 @@ class TerminalProbe:
             temp = os.path.join(tempfile.gettempdir(), "verify-transfer.txt")
             io.open(temp, "wb").write(payload)
             target = inbox.rstrip("/") + "/verify-transfer.txt"
-            from maintenance.CodexDispatcher import CodexDispatcher
-            CodexDispatcher(self.root, config.get("execution") or {}).upload_file(TIANXUAN, temp, target)
+            from files.TerminalArtifacts import TerminalArtifacts
+            TerminalArtifacts(self.root).upload_file(TIANXUAN, temp, target)
             windows_path = target.replace("/", "\\")
             reply = self._call(TIANXUAN, {"type": "cmd", "params": {
                 "command": 'certutil -hashfile "%s" SHA256' % windows_path, "timeoutSec": 30}})

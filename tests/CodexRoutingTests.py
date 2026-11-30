@@ -11,8 +11,8 @@ class CodexRoutingTests(unittest.TestCase):
         """rows为假设备列表，不初始化真实管理器或读取任何凭据。"""
         service = CodexDispatcher.__new__(CodexDispatcher)
         service.settings = {}
-        service.client = Mock()
-        service.client.request_json.return_value = {"devices": rows}
+        service.gateway = Mock()
+        service.gateway.client().request_json.return_value = {"devices": rows}
         return service
 
     def test_online_primary(self):
@@ -31,7 +31,7 @@ class CodexRoutingTests(unittest.TestCase):
     def test_unknown_network_does_not_fallback(self):
         """管理器超时与设备在线但能力缺失都不能被误判为离线。"""
         service = self.make_dispatcher([])
-        service.client.request_json.side_effect = TimeoutError()
+        service.gateway.client().request_json.side_effect = TimeoutError()
         with self.assertRaises(TimeoutError):
             service.select_device()
         service = self.make_dispatcher([{"id": "tianxuanLaptop", "online": True, "capabilities": []}])

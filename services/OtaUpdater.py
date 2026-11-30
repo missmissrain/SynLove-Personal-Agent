@@ -1,13 +1,12 @@
 """功能：安卓安装包的唯一分发入口——算摘要、经中继推送到缓存、触发缓存安装。
 
-实现：调度复用 CodexDispatcher 的流式上传，安装复用终端 update 指令；
+实现：文件传输复用 TerminalArtifacts，安装通过统一终端指令出口；
      不读命令行、不打印进度，CLI 只做参数解析后调用本类。
 注册参数：device 为目标设备；apk 为安装包路径；root 为主仓库根（默认取本文件上一级）。
 默认缓存路径 cache/update.apk；默认安装前校验 SHA-256。
 """
 
 import hashlib
-import json
 import time
 from pathlib import Path
 
@@ -21,8 +20,8 @@ class OtaUpdater:
         self.device = str(device)
         self.apk = Path(apk).resolve()
         self.target = str(target)
-        self._dispatcher = None
-        self._client = None
+        self._artifacts = None
+        self._gateway = None
 
     def digest(self):
         """无参数；返回安装包 SHA-256 十六进制摘要。"""
@@ -32,23 +31,19 @@ class OtaUpdater:
                 sha.update(block)
         return sha.hexdigest()
 
-    def dispatcher(self):
-        """无参数；懒加载流式上传调度器。"""
-        if self._dispatcher is None:
-            from maintenance.CodexDispatcher import CodexDispatcher
-            config = json.loads((self.root / "config" / "nightlyMaintenance.json")
-                                .read_text(encoding="utf-8-sig"))
-            self._dispatcher = CodexDispatcher(self.root, config.get("execution") or {})
-        return self._dispatcher
+    def artifacts(self):
+        """无参数；懒加载共享终端文件传输。"""
+        if self._artifacts is None:
+            from files.TerminalArtifacts import TerminalArtifacts
+            self._artifacts = TerminalArtifacts(self.root, self.gateway())
+        return self._artifacts
 
-    def client(self):
-        """无参数；懒加载终端 API 客户端。"""
-        if self._client is None:
-            from services.TerminalRepo import TerminalRepo
-            TerminalRepo(self.root).ensure_importable()
-            from terminalConnection.client.TerminalApiClient import TerminalApiClient
-            self._client = TerminalApiClient(str(self.root / "config" / "terminalConnection.json"))
-        return self._client
+    def gateway(self):
+        """无参数；懒加载统一终端出口。"""
+        if self._gateway is None:
+            from kernel.terminal.TerminalGateway import TerminalGateway
+            self._gateway = TerminalGateway(self.root)
+        return self._gateway
 
     def push(self):
         """无参数；把安装包推到终端缓存，返回 (字节数, 摘要, 秒数)。"""
@@ -57,13 +52,13 @@ class OtaUpdater:
         size = self.apk.stat().st_size
         digest = self.digest()
         started = time.time()
-        self.dispatcher().upload_file(self.device, str(self.apk), self.target)
+        self.artifacts().upload_file(self.device, str(self.apk), self.target)
         return size, digest, round(time.time() - started, 1)
 
     def install_cached(self, digest):
         """digest 为期望摘要；调用终端缓存安装并返回回执。"""
-        return self.client().execute_command(self.device, {
-            "type": "update", "action": "install", "useCache": True, "sha256": digest},
+        return self.gateway().dispatch(self.device, "update", {
+            "action": "install", "useCache": True, "sha256": digest},
             wait_seconds=180)
 
     def push_and_install(self):

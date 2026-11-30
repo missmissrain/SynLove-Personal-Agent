@@ -26,15 +26,15 @@ class OtaUpdaterTests(unittest.TestCase):
         updater = self._updater(b"abc")
         self.assertEqual(updater.digest(), __import__("hashlib").sha256(b"abc").hexdigest())
 
-    def test_push_uses_dispatcher_and_target(self):
+    def test_push_uses_artifact_transport_and_target(self):
         updater = self._updater()
         uploads = []
 
-        class _Dispatcher:
+        class _Artifacts:
             def upload_file(self, device, path, target):
                 uploads.append((device, target))
 
-        with patch.object(OtaUpdater, "dispatcher", return_value=_Dispatcher()):
+        with patch.object(OtaUpdater, "artifacts", return_value=_Artifacts()):
             size, digest, seconds = updater.push()
         self.assertEqual(size, len(b"apk-bytes"))
         self.assertEqual(uploads, [("phone", "cache/update.apk")])
@@ -45,12 +45,12 @@ class OtaUpdaterTests(unittest.TestCase):
         updater = self._updater()
         calls = []
 
-        class _Client:
-            def execute_command(self, device, command, wait_seconds=None):
-                calls.append((device, command, wait_seconds))
+        class _Gateway:
+            def dispatch(self, device, kind, command, wait_seconds=None):
+                calls.append((device, {"type": kind, **command}, wait_seconds))
                 return {"ok": True, "ready": True}
 
-        with patch.object(OtaUpdater, "client", return_value=_Client()):
+        with patch.object(OtaUpdater, "gateway", return_value=_Gateway()):
             receipt = updater.install_cached("deadbeef")
         self.assertTrue(receipt["ok"])
         device, command, wait = calls[0]

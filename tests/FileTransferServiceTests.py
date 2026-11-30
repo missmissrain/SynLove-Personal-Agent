@@ -69,6 +69,23 @@ class FileTransferServiceTests(unittest.TestCase):
         self.assertFalse(service.handle("upload", {"device": "phone", "source": "missing.bin",
                                                    "target": "cache/x"})["ok"])
 
+    def test_server_upload_copies_file_without_coding_config(self):
+        """无参数；真实本机文件上传和读取不依赖维护配置或编码工具。"""
+        import hashlib
+        from files.TerminalArtifacts import TerminalArtifacts
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            local, target = root / "原文件.bin", root / "目标.bin"
+            data = b"sample" * 2048
+            local.write_bytes(data)
+            result = FileTransferService(root).handle("upload", {"device": "server", "source": local,
+                                                                  "target": target})
+            self.assertEqual(result["bytes"], len(data))
+            artifacts = TerminalArtifacts(root)
+            self.assertEqual(artifacts.read_file("server", target, len(data), hashlib.sha256(data).hexdigest()), data)
+            with self.assertRaisesRegex(RuntimeError, "校验失败"):
+                artifacts.read_file("server", target, len(data), "0" * 64)
+
 
 if __name__ == "__main__":
     unittest.main()

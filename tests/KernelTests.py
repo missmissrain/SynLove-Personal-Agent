@@ -158,6 +158,14 @@ class TerminalGatewayTests(unittest.TestCase):
                 gateway.dispatch("phone", "device.probe")
         self.assertIn("device=phone", str(context.exception))
 
+    def test_dispatch_sends_pc_parameters_in_protocol_envelope(self):
+        """无参数；文件操作以内部动作字典传递，不能覆盖协议外层类型。"""
+        gateway = TerminalGateway(Path("."))
+        client = self._Client()
+        with patch.object(TerminalGateway, "client", return_value=client):
+            gateway.dispatch("pc", "file", {"action": "stat", "path": "cache/demo"}, nested=True)
+        self.assertEqual(client.calls[0][1], {"type": "file", "params": {"action": "stat", "path": "cache/demo"}})
+
 
 if __name__ == "__main__":
     unittest.main()

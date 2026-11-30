@@ -64,12 +64,8 @@ class FileTransferService:
         target = payload.get("target") or ""
         if not source.is_file():
             return {"ok": False, "error": "源文件不存在"}
-        from maintenance.CodexDispatcher import CodexDispatcher
-        import json
-        config = json.loads((self.root / "config" / "nightlyMaintenance.json")
-                            .read_text(encoding="utf-8-sig"))
-        dispatcher = CodexDispatcher(self.root, config.get("execution") or {})
-        dispatcher.upload_file(device, str(source), target)
+        from files.TerminalArtifacts import TerminalArtifacts
+        TerminalArtifacts(self.root).upload_file(device, source, target)
         return {"ok": True, "device": device, "target": target, "bytes": source.stat().st_size}
 
     def _download(self, payload):
