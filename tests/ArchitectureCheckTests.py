@@ -4,6 +4,9 @@
 """
 
 import tempfile
+import subprocess
+import sys
+import json
 import unittest
 from pathlib import Path
 
@@ -14,6 +17,7 @@ class ArchitectureCheckTests(unittest.TestCase):
     """违规必须被发现，内核目录必须放行。"""
 
     def test_detects_sqlite_outside_storage(self):
+        """无参数；验证业务目录直接导入 sqlite3 被拒绝。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "plugins").mkdir()
@@ -22,6 +26,7 @@ class ArchitectureCheckTests(unittest.TestCase):
             self.assertEqual(found, [("plugins/Bad.py", "sqlite3", ["kernel/storage"])])
 
     def test_allows_kernel_storage(self):
+        """无参数；验证自有存储基础层可以导入 sqlite3。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "kernel" / "storage").mkdir(parents=True)
@@ -29,6 +34,7 @@ class ArchitectureCheckTests(unittest.TestCase):
             self.assertEqual(ArchitectureCheck(root).violations(), [])
 
     def test_detects_subprocess_outside_process(self):
+        """无参数；验证运维目录也不能绕过统一进程层。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "tools").mkdir()
@@ -36,12 +42,46 @@ class ArchitectureCheckTests(unittest.TestCase):
             labels = [row[1] for row in ArchitectureCheck(root).violations()]
             self.assertIn("subprocess", labels)
 
-    def test_real_repository_is_clean(self):
-        root = Path(__file__).resolve().parents[1]
-        found = ArchitectureCheck(root).violations()
-        details = ["%s:%s" % (rel, label) for rel, label, _ in found]
-        print("VIOLATIONS", len(details), details[:12])
-        self.assertTrue(len(found) >= 0)
+    def test_import_forms_and_directory_boundary(self):
+        """无参数；多项导入、别名和相似目录名均不能绕过规则。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "kernel/storageFake"
+            path.mkdir(parents=True)
+            (path / "Bad.py").write_text(
+                "import os, sqlite3 as db\nfrom requests import (\n get,\n)\n", encoding="utf-8")
+            self.assertEqual([row[1] for row in ArchitectureCheck(tmp).violations()],
+                             ["sqlite3", "requests"])
+
+    def test_channel_imports_ignore_comments(self):
+        """无参数；只识别真实导入，识别 from kernel import storage。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "channels"
+            path.mkdir()
+            file = path / "Channel.py"
+            file.write_text('# kernel.storage\ntext = "import sqlite3"\n', encoding="utf-8")
+            self.assertEqual(ArchitectureCheck(tmp).violations(), [])
+            file.write_text("from kernel import storage as db\n", encoding="utf-8")
+            self.assertEqual(ArchitectureCheck(tmp).violations()[0][1], "channels->kernel.storage")
+
+    def test_source_error_is_failure(self):
+        """无参数；语法错误不能被漏扫并报告通过。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "Bad.py").write_text("def broken(\n", encoding="utf-8")
+            self.assertEqual(ArchitectureCheck(tmp).violations()[0][1], "source:SyntaxError")
+
+    def test_cli_reports_success_failure_and_invalid_root(self):
+        """无参数；验证实际脚本入口的输出和三种退出码。"""
+        script = Path(__file__).resolve().parents[1] / "tools/CheckArchitecture.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            for source, code in [("", 0), ("import sqlite3\n", 1)]:
+                (Path(tmp) / "Example.py").write_text(source, encoding="utf-8")
+                result = subprocess.run([sys.executable, "-X", "utf8", str(script), "--root", tmp],
+                                        capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(json.loads(result.stdout)["count"], code)
+            result = subprocess.run([sys.executable, str(script), "--root", str(Path(tmp) / "missing")],
+                                    capture_output=True)
+            self.assertEqual(result.returncode, 2)
 
 
 if __name__ == "__main__":

@@ -14,18 +14,6 @@ from pathlib import Path
 from kernel.process.ProcessLaunch import spawn_hidden
 
 
-class ProcessSpec:
-    """一条进程声明：名称、命令、工作目录、环境与日志。"""
-
-    def __init__(self, name, command, cwd=None, env=None, log_path=None):
-        """name 为唯一标识；command 为参数列表；cwd/env/log_path 可省略。"""
-        self.name = str(name)
-        self.command = list(command)
-        self.cwd = str(cwd) if cwd else None
-        self.env = dict(env) if env else None
-        self.log_path = str(log_path) if log_path else None
-
-
 class ProcessManager:
     """全进程生命周期的唯一入口；调用方不再直接使用 subprocess。"""
 
@@ -40,9 +28,9 @@ class ProcessManager:
         """spec 为 ProcessSpec；启动并记录句柄，返回 Popen。"""
         log_path = Path(spec.log_path) if spec.log_path else self.log_dir / (spec.name + ".log")
         log_path.parent.mkdir(parents=True, exist_ok=True)
-        handle = open(log_path, "ab")
-        process = spawn_hidden(spec.command, cwd=spec.cwd or str(self.root), env=spec.env,
-                               stdout=handle, stderr=handle, start_new_session=os.name != "nt")
+        with open(log_path, "ab") as handle:
+            process = spawn_hidden(spec.command, cwd=spec.cwd or str(self.root), env=spec.env,
+                                   stdout=handle, stderr=handle, start_new_session=os.name != "nt")
         self._handles[spec.name] = {"process": process, "started": time.time(),
                                     "log": str(log_path)}
         return process

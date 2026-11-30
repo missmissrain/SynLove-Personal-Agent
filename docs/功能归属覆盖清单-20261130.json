@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-30",
+  "kind": "TrackedTopLevelCoverage",
+  "scope": "目录覆盖检查，不代表逐文件行为验证或迁移完成",
+  "services": ["Core", "Plugins", "Channels", "TerminalRelay", "Models", "Facts", "Proactive", "ConsoleGui", "AndroidGui"],
+  "nonServiceCategories": ["Shared", "Operations", "Offline", "Engineering", "Archive", "Retire"],
+  "repositories": [
+    {
+      "name": "personal-agent",
+      "root": "G:/SynLove/dev/personal-agent",
+      "commit": "8057d80",
+      "trackedFiles": 3205,
+      "owners": {
+        ".github": ["Engineering"],
+        "backend": ["Core", "Channels", "Plugins", "Models", "Facts", "Proactive", "ConsoleGui", "TerminalRelay"],
+        "channels": ["Channels"],
+        "config": ["Core", "Plugins", "Channels", "TerminalRelay", "Models", "Facts", "Proactive", "Operations"],
+        "console": ["ConsoleGui", "Core", "Plugins", "Channels", "TerminalRelay", "Models", "Facts", "Proactive"],
+        "docs": ["Engineering"],
+        "facts": ["Facts", "Proactive", "Shared"],
+        "files": ["TerminalRelay"],
+        "gemma": ["Models"],
+        "installer": ["Operations"],
+        "iteration": ["Proactive"],
+        "kernel": ["Shared"],
+        "kwsTraining": ["Offline"],
+        "maintenance": ["Proactive", "Plugins", "TerminalRelay"],
+        "memory": ["Plugins"],
+        "microServices": ["Core", "Plugins", "Channels", "Facts", "Shared", "Operations"],
+        "newsDigest": ["Plugins"],
+        "observation": ["Facts"],
+        "plugins": ["Plugins"],
+        "pluginService": ["Plugins"],
+        "presenceAgent": ["Proactive"],
+        "presenceState": ["Proactive", "Facts"],
+        "profilePresence": ["Proactive", "Plugins"],
+        "prompts": ["Core", "Plugins", "Channels", "Proactive"],
+        "qqState": ["Facts"],
+        "rehearsal": ["Proactive"],
+        "reminders": ["Plugins"],
+        "remoteControl": ["Core", "Retire"],
+        "screenInitiative": ["Proactive"],
+        "scripts": ["Core", "Plugins", "Channels", "Models", "Facts", "Proactive", "Operations"],
+        "selfMemory": ["Core"],
+        "services": ["Shared", "Models", "Plugins", "Channels", "TerminalRelay", "Operations"],
+        "skills": ["Proactive", "Core"],
+        "state": ["Facts"],
+        "terminalService": ["TerminalRelay", "Facts"],
+        "tests": ["Engineering"],
+        "tools": ["Operations"],
+        "verification": ["Engineering"],
+        "videoDigest": ["Plugins"],
+        "voice": ["Channels", "Proactive", "TerminalRelay"],
+        "voiceRouting": ["Proactive", "Channels", "Facts"]
+      }
+    },
+    {
+      "name": "backend-service",
+      "root": "G:/SynLove/dev/backend-service",
+      "commit": "c9c906c",
+      "trackedFiles": 177,
+      "owners": {
+        "备份": ["Archive"],
+        "businessRuntime": ["Retire", "Plugins"],
+        "config": ["Models", "TerminalRelay", "Plugins", "Operations"],
+        "deploy": ["Operations"],
+        "docs": ["Engineering"],
+        "fleetService": ["TerminalRelay", "Facts", "Channels"],
+        "gpuRuntime": ["Models"],
+        "modelHub": ["Models"],
+        "relayNode": ["TerminalRelay", "Models", "Plugins", "Facts"],
+        "synlove-asr": ["Models"],
+        "synlove-gemma": ["Models", "Offline"],
+        "synlove-tts": ["Models"],
+        "tests": ["Engineering"]
+      }
+    },
+    {
+      "name": "terminal-pc",
+      "root": "G:/SynLove/dev/terminal-pc",
+      "commit": "6f8e5eb",
+      "trackedFiles": 120,
+      "owners": {
+        "config": ["TerminalRelay", "Operations"],
+        "docs": ["Engineering"],
+        "fileTransfer": ["TerminalRelay"],
+        "prompts": ["TerminalRelay", "Plugins"],
+        "remoteControl": ["Core", "TerminalRelay"],
+        "scripts": ["TerminalRelay", "Operations"],
+        "terminalConnection": ["TerminalRelay", "Plugins", "Channels"],
+        "tests": ["Engineering"]
+      }
+    },
+    {
+      "name": "relay",
+      "root": "G:/SynLove/dev/relay",
+      "commit": "231052b",
+      "trackedFiles": 63,
+      "owners": {
+        "config": ["TerminalRelay", "Models", "Plugins"],
+        "deploy": ["Operations"],
+        "dist": ["TerminalRelay", "Models", "Plugins"],
+        "docs": ["Engineering"]
+      }
+    },
+    {
+      "name": "_android-recover",
+      "root": "G:/SynLove/repos/_android-recover",
+      "commit": "f0688a4",
+      "trackedFiles": 296,
+      "owners": {
+        ".github": ["Engineering"],
+        "app": ["AndroidGui", "TerminalRelay", "Plugins"],
+        "docs": ["Engineering"],
+        "gradle": ["Engineering"],
+        "scripts": ["Operations"],
+        "tests": ["Engineering"]
+      }
+    }
+  ]
+}

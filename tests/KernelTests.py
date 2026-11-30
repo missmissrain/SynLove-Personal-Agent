@@ -10,7 +10,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from kernel.process.ProcessManager import ProcessManager, ProcessSpec
+from kernel.process.ProcessManager import ProcessManager
+from kernel.process.ProcessSpec import ProcessSpec
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.storage.Repository import Repository
 from kernel.storage.SqlDatabase import SqlDatabase
@@ -52,6 +53,29 @@ class SqlStorageTests(unittest.TestCase):
 
 class ProcessManagerTests(unittest.TestCase):
     """进程唤起、状态与停止。"""
+
+    def test_log_closed_after_launch_failure(self):
+        """无参数；启动失败也关闭父进程日志，不登记虚假的运行状态。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = ProcessManager(tmp)
+            handles = []
+            def fail(*args, **kwargs):
+                """args 为启动参数，kwargs 含日志句柄；模拟创建进程失败。"""
+                handles.append(kwargs["stdout"])
+                raise OSError("launch failed")
+            with patch("kernel.process.ProcessManager.spawn_hidden", side_effect=fail):
+                with self.assertRaises(OSError):
+                    manager.spawn(ProcessSpec("broken", ["missing"]))
+            self.assertTrue(handles[0].closed)
+            self.assertFalse(manager.status("broken")["running"])
+
+    def test_child_writes_after_parent_log_closed(self):
+        """无参数；父日志关闭后真实子进程仍可写日志，退出后可正常读取。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = ProcessManager(tmp)
+            process = manager.spawn(ProcessSpec("writer", [sys.executable, "-c", "print('ok')"]))
+            self.assertEqual(process.wait(timeout=10), 0)
+            self.assertEqual(Path(manager.status("writer")["log"]).read_text().strip(), "ok")
 
     def test_spawn_status_stop(self):
         with tempfile.TemporaryDirectory() as tmp:

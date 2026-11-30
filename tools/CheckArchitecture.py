@@ -2,18 +2,21 @@
 
 实现：扫描 Python 源码，按规则统计违规：sqlite3 只允许 kernel/storage；
      subprocess 只允许 kernel/process；urllib/requests 只允许 kernel/transport；
-     os.environ 只允许 kernel/config 与 services（过渡期）；channels 不得引用 kernel.storage。
-注册参数：root 为仓库根；返回违规列表，供自检与 CI 使用。
+     channels 不得引用 kernel.storage。使用语法树识别真实导入，不检查动态导入或非 Python 代码。
+注册参数：root 为仓库根，命令行默认本仓库；发现违规返回 1，路径错误返回 2。
 """
 
 import os
-import re
+import ast
+import argparse
+import json
 from pathlib import Path
 
 RULES = [
-    ("sqlite3", re.compile(r"^\s*(?:import|from)\s+sqlite3"), {"kernel/storage"}),
-    ("subprocess", re.compile(r"^\s*(?:import|from)\s+subprocess"), {"kernel/process"}),
-    ("urllib", re.compile(r"^\s*(?:import|from)\s+urllib"), {"kernel/transport"}),
+    ("sqlite3", {"kernel/storage"}),
+    ("subprocess", {"kernel/process"}),
+    ("urllib", {"kernel/transport"}),
+    ("requests", {"kernel/transport"}),
 ]
 SKIP_DIRS = {".venv", ".venv-tts", ".venv-asr", "node_modules", "runtime", "备份", "vendor",
              "backend", "forks", "fork", "__pycache__", "console", "dist", "build", "models"}
@@ -25,12 +28,14 @@ class ArchitectureCheck:
     def __init__(self, root):
         """root 为仓库根目录。"""
         self.root = Path(root).resolve()
+        if not self.root.is_dir():
+            raise ValueError("检查根目录不存在或不是目录")
 
     def files(self):
         """无参数；返回需要检查的 py 文件列表。"""
-        for current, dirs, names in os.walk(self.root):
-            dirs[:] = [name for name in dirs if name not in SKIP_DIRS]
-            for name in names:
+        for current, dirs, names in os.walk(self.root, onerror=self._walk_error):
+            dirs[:] = sorted(name for name in dirs if name not in SKIP_DIRS and not name.startswith("."))
+            for name in sorted(names):
                 if name.endswith(".py"):
                     yield Path(current) / name
 
@@ -42,16 +47,40 @@ class ArchitectureCheck:
             if rel.startswith("tests/"):
                 continue
             try:
-                text = path.read_text(encoding="utf-8-sig", errors="replace")
-            except OSError:
+                tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=rel)
+            except (OSError, UnicodeError, SyntaxError) as error:
+                found.append((rel, "source:" + type(error).__name__, []))
                 continue
-            for label, pattern, allowed in RULES:
-                if any(rel.startswith(prefix) for prefix in allowed):
-                    continue
-                for line in text.splitlines():
-                    if pattern.search(line):
-                        found.append((rel, label, sorted(allowed)))
-                        break
-            if rel.startswith("channels/") and "kernel.storage" in text:
+            modules = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    modules.update(item.name for item in node.names)
+                elif isinstance(node, ast.ImportFrom) and not node.level:
+                    modules.add(node.module or "")
+                    modules.update((node.module + "." if node.module else "") + item.name
+                                   for item in node.names)
+            for label, allowed in RULES:
+                if not any(rel.startswith(prefix + "/") for prefix in allowed) and any(
+                        name == label or name.startswith(label + ".") for name in modules):
+                    found.append((rel, label, sorted(allowed)))
+            if rel.startswith("channels/") and any(
+                    name == "kernel.storage" or name.startswith("kernel.storage.") for name in modules):
                 found.append((rel, "channels->kernel.storage", ["kernel/transport"]))
         return found
+
+    @staticmethod
+    def _walk_error(error):
+        """error 为目录访问异常；向调用方显式报告，禁止将漏扫当作通过。"""
+        raise error
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="只读检查 Python 基础设施导入边界")
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
+    args = parser.parse_args()
+    try:
+        rows = ArchitectureCheck(args.root).violations()
+    except (ValueError, OSError) as error:
+        parser.exit(2, "架构检查失败：" + str(error) + "\n")
+    print(json.dumps({"violations": rows, "count": len(rows)}, ensure_ascii=False, indent=2))
+    raise SystemExit(1 if rows else 0)
