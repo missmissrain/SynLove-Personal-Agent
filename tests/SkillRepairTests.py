@@ -125,7 +125,8 @@ class SkillRepairTests(unittest.TestCase):
     def test_skill_fallback_uses_service_registry(self):
         """Gemma降级复用登记远端服务，不访问旧本机8080。"""
         target={"provider":"gemma","baseUrl":"http://127.0.0.1:1/v1","model":"obsolete"}
-        with patch("services.ServiceRegistry.ServiceRegistry.get_service",return_value={
+        with patch("services.ServiceRegistry.ServiceRegistry.__init__", return_value=None), \
+             patch("services.ServiceRegistry.ServiceRegistry.get_service",return_value={
                 "model":"remote-gemma","baseURL":"https://backend.example.test/v1"}), \
              patch("services.ServiceClient.ServiceClient.chat",return_value={"choices":[{"message":{"content":SKILL}}]}) as call:
             result=llmClient(target).chat([{"role":"user","content":"提炼"}])
