@@ -7,14 +7,12 @@
 
 import concurrent.futures
 import importlib
-import importlib.util
 import os
 import tempfile
 import unittest
 from pathlib import Path
 
-
-ROOT = Path(__file__).resolve().parents[1]
+from facts.weixin.StateRepository import StateRepository
 
 
 class DualChannelConcurrencyTest(unittest.TestCase):
@@ -23,13 +21,9 @@ class DualChannelConcurrencyTest(unittest.TestCase):
     def test_weixin_and_qq_parallel_duplicate_messages(self):
         """微信与 QQ 同时发送相同业务轮次时，各自只保留一条队列记录。"""
         with tempfile.TemporaryDirectory(prefix="synlove-dual-channel-") as temp:
-            state_spec = importlib.util.spec_from_file_location(
-                "isolated_state_service", ROOT / "state" / "stateService.py")
-            state = importlib.util.module_from_spec(state_spec)
-            state_spec.loader.exec_module(state)
-            state.DB_PATH = Path(temp) / "weixin.db"
-            state_db = state.connect()
-            state.ensure_schema(state_db)
+            repository = StateRepository(Path(temp) / "weixin.db")
+            with repository.session() as state:
+                self.assertEqual(state.get_cursor(), "")
 
             os.environ["SYNLOVE_QQ_STATE_DB"] = str(Path(temp) / "qq.db")
             try:
@@ -50,8 +44,9 @@ class DualChannelConcurrencyTest(unittest.TestCase):
                 }
 
                 def write_weixin(_):
-                    with state.connect() as db:
-                        return state.enqueue_outbox(db, weixin_payload)["outbound_id"]
+                    """无业务参数；在独立连接上提交同一轮微信消息。"""
+                    with repository.session(initialize=False) as session:
+                        return session.enqueue_outbox(weixin_payload)["outbound_id"]
 
                 def write_qq(_):
                     response = qq.handle({
@@ -60,6 +55,7 @@ class DualChannelConcurrencyTest(unittest.TestCase):
                         "method": "tools/call",
                         "params": {"name": "qq_enqueue", "arguments": {"reply": qq_payload}},
                     })
+                    self.assertIn("structuredContent", response["result"], response)
                     return response["result"]["structuredContent"]["outbox"]["id"]
 
                 with concurrent.futures.ThreadPoolExecutor(max_workers=32) as pool:
@@ -73,18 +69,13 @@ class DualChannelConcurrencyTest(unittest.TestCase):
                 self.assertEqual(len(set(qq_ids)), 1)
             finally:
                 os.environ.pop("SYNLOVE_QQ_STATE_DB", None)
-                state_db.close()
 
     def test_each_channel_has_one_active_consumer(self):
         """多实例抢占同一平台时只有一个租约成功，释放后下一个实例才能接管。"""
         with tempfile.TemporaryDirectory(prefix="synlove-lease-") as temp:
-            spec = importlib.util.spec_from_file_location(
-                "isolated_state_service_lease", ROOT / "state" / "stateService.py")
-            state = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(state)
-            state.DB_PATH = Path(temp) / "weixin.db"
-            db = state.connect()
-            state.ensure_schema(db)
+            repository = StateRepository(Path(temp) / "weixin.db")
+            with repository.session() as state:
+                self.assertIsNone(state.get_lease())
             args = {
                 "pid": 1,
                 "process_started_at": 1,
@@ -92,20 +83,17 @@ class DualChannelConcurrencyTest(unittest.TestCase):
                 "stale_ms": 60_000,
             }
             def acquire(index):
+                """index 为竞争者序号；通过独立事务抢占同一平台租约。"""
                 owner = f"weixin-{index}"
-                connection = state.connect()
-                try:
-                    return owner, state.try_acquire_lease(
-                        connection, {**args, "owner_id": owner})
-                finally:
-                    connection.close()
+                with repository.session(initialize=False) as session:
+                    return owner, session.try_acquire_lease({**args, "owner_id": owner})
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=32) as pool:
                 results = list(pool.map(acquire, range(32)))
             winners = [owner for owner, acquired in results if acquired]
             self.assertEqual(len(winners), 1)
-            state.release_lease(db, winners[0])
-            db.close()
+            with repository.session() as state:
+                state.release_lease(winners[0])
 
 
 if __name__ == "__main__":

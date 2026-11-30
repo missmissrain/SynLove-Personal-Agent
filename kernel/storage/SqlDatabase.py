@@ -13,22 +13,26 @@ from pathlib import Path
 class SqlDatabase:
     """一个库文件的唯一连接工厂；业务仓储通过它取连接，不直接 import sqlite3。"""
 
-    def __init__(self, path, read_only=False, timeout=8.0, row_factory=None):
+    NAMED_ROW = sqlite3.Row
+
+    def __init__(self, path, read_only=False, timeout=8.0, row_factory=None, isolation_level=""):
         """path 为库文件路径；read_only 为真时只允许查询；timeout 为锁等待秒数；
-        row_factory 可选 sqlite3.Row，供需要按列名取值的旧代码复用。"""
+        row_factory 控制行格式；isolation_level 为 None 时保留显式事务所需的自动提交模式。"""
         self.path = Path(path)
         self.read_only = bool(read_only)
         self.timeout = float(timeout)
         self.row_factory = row_factory
+        self.isolation_level = isolation_level
 
     def connect(self):
         """无参数；返回 sqlite3 连接；只读模式使用 URI，避免误写。"""
         if self.read_only:
             connection = sqlite3.connect("file:%s?mode=ro" % self.path.as_posix().replace("\\", "/"),
-                                         uri=True, timeout=self.timeout)
+                                         uri=True, timeout=self.timeout, isolation_level=self.isolation_level)
         else:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            connection = sqlite3.connect(str(self.path), timeout=self.timeout)
+            connection = sqlite3.connect(str(self.path), timeout=self.timeout,
+                                         isolation_level=self.isolation_level)
         if self.row_factory is not None:
             connection.row_factory = self.row_factory
         return connection
