@@ -1,7 +1,10 @@
 """执行设备路由回归：假设备状态验证天选优先、离线兜底与不明网络状态停止，不调用模型。"""
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import Mock
-from maintenance.CodexDispatcher import CodexDispatcher
+from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
 
 
 class CodexRoutingTests(unittest.TestCase):
@@ -9,7 +12,7 @@ class CodexRoutingTests(unittest.TestCase):
 
     def make_dispatcher(self, rows):
         """rows为假设备列表，不初始化真实管理器或读取任何凭据。"""
-        service = CodexDispatcher.__new__(CodexDispatcher)
+        service = CodingJobRouter.__new__(CodingJobRouter)
         service.settings = {}
         service.gateway = Mock()
         service.gateway.client().request_json.return_value = {"devices": rows}
@@ -37,3 +40,42 @@ class CodexRoutingTests(unittest.TestCase):
         service = self.make_dispatcher([{"id": "tianxuanLaptop", "online": True, "capabilities": []}])
         with self.assertRaises(RuntimeError):
             service.select_device()
+
+    def test_retry_reuses_original_device_and_engine(self):
+        """无参数；提交回执丢失后，配置改变也只查询或启动同一设备上的同一个任务。"""
+        with tempfile.TemporaryDirectory() as root:
+            service = CodingJobRouter(Path(root), {"engine": "opencode"})
+            service.gateway = Mock()
+            service.gateway.client().request_json.return_value = {"devices": [
+                {"id": "tianxuanLaptop", "online": True, "capabilities": ["coding.opencode"]},
+            ]}
+            service.gateway.dispatch.return_value = {"pending": True, "requestId": "unknown"}
+            with self.assertRaisesRegex(RuntimeError, "尚未确认"):
+                service.execute_task("测试任务")
+            first = service.gateway.dispatch.call_args
+            service.settings = {"engine": "codex", "primaryDevice": "server"}
+            data = "测试完成".encode("utf-8")
+            digest = hashlib.sha256(data).hexdigest()
+            service.files = Mock()
+            service.files.read_file.return_value = data
+            service.gateway.dispatch.return_value = {"ok": True, "state": "done", "resultPath": "done.txt",
+                                                      "resultBytes": len(data), "resultSha256": digest}
+            result = service.execute_task("测试任务")
+            self.assertEqual(result["text"], "测试完成")
+            self.assertEqual(service.gateway.dispatch.call_args, first)
+            service.files.read_file.assert_called_once_with("tianxuanLaptop", "done.txt", len(data), digest)
+
+    def test_local_fallback_uses_configured_engine(self):
+        """无参数；本机兜底使用配置的 OpenCode，而非固定启动 Codex。"""
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)
+            data = b"sealed"
+            output = path / "result.txt"
+            output.write_bytes(data)
+            service = CodingJobRouter(path, {"engine": "opencode", "primaryDevice": "server"})
+            service.local_job = Mock()
+            service.local_job.return_value.run_request.return_value = {
+                "state": "done", "resultPath": str(output), "resultBytes": len(data),
+                "resultSha256": hashlib.sha256(data).hexdigest()}
+            self.assertEqual(service.execute_task("本机任务")["text"], "sealed")
+            service.local_job.assert_called_once_with("opencode")

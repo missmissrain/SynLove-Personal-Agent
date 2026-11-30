@@ -60,3 +60,8 @@ class CodexExecutor:
         if result.returncode:
             text = f"编码失败，退出码{result.returncode}；" + text
         return {"content": [{"type": "text", "text": text}], "isError": result.returncode != 0}
+
+    def execute_task(self, settings, prompt, work=None, timeout=None):
+        """settings 为内部路由配置；prompt/work/timeout 为隔离维护任务参数。"""
+        from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
+        return CodingJobRouter(self.root, settings).execute_task(prompt, work, timeout)

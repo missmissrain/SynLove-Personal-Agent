@@ -77,13 +77,13 @@ class NightlyMaintenanceTests(unittest.TestCase):
             def fake_process(args, cwd, timeout, log):
                 """假执行器模拟模型成功、验收失败。"""
                 return 1
-            def fake_codex(prompt, work, timeout):
+            def fake_codex(settings, prompt, work, timeout):
                 """模拟独立设备在隔离目录写文件，不调用真实Codex。"""
                 (work / "example.py").write_text("value = 3\n", encoding="utf-8")
                 return {"text": "fixture", "patch": b"", "device": "fixture", "jobId": "fixture"}
             with patch.object(service, "fork_repo", return_value=box.work), \
                     patch.object(service, "run_process", side_effect=fake_process) as checks, patch(
-                    "maintenance.CodexDispatcher.CodexDispatcher") as dispatcher:
+                    "pluginService.plugins.coding.CodexExecutor.CodexExecutor") as dispatcher:
                 dispatcher.return_value.execute_task.side_effect = fake_codex
                 with self.assertRaisesRegex(RuntimeError, "未通过验收"):
                     service.run_repository({"name": "example", "path": str(source),

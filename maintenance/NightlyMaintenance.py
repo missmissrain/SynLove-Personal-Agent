@@ -107,10 +107,11 @@ class NightlyMaintenance:
         checks = row.get("checks", [])
         if not checks:
             raise RuntimeError("仓库没有登记验收命令，不允许自动维护")
-        from maintenance.CodexDispatcher import CodexDispatcher
+        from pluginService.plugins.coding.CodexExecutor import CodexExecutor
         try:
-            result = CodexDispatcher(self.root, self.config.get("execution", {})).execute_task(
-                prompt, work, int(self.config.get("execution", {}).get("timeoutSec", row.get("timeoutSec", 900))))
+            settings = self.config.get("execution", {})
+            result = CodexExecutor(self.root).execute_task(
+                settings, prompt, work, int(settings.get("timeoutSec", row.get("timeoutSec", 900))))
             if result.get("patch"):
                 received = folder / "received.patch"
                 received.write_bytes(result["patch"])

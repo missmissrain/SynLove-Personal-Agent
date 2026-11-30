@@ -8,14 +8,19 @@ import json
 import os
 import time
 import zipfile
-from services.TerminalRepo import TerminalRepo
-from files.TerminalArtifacts import TerminalArtifacts
-from kernel.terminal.TerminalGateway import TerminalGateway
+from contextlib import closing
 from pathlib import Path
 
+from files.TerminalArtifacts import TerminalArtifacts
+from kernel.process.ServiceLease import ServiceLease
+from kernel.terminal.TerminalGateway import TerminalGateway
+from services.TerminalRepo import TerminalRepo
 
-class CodexDispatcher:
+
+class CodingJobRouter:
     """为skill与代码维护提供统一独立上下文执行器。"""
+
+    PROTOCOLS = {"codex": ("codex_job", "coding.run"), "opencode": ("opencode_job", "coding.opencode")}
 
     def __init__(self, root, settings):
         """root为主仓库；settings含primaryDevice、fallbackLocal、primaryInbox与timeoutSec。"""
@@ -27,12 +32,8 @@ class CodexDispatcher:
             if "%" in inbox or not os.path.isabs(inbox):
                 raise RuntimeError("primaryInbox 未解析为绝对路径：" + inbox)
             self.settings["primaryInbox"] = inbox
-        self.terminal = TerminalRepo(self.root)
-        self.terminal.ensure_importable()
-        from terminalConnection.client.CodexJob import CodexJob
         self.gateway = TerminalGateway(self.root)
         self.files = TerminalArtifacts(self.root, self.gateway)
-        self.local = CodexJob(self.root / "runtime/maintenanceExecutor")
         self.home = self.root / "runtime/codexDispatch"
         self.home.mkdir(parents=True, exist_ok=True)
 
@@ -44,7 +45,8 @@ class CodexDispatcher:
         rows = self.gateway.client().request_json("GET", "/v1/devices")["devices"]
         found = next((r for r in rows if r["id"] == device), None)
         if found and found.get("online"):
-            if "coding.run" not in found.get("capabilities", []):
+            _, capability = self.PROTOCOLS[self.settings.get("engine") or "codex"]
+            if capability not in found.get("capabilities", []):
                 raise RuntimeError("首选终端在线但未更新编码能力，不能误判为离线")
             return device
         if self.settings.get("fallbackLocal", True):
@@ -59,6 +61,19 @@ class CodexDispatcher:
         if not value.get("ok"):
             raise RuntimeError("终端执行失败：" + str(value.get("error", "unknown")))
         return value
+
+    def local_job(self, engine):
+        """engine 为持久化回执绑定的引擎；按需使用本机终端作业执行器。"""
+        TerminalRepo(self.root).ensure_importable()
+        from terminalConnection.client.CodingJob import CodingJob
+        return CodingJob(self.root / "runtime/maintenanceExecutor", engine)
+
+    @staticmethod
+    def save_receipt(path, value):
+        """path 为任务回执路径，value 为绑定设备、引擎和任务状态；原子替换。"""
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(value), encoding="utf-8")
+        tmp.replace(path)
 
     def execute_task(self, prompt, work=None, timeout=None):
         """prompt为脱敏任务，work为可选隔离源码；返回独立Codex结果及可选补丁。"""
@@ -84,28 +99,39 @@ class CodexDispatcher:
                         digest.update(rel.as_posix().encode())
                         digest.update(file.read_bytes())
         ident = digest.hexdigest()[:32]
+        with closing(ServiceLease(self.home / (ident + ".lock")).acquire()):
+            return self.run_locked(ident, prompt, archive, timeout)
+
+    def run_locked(self, ident, prompt, archive, timeout):
+        """ident 为已加锁任务；prompt/archive/timeout 用于同一路由的启动与查询。"""
         receipt = self.home / (ident + ".json")
+        engine = self.settings.get("engine") or "codex"
+        if engine not in self.PROTOCOLS:
+            raise ValueError("未知编码引擎")
         if receipt.exists():
             record = json.loads(receipt.read_text(encoding="utf-8"))
             device = record["device"]
+            engine = record.get("engine") or engine
             submitted = record.get("submitted", False)
         else:
             device, submitted = self.select_device(), False
-        engine = str(self.settings.get("engine") or "codex")
-        kind = "opencode_job" if engine == "opencode" else "codex_job"
+        kind, _ = self.PROTOCOLS[engine]
+        local = self.local_job(engine) if device is None else None
         request = {"action": "start", "jobId": ident, "prompt": prompt, "timeoutSec": timeout}
         if archive:
             if device is None:
                 request["archive"] = str(archive)
             else:
-                target = str(Path(self.settings["primaryInbox"]) / (ident + ".zip"))
+                target = record["archive"] if submitted and record.get("archive") else str(
+                    Path(self.settings["primaryInbox"]) / (ident + ".zip"))
                 if not submitted:
                     self.files.upload_file(device, archive, target)
                 request["archive"] = target
-        receipt.write_text(json.dumps({"device": device, "jobId": ident, "submitted": True,
-                                       "state": "submission_started"}), encoding="utf-8")
+        record = {"device": device, "engine": engine, "jobId": ident, "submitted": True,
+                  "archive": request.get("archive"), "state": "submission_started"}
+        self.save_receipt(receipt, record)
         # jobId幂等；网络丢失重查同一jobId，不选择另一设备。
-        value = (self.local.run_request(request) if device is None
+        value = (local.run_request(request) if local is not None
                  else self.remote_request(device, kind, request))
         deadline = time.monotonic() + timeout + 120
         while value.get("state") not in ("done", "failed"):
@@ -113,12 +139,11 @@ class CodexDispatcher:
                 raise RuntimeError("Codex结果未确认，保留任务ID：" + ident)
             time.sleep(2)
             query = {"action": "status", "jobId": ident}
-            value = (self.local.run_request(query) if device is None
+            value = (local.run_request(query) if local is not None
                      else self.remote_request(device, kind, query))
-        receipt.write_text(json.dumps({"device": device, "jobId": ident, "submitted": True,
-                                       "state": value["state"]}), encoding="utf-8")
+        self.save_receipt(receipt, {**record, "state": value["state"]})
         if value["state"] != "done":
             raise RuntimeError("编码独立任务失败：" + value.get("error", "unknown"))
         output = self.files.read_file(device, value["resultPath"], value["resultBytes"], value["resultSha256"]).decode("utf-8")
-        patch = self.files.read_file(device, value["patchPath"], value["patchBytes"], value["patchSha256"]) if work is not None else None
+        patch = self.files.read_file(device, value["patchPath"], value["patchBytes"], value["patchSha256"]) if archive else None
         return {"text": output, "patch": patch, "device": device or "server", "jobId": ident}
