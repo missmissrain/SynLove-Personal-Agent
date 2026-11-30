@@ -67,9 +67,8 @@ class NightlyMaintenanceTests(unittest.TestCase):
         """假Codex写出补丁但验收失败时，生产代码保持原样。"""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            source = root / "production"
-            source.mkdir()
-            (source / "example.py").write_text("value = 1\n", encoding="utf-8")
+            box = self.make_workspace(root)
+            source = box.source
             (root / "prompts").mkdir()
             (root / "prompts/NightlyMaintenance.md").write_text("test", encoding="utf-8")
             config = root / "settings.json"
@@ -77,19 +76,19 @@ class NightlyMaintenanceTests(unittest.TestCase):
             service = NightlyMaintenance(root, config)
             def fake_process(args, cwd, timeout, log):
                 """假执行器模拟模型成功、验收失败。"""
-                if args[0] == "fakeCodex":
-                    (cwd / "example.py").write_text("value = 3\n", encoding="utf-8")
-                    return 0
                 return 1
             def fake_codex(prompt, work, timeout):
                 """模拟独立设备在隔离目录写文件，不调用真实Codex。"""
                 (work / "example.py").write_text("value = 3\n", encoding="utf-8")
                 return {"text": "fixture", "patch": b"", "device": "fixture", "jobId": "fixture"}
-            with patch.object(service, "run_process", side_effect=fake_process), patch(
+            with patch.object(service, "fork_repo", return_value=box.work), \
+                    patch.object(service, "run_process", side_effect=fake_process) as checks, patch(
                     "maintenance.CodexDispatcher.CodexDispatcher") as dispatcher:
                 dispatcher.return_value.execute_task.side_effect = fake_codex
-                with self.assertRaises(RuntimeError):
+                with self.assertRaisesRegex(RuntimeError, "未通过验收"):
                     service.run_repository({"name": "example", "path": str(source),
                                             "autoApply": True, "checks": [["check"]]},
-                                           root / "run", "fakeCodex")
+                                           root / "run", "fakeCodex", "fixture-round")
+                checks.assert_called_once()
+                dispatcher.return_value.execute_task.assert_called_once()
             self.assertEqual((source / "example.py").read_text(), "value = 1\n")

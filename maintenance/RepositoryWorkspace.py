@@ -119,6 +119,8 @@ class RepositoryWorkspace:
             else:
                 kept.append(name)
         if rejected:
+            if any(name in self.hashes for name in rejected):
+                raise RuntimeError("补丁删除或替换了基线文件，已拒绝生成交付物")
             # 违规文件（字节码、配置、密钥等）先从索引和磁盘剔除，再重算补丁，避免整轮失败。
             for name in rejected:
                 try:
