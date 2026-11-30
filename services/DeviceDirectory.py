@@ -1,7 +1,7 @@
 """功能：查询终端设备清单与在线状态的唯一入口。
 
 实现：读取 config/terminalConnection.json 的 adminURL 与 adminToken，向设备管理端口
-      GET /v1/devices；统一走 services.HttpJson.JsonHttpClient，禁止调用方自行拼 URL 或读令牌。
+      GET /v1/devices；统一走 kernel.transport.HttpJson.JsonHttpClient，禁止调用方自行拼 URL 或读令牌。
       失败返回空集合，不回落去读 devices.json 快照，也不缓存设备状态。
 注册参数：root 为仓库根目录；可选 bridge_path 覆盖配置文件；timeout 为单次请求秒数（默认 5）。
 """
@@ -9,7 +9,7 @@
 import json
 from pathlib import Path
 
-from services.HttpJson import JsonHttpClient
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class DeviceDirectory:

@@ -4,7 +4,7 @@ import json
 import os
 import sys
 from pathlib import Path
-from microServices.ServiceLease import ServiceLease
+from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceTransport import ServiceTransport
 from services.ServiceRegistry import ServiceRegistry
 

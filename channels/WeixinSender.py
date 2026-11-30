@@ -6,7 +6,7 @@
 
 import urllib.error
 
-from services.HttpJson import JsonHttpClient
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class WeixinSender:

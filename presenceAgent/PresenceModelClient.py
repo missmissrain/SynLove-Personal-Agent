@@ -11,7 +11,7 @@ import urllib.request
 from pathlib import Path
 
 from screenInitiative.screenCredential import ScreenCredential
-from services.HttpJson import JsonHttpClient
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class PresenceModelClient:

@@ -30,7 +30,7 @@ PAUSE_MARKER = PROJECT_ROOT / "runtime" / "guardian.pause"
 # tools/ 作为脚本目录时根目录不在 sys.path，显式补上才能复用统一的静默启动工具。
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-from services.ProcessLaunch import run_hidden  # noqa: E402
+from kernel.process.ProcessLaunch import run_hidden  # noqa: E402
 
 
 def write_pause_marker(reason: str, hours: float = 24.0) -> Path:

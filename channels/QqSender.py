@@ -7,7 +7,7 @@ import time
 import urllib.error
 import uuid
 
-from services.HttpJson import JsonHttpClient
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class QqSender:

@@ -14,7 +14,7 @@ from pathlib import Path
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from services.ProcessLaunch import console_python, spawn_hidden  # noqa: E402
+from kernel.process.ProcessLaunch import console_python, spawn_hidden  # noqa: E402
 
 
 class StartupServices:
@@ -39,7 +39,7 @@ class StartupServices:
 
     def run_services(self):
         """无参数；持有预热锁并行启动配套服务；失败保留具体状态，绝不补拉远程服务。"""
-        from microServices.ServiceLease import ServiceLease
+        from kernel.process.ServiceLease import ServiceLease
         from microServices.ServiceManager import ServiceManager
         from services.ServiceRegistry import ServiceRegistry
         import start_stack

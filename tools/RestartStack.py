@@ -35,7 +35,7 @@ PORTS = (3080, 3081)
 GUARD_HOLD_SECONDS = 300
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from services.ProcessLaunch import console_python, run_hidden, spawn_hidden  # noqa: E402
+from kernel.process.ProcessLaunch import console_python, run_hidden, spawn_hidden  # noqa: E402
 
 
 def log(message: str) -> None:

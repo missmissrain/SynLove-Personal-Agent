@@ -1,4 +1,4 @@
-﻿"""链路兜底巡检：定时释放卡住的微信投递、清理死租约、检查 QQ 网关与 RSSHub。
+"""链路兜底巡检：定时释放卡住的微信投递、清理死租约、检查 QQ 网关与 RSSHub。
 
 背景：
 - 微信入站协调器要等投递到终态才提交游标；一条卡在 routing 就能把后续消息全堵死
@@ -38,7 +38,7 @@ from skills.store.durableFile import durableFile  # noqa: E402
 from skills.store.runLock import runLock  # noqa: E402
 from tools.PowerKeepAlive import PowerKeepAlive  # noqa: E402
 from services.RuntimePaths import RuntimePaths
-from services.ProcessLaunch import console_python, spawn_hidden  # noqa: E402
+from kernel.process.ProcessLaunch import console_python, spawn_hidden  # noqa: E402
 
 PATHS = RuntimePaths(ROOT)
 STATE_DB = PATHS.state

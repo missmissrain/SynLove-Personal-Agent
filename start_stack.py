@@ -27,7 +27,7 @@ import yaml
 from services.ServiceRegistry import ServiceRegistry
 from services.StartupState import StartupState
 from services.StartupServices import StartupServices
-from services.ProcessLaunch import console_python, creation_flags, run_hidden, spawn_hidden
+from kernel.process.ProcessLaunch import console_python, creation_flags, run_hidden, spawn_hidden
 from remoteControl.RemoteControlRegistration import RemoteControlRegistration
 
 

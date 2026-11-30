@@ -17,7 +17,7 @@ from services.ServiceRegistry import ServiceRegistry
 from microServices.ArtifactStore import ArtifactStore
 from microServices.McpAdapter import McpAdapter
 from microServices.OperationStore import OperationStore
-from microServices.ServiceLease import ServiceLease
+from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceTransport import ServiceTransport
 from microServices.BoundedHttpServer import BoundedHttpServer
 
