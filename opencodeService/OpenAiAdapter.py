@@ -12,7 +12,11 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-from opencodeService.OpenCodeClient import OpenCodeClient
+if __package__:
+    from .OpenCodeClient import OpenCodeClient
+else:
+    # 直接执行 OpenAiAdapter.py 时，Python 把脚本目录放入 sys.path。
+    from OpenCodeClient import OpenCodeClient
 
 
 class OpenAiAdapter:
