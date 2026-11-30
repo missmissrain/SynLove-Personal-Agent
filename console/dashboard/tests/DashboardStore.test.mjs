@@ -1,5 +1,5 @@
 /**
- * DashboardStore 只读聚合测试：临时数据库和探针隔离验证通道证据、任务缓存与后台动态。
+ * DashboardStore 只读聚合测试：服务快照和临时探针验证通道证据、任务缓存与后台动态。
  * 默认不访问生产目录、不查询 Windows 服务、不连接任何模型或消息平台。
  */
 import test from 'node:test'
@@ -7,7 +7,6 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { DatabaseSync } from 'node:sqlite'
 import { DashboardStore } from '../DashboardStore.mjs'
 
 test('兼容服务器带横线的技能复盘任务名称，展示真实启用状态和下次执行时间', async t => {
@@ -27,7 +26,7 @@ test('兼容服务器带横线的技能复盘任务名称，展示真实启用�
 test('新闻服务已启用时覆盖旧 Windows 停用状态且只显示一个任务', async t => {
   const f = fixture(t)
   f.store.tasks = async () => [{ id: 'SynLoveNewsDigest', state: 'Disabled', triggers: [] }]
-  f.store.digestSnapshot = async () => ({ schedule: { hhmm: '08:55', enabled: 1, day: '2026-11-02' } })
+  f.snapshots.digest.schedule = { hhmm: '08:55', enabled: 1, day: '2026-11-02' }
   const result = await f.store.snapshot()
   const rows = result.schedules.filter(row => row.name === '每日新闻')
   assert.equal(rows.length, 1)
@@ -39,10 +38,10 @@ test('新闻服务已启用时覆盖旧 Windows 停用状态且只显示一个�
 
 test('新闻计划真的关闭时显示停用，查询失败显示未知而不沿用旧任务', async t => {
   const f = fixture(t)
-  f.store.digestSnapshot = async () => ({ schedule: { hhmm: '08:55', enabled: 0 } })
-  assert.equal((await f.store.news_schedule()).status, 'Disabled')
-  f.store.digestSnapshot = async () => { throw new Error('fake offline') }
-  assert.equal((await f.store.news_schedule()).status, 'Unknown')
+  f.snapshots.digest.schedule = { hhmm: '08:55', enabled: 0 }
+  assert.equal((await f.store.snapshot()).schedules.find(row => row.id === 'digest-schedule').status, 'Disabled')
+  delete f.snapshots.digest
+  assert.equal((await f.store.snapshot()).schedules.find(row => row.id === 'digest-schedule').status, 'Unknown')
 })
 
 /** 参数 t：测试上下文；构造临时状态和真实消费者证据，结束时仅清理此临时目录。 */
@@ -53,11 +52,7 @@ function fixture(t) {
   mkdirSync(home)
   mkdirSync(runtime)
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const state = new DatabaseSync(join(home, 'weixin-state.db'))
-  state.exec('CREATE TABLE consumer_lease (id INTEGER PRIMARY KEY, pid INTEGER, process_started_at INTEGER, heartbeat_at INTEGER)')
   const now = Date.now()
-  state.prepare('INSERT INTO consumer_lease VALUES(1,?,?,?)').run(process.pid, now - 10_000, now)
-  state.close()
   writeFileSync(join(home, 'qq-gateway.pid'), String(process.pid))
   const probe = join(runtime, 'weixin-probe.log')
   writeFileSync(probe, [
@@ -65,17 +60,33 @@ function fixture(t) {
     { at: new Date(now - 1000).toISOString(), scope: 'lifecycle', event: 'qq.gateway', data: { message: 'gateway READY' } },
     { at: new Date(now - 1000).toISOString(), scope: 'timeline', event: 'scheduler.started', data: { interval_ms: 300000 } },
   ].map(JSON.stringify).join('\n') + '\n')
-  const store = new DashboardStore({ project: root, home, credentials: () => ({ weixin: true, qq: true }), tasks: async () => [] })
-  return { root, home, runtime, probe, store }
+  const snapshots = {
+    state: { lease: { pid: process.pid, process_started_at: now - 10000, heartbeat_at: now } },
+    reminders: { total: 0, rows: [], events: [] }, digest: { events: [] },
+  }
+  const names = { 8798: 'state', 8791: 'reminders', 8792: 'digest' }
+  const fetcher = async value => {
+    const url = new URL(value)
+    const service = names[url.port]
+    assert.equal(url.pathname, service === 'state' ? '/v1/state/status' : '/v1/snapshot')
+    const data = snapshots[service]
+    return data ? new Response(JSON.stringify({ service, protocol: 1, ...data })) : new Response('', { status: 503 })
+  }
+  const env = Object.fromEntries(Object.entries(names).map(([port, name]) =>
+    [`SYNLOVE_${name.toUpperCase()}_BASE_URL`, `http://127.0.0.1:${port}/v1`]))
+  const store = new DashboardStore({ project: root, home, credentials: () => ({ weixin: true, qq: true }),
+    tasks: async () => [], env, fetcher })
+  return { root, home, runtime, probe, store, snapshots }
 }
 
 test('现有租约和 READY 证明已连接，读取不改变业务数据库', async t => {
   const f = fixture(t)
-  const before = readFileSync(join(f.home, 'weixin-state.db'))
+  const legacy = join(f.home, 'weixin-state.db')
+  writeFileSync(legacy, '旧副本不可读取')
   const result = await f.store.snapshot()
   assert.deepEqual(result.channels.slice(0, 2).map(row => row.status), ['connected', 'connected'])
   assert.ok(result.schedules.some(row => row.id === 'maintenance-timeline'))
-  assert.deepEqual(readFileSync(join(f.home, 'weixin-state.db')), before)
+  assert.equal(readFileSync(legacy, 'utf8'), '旧副本不可读取')
 })
 
 test('增量探针及时反映微信鉴权失败和 QQ 断线', async t => {
@@ -91,9 +102,7 @@ test('增量探针及时反映微信鉴权失败和 QQ 断线', async t => {
 
 test('陈旧租约与旧进程的 READY 不能标成已连接', async t => {
   const f = fixture(t)
-  const db = new DatabaseSync(join(f.home, 'weixin-state.db'))
-  db.exec(`UPDATE consumer_lease SET heartbeat_at = ${Date.now() - 300_000}`)
-  db.close()
+  f.snapshots.state.lease.heartbeat_at = Date.now() - 300_000
   const result = await f.store.snapshot()
   assert.equal(result.channels[0].status, 'offline')
   assert.notEqual(result.channels[1].status, 'connected')
@@ -109,12 +118,8 @@ test('探针换文件后清除旧 READY，不沿用过期连接证据', async t 
 
 test('用户提醒和推送记录按真实字段展示，失败推送不能说成功', async t => {
   const f = fixture(t)
-  const reminders = new DatabaseSync(join(f.runtime, 'reminders.db'))
-  reminders.exec("CREATE TABLE reminders(id INTEGER, text TEXT, next_at TEXT, daily_at TEXT, status TEXT, fired_at TEXT); INSERT INTO reminders VALUES (1,'吃药','2026-10-31 12:00:00','12:00','pending',NULL)")
-  reminders.close()
-  const news = new DatabaseSync(join(f.runtime, 'newsDigest.db'))
-  news.exec("CREATE TABLE pushes(id INTEGER, created_at TEXT, channel TEXT, ok INTEGER); INSERT INTO pushes VALUES(1,'2026-10-30 08:00:00','qq',0)")
-  news.close()
+  f.snapshots.reminders = { total: 1, rows: [{ id: 1, text: '吃药', next_at: '2026-10-31 12:00:00', daily_at: '12:00' }], events: [] }
+  f.snapshots.digest.events = [{ id: 1, created_at: '2026-10-30 08:00:00', channel: 'qq', ok: 0 }]
   const result = await f.store.snapshot()
   assert.equal(result.reminderTotal, 1)
   assert.equal(result.schedules.find(row => row.id === 'reminder-1').rule, '每天 12:00')
@@ -141,8 +146,12 @@ test('系统计划任务查询合并并发且缓存，维护任务归系统页',
 test('缺数据库不创建文件，查询故障明确给出错误', async t => {
   const f = fixture(t)
   f.store.tasks = async () => { throw new Error('isolated failure') }
+  delete f.snapshots.state
+  delete f.snapshots.reminders
   const result = await f.store.snapshot()
   assert.ok(result.errors.includes('系统计划任务暂不可用'))
+  assert.equal(result.reminderTotal, null)
+  assert.equal(result.channels[0].status, 'unknown')
   assert.equal(existsSync(join(f.runtime, 'reminders.db')), false)
   assert.equal(existsSync(join(f.runtime, 'newsDigest.db')), false)
 })
@@ -161,4 +170,18 @@ test('酷狗状态来自实际探测结果，关闭功能时不发探测请求',
   writeFileSync(file, JSON.stringify({ enabled: false }))
   assert.equal((await f.store.music_channel()).status, 'disabled')
   assert.equal(calls, 1)
+})
+
+test('设备状态使用终端管理器，接口失联时显示待确认', async t => {
+  const f = fixture(t)
+  mkdirSync(join(f.root, 'config'))
+  writeFileSync(join(f.root, 'config', 'terminalConnection.json'), '{}')
+  f.store.terminals = { request_json: async (method, path) => {
+    assert.equal(method, 'GET')
+    assert.equal(path, '/v1/devices')
+    return { devices: [{ enabled: true, online: true }, { enabled: false, online: true }] }
+  } }
+  assert.equal((await f.store.snapshot()).channels.find(row => row.id === 'remote').label, '1 台在线')
+  f.store.terminals.request_json = async () => { throw Error('离线') }
+  assert.equal((await f.store.snapshot()).channels.find(row => row.id === 'remote').status, 'unknown')
 })

@@ -130,7 +130,7 @@ class ServiceHost:
         """无参数；从微信状态服务所属仓储取只读诊断快照。"""
         from facts.weixin.StateRepository import StateRepository
         path = self.worker_environment().get("SYNLOVE_STATE_DB")
-        return StateRepository(path).diagnostics()
+        return {"service": "state", "protocol": 1, **StateRepository(path).diagnostics()}
 
     def set_notification_preference(self, data):
         """data 包含 target/enabled；状态仓储设置既有微信完成通知标志。"""

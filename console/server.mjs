@@ -28,7 +28,6 @@ import { ObservationRoutes } from './observation/ObservationRoutes.mjs'
 import { DashboardStore } from './dashboard/DashboardStore.mjs'
 import { ServiceReadiness } from './dashboard/ServiceReadiness.mjs'
 import { ServiceProbe } from './dashboard/ServiceProbe.mjs'
-import { BusinessEndpoint } from './dashboard/BusinessEndpoint.mjs'
 import { ServiceProxy } from './ServiceProxy.mjs'
 import { TerminalConnectionStore as RemoteConnectionStore } from './remote/TerminalConnectionStore.mjs'
 import { RemoteConnectionHeartbeat } from './remote/RemoteConnectionHeartbeat.mjs'
@@ -78,6 +77,7 @@ const observation_routes = new ObservationRoutes(observations, `http://127.0.0.1
 const dashboard = new DashboardStore({
   project: PROJECT,
   home: DSH_HOME,
+  terminals: remote_connections,
   credentials: () => {
     const secrets = read_secrets()
     const config = read_json(join(CONFIG, 'modelConfig.json'), {})
@@ -511,16 +511,6 @@ function port_listening(port) {
       socket.connect(port, '127.0.0.1')
     })
   })
-}
-
-/** 无参数；从当前服务配置建立只访问 Facts 状态的 HTTP 客户端。 */
-function state_endpoint() {
-  const path = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
-  const cfg = read_json(path, {}).services?.state ?? {}
-  const env = process.env
-  if ((env.SYNLOVE_STATE_MANAGEMENT ?? cfg.management) === 'disabled') throw new Error('状态服务已禁用')
-  return new BusinessEndpoint({ ...cfg, baseURL: env.SYNLOVE_STATE_BASE_URL || cfg.baseURL || 'http://127.0.0.1:8798/v1' },
-    fetch, env[cfg.apiKeyEnv || 'SYNLOVE_STATE_API_KEY'] || '')
 }
 
 /** 读日志尾部若干行。 */
@@ -1354,8 +1344,8 @@ const api = {
     let deliveries = 0
     let state_available = false
     try {
-      const state = await state_endpoint().read_status('/state/status')
-      if (!Array.isArray(state.queue) || !state.delivery || typeof state.delivery !== 'object')
+      const state = (await dashboard.read_snapshot('state'))?.data
+      if (!Array.isArray(state?.queue) || !state.delivery || typeof state.delivery !== 'object')
         throw new Error('状态服务响应格式无效')
       outbox = state.queue
       deliveries = Object.values(state.delivery).reduce((sum, count) => sum + count, 0)
@@ -1884,7 +1874,8 @@ const api = {
     if (key.startsWith('notify.')) {
       const target = key.slice('notify.'.length)
       if (!['codex', 'opencode'].includes(target)) throw new Error('未知通知开关')
-      const result = await state_endpoint().set_notification_preference(target, value === '1' || value === 'true')
+      const result = await dashboard.endpoint('state').client.set_notification_preference(
+        target, value === '1' || value === 'true')
       if (result.ok !== true) throw new Error('状态服务未确认开关已保存')
       return { ok: true, note: '已即时生效' }
     }

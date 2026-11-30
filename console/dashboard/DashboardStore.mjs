@@ -3,21 +3,22 @@
  * 构造参数 project：链路根目录；home：DSH_HOME；credentials：凭据配置标志；tasks：计划任务查询器；musicProbe：可选的音乐服务测试探针。
  * 默认每 60 秒缓存系统计划任务；增量读取探针，每次最多 8MiB，不创建连接器、不修改业务库。
  */
-import { DatabaseSync } from 'node:sqlite'
 import { openSync, readSync, closeSync, existsSync, statSync, readFileSync, readdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
 export class DashboardStore {
   /** 参数 options：项目根目录、状态目录和可选依赖；初始化仅用于展示的读取游标与缓存。 */
-  constructor({ project, home, credentials = () => ({}), tasks, musicProbe, digestSnapshot } = {}) {
+  constructor({ project, home, credentials = () => ({}), tasks, musicProbe, terminals, env = process.env, fetcher = fetch } = {}) {
     this.project = project
     this.home = home
     this.credentials = credentials
     this.tasks = tasks ?? (() => this.query_windows_tasks())
     this.musicProbe = musicProbe
-    this.digestSnapshot = digestSnapshot
+    this.terminals = terminals
+    this.env = env
+    this.fetcher = fetcher
     this.offset = 0
     this.pending = ''
     this.events = new Map()
@@ -29,16 +30,6 @@ export class DashboardStore {
   /** 参数 file/fallback：JSON 文件及失败默认值；读取配置时不向界面暴露整个原文。 */
   read_json(file, fallback = {}) {
     try { return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) } catch { return fallback }
-  }
-
-  /** 参数 file/sql：固定路径和内部 SQL；以只读方式查询 SQLite，缺文件不创建新库。 */
-  read_rows(file, sql) {
-    if (!existsSync(file)) return []
-    const db = new DatabaseSync(file, { readOnly: true })
-    try {
-      db.exec('PRAGMA busy_timeout=200')
-      return db.prepare(sql).all()
-    } finally { db.close() }
   }
 
   /** 参数 pid：已有进程号；只检查存活，不启动或终止任何进程。 */
@@ -91,18 +82,18 @@ export class DashboardStore {
     return rows.reduce((last, row) => !last || Date.parse(row.at) >= Date.parse(last.at) ? row : last, undefined)
   }
 
-  /** 无参数；读取现有租约、轮询证据与 QQ 网关日志，严格区分已连接、重连、待确认。 */
-  channels() {
+  /** state 为 Facts 快照；结合本机探针区分已连接、重连与待确认。 */
+  channels(state) {
     const cfg = this.credentials()
     const rows = [...this.events.values()]
-    let lease
-    try {
-      lease = this.read_rows(join(this.home, 'weixin-state.db'), 'SELECT pid, process_started_at, heartbeat_at FROM consumer_lease WHERE id = 1')[0]
-    } catch { /* 没有租约时不能声称连接成功 */ }
-    const live = lease && this.process_alive(Number(lease.pid)) && Date.now() - lease.heartbeat_at < 90_000
+    const lease = state?.data.lease
+    const age = Date.now() - Number(lease?.heartbeat_at)
+    const live = state?.local && lease && age >= 0 && age < 90_000 && this.process_alive(Number(lease.pid))
     const poll = this.latest(rows.filter(row => row.scope === 'ingress' && row.event.startsWith('poll.')))
     const wx = { id: 'weixin', tab: 'weixin', name: '微信', status: 'unknown', label: '待确认', detail: '暂无当前消费者的轮询证据' }
     if (!cfg.weixin) Object.assign(wx, { status: 'unconfigured', label: '未配置', detail: '请在微信绑定页扫码' })
+    else if (!state) wx.detail = '微信状态服务暂不可用'
+    else if (!state.local) wx.detail = '本机无法核验异地消费者的轮询证据'
     else if (!live) Object.assign(wx, { status: 'offline', label: '未连接', detail: '未发现活跃的消费者租约' })
     else if (poll && Date.parse(poll.at) >= lease.process_started_at && Date.now() - Date.parse(poll.at) < 120_000) {
       wx.lastEventAt = poll.at
@@ -172,22 +163,20 @@ export class DashboardStore {
     return this.taskPending
   }
 
-  /** 无参数；按真实更新时间聚合技能、记忆、新闻推送、提醒投递与后台运行结果。 */
-  activities() {
+  /** digest/reminders 为所属服务快照；按时间聚合各来源的活动。 */
+  activities(digest, reminders) {
     const items = []
     const add = (id, at, text, kind = 'system') => {
       const date = new Date(at)
       if (Number.isFinite(date.getTime()) && date.getFullYear() >= 2000) items.push({ id, at: date.toISOString(), text, kind })
     }
     const runtime = join(this.project, 'runtime')
-    try {
-      const pushes = this.read_rows(join(runtime, 'newsDigest.db'), 'SELECT id, created_at, channel, ok FROM pushes ORDER BY id DESC LIMIT 8')
-      for (const row of pushes) add(`push-${row.id}`, row.created_at, `新闻推送${row.ok ? '成功' : '失败'} · ${row.channel === 'qq' ? 'QQ' : row.channel === 'weixin' ? '微信' : '消息通道'}`, 'push')
-    } catch { /* 单个来源失败不影响其他来源 */ }
-    try {
-      const reminders = this.read_rows(join(runtime, 'reminders.db'), 'SELECT id, fired_at FROM reminders WHERE fired_at IS NOT NULL ORDER BY fired_at DESC LIMIT 4')
-      for (const row of reminders) add(`reminder-${row.id}`, row.fired_at, `提醒 #${row.id} 已执行投递流程`, 'push')
-    } catch { /* 投递是否成功由对应日志或账本确认，不把 fired_at 说成成功 */ }
+    for (const row of digest?.events ?? []) {
+      add(`push-${row.id}`, row.created_at, `新闻推送${row.ok ? '成功' : '失败'} · ${row.channel === 'qq' ? 'QQ' : row.channel === 'weixin' ? '微信' : '消息通道'}`, 'push')
+    }
+    for (const row of reminders?.events ?? []) {
+      add(`reminder-${row.id}`, row.fired_at, `提醒 #${row.id} 已执行投递流程`, 'push')
+    }
     const state = this.read_json(join(runtime, 'skill-review-state.json'))
     if (state.last_run_at) add('skill-review', state.last_run_at, `技能复盘完成 · 新增 ${Array.isArray(state.last_saved) ? state.last_saved.length : 0} 项 · 待审 ${Array.isArray(state.last_staged) ? state.last_staged.length : 0} 项`, 'skill')
     const skills = join(this.home, 'skills')
@@ -204,85 +193,63 @@ export class DashboardStore {
     return items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 12)
   }
 
-  /** 无参数；读取待触发的用户提醒，返回总数与前 20 项，查询失败不伪装为空。 */
-  reminders() {
-    const file = join(this.project, 'runtime', 'reminders.db')
-    try {
-      const total = this.read_rows(file, "SELECT COUNT(*) AS n FROM reminders WHERE status = 'pending'")[0]?.n ?? 0
-      const rows = this.read_rows(file, "SELECT id, text, next_at, daily_at FROM reminders WHERE status = 'pending' ORDER BY next_at LIMIT 20")
-      return { total, rows: rows.map(row => ({ id: `reminder-${row.id}`, name: row.text, nextAt: row.next_at, rule: row.daily_at ? `每天 ${row.daily_at}` : '一次性', status: 'pending', source: '用户提醒' })), error: null }
-    } catch { return { total: null, rows: [], error: '用户提醒数据库暂不可用' } }
-  }
-
-  /** name为远端业务；读取真实快照并校验身份，远端不可用时不读旧本机数据库冒充。 */
-  async read_business_snapshot(name) {
-    const cfgFile = process.env.SYNLOVE_SERVICE_CONFIG || join(this.project, 'config', 'serviceConfig.json')
+  /** name 为业务服务名；按登记解析端点与进程环境覆盖。 */
+  endpoint(name) {
+    const cfgFile = this.env.SYNLOVE_SERVICE_CONFIG || join(this.project, 'config', 'serviceConfig.json')
     const cfg = this.read_json(cfgFile, {}).services?.[name]
-    if (!cfg || cfg.management !== 'external') return null
+    const prefix = `SYNLOVE_${name.toUpperCase()}`
+    const override = this.env[`${prefix}_BASE_URL`]
+    const baseURL = override || cfg?.baseURL
+    const mode = this.env[`${prefix}_MANAGEMENT`] || (override ? 'external' : cfg?.management)
+    if (!baseURL || mode === 'disabled') throw Error('业务服务未启用')
     const secrets = this.read_json(join(this.project, 'config', 'secrets.json'), {})
-    const key = process.env[cfg.apiKeyEnv] || (cfg.apiKeyRef === 'backendService' ? secrets.backendService?.apiKey : '')
-    const data = await new BusinessEndpoint(cfg, fetch, key).read_status('/snapshot')
-    if (data.service !== name || data.protocol !== 1) throw Error('业务快照身份不匹配')
-    return data
+    const key = this.env[cfg?.apiKeyEnv || `${prefix}_API_KEY`] || (cfg?.apiKeyRef === 'backendService' ? secrets.backendService?.apiKey : '')
+    const local = cfg?.transport !== 'relay' && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(baseURL).hostname)
+    return { client: new BusinessEndpoint({ ...cfg, baseURL }, this.fetcher, key), local }
   }
 
-  /** 无参数；远端提醒走API，本机提醒保留既有只读展示，不维护第二份调度。 */
-  async reminder_snapshot() {
+  /** name 为所属服务；失败返回 null，状态和业务快照均验证响应形状。 */
+  async read_snapshot(name) {
     try {
-      const data = await this.read_business_snapshot('reminders')
-      if (!data) return this.reminders()
-      return { total: data.total, rows: data.rows.map(row => ({
-        id: `reminder-${row.id}`, name: row.text, nextAt: row.next_at,
-        rule: row.daily_at ? `每天 ${row.daily_at}` : '一次性', status: 'pending', source: '远程定时任务',
-      })), error: null }
-    } catch { return { total: null, rows: [], error: '远程定时任务暂不可用' } }
+      const { client, local } = this.endpoint(name)
+      const data = await client.read_status(name === 'state' ? '/state/status' : '/snapshot')
+      if (data?.service !== name || data.protocol !== 1 || (name === 'state' && !Object.hasOwn(data, 'lease')))
+        throw Error('业务快照身份不匹配')
+      return { data, local }
+    } catch { return null }
   }
 
-  /** 无参数；只读取独立终端管理器快照，展示真实在线设备数，不沿用旧SSH探测副本。 */
-  remote_channel() {
-    const config = this.read_json(join(this.project, 'config', 'terminalConnection.json'), {})
-    const data = config.deviceSnapshot ? this.read_json(resolve(this.project, config.deviceSnapshot), {}) : {}
-    const fresh = Date.now() / 1000 - Number(data.checkedAt ?? 0)
-    const devices = Array.isArray(data.devices) ? data.devices : []
-    const online = fresh >= 0 && fresh < 15 ? devices.filter(row =>
-      row.online && row.enabled && Date.now() / 1000 - row.lastSeen < 60).length : 0
-    return { id: 'remote', tab: 'remote', name: '远程连接',
-      status: online ? 'connected' : config.deviceSnapshot ? 'unverified' : 'unconfigured',
-      label: config.deviceSnapshot ? `${online} 台在线` : '未配置',
-      detail: devices.length ? `已登记 ${devices.length} 台设备` : '在设备管理中添加终端' }
+  /** snapshot 为提醒服务快照；将所属服务字段映射到调度页。 */
+  reminders(snapshot) {
+    const data = snapshot?.data
+    if (!Number.isSafeInteger(data?.total) || !Array.isArray(data.rows))
+      return { total: null, rows: [], error: '用户提醒服务暂不可用' }
+    return { total: data.total, rows: data.rows.map(row => ({
+      id: `reminder-${row.id}`, name: row.text, nextAt: row.next_at,
+      rule: row.daily_at ? `每天 ${row.daily_at}` : '一次性', status: 'pending',
+      source: snapshot.local ? '用户提醒' : '远程定时任务',
+    })), error: null }
   }
 
-  /** 无参数；优先读取新闻服务快照，本机服务不可达时只读其同一份调度库。 */
-  async news_schedule() {
+  /** 无参数；读取终端管理器的当前设备结论。 */
+  async remote_channel() {
+    const value = { id: 'remote', tab: 'remote', name: '远程连接' }
+    if (!this.terminals || !existsSync(join(this.project, 'config', 'terminalConnection.json')))
+      return { ...value, status: 'unconfigured', label: '未配置', detail: '在设备管理中添加终端' }
+    try {
+      const { devices } = await this.terminals.request_json('GET', '/v1/devices')
+      const online = devices.filter(row => row.online === true && row.enabled === true).length
+      return { ...value, status: online ? 'connected' : 'offline', label: `${online} 台在线`,
+        detail: `已登记 ${devices.length} 台设备` }
+    } catch {
+      return { ...value, status: 'unknown', label: '待确认', detail: '终端管理服务暂不可用' }
+    }
+  }
+
+  /** plan 为新闻服务计划；缺失或无效时显示未知。 */
+  news_schedule(plan) {
     const row = { id: 'digest-schedule', name: '每日新闻', source: '爬虫中心',
       rule: '计划待确认', status: 'Unknown', nextAt: null }
-    const cfgFile = process.env.SYNLOVE_SERVICE_CONFIG || join(this.project, 'config', 'serviceConfig.json')
-    const cfg = this.read_json(cfgFile, {}).services?.digest
-    let plan = null
-    try {
-      if (this.digestSnapshot) plan = (await this.digestSnapshot())?.schedule
-      else if (cfg?.management === 'external') plan = (await this.read_business_snapshot('digest'))?.schedule
-      else if (cfg) {
-        const base = process.env.SYNLOVE_DIGEST_BASE_URL || cfg.baseURL
-        const secrets = this.read_json(join(this.project, 'config', 'secrets.json'), {})
-        const key = process.env[cfg.apiKeyEnv] || (cfg.apiKeyRef === 'backendService' ? secrets.backendService?.apiKey : '')
-        const response = await fetch(`${String(base).replace(/\/$/, '')}/snapshot`, {
-          headers: key ? { Authorization: `Bearer ${key}` } : {},
-          redirect: 'error', signal: AbortSignal.timeout(2000),
-        })
-        if (!response.ok) throw new Error('新闻快照暂不可用')
-        const body = await response.json()
-        if (body.service !== 'digest' || body.protocol !== 1) throw new Error('新闻服务身份不匹配')
-        plan = body.schedule
-      }
-    } catch { /* 本机只读回退如下，外部服务不回退读取本机旧库 */ }
-    const mode = process.env.SYNLOVE_DIGEST_MANAGEMENT || (process.env.SYNLOVE_DIGEST_BASE_URL ? 'external' : cfg?.management)
-    if (!plan && mode !== 'external' && !this.digestSnapshot) {
-      try {
-        const state = cfg?.dataDir ? join(this.project, cfg.dataDir) : join(this.project, 'runtime', 'microServices', 'digest')
-        plan = this.read_rows(join(state, 'schedule.sqlite'), 'SELECT hhmm,enabled,day FROM schedule WHERE id=1')[0]
-      } catch { /* 无真实计划则保持未知，不沿用旧 Windows 任务状态 */ }
-    }
     if (!plan || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(plan.hhmm ?? '')) return row
     const enabled = plan.enabled === 1 || plan.enabled === true
     return { ...row, rule: `每天 ${plan.hhmm}`, status: enabled ? 'Ready' : 'Disabled',
@@ -292,16 +259,19 @@ export class DashboardStore {
   /** 无参数；返回展示快照，所有查询只读，不复制业务调度器或消费者状态。 */
   async snapshot() {
     this.read_probe()
-    const [system, music, news] = await Promise.all([this.system_tasks(), this.music_channel(), this.news_schedule()])
-    const reminders = await this.reminder_snapshot()
+    const [system, music, digest, reminderState, state, remote] = await Promise.all([
+      this.system_tasks(), this.music_channel(), this.read_snapshot('digest'),
+      this.read_snapshot('reminders'), this.read_snapshot('state'), this.remote_channel(),
+    ])
+    const reminders = this.reminders(reminderState)
     const names = { SynLoveNewsDigest: '新闻摘要推送', SynLoveSkillReview: '自动沉淀 Skill', SynLoveGuard: '后台健康巡检', SynLoveConsoleWatch: '控制台看护' }
     const tasks = system.rows.filter(row => row.id !== 'SynLoveNewsDigest').map(row => ({
       ...row, name: names[row.id] ?? row.id, source: '系统计划任务',
       rule: row.triggers?.[0]?.interval ? `每 ${row.triggers[0].interval.replace(/^PT/, '').replace('M', ' 分钟').replace('H', ' 小时')}` : row.triggers?.[0]?.start ? `每天 ${row.triggers[0].start.slice(11, 16)}` : '按系统触发器',
     }))
-    const channels = this.channels()
-    channels.push(this.remote_channel())
-    tasks.push(news)
+    const channels = this.channels(state)
+    channels.push(remote)
+    tasks.push(this.news_schedule(digest?.data.schedule))
     const running = channels.some(channel => channel.status === 'connected')
     for (const scope of ['timeline', 'graph']) {
       const event = this.latest([...this.events.values()].filter(row => row.scope === scope && ['scheduler.started', 'scheduler.stopped'].includes(row.event)))
@@ -311,7 +281,7 @@ export class DashboardStore {
         status: running ? 'running' : 'Unknown', nextAt: null,
       })
     }
-    const activities = this.activities()
+    const activities = this.activities(digest?.data, reminderState?.data)
     for (const task of system.rows) {
       const at = new Date(task.lastAt)
       if (Number.isFinite(at.getTime()) && at.getFullYear() >= 2000 && ['SynLoveSkillReview', 'SynLoveNewsDigest'].includes(task.id)) {

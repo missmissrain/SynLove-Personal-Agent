@@ -159,6 +159,39 @@ class MicroServiceStressTests(unittest.TestCase):
         store.confirm_enqueued(key)
         self.assertIsNone(store.claim_due())
 
+    @unittest.skipUnless(shutil.which("node"), "本机缺少 Node")
+    def test_dashboard_reads_real_owner_snapshots(self):
+        """无参数；Node 调度页从真实 HTTP 与 Worker 取得任务，禁用所有真实调度。"""
+        from facts.weixin.StateRepository import StateRepository
+        from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
+        servers = {name: self.start_host(name) for name in ("state", "reminders", "digest")}
+        with StateRepository(servers["state"][0].cfg["databasePath"]).session():
+            pass
+        ReminderRepository(servers["reminders"][0].cfg["databasePath"]).add(
+            "测试提醒", "2036-12-01 12:00:00", "12:00", "2026-12-01 00:00:00")
+        digest_host = servers["digest"][0]
+        ScheduleStore(self.root, digest_host.state / "schedule.sqlite").configure(
+            {"action": "set", "time": "08:55"}, None)
+        config = self.root / "services.json"
+        config.write_text(json.dumps({"services": {name: client.cfg for name, (_, client) in servers.items()}}),
+                          encoding="utf-8")
+        code = """
+          import { DashboardStore } from './console/dashboard/DashboardStore.mjs';
+          const store = new DashboardStore({ project: process.argv[1], home: process.argv[1],
+            credentials: () => ({ weixin: true }), tasks: async () => [],
+            env: { ...process.env, SYNLOVE_SERVICE_CONFIG: process.argv[2] } });
+          console.log(JSON.stringify(await store.snapshot()));
+        """
+        reply = subprocess.run([shutil.which("node"), "--input-type=module", "-e", code,
+                                str(self.root), str(config)], cwd=ROOT, capture_output=True, timeout=25)
+        self.assertEqual(reply.returncode, 0, reply.stderr.decode("utf-8", "replace"))
+        data = json.loads(reply.stdout)
+        self.assertEqual(data["reminderTotal"], 1)
+        rows = {row["id"]: row for row in data["schedules"]}
+        self.assertEqual(rows["reminder-1"]["name"], "测试提醒")
+        self.assertEqual(rows["digest-schedule"]["nextLabel"], "08:55")
+        self.assertEqual(data["channels"][0]["status"], "offline")
+
     def test_crawler_rejects_private_and_browser(self):
         """无参数；公开域名解析到私网也拒绝，浏览器不能绕过网络边界。"""
         crawler = CrawlerPlugin(ROOT)
