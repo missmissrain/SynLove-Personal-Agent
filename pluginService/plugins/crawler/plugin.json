@@ -1,0 +1,11 @@
+{
+  "name": "crawler",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": [
+    "crawler"
+  ],
+  "enabled": true,
+  "description": "网页采集适配",
+  "source": "microServices.CrawlerAdapter"
+}

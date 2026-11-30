@@ -1,0 +1,11 @@
+{
+  "name": "video",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": [
+    "video"
+  ],
+  "enabled": true,
+  "description": "视频摘要流水线",
+  "source": "videoDigest"
+}

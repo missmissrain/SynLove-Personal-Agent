@@ -1,0 +1,11 @@
+{
+  "name": "music",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": [
+    "music"
+  ],
+  "enabled": true,
+  "description": "酷狗点歌与播放控制",
+  "source": "plugins.music"
+}

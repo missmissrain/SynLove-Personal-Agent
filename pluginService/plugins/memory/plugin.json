@@ -1,0 +1,11 @@
+{
+  "name": "memory",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": [
+    "memory"
+  ],
+  "enabled": true,
+  "description": "记忆：时间线、知识图谱查询",
+  "source": "memory.memoryService"
+}

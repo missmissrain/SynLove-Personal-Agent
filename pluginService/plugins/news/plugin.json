@@ -1,0 +1,11 @@
+{
+  "name": "news",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": [
+    "news"
+  ],
+  "enabled": true,
+  "description": "新闻采集、筛选与日报",
+  "source": "newsDigest"
+}
