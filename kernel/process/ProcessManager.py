@@ -11,7 +11,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from kernel.process.ProcessLaunch import spawn_hidden
+from kernel.process.ProcessLaunch import run_hidden, spawn_hidden
 
 
 class ProcessManager:
@@ -23,6 +23,14 @@ class ProcessManager:
         self.log_dir = Path(log_dir or (self.root / "runtime" / "kernel-logs"))
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self._handles = {}
+
+    def run(self, command, cwd=None, env=None, timeout=1700):
+        """command 为原生命令参数列表；cwd/env 为工作目录和环境；超时秒数默认1700。
+
+        同步收集输出，超时由运行器终止并回收子进程，错误原样传播给所属业务。
+        """
+        return run_hidden(command, cwd=str(cwd or self.root), env=env,
+                          capture_output=True, timeout=timeout)
 
     def spawn(self, spec):
         """spec 为 ProcessSpec；启动并记录句柄，返回 Popen。"""

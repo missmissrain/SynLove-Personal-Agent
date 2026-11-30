@@ -1,0 +1,122 @@
+"""功能：离线验证编码插件真实分发、权限、命令、环境和失败传播。
+实现：临时配置与假进程管理器；不调用实际编码模型。注册参数：无。
+"""
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
+
+from kernel.process.ProcessManager import ProcessManager
+from microServices.McpWorker import McpWorker
+from pluginService.plugins.coding.CodexExecutor import CodexExecutor
+
+
+class CodingPluginTests(unittest.TestCase):
+    """共享执行器与公共 MCP 的行为验收。"""
+
+    def setUp(self):
+        """无参数；临时根目录与进程结果，避免修改运行配置。"""
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.manager = Mock()
+        self.manager.run.return_value = SimpleNamespace(stdout=b"done", returncode=0)
+        self.executor = CodexExecutor(self.root, manager=self.manager)
+        self.executor.config = {"allowRun": True, "binaries": {"codex": "codex.exe", "opencode": "opencode.exe"},
+                                "workspaces": {"test": str(self.root)}}
+
+    def test_discovery_and_worker_invoke_common_executor(self):
+        """无参数；旧工具名保留，Worker 实际调用公共插件而非旧适配器。"""
+        worker = McpWorker("coding")
+        names = worker.handle({"id": 1, "method": "tools/list"})["result"]["tools"]
+        self.assertEqual({row["name"] for row in names}, {"server_codex", "server_opencode"})
+        with patch.object(CodexExecutor, "execute", return_value={"content": [], "isError": False}) as call:
+            value = worker.handle({"id": 2, "method": "tools/call", "params": {
+                "name": "server_codex", "arguments": {"action": "run", "workspace": "test", "prompt": "测试"}}})
+        call.assert_called_once_with("codex", {"action": "run", "workspace": "test", "prompt": "测试"})
+        self.assertFalse(value["result"]["isError"])
+
+    def test_command_environment_and_output_limit(self):
+        """无参数；精确参数、安全沙盒、密钥过滤和返回截断保持兼容。"""
+        self.manager.run.return_value.stdout = ("甲" * 21000).encode()
+        with patch.dict(os.environ, {"MODEL_TOKEN": "private", "TASK_VISIBLE": "yes"}):
+            value = self.executor.execute("codex", {"action": "run", "workspace": "test", "prompt": " 修复 "})
+        args, options = self.manager.run.call_args
+        self.assertEqual(args[0], ["codex.exe", "exec", "--skip-git-repo-check", "--json",
+                                   "-s", "workspace-write", "修复"])
+        self.assertEqual(options["cwd"], str(self.root))
+        self.assertEqual(options["timeout"], 1700)
+        self.assertNotIn("MODEL_TOKEN", options["env"])
+        self.assertEqual(options["env"]["TASK_VISIBLE"], "yes")
+        self.assertEqual(len(value["content"][0]["text"]), 20000)
+
+    def test_denied_inputs_never_start_process(self):
+        """无参数；关闭执行、越界工作区、空提示、未支持操作及续会话全部拒绝。"""
+        cases = [("codex", {"action": "stats"}), ("other", {"action": "run"}),
+                 ("codex", {"action": "run", "workspace": "outside", "prompt": "x"}),
+                 ("codex", {"action": "run", "workspace": "test", "prompt": " "}),
+                 ("codex", {"action": "run", "workspace": "test", "prompt": "x", "sessionId": "old"})]
+        for engine, args in cases:
+            with self.subTest(engine=engine, args=args), self.assertRaises(ValueError):
+                self.executor.execute(engine, args)
+        self.executor.config["allowRun"] = False
+        with self.assertRaises(ValueError):
+            self.executor.execute("opencode", {"action": "run", "workspace": "test", "prompt": "x"})
+        self.manager.run.assert_not_called()
+
+    def test_opencode_queries_and_fork(self):
+        """无参数；只读查询不需要执行授权；续会话保持 fork 参数。"""
+        self.executor.execute("opencode", {"action": "run", "workspace": "test", "prompt": "x", "sessionId": "old"})
+        self.assertEqual(self.manager.run.call_args.args[0],
+                         ["opencode.exe", "run", "--auto", "--dir", str(self.root), "--fork", "-s", "old", "x"])
+        self.executor.config["allowRun"] = False
+        for action, suffix in (("stats", ["stats"]), ("list_sessions", ["session", "list"])):
+            self.executor.execute("opencode", {"action": action})
+            self.assertEqual(self.manager.run.call_args.args[0], ["opencode.exe"] + suffix)
+
+    def test_native_failure_and_timeout_are_visible(self):
+        """无参数；非零退出码和超时均保留失败，MCP 不伪装为成功。"""
+        self.manager.run.return_value.returncode = 7
+        result = self.executor.execute("opencode", {"action": "stats"})
+        self.assertTrue(result["isError"])
+        self.assertIn("退出码7", result["content"][0]["text"])
+        error = subprocess.TimeoutExpired(["fake"], 1)
+        with patch.object(CodexExecutor, "execute", side_effect=error):
+            result = McpWorker("coding").handle({"id": 1, "method": "tools/call",
+                      "params": {"name": "server_codex", "arguments": {"action": "run"}}})
+        self.assertTrue(result["result"]["isError"])
+        self.assertIn("timed out", result["result"]["content"][0]["text"])
+
+    def test_process_manager_propagates_timeout(self):
+        """无参数；同步入口委托统一运行器，超时异常不会被吞。"""
+        error = subprocess.TimeoutExpired(["fake"], 1)
+        with patch("kernel.process.ProcessManager.run_hidden", side_effect=error) as run:
+            with self.assertRaises(subprocess.TimeoutExpired):
+                ProcessManager(self.root).run(["fake"], env={}, timeout=1)
+        run.assert_called_once_with(["fake"], cwd=str(self.root), env={}, capture_output=True, timeout=1)
+
+    def test_schema_and_plugin_scope(self):
+        """无参数；非法参数和跨插件调用不进入执行器。"""
+        with patch.object(CodexExecutor, "execute") as run:
+            for params in ({"name": "server_codex", "arguments": {"action": "shell"}},
+                           {"name": "windows_tools", "arguments": {}}):
+                result = McpWorker("coding").handle({"id": 1, "method": "tools/call", "params": params})
+                self.assertEqual(result["error"]["code"], -32602)
+        run.assert_not_called()
+
+    def test_independent_config_defaults_and_wrapper_rejection(self):
+        """无参数；缺配置默认禁用，独立 JSON 加载；Windows Shell 包装器不能运行。"""
+        self.assertEqual(CodexExecutor(self.root).config, {})
+        path = self.root / "config"
+        path.mkdir()
+        (path / "executionConfig.json").write_text(json.dumps(self.executor.config), encoding="utf-8")
+        self.assertEqual(CodexExecutor(self.root).config, self.executor.config)
+        if os.name == "nt":
+            self.executor.config["binaries"]["codex"] = "codex.cmd"
+            with self.assertRaisesRegex(ValueError, "Shell"):
+                self.executor.execute("codex", {"action": "run", "workspace": "test", "prompt": "x"})
+            self.manager.run.assert_not_called()

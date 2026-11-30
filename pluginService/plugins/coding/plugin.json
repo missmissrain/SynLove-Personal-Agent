@@ -1,0 +1,27 @@
+{
+  "name": "coding",
+  "version": "0.2.0",
+  "entry": "Plugin.py",
+  "capabilities": ["coding"],
+  "enabled": true,
+  "description": "固定工作区的编码任务与查询",
+  "tools": [
+    {
+      "name": "server_codex", "action": "codex", "resultMode": "mcp",
+      "description": "在配置的服务端工作区执行Codex；路径属于服务端。",
+      "inputSchema": {"type": "object", "properties": {
+        "action": {"type": "string", "enum": ["run", "list_sessions", "stats"]},
+        "workspace": {"type": "string"}, "prompt": {"type": "string", "maxLength": 100000},
+        "sessionId": {"type": "string"}}, "required": ["action"], "additionalProperties": false}
+    },
+    {
+      "name": "server_opencode", "action": "opencode", "resultMode": "mcp",
+      "description": "在配置的服务端工作区执行OpenCode或查询会话与统计。",
+      "inputSchema": {"type": "object", "properties": {
+        "action": {"type": "string", "enum": ["run", "list_sessions", "stats"]},
+        "workspace": {"type": "string"}, "prompt": {"type": "string", "maxLength": 100000},
+        "sessionId": {"type": "string"}}, "required": ["action"], "additionalProperties": false}
+    }
+  ],
+  "skills": [{"name": "usage", "path": "skills/Usage.md", "description": "编码工作区、授权与失败处理"}]
+}

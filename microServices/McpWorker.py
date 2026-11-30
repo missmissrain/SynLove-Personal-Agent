@@ -38,14 +38,11 @@ class McpWorker:
             from microServices.BusinessSnapshot import BusinessSnapshot
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": BusinessSnapshot(self.name, ROOT).read_snapshot()}
-        if self.name in ("crawler", "reminders"):
+        if self.name in ("crawler", "reminders", "coding"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
             return PluginMcp(PluginServiceApp(ROOT / "pluginService")).handle(
                 {"jsonrpc": "2.0", **message}, allowed_plugin=self.name)
-        if self.name == "coding":
-            from microServices.CodingAdapter import CodingAdapter
-            return CodingAdapter(ROOT).handle(message)
         spec = importlib.util.spec_from_file_location("synlove_worker_" + self.name,
                                                      ROOT / self.MODULES[self.name])
         module = importlib.util.module_from_spec(spec)
