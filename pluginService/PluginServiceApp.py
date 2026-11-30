@@ -1,0 +1,51 @@
+"""功能：插件服务的应用层——目录、装配与动作分发。
+
+实现：清单发现交给 PluginLoader，模块加载交给 PluginModule；
+     对未启用、未登记、抛错的插件统一返回 failed 回执，不向上抛异常。
+注册参数：root 为插件服务根（其下 plugins/）；loader/module_loader 可注入便于测试。
+"""
+
+from pathlib import Path
+
+from pluginService.PluginLoader import PluginLoader
+from pluginService.PluginModule import PluginModule
+
+
+class PluginServiceApp:
+    """插件动作的唯一入口；HTTP 层只负责鉴权与 JSON。"""
+
+    def __init__(self, root, loader=None):
+        """root 为插件服务根；loader 可注入已构造的 PluginLoader。"""
+        self.root = Path(root).resolve()
+        self.loader = loader or PluginLoader(self.root)
+        self._loaded = {}
+
+    def catalog(self):
+        """无参数；返回 {ok, plugins:[清单]}，不加载插件代码。"""
+        return {"ok": True, "plugins": [row.as_dict() for row in self.loader.manifests()]}
+
+    def handle(self, name, action, payload=None):
+        """name 为插件名；action 为动作；payload 为参数；返回统一回执。"""
+        try:
+            manifest = self.loader.get(name)
+        except KeyError:
+            return {"ok": False, "error": "未登记的插件：" + str(name)}
+        if not manifest.enabled:
+            return {"ok": False, "error": "插件已禁用：" + name}
+        try:
+            plugin = self._plugin(manifest)
+            result = plugin.handle(action, payload or {})
+        except NotImplementedError as error:
+            return {"ok": False, "error": str(error)}
+        except Exception as error:  # noqa: BLE001
+            return {"ok": False, "error": "%s 执行失败：%s" % (name, error)}
+        if isinstance(result, dict):
+            return result
+        return {"ok": True, "result": result}
+
+    def _plugin(self, manifest):
+        """manifest 为清单；返回已实例化插件（按名称缓存）。"""
+        if manifest.name not in self._loaded:
+            directory = self.loader.plugins_dir / manifest.name
+            self._loaded[manifest.name] = PluginModule(manifest, directory).load()
+        return self._loaded[manifest.name]
