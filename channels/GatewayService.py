@@ -4,6 +4,7 @@
 本服务只做路由与协议转换；发送与推理都委托给注入的实现，缺任何一方都直接报错。
 """
 import base64
+import ipaddress
 import json
 import logging
 import threading
@@ -115,10 +116,20 @@ class GatewayService:
                             return self._reply(501, {"ok": False, "error": "主动投递未装配"})
                         return self._reply(200, {"ok": True, "value": executor.deliver(body)})
                     if parsed.path == "/v1/outbound":
-                        value = service.gateway.dispatch_text(body.get("channel"),
-                                                              body.get("target", ""),
-                                                              body.get("text", ""),
-                                                              body.get("meta"))
+                        meta = body.get("meta")
+                        official = isinstance(meta, dict) and meta.get("officialQq") is True
+                        if official:
+                            if not ipaddress.ip_address(self.client_address[0]).is_loopback:
+                                return self._reply(403, {"ok": False, "error": "QQ 直接投递仅开放本机"})
+                            if body.get("channel") != "qq" or not isinstance(meta.get("allowWakeupFallback"), bool):
+                                return self._reply(400, {"ok": False, "error": "QQ 直接投递参数无效"})
+                        try:
+                            value = service.gateway.dispatch_text(body.get("channel"), body.get("target", ""),
+                                                                  body.get("text", ""), meta)
+                        except RuntimeError as error:
+                            if not official:
+                                raise
+                            return self._reply(200, {"ok": False, "error": str(error)[:160]})
                         return self._reply(200, {"ok": True, "dispatch": value})
                     return self._reply(404, {"ok": False, "error": "未找到该路由"})
                 except (ValueError, RuntimeError) as error:

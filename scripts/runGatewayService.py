@@ -47,7 +47,7 @@ def main():
     senders = {
         "qq": QqSender(terminal.get("adminURL", "http://127.0.0.1:17864"),
                        terminal.get("adminToken", ""),
-                       config.get("qqAdminURL", "http://127.0.0.1:3083")),
+                       config.get("qqAdminURL", "http://127.0.0.1:3083"), ROOT / "config" / "secrets.json"),
         "voice": VoiceSender(audio_router),
         "weixin": WeixinSender(weixin_admin),
         "test": TestSender(str(ROOT)),

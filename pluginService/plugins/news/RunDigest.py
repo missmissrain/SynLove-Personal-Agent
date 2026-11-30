@@ -27,7 +27,7 @@ from .sources.RsshubSource import RsshubSource
 from .sources.HotSource import HotSource
 from .store.NewsStore import NewsStore
 from .filter.GemmaFilter import GemmaFilter
-from newsDigest.push.qqPush import qqPush
+from channels.QqDeliveryClient import QqDeliveryClient
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -111,6 +111,9 @@ def main():
                 log("模型判断没有值得推送的新闻（热点仍会推）")
                 title = ""
         message = "\n\n".join(part for part in (title.strip(), hot_text) if part)
+        if not message:
+            log("没有可推送的摘要")
+            return 0
         log(f"生成消息（{len(message)} 字）：{message}")
 
         if dry_run:
@@ -120,13 +123,12 @@ def main():
             log("新闻推送通道未启用，本轮仅生成预览")
             return 0
 
-        pusher = qqPush(
-            ROOT / "config" / "secrets.json",
+        pusher = QqDeliveryClient(
             config.get("push")["userOpenid"],
             config.get("push").get("allowWakeupFallback", True),
         )
         result = pusher.push(message)
-        store.record_push("qq", result["ok"], message, result["detail"])
+        store.record_push("qq", result["ok"], message, result.get("detail", ""))
         if result["ok"]:
             # 推送成功才登记 + 标记；失败什么都不写，下一轮这批新闻还能再推一次
             store.record_new(total_fresh)

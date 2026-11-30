@@ -8,17 +8,19 @@ import urllib.error
 import uuid
 
 from kernel.transport.HttpJson import JsonHttpClient
+from channels.OfficialQqSender import OfficialQqSender
 
 
 class QqSender:
     """把文本投递到 QQ：优先被动回复，没有 msgId 时退回主动消息。"""
 
     def __init__(self, base_url="http://127.0.0.1:17864", token="",
-                 admin_url="http://127.0.0.1:3083"):
-        """base_url 为终端服务地址；token 为管理令牌；admin_url 为 QQ 本机发送口。"""
+                 admin_url="http://127.0.0.1:3083", secrets_path=None):
+        """base_url/token 为终端地址与令牌；admin_url 为 QQ 管理口；secrets_path 为通道凭据。"""
         self.base_url = str(base_url or "http://127.0.0.1:17864").rstrip("/")
         self.admin_url = str(admin_url or "").rstrip("/")
         self.client = JsonHttpClient(base=self.base_url, token=token, timeout=10)
+        self.secrets_path = secrets_path
 
     def __call__(self, envelope, text):
         """envelope 为消息、text 为正文；返回 {ok, id}，失败抛 RuntimeError。"""
@@ -26,6 +28,10 @@ class QqSender:
             raise RuntimeError("QQ 发送正文为空")
         meta = getattr(envelope, "meta", {}) or {}
         target = str(getattr(envelope, "sender", "") or "").strip()
+        if meta.get("officialQq") is True:
+            if not target or self.secrets_path is None:
+                raise RuntimeError("QQ 直接投递缺少通道配置或接收人")
+            return OfficialQqSender(self.secrets_path, target, meta.get("allowWakeupFallback", True)).push(text)
         msg_id = str(meta.get("msgId") or "").strip()
         if msg_id and self.admin_url:
             return self._reply_passive(meta, target, msg_id, text)

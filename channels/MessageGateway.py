@@ -25,6 +25,8 @@ class MessageGateway:
     def handle_inbound(self, payload):
         """payload为入站字典；交给 agent 生成回复后再按原通道分发，返回处理结果。"""
         envelope = MessageEnvelope.from_dict(payload)
+        envelope.meta = {key: value for key, value in envelope.meta.items()
+                         if key not in ("officialQq", "allowWakeupFallback")}
         started = time.time()
         if self.agent is None:
             raise RuntimeError("消息网关未注入推理入口")

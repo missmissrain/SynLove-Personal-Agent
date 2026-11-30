@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pluginService.service.PluginServiceApp import PluginServiceApp
+from channels.QqDeliveryClient import QqDeliveryClient
 
 
 class ReminderService:
@@ -47,8 +48,7 @@ class ReminderService:
         return sent
 
     def _sender(self):
-        """无参数；兼容既有 QQ 配置；此跨模块依赖由 P03b/C01 删除。"""
-        from newsDigest.push.qqPush import qqPush
+        """无参数；保留历史收件人配置，经 Channels 统一出站。"""
         path = Path(os.environ.get("SYNLOVE_REMINDERS_CONFIG")
                     or self.root / "reminders" / "config" / "reminderConfig.json")
         if not path.is_file():
@@ -57,8 +57,7 @@ class ReminderService:
         push = config.get("push") or {}
         target = str(push.get("userOpenid") or "").strip()
         if target and push.get("channel", "qq") == "qq":
-            return qqPush(self.root / "config" / "secrets.json", target,
-                          bool(push.get("allowWakeupFallback", True))).push
+            return QqDeliveryClient(target, push.get("allowWakeupFallback", True)).push
         return None
 
 

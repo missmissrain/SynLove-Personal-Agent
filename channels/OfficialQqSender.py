@@ -12,16 +12,11 @@
 """
 
 import json
-import sys
+from urllib.parse import quote
 import urllib.error
-import urllib.request
 from pathlib import Path
 
-try:
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-except AttributeError:  # 极老的解释器没有 reconfigure
-    pass
+from kernel.transport.HttpJson import JsonHttpClient
 
 TOKEN_URL = "https://api.bot.qq.com/app/getAppAccessToken"
 SEND_URL = "https://api.bot.qq.com/v2/users/{openid}/messages"
@@ -29,7 +24,7 @@ SEND_URL = "https://api.bot.qq.com/v2/users/{openid}/messages"
 WAKEUP_RETRY_CODES = {40034100, 40034105, 304003, 304004}
 
 
-class qqPush:
+class OfficialQqSender:
     """QQ 官方机器人主动消息发送器。"""
 
     def __init__(self, secrets_path, user_openid, allow_wakeup=True):
@@ -39,18 +34,16 @@ class qqPush:
         self.allow_wakeup = bool(allow_wakeup)
 
     def _token(self):
-        """换取 access_token（失败抛异常，附接口返回原文）。"""
+        """无参数；换取 access_token，失败抛异常。"""
         secrets = json.loads(self.secrets_path.read_text(encoding="utf-8-sig"))
         qq = secrets.get("qq") or {}
         if not qq.get("appId") or not qq.get("clientSecret"):
             raise RuntimeError("secrets.json 缺 qq.appId / qq.clientSecret")
-        payload = json.dumps({"appId": str(qq["appId"]), "clientSecret": str(qq["clientSecret"])}).encode("utf-8")
-        request = urllib.request.Request(TOKEN_URL, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=20) as response:
-            data = json.loads(response.read().decode("utf-8"))
+        data = JsonHttpClient(timeout=20, token=None).request_json(
+            "POST", TOKEN_URL, {"appId": str(qq["appId"]), "clientSecret": str(qq["clientSecret"])})
         token = data.get("access_token")
         if not token:
-            raise RuntimeError(f"获取 access_token 失败：{json.dumps(data, ensure_ascii=False)[:300]}")
+            raise RuntimeError("QQ 响应缺少访问令牌")
         return token
 
     def _send(self, token, content, wakeup=False):
@@ -58,19 +51,15 @@ class qqPush:
         payload = {"content": content, "msg_type": 0}
         if wakeup:
             payload["is_wakeup"] = True
-        request = urllib.request.Request(
-            SEND_URL.format(openid=self.openid),
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers={"Content-Type": "application/json", "Authorization": f"QQBot {token}"},
-            method="POST",
-        )
         try:
-            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=30) as response:
-                data = json.loads(response.read().decode("utf-8") or "{}")
-            ok = response.status == 200 and bool(data.get("id"))
+            data = JsonHttpClient(timeout=30, token=None).request_json(
+                "POST", SEND_URL.format(openid=quote(self.openid, safe="")), payload,
+                headers={"Authorization": f"QQBot {token}"})
+            ok = bool(data.get("id"))
             return ok, ("已发送" if ok else "接口未返回消息 id"), data
         except urllib.error.HTTPError as error:
-            body = error.read().decode("utf-8", errors="replace")
+            with error:
+                body = error.read(4096).decode("utf-8", errors="replace")
             try:
                 data = json.loads(body or "{}")
             except json.JSONDecodeError:
@@ -85,7 +74,7 @@ class qqPush:
         ok, detail, data = self._send(token, content)
         print(f"[推送] 主动消息：{'成功' if ok else '失败'}（{detail}）", flush=True)
         if ok:
-            return {"ok": True, "mode": "active", "detail": detail}
+            return {"ok": True, "mode": "active", "detail": detail, "state": "delivered", "id": data["id"]}
         code = data.get("code")
         if not (self.allow_wakeup and (code in WAKEUP_RETRY_CODES or code is None)):
             return {"ok": False, "mode": "active", "detail": f"{detail}（code={code}）"}
@@ -96,4 +85,5 @@ class qqPush:
             "ok": bool(ok2),
             "mode": "wakeup" if ok2 else "wakeup_failed",
             "detail": f"{detail2}（code={data2.get('code')}）" if not ok2 else detail2,
+            **({"state": "delivered", "id": data2["id"]} if ok2 else {}),
         }

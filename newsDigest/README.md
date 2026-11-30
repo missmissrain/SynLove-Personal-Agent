@@ -14,7 +14,7 @@ pluginService/plugins/news/store/NewsStore.py    SQLite 去重（runtime/newsDig
         ↓ 新出现的条目
 pluginService/plugins/news/filter/GemmaFilter.py llama-server :8080（gemma-4-E4B）
         ↓
-newsDigest/push/qqPush.py              QQ 主动消息（失败自动 is_wakeup 召回重试）
+channels/GatewayService.py            QQ 主动消息（按配置允许 is_wakeup 召回）
         ↓
 runtime/news-digest.log                每次运行都有记录
 ```
