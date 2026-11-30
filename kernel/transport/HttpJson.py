@@ -1,12 +1,15 @@
-"""功能：跨仓库唯一的 HTTP JSON 客户端，集中处理鉴权、代理、重定向、超时与响应上限。
+"""功能：共享 HTTP 客户端，承载 JSON 和二进制业务请求。
 
 注册参数 base 为固定源站、token 为内存凭据、timeout 为默认秒数、limit 为默认字节上限；
 默认禁用代理与重定向，不输出令牌与正文。path 传入绝对 URL 时忽略 base。
 opener 允许调用方注入已配置 TLS 校验的 opener，用于固定证书的中转链路。
+tls_context 可选，用于指定保持证书验证的 SSLContext。
 本模块不读文件、不读环境变量，凭据由调用方从维护类取得后传入。
 """
 
 import json
+import time
+import urllib.error
 import urllib.request
 
 DEFAULT_LIMIT = 1024 * 1024
@@ -29,7 +32,7 @@ class JsonHttpClient:
 
     def __init__(self, base="", token="", timeout=15.0, limit=DEFAULT_LIMIT,
                  require_ok=False, error_message="服务拒绝请求", proxy=False,
-                 redirect=False, headers=None, opener=None):
+                 redirect=False, headers=None, opener=None, tls_context=None):
         """base/token 为源站与凭据；timeout/limit 为默认等待与上限；require_ok 决定是否校验 ok 字段。"""
         self.base = (base or "").rstrip("/")
         self.token = token
@@ -38,14 +41,16 @@ class JsonHttpClient:
         self.require_ok = require_ok
         self.error_message = error_message
         self.headers = dict(headers or {})
-        self.opener = opener if opener is not None else self._build_opener(proxy, redirect)
+        self.opener = opener if opener is not None else self._build_opener(proxy, redirect, tls_context)
 
     @staticmethod
-    def _build_opener(proxy, redirect):
-        """proxy/redirect 为是否允许代理与跳转；返回按策略装配的 opener。"""
+    def _build_opener(proxy, redirect, tls_context=None):
+        """proxy/redirect 决定代理和跳转；tls_context 为客户端验证上下文。"""
         handlers = []
         if not proxy:
             handlers.append(urllib.request.ProxyHandler({}))
+        if tls_context is not None:
+            handlers.append(urllib.request.HTTPSHandler(context=tls_context))
         opener = urllib.request.build_opener(*handlers)
         if not redirect:
             for handler in opener.handlers:
@@ -56,6 +61,18 @@ class JsonHttpClient:
     def request_json(self, method, path, data=None, timeout=None, limit=None, token=None,
                      headers=None, require_ok=None, message=None):
         """method/path/data 为请求内容；timeout/limit/token/headers 可覆盖默认；返回解析后的对象。"""
+        raw = self.request_bytes(method, path, encode_json(data), timeout, limit, token, headers, message)
+        result = decode_json(raw)
+        if (self.require_ok if require_ok is None else require_ok) and not result.get("ok"):
+            raise RuntimeError(self.error_message)
+        return result
+
+    def request_bytes(self, method, path, body=None, timeout=None, limit=None, token=None,
+                      headers=None, message=None, safe_errors=False, read_retries=0):
+        """method/path/body 为请求；message 为超限说明；safe_errors 只报告状态码。
+
+        timeout/limit/token/headers 可覆盖默认值；read_retries 只允许 GET 重连。
+        """
         url = path if "://" in path else self.base + path
         wait = self.timeout if timeout is None else max(.001, float(timeout))
         cap = self.limit if limit is None else int(limit)
@@ -65,10 +82,23 @@ class JsonHttpClient:
         value = self.token if token is None else token
         if value is not None:
             merged["Authorization"] = "Bearer " + value
-        request = urllib.request.Request(url, encode_json(data), merged, method=method)
-        with self.opener.open(request, timeout=wait) as response:
-            raw = response.read(cap + 1)
-        result = decode_json(raw, cap, message or "响应过大")
-        if (self.require_ok if require_ok is None else require_ok) and not result.get("ok"):
-            raise RuntimeError(self.error_message)
-        return result
+        request = urllib.request.Request(url, body, merged, method=method)
+        attempts = 1 + max(0, read_retries) if method == "GET" else 1
+        for attempt in range(attempts):
+            try:
+                with self.opener.open(request, timeout=wait) as response:
+                    raw = response.read(cap + 1)
+                break
+            except urllib.error.HTTPError as error:
+                if not safe_errors:
+                    raise
+                with error:
+                    raise RuntimeError(f"服务返回HTTP {error.code}") from None
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(attempt + 1)
+        if len(raw) > cap:
+            error_type = RuntimeError if safe_errors else ValueError
+            raise error_type(message or "响应过大")
+        return raw

@@ -3,8 +3,7 @@
 import json
 import time
 import uuid
-import urllib.request
-import urllib.error
+from kernel.transport.HttpJson import JsonHttpClient
 from services.ServiceCredential import ServiceCredential
 from services.ServiceTls import ServiceTls
 
@@ -19,30 +18,12 @@ class RelayBusinessClient:
 
     def request_hub(self, method, path, data=None, content_type="application/json", limit=8*1024*1024):
         """method/path为固定Hub接口，data为字节；验证TLS、禁止重定向并限制响应。"""
-        headers = {"Content-Type": content_type}
-        key = ServiceCredential.resolve_key(self.cfg)
-        if key:
-            headers["Authorization"] = "Bearer " + key
-        req = urllib.request.Request(self.base + path, data=data, headers=headers, method=method)
-        opener = urllib.request.build_opener(
-            urllib.request.HTTPSHandler(context=ServiceTls.create_context(self.cfg)))
-        for handler in opener.handlers:
-            if isinstance(handler, urllib.request.HTTPRedirectHandler):
-                handler.redirect_request = lambda *args, **kwargs: None
-        for attempt in range(3 if method == "GET" else 1):
-            try:
-                with opener.open(req, timeout=min(float(self.cfg["timeoutSeconds"]), 60)) as res:
-                    out = res.read(limit + 1)
-                    if len(out) > limit:
-                        raise ValueError("中转响应超过限制")
-                    return out
-            except urllib.error.HTTPError:
-                raise
-            except (urllib.error.URLError, TimeoutError, ConnectionError):
-                # 查询可安全重连，写操作绝不重提；服务端任务仍按原ID继续。
-                if method != "GET" or attempt == 2:
-                    raise
-                time.sleep(attempt + 1)
+        client = JsonHttpClient(token=ServiceCredential.resolve_key(self.cfg) or None,
+                                proxy=True, tls_context=ServiceTls.create_context(self.cfg))
+        return client.request_bytes(method, self.base + path, data,
+                                    timeout=min(float(self.cfg["timeoutSeconds"]), 60), limit=limit,
+                                    headers={"Content-Type": content_type},
+                                    message="中转响应超过限制", read_retries=2)
 
     def request(self, method, path, body=None, content_type="application/json", limit=8*1024*1024):
         """method/path为业务白名单接口；文件通过Hub附件传输，返回原业务响应字节。"""
