@@ -5,6 +5,7 @@
 注册参数：path 为状态库路径，默认取 stateService.DB_PATH；timeout 为锁等待秒数。
 """
 
+import sqlite3
 import threading
 from pathlib import Path
 
@@ -17,7 +18,8 @@ class StateRepository:
 
     def __init__(self, path=None, timeout=8.0):
         """path 为库文件，默认 stateService.DB_PATH；timeout 为 SQLite 忙等秒数。"""
-        self.database = SqlDatabase(Path(path or stateService.DB_PATH), timeout=timeout)
+        self.database = SqlDatabase(Path(path or stateService.DB_PATH), timeout=timeout,
+                                    row_factory=sqlite3.Row)
         self._lock = threading.RLock()
 
     def schema(self):
