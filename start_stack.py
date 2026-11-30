@@ -899,34 +899,9 @@ def ensure_reminder_service(env: dict[str, str]) -> str:
 
 
 def ensure_rsshub(env: dict[str, str]) -> str:
-    """确保本机 RSSHub（端口 1200）在跑；没起就后台拉一个。"""
-    cfg = ServiceRegistry().get_service("rsshub")
-    if cfg["management"] != "managed":
-        return cfg["management"]
-    rsshub_dir = PROJECT_ROOT / "plugins" / "crawl" / "rsshub" / "RSSHub"
-    pid_file = PROJECT_ROOT / "runtime" / "rsshub.pid"
-    if port_open(cfg["port"]):
-        return "already_running"
-    entry = rsshub_dir / "dist" / "index.mjs"
-    if not entry.is_file():
-        return "missing_build"
-    node = r"C:\Program Files\nodejs\node.exe"
-    for candidate in (r"E:\project_make\nodejs\node.exe", "node"):
-        if candidate == "node" or Path(candidate).is_file():
-            node = candidate
-            break
-    child_env = dict(env)
-    child_env["PORT"] = str(cfg["port"])
-    child_env["NODE_ENV"] = "production"
-    child_env["NODE_OPTIONS"] = "--max-http-header-size=32768"
-    process = spawn_silent([node, str(entry)], rsshub_dir, child_env, "rsshub.log")
-    pid_file.parent.mkdir(parents=True, exist_ok=True)
-    pid_file.write_text(str(process.pid), encoding="utf-8")
-    for _ in range(40):
-        time.sleep(0.5)
-        if port_open(cfg["port"]):
-            return "started"
-    return "start_failed"
+    """env 为运行环境；启动所属插件的本机 RSSHub。"""
+    from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
+    return RssHubRuntime(PROJECT_ROOT).ensure(ServiceRegistry().get_service("rsshub"), env)
 
 
 def ensure_kugou_api(env: dict[str, str]) -> str:

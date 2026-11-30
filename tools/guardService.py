@@ -46,8 +46,6 @@ QQ_LOCK = PATHS.qq_lock
 GUARD_STARTED_AT = time.time()
 LOG = ROOT / "runtime" / "guard-service.log"
 PID_FILE = ROOT / "runtime" / "guard.pid"
-RSSHUB_ENTRY = ROOT / "rsshub" / "RSSHub" / "dist" / "index.mjs"
-RSSHUB_PORT = 1200
 
 SKILL_DIR = ROOT / "skills"
 SKILL_SCRIPT = SKILL_DIR / "skillReviewService.py"
@@ -196,22 +194,15 @@ def clear_dead_lease():
 
 
 def check_rsshub():
-    """RSSHub（1200）没在跑就拉起来（日报依赖它）。"""
-    if port_open(RSSHUB_PORT) or not RSSHUB_ENTRY.is_file():
-        return
-    node = r"E:\project_make\nodejs\node.exe"
-    if not Path(node).is_file():
-        node = "node"
-    env = {**os.environ, "PORT": str(RSSHUB_PORT), "NODE_ENV": "production",
-           "NODE_OPTIONS": "--max-http-header-size=32768"}
+    """无参数；复用抓取插件管理的 RSSHub 启动入口。"""
+    from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
+    from services.ServiceRegistry import ServiceRegistry
     try:
-        # 只用 CREATE_NO_WINDOW：DETACHED 会让 RSSHub 失去控制台，
-        # 它内部调用 git 时每个 git 都会新建一个可见黑窗。
-        spawn_hidden([node, str(RSSHUB_ENTRY)], cwd=str(RSSHUB_ENTRY.parent.parent), env=env,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        log("RSSHub 未在运行，已拉起")
-    except OSError as error:
-        log(f"RSSHub 拉起失败：{error}")
+        state = RssHubRuntime(ROOT).ensure(ServiceRegistry().get_service("rsshub"), os.environ)
+        if state in ("started", "start_failed"):
+            log("RSSHub：" + state)
+    except (OSError, ValueError, RuntimeError) as error:
+        log("RSSHub 巡检失败：" + type(error).__name__)
 
 
 _last_stack_restart = 0.0

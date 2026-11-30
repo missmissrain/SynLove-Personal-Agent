@@ -7,16 +7,15 @@
 
 ```
 rsshub/
-├── install.py     # 一次性安装：clone 上游 + pnpm install + pnpm build
 ├── README.md
-└── RSSHub/        # 上游开源项目（MIT），不进仓库，由 install.py 生成
+└── RSSHub/        # 上游开源项目（MIT），不进仓库，由插件安装器生成
     └── dist/index.mjs   # start_stack.py / guardService.py 认这个入口
 ```
 
 ## 安装
 
 ```bat
-D:\py39\python.exe rsshub\install.py
+D:\py39\python.exe -X utf8 -m pluginService.plugins.crawler.operations.InstallRssHub
 ```
 
 脚本做三件事：`git clone`（已有则 `git pull`）→ `pnpm install` → `pnpm build`。
@@ -24,9 +23,8 @@ D:\py39\python.exe rsshub\install.py
 
 ## 跑起来
 
-`start_stack.py` 启动时会调 `ensure_rsshub()`：端口 1200 没在监听、且
-`rsshub/RSSHub/dist/index.mjs` 存在，就后台拉起（日志 `runtime/rsshub.log`，pid 记在 `runtime/rsshub.pid`）。
-`tools/guardService.py` 每 60 秒复查一次，掉了就补。
+`start_stack.py` 和巡检共用抓取插件的 RSSHub 运行入口，读取同一服务登记并复用已有构建。
+托管模式使用配置中的回环端口，日志和 PID 分别记录在 `runtime/rsshub.log` 和 `runtime/rsshub.pid`。
 
 手动启动：
 
