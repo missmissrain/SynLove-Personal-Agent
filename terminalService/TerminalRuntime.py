@@ -74,6 +74,8 @@ class TerminalRuntime:
             self.node.stopped.set()
         if self.local:
             self.local.close_device()
+        if self.manager:
+            self.manager.close()
         if self.http:
             self.http.shutdown()
             self.http.server_close()
