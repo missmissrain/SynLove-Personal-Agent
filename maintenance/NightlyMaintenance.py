@@ -7,7 +7,6 @@
 """
 import json
 import os
-import sqlite3
 import subprocess
 import sys
 import time
@@ -23,6 +22,7 @@ from maintenance.SoftwareCommandResolver import SoftwareCommandResolver
 from skills.store.durableFile import durableFile
 from skills.store.runLock import runLock
 from tools.LogRedactor import LogRedactor
+from kernel.storage.TaskStoreRepository import TaskStoreRepository
 
 
 class NightlyMaintenance:
@@ -62,8 +62,7 @@ class NightlyMaintenance:
         path = self.root / "runtime/agentTasks/taskStore.sqlite"
         if not path.exists():
             return False
-        with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=5) as db:
-            return db.execute("SELECT count(*) FROM agentTasks WHERE state IN ('queued','running','cancelling')").fetchone()[0] > 0
+        return TaskStoreRepository(path).active_count() > 0
 
     def git(self, repo, *args, timeout=600):
         """repo为工作区，args为Git参数；在指定目录执行并返回输出。"""
