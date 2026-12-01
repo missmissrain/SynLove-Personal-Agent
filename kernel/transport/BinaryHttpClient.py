@@ -36,6 +36,12 @@ class BinaryHttpClient:
         host = (urllib.parse.urlsplit(str(url)).hostname or "").lower()
         return host in ("127.0.0.1", "localhost", "::1", "0.0.0.0")
 
+    @staticmethod
+    def origin_url(url):
+        """url 为服务地址；返回仅保留协议、主机和端口的源站地址。"""
+        value = urllib.parse.urlsplit(str(url))
+        return urllib.parse.urlunsplit((value.scheme, value.netloc, "", "", ""))
+
     def _request(self, path, body, content_type):
         """path/body/content_type 为相对路径、字节正文和 MIME；返回请求对象。"""
         url = str(path) if "://" in str(path) else self.base_url + str(path)

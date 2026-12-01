@@ -6,12 +6,13 @@ external 永不探测本机端口或启动进程；managed 使用跨进程文件
 
 import os
 import socket
-import subprocess
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urlsplit, urlunsplit
 
+from kernel.process.ProcessManager import ProcessManager
+from kernel.process.ProcessSpec import ProcessSpec
+from kernel.transport.BinaryHttpClient import BinaryHttpClient
 from services.ServiceClient import ServiceClient
 from services.pythonRuntime import service_python
 
@@ -29,8 +30,7 @@ class LocalServiceLifecycle:
         """访问配置的健康接口；任何失败均视为未就绪，不把占用端口等同服务正常。"""
         cfg = dict(self.config)
         cfg["timeoutSeconds"] = min(2.0, cfg["timeoutSeconds"])
-        url = urlsplit(cfg["baseURL"])
-        cfg["baseURL"] = urlunsplit((url.scheme, url.netloc, "", "", ""))
+        cfg["baseURL"] = BinaryHttpClient.origin_url(cfg["baseURL"])
         try:
             data, _ = ServiceClient(cfg).request(self.config.get("healthPath", "/health"), limit=65536)
             import json
@@ -98,11 +98,13 @@ class LocalServiceLifecycle:
                 repo = Path(os.environ.get("BREEZE_REPO") or
                             str(self.root / "vendor" / "breeze-tts"))
                 cwd = repo if self.name == "tts" and repo.is_dir() else self.root
-                with (runtime / (self.name + "-service.log")).open("ab") as log:
-                    subprocess.Popen(args, cwd=str(cwd), stdout=log, stderr=log,
-                                     env={**os.environ, "PYTHONUTF8": "1"},
-                                     stdin=subprocess.DEVNULL,
-                                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+                ProcessManager(self.root).spawn(ProcessSpec(
+                    name=self.name + "-local-service",
+                    command=args,
+                    cwd=cwd,
+                    env={**os.environ, "PYTHONUTF8": "1"},
+                    log_path=runtime / (self.name + "-service.log"),
+                ))
                 deadline = time.monotonic() + 30
                 while time.monotonic() < deadline:
                     if self.is_ready():
