@@ -13,7 +13,7 @@ from contextlib import closing
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from microServices.ServiceManager import ServiceManager
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class BusinessDataExport:
@@ -26,7 +26,7 @@ class BusinessDataExport:
     def export_data(self, output, freeze=False):
         """output必须是不存在的目录；freeze显式冻结本机调度，未冻结只作演练快照。"""
         target = Path(output).resolve()
-        registry = ServiceRegistry(self.root / "config" / "serviceConfig.json")
+        registry = ServiceCatalog(self.root / "config" / "serviceConfig.json")
         if freeze:
             if any(registry.get_service(name)["management"] == "external"
                    for name in ("reminders", "digest")):

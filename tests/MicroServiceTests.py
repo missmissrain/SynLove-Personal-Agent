@@ -22,7 +22,7 @@ from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceManager import ServiceManager
 from microServices.ServiceMcpBridge import ServiceMcpBridge
 from microServices.ServiceTransport import ServiceTransport
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class MicroServiceTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class MicroServiceTests(unittest.TestCase):
         self.env = patch.dict(os.environ, {"SYNLOVE_TEST_KEY": "isolated-test-key",
                                          "SYNLOVE_REMINDERS_DB": str(self.root / "reminders.sqlite")})
         self.env.start()
-        self.registry = ServiceRegistry(self.config)
+        self.registry = ServiceCatalog(self.config)
         self.host = ServiceHost("reminders", self.registry)
         self.thread = threading.Thread(target=self.host.serve, args=("127.0.0.1", 0), daemon=True)
         self.thread.start()
@@ -77,7 +77,7 @@ class MicroServiceTests(unittest.TestCase):
         config = json.loads(self.config.read_text())
         config["services"]["reminders"]["baseURL"] = self.cfg["baseURL"]
         self.config.write_text(json.dumps(config))
-        manager = ServiceManager(ROOT, ServiceRegistry(self.config))
+        manager = ServiceManager(ROOT, ServiceCatalog(self.config))
         with patch("microServices.ServiceMcpBridge.ServiceManager", return_value=manager):
             bridge = ServiceMcpBridge("reminders", ROOT)
         def call(name, args):
@@ -155,7 +155,7 @@ class MicroServiceTests(unittest.TestCase):
         config["services"]["reminders"].update(baseURL="http://192.0.2.1:8791/v1", management="managed")
         self.config.write_text(json.dumps(config))
         with self.assertRaises(ValueError):
-            ServiceRegistry(self.config).get_service("reminders")
+            ServiceCatalog(self.config).get_service("reminders")
 
     def test_malformed_protocol(self):
         """无参数；HTTP接口拒绝任意方法和缺失ID，不能运行隐藏管理方法。"""

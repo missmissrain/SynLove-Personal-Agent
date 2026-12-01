@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from services.ServiceTls import ServiceTls
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class ServiceTlsTests(unittest.TestCase):
@@ -49,9 +49,9 @@ class ServiceTlsTests(unittest.TestCase):
             } for name in ("tts", "asr", "llm")}
             file = root / "config" / "serviceConfig.json"
             file.write_text(json.dumps({"version": 1, "services": services}), encoding="utf-8")
-            registry = ServiceRegistry(file)
+            registry = ServiceCatalog(file)
             env = {}
-            with patch("services.ServiceRegistry.ServiceCredential.resolve_key", return_value="test-key"):
+            with patch("kernel.registry.ServiceCatalog.ServiceCredential.resolve_key", return_value="test-key"):
                 registry.apply_environment(env)
             for name in ("tts", "asr", "llm"):
                 self.assertEqual(env["TEST_" + name.upper()], "test-key")

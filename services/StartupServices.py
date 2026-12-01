@@ -41,9 +41,9 @@ class StartupServices:
         """无参数；持有预热锁并行启动配套服务；失败保留具体状态，绝不补拉远程服务。"""
         from kernel.process.ServiceLease import ServiceLease
         from microServices.ServiceManager import ServiceManager
-        from services.ServiceRegistry import ServiceRegistry
+        from kernel.registry.ServiceCatalog import ServiceCatalog
         import start_stack
-        registry = ServiceRegistry()
+        registry = ServiceCatalog()
         manager = ServiceManager(self.root, registry)
         runtime = self.root / "runtime"
         lock = ServiceLease(runtime / "optional-startup.lock")

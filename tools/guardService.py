@@ -196,9 +196,9 @@ def clear_dead_lease():
 def check_rsshub():
     """无参数；复用抓取插件管理的 RSSHub 启动入口。"""
     from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
-    from services.ServiceRegistry import ServiceRegistry
+    from kernel.registry.ServiceCatalog import ServiceCatalog
     try:
-        state = RssHubRuntime(ROOT).ensure(ServiceRegistry().get_service("rsshub"), os.environ)
+        state = RssHubRuntime(ROOT).ensure(ServiceCatalog().get_service("rsshub"), os.environ)
         if state in ("started", "start_failed"):
             log("RSSHub：" + state)
     except (OSError, ValueError, RuntimeError) as error:
@@ -370,10 +370,10 @@ def check_gemma_alive():
     """
     global _gemma_failures
     try:
-        from services.ServiceRegistry import ServiceRegistry
+        from kernel.registry.ServiceCatalog import ServiceCatalog
         from services.ServiceClient import ServiceClient
         from urllib.parse import urlsplit, urlunsplit
-        cfg = ServiceRegistry().get_service("llm")
+        cfg = ServiceCatalog().get_service("llm")
         if cfg["management"] == "external":
             _gemma_failures = 0
             return None  # 外部服务不归本机守护器管理，也不应显示假绿。

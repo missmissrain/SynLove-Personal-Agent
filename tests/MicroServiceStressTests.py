@@ -35,7 +35,7 @@ from microServices.ServiceHost import ServiceHost
 from microServices.ServiceManager import ServiceManager
 from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceTransport import ServiceTransport
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class MicroServiceStressTests(unittest.TestCase):
@@ -63,7 +63,7 @@ class MicroServiceStressTests(unittest.TestCase):
             "background": False, "timeoutSeconds": 15, "apiKeyEnv": "SYNLOVE_TEST_KEY",
             "dataDir": str(self.root / name),
             "databasePath": str(self.root / (name + ".sqlite"))}}}), encoding="utf-8")
-        registry = ServiceRegistry(config)
+        registry = ServiceCatalog(config)
         host = ServiceHost(name, registry)
         thread = threading.Thread(target=host.serve, args=("127.0.0.1", 0), daemon=True)
         thread.start()
@@ -317,7 +317,7 @@ class MicroServiceStressTests(unittest.TestCase):
         self.assertEqual(data["recent"][0]["turn"], 1)
         memory = Mock()
         memory.call.side_effect = [{"days": []}, {"nodes": [], "edges": []}]
-        with patch.object(ServiceRegistry, "get_service", return_value=client.cfg), \
+        with patch.object(ServiceCatalog, "get_service", return_value=client.cfg), \
                 patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path}), \
                 patch("tools.check_state.MemoryClient", return_value=memory), \
                 redirect_stdout(io.StringIO()) as output:
@@ -368,7 +368,7 @@ class MicroServiceStressTests(unittest.TestCase):
         self.assertEqual(call("memory_read", {"date": day})["summary"], "新摘要")
         self.assertEqual(call("graph_ensure_center", {}), {"updated": True})
         self.assertEqual(len(call("graph_snapshot", {})["edges"]), 2)
-        with patch.object(ServiceRegistry, "get_service", return_value=client.cfg), \
+        with patch.object(ServiceCatalog, "get_service", return_value=client.cfg), \
                 patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path}):
             schedule = GraphProfileAdapter().load_profile()["schedule"]
             probe = MemoryProbe(self.root, None, {})
@@ -493,7 +493,7 @@ class MicroServiceStressTests(unittest.TestCase):
         config.write_text(json.dumps({"version": 1, "services": {"crawler": {
             "baseURL": f"http://127.0.0.1:{port}/v1", "management": "managed",
             "timeoutSeconds": 10, "dataDir": str(data), "apiKeyEnv": ""}}}))
-        manager = ServiceManager(ROOT, ServiceRegistry(config))
+        manager = ServiceManager(ROOT, ServiceCatalog(config))
         try:
             manager.ensure_service("crawler")
             self.assertTrue(manager.is_ready("crawler"))
@@ -546,12 +546,12 @@ class MicroServiceStressTests(unittest.TestCase):
             "background": False, "dataDir": str(self.root / "first"),
             "databasePath": str(self.root / "same.sqlite")}}}
         config.write_text(json.dumps(settings))
-        first = ServiceHost("reminders", ServiceRegistry(config))
+        first = ServiceHost("reminders", ServiceCatalog(config))
         try:
             settings["services"]["reminders"]["dataDir"] = str(self.root / "second")
             config.write_text(json.dumps(settings))
             with self.assertRaises(RuntimeError):
-                ServiceHost("reminders", ServiceRegistry(config))
+                ServiceHost("reminders", ServiceCatalog(config))
         finally:
             first.close()
 

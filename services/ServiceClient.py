@@ -21,7 +21,7 @@ class ServiceClient:
     """提供有超时、有大小限制的音频微服务请求。"""
 
     def __init__(self, config):
-        """config 为 ServiceRegistry.get_service 的结果，密钥按每次请求读取环境。"""
+        """config 为 ServiceCatalog.get_service 的结果，密钥按每次请求读取环境。"""
         self.config = config
 
     @staticmethod

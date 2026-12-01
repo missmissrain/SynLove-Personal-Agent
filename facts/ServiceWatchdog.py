@@ -26,7 +26,7 @@ class ServiceWatchdog:
     def __init__(self, root, config=None, catalog=None):
         """root 为主项目 Path；config 为守护策略；catalog 为统一服务目录。"""
         self.root = Path(root)
-        self.catalog = catalog or ServiceCatalog(self.root, watchdog=config)
+        self.catalog = catalog or ServiceCatalog(root=self.root, watchdog=config)
         self.process = ProcessManager(self.root)
         self.dir = self.root / "runtime" / "facts"
         self.snapshot_path = self.dir / "services.json"

@@ -1,4 +1,4 @@
-﻿"""
+"""
 语音转写命令行：按统一服务配置调用本机或远程 ASR。
 
 用法：
@@ -19,7 +19,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ServiceClient import ServiceClient
 from services.LocalServiceLifecycle import LocalServiceLifecycle
 LOG = ROOT / "runtime" / "asr-service.log"
@@ -40,7 +40,7 @@ def main(argv):
         return 2
     started = time.time()
     try:
-        cfg = ServiceRegistry().get_service("asr")
+        cfg = ServiceCatalog().get_service("asr")
         if args.model:
             cfg["model"] = args.model
         LocalServiceLifecycle("asr", cfg).ensure_service(args.idle_seconds, model=args.model)

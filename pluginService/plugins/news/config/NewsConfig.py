@@ -15,7 +15,7 @@ import json
 import os
 import tempfile
 from pathlib import Path
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 DEFAULT = {
     "enabled": True,
@@ -72,7 +72,7 @@ class NewsConfig:
     def load(self):
         """读配置并与默认值做浅合并-深合并，返回规范化后的 dict。"""
         raw = self.read_config()
-        registry = ServiceRegistry()
+        registry = ServiceCatalog()
         service = registry.get_service("llm")
         rsshub = registry.get_service("rsshub")
         merged = json.loads(json.dumps(DEFAULT))

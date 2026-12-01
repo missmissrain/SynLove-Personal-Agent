@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceTransport import ServiceTransport
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.RuntimePaths import RuntimePaths
 
 
@@ -37,7 +37,7 @@ class NotificationPuller:
     def pull_results(self, closed=None):
         """closed 可选停止事件；最多接收40条，先持久落盘再提交远端确认。"""
         deadline = time.monotonic() + 240
-        registry = ServiceRegistry()
+        registry = ServiceCatalog()
         inbox = RuntimePaths(self.root).home / "backendNotifications"
         inbox.mkdir(parents=True, exist_ok=True)
         try:

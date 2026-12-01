@@ -10,7 +10,7 @@ import io
 import wave
 
 from services.ServiceClient import ServiceClient
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from voice.voiceAudioStore import VoiceAudioStore
 from voice.voicePrompt import VoicePrompt
 from voice.ttsPrompt import TtsPrompt
@@ -28,7 +28,7 @@ class VoicePipeline:
 
     def __init__(self, registry=None, detector=None, prompt=None, store=None, tts_prompt=None, identity=None, agent=None, cache=None):
         """各依赖可注入；identity固定音色，cache仅复用同一音色的固定唤醒应答。"""
-        self.registry = registry or ServiceRegistry()
+        self.registry = registry or ServiceCatalog()
         self.detector = detector or WakeWordDetector()
         self.prompt = prompt or VoicePrompt()
         self.store = store or VoiceAudioStore()

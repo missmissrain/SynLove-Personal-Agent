@@ -49,7 +49,7 @@ class RuntimePathsTests(unittest.TestCase):
             (root / "config/modelConfig.json").write_text(
                 json.dumps({"defaultModel": {"provider": "qwen"}}), encoding="utf-8")
             with patch.object(guard, "ROOT", root), \
-                    patch("services.ServiceRegistry.ServiceRegistry") as registry, \
+                    patch("kernel.registry.ServiceCatalog.ServiceCatalog") as registry, \
                     patch("services.ServiceClient.ServiceClient") as client:
                 registry.return_value.get_service.return_value = {"provider": "gemma-local", "management": "managed"}
                 self.assertIsNone(guard.check_gemma_alive())

@@ -12,7 +12,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from microServices.ServiceTransport import ServiceTransport
-from services.ServiceRegistry import ServiceRegistry
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.process.ProcessLaunch import console_python, spawn_hidden
 
@@ -23,8 +22,8 @@ class ServiceManager:
     def __init__(self, root=None, registry=None):
         """root为代码根目录；registry可指定独立配置文件。"""
         self.root = Path(root or Path(__file__).resolve().parents[1])
-        self.registry = registry or ServiceRegistry()
-        self.catalog = ServiceCatalog(self.root, registry=self.registry)
+        self.registry = registry or ServiceCatalog()
+        self.catalog = ServiceCatalog(root=self.root, registry=self.registry)
         self.children = {}
 
     def _service(self, name):

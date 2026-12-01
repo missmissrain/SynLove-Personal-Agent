@@ -15,7 +15,6 @@ from unittest.mock import patch
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ServiceRegistry import ServiceRegistry
 from kernel.storage.Repository import Repository
 from kernel.storage.SqlDatabase import SqlDatabase
 from kernel.terminal.TerminalGateway import TerminalGateway
@@ -117,7 +116,7 @@ class ServiceCatalogTests(unittest.TestCase):
             (root / "config" / "watchdog.json").write_text(
                 '{"services": [{"name": "core", "port": 8790, "task": "SynLove-CoreService"},'
                 ' {"name": "fleet", "url": "http://127.0.0.1:17864/health"}]}', encoding="utf-8")
-            catalog = ServiceCatalog(root, registry=self._Registry())
+            catalog = ServiceCatalog(root=root, registry=self._Registry())
             self.assertEqual(catalog.port("core"), 8790)
             self.assertEqual(catalog.get("core")["task"], "SynLove-CoreService")
             self.assertEqual(catalog.port("fleet"), 17864)
@@ -125,7 +124,7 @@ class ServiceCatalogTests(unittest.TestCase):
 
     def test_unknown_service_raises(self):
         with tempfile.TemporaryDirectory() as tmp:
-            catalog = ServiceCatalog(Path(tmp), registry=self._Registry())
+            catalog = ServiceCatalog(root=Path(tmp), registry=self._Registry())
             with self.assertRaises(KeyError):
                 catalog.get("notExist")
 
@@ -137,7 +136,7 @@ class ServiceCatalogTests(unittest.TestCase):
             path.write_text(json.dumps({"version": 1, "services": {"tts": {
                 "baseURL": "https://example.invalid/v1", "management": "external",
                 "model": "fixture"}}}), encoding="utf-8")
-            catalog = ServiceCatalog(root, ServiceRegistry(path))
+            catalog = ServiceCatalog(root=root, registry=ServiceCatalog(path))
             self.assertIn("tts", catalog.services())
             self.assertEqual(catalog.health_url("tts"), "https://example.invalid/v1/health")
             with patch.dict(os.environ, {"SYNLOVE_TTS_BASE_URL": "https://other.invalid/api"}):
@@ -155,7 +154,7 @@ class ServiceCatalogTests(unittest.TestCase):
             (root / "config/watchdog.json").write_text(json.dumps({"services": [
                 {"name": "remote", "url": "https://example.invalid/health"},
                 {"name": "ipv6", "url": "http://[::1]:17864/health"}]}), encoding="utf-8")
-            catalog = ServiceCatalog(root, self._Registry())
+            catalog = ServiceCatalog(root=root, registry=self._Registry())
             self.assertEqual(catalog.port("remote"), 443)
             self.assertEqual(catalog.port("ipv6"), 17864)
             entry = catalog.get("core")
@@ -172,7 +171,7 @@ class ServiceCatalogTests(unittest.TestCase):
                 return value
 
         with tempfile.TemporaryDirectory() as tmp:
-            catalog = ServiceCatalog(Path(tmp), registry=Registry())
+            catalog = ServiceCatalog(root=Path(tmp), registry=Registry())
             entry = catalog.get("state")
             self.assertEqual(entry["management"], "external")
             self.assertEqual(entry["dataDir"], "runtime/state")

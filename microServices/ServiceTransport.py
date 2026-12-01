@@ -13,7 +13,7 @@ class ServiceTransport:
     """提交任务后轮询同一ID；网络失败保留ID供查询，不回退本机执行。"""
 
     def __init__(self, cfg):
-        """cfg为ServiceRegistry返回的单个服务配置。"""
+        """cfg为ServiceCatalog返回的单个服务配置。"""
         self.cfg = cfg
 
     def request(self, method, path, body=None, content_type="application/json", limit=8*1024*1024):

@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from microServices.ArtifactStore import ArtifactStore
 from microServices.McpAdapter import McpAdapter
 from microServices.OperationStore import OperationStore
@@ -338,7 +338,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int)
     parser.add_argument("--config")
     args = parser.parse_args()
-    registry = ServiceRegistry(args.config)
+    registry = ServiceCatalog(args.config)
     cfg = registry.get_service(args.service)
     if args.service in ("reminders", "digest"):
         from microServices.LegacyServiceMigration import LegacyServiceMigration

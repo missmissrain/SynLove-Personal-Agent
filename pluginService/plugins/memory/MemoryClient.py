@@ -3,7 +3,7 @@
 """
 
 from microServices.ServiceTransport import ServiceTransport
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class MemoryClient:
@@ -11,7 +11,7 @@ class MemoryClient:
 
     def __init__(self, config=None):
         """config 为服务端点与鉴权配置，缺省读取记忆服务登记项。"""
-        self.transport = ServiceTransport(config if config is not None else ServiceRegistry().get_service("memory"))
+        self.transport = ServiceTransport(config if config is not None else ServiceCatalog().get_service("memory"))
 
     def call(self, name, args):
         """name 为记忆工具名，args 为工具参数；成功返回结构化结果。"""

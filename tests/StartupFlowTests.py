@@ -71,7 +71,7 @@ class StartupFlowTests(unittest.TestCase):
             with ExitStack() as stack:
                 for name, value in (("PROJECT_ROOT", root), ("HARNESS_SCRIPT", entry)):
                     stack.enter_context(patch.object(start_stack, name, value))
-                for name, value in (("ServiceRegistry", registry), ("port_open", False),
+                for name, value in (("ServiceCatalog", registry), ("port_open", False),
                                     ("load_model_config", {"defaultModel": {"provider": "cloud"}}),
                                     ("load_console_env", []), ("sync_credentials", (0, []))):
                     stack.enter_context(patch.object(start_stack, name, return_value=value))

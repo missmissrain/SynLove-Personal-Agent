@@ -22,7 +22,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "services")]
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ServiceClient import ServiceClient
 from services.LocalServiceLifecycle import LocalServiceLifecycle
 
@@ -168,12 +168,12 @@ class ServiceBoundaryTest(unittest.TestCase):
             path.write_text(json.dumps({"version": 1, "services": {"tts": {
                 "baseURL": "https://example.invalid/v1", "management": "managed"}}}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "回环"):
-                ServiceRegistry(path).get_service("tts")
+                ServiceCatalog(path).get_service("tts")
 
     def test_registry_override_defaults_external(self):
         """单独覆盖地址时自动退出托管，并关闭本机显存门控。"""
         with patch.dict(os.environ, {"SYNLOVE_LLM_BASE_URL": "https://example.invalid/v1"}):
-            registry = ServiceRegistry()
+            registry = ServiceCatalog()
             cfg = registry.get_service("llm")
             self.assertEqual(cfg["management"], "external")
             env = {}
@@ -183,7 +183,7 @@ class ServiceBoundaryTest(unittest.TestCase):
 
     def test_session_service_environment_is_explicit(self):
         """session 模式、远程地址和超时必须进入 Harness 子进程环境，避免默认双写。"""
-        registry = ServiceRegistry()
+        registry = ServiceCatalog()
         env = {}
         registry.apply_environment(env)
         session = registry.get_service("session")
@@ -202,7 +202,7 @@ class ServiceBoundaryTest(unittest.TestCase):
             path.write_text(json.dumps({"version": 1, "services": {"llm": {
                 "baseURL": "http://127.0.0.1:8080/v1", "management": "external",
                 "model": "test-gemma", "provider": "gemma-local", "apiKeyRef": ""}}}), encoding="utf-8")
-            ServiceRegistry(path).apply_model_config(cfg, {})
+            ServiceCatalog(path).apply_model_config(cfg, {})
         provider = cfg["providers"]["gemma-local"]
         self.assertEqual(provider["apiKey"], "synlove-no-auth")
         self.assertEqual(start_stack.collect_secrets(cfg)[provider["apiKeyEnv"]], "synlove-no-auth")
@@ -298,7 +298,7 @@ class ServiceBoundaryTest(unittest.TestCase):
         """视频 ASR 也上传字节，external 模式不发送卸载请求。"""
         from pluginService.plugins.video.steps.audioSteps import speechRecognizer
         with server_fixture(whisper) as (cfg, calls, audio):
-            with patch.object(ServiceRegistry, "get_service", return_value=cfg):
+            with patch.object(ServiceCatalog, "get_service", return_value=cfg):
                 recognizer = speechRecognizer({})
                 result = recognizer.transcribe(audio)
                 self.assertEqual(result["text"], "欣爱测试")
@@ -324,7 +324,7 @@ class ServiceBoundaryTest(unittest.TestCase):
                     audio.setsampwidth(2)
                     audio.setframerate(16000)
                     audio.writeframes(b"\0" * 16000)
-                with patch.object(ServiceRegistry, "get_service", return_value=cfg), \
+                with patch.object(ServiceCatalog, "get_service", return_value=cfg), \
                         patch.object(steps, "MAX_AUDIO", 8192), patch.object(whisper, "transcribe", transcribe_segments):
                     recognizer = steps.speechRecognizer({})
                     result = recognizer.transcribe(path)

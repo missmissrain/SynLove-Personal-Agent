@@ -37,7 +37,7 @@ class NotificationPullerTests(unittest.TestCase):
                 return b"{}"
 
             with patch.dict(os.environ, {"DSH_HOME": str(home)}), \
-                 patch("channels.NotificationPuller.ServiceRegistry", return_value=Mock(get_service=lookup)), \
+                 patch("channels.NotificationPuller.ServiceCatalog", return_value=Mock(get_service=lookup)), \
                  patch("channels.NotificationPuller.ServiceTransport", return_value=Mock(request=request)):
                 self.assertEqual(NotificationPuller(root).pull_results(), {"accepted": 1, "errors": []})
 
@@ -45,6 +45,6 @@ class NotificationPullerTests(unittest.TestCase):
         """无参数；停止信号存在时不登记或连接远端。"""
         closed = Event()
         closed.set()
-        with patch("channels.NotificationPuller.ServiceRegistry") as registry:
+        with patch("channels.NotificationPuller.ServiceCatalog") as registry:
             NotificationPuller(".").run_background(closed)
             registry.assert_not_called()

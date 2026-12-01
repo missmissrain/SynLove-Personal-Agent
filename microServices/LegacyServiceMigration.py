@@ -128,8 +128,8 @@ class LegacyServiceMigration:
                 raise RuntimeError("旧提醒调度停止失败，新服务不得启动")
         if task:
             from microServices.ScheduleStore import ScheduleStore
-            from services.ServiceRegistry import ServiceRegistry
-            cfg = (self.registry or ServiceRegistry()).get_service("digest")
+            from kernel.registry.ServiceCatalog import ServiceCatalog
+            cfg = (self.registry or ServiceCatalog()).get_service("digest")
             state = Path(cfg.get("dataDir") or self.root / "runtime" / "microServices" / "digest")
             if not state.is_absolute():
                 state = self.root / state

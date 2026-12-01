@@ -1,4 +1,4 @@
-﻿"""
+"""
 TTS 命令行：按 config/serviceConfig.json 调用本机或远程服务，可把语音直接发到 QQ。
 
 用法：
@@ -26,7 +26,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ServiceClient import ServiceClient
 from services.LocalServiceLifecycle import LocalServiceLifecycle
 LOG = ROOT / "runtime" / "tts-service.log"
@@ -141,7 +141,7 @@ def main(argv):
     }
     started = time.time()
     try:
-        cfg = ServiceRegistry().get_service("tts")
+        cfg = ServiceCatalog().get_service("tts")
         if args.instruction and cfg.get("dialect") != "breeze":
             raise ValueError("--instruction 为 Breeze 扩展；标准服务请在 serviceConfig.json 配置 voice")
         if args.ref_audio:

@@ -55,8 +55,8 @@ class VoiceProbe:
         """无参数；返回 (tts 客户端, asr 客户端)；配置统一来自 serviceConfig.json。"""
         sys.path.insert(0, self.root)
         from services.ServiceClient import ServiceClient
-        from services.ServiceRegistry import ServiceRegistry
-        registry = ServiceRegistry(os.path.join(self.root, "config", "serviceConfig.json"))
+        from kernel.registry.ServiceCatalog import ServiceCatalog
+        registry = ServiceCatalog(os.path.join(self.root, "config", "serviceConfig.json"))
         return ServiceClient(registry.get_service("tts")), ServiceClient(registry.get_service("asr"))
 
     def _services(self):
@@ -64,8 +64,8 @@ class VoiceProbe:
         import urllib.request
         sys.path.insert(0, self.root)
         from services.ServiceCredential import ServiceCredential
-        from services.ServiceRegistry import ServiceRegistry
-        registry = ServiceRegistry(os.path.join(self.root, "config", "serviceConfig.json"))
+        from kernel.registry.ServiceCatalog import ServiceCatalog
+        registry = ServiceCatalog(os.path.join(self.root, "config", "serviceConfig.json"))
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         rows = {}
         statuses = {}

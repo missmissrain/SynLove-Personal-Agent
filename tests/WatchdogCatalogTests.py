@@ -13,7 +13,6 @@ from unittest.mock import Mock, patch
 
 from facts.ServiceWatchdog import ServiceWatchdog
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ServiceRegistry import ServiceRegistry
 
 
 class WatchdogCatalogTests(unittest.TestCase):
@@ -29,7 +28,7 @@ class WatchdogCatalogTests(unittest.TestCase):
         """rows 为守护选择，services 为权威服务配置；返回正式守护器。"""
         path = self.root / "ServiceConfig.json"
         path.write_text(json.dumps({"version": 1, "services": services}), encoding="utf-8")
-        catalog = ServiceCatalog(self.root, ServiceRegistry(path), watchdog={
+        catalog = ServiceCatalog(root=self.root, registry=ServiceCatalog(path), watchdog={
             "failThreshold": 2, "restartCooldownSeconds": 30, "maxRestartsPerHour": 1,
             "services": rows})
         return ServiceWatchdog(self.root, catalog=catalog)

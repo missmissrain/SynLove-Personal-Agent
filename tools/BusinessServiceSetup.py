@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from microServices.ServiceManager import ServiceManager
 from microServices.ServiceTransport import ServiceTransport
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class BusinessServiceSetup:
@@ -23,7 +23,7 @@ class BusinessServiceSetup:
 
     def __init__(self, config=None):
         """config为个人实例注册表，默认生产配置。"""
-        self.registry = ServiceRegistry(config)
+        self.registry = ServiceCatalog(config)
         self.root = self.registry.path.resolve().parents[1]
 
     def remote_config(self, name):

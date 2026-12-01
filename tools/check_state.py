@@ -12,7 +12,7 @@ if __name__ == "__main__":
 
 from microServices.ServiceTransport import ServiceTransport
 from pluginService.plugins.memory.MemoryClient import MemoryClient
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 def human_time(ms):
@@ -23,7 +23,7 @@ def human_time(ms):
 def main():
     """无参数；打印只读诊断。任一服务失败时返回非零退出码。"""
     try:
-        registry = ServiceRegistry()
+        registry = ServiceCatalog()
         client = ServiceTransport(registry.get_service("state"))
         state = json.loads(client.request("GET", "/state/status"))
     except Exception as error:

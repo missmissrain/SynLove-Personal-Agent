@@ -1,18 +1,18 @@
 """语音专用服务选择：ASR使用配置的端侧回环隧道，TTS维持原Breeze服务。
 
-注册参数path为原ServiceRegistry文件；voice_path默认config/voiceConfig.json。
+注册参数path为ServiceCatalog配置文件；voice_path默认config/voiceConfig.json。
 默认不允许端侧离线时自动占用服务器ASR，不切换TTS模型。
 """
 import json
 from pathlib import Path
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
-class VoiceServiceRegistry(ServiceRegistry):
+class VoiceServiceRegistry(ServiceCatalog):
     """为语音入口提供独立路由，不改变新闻和其他后台任务的模型配置。"""
 
     def __init__(self, path=None, voice_path=None):
-        """path为原服务表；voice_path为私有语音配置，读取失败明确报错。"""
+        """path为统一服务配置；voice_path为私有语音配置，读取失败明确报错。"""
         super().__init__(path)
         target = Path(voice_path or Path(__file__).resolve().parents[1] / "config" / "voiceConfig.json")
         self.voice = json.loads(target.read_text(encoding="utf-8-sig"))

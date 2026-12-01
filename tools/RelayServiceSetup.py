@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from services.ServiceClient import ServiceClient
-from services.ServiceRegistry import ServiceRegistry
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class RelayServiceSetup:
@@ -148,7 +148,7 @@ class RelayServiceSetup:
 
     def verify_services(self):
         """无参数；通过生产客户端执行短 LLM、TTS→ASR 测试，不发送平台消息。"""
-        registry = ServiceRegistry(self.root / "config" / "serviceConfig.json")
+        registry = ServiceCatalog(self.root / "config" / "serviceConfig.json")
         report = {"date": time.strftime("%Y-%m-%d %H:%M:%S%z"), "transport": "relay",
                   "checks": {}, "platformMessagesSent": 0}
         for name in ("llm", "tts", "asr"):
@@ -199,7 +199,7 @@ class RelayServiceSetup:
 
     def raise_timeouts(self, server_config):
         """server_config 为 VPS 配置；备份后增大 Hub 和本机等待，不声称修改远端节点。"""
-        client_cfg = ServiceRegistry().get_service("llm")
+        client_cfg = ServiceCatalog().get_service("llm")
         # Hub 重启会丢失其内存任务；先确认没有未终结任务，避免打断远端执行。
         for status in ("queued", "assigned", "running"):
             data, _ = ServiceClient(client_cfg).request("/tasks?status=" + status + "&limit=1")
