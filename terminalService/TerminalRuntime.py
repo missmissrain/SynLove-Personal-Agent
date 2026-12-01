@@ -11,7 +11,7 @@ from services.TerminalRepo import TerminalRepo
 from pathlib import Path
 
 
-class TerminalServerRuntime:
+class TerminalRuntime:
     """让设备管理与服务器本机能力随主项目启动、停止和诊断。"""
 
     def __init__(self, root):

@@ -76,8 +76,8 @@ class ServiceHost:
             return
         if not (self.root / "config/terminalConnection.json").is_file():
             return
-        from remoteControl.TerminalServerRuntime import TerminalServerRuntime
-        self.terminal_runtime = TerminalServerRuntime(self.root)
+        from terminalService.TerminalRuntime import TerminalRuntime
+        self.terminal_runtime = TerminalRuntime(self.root)
         try:
             self.terminal_runtime.start_runtime()
         except OSError as error:
@@ -352,3 +352,4 @@ if __name__ == "__main__":
     signal.signal(signal.SIGTERM, stop_service)
     signal.signal(signal.SIGINT, stop_service)
     service.serve(args.host, args.port or cfg["port"])
+

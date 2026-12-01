@@ -95,7 +95,7 @@ class TerminalRuntimeGuardTests(unittest.TestCase):
             root = Path(tmp)
             _bridge(root)
             host = self._host(root)
-            with patch("remoteControl.TerminalServerRuntime.TerminalServerRuntime.start_runtime",
+            with patch("terminalService.TerminalRuntime.TerminalRuntime.start_runtime",
                        side_effect=OSError("端口被占用")):
                 host._ensure_terminal_runtime()
             self.assertIsNone(host.terminal_runtime)
@@ -108,7 +108,7 @@ class TerminalRuntimeGuardTests(unittest.TestCase):
             root = Path(tmp)
             _bridge(root)
             host = self._host(root, terminal_runtime=False)
-            with patch("remoteControl.TerminalServerRuntime.TerminalServerRuntime.start_runtime") as starter:
+            with patch("terminalService.TerminalRuntime.TerminalRuntime.start_runtime") as starter:
                 host._ensure_terminal_runtime()
             starter.assert_not_called()
             self.assertIsNone(host.terminal_runtime)
@@ -116,10 +116,11 @@ class TerminalRuntimeGuardTests(unittest.TestCase):
     def test_missing_bridge_is_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:
             host = self._host(Path(tmp))
-            with patch("remoteControl.TerminalServerRuntime.TerminalServerRuntime.start_runtime") as starter:
+            with patch("terminalService.TerminalRuntime.TerminalRuntime.start_runtime") as starter:
                 host._ensure_terminal_runtime()
             starter.assert_not_called()
 
 
 if __name__ == "__main__":
     unittest.main()
+

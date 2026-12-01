@@ -22,7 +22,7 @@ class TerminalHostTests(unittest.TestCase):
                 (root / "config/terminalConnection.json").write_text("{}", encoding="utf8")
             registry = SimpleNamespace(path=root / "serviceConfig.json",
                 get_service=lambda key: {"dataDir": str(root / "state")})
-            with patch("remoteControl.TerminalServerRuntime.TerminalServerRuntime") as runtime, \
+            with patch("terminalService.TerminalRuntime.TerminalRuntime") as runtime, \
                     patch("microServices.ServiceHost.OperationStore"):
                 host = ServiceHost(name, registry, root)
                 try:
@@ -42,3 +42,4 @@ class TerminalHostTests(unittest.TestCase):
     def test_other_services_do_not_start_runtime(self):
         """无参数；即使存在桥接配置，其他服务也不能重复占用设备端口。"""
         self.assertEqual(self.check_host("history", True), (0, 0, 0))
+
