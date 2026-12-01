@@ -1,6 +1,8 @@
 """启动事实层微服务。参数：无。由计划任务 SynLove-FactsService 调用。"""
 
 import sys
+import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +51,15 @@ def main():
     service = FactsService(ROOT, host=config.get("host", "127.0.0.1"),
                            port=int(config.get("port", 8802)), devices=read_devices,
                            device_store=device_store)
+    def refresh_loop():
+        """无参数；周期采集终端状态，失败时保留 Facts 最近快照。"""
+        while True:
+            try:
+                service.refresh_devices()
+            except Exception as error:
+                LOG.warning("终端事实刷新失败：%s", type(error).__name__)
+            time.sleep(5)
+    threading.Thread(target=refresh_loop, daemon=True, name="SynLoveFactsDeviceRefresh").start()
     service.watchdog = watchdog
     service.activation = activation
     print("facts service on %s:%d" % (service.host, service.port), flush=True)

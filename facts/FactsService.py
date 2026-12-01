@@ -93,17 +93,6 @@ class FactsService:
                         return self._reply(503, {"ok": False, "error": "终端事实查询未装配"})
                     try:
                         if service.device_store is not None:
-                            if callable(reader):
-                                try:
-                                    service.device_store.replace(reader())
-                                except ValueError:
-                                    return self._reply(502, {"ok": False, "error": "终端事实格式无效"})
-                                except Exception:
-                                    value = service.device_store.read()
-                                    if value.get("devices"):
-                                        return self._reply(200, {"ok": True, "service": "facts", "protocol": 1,
-                                                                 "value": value})
-                                    raise
                             value = service.device_store.read()
                         else:
                             value = reader() if callable(reader) else reader
@@ -166,3 +155,9 @@ class FactsService:
         thread = threading.Thread(target=self.serve_forever, daemon=True, name="SynLoveFacts")
         thread.start()
         return self
+
+    def refresh_devices(self):
+        """无参数；从采集器读取终端状态并写入 Facts 自有仓储。"""
+        if self.device_store is None or not callable(self.devices):
+            raise RuntimeError("终端事实采集器未装配")
+        return self.device_store.replace(self.devices())

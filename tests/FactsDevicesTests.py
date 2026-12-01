@@ -46,10 +46,12 @@ class FactsDevicesTests(unittest.TestCase):
         """无参数；注入设备读取器后客户端能读取完整列表。"""
         self.service.devices = lambda: {"checkedAt": 123, "devices": [
             {"id": "phone", "online": True, "enabled": True}]}
+        self.service.refresh_devices()
         self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
 
     def test_failure_returns_status_and_recovers(self):
         """无参数；上游异常返回503且不回显异常正文，恢复后同一服务继续响应。"""
+        self.service.device_store = None
         def failed():
             """无参数；模拟含敏感正文的终端异常。"""
             raise RuntimeError("fixture-private-token")
@@ -65,6 +67,7 @@ class FactsDevicesTests(unittest.TestCase):
 
     def test_missing_and_invalid_readers_are_explicit(self):
         """无参数；缺少查询器与错误数据分别返回503和502。"""
+        self.service.device_store = None
         for reader, status in [(None, 503), (lambda: {"devices": "invalid"}, 502)]:
             self.service.devices = reader
             with self.assertRaises(HTTPError) as caught:
@@ -75,6 +78,7 @@ class FactsDevicesTests(unittest.TestCase):
     def test_device_store_owns_last_snapshot(self):
         """采集器更新后，Facts API 从自有仓储读取最近快照。"""
         self.service.devices = lambda: {"checkedAt": 1, "devices": [{"id": "phone", "online": True}]}
+        self.service.refresh_devices()
         self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
         self.service.devices = lambda: (_ for _ in ()).throw(RuntimeError("terminal down"))
         self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
