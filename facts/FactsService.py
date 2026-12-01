@@ -90,7 +90,11 @@ class FactsService:
                     reader = getattr(service, "devices", None)
                     if reader is None:
                         return self._reply(503, {"ok": False, "error": "终端事实查询未装配"})
-                    value = reader() if callable(reader) else reader
+                    try:
+                        value = reader() if callable(reader) else reader
+                    except Exception as error:
+                        LOG.warning("终端状态查询失败：%s", type(error).__name__)
+                        return self._reply(503, {"ok": False, "error": "终端状态查询失败"})
                     if not isinstance(value, dict) or not isinstance(value.get("devices"), list):
                         return self._reply(502, {"ok": False, "error": "终端事实格式无效"})
                     return self._reply(200, {"ok": True, "service": "facts", "protocol": 1,
