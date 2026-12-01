@@ -46,3 +46,12 @@ class TaskStoreRepository(Repository):
             "SELECT COUNT(*) FROM agentTasks WHERE state IN ('queued','running','cancelling')",
             default=0,
         ) or 0)
+
+    def updated_between(self, since_ms, until_ms, limit=1000):
+        """since_ms/until_ms 为更新时间窗口毫秒值；返回有界任务摘要字典列表。"""
+        limit = max(1, min(5000, int(limit)))
+        return self.query(
+            "SELECT id, request, result, error, notice, updated, progress FROM agentTasks "
+            "WHERE updated >= ? AND updated < ? ORDER BY updated LIMIT ?",
+            (int(since_ms), int(until_ms), limit),
+        )

@@ -21,11 +21,11 @@ class TaskStoreRepositoryTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.path = Path(self.temp.name) / "taskStore.sqlite"
         with sqlite3.connect(self.path) as db:
-            db.execute("CREATE TABLE agentTasks(id TEXT, state TEXT, origin TEXT, request TEXT, created INTEGER)")
-            db.executemany("INSERT INTO agentTasks VALUES(?,?,?,?,?)", [
-                ("old", "succeeded", "delivery:abc", "旧任务", 100),
-                ("new", "running", "delivery:abc", "新任务", 200),
-                ("other", "queued", "delivery:xyz", "另一个", 300),
+            db.execute("CREATE TABLE agentTasks(id TEXT, state TEXT, origin TEXT, request TEXT, created INTEGER, result TEXT, error TEXT, notice TEXT, updated INTEGER, progress TEXT)")
+            db.executemany("INSERT INTO agentTasks VALUES(?,?,?,?,?,?,?,?,?,?)", [
+                ("old", "succeeded", "delivery:abc", "旧任务", 100, "", "", "", 100, ""),
+                ("new", "running", "delivery:abc", "新任务", 200, "", "", "", 200, ""),
+                ("other", "queued", "delivery:xyz", "另一个", 300, "", "", "", 300, ""),
             ])
 
     def tearDown(self):
@@ -49,6 +49,12 @@ class TaskStoreRepositoryTests(unittest.TestCase):
     def test_active_count_reads_core_states(self):
         """忙闲探针只统计 Core 定义的活动状态。"""
         self.assertEqual(TaskStoreRepository(self.path).active_count(), 2)
+
+    def test_updated_between_returns_review_summary(self):
+        """时间窗口查询返回技能复盘所需的有界摘要字段。"""
+        rows = TaskStoreRepository(self.path).updated_between(150, 250)
+        self.assertEqual([row["id"] for row in rows], ["new"])
+        self.assertIn("request", rows[0])
 
 
 if __name__ == "__main__":

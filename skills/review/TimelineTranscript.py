@@ -8,9 +8,10 @@
 """
 import json
 import os
-import sqlite3
 import time
 from pathlib import Path
+
+from kernel.storage.TaskStoreRepository import TaskStoreRepository
 
 
 def timeline_transcript(root, since_ms, until_ms, max_chars=14000):
@@ -78,23 +79,18 @@ def _task_rows(root, since_ms, until_ms):
         return []
     out = []
     try:
-        con = sqlite3.connect("file:%s?mode=ro" % path.as_posix(), uri=True, timeout=5)
-        con.row_factory = sqlite3.Row
-        rows = con.execute(
-            "select id,request,result,error,notice,updated,progress from agentTasks "
-            "where updated>=? and updated<? order by updated", (since_ms, until_ms)).fetchall()
-        con.close()
+        rows = TaskStoreRepository(path).updated_between(since_ms, until_ms)
     except Exception:
         return []
     for row in rows:
-        stamp = int(row["updated"] or 0)
-        head = str(row["request"] or "").strip().replace("\n", " ")[:240]
-        result = str(row["result"] or row["notice"] or row["error"] or "").strip()
+        stamp = int(row.get("updated") or 0)
+        head = str(row.get("request") or "").strip().replace("\n", " ")[:240]
+        result = str(row.get("result") or row.get("notice") or row.get("error") or "").strip()
         result = result.replace("\n", " ")[:700]
         lines = ["目标：" + head]
         if result and result != "None":
             lines.append("结果：" + result)
-        progress = str(row["progress"] or "").strip()
+        progress = str(row.get("progress") or "").strip()
         if progress and progress != "None":
             steps = [item.strip() for item in progress.splitlines() if item.strip()][-3:]
             if steps:
