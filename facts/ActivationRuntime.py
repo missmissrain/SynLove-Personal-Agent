@@ -7,10 +7,9 @@
 import json
 import os
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
+from kernel.transport.HttpJson import JsonHttpClient
 from screenInitiative.screenInitiative import ScreenInitiative
 from voiceRouting.AudioRouteService import AudioRouteService
 
@@ -53,20 +52,17 @@ class ActivationRuntime:
     def _busy(self):
         """无参数；查消息层是否有语音回合在跑。查询失败按忙处理，避免打断。"""
         try:
-            with _opener().open(self.message + "/v1/activity", timeout=2) as response:
-                value = json.loads(response.read().decode("utf-8"))
+            value = JsonHttpClient(self.message, timeout=2, limit=64 * 1024).request_json(
+                "GET", "/v1/activity")
             return bool(value.get("busy"))
         except Exception:  # noqa: BLE001 —— 查不到就当忙，宁可少说一句
             return True
 
     def _deliver(self, request):
         """request 为投递请求；提交给消息层并把最终状态原样返回，失败抛 RuntimeError。"""
-        body = json.dumps(request, ensure_ascii=False).encode("utf-8")
         try:
-            with _opener().open(self.message + "/v1/initiative", data=body, timeout=300) as response:
-                value = json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as error:
-            raise RuntimeError("消息层拒绝投递：HTTP %d" % error.code)
+            value = JsonHttpClient(self.message, timeout=300, limit=2 * 1024 * 1024).request_json(
+                "POST", "/v1/initiative", request)
         except Exception as error:  # noqa: BLE001
             raise RuntimeError("消息层投递失败：%s" % type(error).__name__)
         if not value.get("ok"):
@@ -74,6 +70,3 @@ class ActivationRuntime:
         return value.get("value") or {}
 
 
-def _opener():
-    """无参数；返回绕过系统代理的本机请求器。"""
-    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
