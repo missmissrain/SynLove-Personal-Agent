@@ -14,7 +14,6 @@
 """
 
 import time
-import urllib.error
 from pathlib import Path
 
 
@@ -43,7 +42,7 @@ class GemmaFilter:
             started = time.time()
             try:
                 text = self._request(prompt)
-            except (urllib.error.URLError, TimeoutError, OSError) as error:
+            except (TimeoutError, OSError) as error:
                 last_error = error
                 print(f"[筛选] 第 {attempt} 次请求失败：{error}", flush=True)
                 continue
