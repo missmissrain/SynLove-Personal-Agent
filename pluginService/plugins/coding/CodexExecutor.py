@@ -23,6 +23,13 @@ class CodexExecutor:
         if engine not in ("codex", "opencode"):
             raise ValueError("未知编码引擎")
         action = args.get("action")
+        if action == "cancel":
+            from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
+            job_id = args.get("jobId")
+            settings = self.config.get("dispatch") or self.config
+            value = CodingJobRouter(self.root, {**settings, "engine": engine}).cancel_task(job_id, engine)
+            return {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}],
+                    "isError": False}
         binary = self.config.get("binaries", {}).get(engine) or shutil.which(engine)
         if not binary:
             raise RuntimeError(engine + "未安装或未配置")

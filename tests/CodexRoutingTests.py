@@ -1,5 +1,6 @@
 """执行设备路由回归：假设备状态验证天选优先、离线兜底与不明网络状态停止，不调用模型。"""
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,3 +80,33 @@ class CodexRoutingTests(unittest.TestCase):
                 "resultSha256": hashlib.sha256(data).hexdigest()}
             self.assertEqual(service.execute_task("本机任务")["text"], "sealed")
             service.local_job.assert_called_once_with("opencode")
+
+    def test_cancel_remote_keeps_receipt_route_and_rejects_failures(self):
+        """取消沿用持久设备和引擎；失败、未确认及伪造 ID 不得改写回执或切到本机。"""
+        with tempfile.TemporaryDirectory() as root:
+            service = CodingJobRouter(Path(root), {"engine": "codex", "primaryDevice": "server"})
+            service.gateway, service.local_job = Mock(), Mock()
+            key = "b" * 32
+            path = service.home / (key + ".json")
+            record = {"device": "fixture-device", "engine": "opencode", "jobId": key, "state": "running"}
+            path.write_text(json.dumps(record), encoding="utf-8")
+            before = path.read_bytes()
+            service.gateway.dispatch.return_value = {"ok": True, "state": "cancelling"}
+            result = service.cancel_task(key, "opencode")
+            self.assertEqual(result["device"], "fixture-device")
+            service.gateway.dispatch.assert_called_once_with("fixture-device", "opencode_job",
+                {"action": "cancel", "jobId": key}, nested=True)
+            for reply in ({"ok": False, "error": "拒绝"}, {"pending": True, "requestId": "wait"}):
+                service.gateway.dispatch.return_value = reply
+                with self.assertRaises(RuntimeError):
+                    service.cancel_task(key, "opencode")
+            service.gateway.dispatch.reset_mock()
+            with self.assertRaises(ValueError):
+                service.cancel_task(key, "codex")
+            with self.assertRaises(ValueError):
+                service.cancel_task("../invalid")
+            with self.assertRaises(FileNotFoundError):
+                service.cancel_task("c" * 32)
+            service.gateway.dispatch.assert_not_called()
+            service.local_job.assert_not_called()
+            self.assertEqual(path.read_bytes(), before)

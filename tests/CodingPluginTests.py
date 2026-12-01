@@ -120,3 +120,39 @@ class CodingPluginTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Shell"):
                 self.executor.execute("codex", {"action": "run", "workspace": "test", "prompt": "x"})
             self.manager.run.assert_not_called()
+
+    def test_cancel_uses_persisted_job_device(self):
+        """已有任务取消必须沿用回执中的设备与引擎，不重新选择设备。"""
+        from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
+        router = CodingJobRouter.__new__(CodingJobRouter)
+        router.home = self.root / "dispatch"
+        router.home.mkdir()
+        router.settings = {"engine": "codex"}
+        router.PROTOCOLS = CodingJobRouter.PROTOCOLS
+        router.local_job = Mock()
+        ident = "a" * 32
+        (router.home / (ident + ".json")).write_text(json.dumps({
+            "jobId": ident, "device": None, "engine": "codex", "state": "running"}), encoding="utf-8")
+        router.local_job.return_value.run_request.return_value = {"ok": True, "state": "cancelling"}
+        result = router.cancel_task(ident)
+        self.assertEqual(result["state"], "cancelling")
+        router.local_job.assert_called_once_with("codex")
+        self.assertEqual(json.loads((router.home / (ident + ".json")).read_text())["state"], "running")
+
+    def test_cancel_mcp_result_and_schema(self):
+        """取消请求经过真实插件及 MCP 格式校验；非法 ID 不进入路由，取消失败保持 isError。"""
+        target = "pluginService.plugins.coding.CodingJobRouter.CodingJobRouter.cancel_task"
+        key = "d" * 32
+        message = {"id": 1, "method": "tools/call", "params": {
+            "name": "server_codex", "arguments": {"action": "cancel", "jobId": key}}}
+        with patch(target, return_value={"ok": True, "jobId": key, "state": "cancelling"}) as cancel:
+            result = McpWorker("coding").handle(message)["result"]
+            self.assertFalse(result["isError"])
+            self.assertEqual(json.loads(result["content"][0]["text"])["state"], "cancelling")
+            cancel.assert_called_once_with(key, "codex")
+        with patch(target, side_effect=RuntimeError("未确认")):
+            self.assertTrue(McpWorker("coding").handle(message)["result"]["isError"])
+        message["params"]["arguments"]["jobId"] = "invalid"
+        with patch(target) as cancel:
+            self.assertEqual(McpWorker("coding").handle(message)["error"]["code"], -32602)
+            cancel.assert_not_called()

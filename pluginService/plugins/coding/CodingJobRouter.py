@@ -102,6 +102,29 @@ class CodingJobRouter:
         with closing(ServiceLease(self.home / (ident + ".lock")).acquire()):
             return self.run_locked(ident, prompt, archive, timeout)
 
+    def cancel_task(self, job_id, engine=None):
+        """job_id 为已提交任务标识；engine 可指定编码引擎，按持久回执取消原设备任务。"""
+        if not isinstance(job_id, str) or len(job_id) != 32 or any(c not in "0123456789abcdef" for c in job_id):
+            raise ValueError("任务ID无效")
+        receipt = self.home / (job_id + ".json")
+        if not receipt.is_file():
+            raise FileNotFoundError("任务不存在：" + job_id)
+        record = json.loads(receipt.read_text(encoding="utf-8"))
+        target_engine = record.get("engine") or engine or self.settings.get("engine") or "codex"
+        if target_engine not in self.PROTOCOLS:
+            raise ValueError("未知编码引擎")
+        if engine is not None and engine != target_engine:
+            raise ValueError("任务引擎与取消入口不一致")
+        device = record.get("device")
+        request = {"action": "cancel", "jobId": job_id}
+        value = (self.local_job(target_engine).run_request(request) if device is None
+                 else self.remote_request(device, self.PROTOCOLS[target_engine][0], request))
+        if value.get("ok") is not True:
+            raise RuntimeError("编码任务取消被拒绝")
+        # 不覆写路由回执；执行线程可能同时完成，取消响应不能覆盖终态。
+        return {"ok": True, "jobId": job_id, "device": device or "server",
+                "engine": target_engine, "state": value.get("state", "cancelling")}
+
     def run_locked(self, ident, prompt, archive, timeout):
         """ident 为已加锁任务；prompt/archive/timeout 用于同一路由的启动与查询。"""
         receipt = self.home / (ident + ".json")
