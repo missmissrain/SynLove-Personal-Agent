@@ -20,6 +20,8 @@ from facts.DeviceFactStore import DeviceFactStore  # noqa: E402
 from facts.PresenceRuntime import PresenceRuntime  # noqa: E402
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
 from facts.ActivationRuntime import ActivationRuntime  # noqa: E402
+from facts.qq.QqChannelFact import QqChannelFact  # noqa: E402
+from facts.weixin.WeixinChannelFact import WeixinChannelFact  # noqa: E402
 from terminalConnection.client.TerminalApiClient import TerminalApiClient  # noqa: E402
 
 
@@ -48,9 +50,10 @@ def main():
         return terminal.request_json("GET", "/v1/devices")
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
+    channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(ROOT)}
     service = FactsService(ROOT, host=config.get("host", "127.0.0.1"),
                            port=int(config.get("port", 8802)), devices=read_devices,
-                           device_store=device_store)
+                           device_store=device_store, channel_facts=channel_facts)
     def refresh_loop():
         """无参数；周期采集终端状态，失败时保留 Facts 最近快照。"""
         while True:

@@ -65,6 +65,18 @@ class FactsClient:
             raise RuntimeError("终端事实格式无效")
         return value
 
+    def channel(self, name):
+        """name 为 qq 或 weixin；读取 Facts 服务确认过的通道状态。"""
+        if name not in ("qq", "weixin"):
+            raise ValueError("不支持的通道")
+        reply = self._request("GET", "/v1/facts/channels/" + name)
+        if reply.get("service") != "facts" or reply.get("protocol") != 1:
+            raise RuntimeError("通道事实协议版本不匹配")
+        value = reply.get("value")
+        if not isinstance(value, dict):
+            raise RuntimeError("通道事实格式无效")
+        return value
+
     def activation_route(self, device):
         """device 为原观察设备；查询当前可用投递路由。"""
         return self._request("POST", "/v1/facts/activation/route", {"deviceId": device}, 5).get("value") or {}

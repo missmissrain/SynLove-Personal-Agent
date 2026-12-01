@@ -1,6 +1,6 @@
 """功能：通道注册表，汇总微信与 QQ 的统一状态，作为唯一对外出口。
 
-注册参数root为主项目路径、config为可选配置（weixinDb/qqDb）；默认用各通道类自己的默认路径。
+注册参数root为主项目路径、config为可选配置（factsURL）；状态统一从 Facts 服务读取。
 本类不连接平台、不发消息；外部只调 snapshot()。
 """
 import time
@@ -14,12 +14,13 @@ class ChannelRegistry:
     """微信与 QQ 的聚合出口。"""
 
     def __init__(self, root, config=None):
-        """root为主项目Path；config可指定 weixinDb/qqDb。"""
+        """root为主项目Path；config可指定 factsURL。"""
         self.root = Path(root)
         config = dict(config or {})
+        facts_url = config.get("factsURL") or "http://127.0.0.1:8802"
         self.channels = {
-            "weixin": WeixinChannel(self.root, config.get("weixinDb")),
-            "qq": QqChannel(self.root, config.get("qqDb")),
+            "weixin": WeixinChannel(self.root, facts_url=facts_url),
+            "qq": QqChannel(self.root, facts_url=facts_url),
         }
 
     def snapshot(self):

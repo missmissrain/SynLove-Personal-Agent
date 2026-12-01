@@ -19,8 +19,9 @@ LOG = logging.getLogger("synlove.facts")
 class FactsService:
     """把事实维护类包装成 HTTP API。"""
 
-    def __init__(self, root, host="127.0.0.1", port=8802, devices=None, device_store=None):
-        """root为主项目Path；host/port为监听地址；devices为采集器；device_store为Facts状态仓储。"""
+    def __init__(self, root, host="127.0.0.1", port=8802, devices=None, device_store=None,
+                 channel_facts=None):
+        """root为主项目Path；host/port为监听地址；devices为采集器；device_store为Facts状态仓储；channel_facts为通道事实采集器映射。"""
         self.root = root
         self.host = host
         self.port = int(port)
@@ -29,6 +30,7 @@ class FactsService:
         self.listening = listening_fact(root)
         self.devices = devices
         self.device_store = device_store
+        self.channel_facts = channel_facts or {}
 
     def serve_forever(self):
         """无参数；阻塞运行 HTTP 服务。"""
@@ -106,6 +108,17 @@ class FactsService:
                 if parsed.path == "/v1/facts/capabilities":
                     return self._reply(200, {"ok": True, "commands": CapabilityTable.COMMANDS,
                                              "aliases": CapabilityTable.ALIASES})
+                if parsed.path.startswith("/v1/facts/channels/"):
+                    name = parsed.path.rsplit("/", 1)[-1]
+                    collector = service.channel_facts.get(name)
+                    if collector is None:
+                        return self._reply(404, {"ok": False, "error": "未找到该通道事实"})
+                    try:
+                        return self._reply(200, {"ok": True, "service": "facts", "protocol": 1,
+                                                 "value": collector.snapshot()})
+                    except Exception as error:
+                        LOG.warning("通道事实读取失败：%s", type(error).__name__)
+                        return self._reply(503, {"ok": False, "error": "通道事实读取失败"})
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
 
             def do_POST(self):
