@@ -62,6 +62,33 @@ class StateRepositoryTests(unittest.TestCase):
         with self._repo().session() as state:
             self.assertIsNone(state.get_lease())
 
+    def test_guard_recovery_queries_are_transactional(self):
+        """无参数；巡检用的卡住投递和出箱恢复在仓储事务内完成。"""
+        repo = self._repo()
+        with repo.session() as state:
+            state._db.execute(
+                "INSERT INTO delivery(delivery_id,user_id,status,received_at,last_error) VALUES(?,?,?,?,?)",
+                ("stuck", "u", "routing", 1, None))
+            state._db.execute(
+                "INSERT INTO outbox(outbound_id,session_id,user_id,sequence,kind,text,client_id,status,created_at) "
+                "VALUES(?,?,?,?,?,?,?,?,?)", ("out", "s", "u", 1, "text", "hi", "c", "sending", 1))
+        released = repo.release_stuck_deliveries(2, "guard retry")
+        self.assertEqual(released[0]["delivery_id"], "stuck")
+        changed = repo.reset_outbox(2, 0)
+        self.assertEqual(changed, {"changed": 1, "dropped": 0})
+        health = repo.outbound_health(1000)
+        self.assertEqual(health["inbound"], 0)
+
+    def test_recent_delivery_and_latest_injected(self):
+        """无参数；健康检查读取最近投递，不泄露正文。"""
+        repo = self._repo()
+        with repo.session() as state:
+            state._db.execute(
+                "INSERT INTO delivery(delivery_id,user_id,status,received_at,injected_at,last_error) VALUES(?,?,?,?,?,?)",
+                ("ok", "u", "injected", 10, 12, None))
+        self.assertEqual(repo.latest_injected_at(), 12)
+        self.assertEqual(repo.recent_deliveries(0)[0]["delivery_id"], "ok")
+
 
 if __name__ == "__main__":
     unittest.main()

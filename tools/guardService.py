@@ -18,7 +18,6 @@ import hashlib
 import json
 import os
 import socket
-import sqlite3
 import subprocess
 import sys
 import time
@@ -39,9 +38,11 @@ from skills.store.runLock import runLock  # noqa: E402
 from tools.PowerKeepAlive import PowerKeepAlive  # noqa: E402
 from services.RuntimePaths import RuntimePaths
 from kernel.process.ProcessLaunch import console_python, spawn_hidden  # noqa: E402
+from facts.weixin.StateRepository import StateRepository  # noqa: E402
 
 PATHS = RuntimePaths(ROOT)
 STATE_DB = PATHS.state
+STATE_REPOSITORY = StateRepository(STATE_DB)
 QQ_LOCK = PATHS.qq_lock
 GUARD_STARTED_AT = time.time()
 LOG = ROOT / "runtime" / "guard-service.log"
@@ -120,26 +121,10 @@ def release_deliveries(now_ms):
         return 0
     cutoff = now_ms - DELIVERY_STUCK_MINUTES * 60 * 1000
     try:
-        db = sqlite3.connect(str(STATE_DB), timeout=8)
-        try:
-            rows = db.execute(
-                "select delivery_id, status from delivery "
-                "where status in ('received','routing') and received_at < ?",
-                (cutoff,),
-            ).fetchall()
-            if not rows:
-                return 0
-            db.execute(
-                "update delivery set status='failed_retryable', "
-                "last_error=COALESCE(last_error,'stuck before injection (guard retry)') "
-                "where status in ('received','routing') and received_at < ?",
-                (cutoff,),
-            )
-            db.commit()
-            log("重试卡住投递 " + ", ".join(f"{row[0]}({row[1]})" for row in rows))
-            return len(rows)
-        finally:
-            db.close()
+        rows = STATE_REPOSITORY.release_stuck_deliveries(cutoff, "stuck before injection (guard retry)")
+        if rows:
+            log("重试卡住投递 " + ", ".join(f"{row['delivery_id']}({row['status']})" for row in rows))
+        return len(rows)
     except Exception as error:  # noqa: BLE001
         log(f"释放投递失败：{error}")
         return 0
@@ -152,25 +137,11 @@ def reset_outbox(now_ms):
     cutoff = now_ms - OUTBOX_SENDING_MINUTES * 60 * 1000
     retry_cutoff = now_ms - OUTBOX_RETRY_MINUTES * 60 * 1000
     try:
-        db = sqlite3.connect(str(STATE_DB), timeout=8)
-        try:
-            changed = db.execute(
-                "update outbox set status='failed_retryable' "
-                "where status='sending' and created_at < ?",
-                (cutoff,),
-            ).rowcount
-            dropped = db.execute(
-                "update outbox set status='failed_terminal' "
-                "where status='failed_retryable' and created_at < ?",
-                (retry_cutoff,),
-            ).rowcount
-            db.commit()
-            if changed:
-                log(f"出箱 sending → 可重试：{changed} 条")
-            if dropped:
-                log(f"出箱 重试超时 → 终态：{dropped} 条")
-        finally:
-            db.close()
+        result = STATE_REPOSITORY.reset_outbox(cutoff, retry_cutoff)
+        if result["changed"]:
+            log(f"出箱 sending → 可重试：{result['changed']} 条")
+        if result["dropped"]:
+            log(f"出箱 重试超时 → 终态：{result['dropped']} 条")
     except Exception as error:  # noqa: BLE001
         log(f"清理出箱失败：{error}")
 
@@ -180,15 +151,11 @@ def clear_dead_lease():
     if not STATE_DB.is_file():
         return
     try:
-        db = sqlite3.connect(str(STATE_DB), timeout=8)
-        try:
-            row = db.execute("select pid from consumer_lease where id=1").fetchone()
-            if row and not process_alive(int(row[0] or 0)):
-                db.execute("delete from consumer_lease where id=1")
-                db.commit()
-                log(f"清理死租约 pid={row[0]}")
-        finally:
-            db.close()
+        with STATE_REPOSITORY.session(initialize=False) as state:
+            lease = state.get_lease()
+            if lease and not process_alive(int(lease.get("pid") or 0)):
+                state.release_lease(lease.get("owner_id"))
+                log(f"清理死租约 pid={lease.get('pid')}")
     except Exception as error:  # noqa: BLE001
         log(f"清理租约失败：{error}")
 
@@ -464,16 +431,12 @@ def _preset_evidence():
     # 消息成功交给模型，同样证明"会话能建、链路能用"
     if STATE_DB.is_file():
         try:
-            connection = sqlite3.connect(STATE_DB, timeout=10)
-            connection.row_factory = sqlite3.Row
-            row = connection.execute(
-                "SELECT MAX(injected_at) AS t FROM delivery WHERE status='injected'").fetchone()
-            connection.close()
-            if row and row["t"]:
-                injected_at = float(row["t"]) / 1000
+            injected = STATE_REPOSITORY.latest_injected_at()
+            if injected:
+                injected_at = float(injected) / 1000
                 if injected_at > good_at:
                     good_at, good_what = injected_at, "最近一条入站已交给模型"
-        except sqlite3.Error:
+        except Exception:
             pass
 
     if bad_at and bad_at > good_at:
@@ -507,30 +470,9 @@ def check_outbound_health():
         return
     now_ms = int(time.time() * 1000)
     try:
-        connection = sqlite3.connect(STATE_DB, timeout=10)
-        connection.row_factory = sqlite3.Row
-        tables = {row["name"] for row in connection.execute(
-            "SELECT name FROM sqlite_master WHERE type='table'")}
-        if "outbox" not in tables or "delivery" not in tables:
-            connection.close()
-            return
-
-        inbound = connection.execute(
-            "SELECT COUNT(*) AS c FROM delivery WHERE status='injected' AND injected_at >= ?",
-            (now_ms - 30 * 60 * 1000,)).fetchone()["c"]
-        outbound = connection.execute(
-            "SELECT COUNT(*) AS c FROM outbox WHERE created_at >= ?",
-            (now_ms - 30 * 60 * 1000,)).fetchone()["c"]
-
-        failures = []
-        for row in connection.execute(
-                "SELECT last_error AS reason, COUNT(*) AS c FROM outbox "
-                "WHERE status='failed_terminal' AND created_at >= ? "
-                "GROUP BY last_error ORDER BY c DESC",
-                (now_ms - 2 * 3600 * 1000,)):
-            failures.append((row["reason"] or "(无原因)", row["c"]))
-        connection.close()
-    except sqlite3.Error as error:
+        health = STATE_REPOSITORY.outbound_health(now_ms)
+        inbound, outbound, failures = health["inbound"], health["outbound"], health["failures"]
+    except Exception as error:
         log(f"读状态库失败（不影响其他巡检）：{error}")
         return
 
@@ -596,14 +538,8 @@ def check_inbound_failures():
         return
     now_ms = int(time.time() * 1000)
     try:
-        connection = sqlite3.connect(STATE_DB, timeout=10)
-        connection.row_factory = sqlite3.Row
-        rows = list(connection.execute(
-            "SELECT delivery_id, user_id, status, last_error, received_at, injected_at FROM delivery "
-            "WHERE received_at >= ? ORDER BY received_at DESC LIMIT 50",
-            (now_ms - 30 * 60 * 1000,)))
-        connection.close()
-    except sqlite3.Error as error:
+        rows = STATE_REPOSITORY.recent_deliveries(now_ms - 30 * 60 * 1000, limit=50)
+    except Exception as error:
         log(f"读入站记录失败：{error}")
         return
 
