@@ -17,9 +17,12 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
-import sqlite3
 import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from facts.weixin.StateRepository import StateRepository  # noqa: E402
 
 DSH_HOME = Path(os.environ.get("DSH_HOME") or Path(__file__).resolve().parents[1] / "runtime/dsh")
 STATE_DB = DSH_HOME / "weixin-state.db"
@@ -36,22 +39,15 @@ def main(argv: list[str]) -> int:
     if not STATE_DB.is_file():
         print("状态库不存在：%s" % STATE_DB)
     else:
-        connection = sqlite3.connect(STATE_DB)
+        repository = StateRepository(STATE_DB)
+        counts = repository.reset_debug_state(delete=not options.dry_run)
         print("当前：")
         for table in ("outbox", "delivery", "route", "turn_context"):
-            count = connection.execute("SELECT COUNT(*) FROM %s" % table).fetchone()[0]
-            print("  %-14s %d 行" % (table, count))
+            print("  %-14s %d 行" % (table, counts.get(table, 0)))
         if options.dry_run:
             print("\n（--dry-run，不实际删除）")
         else:
-            connection.execute("DELETE FROM outbox")
-            connection.execute("DELETE FROM delivery")
-            connection.execute("DELETE FROM turn_context")
-            connection.execute("DELETE FROM route")
-            connection.execute("DELETE FROM transport_cursor")
-            connection.commit()
             print("\n已清空 outbox / delivery / turn_context / route / 游标")
-        connection.close()
 
     if options.purge_memory:
         for directory in MEMORY_DIRS:

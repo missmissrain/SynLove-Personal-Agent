@@ -177,3 +177,20 @@ class StateRepository:
                 except Exception:
                     result[table] = 0
             return result
+
+    def reset_debug_state(self, delete=True):
+        """delete 为真时清空调试队列和路由；返回清理前各表行数，不触碰长期记忆。"""
+        if not self.database.path.is_file():
+            return {"outbox": 0, "delivery": 0, "turn_context": 0, "route": 0, "cursor": 0}
+        tables = ("outbox", "delivery", "turn_context", "route", "transport_cursor")
+        with self.session(initialize=False) as session:
+            result = {}
+            for table in tables:
+                try:
+                    result["cursor" if table == "transport_cursor" else table] = int(
+                        session._db.execute("SELECT COUNT(*) AS c FROM " + table).fetchone()["c"])
+                    if delete:
+                        session._db.execute("DELETE FROM " + table)
+                except Exception:
+                    result["cursor" if table == "transport_cursor" else table] = 0
+            return result

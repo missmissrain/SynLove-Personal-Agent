@@ -105,6 +105,15 @@ class StateRepositoryTests(unittest.TestCase):
         self.assertEqual(counts["delivery"], 1)
         self.assertEqual(repo.clear_nonterminal(("failed_terminal",))["delivery"], 1)
 
+    def test_debug_reset_preserves_explicit_dry_run(self):
+        """无参数；调试清理先返回计数，dry-run 不删除，显式执行才清空。"""
+        repo = self._repo()
+        with repo.session() as state:
+            state._db.execute("INSERT INTO route(user_id,session_id,updated_at) VALUES(?,?,?)", ("u", "s", 1))
+        self.assertEqual(repo.reset_debug_state(delete=False)["route"], 1)
+        self.assertEqual(repo.reset_debug_state(delete=True)["route"], 1)
+        self.assertEqual(repo.reset_debug_state(delete=False)["route"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
