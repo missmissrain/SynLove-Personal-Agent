@@ -17,10 +17,8 @@
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +28,8 @@ from rehearsal.RehearsalJournal import RehearsalJournal
 from rehearsal.RehearsalPlanner import build_app_prompt
 from rehearsal.UsageInference import UsageInference
 from kernel.storage.TaskStoreRepository import TaskStoreRepository
+from kernel.process.ProcessManager import ProcessManager
+from kernel.transport.HttpJson import JsonHttpClient
 
 INJECT = "http://127.0.0.1:3081/inject"
 MCP = ROOT.parent / "terminal-pc" / "terminalConnection" / "tools" / "TerminalMcp.py"
@@ -58,8 +58,10 @@ def mcp_call(tool, arguments, timeout=180):
         {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
          "params": {"name": tool, "arguments": arguments}}))
-    done = subprocess.run([exe, "-X", "utf8", str(MCP), "--config", str(MCP_CONFIG)],
-                          input=payload.encode(), capture_output=True, timeout=timeout)
+    done = ProcessManager(ROOT).run(
+        [exe, "-X", "utf8", str(MCP), "--config", str(MCP_CONFIG)],
+        input_data=payload.encode(), timeout=timeout,
+    )
     for line in done.stdout.decode("utf-8", "replace").splitlines():
         line = line.strip()
         if not line.startswith("{"):
@@ -109,11 +111,9 @@ def profile_text():
 def inject(config, text):
     """config为预演配置，text为提示词；投给隔离用户并返回应答。"""
     user = str(config.get("silentUserId") or "rehearsal@local")
-    body = json.dumps({"text": text, "user_id": user}, ensure_ascii=False).encode()
-    request = urllib.request.Request(INJECT, data=body,
-                                     headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.loads(response.read().decode("utf-8"))
+    return JsonHttpClient("http://127.0.0.1:3081", timeout=30).request_json(
+        "POST", "/inject", {"text": text, "user_id": user}, limit=2 * 1024 * 1024,
+    )
 
 
 def record(config, targets, delivery):
