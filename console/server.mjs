@@ -60,7 +60,7 @@ const facts_endpoint = {
   /** method/path 为 Facts 只读请求；不暴露任意上游地址。 */
   async request_json(method, path) {
     if (method !== 'GET' || path !== '/v1/facts/devices') throw new Error('非法 Facts 请求')
-    const base = process.env.SYNLOVE_FACTS_BASE_URL ?? 'http://127.0.0.1:8794'
+    const base = process.env.SYNLOVE_FACTS_BASE_URL ?? 'http://127.0.0.1:8802'
     const response = await fetch(base.replace(/\/$/, '') + path, { method, redirect: 'error', signal: AbortSignal.timeout(2500) })
     if (!response.ok) throw new Error(`Facts HTTP ${response.status}`)
     return response.json()

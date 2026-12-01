@@ -1,6 +1,6 @@
 """功能：事实层微服务，唯一持有在场、监听、服务在线状态等事实，主进程通过固定 API 读写。
 
-注册参数root为主项目Path、host/port为监听地址；默认只绑 127.0.0.1:8794，不对外网开放。
+注册参数root为主项目Path、host/port为监听地址；默认只绑 127.0.0.1:8802，不对外网开放。
 服务内部只调用各维护类（PresenceFact/ListeningFact/CapabilityTable），不直接读文件。
 """
 import json
