@@ -25,7 +25,7 @@ from channels.WeixinSender import WeixinSender  # noqa: E402
 from voice.voiceGateway import VoiceGateway  # noqa: E402
 from voice.primaryAgentClient import PrimaryAgentClient  # noqa: E402
 from voice.voicePipeline import VoicePipeline  # noqa: E402
-from voice.voiceServiceRegistry import VoiceServiceRegistry  # noqa: E402
+from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from channels.InitiativeExecutor import InitiativeExecutor  # noqa: E402
 from voiceRouting.AudioRouteService import AudioRouteService  # noqa: E402
 from voiceRouting.ListeningRouteService import ListeningRouteService  # noqa: E402
@@ -55,7 +55,8 @@ def main():
     }
     routes = AudioRouteService(ROOT)
     listening = ListeningRouteService(ROOT, routes)
-    pipeline = VoicePipeline(registry=VoiceServiceRegistry(), agent=PrimaryAgentClient())
+    pipeline = VoicePipeline(registry=ServiceCatalog(voice_path=ROOT / "config" / "voiceConfig.json"),
+                             agent=PrimaryAgentClient())
     active = threading.Event()
     # 判断在事实层（8802），这里只保留投递执行器。
     service = GatewayService(ROOT, host=config.get("host", "127.0.0.1"),

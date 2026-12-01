@@ -2,7 +2,7 @@
 
 实现：直接解析服务配置、环境覆盖与生命周期参数，叠加 config/watchdog.json 的
      健康地址与计划任务名；每次查询解析当前环境覆盖，配置错误直接上报。
-注册参数：root 为仓库根；path 可指定配置路径，registry 可注入查询替身（便于测试）。
+注册参数：root 为仓库根；path 可指定配置路径，voice_path 可指定语音路由配置，registry 可注入查询替身。
 """
 
 import json
@@ -34,17 +34,21 @@ class ServiceCatalog:
         "opencode": {"port": 4096, "timeoutSeconds": 60},
     }
 
-    def __init__(self, path=None, *, root=None, registry=None, watchdog=None):
-        """path 为配置路径；root 为项目根；registry 为测试注入；watchdog 为可选守护策略。"""
+    def __init__(self, path=None, *, root=None, registry=None, watchdog=None, voice_path=None):
+        """path 为配置路径；root 为项目根；voice_path 为语音私有配置；registry/watchdog 用于注入。"""
         self.root = Path(root or Path(__file__).resolve().parents[2])
         self.registry = registry if registry is not None else self
         self.watchdog = watchdog
+        self.voice = None
         if registry is None:
             self.path = Path(path or os.environ.get("SYNLOVE_SERVICE_CONFIG") or
                              model_config(self.root, "serviceConfig.json"))
             self.data = json.loads(self.path.read_text(encoding="utf-8-sig"))
             if self.data.get("version") != 1:
                 raise ValueError("serviceConfig.version 必须是 1")
+        if voice_path is not None:
+            target = Path(voice_path)
+            self.voice = json.loads(target.read_text(encoding="utf-8-sig"))
 
     def watchdog_config(self):
         """无参数；统一读取守护频率与服务选择，允许注入空配置。"""
@@ -146,6 +150,19 @@ class ServiceCatalog:
             raise ValueError(f"{name}.cacheRetentionDays必须在1至365天之间")
         if name in ("tts", "asr", "llm") and (not isinstance(cfg.get("model"), str) or not cfg["model"].strip()):
             raise ValueError(f"{name}.model 不能为空")
+        if self.voice is not None and name == "asr":
+            base = self.voice.get("asrBaseURL", "http://127.0.0.1:18881/v1")
+            if base != "http://127.0.0.1:18881/v1":
+                raise ValueError("端侧ASR必须使用已登记回环隧道")
+            cfg.update(baseURL=base, model=self.voice.get("asrModel", "small"), management="external",
+                       dialect="whisper", timeoutSeconds=180, host="127.0.0.1", port=18881)
+            cfg["streamingURL"] = self.voice.get("asrStreamingURL", "")
+            cfg["streamingEnabled"] = bool(self.voice.get("asrStreamingEnabled", False))
+            cfg["streamingTimeoutSeconds"] = self.voice.get("asrStreamingTimeoutSeconds", 60)
+        if self.voice is not None and name == "tts":
+            cfg["dialect"] = "breeze"
+            cfg["streamingPath"] = self.voice.get("ttsStreamingPath", "/audio/speech")
+            cfg["streamingEnabled"] = bool(self.voice.get("ttsStreamingEnabled", False))
         return cfg
 
     def apply_environment(self, env):
