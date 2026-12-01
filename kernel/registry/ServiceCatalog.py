@@ -13,21 +13,37 @@ from kernel.transport.HttpJson import split_url
 class ServiceCatalog:
     """端口与健康信息的唯一查询入口；不启动进程、不探活。"""
 
-    def __init__(self, root, registry=None):
-        """root 为仓库根；registry 为可选 ServiceRegistry 实例。"""
+    def __init__(self, root, registry=None, watchdog=None):
+        """root 为仓库根；registry 为注册表；watchdog 可注入守护策略配置。"""
         self.root = Path(root)
         if registry is None:
             from services.ServiceRegistry import ServiceRegistry
             registry = ServiceRegistry()
         self.registry = registry
+        self.watchdog = watchdog
+
+    def watchdog_config(self):
+        """无参数；统一读取守护频率与服务选择，允许注入空配置。"""
+        if self.watchdog is not None:
+            return dict(self.watchdog)
+        path = self.root / "config" / "watchdog.json"
+        return json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
 
     def _watchdog_entries(self):
         """无参数；读取看门狗配置，返回 {name: entry}。"""
-        path = self.root / "config" / "watchdog.json"
-        if not path.is_file():
-            return {}
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        data = self.watchdog_config()
         return {str(row.get("name")): row for row in data.get("services", []) if row.get("name")}
+
+    def watched_services(self):
+        """无参数；解析守护目标，禁用条目跳过，外部服务清除本机重启任务。"""
+        result = []
+        for name, row in self._watchdog_entries().items():
+            entry = self.get(name)
+            if entry.get("management") == "disabled":
+                continue
+            task = "" if entry.get("management") == "external" else entry.get("task", "")
+            result.append({**row, **entry, "name": name, "url": entry.get("health", ""), "task": task})
+        return result
 
     def services(self):
         """无参数；返回完整服务配置与健康、计划任务元数据。"""

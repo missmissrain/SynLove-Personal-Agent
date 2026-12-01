@@ -8,13 +8,14 @@ import io
 import logging
 import json
 import socket
-import subprocess
 import threading
 import time
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.request import ProxyHandler, build_opener
-from urllib.parse import urlsplit
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import JsonHttpClient, split_url
+from kernel.process.ProcessManager import ProcessManager
+from services.ServiceCredential import ServiceCredential
+from services.ServiceTls import ServiceTls
 
 LOG = logging.getLogger("synlove.watchdog")
 
@@ -22,23 +23,21 @@ LOG = logging.getLogger("synlove.watchdog")
 class ServiceWatchdog:
     """所有服务在线状态的唯一判定者。"""
 
-    def __init__(self, root, config=None):
-        """root 为主项目 Path；config 为看门狗配置，缺省读 config/watchdog.json。"""
+    def __init__(self, root, config=None, catalog=None):
+        """root 为主项目 Path；config 为守护策略；catalog 为统一服务目录。"""
         self.root = Path(root)
-        self.path = self.root / "config" / "watchdog.json"
+        self.catalog = catalog or ServiceCatalog(self.root, watchdog=config)
+        self.process = ProcessManager(self.root)
         self.dir = self.root / "runtime" / "facts"
         self.snapshot_path = self.dir / "services.json"
         self.log_path = self.dir / "watchdog.log"
-        data = dict(config or {})
-        if not data:
-            data = json.loads(self.path.read_text("utf-8-sig")) if self.path.is_file() else {}
+        data = self.catalog.watchdog_config()
         self.interval = max(5.0, float(data.get("intervalSeconds") or 30))
         self.threshold = max(1, int(data.get("failThreshold") or 2))
         self.cooldown = max(30.0, float(data.get("restartCooldownSeconds") or 300))
         self.max_restarts = max(1, int(data.get("maxRestartsPerHour") or 3))
         self.timeout = max(1.0, float(data.get("timeoutSeconds") or 3))
-        self.services = [item for item in (data.get("services") or [])
-                         if isinstance(item, dict) and item.get("name")]
+        self.services = self.catalog.watched_services()
         self.state = {}
         for item in self.services:
             self.state[item["name"]] = {"online": None, "failures": 0, "lastSeenAt": 0,
@@ -78,7 +77,8 @@ class ServiceWatchdog:
             offline = [value["name"] for value in items if value["online"] is False]
             return {"checkedAt": self.checked_at, "rounds": self.rounds,
                     "intervalSeconds": self.interval, "offline": offline,
-                    "count": {"total": len(items), "online": len(items) - len(offline),
+                    "count": {"total": len(items), "online": sum(value["online"] is True for value in items),
+                              "unknown": sum(value["online"] is None for value in items),
                               "offline": len(offline)},
                     "services": items}
 
@@ -125,15 +125,12 @@ class ServiceWatchdog:
         """item 为服务配置；有 url 走 HTTP 健康检查，否则走 TCP 连接，返回(在线, 错误)。"""
         url = str(item.get("url") or "").strip()
         if url:
-            opener = build_opener(ProxyHandler({}))
             try:
-                with opener.open(url, timeout=self.timeout) as response:
-                    status = getattr(response, "status", 200)
-                if 200 <= int(status) < 400:
-                    return True, ""
-                return False, "HTTP %s" % status
-            except HTTPError as error:
-                return False, "HTTP %d" % error.code
+                JsonHttpClient(token=ServiceCredential.resolve_key(item) or None, timeout=self.timeout,
+                               tls_context=ServiceTls.create_context(item)).request_bytes("GET", url, safe_errors=True)
+                return True, ""
+            except RuntimeError as error:
+                return False, str(error)
             except Exception as error:  # noqa: BLE001
                 return False, type(error).__name__
         host = str(item.get("host") or "127.0.0.1")
@@ -166,7 +163,7 @@ class ServiceWatchdog:
             value["restartHistory"] = history
             value["lastRestartAt"] = now
             value["restarts"] = int(value["restarts"]) + 1
-        done = subprocess.run(["schtasks", "/run", "/tn", task], capture_output=True, timeout=30)
+        done = self.process.run(["schtasks", "/run", "/tn", task], timeout=30)
         if done.returncode != 0:
             detail = done.stderr.decode("gbk", "replace").strip()[:80]
             with self._lock:
@@ -180,7 +177,7 @@ class ServiceWatchdog:
         """item 为服务配置；返回人类可读的探测目标。"""
         url = str(item.get("url") or "").strip()
         if url:
-            return urlsplit(url).netloc + (urlsplit(url).path or "/")
+            return split_url(url).netloc + (split_url(url).path or "/")
         return "%s:%s" % (item.get("host") or "127.0.0.1", item.get("port") or "?")
 
     def _save(self, payload):
