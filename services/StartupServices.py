@@ -6,7 +6,6 @@
 import concurrent.futures
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -14,7 +13,9 @@ from pathlib import Path
 if str(Path(__file__).resolve().parents[1]) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kernel.process.ProcessLaunch import console_python, spawn_hidden  # noqa: E402
+from kernel.process.ProcessLaunch import console_python  # noqa: E402
+from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 
 
 class StartupServices:
@@ -28,13 +29,15 @@ class StartupServices:
         """env为启动器已同步的环境；派生有独立日志的预热进程，返回PID。"""
         target = self.root / "runtime" / "optional-startup.log"
         target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("ab") as output:
-            # 用 python.exe + CREATE_NO_WINDOW（不是 pythonw/DETACHED）：
-            # 预热进程随后会拉起一堆 MCP/ServiceHost，只有共享同一个隐藏控制台才不会闪黑框。
-            child = spawn_hidden([console_python(), "-u", str(Path(__file__).resolve())],
-                                 cwd=str(self.root), env=env,
-                                 stdout=output, stderr=output,
-                                 start_new_session=os.name != "nt")
+        # 用 python.exe + CREATE_NO_WINDOW（不是 pythonw/DETACHED）：
+        # 预热进程随后会拉起一堆 MCP/ServiceHost，统一由 ProcessManager 管理日志和窗口。
+        child = ProcessManager(self.root).spawn(ProcessSpec(
+            name="optional-startup",
+            command=[console_python(), "-u", str(Path(__file__).resolve())],
+            cwd=self.root,
+            env=env,
+            log_path=target,
+        ))
         return child.pid
 
     def run_services(self):
