@@ -11,7 +11,6 @@ import json
 import threading
 import time
 import uuid
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from facts.FactsClient import facts_client
@@ -19,6 +18,7 @@ from screenInitiative.screenModel import ScreenModel
 from screenInitiative.screenPolicy import ScreenPolicy
 from screenInitiative.screenTerminal import ScreenTerminal
 from screenInitiative.PresenceInference import PresenceInference
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class ScreenInitiative:
@@ -139,9 +139,8 @@ class ScreenInitiative:
 
     def primary_idle(self):
         """无参数；主人格忙碌或不可用时不发起后台模型判断。"""
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        with opener.open("http://127.0.0.1:8813/health", timeout=5) as res:
-            value = json.load(res)
+        value = JsonHttpClient("http://127.0.0.1:8813", timeout=5, limit=64 * 1024).request_json(
+            "GET", "/health")
         return value.get("ok") is True and value.get("busy") is False
 
     def read_states(self, terminal, devices):
