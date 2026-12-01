@@ -1,0 +1,79 @@
+"""功能：承载模型、语音和文件类服务的二进制及流式 HTTP 请求。
+
+实现：统一回环代理禁用、TLS 上下文、禁止跳转、响应大小限制和 HTTP 错误处理；
+业务客户端只传入已解析的地址、请求头和 TLS 参数，不在业务层导入 urllib。
+注册参数：base_url 为服务源站；timeout 为秒数；headers 为请求头；tls_context 为可选 TLS 上下文；
+proxy 为是否允许系统代理；redirect 为是否允许重定向。
+"""
+
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+class BinaryHttpClient:
+    """公共二进制 HTTP 传输，支持完整响应与流式响应。"""
+
+    def __init__(self, base_url, timeout=15, headers=None, tls_context=None, proxy=False, redirect=False):
+        """base_url 为服务源站；timeout 为请求超时；headers 为默认头；其余参数控制 TLS、代理和跳转。"""
+        self.base_url = str(base_url).rstrip("/")
+        self.timeout = float(timeout)
+        self.headers = dict(headers or {})
+        handlers = []
+        if not proxy:
+            handlers.append(urllib.request.ProxyHandler({}))
+        if tls_context is not None:
+            handlers.append(urllib.request.HTTPSHandler(context=tls_context))
+        self.opener = urllib.request.build_opener(*handlers)
+        if not redirect:
+            for handler in self.opener.handlers:
+                if isinstance(handler, urllib.request.HTTPRedirectHandler):
+                    handler.redirect_request = lambda *args, **kwargs: None
+
+    @staticmethod
+    def is_loopback(url):
+        """url 为服务地址；返回是否为本机回环主机。"""
+        host = (urllib.parse.urlsplit(str(url)).hostname or "").lower()
+        return host in ("127.0.0.1", "localhost", "::1", "0.0.0.0")
+
+    def _request(self, path, body, content_type):
+        """path/body/content_type 为相对路径、字节正文和 MIME；返回请求对象。"""
+        url = str(path) if "://" in str(path) else self.base_url + str(path)
+        headers = dict(self.headers)
+        if content_type:
+            headers["Content-Type"] = content_type
+        return urllib.request.Request(url, data=body, headers=headers)
+
+    def request(self, path, body=None, content_type=None, limit=32 * 1024 * 1024):
+        """path/body/content_type 为请求内容；limit 为响应字节上限；返回 (bytes, MIME)。"""
+        request = self._request(path, body, content_type)
+        try:
+            with self.opener.open(request, timeout=self.timeout) as response:
+                data = response.read(int(limit) + 1)
+                if len(data) > int(limit):
+                    raise ValueError("服务响应超过大小上限")
+                return data, response.headers.get_content_type()
+        except urllib.error.HTTPError as error:
+            raise RuntimeError(f"服务请求失败 HTTP {error.code}") from None
+
+    def request_stream(self, path, body=None, content_type=None, limit=32 * 1024 * 1024):
+        """path/body/content_type 为流式请求内容；返回 (迭代器, 响应头, close 函数)。"""
+        request = self._request(path, body, content_type)
+        try:
+            response = self.opener.open(request, timeout=self.timeout)
+        except urllib.error.HTTPError as error:
+            raise RuntimeError(f"服务请求失败 HTTP {error.code}") from None
+
+        def chunks(chunk_size=8192):
+            """chunk_size 为单次读取字节数；逐块读取并执行总大小限制。"""
+            total = 0
+            while True:
+                data = response.read(int(chunk_size))
+                if not data:
+                    break
+                total += len(data)
+                if total > int(limit):
+                    raise ValueError("服务流式响应超过大小上限")
+                yield data
+
+        return chunks(), response.headers, response.close

@@ -6,11 +6,9 @@ TTS 返回音频字节，ASR 上传文件字节；没有服务端路径依赖。
 
 import json
 import mimetypes
-import os
 import uuid
-import urllib.error
-import urllib.request
 from pathlib import Path
+from kernel.transport.BinaryHttpClient import BinaryHttpClient
 from services.ServiceCredential import ServiceCredential
 from services.ServiceTls import ServiceTls
 
@@ -24,28 +22,6 @@ class ServiceClient:
         """config 为 ServiceCatalog.get_service 的结果，密钥按每次请求读取环境。"""
         self.config = config
 
-    @staticmethod
-    def _loopback(cfg):
-        """cfg 为服务配置；判断 baseURL 是否指向本机回环地址。"""
-        from urllib.parse import urlsplit
-        host = (urlsplit(cfg.get("baseURL") or "").hostname or "").lower()
-        return host in ("127.0.0.1", "localhost", "::1", "0.0.0.0")
-
-    def _build_opener(self, cfg):
-        """cfg 为服务配置；回环服务禁用系统代理，外网服务保留默认代理解析。
-
-        服务器环境为 Web 搜索设置了 HTTP(S)_PROXY；urllib 默认会把回环请求也送进代理，
-        结果是 Clash 返回 502，TTS/ASR 全链路失败。这里只对回环地址显式禁用代理。
-        """
-        handlers = [urllib.request.HTTPSHandler(context=ServiceTls.create_context(cfg))]
-        if self._loopback(cfg):
-            handlers.insert(0, urllib.request.ProxyHandler({}))
-        opener = urllib.request.build_opener(*handlers)
-        for handler in opener.handlers:
-            if isinstance(handler, urllib.request.HTTPRedirectHandler):
-                handler.redirect_request = lambda *args, **kwargs: None
-        return opener
-
     def request(self, path, body=None, content_type=None, limit=MAX_AUDIO):
         """path 为 API 相对路径；body 为字节；limit 为完整响应字节上限；返回字节与 MIME。"""
         cfg = self.config
@@ -57,17 +33,12 @@ class ServiceClient:
         key = ServiceCredential.resolve_key(cfg)
         if key:
             headers["Authorization"] = "Bearer " + key
-        req = urllib.request.Request(cfg["baseURL"] + path, data=body, headers=headers)
-        # 禁止自动跟随跳转，避免认证跨主机传播；回环服务不走系统代理。
-        opener = self._build_opener(cfg)
-        try:
-            with opener.open(req, timeout=cfg["timeoutSeconds"]) as res:
-                data = res.read(limit + 1)
-                if len(data) > limit:
-                    raise ValueError("微服务响应超过大小上限")
-                return data, res.headers.get_content_type()
-        except urllib.error.HTTPError as error:
-            raise RuntimeError(f"微服务请求失败 HTTP {error.code}") from None
+        transport = BinaryHttpClient(
+            cfg["baseURL"], cfg["timeoutSeconds"], headers,
+            tls_context=ServiceTls.create_context(cfg),
+            proxy=not BinaryHttpClient.is_loopback(cfg.get("baseURL", "")),
+        )
+        return transport.request(path, body, content_type, limit)
 
     def request_stream(self, path, body=None, content_type=None, limit=MAX_AUDIO):
         """path为API相对路径；返回可迭代响应、响应头和关闭函数，供PCM/SSE边收边处理。"""
@@ -80,27 +51,12 @@ class ServiceClient:
         key = ServiceCredential.resolve_key(cfg)
         if key:
             headers["Authorization"] = "Bearer " + key
-        req = urllib.request.Request(cfg["baseURL"] + path, data=body, headers=headers)
-        # 回环服务不走系统代理，否则流式语音也会被 Clash 转发并返回 502。
-        opener = self._build_opener(cfg)
-        try:
-            response = opener.open(req, timeout=cfg["timeoutSeconds"])
-        except urllib.error.HTTPError as error:
-            raise RuntimeError(f"微服务请求失败 HTTP {error.code}") from None
-
-        def chunks(chunk_size=8192):
-            """chunk_size为单次读取字节数；逐块返回并执行响应大小上限检查。"""
-            total = 0
-            while True:
-                data = response.read(int(chunk_size))
-                if not data:
-                    break
-                total += len(data)
-                if total > limit:
-                    raise ValueError("微服务流式响应超过大小上限")
-                yield data
-
-        return chunks(), response.headers, response.close
+        transport = BinaryHttpClient(
+            cfg["baseURL"], cfg["timeoutSeconds"], headers,
+            tls_context=ServiceTls.create_context(cfg),
+            proxy=not BinaryHttpClient.is_loopback(cfg.get("baseURL", "")),
+        )
+        return transport.request_stream(path, body, content_type, limit)
 
     def health(self):
         """无参数；读取服务健康状态，作为TTS/ASR预热探针，不生成音频。"""
