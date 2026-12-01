@@ -138,3 +138,42 @@ class StateRepository:
                 "FROM delivery WHERE received_at >= ? ORDER BY received_at DESC LIMIT ?",
                 (int(since_ms), max(1, int(limit)))).fetchall()
             return [dict(row) for row in rows]
+
+    def recent_failures(self, since_ms, limit=200):
+        """since_ms 为失败时间下限毫秒；返回入站和出站终态失败摘要。"""
+        if not self.database.path.is_file():
+            return []
+        with self.session(initialize=False) as session:
+            result = []
+            for row in session._db.execute(
+                    "SELECT delivery_id AS id, last_error AS reason, received_at AS at "
+                    "FROM delivery WHERE status='failed_terminal' AND received_at >= ? "
+                    "ORDER BY received_at DESC LIMIT ?", (int(since_ms), max(1, int(limit)))):
+                result.append({"key": "delivery:" + str(row["id"]), "kind": "入站",
+                               "reason": row["reason"] or "未知", "at": row["at"]})
+            for row in session._db.execute(
+                    "SELECT outbound_id AS id, last_error AS reason, created_at AS at "
+                    "FROM outbox WHERE status='failed_terminal' AND created_at >= ? "
+                    "ORDER BY created_at DESC LIMIT ?", (int(since_ms), max(1, int(limit)))):
+                result.append({"key": "outbox:" + str(row["id"]), "kind": "出站",
+                               "reason": row["reason"] or "未知", "at": row["at"]})
+            return result[:max(1, int(limit))]
+
+    def clear_nonterminal(self, terminal_statuses, delete=True):
+        """terminal_statuses 为保留终态序列；delete 控制是否删除非终态并返回计数。"""
+        if not self.database.path.is_file():
+            return {"outbox": 0, "delivery": 0}
+        statuses = tuple(str(item) for item in terminal_statuses)
+        marks = ",".join("?" for _ in statuses)
+        with self.session(initialize=False) as session:
+            result = {}
+            for table in ("outbox", "delivery"):
+                try:
+                    count = session._db.execute(
+                        f"SELECT COUNT(*) AS c FROM {table} WHERE status NOT IN ({marks})", statuses).fetchone()["c"]
+                    if delete:
+                        session._db.execute(f"DELETE FROM {table} WHERE status NOT IN ({marks})", statuses)
+                    result[table] = int(count)
+                except Exception:
+                    result[table] = 0
+            return result

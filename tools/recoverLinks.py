@@ -27,7 +27,6 @@ import argparse
 import json
 import os
 import socket
-import sqlite3
 import subprocess
 import sys
 import time
@@ -38,6 +37,8 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from facts.weixin.StateRepository import StateRepository  # noqa: E402
 RUNTIME = ROOT / "runtime"
 LOG = RUNTIME / "recovery.log"
 PAUSE_MARKER = RUNTIME / "guardian.pause"
@@ -177,32 +178,17 @@ class linkRecovery:
                     self.say("    " + line.strip()[:160])
             return
 
-        terminal = ("sent", "injected", "failed_terminal", "done", "delivered", "failed")
-        placeholders = ",".join("?" for _ in terminal)
         try:
-            connection = sqlite3.connect(STATE_DB, timeout=15)
-            connection.row_factory = sqlite3.Row
-            tables = {row["name"] for row in connection.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'")}
-            removed_total = 0
+            terminal = ("sent", "injected", "failed_terminal", "done", "delivered", "failed")
+            repository = StateRepository(STATE_DB)
+            result = repository.clear_nonterminal(terminal, delete=not self.dry_run)
             for table in ("outbox", "delivery"):
-                if table not in tables:
-                    continue
-                stuck = connection.execute(
-                    f"SELECT COUNT(*) AS c FROM {table} WHERE status NOT IN ({placeholders})",
-                    terminal).fetchone()["c"]
-                self.say(f"    {table}: 非终态（真卡住）{stuck} 行")
-                if stuck and not self.dry_run:
-                    connection.execute(
-                        f"DELETE FROM {table} WHERE status NOT IN ({placeholders})", terminal)
-                    removed_total += stuck
+                self.say(f"    {table}: 非终态（真卡住）{result.get(table, 0)} 行")
             if self.dry_run:
                 self.say("    （dry-run，不实际删除）")
             else:
-                connection.commit()
-                self.say(f"    已清理 {removed_total} 行；终态历史与微信游标都保留")
-            connection.close()
-        except sqlite3.Error as error:
+                self.say(f"    已清理 {sum(result.values())} 行；终态历史与微信游标都保留")
+        except Exception as error:
             self.say(f"    数据库操作失败：{error}")
 
     # ---------------------------------------------------------------- 起栈

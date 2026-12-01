@@ -89,6 +89,22 @@ class StateRepositoryTests(unittest.TestCase):
         self.assertEqual(repo.latest_injected_at(), 12)
         self.assertEqual(repo.recent_deliveries(0)[0]["delivery_id"], "ok")
 
+    def test_recovery_failure_queries_and_clear(self):
+        """无参数；链路自愈读取失败摘要并可只统计或删除非终态。"""
+        repo = self._repo()
+        with repo.session() as state:
+            state._db.execute(
+                "INSERT INTO delivery(delivery_id,user_id,status,received_at,last_error) VALUES(?,?,?,?,?)",
+                ("bad", "u", "failed_terminal", 10, "boom"))
+            state._db.execute(
+                "INSERT INTO delivery(delivery_id,user_id,status,received_at) VALUES(?,?,?,?)",
+                ("pending", "u", "routing", 10))
+        failures = repo.recent_failures(0)
+        self.assertEqual(failures[0]["key"], "delivery:bad")
+        counts = repo.clear_nonterminal(("failed_terminal",), delete=False)
+        self.assertEqual(counts["delivery"], 1)
+        self.assertEqual(repo.clear_nonterminal(("failed_terminal",))["delivery"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

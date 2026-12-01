@@ -22,12 +22,12 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 import subprocess
 import sys
 import time
 from pathlib import Path
 from services.RuntimePaths import RuntimePaths
+from facts.weixin.StateRepository import StateRepository
 
 ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 
@@ -42,6 +42,7 @@ class linkSupervisor:
         self.state_file = self.runtime / "link-supervisor.json"
         self.log_file = self.runtime / "link-supervisor.log"
         self.state_db = RuntimePaths(self.root).state
+        self.state_repository = StateRepository(self.state_db)
         self.cooldown = cooldown
         self.max_attempts = max_attempts
         self.state = self._load()
@@ -103,28 +104,11 @@ class linkSupervisor:
         seen = set(self.state["seen_failures"])
         found = []
         try:
-            connection = sqlite3.connect(self.state_db, timeout=10)
-            connection.row_factory = sqlite3.Row
-            tables = {row["name"] for row in connection.execute(
-                "SELECT name FROM sqlite_master WHERE type='table'")}
-            if "delivery" in tables:
-                for row in connection.execute(
-                        "SELECT delivery_id AS id, last_error, received_at AS at FROM delivery "
-                        "WHERE status='failed_terminal' AND received_at >= ?", (since_ms,)):
-                    key = f"delivery:{row['id']}"
-                    if key in seen:
-                        continue
-                    found.append({"key": key, "kind": "入站", "reason": row["last_error"] or "未知"})
-            if "outbox" in tables:
-                for row in connection.execute(
-                        "SELECT outbound_id AS id, last_error, created_at AS at FROM outbox "
-                        "WHERE status='failed_terminal' AND created_at >= ?", (since_ms,)):
-                    key = f"outbox:{row['id']}"
-                    if key in seen:
-                        continue
-                    found.append({"key": key, "kind": "出站", "reason": row["last_error"] or "未知"})
-            connection.close()
-        except sqlite3.Error as error:
+            for item in self.state_repository.recent_failures(since_ms):
+                if item["key"] in seen:
+                    continue
+                found.append({key: item[key] for key in ("key", "kind", "reason")})
+        except Exception as error:
             self.log(f"读状态库失败：{error}")
         return found
 
