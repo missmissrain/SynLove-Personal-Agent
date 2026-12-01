@@ -4,9 +4,9 @@
 注册参数：root 为主项目根目录；db_path 可选，默认 runtime/dsh/weixin-state.db。
 """
 
-import sqlite3
 import time
 from pathlib import Path
+from facts.weixin.WeixinStateRepository import WeixinStateRepository
 
 
 class WeixinChannelFact:
@@ -18,6 +18,7 @@ class WeixinChannelFact:
         """root 为主项目根目录；db_path 指定只读微信状态库。"""
         self.root = Path(root)
         self.db_path = Path(db_path) if db_path else self.root / "runtime/dsh/weixin-state.db"
+        self.state_store = WeixinStateRepository(self.db_path)
 
     def snapshot(self):
         """无参数；返回微信连接、投递队列与最近活动事实。"""
@@ -26,21 +27,16 @@ class WeixinChannelFact:
         if not self.db_path.is_file():
             value["reason"] = "数据库不存在"
             return value
-        try:
-            uri = "file:%s?mode=ro" % self.db_path.as_posix()
-            with sqlite3.connect(uri, uri=True, timeout=2) as db:
-                db.row_factory = sqlite3.Row
-                for table, key in (("delivery", "delivery"), ("outbox", "outbox")):
-                    try:
-                        rows = db.execute("SELECT status, COUNT(*) AS n FROM %s GROUP BY status" % table).fetchall()
-                        value[key] = {str(row["status"]): int(row["n"]) for row in rows}
-                    except sqlite3.Error:
-                        value[key] = {}
-                latest = db.execute("SELECT MAX(received_at) AS last FROM delivery").fetchone()
-                last = latest["last"] if latest and latest["last"] else 0
-            age = max(0.0, now - float(last)) if last else None
-            value.update({"connected": age is not None and age <= self.active_window,
-                          "lastEventAgeSeconds": int(age) if age is not None else None})
-        except sqlite3.Error as error:
-            value["error"] = type(error).__name__
+        result = self.state_store.snapshot()
+        if result is None:
+            value["reason"] = "数据库不存在"
+            return value
+        value.update({"delivery": result.get("delivery", {}), "outbox": result.get("outbox", {})})
+        if result.get("error"):
+            value["error"] = result["error"]
+            return value
+        last = result.get("last") or 0
+        age = max(0.0, now - float(last)) if last else None
+        value.update({"connected": age is not None and age <= self.active_window,
+                      "lastEventAgeSeconds": int(age) if age is not None else None})
         return value

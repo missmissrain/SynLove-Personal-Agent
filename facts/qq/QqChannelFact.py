@@ -7,9 +7,9 @@
 import ctypes
 import json
 import os
-import sqlite3
 import time
 from pathlib import Path
+from facts.qq.QqGatewayRepository import QqGatewayRepository
 
 
 class QqChannelFact:
@@ -23,6 +23,7 @@ class QqChannelFact:
         self.root = Path(root)
         self.lease_path = Path(lease_path) if lease_path else self.root / "runtime/dsh/qq-gateway-lease.db"
         self.outbox_path = Path(outbox_path) if outbox_path else self.root / "runtime/dsh/qq-outbox.json"
+        self.lease_store = QqGatewayRepository(self.lease_path)
 
     def _process_alive(self, pid):
         """pid 为 Windows 进程号；返回租约进程是否仍存活。"""
@@ -45,13 +46,7 @@ class QqChannelFact:
         value = {"pid": None, "startedAt": None, "alive": False}
         if not self.lease_path.is_file():
             return value
-        try:
-            uri = "file:%s?mode=ro" % self.lease_path.as_posix()
-            with sqlite3.connect(uri, uri=True, timeout=2) as db:
-                db.row_factory = sqlite3.Row
-                row = db.execute("SELECT pid, started_at FROM gateway_lease WHERE id = 1").fetchone()
-        except sqlite3.Error:
-            return value
+        row = self.lease_store.get()
         if row is None:
             return value
         pid = int(row["pid"] or 0)
