@@ -28,6 +28,7 @@ class ServiceCatalog:
         "qqstate": {"port": 8799, "timeoutSeconds": 120},
         "observation": {"port": 8800, "timeoutSeconds": 120},
         "session": {"port": 8801, "timeoutSeconds": 120},
+        "facts": {"port": 8802, "timeoutSeconds": 120},
         "coding": {"port": 8795, "timeoutSeconds": 1800},
         "crawler": {"port": 8796, "timeoutSeconds": 300},
         "rsshub": {"port": 1200, "timeoutSeconds": 30},

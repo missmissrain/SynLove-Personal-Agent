@@ -45,7 +45,7 @@ def main():
         return terminal.request_json("GET", "/v1/devices")
 
     service = FactsService(ROOT, host=config.get("host", "127.0.0.1"),
-                           port=int(config.get("port", 8794)), devices=read_devices)
+                           port=int(config.get("port", 8802)), devices=read_devices)
     service.watchdog = watchdog
     service.activation = activation
     print("facts service on %s:%d" % (service.host, service.port), flush=True)

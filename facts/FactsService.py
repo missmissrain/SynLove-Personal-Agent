@@ -19,7 +19,7 @@ LOG = logging.getLogger("synlove.facts")
 class FactsService:
     """把事实维护类包装成 HTTP API。"""
 
-    def __init__(self, root, host="127.0.0.1", port=8794, devices=None):
+    def __init__(self, root, host="127.0.0.1", port=8802, devices=None):
         """root为主项目Path；host/port为监听地址；devices为终端服务只读查询器。"""
         self.root = root
         self.host = host
