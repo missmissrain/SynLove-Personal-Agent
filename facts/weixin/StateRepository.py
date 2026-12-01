@@ -5,6 +5,7 @@
 """
 
 import os
+import time
 from contextlib import closing, contextmanager
 from pathlib import Path
 
@@ -40,3 +41,32 @@ class StateRepository:
         with database.snapshot() as connection:
             connection.execute("BEGIN")
             return StateSession(connection).diagnostics()
+
+    def audit_delivery(self, since_ms, limit=20):
+        """since_ms 为入站时间下限毫秒；limit 为失败明细上限，返回脱敏审计汇总。"""
+        if not self.database.path.is_file():
+            return {"total": 0, "status": {}, "failures": [], "oldest": None, "newest": None}
+        with self.session(initialize=False) as session:
+            rows = session._db.execute(
+                "SELECT status, COUNT(*) AS c FROM delivery WHERE received_at >= ? GROUP BY status",
+                (int(since_ms),)).fetchall()
+            summary = {"total": 0, "status": {}, "failures": [], "oldest": None, "newest": None}
+            for row in rows:
+                summary["status"][str(row["status"])] = int(row["c"])
+                summary["total"] += int(row["c"])
+            rows = session._db.execute(
+                "SELECT delivery_id, user_id, status, last_error, received_at "
+                "FROM delivery WHERE received_at >= ? AND status != 'injected' "
+                "ORDER BY received_at DESC LIMIT ?", (int(since_ms), max(1, int(limit)))).fetchall()
+            summary["failures"] = [{"delivery_id": row["delivery_id"],
+                                     "user_id": row["user_id"],
+                                     "status": row["status"],
+                                     "reason": row["last_error"] or "(没有原因记录)",
+                                     "received_at": row["received_at"]} for row in rows]
+            span = session._db.execute(
+                "SELECT MIN(received_at) AS a, MAX(received_at) AS b "
+                "FROM delivery WHERE received_at >= ?", (int(since_ms),)).fetchone()
+            if span and span["a"]:
+                summary["oldest"] = int(span["a"])
+                summary["newest"] = int(span["b"])
+            return summary

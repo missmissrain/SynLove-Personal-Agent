@@ -21,17 +21,21 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sqlite3
 import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from facts.weixin.StateRepository import StateRepository
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 STATE_DB = Path(os.environ.get("DSH_WEIXIN_STATE_DB") or
                 Path(os.environ.get("DSH_HOME") or Path(__file__).resolve().parents[1] / "runtime/dsh") / "weixin-state.db")
-PROBE = Path(__file__).resolve().parents[1] / "runtime" / "weixin-probe.log"
+PROBE = ROOT / "runtime" / "weixin-probe.log"
 
 
 def delivery_summary(hours: float) -> dict:
@@ -42,31 +46,12 @@ def delivery_summary(hours: float) -> dict:
     if not STATE_DB.is_file():
         return summary
 
-    connection = sqlite3.connect(STATE_DB, timeout=10)
-    connection.row_factory = sqlite3.Row
-    for row in connection.execute(
-            "SELECT status, COUNT(*) AS c FROM delivery WHERE received_at >= ? GROUP BY status", (since,)):
-        summary["status"][str(row["status"])] = row["c"]
-        summary["total"] += row["c"]
-
-    for row in connection.execute(
-            "SELECT delivery_id, user_id, status, last_error, received_at, injected_at FROM delivery "
-            "WHERE received_at >= ? AND status != 'injected' ORDER BY received_at DESC LIMIT 20", (since,)):
-        summary["failures"].append({
-            "delivery_id": row["delivery_id"],
-            "user_id": row["user_id"],
-            "status": row["status"],
-            "reason": row["last_error"] or "(没有原因记录)",
-            "received_at": row["received_at"],
-        })
-
-    span = connection.execute(
-        "SELECT MIN(received_at) AS a, MAX(received_at) AS b FROM delivery WHERE received_at >= ?",
-        (since,)).fetchone()
-    if span and span["a"]:
-        summary["oldest"] = datetime.fromtimestamp(span["a"] / 1000).strftime("%Y-%m-%d %H:%M:%S")
-        summary["newest"] = datetime.fromtimestamp(span["b"] / 1000).strftime("%Y-%m-%d %H:%M:%S")
-    connection.close()
+    value = StateRepository(STATE_DB).audit_delivery(since, limit=20)
+    summary.update({"total": value["total"], "status": value["status"],
+                    "failures": value["failures"]})
+    if value.get("oldest"):
+        summary["oldest"] = datetime.fromtimestamp(value["oldest"] / 1000).strftime("%Y-%m-%d %H:%M:%S")
+        summary["newest"] = datetime.fromtimestamp(value["newest"] / 1000).strftime("%Y-%m-%d %H:%M:%S")
     return summary
 
 
