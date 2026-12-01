@@ -19,8 +19,8 @@ LOG = logging.getLogger("synlove.facts")
 class FactsService:
     """把事实维护类包装成 HTTP API。"""
 
-    def __init__(self, root, host="127.0.0.1", port=8802, devices=None):
-        """root为主项目Path；host/port为监听地址；devices为终端服务只读查询器。"""
+    def __init__(self, root, host="127.0.0.1", port=8802, devices=None, device_store=None):
+        """root为主项目Path；host/port为监听地址；devices为采集器；device_store为Facts状态仓储。"""
         self.root = root
         self.host = host
         self.port = int(port)
@@ -28,6 +28,7 @@ class FactsService:
         self.presence = presence_fact(root)
         self.listening = listening_fact(root)
         self.devices = devices
+        self.device_store = device_store
 
     def serve_forever(self):
         """无参数；阻塞运行 HTTP 服务。"""
@@ -91,7 +92,21 @@ class FactsService:
                     if reader is None:
                         return self._reply(503, {"ok": False, "error": "终端事实查询未装配"})
                     try:
-                        value = reader() if callable(reader) else reader
+                        if service.device_store is not None:
+                            if callable(reader):
+                                try:
+                                    service.device_store.replace(reader())
+                                except ValueError:
+                                    return self._reply(502, {"ok": False, "error": "终端事实格式无效"})
+                                except Exception:
+                                    value = service.device_store.read()
+                                    if value.get("devices"):
+                                        return self._reply(200, {"ok": True, "service": "facts", "protocol": 1,
+                                                                 "value": value})
+                                    raise
+                            value = service.device_store.read()
+                        else:
+                            value = reader() if callable(reader) else reader
                     except Exception as error:
                         LOG.warning("终端状态查询失败：%s", type(error).__name__)
                         return self._reply(503, {"ok": False, "error": "终端状态查询失败"})

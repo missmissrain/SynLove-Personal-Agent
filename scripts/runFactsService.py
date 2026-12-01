@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
 sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
 from facts.FactsService import FactsService  # noqa: E402
+from facts.DeviceFactStore import DeviceFactStore  # noqa: E402
 from facts.PresenceRuntime import PresenceRuntime  # noqa: E402
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
 from facts.ActivationRuntime import ActivationRuntime  # noqa: E402
@@ -44,8 +45,10 @@ def main():
             raise RuntimeError("终端管理未配置")
         return terminal.request_json("GET", "/v1/devices")
 
+    device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
     service = FactsService(ROOT, host=config.get("host", "127.0.0.1"),
-                           port=int(config.get("port", 8802)), devices=read_devices)
+                           port=int(config.get("port", 8802)), devices=read_devices,
+                           device_store=device_store)
     service.watchdog = watchdog
     service.activation = activation
     print("facts service on %s:%d" % (service.host, service.port), flush=True)

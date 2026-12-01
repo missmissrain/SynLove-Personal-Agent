@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
 from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
+from facts.DeviceFactStore import DeviceFactStore
 
 
 class FactsDevicesTests(unittest.TestCase):
@@ -24,7 +25,8 @@ class FactsDevicesTests(unittest.TestCase):
     def setUp(self):
         """无参数；临时目录和操作系统分配的端口隔离真实状态与监听冲突。"""
         self.temp = tempfile.TemporaryDirectory()
-        self.service = FactsService(self.temp.name, port=0)
+        self.store = DeviceFactStore(Path(self.temp.name) / "facts-devices.sqlite")
+        self.service = FactsService(self.temp.name, port=0, device_store=self.store)
         self.thread = threading.Thread(target=self.service.serve_forever, daemon=True)
         self.thread.start()
         deadline = time.monotonic() + 3
@@ -69,6 +71,13 @@ class FactsDevicesTests(unittest.TestCase):
                 self.client.http.request_json("GET", "/v1/facts/devices")
             with caught.exception as error:
                 self.assertEqual(error.code, status)
+
+    def test_device_store_owns_last_snapshot(self):
+        """采集器更新后，Facts API 从自有仓储读取最近快照。"""
+        self.service.devices = lambda: {"checkedAt": 1, "devices": [{"id": "phone", "online": True}]}
+        self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
+        self.service.devices = lambda: (_ for _ in ()).throw(RuntimeError("terminal down"))
+        self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
 
 
 if __name__ == "__main__":
