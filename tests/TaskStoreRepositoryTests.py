@@ -46,6 +46,10 @@ class TaskStoreRepositoryTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM agentTasks").fetchone()[0], 3)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0], 1)
 
+    def test_active_count_reads_core_states(self):
+        """忙闲探针只统计 Core 定义的活动状态。"""
+        self.assertEqual(TaskStoreRepository(self.path).active_count(), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

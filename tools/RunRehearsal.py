@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT))
 from rehearsal.RehearsalJournal import RehearsalJournal
 from rehearsal.RehearsalPlanner import build_app_prompt
 from rehearsal.UsageInference import UsageInference
+from kernel.storage.TaskStoreRepository import TaskStoreRepository
 
 INJECT = "http://127.0.0.1:3081/inject"
 MCP = ROOT.parent / "terminal-pc" / "terminalConnection" / "tools" / "TerminalMcp.py"
@@ -87,11 +88,8 @@ def busy():
     path = ROOT / "runtime" / "agentTasks" / "taskStore.sqlite"
     if not path.is_file():
         return False
-    import sqlite3
     try:
-        with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=5) as db:
-            return db.execute("SELECT count(*) FROM agentTasks WHERE state IN "
-                              "('queued','running','cancelling')").fetchone()[0] > 0
+        return TaskStoreRepository(path).active_count() > 0
     except Exception:
         return False
 

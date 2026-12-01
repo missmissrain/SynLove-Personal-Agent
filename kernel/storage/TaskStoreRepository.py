@@ -39,3 +39,10 @@ class TaskStoreRepository(Repository):
             (int(since_ms), limit),
         )
         return [(row["created"], row["origin"], row["request"]) for row in rows]
+
+    def active_count(self):
+        """无参数；返回排队、运行或取消中的任务数量。"""
+        return int(self.scalar(
+            "SELECT COUNT(*) FROM agentTasks WHERE state IN ('queued','running','cancelling')",
+            default=0,
+        ) or 0)
