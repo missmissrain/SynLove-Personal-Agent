@@ -6,6 +6,7 @@
 """
 
 import json
+import os
 import time
 from pathlib import Path
 
@@ -65,11 +66,12 @@ class ReminderTick:
     def _qq_sender(self, allow_wakeup):
         """allow_wakeup 为是否允许唤醒；返回 Relay 所需的统一 QQ 适配器。"""
         client = QqDeliveryClient(self._target()[0], allow_wakeup)
-        return client.push
+        return lambda target, payload: client.push(payload["text"])
 
     def _target(self):
         """无参数；读取提醒配置中的 QQ 目标与唤醒策略，不访问其他服务数据库。"""
-        path = self.root / "reminders" / "config" / "reminderConfig.json"
+        path = Path(os.environ.get("SYNLOVE_REMINDERS_CONFIG")
+                    or self.root / "reminders" / "config" / "reminderConfig.json")
         if not path.is_file():
             path = self.root / "newsDigest" / "config" / "newsDigest.json"
         if not path.is_file():

@@ -4,6 +4,7 @@
 """
 
 import os
+import json
 import tempfile
 import time
 import unittest
@@ -135,6 +136,27 @@ class ReminderPluginTests(unittest.TestCase):
         self.assertEqual(service.fire_due(), 0)
         self.assertEqual(self.repo.pending(), [])
         self.assertEqual(self.repo.snapshot()["events"][0]["id"], key)
+
+    def test_tick_default_sender_uses_relay_payload(self):
+        """默认投递使用真实 Relay 适配，配置覆盖有效，失败后仍可重试同一提醒。"""
+        root = Path(self.temp.name)
+        config = root / "ReminderConfig.json"
+        config.write_text(json.dumps({"push": {"channel": "qq", "userOpenid": "fixture-user",
+                                               "allowWakeupFallback": False}}), encoding="utf-8")
+        key = self.repo.add("仅测试提醒", "2000-01-01 00:00:00", None, "2000-01-01 00:00:00")
+        with patch.dict(os.environ, {"SYNLOVE_REMINDERS_CONFIG": str(config)}), \
+                patch("pluginService.plugins.reminders.ReminderTick.QqDeliveryClient") as client:
+            client.return_value.push.side_effect = [
+                {"ok": False, "detail": "拒绝"},
+                {"ok": True, "state": "delivered", "id": "fixture-id"}]
+            service = ReminderService(root=ROOT)
+            self.assertEqual(service.fire_due(), 0)
+            self.assertEqual(self.repo.pending()[0][0], key)
+            self.assertEqual(service.fire_due(), 1)
+            self.assertEqual(self.repo.pending(), [])
+            client.assert_called_with("fixture-user", False)
+            self.assertEqual(client.return_value.push.call_count, 2)
+            client.return_value.push.assert_called_with("仅测试提醒")
 
     def test_scheduler_failure_retry_and_daily_rollover(self):
         """固定时钟下，失败保持 pending，成功的一次性和每日提醒各只推进一次。"""
