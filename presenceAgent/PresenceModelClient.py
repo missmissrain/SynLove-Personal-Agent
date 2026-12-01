@@ -7,7 +7,6 @@ from services.ProjectPaths import model_config
 import json
 import os
 import time
-import urllib.request
 from pathlib import Path
 
 from screenInitiative.screenCredential import ScreenCredential

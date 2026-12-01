@@ -8,7 +8,6 @@ import base64
 import json
 import os
 import time
-import urllib.request
 from screenInitiative.screenCredential import ScreenCredential
 from kernel.transport.HttpJson import JsonHttpClient
 
