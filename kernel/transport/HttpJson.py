@@ -16,6 +16,11 @@ import urllib.request
 DEFAULT_LIMIT = 1024 * 1024
 
 
+def split_url(url):
+    """url 为配置地址；统一解析协议、主机、IPv6、端口与路径，不发出请求。"""
+    return urllib.parse.urlsplit(url)
+
+
 def query_path(path, fields):
     """path 为固定接口路径，fields 为查询参数；编码参数后返回完整路径。"""
     return path + "?" + urllib.parse.urlencode(fields)

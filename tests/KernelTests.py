@@ -4,6 +4,8 @@
 """
 
 import sys
+import json
+import os
 import tempfile
 import time
 import unittest
@@ -13,6 +15,7 @@ from unittest.mock import patch
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from services.ServiceRegistry import ServiceRegistry
 from kernel.storage.Repository import Repository
 from kernel.storage.SqlDatabase import SqlDatabase
 from kernel.terminal.TerminalGateway import TerminalGateway
@@ -125,6 +128,39 @@ class ServiceCatalogTests(unittest.TestCase):
             catalog = ServiceCatalog(Path(tmp), registry=self._Registry())
             with self.assertRaises(KeyError):
                 catalog.get("notExist")
+
+    def test_configured_service_environment_and_failure_are_preserved(self):
+        """无参数；真实配置新增模型、环境覆盖和错误都必须通过目录传递。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "ServiceConfig.json"
+            path.write_text(json.dumps({"version": 1, "services": {"tts": {
+                "baseURL": "https://example.invalid/v1", "management": "external",
+                "model": "fixture"}}}), encoding="utf-8")
+            catalog = ServiceCatalog(root, ServiceRegistry(path))
+            self.assertIn("tts", catalog.services())
+            self.assertEqual(catalog.health_url("tts"), "https://example.invalid/v1/health")
+            with patch.dict(os.environ, {"SYNLOVE_TTS_BASE_URL": "https://other.invalid/api"}):
+                self.assertEqual(catalog.health_url("tts"), "https://other.invalid/api/health")
+            self.assertEqual(catalog.health_url("tts"), "https://example.invalid/v1/health")
+            with patch.dict(os.environ, {"SYNLOVE_TTS_MANAGEMENT": "invalid"}):
+                with self.assertRaisesRegex(ValueError, "management"):
+                    catalog.services()
+
+    def test_watchdog_https_and_ipv6_addresses(self):
+        """无参数；守护专用目标支持 HTTPS 隐式端口和 IPv6，配置内容可重复读取。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config/watchdog.json").write_text(json.dumps({"services": [
+                {"name": "remote", "url": "https://example.invalid/health"},
+                {"name": "ipv6", "url": "http://[::1]:17864/health"}]}), encoding="utf-8")
+            catalog = ServiceCatalog(root, self._Registry())
+            self.assertEqual(catalog.port("remote"), 443)
+            self.assertEqual(catalog.port("ipv6"), 17864)
+            entry = catalog.get("core")
+            entry["port"] = 1
+            self.assertEqual(catalog.port("core"), 8790)
 
     def test_catalog_keeps_lifecycle_configuration(self):
         """无参数；统一目录必须保留注册表提供的生命周期字段，供管理器直接消费。"""
