@@ -9,9 +9,10 @@
 """
 import json
 import os
-import sqlite3
 import time
 from pathlib import Path
+
+from kernel.storage.TaskStoreRepository import TaskStoreRepository
 
 
 class RehearsalJournal:
@@ -50,11 +51,7 @@ class RehearsalJournal:
         if not delivery or not self.tasks.is_file():
             return None
         try:
-            with sqlite3.connect(self.tasks.as_uri() + "?mode=ro", uri=True, timeout=5) as db:
-                row = db.execute(
-                    "SELECT id, state FROM agentTasks WHERE origin LIKE ? ORDER BY created DESC LIMIT 1",
-                    ("%" + str(delivery) + "%",)).fetchone()
-            return (row[0], row[1]) if row else None
+            return TaskStoreRepository(self.tasks).find_by_origin(delivery)
         except Exception:
             return None
 

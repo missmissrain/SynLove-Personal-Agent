@@ -1,0 +1,51 @@
+"""功能：验证 Core 任务库只读仓储的查询契约。
+
+实现：在临时数据库创建最小 agentTasks 表，确认按 delivery 查找和近期请求查询正确，
+并确认仓储不会写入或创建业务表。
+注册参数：无；测试由 unittest discover 发现。
+"""
+
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from kernel.storage.TaskStoreRepository import TaskStoreRepository
+
+
+class TaskStoreRepositoryTests(unittest.TestCase):
+    """验证只读任务查询不会越权修改 Core 数据。"""
+
+    def setUp(self):
+        """创建带最小任务表的临时 Core 数据库。"""
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "taskStore.sqlite"
+        with sqlite3.connect(self.path) as db:
+            db.execute("CREATE TABLE agentTasks(id TEXT, state TEXT, origin TEXT, request TEXT, created INTEGER)")
+            db.executemany("INSERT INTO agentTasks VALUES(?,?,?,?,?)", [
+                ("old", "succeeded", "delivery:abc", "旧任务", 100),
+                ("new", "running", "delivery:abc", "新任务", 200),
+                ("other", "queued", "delivery:xyz", "另一个", 300),
+            ])
+
+    def tearDown(self):
+        """删除临时数据库。"""
+        self.temp.cleanup()
+
+    def test_find_by_origin_returns_latest(self):
+        """同一 delivery 应返回按 created 倒序的最新任务。"""
+        repo = TaskStoreRepository(self.path)
+        self.assertEqual(repo.find_by_origin("abc"), ("new", "running"))
+        self.assertIsNone(repo.find_by_origin("missing"))
+
+    def test_recent_requests_is_bounded_and_read_only(self):
+        """近期请求查询返回稳定字段且不会新增表或写入任务。"""
+        repo = TaskStoreRepository(self.path)
+        self.assertEqual(repo.recent_requests(150, limit=1), [(300, "delivery:xyz", "另一个")])
+        with sqlite3.connect(self.path) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM agentTasks").fetchone()[0], 3)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

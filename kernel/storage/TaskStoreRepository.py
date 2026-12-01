@@ -1,0 +1,41 @@
+"""功能：为主动预演与维护提供 Core 任务库的只读查询。
+
+实现：所有 SQLite 连接经 SqlDatabase 建立；本类只读查询任务状态和近期请求，
+不创建表、不写入任务库，Core 仍拥有任务数据与状态变更。
+注册参数：path 为 taskStore.sqlite 路径；timeout 为只读连接等待秒数。
+"""
+
+from pathlib import Path
+
+from kernel.storage.Repository import Repository
+from kernel.storage.SqlDatabase import SqlDatabase
+
+
+class TaskStoreRepository(Repository):
+    """Core 任务库的最小只读仓储，禁止业务层自行打开数据库。"""
+
+    def __init__(self, path, timeout=5):
+        """path 为 Core 任务库路径；timeout 为 SQLite 只读连接等待秒数。"""
+        super().__init__(SqlDatabase(Path(path), read_only=True, timeout=timeout))
+
+    def find_by_origin(self, delivery):
+        """delivery 为注入编号；返回最新匹配任务的 (id, state)，没有则返回 None。"""
+        if not delivery:
+            return None
+        rows = self.query(
+            "SELECT id, state FROM agentTasks WHERE origin LIKE ? ORDER BY created DESC LIMIT 1",
+            ("%" + str(delivery) + "%",),
+        )
+        if not rows:
+            return None
+        return rows[0]["id"], rows[0]["state"]
+
+    def recent_requests(self, since_ms, limit=400):
+        """since_ms 为毫秒时间戳；返回近期任务的 (created, origin, request) 列表。"""
+        limit = max(1, min(2000, int(limit)))
+        rows = self.query(
+            "SELECT created, origin, request FROM agentTasks "
+            "WHERE created >= ? ORDER BY created DESC LIMIT ?",
+            (int(since_ms), limit),
+        )
+        return [(row["created"], row["origin"], row["request"]) for row in rows]

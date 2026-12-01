@@ -11,9 +11,10 @@
 import json
 import os
 import re
-import sqlite3
 import time
 from pathlib import Path
+
+from kernel.storage.TaskStoreRepository import TaskStoreRepository
 
 
 class UsageInference:
@@ -62,12 +63,9 @@ class UsageInference:
         cutoff = int(time.time() - days * 86400)
         rows = []
         try:
-            with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, timeout=5) as conn:
-                for created, origin, request in conn.execute(
-                        "SELECT created, origin, request FROM agentTasks "
-                        "WHERE created >= ? ORDER BY created DESC LIMIT 400", (cutoff * 1000,)):
-                    text = str(request or "") + " " + str(origin or "")
-                    rows.append((int(created or 0), text))
+            for created, origin, request in TaskStoreRepository(db).recent_requests(cutoff * 1000):
+                text = str(request or "") + " " + str(origin or "")
+                rows.append((int(created or 0), text))
         except Exception:
             return rows
         return rows
