@@ -24,13 +24,13 @@ class ProcessManager:
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self._handles = {}
 
-    def run(self, command, cwd=None, env=None, timeout=1700):
-        """command 为原生命令参数列表；cwd/env 为工作目录和环境；超时秒数默认1700。
+    def run(self, command, cwd=None, env=None, timeout=1700, shell=False):
+        """command 为原生命令参数列表；cwd/env 为工作目录和环境；超时秒数默认1700；shell 控制命令解释器。
 
         同步收集输出，超时由运行器终止并回收子进程，错误原样传播给所属业务。
         """
         return run_hidden(command, cwd=str(cwd or self.root), env=env,
-                          capture_output=True, timeout=timeout)
+                          capture_output=True, timeout=timeout, shell=shell)
 
     def spawn(self, spec):
         """spec 为 ProcessSpec；启动并记录句柄，返回 Popen。"""

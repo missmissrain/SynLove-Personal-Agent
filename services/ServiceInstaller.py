@@ -8,11 +8,12 @@ import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
-import urllib.request
 import zipfile
 from pathlib import Path
+
+from kernel.process.ProcessManager import ProcessManager
+from kernel.transport.BinaryHttpClient import BinaryHttpClient
 
 
 class ServiceInstaller:
@@ -22,11 +23,14 @@ class ServiceInstaller:
         """root 为仓库根目录；加载不含凭据的服务安装清单。"""
         self.root = Path(root or Path(__file__).resolve().parent.parent).resolve()
         self.config = json.loads((self.root / "config" / "serviceInstall.json").read_text(encoding="utf-8"))
+        self.process = ProcessManager(self.root)
 
     def run_command(self, args, cwd=None, env=None):
         """args 为命令数组；cwd/env 为可选运行目录与环境，失败立即终止。"""
-        subprocess.run([str(arg) for arg in args], cwd=str(cwd or self.root),
-                       env=env, check=True, shell=os.name == "nt" and str(args[0]).endswith(".cmd"))
+        done = self.process.run([str(arg) for arg in args], cwd=cwd or self.root, env=env,
+                                shell=os.name == "nt" and str(args[0]).endswith(".cmd"))
+        if done.returncode != 0:
+            raise RuntimeError("安装命令失败，退出码 %s" % done.returncode)
 
     def clone_source(self, spec):
         """spec 为包含 repo/ref/directory 的固定源码清单；首次下载后保持版本不自动跟随主分支。"""
@@ -38,15 +42,22 @@ class ServiceInstaller:
                 raise RuntimeError("目标目录非空，未覆盖：" + str(target))
             self.run_command(["git", "clone", "--no-checkout", spec["repo"], target])
             self.run_command(["git", "checkout", "--detach", spec["ref"]], target)
-        actual = subprocess.check_output(["git", "-C", str(target), "rev-parse", "HEAD"], text=True).strip()
+        done = self.process.run(["git", "-C", str(target), "rev-parse", "HEAD"], cwd=self.root)
+        if done.returncode != 0:
+            raise RuntimeError("无法读取源码版本")
+        actual = done.stdout.decode("utf-8", "replace").strip()
         if actual != spec["ref"]:
             raise RuntimeError("上游版本与安装清单不一致，请保留改动后重新安装")
         return target
 
     def prepare_python(self, name, spec, executable):
         """name/spec 为服务名与安装要求；executable 指定满足要求的 Python，创建独立环境。"""
-        version = json.loads(subprocess.check_output(
-            [executable, "-c", "import sys,json;print(json.dumps(list(sys.version_info[:2])))"], text=True))
+        done = self.process.run(
+            [executable, "-c", "import sys,json;print(json.dumps(list(sys.version_info[:2])))"], cwd=self.root
+        )
+        if done.returncode != 0:
+            raise RuntimeError("无法读取 Python 版本")
+        version = json.loads(done.stdout.decode("utf-8", "replace"))
         if tuple(version) < tuple(spec.get("python", [3, 9])):
             raise RuntimeError("此服务需要 Python " + ".".join(map(str, spec["python"])) + "，可用 --python 指定")
         home = self.root / ".serviceEnvs" / name
@@ -71,18 +82,18 @@ class ServiceInstaller:
             return Path(found)
         if os.name != "nt":
             raise RuntimeError("此平台请安装 llama-server 并加入 PATH")
-        request = urllib.request.Request("https://api.github.com/repos/ggml-org/llama.cpp/releases/latest",
-                                         headers={"User-Agent": "SynLove-ServiceInstaller"})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            release = json.load(response)
+        transport = BinaryHttpClient("", timeout=30, headers={"User-Agent": "SynLove-ServiceInstaller"}, proxy=True)
+        release_bytes, _ = transport.request("https://api.github.com/repos/ggml-org/llama.cpp/releases/latest",
+                                             limit=4 * 1024 * 1024)
+        release = json.loads(release_bytes)
         asset = next((item for item in release["assets"]
                       if item["name"].endswith("-bin-win-cpu-x64.zip")), None)
         if not asset:
             raise RuntimeError("官方发行未找到 Windows x64 CPU 包")
         directory.mkdir(parents=True, exist_ok=True)
         archive = directory / "engine.zip"
-        with urllib.request.urlopen(asset["browser_download_url"], timeout=60) as response, archive.open("wb") as out:
-            shutil.copyfileobj(response, out)
+        archive_bytes, _ = transport.request(asset["browser_download_url"], limit=512 * 1024 * 1024)
+        archive.write_bytes(archive_bytes)
         digest = asset.get("digest", "")
         if not digest.startswith("sha256:"):
             raise RuntimeError("官方发行未提供 SHA-256，未解压未知二进制")
@@ -163,6 +174,6 @@ class ServiceInstaller:
             if not args.install_only:
                 self.start_service(args.service, spec, python)
             return 0
-        except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
+        except (OSError, RuntimeError, ValueError) as error:
             print("服务启动失败：" + str(error))
             return 1
