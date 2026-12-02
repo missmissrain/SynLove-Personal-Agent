@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import socket
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -35,7 +34,10 @@ PORTS = (3080, 3081)
 GUARD_HOLD_SECONDS = 300
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from kernel.process.ProcessLaunch import console_python, run_hidden, spawn_hidden  # noqa: E402
+from kernel.process.ProcessLaunch import console_python  # noqa: E402
+from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+
+PROCESS_MANAGER = ProcessManager(ROOT)
 
 
 def log(message: str) -> None:
@@ -78,12 +80,13 @@ def run_stop(python: str) -> bool:
     command = [console_python(python), str(ROOT / "tools" / "stop_stack.py"),
                "--pause-seconds", str(GUARD_HOLD_SECONDS)]
     try:
-        result = run_hidden(command, cwd=str(ROOT), capture_output=True, text=True,
-                            encoding="utf-8", errors="replace", timeout=180)
-    except (OSError, subprocess.SubprocessError) as error:
+        result = PROCESS_MANAGER.run(command, cwd=ROOT, timeout=180)
+    except Exception as error:  # noqa: BLE001
         log("停止失败：%s: %s" % (type(error).__name__, error))
         return False
-    detail = " | ".join(((result.stdout or "") + (result.stderr or "")).split())[:400]
+    stdout = result.stdout.decode("utf-8", "replace") if isinstance(result.stdout, bytes) else str(result.stdout or "")
+    stderr = result.stderr.decode("utf-8", "replace") if isinstance(result.stderr, bytes) else str(result.stderr or "")
+    detail = " | ".join((stdout + stderr).split())[:400]
     log("停止结果 code=%d %s" % (result.returncode, detail))
     return result.returncode == 0
 
@@ -91,25 +94,19 @@ def run_stop(python: str) -> bool:
 def start_stack(python: str, timeout: float) -> bool:
     """起后端：跑标准启动器并等它自己完成就绪检查，输出写进本日志。"""
     RUNTIME.mkdir(parents=True, exist_ok=True)
-    with LOG_PATH.open("a", encoding="utf-8", errors="replace") as handle:
-        handle.write("===== %s 启动后端 =====\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
-        handle.flush()
-        try:
-            # 用 python.exe + CREATE_NO_WINDOW（不是 DETACHED）：
-            # 这样启动器及它拉起的整棵进程树共享一个隐藏控制台，不会闪黑框。
-            process = spawn_hidden(
-                [console_python(python), str(ROOT / "start_stack.py")],
-                cwd=str(ROOT),
-                stdout=handle, stderr=subprocess.STDOUT,
-            )
-        except (OSError, subprocess.SubprocessError) as error:
-            log("启动失败：%s: %s" % (type(error).__name__, error))
-            return False
-        try:
-            code = process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            log("启动器等待超时（%d 秒），改为按端口判定" % int(timeout))
-            code = None
+    log("===== %s 启动后端 =====" % time.strftime("%Y-%m-%d %H:%M:%S"))
+    try:
+        result = PROCESS_MANAGER.run(
+            [console_python(python), str(ROOT / "start_stack.py")],
+            cwd=ROOT, timeout=timeout)
+        code = result.returncode
+        output = result.stdout.decode("utf-8", "replace") if isinstance(result.stdout, bytes) else str(result.stdout or "")
+        if output:
+            with LOG_PATH.open("a", encoding="utf-8", errors="replace") as handle:
+                handle.write(output)
+    except Exception as error:  # noqa: BLE001
+        log("启动失败：%s: %s" % (type(error).__name__, error))
+        return False
     log("启动器退出码=%s" % code)
     return code == 0 or ports_ready()
 
