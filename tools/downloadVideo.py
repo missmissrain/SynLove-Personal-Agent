@@ -13,16 +13,17 @@ import argparse
 import json
 import os
 import socket
-import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from kernel.process.ProcessManager import ProcessManager
+from kernel.process.ProcessSpec import ProcessSpec
+from kernel.transport.HttpJson import JsonHttpClient
 SERVICE = ROOT / "services" / "ytdlpService.py"
 LOG = ROOT / "runtime" / "ytdlp-server.log"
 PORT = int(os.environ.get("YTDLP_PORT") or "8088")
@@ -43,12 +44,13 @@ def ensure_service(idle_seconds):
     if port_open(PORT):
         return
     LOG.parent.mkdir(parents=True, exist_ok=True)
-    flags = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
-    with LOG.open("a", encoding="utf-8") as handle:
-        subprocess.Popen(
-            [sys.executable, str(SERVICE), "--port", str(PORT), "--idle-seconds", str(idle_seconds)],
-            cwd=str(ROOT), stdout=handle, stderr=handle, creationflags=flags,
-        )
+    ProcessManager(ROOT).spawn(ProcessSpec(
+        name="ytdlp-service",
+        command=[sys.executable, str(SERVICE), "--port", str(PORT), "--idle-seconds", str(idle_seconds)],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONUTF8": "1"},
+        log_path=LOG,
+    ))
     for _ in range(40):
         time.sleep(0.5)
         if port_open(PORT):
@@ -67,23 +69,17 @@ def main(argv):
     args = parser.parse_args(argv)
 
     ensure_service(args.idle_seconds)
-    payload = json.dumps({
+    payload = {
         "url": args.url,
         "outDir": str(Path(args.out).resolve()),
         "audioOnly": args.audio,
         "maxSeconds": args.max_seconds,
-    }, ensure_ascii=False).encode("utf-8")
-    request = urllib.request.Request(f"{BASE}/download", data=payload,
-                                     headers={"Content-Type": "application/json"}, method="POST")
+    }
     started = time.time()
     try:
-        with urllib.request.urlopen(request, timeout=3600) as response:
-            data = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        body = error.read().decode("utf-8", "replace")
-        print(f"下载失败 HTTP {error.code}: {body[:600]}")
-        return 1
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        data = JsonHttpClient(BASE, timeout=3600, limit=8 * 1024 * 1024).request_json(
+            "POST", "/download", payload)
+    except (TimeoutError, OSError, RuntimeError, ValueError) as error:
         print(f"下载失败：{error}（日志 {LOG}）")
         return 1
 
