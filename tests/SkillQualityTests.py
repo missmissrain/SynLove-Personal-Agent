@@ -42,16 +42,12 @@ class SkillQualityTests(unittest.TestCase):
     def test_direct_proxy_does_not_inherit_environment(self):
         """direct 模式明确关闭代理；environment 模式保留现有代理机制。"""
         for mode in ("direct", "environment"):
-            opener = MagicMock()
-            response = opener.open.return_value.__enter__.return_value
-            response.read.return_value = json.dumps({"choices":[{"message":{"content":"Nothing to save."}}]}).encode()
-            with patch("skills.review.llmClient.urllib.request.build_opener", return_value=opener) as build:
+            with patch("skills.review.llmClient.JsonHttpClient") as client:
+                client.return_value.request_json.return_value = {
+                    "choices": [{"message": {"content": "Nothing to save."}}]}
                 llmClient({"baseUrl":"https://example.test/v1","model":"fixture",
                            "proxyMode":mode}).chat([])
-                if mode == "direct":
-                    self.assertEqual(build.call_args.args[0].proxies, {})
-                else:
-                    self.assertEqual(build.call_args.args, ())
+                self.assertEqual(client.call_args.kwargs["proxy"], mode == "environment")
 
     def _check_review(self, fallback, with_evidence, expected):
         """fallback、with_evidence 为模型与证据开关；expected 为唯一允许的持久化结果。"""

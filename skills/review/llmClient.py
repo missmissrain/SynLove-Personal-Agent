@@ -12,9 +12,9 @@
 import json
 import os
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+from kernel.transport.HttpJson import JsonHttpClient
 
 try:
     import yaml
@@ -77,22 +77,12 @@ class llmClient:
         if tools and not fallback:
             payload["tools"] = tools
             payload["tool_choice"] = "auto"
-        headers = {"Content-Type": "application/json"}
-        if key:
-            headers["Authorization"] = f"Bearer {key}"
-        request = urllib.request.Request(
-            f"{base}/chat/completions",
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
         mode = target.get("proxyMode", "environment")
         if mode not in ("direct", "environment"):
             raise ValueError("proxyMode 仅支持 direct 或 environment")
-        opener = (urllib.request.build_opener(urllib.request.ProxyHandler({}))
-                  if mode == "direct" else urllib.request.build_opener())
-        with opener.open(request, timeout=timeout) as response:
-            data = json.loads(response.read().decode("utf-8", "replace"))
+        data = JsonHttpClient(base, timeout=timeout, limit=4 * 1024 * 1024,
+                              token=key, proxy=mode == "environment").request_json(
+                                  "POST", "/chat/completions", payload)
         message = ((data.get("choices") or [{}])[0] or {}).get("message") or {}
         return {
             "message": message,
@@ -105,20 +95,12 @@ class llmClient:
         """调用 Responses 协议；把聊天消息转换为 input 并解析文本结果。"""
         base = str(target.get("baseUrl") or "").rstrip("/")
         payload = {"model": target.get("model") or "", "input": messages, "max_output_tokens": 2500}
-        headers = {"Content-Type": "application/json"}
-        if key:
-            headers["Authorization"] = f"Bearer {key}"
-        request = urllib.request.Request(
-            f"{base}/responses",
-            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
-        opener = (urllib.request.build_opener(urllib.request.ProxyHandler({}))
-                  if target.get("proxyMode", "environment") == "direct"
-                  else urllib.request.build_opener())
-        with opener.open(request, timeout=timeout) as response:
-            data = json.loads(response.read().decode("utf-8", "replace"))
+        mode = target.get("proxyMode", "environment")
+        if mode not in ("direct", "environment"):
+            raise ValueError("proxyMode 仅支持 direct 或 environment")
+        data = JsonHttpClient(base, timeout=timeout, limit=4 * 1024 * 1024,
+                              token=key, proxy=mode == "environment").request_json(
+                                  "POST", "/responses", payload)
         text = data.get("output_text")
         if not text:
             parts = []
