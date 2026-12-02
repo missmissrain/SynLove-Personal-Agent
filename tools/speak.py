@@ -13,13 +13,11 @@ TTS 命令行：按 config/serviceConfig.json 调用本机或远程服务，可�
 """
 
 import argparse
+import base64
 import json
 import os
-import subprocess
 import sys
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -27,6 +25,8 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.process.ProcessManager import ProcessManager
+from kernel.transport.HttpJson import JsonHttpClient
 from services.ServiceClient import ServiceClient
 from services.LocalServiceLifecycle import LocalServiceLifecycle
 LOG = ROOT / "runtime" / "tts-service.log"
@@ -48,13 +48,13 @@ VOICES = {
 def wav_to_mp3(wav_path):
     """wav → mp3（QQ 语音条用 mp3 实测可正常显示）。"""
     mp3_path = str(Path(wav_path).with_suffix(".mp3"))
-    result = subprocess.run(
+    result = ProcessManager(ROOT).run(
         [FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", wav_path,
          "-codec:a", "libmp3lame", "-b:a", "64k", mp3_path],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode != 0 or not Path(mp3_path).is_file():
-        raise RuntimeError(f"ffmpeg 转 mp3 失败：{(result.stderr or '')[:200]}")
+        detail = (result.stderr or b"").decode("utf-8", "replace")[:200]
+        raise RuntimeError(f"ffmpeg 转 mp3 失败：{detail}")
     return mp3_path
 
 
@@ -80,40 +80,29 @@ def send_qq_voice(path):
     if not qq.get("appId") or not qq.get("clientSecret"):
         raise RuntimeError("secrets.json 缺 qq.appId / qq.clientSecret")
 
-    token_request = urllib.request.Request(
-        "https://api.bot.qq.com/app/getAppAccessToken",
-        data=json.dumps({"appId": str(qq["appId"]), "clientSecret": str(qq["clientSecret"])}).encode("utf-8"),
-        headers={"Content-Type": "application/json"}, method="POST",
-    )
-    with urllib.request.urlopen(token_request, timeout=20) as response:
-        token = json.loads(response.read().decode("utf-8")).get("access_token")
+    client = JsonHttpClient("", timeout=20, proxy=True, limit=8 * 1024 * 1024)
+    token = client.request_json("POST", "https://api.bot.qq.com/app/getAppAccessToken",
+                                {"appId": str(qq["appId"]), "clientSecret": str(qq["clientSecret"])}).get("access_token")
     if not token:
         raise RuntimeError("获取 QQ access_token 失败")
-
-    import base64
 
     payload = {
         "file_type": 3,
         "file_data": base64.b64encode(Path(path).read_bytes()).decode("ascii"),
         "srv_send_msg": False,
     }
-    upload = urllib.request.Request(
-        f"https://api.bot.qq.com/v2/users/{openid}/files",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Authorization": f"QQBot {token}"}, method="POST",
-    )
-    with urllib.request.urlopen(upload, timeout=60) as response:
-        file_info = json.loads(response.read().decode("utf-8")).get("file_info")
+    upload_client = JsonHttpClient("", timeout=60, proxy=True, limit=16 * 1024 * 1024,
+                                   headers={"Authorization": f"QQBot {token}"})
+    file_info = upload_client.request_json(
+        "POST", f"https://api.bot.qq.com/v2/users/{openid}/files", payload).get("file_info")
     if not file_info:
         raise RuntimeError("QQ 上传没有返回 file_info")
 
-    send = urllib.request.Request(
-        f"https://api.bot.qq.com/v2/users/{openid}/messages",
-        data=json.dumps({"content": " ", "msg_type": 7, "media": {"file_info": file_info}}).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Authorization": f"QQBot {token}"}, method="POST",
-    )
-    with urllib.request.urlopen(send, timeout=30) as response:
-        return json.loads(response.read().decode("utf-8") or "{}")
+    send_client = JsonHttpClient("", timeout=30, proxy=True, limit=4 * 1024 * 1024,
+                                 headers={"Authorization": f"QQBot {token}"})
+    return send_client.request_json(
+        "POST", f"https://api.bot.qq.com/v2/users/{openid}/messages",
+        {"content": " ", "msg_type": 7, "media": {"file_info": file_info}})
 
 
 def main(argv):
@@ -159,11 +148,7 @@ def main(argv):
             raise ValueError("不支持的音频输出格式")
         wav_path = str(out / (uuid.uuid4().hex + "." + fmt))
         Path(wav_path).write_bytes(audio)
-    except urllib.error.HTTPError as error:
-        body = error.read().decode("utf-8", "replace")
-        print(f"合成失败 HTTP {error.code}: {body[:600]}")
-        return 1
-    except (urllib.error.URLError, TimeoutError, OSError, RuntimeError, ValueError) as error:
+    except (TimeoutError, OSError, RuntimeError, ValueError) as error:
         print(f"合成失败：{error}（日志 {LOG}）")
         return 1
 

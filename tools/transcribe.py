@@ -12,7 +12,6 @@
 import argparse
 import sys
 import time
-import urllib.error
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -45,11 +44,7 @@ def main(argv):
             cfg["model"] = args.model
         LocalServiceLifecycle("asr", cfg).ensure_service(args.idle_seconds, model=args.model)
         data = ServiceClient(cfg).transcribe(path, args.language)
-    except urllib.error.HTTPError as error:
-        body = error.read().decode("utf-8", "replace")
-        print(f"转写失败 HTTP {error.code}: {body[:500]}")
-        return 1
-    except (urllib.error.URLError, TimeoutError, OSError, ValueError, RuntimeError) as error:
+    except (TimeoutError, OSError, ValueError, RuntimeError) as error:
         print(f"转写失败：{error}（日志 {LOG}）")
         return 1
 
