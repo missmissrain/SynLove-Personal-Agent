@@ -4,10 +4,15 @@
 入口固定为 127.0.0.1 的注入口（默认 3081），失败直接报错并以非零码退出，不降级。
 """
 import argparse
+import json
 import os
 import sys
-import urllib.error
-import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from kernel.transport.HttpJson import JsonHttpClient
 
 ACTIONS = ("memory-tick", "proactive-tick")
 
@@ -20,16 +25,11 @@ def main():
     args = parser.parse_args()
     port = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or "3081")
     url = "http://127.0.0.1:%d/admin/%s" % (port, args.action)
-    request = urllib.request.Request(url, data=b"{}", method="POST",
-                                     headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(request, timeout=args.timeout) as response:
-            print(response.read().decode("utf-8", "replace"))
-            return 0
-    except urllib.error.HTTPError as error:
-        print("%s 失败：HTTP %d %s" % (args.action, error.code,
-                                      error.read().decode("utf-8", "replace")[:300]))
-        return 2
+        value = JsonHttpClient("http://127.0.0.1:%d" % port, timeout=args.timeout,
+                               limit=2 * 1024 * 1024).request_json("POST", "/admin/" + args.action, {})
+        print(json.dumps(value, ensure_ascii=False))
+        return 0 if value.get("ok", True) else 2
     except Exception as error:
         print("%s 失败：%s: %s" % (args.action, type(error).__name__, error))
         return 2

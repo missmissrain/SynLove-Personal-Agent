@@ -8,12 +8,13 @@ import argparse
 import json
 import os
 import sys
-import urllib.error
-import urllib.request
 from pathlib import Path
 
-PORTS = {"reminders": 8791, "digest": 8792}
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from kernel.transport.HttpJson import JsonHttpClient
+
+PORTS = {"reminders": 8791, "digest": 8792}
 
 
 def resolve_key():
@@ -48,16 +49,10 @@ def main():
         print("缺少业务服务密钥：环境变量、ops/synlove-server.env 与 secrets.json 都没有")
         return 3
     url = "http://127.0.0.1:%d/v1/schedule/tick" % PORTS[args.service]
-    request = urllib.request.Request(url, data=b"{}", method="POST",
-                                     headers={"Content-Type": "application/json",
-                                              "Authorization": "Bearer " + key})
     try:
-        with urllib.request.urlopen(request, timeout=args.timeout) as response:
-            value = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as error:
-        print("调度失败：HTTP %d %s" % (error.code,
-                                        error.read().decode("utf-8", "replace")[:200]))
-        return 2
+        value = JsonHttpClient("http://127.0.0.1:%d" % PORTS[args.service], timeout=args.timeout,
+                               limit=2 * 1024 * 1024).request_json(
+                                   "POST", "/v1/schedule/tick", {}, token=key)
     except Exception as error:
         print("调度失败：%s: %s" % (type(error).__name__, error))
         return 2
