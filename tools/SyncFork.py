@@ -5,13 +5,17 @@
 """
 import json
 import os
-import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+
 FORK = ROOT / "fork"
 PROXY = os.environ.get("SYNLOVE_FORK_PROXY") or "http://127.0.0.1:7901"
+PROCESS_MANAGER = ProcessManager(ROOT)
 
 
 def git(repo, *args, proxy=None, timeout=300):
@@ -22,8 +26,10 @@ def git(repo, *args, proxy=None, timeout=300):
     elif proxy:
         command += ["-c", "http.proxy=" + proxy, "-c", "https.proxy=" + proxy]
     command += list(args)
-    return subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
+    result = PROCESS_MANAGER.run(command, cwd=ROOT, timeout=timeout)
+    result.stdout = result.stdout.decode("utf-8", "replace") if isinstance(result.stdout, bytes) else str(result.stdout or "")
+    result.stderr = result.stderr.decode("utf-8", "replace") if isinstance(result.stderr, bytes) else str(result.stderr or "")
+    return result
 
 
 def github_url(repo):
