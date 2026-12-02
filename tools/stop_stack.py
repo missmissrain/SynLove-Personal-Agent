@@ -18,7 +18,6 @@ import json
 import argparse
 import os
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -30,7 +29,9 @@ PAUSE_MARKER = PROJECT_ROOT / "runtime" / "guardian.pause"
 # tools/ 作为脚本目录时根目录不在 sys.path，显式补上才能复用统一的静默启动工具。
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
-from kernel.process.ProcessLaunch import run_hidden  # noqa: E402
+from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+
+PROCESS_MANAGER = ProcessManager(PROJECT_ROOT)
 
 
 def write_pause_marker(reason: str, hours: float = 24.0) -> Path:
@@ -49,20 +50,21 @@ def write_pause_marker(reason: str, hours: float = 24.0) -> Path:
 def list_processes() -> list[dict]:
     """列出进程（Windows 走 PowerShell，其它平台走 ps）。"""
     if os.name != "nt":
-        out = subprocess.run(["ps", "-eo", "pid=,args="], capture_output=True, text=True,
-                             encoding="utf-8", errors="replace").stdout
+        result = PROCESS_MANAGER.run(["ps", "-eo", "pid=,args="], timeout=30)
+        out = result.stdout.decode("utf-8", "replace") if isinstance(result.stdout, bytes) else str(result.stdout or "")
         return [{"ProcessId": int(line.split(None, 1)[0]), "CommandLine": line.split(None, 1)[1]}
                 for line in out.splitlines() if len(line.split(None, 1)) == 2]
     import json
     # 关键：显式让 PowerShell 输出 UTF-8，且 Python 也按 UTF-8 解码。
     # 否则在 PYTHONUTF8=1 / 中文 Windows 下会出现"命令行的中文按 GBK 输出、Python 按 UTF-8 解"
     # 的解码错误，结果**一个进程都没匹配到**（表现为"停不掉 harness"）。
-    out = run_hidden(
+    result = PROCESS_MANAGER.run(
         ["powershell.exe", "-NoLogo", "-NoProfile", "-Command",
          "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; "
          "Get-CimInstance Win32_Process | Select-Object ProcessId,Name,CommandLine | ConvertTo-Json -Compress"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
-    ).stdout
+        timeout=60,
+    )
+    out = result.stdout.decode("utf-8", "replace") if isinstance(result.stdout, bytes) else str(result.stdout or "")
     data = json.loads(out or "[]")
     return data if isinstance(data, list) else [data]
 
@@ -78,7 +80,7 @@ def kill_harness() -> list[int]:
                 or str(PROJECT_ROOT).replace("\\", "/").lower() not in cmd.replace("\\", "/").lower()):
             continue
         command = ["taskkill", "/F", "/T", "/PID", str(pid)] if os.name == "nt" else ["kill", "-9", str(pid)]
-        run_hidden(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        PROCESS_MANAGER.run(command, timeout=30)
         killed.append(pid)
     return killed
 
@@ -106,10 +108,11 @@ def listeners_on(port: int) -> list[int]:
         f"Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue "
         "| Select-Object -ExpandProperty OwningProcess"
     )
-    out = run_hidden(
+    result = PROCESS_MANAGER.run(
         ["powershell.exe", "-NoLogo", "-NoProfile", "-Command", script],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30,
-    ).stdout
+        timeout=30,
+    )
+    out = result.stdout.decode("utf-8", "replace") if isinstance(result.stdout, bytes) else str(result.stdout or "")
     return sorted({int(line.strip()) for line in out.splitlines() if line.strip().isdigit()})
 
 
@@ -130,7 +133,7 @@ def kill_port_owners(ports: tuple[int, ...] = (3080, 3081)) -> list[int]:
             if pid == me or pid not in owned:
                 continue
             command = ["taskkill", "/F", "/T", "/PID", str(pid)] if os.name == "nt" else ["kill", "-9", str(pid)]
-            run_hidden(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+            PROCESS_MANAGER.run(command, timeout=30)
             killed.append(pid)
     return killed
 

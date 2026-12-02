@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import os
 import socket
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -55,7 +54,7 @@ def kill_matching(match) -> list[int]:
         if pid is None or pid == me or not match(cmd):
             continue
         command = ["taskkill", "/F", "/T", "/PID", str(pid)] if os.name == "nt" else ["kill", "-9", str(pid)]
-        subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        stop_stack.PROCESS_MANAGER.run(command, timeout=30)
         killed.append(pid)
     return killed
 
