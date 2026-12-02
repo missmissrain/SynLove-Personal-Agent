@@ -3,8 +3,6 @@
 注册参数baseURL默认 127.0.0.1:8812；默认走既有 /v1/audio/route 的 speak 动作。
 失败抛 RuntimeError，由网关统一上报，不做重试与改投。
 """
-import urllib.error
-
 from kernel.transport.HttpJson import JsonHttpClient
 
 
@@ -24,10 +22,7 @@ class VoiceSender:
             raise RuntimeError("语音正文为空")
         try:
             value = self.client.request_json("POST", "/v1/audio/route", body)
-        except urllib.error.HTTPError as error:
-            detail = error.read().decode("utf-8", "replace")[:160]
-            raise RuntimeError("语音投送失败：HTTP %d %s" % (error.code, detail))
-        except (urllib.error.URLError, OSError, ValueError) as error:
+        except (OSError, ValueError, RuntimeError) as error:
             raise RuntimeError("语音投送失败：" + type(error).__name__)
         if not value.get("ok"):
             raise RuntimeError("语音投送被拒绝：" + str(value.get("state") or "")[:40])

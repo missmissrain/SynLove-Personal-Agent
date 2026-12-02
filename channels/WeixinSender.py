@@ -4,8 +4,6 @@
 失败抛 RuntimeError 并保留管理口返回的原因；不重试、不改道、不伪造成功回执。
 """
 
-import urllib.error
-
 from kernel.transport.HttpJson import JsonHttpClient
 
 
@@ -32,10 +30,7 @@ class WeixinSender:
             payload["user_id"] = target
         try:
             value = self.client.request_json("POST", "/admin/send-text", payload)
-        except urllib.error.HTTPError as error:
-            detail = error.read().decode("utf-8", "replace")[:200]
-            raise RuntimeError("微信投递失败：HTTP %d %s" % (error.code, detail))
-        except (urllib.error.URLError, OSError, ValueError) as error:
+        except (OSError, ValueError, RuntimeError) as error:
             raise RuntimeError("微信投递失败：" + type(error).__name__)
         status = str(value.get("status") or "")
         if status.startswith("failed"):
