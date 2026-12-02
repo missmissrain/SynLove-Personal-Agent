@@ -4,12 +4,13 @@
 由 tools/ApplyIteration.py 在应用补丁后以分离进程启动。
 """
 import argparse
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from kernel.process.ProcessManager import ProcessManager
 LOG = ROOT / "runtime" / "deferred-restart.log"
 
 
@@ -41,9 +42,8 @@ def main():
             lock.unlink()
         except OSError:
             pass
-    code = subprocess.run(["schtasks", "/Run", "/TN", "SynLove-StartNow"],
-                          capture_output=True).returncode
-    log("启动任务返回 %d" % code)
+    result = ProcessManager(ROOT).run(["schtasks", "/Run", "/TN", "SynLove-StartNow"])
+    log("启动任务返回 %d" % result.returncode)
 
 
 if __name__ == "__main__":
