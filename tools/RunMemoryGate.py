@@ -3,10 +3,11 @@
 import glob
 import os
 import shutil
-import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, REPO)
+from kernel.process.ProcessManager import ProcessManager
 TESTS = [
     os.path.join("tests", "MemoryReliabilityTests.mjs"),
     os.path.join("tests", "ProactiveResearchTests.mjs"),
@@ -61,15 +62,16 @@ def main() -> int:
         return 2
     command = [node, "--test", *TESTS]
     print("RUN", " ".join(command), flush=True)
-    result = subprocess.run(command, cwd=REPO, capture_output=True, text=True,
-                            encoding="utf-8", errors="replace")
-    print(result.stdout or "", flush=True)
-    if result.stderr:
-        print(result.stderr, flush=True)
+    result = ProcessManager(REPO).run(command)
+    stdout = (result.stdout or b"").decode("utf-8", "replace")
+    stderr = (result.stderr or b"").decode("utf-8", "replace")
+    print(stdout, flush=True)
+    if stderr:
+        print(stderr, flush=True)
     if result.returncode == 0:
         print("GATE_PASS 记忆与主动研究回归通过")
         return 0
-    annotate("回归失败（exit " + str(result.returncode) + "）：" + summarize((result.stdout or "") + "\n" + (result.stderr or "")))
+    annotate("回归失败（exit " + str(result.returncode) + "）：" + summarize(stdout + "\n" + stderr))
     print("GATE_FAIL 记忆或主动研究回归失败，禁止发布")
     return result.returncode
 
