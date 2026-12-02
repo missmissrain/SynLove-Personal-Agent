@@ -13,7 +13,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 def main(argv: list[str]) -> int:
@@ -26,15 +31,10 @@ def main(argv: list[str]) -> int:
     body = {"text": options.text}
     if options.user:
         body["user_id"] = options.user
-    request = urllib.request.Request(
-        "http://127.0.0.1:%d/inject" % options.port,
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            print("inject ->", response.read().decode("utf-8")[:300])
+        value = JsonHttpClient("http://127.0.0.1:%d" % options.port, timeout=30,
+                               limit=2 * 1024 * 1024).request_json("POST", "/inject", body)
+        print("inject ->", json.dumps(value, ensure_ascii=False)[:300])
     except Exception as error:  # 注入口没开时给一句人话
         print("注入失败：%r" % (error,))
         print("提示：确认链路在跑，且设置了 DSH_WEIXIN_INJECT_PORT（默认 3081）。")
