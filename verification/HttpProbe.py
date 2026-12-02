@@ -5,8 +5,8 @@
 """
 
 import json
-import urllib.error
-import urllib.request
+
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class HttpProbe:
@@ -15,7 +15,8 @@ class HttpProbe:
     def __init__(self, timeout=8):
         """timeout 为默认请求超时；服务器环境带代理变量时必须显式绕过。"""
         self.timeout = timeout
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        self.client = JsonHttpClient(timeout=timeout, limit=4 * 1024 * 1024,
+                                     proxy=False, redirect=True)
 
     def get_json(self, url, timeout=None):
         """url 为目标地址；返回 (status, data, error)，error 为文本或空串。"""
@@ -28,17 +29,24 @@ class HttpProbe:
 
     def _request(self, url, body, headers, timeout):
         """url 为目标地址，body 为字节或 None；返回 (status, data, error)。"""
-        request = urllib.request.Request(url, data=body, headers=headers or {},
-                                         method="POST" if body is not None else "GET")
+        method = "POST" if body is not None else "GET"
         try:
-            with self.opener.open(request, timeout=timeout or self.timeout) as response:
-                raw = response.read()
-                return response.status, self._decode(raw), ""
-        except urllib.error.HTTPError as error:
-            raw = error.read()
-            return error.code, self._decode(raw), "HTTP %d" % error.code
+            raw = self.client.request_bytes(method, url, body=body,
+                                             headers=headers or {},
+                                             timeout=timeout or self.timeout,
+                                             safe_errors=True)
+            return 200, self._decode(raw), ""
         except Exception as error:  # noqa: BLE001 —— 网络类异常统一转成文本
-            return 0, None, "%s: %s" % (type(error).__name__, str(error)[:160])
+            message = str(error)
+            marker = "HTTP "
+            if marker in message:
+                try:
+                    code = int(message.split(marker, 1)[1].split()[0])
+                except (TypeError, ValueError):
+                    code = 0
+                if code:
+                    return code, None, "HTTP %d" % code
+            return 0, None, "%s: %s" % (type(error).__name__, message[:160])
 
     @staticmethod
     def _decode(raw):

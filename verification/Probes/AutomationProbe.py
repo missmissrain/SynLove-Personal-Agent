@@ -8,7 +8,6 @@
 import io
 import json
 import os
-import subprocess
 import time
 
 from verification.ProbeResult import ProbeResult
