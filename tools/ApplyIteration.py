@@ -15,21 +15,29 @@
 import argparse
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
+
 MAINT = ROOT / "runtime" / "nightlyMaintenance"
 ROUNDS = MAINT / "rounds"
 PENDING = MAINT / "pending.json"
+PROCESS_MANAGER = ProcessManager(ROOT)
 
 
 def git(repo, *args, check=True, timeout=900):
     """repo为仓库目录，args为Git参数；返回 CompletedProcess。"""
-    return subprocess.run(["git", *args], cwd=str(repo), capture_output=True, check=check,
-                          timeout=timeout, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    result = PROCESS_MANAGER.run(["git", *args], cwd=repo, timeout=timeout)
+    if check and result.returncode != 0:
+        error = result.stderr.decode("utf-8", "replace") if isinstance(result.stderr, bytes) else str(result.stderr or "")
+        raise RuntimeError("git 命令失败：%s" % error[:500])
+    return result
 
 
 def latest_round(explicit=None):
@@ -83,12 +91,11 @@ def list_pending():
 def restart_stack(seconds=None, reason="应用自动迭代"):
     """seconds为延迟秒数（None 表示立即）；延迟模式用分离进程，保证调用方先拿到返回。"""
     if seconds is not None:
-        flags = 0x00000008 | 0x00000200 | 0x08000000
-        subprocess.Popen([sys.executable, "-X", "utf8",
-                          str(ROOT / "tools" / "DeferredRestart.py"),
-                          "--delay", str(int(seconds)), "--reason", reason],
-                         creationflags=flags, stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, close_fds=True)
+        PROCESS_MANAGER.spawn(ProcessSpec(
+            "deferred-restart-%d" % int(time.time()),
+            [sys.executable, "-X", "utf8", str(ROOT / "tools" / "DeferredRestart.py"),
+             "--delay", str(int(seconds)), "--reason", reason],
+            cwd=ROOT))
         print("重启：已安排 %d 秒后重启实例" % int(seconds))
         return
     sys.path.insert(0, str(ROOT))
@@ -103,7 +110,8 @@ def restart_stack(seconds=None, reason="应用自动迭代"):
             lock.unlink()
         except OSError:
             pass
-    code = subprocess.run(["schtasks", "/Run", "/TN", "SynLove-StartNow"], capture_output=True).returncode
+    code = PROCESS_MANAGER.run(["schtasks", "/Run", "/TN", "SynLove-StartNow"],
+                               cwd=ROOT, timeout=30).returncode
     print("重启：启动任务返回", code)
 
 
