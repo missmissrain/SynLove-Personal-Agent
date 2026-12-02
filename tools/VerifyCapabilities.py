@@ -9,7 +9,6 @@ import argparse
 import io
 import json
 import os
-import subprocess
 import sys
 import time
 
@@ -17,14 +16,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from verification.CapabilityCatalog import CapabilityCatalog  # noqa: E402
+from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+
+
+_PROCESS_MANAGER = ProcessManager(ROOT)
 
 
 def read_git_head():
     """无传入参数；执行 git rev-parse --short HEAD 返回仓库提交号，任何失败都返回空字符串。"""
     try:
-        done = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
-    except (OSError, ValueError, subprocess.SubprocessError):
+        done = _PROCESS_MANAGER.run(["git", "rev-parse", "--short", "HEAD"],
+                                    cwd=ROOT, timeout=10)
+    except (OSError, ValueError):
         return ""
     if done.returncode != 0:
         return ""
