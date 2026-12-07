@@ -53,12 +53,3 @@ class TerminalGateway:
         if not isinstance(reply, dict):
             raise RuntimeError("终端回执格式无效 device=%s kind=%s" % (device, kind))
         return reply
-
-    def devices(self):
-        """无参数；返回设备清单字典列表。"""
-        from services.DeviceDirectory import DeviceDirectory
-        return DeviceDirectory(self.root).list_devices()
-
-    def online(self):
-        """无参数；返回在线设备 ID 集合。"""
-        return {str(row.get("id")) for row in self.devices() if row.get("online")}

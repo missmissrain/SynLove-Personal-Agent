@@ -1,16 +1,15 @@
 """终端设备能力探测。
 
 功能：通过终端服务确认设备在线、探针、命令执行、能力声明，以及安卓端只读能力。
-注册参数：root 为仓库根，http 为 HttpProbe，settings 含 terminalConnectionConfig 路径。
-默认参数：无。
+注册参数：root 为仓库根，用于初始化统一终端网关。
 """
 
 import io
 import json
 import os
-import sys
 
-from services.TerminalRepo import TerminalRepo
+from facts.FactsClient import facts_client
+from kernel.terminal.TerminalGateway import TerminalGateway
 from verification.ProbeResult import ProbeResult
 
 TIANXUAN = "tianxuanLaptop"
@@ -20,45 +19,30 @@ ANDROID = "sonyXperia5III"
 class TerminalProbe:
     """终端设备与安卓端能力。"""
 
-    def __init__(self, root, http, settings):
-        """root 为仓库根；http 为 HttpProbe；settings 提供终端连接配置路径。"""
+    def __init__(self, root):
+        """root 为仓库根，提供终端网关与文件探测配置。"""
         self.root = root
-        self.http = http
-        self.settings = settings
-        self.client = self._build_client()
-
-    def _build_client(self):
-        """无参数；用现有 terminalConnection.json 构造客户端，不复制任何凭据状态。"""
-        TerminalRepo(self.root).ensure_importable()
-        from terminalConnection.client.TerminalApiClient import TerminalApiClient
-        return TerminalApiClient(os.path.join(self.root, "config", "terminalConnection.json"))
+        self.gateway = TerminalGateway(root)
 
     def run(self):
-        """无参数；返回终端类 ProbeResult 列表。"""
-        results = []
-        devices = self._devices()
-        results.append(devices[0])
-        online = devices[1]
-        results.extend(self._desktop_cases(online))
-        results.append(self._file_case(online))
-        results.extend(self._android_cases(online))
-        return results
+        """无参数。用同一份设备事实决定探测目标及其能力。"""
+        summary, devices = self._devices()
+        online = {key: row["online"] for key, row in devices.items()}
+        return [summary, *self._desktop_cases(online, devices.get(TIANXUAN, {}).get("capabilities") or []),
+                self._file_case(online), *self._android_cases(online)]
 
     def _devices(self):
-        """无参数；返回 (设备总览结果, {设备id: 是否在线})。"""
+        """无参数。读取 Facts 设备快照，失败时返回明确的未知结论。"""
         try:
-            data = self.client.request_json("GET", "/v1/devices")
-        except Exception as error:  # noqa: BLE001
+            rows = facts_client().devices()["devices"]
+            devices = {row["id"]: row for row in rows if type(row.get("online")) is bool}
+        except Exception as error:
             return ProbeResult("terminal-devices", "终端设备在线", False,
-                               "%s: %s" % (type(error).__name__, str(error)[:160]), category="终端"), {}
-        value = data.get("value", data)
-        items = value.get("devices", value) if isinstance(value, dict) else value
-        online = {item.get("id"): bool(item.get("online")) for item in items}
-        names = ["%s=%s" % (item.get("id"), "在线" if item.get("online") else "离线") for item in items]
-        ok = online.get(TIANXUAN, False)
-        result = ProbeResult("terminal-devices", "终端设备在线", ok, "；".join(names),
-                             {"online": online}, category="终端")
-        return result, online
+                               "设备状态待确认：" + type(error).__name__, category="终端"), {}
+        online = {key: row["online"] for key, row in devices.items()}
+        names = ["%s=%s" % (key, "在线" if state else "离线") for key, state in online.items()]
+        return ProbeResult("terminal-devices", "终端设备在线", online.get(TIANXUAN, False),
+                           "；".join(names), {"online": online}, category="终端"), devices
 
     def _file_case(self, online):
         """online 为设备在线字典；上传校验文件并用远端哈希核对，验证文件传输能力。"""
@@ -66,7 +50,7 @@ class TerminalProbe:
         import tempfile
         import time as _time
         if not online.get(TIANXUAN):
-            return ProbeResult("terminal-file", "文件传输", False, "设备离线", skipped=True, category="终端")
+            return ProbeResult("terminal-file", "文件传输", False, "设备离线或状态待确认", skipped=True, category="终端")
         try:
             config = json.loads(io.open(os.path.join(self.root, "config", "nightlyMaintenance.json"),
                                         encoding="utf-8-sig").read())
@@ -90,11 +74,11 @@ class TerminalProbe:
             return ProbeResult("terminal-file", "文件传输与完整性", False,
                                "%s: %s" % (type(error).__name__, str(error)[:160]), category="终端")
 
-    def _desktop_cases(self, online):
-        """online 为设备在线字典；返回天选笔记本的探针、命令与能力声明结果。"""
+    def _desktop_cases(self, online, caps):
+        """online 为设备状态，caps 为同一快照里的能力列表。"""
         results = []
         if not online.get(TIANXUAN):
-            results.append(ProbeResult("terminal-probe", "天选设备探针", False, "设备离线",
+            results.append(ProbeResult("terminal-probe", "天选设备探针", False, "设备离线或状态待确认",
                                        skipped=True, category="终端"))
             return results
         reply = self._call(TIANXUAN, {"type": "probe"})
@@ -105,32 +89,17 @@ class TerminalProbe:
         results.append(ProbeResult("terminal-cmd", "天选命令执行", reply.get("exitCode") == 0,
                                    "exitCode=%s" % reply.get("exitCode"),
                                    {"reply": json.dumps(reply, ensure_ascii=False)[:220]}, category="终端"))
-        caps = self._capabilities(TIANXUAN)
         need = ("coding.opencode", "file.stream", "music.play", "device.probe")
         missing = [item for item in need if item not in caps]
         results.append(ProbeResult("terminal-capabilities", "天选能力声明", not missing,
                                    "缺失=%s" % (missing or "无"), {"caps": caps[:12]}, category="终端"))
         return results
 
-    def _capabilities(self, device):
-        """device 为设备 id；返回该设备声明的能力列表。"""
-        try:
-            data = self.client.request_json("GET", "/v1/devices")
-        except Exception:
-            return []
-        value = data.get("value", data)
-        items = value.get("devices", value) if isinstance(value, dict) else value
-        for item in items:
-            if item.get("id") == device:
-                caps = item.get("capabilities") or []
-                return json.loads(caps) if isinstance(caps, str) else caps
-        return []
-
     def _android_cases(self, online):
         """online 为设备在线字典；返回安卓端只读能力结果。"""
         if not online.get(ANDROID):
             return [ProbeResult("android-online", "安卓终端在线保持", False,
-                                "设备当前离线（前台服务未心跳），见 devices.sqlite lastSeen",
+                                "设备当前离线" if ANDROID in online else "设备状态待确认",
                                 category="安卓")]
         results = [ProbeResult("android-online", "安卓终端在线保持", True, "在线", category="安卓")]
         cases = (
@@ -163,13 +132,9 @@ class TerminalProbe:
     def _call(self, device, command):
         """device 为设备 id，command 为命令体；返回回执字典，异常时返回错误字典。"""
         try:
-            reply = self.client.execute_command(device, command, wait_seconds=45)
-            return reply if isinstance(reply, dict) else {"ok": False, "reply": str(reply)[:200]}
-        except Exception as error:  # noqa: BLE001
-            body = ""
-            if hasattr(error, "read"):
-                try:
-                    body = error.read().decode("utf-8", "replace")[:200]
-                except Exception:
-                    body = ""
-            return {"ok": False, "error": "%s: %s %s" % (type(error).__name__, str(error)[:120], body)}
+            kind = command["type"]
+            if "params" in command:
+                return self.gateway.dispatch(device, kind, command["params"], nested=True)
+            return self.gateway.dispatch(device, kind, command)
+        except (OSError, RuntimeError, ValueError) as error:
+            return {"ok": False, "error": str(error)[:200]}

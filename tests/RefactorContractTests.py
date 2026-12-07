@@ -10,8 +10,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from rehearsal.UsageInference import UsageInference
-from services.DeviceDirectory import DeviceDirectory
-from kernel.transport.HttpJson import JsonHttpClient
 
 
 def _bridge(root, payload=None):
@@ -22,33 +20,6 @@ def _bridge(root, payload=None):
     path.write_text(json.dumps(payload or {"adminURL": "http://127.0.0.1:17864",
                                            "adminToken": "token"}), encoding="utf-8")
     return path
-
-
-class DeviceDirectoryTests(unittest.TestCase):
-    """设备在线状态必须来自设备管理接口，不读快照文件。"""
-
-    def test_online_ids_from_admin_api(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            _bridge(root)
-            with patch.object(JsonHttpClient, "request_json", return_value={
-                    "ok": True,
-                    "devices": [{"id": "pcOne", "online": True}, {"id": "phone", "online": False}]}):
-                directory = DeviceDirectory(root)
-                self.assertEqual(directory.online_ids(), {"pcOne"})
-                self.assertEqual(len(directory.list_devices()), 2)
-
-    def test_unreachable_returns_empty(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            _bridge(root)
-            with patch.object(JsonHttpClient, "request_json", side_effect=OSError("refused")):
-                self.assertEqual(DeviceDirectory(root).online_ids(), set())
-
-    def test_missing_bridge_raises(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(FileNotFoundError):
-                DeviceDirectory(Path(tmp)).online_ids()
 
 
 class UsageInferenceOnlineTests(unittest.TestCase):

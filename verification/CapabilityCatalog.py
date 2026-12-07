@@ -33,7 +33,7 @@ class CapabilityCatalog:
             MemoryProbe(self.root, self.http, self.settings),
             PluginProbe(self.root, self.http, self.settings),
             VoiceProbe(self.root, self.http, self.settings, deep=self.deep),
-            TerminalProbe(self.root, self.http, self.settings),
+            TerminalProbe(self.root),
             AutomationProbe(self.root, self.http, self.settings),
         ]
 
