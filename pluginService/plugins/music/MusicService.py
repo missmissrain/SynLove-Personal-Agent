@@ -6,6 +6,8 @@ config/musicPlayback.json。API 与播放器首次调用时才创建，失败直
 import json
 from pathlib import Path
 
+from kernel.transport.HttpJson import JsonHttpClient, split_url
+
 
 class MusicService:
     """酷狗音乐的唯一调用出口。"""
@@ -91,15 +93,30 @@ class MusicService:
                     "status": playback.status()}
         raise KeyError("未知动作：" + action)
 
+    def _config(self):
+        """无参数；读取部署配置并应用插件覆盖项。"""
+        path = self.root / "plugins/music/kugou/config/kugou.json"
+        config = json.loads(path.read_text("utf-8-sig")) if path.is_file() else None
+        return {**(config or {}), **self.overrides} if config is not None or self.overrides else None
+
+    def health(self):
+        """无参数；检查配置启用状态和 HTTP 首页，不启动播放器。"""
+        config = self._config()
+        if config is None or config.get("enabled") is False:
+            return False
+        base = config.get("apiBase") or "http://127.0.0.1:3001"
+        url = split_url(base)
+        if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password or url.query or url.fragment:
+            return False
+        status, _ = JsonHttpClient(base, timeout=1.5).request_response("GET", "", accept_errors=True)
+        return 200 <= status < 300
+
     def _ensure(self):
         """无参数；按需创建酷狗 API 与远控播放器。"""
         if self.api is None or self.playback is None:
             from pluginService.plugins.music.client.KugouApi import KugouApi
             from pluginService.plugins.music.client.RemoteMusicPlayback import RemoteMusicPlayback
-            path = self.root / "plugins" / "music" / "kugou" / "config" / "kugou.json"
-            config = json.loads(path.read_text("utf-8-sig")) if path.is_file() else {}
-            config.update(self.overrides)
-            api = KugouApi(self.root, config)
+            api = KugouApi(self.root, self._config() or {})
             playback_path = self.root / "config" / "musicPlayback.json"
             playback_config = (json.loads(playback_path.read_text("utf-8-sig"))
                                if playback_path.is_file() else {})

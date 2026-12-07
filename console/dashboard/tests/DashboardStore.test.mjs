@@ -113,22 +113,6 @@ test('缺数据库不创建文件，查询故障明确给出错误', async t => 
   assert.equal(existsSync(join(f.runtime, 'newsDigest.db')), false)
 })
 
-test('酷狗状态来自实际探测结果，关闭功能时不发探测请求', async t => {
-  const f = fixture(t)
-  const config = join(f.root, 'kugou', 'config')
-  mkdirSync(config, { recursive: true })
-  const file = join(config, 'kugou.json')
-  writeFileSync(file, JSON.stringify({ enabled: true, apiBase: 'http://music.example.test' }))
-  let calls = 0
-  f.store.musicProbe = async url => { calls++; assert.equal(url.hostname, 'music.example.test'); return true }
-  assert.equal((await f.store.music_channel()).status, 'connected')
-  f.store.musicProbe = async () => { throw new Error('offline') }
-  assert.equal((await f.store.music_channel()).status, 'offline')
-  writeFileSync(file, JSON.stringify({ enabled: false }))
-  assert.equal((await f.store.music_channel()).status, 'disabled')
-  assert.equal(calls, 1)
-})
-
 test('Facts 未装配时设备状态显示待确认', async t => {
   const f = fixture(t)
   delete f.store.facts

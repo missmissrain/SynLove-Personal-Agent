@@ -38,6 +38,10 @@ class Plugin:
                 raise ValueError("未知音乐动作：" + str(action))
             return self.service.call(action, payload or {})
 
+    def health(self):
+        """无参数；只探测音乐 API 可达性。"""
+        return self.service.health()
+
     def actions(self):
         """无参数；返回旧 HTTP 目录的动作。"""
         return self.service.actions()

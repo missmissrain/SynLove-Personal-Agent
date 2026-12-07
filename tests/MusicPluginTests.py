@@ -9,6 +9,8 @@ import tempfile
 import threading
 import time
 import unittest
+from functools import partial
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -16,6 +18,7 @@ from unittest.mock import Mock, patch
 from kernel.transport.HttpJson import JsonHttpClient
 from pluginService.plugins.music.Plugin import Plugin
 from pluginService.service.PluginService import PluginService
+from pluginService.service.PluginHttpHandler import PluginHttpHandler
 from plugins.music.kugou.mcp.kugouMcp import main as kugou_stdio
 
 
@@ -41,6 +44,45 @@ class MusicPluginTests(unittest.TestCase):
         """未登记动作必须在调用业务对象前失败。"""
         with self.assertRaises(ValueError):
             Plugin(service=SimpleNamespace()).handle("download", {})
+
+    def test_health_checks_upstream_without_initializing_playback(self):
+        """用真实 HTTP 验证音乐探活、禁用状态和失败，无需初始化播放器。"""
+        calls = []
+
+        class Upstream(BaseHTTPRequestHandler):
+            """复刻音乐服务首页。"""
+
+            def do_GET(self):
+                """记录访问后返回测试状态码。"""
+                calls.append(self.path)
+                self.send_response(self.server.upstream_status)
+                self.end_headers()
+
+        with tempfile.TemporaryDirectory() as folder, HTTPServer(("127.0.0.1", 0), Upstream) as upstream:
+            plugin = Plugin(folder, config={"apiBase": f"http://127.0.0.1:{upstream.server_port}"})
+            app = SimpleNamespace(plugin=lambda name: plugin if name == "music" else None)
+            handler = partial(PluginHttpHandler, service=SimpleNamespace(app=app))
+            with HTTPServer(("127.0.0.1", 0), handler) as server:
+                threads = [threading.Thread(target=item.serve_forever) for item in (upstream, server)]
+                for thread in threads:
+                    thread.start()
+                try:
+                    client = JsonHttpClient(f"http://127.0.0.1:{server.server_port}")
+                    for upstream_status, expected in ((200, 200), (503, 503)):
+                        upstream.upstream_status = upstream_status
+                        status, raw = client.request_response("GET", "/health/music", accept_errors=True)
+                        self.assertEqual(status, expected)
+                        self.assertEqual(json.loads(raw)["plugin"], "music")
+                    plugin.service.overrides["enabled"] = False
+                    status, _ = client.request_response("GET", "/health/music", accept_errors=True)
+                    self.assertEqual(status, 503)
+                    self.assertEqual(calls, ["/", "/"])
+                    self.assertIsNone(plugin.service.playback)
+                finally:
+                    for item in (upstream, server):
+                        item.shutdown()
+                    for thread in threads:
+                        thread.join()
 
     def test_legacy_http_and_stdio_use_same_playback_instance(self):
         """无参数；真实回环 HTTP 验证旧 stdio、旧 HTTP 与公共 MCP 共用播放实例。"""

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Agent 控制台 · 本地服务。
  *
  * 只绑 127.0.0.1，不对外网开放；零第三方依赖（Node 内置模块）。
@@ -125,22 +125,22 @@ async function probe_model_services() {
 // ── Codex 连接器探活 ─────────────────────────────────────────────────────────
 
 /** codex 探活结果缓存：CLI 版本不会秒变，60 秒内复用，避免每次刷新都拉起进程。 */
-let codex_probe_cache = { at: 0, value: null }
+const codex_probe_cache = { at: 0, value: null }
 
-/** 无参数。通过编码插件读取 Codex 版本探测结果，缓存一分钟。 */
-async function probe_codex_connector() {
+/** plugin/name 与两种说明用于服务卡。cache 可选，启用时缓存一分钟。 */
+async function probe_plugin(plugin, name, readyDetail, unavailableDetail, cache = null) {
   const now = Date.now()
-  if (codex_probe_cache.value && now - codex_probe_cache.at < 60_000) return codex_probe_cache.value
-  const status = { name: 'CODEX', port: null, up: false, available: false,
-    readiness: 'unavailable', detail: '编码插件版本探测暂不可用' }
+  if (cache?.value && now - cache.at < 60_000) return cache.value
+  const status = { name, port: null, up: false, available: false,
+    readiness: 'unavailable', detail: unavailableDetail }
   try {
     const { client } = dashboard.endpoint('plugins')
-    const result = await client.request('GET', '/health/coding')
-    if (result.service === 'plugins' && result.plugin === 'coding' && result.ok === true) {
-      Object.assign(status, { up: true, available: true, readiness: 'running', detail: 'Codex 版本查询通过' })
+    const result = await client.request('GET', '/health/' + plugin)
+    if (result.service === 'plugins' && result.plugin === plugin && result.ok === true) {
+      Object.assign(status, { up: true, available: true, readiness: 'running', detail: readyDetail })
     }
   } catch { /* 插件不可用时保持当前失败状态。 */ }
-  codex_probe_cache = { at: now, value: status }
+  if (cache) Object.assign(cache, { at: now, value: status })
   return status
 }
 
@@ -1301,16 +1301,10 @@ const api = {
       return { port: item.port, name: item.name, up: probe.up, detail: probe.detail }
     }))
     services.push(...await probe_model_services())
-    services.push(await probe_codex_connector())
-    const music = await dashboard.music_channel()
-    services.push({
-      name: 'KUGOU',
-      port: null,
-      up: music.status === 'connected',
-      available: music.status === 'connected',
-      readiness: music.status === 'connected' ? 'running' : 'unavailable',
-      detail: music.detail,
-    })
+    services.push(...await Promise.all([
+      probe_plugin('coding', 'CODEX', 'Codex 版本查询通过', '编码插件版本探测暂不可用', codex_probe_cache),
+      probe_plugin('music', 'KUGOU', 'KuGouMusicApi 服务可连接', '音乐插件暂不可用'),
+    ]))
     let outbox = []
     let deliveries = 0
     let state_available = false

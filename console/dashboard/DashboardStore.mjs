@@ -1,6 +1,6 @@
 /**
  * DashboardStore：只读汇总后台动态、用户提醒、主动服务任务和既有微信/QQ 消费者状态。
- * 构造参数 project：链路根目录；tasks：主动任务查询器；musicProbe：可选的音乐服务测试探针。
+ * 构造参数 project：链路根目录；tasks：主动任务查询器。
  * 默认每 60 秒缓存主动服务任务；不创建连接器、不修改业务库。
  */
 import { readFileSync } from 'node:fs'
@@ -10,10 +10,9 @@ import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
 export class DashboardStore {
   /** 参数 options：项目根目录、状态目录和可选依赖；初始化仅用于展示的读取游标与缓存。 */
-  constructor({ project, tasks, musicProbe, facts, env = process.env, fetcher = fetch } = {}) {
+  constructor({ project, tasks, facts, env = process.env, fetcher = fetch } = {}) {
     this.project = project
     this.tasks = tasks ?? (() => this.proactive_tasks())
-    this.musicProbe = musicProbe
     this.facts = facts
     this.env = env
     this.fetcher = fetcher
@@ -41,26 +40,6 @@ export class DashboardStore {
       return { id, tab: id, name, status, label: labels[status],
         detail: states ? labels[status] : '通道事实服务暂不可用' }
     })
-  }
-
-  /** 无参数；探测已配置的酷狗 API 首页，只读请求不启动服务、不登录、不播放音乐。 */
-  async music_channel() {
-    const row = { id: 'kugou', tab: 'agent', name: '酷狗音乐', status: 'offline', label: '未连接', detail: '音乐服务暂不可用' }
-    const cfg = this.read_json(join(this.project, 'kugou', 'config', 'kugou.json'), null)
-    if (!cfg) return { ...row, status: 'unconfigured', label: '未配置', detail: '尚未配置音乐服务' }
-    if (cfg.enabled === false) return { ...row, status: 'disabled', label: '未启用', detail: '音乐功能已关闭' }
-    try {
-      const url = new URL(cfg.apiBase || 'http://127.0.0.1:3001')
-      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) return row
-      let up
-      if (this.musicProbe) up = await this.musicProbe(url)
-      else {
-        const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(1500) })
-        up = response.ok
-        await response.body?.cancel()
-      }
-      return up ? { ...row, status: 'connected', label: '已连接', detail: 'KuGouMusicApi 服务可连接' } : row
-    } catch { return row }
   }
 
   /** 无参数；通过公共传输只读主动服务登记状态，不查询Windows任务或推测计划。 */

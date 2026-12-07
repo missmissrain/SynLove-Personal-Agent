@@ -40,7 +40,7 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         if path == "/health":
             return self._reply(200, {"ok": True, "service": "plugins",
                                     "count": len(self.service.mcp.app.loader.enabled())})
-        if path in ("/health/crawler", "/health/coding"):
+        if path in ("/health/crawler", "/health/coding", "/health/music"):
             name = path.rsplit("/", 1)[1]
             try:
                 ready = self.service.app.plugin(name).health() is True
