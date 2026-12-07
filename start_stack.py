@@ -11,7 +11,8 @@
 """
 
 from __future__ import annotations
-from services.ProjectPaths import model_config
+from services.QqCredentials import QqCredentials
+from services.ProjectPaths import model_config, model_config_dir
 
 import json
 import os
@@ -37,7 +38,7 @@ HARNESS_ROOT = PROJECT_ROOT / "backend"
 HARNESS_SCRIPT = PROJECT_ROOT / "config" / "startHarnessBackend.ps1"
 CONFIG_JSON = model_config(PROJECT_ROOT, "modelConfig.json")
 # 密钥单独存放（apiKey / 微信 token / TTS 凭据），启动时合并进内存配置；见 merge_secrets()。
-SECRETS_JSON = model_config(PROJECT_ROOT, "secrets.json")
+SECRETS_JSON = model_config_dir(PROJECT_ROOT) / "secrets.json"
 DSH_HOME = Path(os.environ.get("DSH_HOME") or (PROJECT_ROOT / "runtime" / "dsh"))
 os.environ.setdefault("DSH_HOME", str(DSH_HOME))
 SETTINGS_FILE = DSH_HOME / "settings.yaml"
@@ -122,13 +123,13 @@ def merge_secrets(config: dict) -> dict:
 
     secrets.json 不存在也不报错（只是没有密钥），方便别人拿到代码后自己填。
     """
-    if not SECRETS_JSON.is_file():
-        return config
     try:
-        secrets = json.loads(SECRETS_JSON.read_text(encoding="utf-8"))
+        secrets = json.loads(SECRETS_JSON.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        secrets = {}
     except (OSError, ValueError) as error:
-        print("WARNING: secrets.json 解析失败，本次不注入密钥：" + str(error))
-        return config
+        print("WARNING: secrets.json 解析失败，本次不注入通用密钥：" + type(error).__name__)
+        secrets = {}
 
     for name, block in (secrets.get("providers") or {}).items():
         provider = (config.get("providers") or {}).get(name)
@@ -141,10 +142,10 @@ def merge_secrets(config: dict) -> dict:
     for field in ("httpApiKey", "accessToken", "appId"):
         if tts_secret.get(field):
             config.setdefault("tts", {})[field] = tts_secret[field]
-    # QQ 官方机器人凭据（可选通道）：secrets.json 的 qq 段。
-    qq_secret = secrets.get("qq") or {}
-    if qq_secret.get("appId") and qq_secret.get("clientSecret"):
-        config["qq"] = {"appId": str(qq_secret["appId"]), "clientSecret": str(qq_secret["clientSecret"])}
+    # QQ 凭据来自通道保存的专用文件，旧配置仍可读取。
+    qq_secret = QqCredentials(PROJECT_ROOT).read()
+    if qq_secret:
+        config["qq"] = qq_secret
     return config
 
 

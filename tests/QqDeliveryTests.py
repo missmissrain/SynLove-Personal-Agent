@@ -82,6 +82,43 @@ class QqDeliveryTests(unittest.TestCase):
                 self.assertEqual(result["bot"], {"id": "bot", "username": "测试", "share_url": "https://example.test/bot"})
                 self.assertEqual(official.return_value.request_json.call_count, 2)
 
+    def test_save_credentials_via_gateway_preserves_old_settings(self):
+        """随机端口验证旧配置兼容、HTTP 更新和独立文件原子写入。"""
+        from services.QqCredentials import QqCredentials
+        import time
+        with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
+            root = Path(folder)
+            store = QqCredentials(root)
+            store.legacy.parent.mkdir()
+            original = json.dumps({"qq": {"appId": "old", "clientSecret": "old"}, "weixin": {"token": "fixture"}})
+            store.legacy.write_text(original, encoding="utf-8")
+            self.assertEqual(store.read()["appId"], "old")
+            gateway = GatewayService(root, port=0).start()
+            deadline = time.monotonic() + 3
+            while gateway.server is None and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertIsNotNone(gateway.server)
+            try:
+                client = JsonHttpClient(f"http://127.0.0.1:{gateway.server.server_port}")
+                body = {"appId": " new ", "clientSecret": " fixture "}
+                path = "/v1/qq/bot"
+                status, _ = client.request_response("POST", path, json.dumps(body).encode(),
+                    headers={"Origin": "https://example.test"}, accept_errors=True)
+                self.assertEqual(status, 403)
+                self.assertFalse(store.path.exists())
+                result = client.request_json("POST", path, body)
+                self.assertEqual(set(result), {"ok", "note"})
+                self.assertEqual(store.read(), {"appId": "new", "clientSecret": "fixture"})
+                self.assertEqual(store.legacy.read_text(encoding="utf-8"), original)
+                with patch("kernel.storage.AtomicJson.os.replace", side_effect=PermissionError):
+                    with self.assertRaises(PermissionError):
+                        store.save({"appId": "second", "clientSecret": "fixture"})
+                self.assertEqual(store.read(), {"appId": "new", "clientSecret": "fixture"})
+                self.assertEqual(list(root.glob(".qqCredentials-*")), [])
+            finally:
+                gateway.server.shutdown()
+                gateway.server.server_close()
+
     def test_default_delivery_endpoint_uses_service_catalog(self):
         """通过非默认目录端口构造统一出站路径。"""
         with patch.dict("os.environ", {"SYNLOVE_MESSAGE_URL": ""}), \

@@ -60,8 +60,8 @@ class FactsClient:
         return value
 
     def channel(self, name):
-        """name 为 qq 或 weixin；读取 Facts 服务确认过的通道状态。"""
-        if name not in ("qq", "weixin"):
+        """name 为 qq、weixin 或 connections；读取通道状态。"""
+        if name not in ("qq", "weixin", "connections"):
             raise ValueError("不支持的通道")
         reply = self._request("GET", "/v1/facts/channels/" + name)
         if reply.get("service") != "facts" or reply.get("protocol") != 1:

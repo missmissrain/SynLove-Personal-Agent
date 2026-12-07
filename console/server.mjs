@@ -1163,15 +1163,9 @@ const api = {
     return { png: render_qr_png(String(status.bot.share_url)), ...status }
   },
 
-  /** 保存 QQ 凭据（**写 secrets.json**，与微信 token 同一处）。 */
-  save_qq(body) {
-    const appId = String(body.appId ?? '').trim()
-    const clientSecret = String(body.clientSecret ?? '').trim()
-    if (appId === '' || clientSecret === '') throw new Error('AppID 和 AppSecret 都要填')
-    write_secrets((secrets) => {
-      secrets.qq = { ...secrets.qq, appId, clientSecret }
-    })
-    return { ok: true, note: '已写入 config/secrets.json；重启后端后 QQ 通道生效' }
+  /** body 为 QQ 机器人凭据，交由通道服务保存。 */
+  async save_qq(body) {
+    return dashboard.endpoint('channels').client.request('POST', '/qq/bot', body)
   },
 
   async overview() {
@@ -1864,8 +1858,9 @@ function json(res, status, payload) {
 export const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`)
   if (remote_routes.handle_request(req, res, url)) return
-  if (url.pathname.startsWith('/api/backend') && !remote_routes.check_request(req)) {
-    return json(res, 403, { error: '只允许从本机控制台配置远程连接' })
+  if ((url.pathname.startsWith('/api/backend') || ['/api/qq', '/api/qq/qr'].includes(url.pathname))
+      && !remote_routes.check_request(req)) {
+    return json(res, 403, { error: '只允许从本机控制台访问管理接口' })
   }
   if (service_proxy.handle(req, res, url)) return
 
@@ -1934,7 +1929,7 @@ export const server = createServer((req, res) => {
               return void call.then(send, fail)
             }
             case '/api/weixin/qr': return void api.weixin_qr().then(send, fail)
-            case '/api/qq': return void send(api.save_qq(body))
+            case '/api/qq': return void api.save_qq(body).then(send, fail)
             case '/api/persona': return void send(api.set_persona(body))
             case '/api/tools': return void api.set_tool(body).then(send, fail)
             case '/api/models/context-window': return void send(api.set_context_window(body))

@@ -15,6 +15,7 @@ from kernel.transport.HttpJson import split_url
 
 LOG = logging.getLogger("synlove.message")
 
+from services.QqCredentials import QqCredentials
 from services.ServiceCredential import ServiceCredential
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from channels.AsrSession import AsrSession
@@ -65,17 +66,24 @@ class GatewayService:
                 except OSError:
                     pass
 
+            def _local_qq_request(self):
+                """只接受通道管理客户端的本机请求。"""
+                host = self.headers.get("Host", "").split(":")[0].lower()
+                return host in ("localhost", "127.0.0.1") and not self.headers.get("Origin") and self.client_address[0] == "127.0.0.1"
+
             def do_GET(self):
                 """无参数；健康检查与状态。"""
                 path = split_url(self.path).path
                 if path == "/health":
                     return self._reply(200, {"ok": True, "service": "message-gateway"})
                 if path == "/v1/qq/bot":
-                    host = self.headers.get("Host", "").split(":")[0].lower()
-                    if host not in ("localhost", "127.0.0.1") or self.headers.get("Origin") or self.client_address[0] != "127.0.0.1":
+                    if not self._local_qq_request():
                         return self._reply(403, {"ok": False, "error": "QQ 管理查询仅开放本机"})
-                    bot = OfficialQqSender(service.root / "config/secrets.json", "")
-                    return self._reply(200, bot.bot_status())
+                    try:
+                        bot = OfficialQqSender(service.root / "config/secrets.json", "")
+                        return self._reply(200, bot.bot_status())
+                    except (ValueError, OSError):
+                        return self._reply(503, {"ok": False, "error": "QQ 凭据暂不可读取"})
                 if path == "/v1/activity":
                     activity = getattr(service, "activity", None)
                     busy = bool(activity is not None and activity.is_set())
@@ -103,6 +111,10 @@ class GatewayService:
                 except ValueError:
                     return self._reply(400, {"ok": False, "error": "JSON 无效"})
                 try:
+                    if parsed.path == "/v1/qq/bot":
+                        if not self._local_qq_request() or self.headers.get("Sec-Fetch-Site"):
+                            return self._reply(403, {"ok": False, "error": "QQ 管理写入仅开放本机服务"})
+                        return self._reply(200, QqCredentials(service.root).save(body))
                     if parsed.path == "/v1/notifications":
                         # 先有界读取请求体，避免Windows关闭未读请求时复位连接丢失401；鉴权前不访问Facts。
                         cfg = service.notification_config

@@ -6,7 +6,14 @@ from datetime import datetime
 from pathlib import Path
 
 from services.RuntimePaths import RuntimePaths
+from services.QqCredentials import QqCredentials
 
+PROBE_TYPES = {
+    "qq.gateway": "qq", "qq.health": "qqHealth",
+    "turn.begin": "turnStarted", "turn.start": "turnStarted",
+    "turn.done": "turnFinished", "turn.end": "turnFinished",
+    "poll.network_error": "weixinNetwork", "poll.long_poll_timeout": "weixinNetwork",
+}
 
 class ChannelConnections:
     """在 Facts 内合并租约、网关进程与最近探针，向界面发布连接结论。"""
@@ -39,16 +46,32 @@ class ChannelConnections:
             try:
                 row = json.loads(line)
                 event = row.get("event", "")
-                channel = "qq" if event == "qq.gateway" else None
+                channels = [PROBE_TYPES[event]] if event in PROBE_TYPES else []
                 if row.get("scope") == "ingress" and event.startswith("poll."):
-                    channel = "weixin"
-                if channel:
+                    channels.append("weixin")
+                if channels:
                     stamp = datetime.fromisoformat(row["at"].replace("Z", "+00:00")).timestamp()
-                    if stamp >= latest.get(channel, (0, None))[0]:
-                        latest[channel] = (stamp, row)
+                    for channel in channels:
+                        if stamp >= latest.get(channel, (0, None))[0]:
+                            latest[channel] = (stamp, row)
             except (ValueError, TypeError, AttributeError, KeyError):
                 continue
         return latest
+
+    def _qq_recovery(self, pid, health, now):
+        """pid 为网关登记进程，health 为协议心跳，now 为当前秒数。"""
+        if pid is None:
+            return ""
+        reported = health.get("pid")
+        try:
+            current = now * 1000 <= float(health.get("expires_at") or 0) + 60000
+        except (TypeError, ValueError):
+            current = False
+        if self.alive(pid):
+            return "QQ 协议心跳已过期" if reported == pid and not current else ""
+        if current and isinstance(reported, int) and self.alive(reported):
+            return ""
+        return f"QQ 网关进程不在（pid={pid}）"
 
     def snapshot(self):
         """返回微信鉴权与轮询结论、QQ 网关连接结论，不暴露底层记录。"""
@@ -77,17 +100,30 @@ class ChannelConnections:
                     wx = "connected"
         try:
             pid = int(self.paths.qq_lock.read_text(encoding="utf-8").strip())
-        except (OSError, ValueError):
+        except FileNotFoundError:
             pid = None
-        credentials = secrets.get("qq") or {}
-        if not (credentials.get("appId") and credentials.get("clientSecret")):
+        except (OSError, ValueError):
+            pid = 0
+        health = evidence.get("qqHealth", (0, {}))[1].get("data") or {}
+        recovery = self._qq_recovery(pid, health if isinstance(health, dict) else {}, now)
+        try:
+            configured = bool(QqCredentials(self.root).read())
+        except (OSError, ValueError):
+            configured = None
+        if configured is False:
             qq = "unconfigured"
-        elif not self.alive(pid):
+        elif configured and not self.alive(pid):
             qq = "offline"
-        elif live and pid == lease.get("pid") and "qq" in evidence:
+        elif configured and live and pid == lease.get("pid") and "qq" in evidence:
             stamp, row = evidence["qq"]
             if start <= stamp <= now:
                 message = str((row.get("data") or {}).get("message", ""))
                 qq = "connected" if message == "gateway READY" or any(
                     word in message for word in ("心跳已确认", "已连接")) else "reconnecting"
-        return {"weixin": wx, "qq": qq}
+        last_poll = evidence.get("weixin", (0, None))[0]
+        last_network = evidence.get("weixinNetwork", (0, None))[0]
+        stalled = last_poll if last_poll and now - last_poll > 300 and now - last_network >= 900 else None
+        began = evidence.get("turnStarted", (0, None))[0]
+        ended = evidence.get("turnFinished", (0, None))[0]
+        return {"weixin": wx, "qq": qq, "qqRecovery": recovery, "weixinStalledSince": stalled,
+                "turnInFlight": began > ended and 0 <= now - began <= 45 * 60}

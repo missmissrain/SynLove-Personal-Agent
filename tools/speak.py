@@ -30,7 +30,7 @@ from kernel.transport.HttpJson import JsonHttpClient
 from services.ServiceClient import ServiceClient
 from services.ModelHub import ModelHub
 LOG = ROOT / "runtime" / "tts-service.log"
-SECRETS = ROOT / "config" / "secrets.json"
+
 NEWS_CONFIG = ROOT / "newsDigest" / "config" / "newsDigest.json"
 FFMPEG = os.environ.get("FFMPEG") or "ffmpeg"
 
@@ -75,16 +75,9 @@ def send_qq_voice(path):
     openid = qq_owner_openid()
     if openid == "":
         raise RuntimeError("找不到 QQ 收件人 openid（newsDigest.json 的 push.userOpenid）")
-    secrets = json.loads(SECRETS.read_text(encoding="utf-8-sig"))
-    qq = secrets.get("qq") or {}
-    if not qq.get("appId") or not qq.get("clientSecret"):
-        raise RuntimeError("secrets.json 缺 qq.appId / qq.clientSecret")
-
-    client = JsonHttpClient("", timeout=20, proxy=True, limit=8 * 1024 * 1024)
-    token = client.request_json("POST", "https://api.bot.qq.com/app/getAppAccessToken",
-                                {"appId": str(qq["appId"]), "clientSecret": str(qq["clientSecret"])}).get("access_token")
-    if not token:
-        raise RuntimeError("获取 QQ access_token 失败")
+    from channels.OfficialQqSender import OfficialQqSender
+    from services.QqCredentials import QqCredentials
+    token = OfficialQqSender.token_for(QqCredentials(ROOT).read(), proxy=True)
 
     payload = {
         "file_type": 3,

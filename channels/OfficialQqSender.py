@@ -1,7 +1,7 @@
 """QQ 主动推送：把一条文本发给指定用户（QQ 官方机器人接口）。
 
 职责：
-- 用 config/secrets.json 里的 qq.appId/clientSecret 换 access_token（每次运行现换，2 小时有效期）；
+- 从统一 QQ 凭据入口读取 AppID 和 AppSecret，发送前换取 access_token。
 - POST /v2/users/{openid}/messages，**不带 msg_id** → 走主动消息（不受"刚聊过"的窗口限制）；
 - 主动消息失败且配置允许时，自动用 `is_wakeup=true` 再试一次（长期静默时的官方召回通道）；
 - 返回结构化结果，供上层写库与日志。
@@ -14,6 +14,7 @@
 import json
 from pathlib import Path
 
+from services.QqCredentials import QqCredentials
 from kernel.transport.HttpJson import JsonHttpClient, encode_json, path_segment
 
 TOKEN_URL = "https://api.bot.qq.com/app/getAppAccessToken"
@@ -37,16 +38,15 @@ class OfficialQqSender:
 
     def read_credentials(self):
         """读取所属 QQ 配置，缺少文件时返回空对象。"""
-        return (json.loads(self.secrets_path.read_text(encoding="utf-8-sig")).get("qq") or {}
-                if self.secrets_path.is_file() else {})
+        return QqCredentials(self.secrets_path.parent.parent, self.secrets_path).read()
 
     @staticmethod
-    def token_for(qq):
-        """qq 为机器人凭据；换取访问令牌。"""
-        if not qq.get("appId") or not qq.get("clientSecret"):
-            raise RuntimeError("secrets.json 缺 qq.appId / qq.clientSecret")
-        data = JsonHttpClient(timeout=20, token=None).request_json(
-            "POST", TOKEN_URL, {"appId": str(qq["appId"]), "clientSecret": str(qq["clientSecret"])})
+    def token_for(qq, proxy=False):
+        """qq 为机器人凭据，proxy 控制是否沿用系统代理。"""
+        if not qq:
+            raise RuntimeError("QQ 凭据缺少 AppID 或 AppSecret")
+        data = JsonHttpClient(timeout=20, token=None, proxy=proxy).request_json(
+            "POST", TOKEN_URL, qq)
         token = data.get("access_token")
         if not token:
             raise RuntimeError("QQ 响应缺少访问令牌")
@@ -55,9 +55,9 @@ class OfficialQqSender:
     def bot_status(self):
         """无参数；仅返回官方机器人身份和加入链接。"""
         qq = self.read_credentials()
-        if not (qq.get("appId") and qq.get("clientSecret")):
+        if not qq:
             return {"configured": False, "note": "还没填 AppID / AppSecret"}
-        result = {"configured": True, "appId": str(qq["appId"])}
+        result = {"configured": True, "appId": qq["appId"]}
         try:
             token = self.token_for(qq)
             info = JsonHttpClient(timeout=10, token=None).request_json(

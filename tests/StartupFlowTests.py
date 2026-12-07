@@ -17,6 +17,33 @@ from services.StartupState import StartupState
 class StartupFlowTests(unittest.TestCase):
     """验证暂停消费、取消竞态与云端启动不等待可选服务。"""
 
+    def test_startup_reads_qq_credentials_without_shared_secrets_file(self):
+        """独立 QQ 凭据可从正常启动的合并入口读取。"""
+        from services.QqCredentials import QqCredentials
+
+        with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
+            root = Path(folder)
+            store = QqCredentials(root, root / "secrets.json")
+            store.save({"appId": "fixture-id", "clientSecret": "fixture-secret"})
+            with patch.object(start_stack, "PROJECT_ROOT", root), patch.object(start_stack, "SECRETS_JSON", store.legacy):
+                self.assertEqual(start_stack.merge_secrets({})["qq"], store.read())
+                store.legacy.write_text("{", encoding="utf-8")
+                self.assertEqual(start_stack.merge_secrets({})["qq"], store.read())
+
+    def test_startup_preserves_project_qq_credentials_with_invalid_deployment_qq(self):
+        """部署配置的 QQ 段无效时，仍可读取历史项目配置的数字 AppID。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            deployment = root / "secrets.json"
+            deployment.write_text('{"qq": ["invalid"]}', encoding="utf-8")
+            legacy = root / "config" / "secrets.json"
+            legacy.parent.mkdir()
+            legacy.write_text('{"qq": {"appId": 123, "clientSecret": "fixture", "other": true}}', encoding="utf-8")
+            with patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}), \
+                 patch.object(start_stack, "PROJECT_ROOT", root), patch.object(start_stack, "SECRETS_JSON", deployment):
+                self.assertEqual(start_stack.merge_secrets({})["qq"],
+                                 {"appId": "123", "clientSecret": "fixture"})
+
     def test_old_stop_is_consumed_only_on_success(self):
         """无参数；旧暂停仅在显式确认启动成功时清理。"""
         with tempfile.TemporaryDirectory() as folder:

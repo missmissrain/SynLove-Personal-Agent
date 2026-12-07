@@ -91,21 +91,63 @@ class FactsChannelTests(unittest.TestCase):
         http = JsonHttpClient("http://127.0.0.1:%d" % self.service.server.server_port)
         path = "/v1/facts/channels/connections"
 
-        def publish(poll, gateway=None):
-            """poll 与 gateway 为本轮测试事件，重写文件以覆盖日志轮转。"""
+        def publish(poll, gateway=None, expiry=None):
+            """poll、gateway 与 expiry 分别模拟轮询、连接和 QQ 心跳。"""
             at = datetime.now(timezone.utc).isoformat()
             rows = [{"event": poll, "scope": "ingress", "at": at}]
             if gateway:
                 rows.append({"event": "qq.gateway", "at": at, "data": {"message": gateway}})
+            if expiry is not None:
+                rows.append({"event": "qq.health", "at": at,
+                             "data": {"pid": os.getpid(), "expires_at": expiry}})
             connections.probe.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
         publish("poll.idle", "gateway READY")
-        self.assertEqual(http.request_json("GET", path)["value"], {"weixin": "connected", "qq": "connected"})
+        self.assertEqual(http.request_json("GET", path)["value"],
+                         {"weixin": "connected", "qq": "connected", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False})
         publish("poll.auth_required", "gateway 断开")
-        self.assertEqual(http.request_json("GET", path)["value"], {"weixin": "auth", "qq": "reconnecting"})
+        self.assertEqual(http.request_json("GET", path)["value"],
+                         {"weixin": "auth", "qq": "reconnecting", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False})
         publish("poll.idle")
         lease["heartbeat_at"] -= 300_000
-        self.assertEqual(http.request_json("GET", path)["value"], {"weixin": "offline", "qq": "unknown"})
+        self.assertEqual(http.request_json("GET", path)["value"],
+                         {"weixin": "offline", "qq": "unknown", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False})
+        publish("poll.idle", expiry=(time.time() - 120) * 1000)
+        self.assertEqual(self.client.channel("connections")["qqRecovery"], "QQ 协议心跳已过期")
+        connections.paths.qq_lock.write_text("0", encoding="utf-8")
+        publish("poll.idle", expiry=(time.time() + 30) * 1000)
+        self.assertEqual(self.client.channel("connections")["qqRecovery"], "")
+        self.assertEqual(connections.paths.qq_lock.read_text(encoding="utf-8"), "0")
+        publish("poll.idle", expiry=(time.time() - 120) * 1000)
+        self.assertTrue(self.client.channel("connections")["qqRecovery"])
+        from tools import guardService
+        from unittest.mock import patch
+        with patch.object(guardService, "FactsClient", return_value=self.client), \
+             patch.object(guardService, "network_online", return_value=True), \
+             patch.object(guardService, "restart_stack") as restart:
+            guardService.check_channel_health()
+            restart.assert_called_once_with("QQ 网关进程不在（pid=0）")
+            publish("poll.idle", expiry=(time.time() + 30) * 1000)
+            restart.reset_mock()
+            guardService.check_channel_health()
+            restart.assert_not_called()
+        now = time.time()
+        poll = {"event": "poll.idle", "scope": "ingress",
+                "at": datetime.fromtimestamp(now - 400, timezone.utc).isoformat()}
+        network = {"event": "poll.network_error", "scope": "ingress",
+                   "at": datetime.fromtimestamp(now - 450, timezone.utc).isoformat()}
+        connections.paths.qq_lock.unlink()
+        connections.probe.write_text(json.dumps(poll) + "\n", encoding="utf-8")
+        self.assertAlmostEqual(self.client.channel("connections")["weixinStalledSince"], now - 400, places=4)
+        with connections.probe.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(network) + "\n")
+        self.assertIsNone(self.client.channel("connections")["weixinStalledSince"])
+        with connections.probe.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"event": "turn.begin", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
+        self.assertTrue(self.client.channel("connections")["turnInFlight"])
+        with connections.probe.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"event": "turn.done", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
+        self.assertFalse(self.client.channel("connections")["turnInFlight"])
 
     def test_invalid_channel_rejected_before_http(self):
         """name 为未知通道时立即拒绝，避免形成隐式事实源。"""

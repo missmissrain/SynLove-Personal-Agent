@@ -35,12 +35,12 @@ from kernel.process.ProcessLaunch import console_python  # noqa: E402
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import split_url  # noqa: E402
+from facts.FactsClient import FactsClient
 from facts.weixin.StateRepository import StateRepository  # noqa: E402
 
 PATHS = RuntimePaths(ROOT)
 STATE_DB = PATHS.state
 STATE_REPOSITORY = StateRepository(STATE_DB)
-QQ_LOCK = PATHS.qq_lock
 GUARD_STARTED_AT = time.time()
 LOG = ROOT / "runtime" / "guard-service.log"
 PID_FILE = ROOT / "runtime" / "guard.pid"
@@ -48,7 +48,6 @@ PID_FILE = ROOT / "runtime" / "guard.pid"
 DELIVERY_STUCK_MINUTES = 10
 OUTBOX_SENDING_MINUTES = 5
 OUTBOX_RETRY_MINUTES = 30
-IN_FLIGHT_GRACE_MINUTES = 45
 
 # ── 语义级健康检查（2026-10-30 加）────────────────────────────────────────
 # 事故复盘：harness 进程活着、QQ 网关 READY，但 preset 挂载失败，
@@ -231,89 +230,20 @@ def network_online(timeout: float = 3.0) -> bool:
     _NET_CACHE["ok"] = ok
     return ok
 
-def check_weixin_stall():
-    """微信 ingress 若长时间没有任何 poll 事件，说明链路卡死，重启栈。
-
-    2026-10-30 修的一个盲点：原来只看最后 80 行，而且要求「这 80 行里必须有 poll」才判断。
-    QQ 的事件一多，poll 就被挤出窗口 → has_poll=False → 这项检查等于自动失效，
-    微信真卡死了也不会有人管。现在改成扫最近 800 条，并且只在「窗口里有 poll 事件」
-    时才用时间戳判断（避免刚启动还没开始轮询就误杀）。
-    """
+def check_channel_health():
+    """通过 Facts HTTP 获取通道恢复依据，每轮最多触发一次整栈恢复。"""
+    try:
+        state = FactsClient().channel("connections")
+    except (OSError, ValueError, RuntimeError):
+        return {}
     if not network_online():
-        return
-    probe = ROOT / "runtime" / "weixin-probe.log"
-    if not probe.is_file():
-        return
-    try:
-        lines = probe.read_text(encoding="utf-8", errors="replace").splitlines()[-800:]
-    except OSError:
-        return
-    last_poll = 0.0
-    last_network = 0.0
-    for line in lines:
-        try:
-            item = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if not str(item.get("event", "")).startswith("poll."):
-            continue
-        at = item.get("at")
-        if isinstance(at, str):
-            try:
-                stamp = datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
-            except ValueError:
-                stamp = 0.0
-            if stamp:
-                last_poll = max(last_poll, stamp)
-                # 出口网络的错误重启整栈也没用，留 15 分钟豁免期，避免重启风暴。
-                if str(item.get("event", "")) in {"poll.network_error", "poll.long_poll_timeout"}:
-                    last_network = max(last_network, stamp)
-    if last_network and time.time() - last_network < 900:
-        return
-    if last_poll >= GUARD_STARTED_AT and time.time() - last_poll > 300:
-        restart_stack(f"微信 ingress 静默 {int(time.time() - last_poll)} 秒")
-
-
-def check_qq_gateway():
-    """无参数；核对 QQ 进程及有期限的协议心跳，不能把进程存活当连接正常。"""
-    if not network_online():
-        return
-    if not QQ_LOCK.is_file():
-        return
-    try:
-        pid = int(QQ_LOCK.read_text(encoding="utf-8").strip() or 0)
-    except (OSError, ValueError):
-        pid = 0
-    rows = []
-    try:
-        rows = (ROOT / "runtime" / "weixin-probe.log").read_text(encoding="utf-8", errors="replace").splitlines()[-400:]
-    except OSError:
-        rows = []
-    latest_health = None
-    for line in reversed(rows):
-        try:
-            item = json.loads(line)
-        except ValueError:
-            continue
-        if item.get("event") == "qq.health":
-            latest_health = item.get("data", {})
-            break
-    if pid > 0 and process_alive(pid):
-        if latest_health is not None and latest_health.get("pid") == pid:
-            if time.time() * 1000 > float(latest_health.get("expires_at") or 0) + 60000:
-                restart_stack("QQ 协议心跳已过期")
-        return
-    # 锁文件里的 pid 已退出：先看协议心跳。心跳还活着说明只是锁没刷新，改锁即可。
-    if latest_health is not None:
-        live_pid = int(latest_health.get("pid") or 0)
-        fresh = time.time() * 1000 <= float(latest_health.get("expires_at") or 0) + 60000
-        if live_pid > 0 and fresh and process_alive(live_pid):
-            try:
-                QQ_LOCK.write_text(str(live_pid), encoding="utf-8")
-            except OSError:
-                pass
-            return
-    restart_stack(f"QQ 网关进程不在（pid={pid}）")
+        return state
+    stalled = state.get("weixinStalledSince")
+    if isinstance(stalled, (int, float)) and stalled >= GUARD_STARTED_AT:
+        restart_stack(f"微信 ingress 静默 {int(time.time() - stalled)} 秒")
+    elif state.get("qqRecovery"):
+        restart_stack(state["qqRecovery"])
+    return state
 
 
 def check_gemma_alive():
@@ -435,7 +365,7 @@ def _preset_evidence():
             "preset_detail": "最近 6 小时没有入站，无法验证（不制造假会话去探）"}
 
 
-def check_outbound_health():
+def check_outbound_health(channel_state):
     """对账式心跳：从状态库判「收到了但发不出去」以及「推送失败的具体原因」。
 
     为什么这么设计：主动发一条测试消息会打扰人，而状态库本来就记着每一笔进出：
@@ -465,10 +395,7 @@ def check_outbound_health():
     # 长回合期间，入站已经落库并注入，但模型尚未产生第一条 outbox。
     # 这种状态是“正在处理”，不能误报成“只进不出”。超过宽限期仍无回合结束，
     # 才交给下面的收发对账告警处理。
-    if inbound > 0 and outbound == 0 and _has_in_flight_turn(now_ms):
-        return
-
-    if inbound > 0 and outbound == 0:
+    if inbound > 0 and outbound == 0 and channel_state.get("turnInFlight") is False:
         log(f"疑似「收得到发不出」：30 分钟内入站 {inbound} 条，但零条出站")
         warn_owner("微信这边好像只进不出：最近 30 分钟收到消息但没有发出任何回复。")
 
@@ -481,32 +408,6 @@ def check_outbound_health():
         log(f"推送被平台拒绝 {count} 次，原因：{reason[:120]}")
         warn_owner(f"微信推送连续失败 {count} 次，平台给的原因是：{reason[:120]}")
         return
-
-
-def _has_in_flight_turn(now_ms):
-    """参数 now_ms：当前毫秒；读取探针中的回合边界，判断是否仍有长回合在执行。"""
-    probe = ROOT / "runtime" / "weixin-probe.log"
-    if not probe.is_file():
-        return False
-    try:
-        lines = probe.read_text(encoding="utf-8", errors="replace").splitlines()[-4000:]
-    except OSError:
-        return False
-    latest_begin = 0
-    latest_done = 0
-    for line in lines:
-        try:
-            record = json.loads(line)
-            event = str(record.get("event") or "")
-            at = str(record.get("at") or "")
-            stamp = int(datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() * 1000)
-        except (ValueError, TypeError, json.JSONDecodeError):
-            continue
-        if event in ("turn.begin", "turn.start"):
-            latest_begin = max(latest_begin, stamp)
-        elif event in ("turn.done", "turn.end"):
-            latest_done = max(latest_done, stamp)
-    return latest_begin > latest_done and now_ms - latest_begin <= IN_FLIGHT_GRACE_MINUTES * 60 * 1000
 
 
 def check_inbound_failures():
@@ -618,10 +519,9 @@ def guard_once():
     reset_outbox(now_ms)
     clear_dead_lease()
     check_rsshub()
-    check_weixin_stall()
-    check_qq_gateway()
+    channel_state = check_channel_health()
     check_semantic_health()
-    check_outbound_health()
+    check_outbound_health(channel_state)
     check_inbound_failures()
     check_self_healing()
 

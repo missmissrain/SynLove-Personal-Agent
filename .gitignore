@@ -1,5 +1,7 @@
 ﻿# 保证不进仓库的内容（密钥 / 人格 / 日志 / 真实数据）
 config/secrets.json
+qqCredentials.json
+.qqCredentials-*
 config/secrets.json.bak*
 config/modelConfig.json
 config/modelConfig.json.bak*

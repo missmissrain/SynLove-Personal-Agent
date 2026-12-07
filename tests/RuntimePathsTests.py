@@ -31,14 +31,12 @@ class RuntimePathsTests(unittest.TestCase):
     def test_guard_ignores_poll_events_from_before_its_start(self):
         """旧运行日志中的静默不能让新实例刚启动就进入恢复流程。"""
         from tools import guardService as guard
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "runtime").mkdir()
-            (root / "runtime/weixin-probe.log").write_text(
-                json.dumps({"event": "poll.idle", "at": "2020-01-01T00:00:00Z"}) + "\n", encoding="utf-8")
-            with patch.object(guard, "ROOT", root), patch.object(guard, "restart_stack") as restart:
-                guard.check_weixin_stall()
-                restart.assert_not_called()
+        with patch.object(guard, "FactsClient") as facts, \
+             patch.object(guard, "network_online", return_value=True), \
+             patch.object(guard, "restart_stack") as restart:
+            facts.return_value.channel.return_value = {"weixinStalledSince": guard.GUARD_STARTED_AT - 1}
+            guard.check_channel_health()
+            restart.assert_not_called()
 
     def test_cloud_chat_does_not_require_optional_gemma(self):
         """默认模型是云端时，不访问 Gemma 健康接口、不记为核心故障。"""
