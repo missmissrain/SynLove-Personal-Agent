@@ -55,7 +55,7 @@ class TerminalDevices {
     this.available = true
     this.notificationsConfigured = data.notificationsConfigured === true
     $('remote-notification-hint').hidden = this.notificationsConfigured
-    $('terminal-online-count').textContent = `${data.onlineCount} 台在线`
+    $('terminal-online-count').textContent = data.onlineCount === null ? '在线状态待确认' : `${data.onlineCount} 台在线`
     this.render_devices()
     if (this.selected && !this.dirty) this.edit_device(this.devices.find(row => row.id === this.selected) ?? null)
   }
@@ -64,7 +64,7 @@ class TerminalDevices {
   render_devices() {
     const box = $('remote-target-list')
     box.replaceChildren()
-    const labels = { online: '在线', offline: '离线', reserved: '已预留', disabled: '已停用' }
+    const labels = { online: '在线', offline: '离线', reserved: '已预留', disabled: '已停用', unknown: '待确认' }
     for (const device of this.devices) {
       const button = document.createElement('button')
       button.type = 'button'

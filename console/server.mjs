@@ -54,9 +54,6 @@ RelayTrust.configure_trust(PROJECT)
 const service_proxy = new ServiceProxy(PROJECT)
 const DSH_HOME = process.env.DSH_HOME ?? join(RUNTIME, 'dsh')
 const PORT = Number(process.argv[2] ?? process.env.CONSOLE_PORT ?? '3082')
-const remote_connections = new RemoteConnectionStore({
-  project: PROJECT, python: process.env.PYTHON || join(PROJECT, '.venv', 'Scripts', 'python.exe'),
-})
 const facts_endpoint = {
   /** method/path 为 Facts 只读请求；不暴露任意上游地址。 */
   async request_json(method, path) {
@@ -67,6 +64,7 @@ const facts_endpoint = {
     return response.json()
   },
 }
+const remote_connections = new RemoteConnectionStore({ project: PROJECT, facts: facts_endpoint })
 const remote_routes = new RemoteConnectionRoutes(remote_connections, PORT, new PairingQrRenderer(resolve_python))
 const remote_heartbeat = new RemoteConnectionHeartbeat(remote_connections)
 const serviceReadiness = new ServiceReadiness({ project: PROJECT })

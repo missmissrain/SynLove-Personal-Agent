@@ -1,14 +1,14 @@
 /**
- * 终端管理桥接：GUI只调用独立终端管理器，不保存另一份设备、心跳或通知状态。
- * 参数project为主项目根目录；管理凭据来自私有config/terminalConnection.json。
+ * 终端管理桥接：从终端服务取清单与管理信息，从 Facts 取设备状态。
+ * 参数 project 为主项目根目录，facts 为设备事实客户端；管理凭据来自私有配置。
  * 默认仅允许本机17864接口，请求期限8秒，拒绝重定向和非回环地址。
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export class TerminalConnectionStore {
-  /** project为主项目目录，不在构造时连接网络或创建设备数据。 */
-  constructor({ project }) { this.project = project }
+  /** project 为主项目目录，facts 为只读状态接口。 */
+  constructor({ project, facts }) { this.project = project; this.facts = facts }
 
   /** 无参数；读取私有桥接配置，校验管理端点，不向浏览器返回令牌。 */
   read_bridge() {
@@ -41,17 +41,38 @@ export class TerminalConnectionStore {
     return result
   }
 
-  /** 无参数；从同一权威服务读取设备、健康与接入类型，计算当前在线数量。 */
+  /** 无参数；合并终端清单与设备事实，事实不可用时保留登记操作。 */
   async list_devices() {
-    const [devices, health, types] = await Promise.all([
+    const [inventory, health, types, states] = await Promise.all([
       this.request_json('GET', '/v1/devices'),
       this.request_json('GET', '/v1/health'),
       this.request_json('GET', '/v1/deviceTypes'),
+      this.device_states(),
     ])
-    return { devices: devices.devices, relayConnected: health.relayConnected,
+    const devices = inventory.devices.map(({ online, lastSeen, status, ...row }) => {
+      const fact = states.get(row.id)
+      if (!row.enabled) return { ...row, online: false, status: 'disabled' }
+      if (!row.identityReady) return { ...row, online: false, status: 'reserved' }
+      const current = fact?.enabled === true && fact.identityReady === true && typeof fact.online === 'boolean'
+      return { ...row, online: current ? fact.online : null,
+        status: current ? (fact.online ? 'online' : 'offline') : 'unknown' }
+    })
+    return { devices, relayConnected: health.relayConnected,
       notificationsConfigured: health.notificationsConfigured === true,
-      onlineCount: devices.devices.filter(row => row.online).length,
+      onlineCount: devices.some(row => row.online === null) ? null : devices.filter(row => row.online).length,
       kinds: types.kinds, transports: types.transports }
+  }
+
+  /** 无参数；取得 Facts 的设备状态，协议或传输失败时返回空映射。 */
+  async device_states() {
+    try {
+      const source = await this.facts.request_json('GET', '/v1/facts/devices')
+      if (source.service !== 'facts' || source.protocol !== 1 || !Array.isArray(source.value?.devices))
+        throw new Error('终端事实协议版本不匹配')
+      return new Map(source.value.devices.map(row => [row.id, row]))
+    } catch {
+      return new Map()
+    }
   }
 
   /** data为设备名称、启用与通知设置；只转发管理员可编辑字段。 */

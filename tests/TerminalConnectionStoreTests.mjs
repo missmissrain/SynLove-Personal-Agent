@@ -12,7 +12,7 @@ import { TerminalConnectionStore } from '../console/remote/TerminalConnectionSto
 import { TerminalConnectionRoutes } from '../console/remote/TerminalConnectionRoutes.mjs'
 
 /** handler为测试HTTP逻辑，run为测试主体；使用临时配置并确保测试监听器被关闭。 */
-async function with_manager(handler, run) {
+async function with_manager(handler, run, facts) {
   const root = mkdtempSync(join(tmpdir(), 'synloveGuiTest'))
   const server = createServer((req, res) => {
     assert.equal(req.headers.authorization, 'Bearer isolatedTest')
@@ -23,7 +23,7 @@ async function with_manager(handler, run) {
   writeFileSync(join(root, 'config/terminalConnection.json'), JSON.stringify({
     adminURL: `http://127.0.0.1:${server.address().port}`, adminToken: 'isolatedTest',
   }))
-  try { await run(new TerminalConnectionStore({ project: root }), root) }
+  try { await run(new TerminalConnectionStore({ project: root, facts }), root) }
   finally {
     server.closeAllConnections()
     await new Promise(resolve => server.close(resolve))
@@ -31,34 +31,46 @@ async function with_manager(handler, run) {
   }
 }
 
-test('设备列表来自管理器且不返回管理凭据', async () => {
+test('设备清单取管理器字段，在线状态使用 Facts', async () => {
   await with_manager((req, res) => {
     const reply = req.url === '/v1/devices'
-      ? { ok: true, devices: [{ id: 'first', online: true }, { id: 'second', online: false }] }
+      ? { ok: true, devices: [{ id: 'first', enabled: 1, identityReady: true, name: '当前名称', online: false }] }
       : req.url === '/v1/health'
         ? { ok: true, relayConnected: true, notificationsConfigured: true } : { ok: true, kinds: ['android'], transports: [] }
     res.end(JSON.stringify(reply))
   }, async store => {
     const data = await store.list_devices()
     assert.equal(data.onlineCount, 1)
+    assert.equal(data.devices[0].name, '当前名称')
+    assert.equal(data.devices[0].status, 'online')
     assert.equal(data.relayConnected, true)
     assert.equal(data.notificationsConfigured, true)
     assert.ok(!JSON.stringify(data).includes('isolatedTest'))
-  })
+  }, { async request_json(method, path) {
+    assert.equal(method, 'GET')
+    assert.equal(path, '/v1/facts/devices')
+    return { service: 'facts', protocol: 1, value: { devices: [
+      { id: 'first', enabled: true, identityReady: true, online: true, name: '旧名称' },
+    ] } }
+  } })
 })
 
-test('通知目的地未就绪时明确返回false，不从设备在线推断可送达', async () => {
+test('Facts 不可用时旧管理在线标记不进入页面，编辑信息仍可读', async () => {
   await with_manager((req, res) => {
     const reply = req.url === '/v1/devices'
-      ? { ok: true, devices: [{ id: 'first', online: true }] }
+      ? { ok: true, devices: [{ id: 'first', enabled: 1, identityReady: true, online: true,
+        status: 'online', settings: { codex: true } }] }
       : req.url === '/v1/health'
         ? { ok: true, relayConnected: true } : { ok: true, kinds: [], transports: [] }
     res.end(JSON.stringify(reply))
   }, async store => {
     const data = await store.list_devices()
-    assert.equal(data.onlineCount, 1)
+    assert.equal(data.onlineCount, null)
+    assert.equal(data.devices[0].status, 'unknown')
+    assert.equal(data.devices[0].online, null)
+    assert.equal(data.devices[0].settings.codex, true)
     assert.equal(data.notificationsConfigured, false)
-  })
+  }, { async request_json() { throw new Error('Facts HTTP 503') } })
 })
 
 test('探活只提交一次并查询同一指令结果', async () => {
