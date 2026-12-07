@@ -81,8 +81,6 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 return self.send_json(200, service.tool_catalog())
             if self.command == "GET" and route.path == "/v1/snapshot":
                 return self.send_json(200, service.business_snapshot())
-            if self.command == "GET" and route.path == "/v1/state/status" and service.name == "state":
-                return self.send_json(200, service.state_diagnostics())
             if self.command == "GET" and route.path.startswith("/v1/operations/"):
                 result = service.store.get(route.path.rsplit("/", 1)[1])
                 return self.send_json(200 if result else 404, result or {"error": "not found"})
@@ -108,10 +106,6 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
             if self.command == "POST" and route.path == "/v1/files":
                 key = service.files.receive(self.rfile, size, query.get("suffix", [""])[0])
                 return self.send_json(201, {"id": key})
-            if self.command == "POST" and route.path == "/v1/state/notification-preference" and service.name == "state":
-                if "application/json" not in self.headers.get("Content-Type", ""):
-                    return self.send_json(415, {"error": "JSON required"})
-                return self.send_json(200, service.set_notification_preference(json.loads(data)))
             if route.path == "/v1/core":
                 output = service.core_request(self.command, query.get("path", [""])[0],
                                               data if self.command == "POST" else None)

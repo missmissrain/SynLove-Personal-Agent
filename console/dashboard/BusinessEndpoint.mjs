@@ -12,9 +12,8 @@ export class BusinessEndpoint {
 
   /** path 为已开放的只读状态路径；返回业务 JSON。 */
   async read_status(path) {
-    if (!['/health', '/snapshot', '/state/status'].includes(path)) throw Error('只允许只读状态查询')
+    if (!['/health', '/snapshot'].includes(path)) throw Error('只允许只读状态查询')
     if (this.cfg.transport !== 'relay') return this.request('GET', path)
-    if (path === '/state/status') throw Error('微信状态未配置直连接口')
     const capability = this.cfg.relayCapability
     if (!['crawlerCenter', 'webCollection', 'scheduler', 'video'].includes(capability)) {
       throw Error('未配置业务能力')
@@ -37,12 +36,6 @@ export class BusinessEndpoint {
     }
     if (task.status !== 'done' || task.payload?.status !== 200) throw Error('远端业务不可用')
     return task.payload.body
-  }
-
-  /** target 为通知来源，enabled 为开关值；写入 Facts 状态服务。 */
-  async set_notification_preference(target, enabled) {
-    if (this.cfg.transport === 'relay') throw Error('微信状态未配置直连接口')
-    return this.request('POST', '/state/notification-preference', { target, enabled })
   }
 
   /** method/path/body 为固定业务请求，timeoutMs 默认为 5000。 */

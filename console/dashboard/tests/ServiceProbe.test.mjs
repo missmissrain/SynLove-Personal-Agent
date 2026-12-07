@@ -26,12 +26,12 @@ test('微信状态查询和开关写入使用固定 Facts HTTP 路径', async t 
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const api = new BusinessEndpoint({ baseURL: `http://127.0.0.1:${server.address().port}/v1` }, fetch, 'fixture')
-  assert.deepEqual(await api.read_status('/state/status'), { queue: [], delivery: {} })
-  assert.deepEqual(await api.set_notification_preference('opencode', false), { ok: true })
+  assert.deepEqual(await api.request('GET', '/facts/channels/weixin/status'), { queue: [], delivery: {} })
+  assert.deepEqual(await api.request('POST', '/facts/channels/weixin/notification-preference', { target: 'opencode', enabled: false }), { ok: true })
   await assert.rejects(api.read_status('/state/unknown'), /只允许/)
   assert.deepEqual(calls, [
-    { method: 'GET', url: '/v1/state/status', key: 'Bearer fixture', body: null },
-    { method: 'POST', url: '/v1/state/notification-preference', key: 'Bearer fixture',
+    { method: 'GET', url: '/v1/facts/channels/weixin/status', key: 'Bearer fixture', body: null },
+    { method: 'POST', url: '/v1/facts/channels/weixin/notification-preference', key: 'Bearer fixture',
       body: { target: 'opencode', enabled: false } },
   ])
 })

@@ -98,7 +98,10 @@ export class DashboardStore {
     const cfg = this.read_json(cfgFile, {}).services?.[name]
     const prefix = `SYNLOVE_${name.toUpperCase()}`
     const override = this.env[`${prefix}_BASE_URL`]
-    const baseURL = override || cfg?.baseURL
+    const registered = override || cfg?.baseURL
+    const baseURL = name === 'facts'
+      ? (registered || 'http://127.0.0.1:8802').replace(/(?:\/v1)?\/$|\/v1$/, '') + '/v1'
+      : registered
     const mode = this.env[`${prefix}_MANAGEMENT`] || (override ? 'external' : cfg?.management)
     if (!baseURL || mode === 'disabled') throw Error('业务服务未启用')
     const secrets = this.read_json(join(this.project, 'config', 'secrets.json'), {})
@@ -110,11 +113,14 @@ export class DashboardStore {
   /** name 为所属服务；失败返回 null，状态和业务快照均验证响应形状。 */
   async read_snapshot(name) {
     try {
-      const { client, local } = this.endpoint(name)
-      const data = await client.read_status(name === 'state' ? '/state/status' : '/snapshot')
-      if (data?.service !== name || data.protocol !== 1)
+      const owner = name === 'state' ? 'facts' : name
+      const { client, local } = this.endpoint(owner)
+      const data = name === 'state'
+        ? await client.request('GET', '/facts/channels/weixin/status')
+        : await client.read_status('/snapshot')
+      if (data?.service !== owner || data.protocol !== 1)
         throw Error('业务快照身份不匹配')
-      return { data, local }
+      return { data: name === 'state' ? data.value : data, local }
     } catch { return null }
   }
 

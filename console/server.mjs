@@ -53,11 +53,7 @@ RelayTrust.configure_trust(PROJECT)
 const service_proxy = new ServiceProxy(PROJECT)
 const DSH_HOME = process.env.DSH_HOME ?? join(RUNTIME, 'dsh')
 const PORT = Number(process.argv[2] ?? process.env.CONSOLE_PORT ?? '3082')
-const facts_base = () => {
-  const registered = read_json(SERVICE_CATALOG_CONFIG, {}).services?.facts
-  return (process.env.SYNLOVE_FACTS_BASE_URL ?? registered?.baseURL ?? 'http://127.0.0.1:8802')
-    .replace(/(?:\/v1)?\/$|\/v1$/, '')
-}
+const facts_base = () => dashboard.endpoint('facts').cfg.baseURL.slice(0, -3)
 const facts_endpoint = {
   /** method/path 为 Facts 只读请求；不暴露任意上游地址。 */
   async request_json(method, path) {
@@ -1707,9 +1703,10 @@ const api = {
     if (key.startsWith('notify.')) {
       const target = key.slice('notify.'.length)
       if (!['codex', 'opencode'].includes(target)) throw new Error('未知通知开关')
-      const result = await dashboard.endpoint('state').client.set_notification_preference(
-        target, value === '1' || value === 'true')
-      if (result.ok !== true) throw new Error('状态服务未确认开关已保存')
+      const result = await dashboard.endpoint('facts').client.request(
+        'POST', '/facts/channels/weixin/notification-preference', { target, enabled: value === '1' || value === 'true' })
+      if (result.service !== 'facts' || result.protocol !== 1 || result.value?.ok !== true)
+        throw new Error('事实服务未确认开关已保存')
       return { ok: true, note: '已即时生效' }
     }
     if (!ENV_TOGGLES.some(item => item.key === key)) throw new Error(`未知开关：${key}`)

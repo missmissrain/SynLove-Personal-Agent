@@ -69,6 +69,8 @@ class FactsService:
                 """无参数；读取事实或健康状态。"""
                 parsed = split_url(self.path)
                 query = query_values(parsed.query)
+                if parsed.path == "/v1/facts/channels/weixin/status":
+                    return self._channel_operation("status", {})
                 if parsed.path == "/v1/facts/channels/inbound-audit":
                     return self._channel_operation("audit", query)
                 action = {"/v1/facts/observations": "list", "/v1/facts/observations/detail": "detail",
@@ -145,6 +147,10 @@ class FactsService:
                     return self._reply(400, {"ok": False, "error": "请求体必须是对象"})
                 if parsed.path == "/v1/facts/observations/events":
                     return self._append_observation(body)
+                if parsed.path == "/v1/facts/channels/weixin/notification-preference":
+                    if set(body) != {"target", "enabled"}:
+                        return self._reply(400, {"ok": False, "error": "无效通知设置"})
+                    return self._channel_operation("preference", body)
                 if parsed.path == "/v1/facts/channels/weixin/maintenance":
                     if body and (set(body) != {"cleanup", "preview"}
                                  or body["cleanup"] not in ("nonterminal", "debug")
@@ -191,8 +197,12 @@ class FactsService:
                         if not 0 < hours <= 24 * 365 or probe not in ("0", "1"):
                             raise ValueError("审计参数无效")
                         value = collector.audit(hours, probe == "1")
-                    else:
+                    elif action == "maintenance":
                         value = collector.maintain_weixin(**args)
+                    elif action == "status":
+                        value = collector.state_diagnostics()
+                    else:
+                        value = collector.set_notification_preference(**args)
                 except ValueError:
                     return self._reply(400, {"ok": False, "error": "通道参数无效"})
                 except Exception as error:

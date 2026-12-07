@@ -70,6 +70,10 @@ class FactsClient:
         body = {} if cleanup is None else {"cleanup": cleanup, "preview": preview}
         return self._channel_value(self._request("POST", "/v1/facts/channels/weixin/maintenance", body))
 
+    def weixin_status(self):
+        """返回微信账本只读诊断。"""
+        return self._channel_value(self._request("GET", "/v1/facts/channels/weixin/status"))
+
     def inbound_audit(self, hours, include_probe=False):
         """hours 为统计小时数，include_probe 控制是否附带断连证据。"""
         if not 0 < hours <= 24 * 365:

@@ -300,43 +300,11 @@ class MicroServiceStressTests(unittest.TestCase):
             self.assertEqual(service.fire_due(), 0)
         self.assertEqual(repo.pending()[0][0], key)
 
-    def test_state_diagnostics_and_cli_use_read_only_service(self):
-        """无参数；真实 HTTP 返回状态元数据，缺失时不建库，CLI 通过登记地址查询。"""
-        from contextlib import redirect_stdout
-        from facts.weixin.StateRepository import StateRepository
-        from tools.check_state import main
-        host, client = self.start_host("state")
-        path = Path(host.cfg["databasePath"])
-        with self.assertRaisesRegex(RuntimeError, "HTTP 502"):
+    def test_state_host_has_no_legacy_diagnostics(self):
+        """微信状态宿主只保留原有工作协议，旧诊断已经迁入 Facts。"""
+        _, client = self.start_host("state")
+        with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
             client.request("GET", "/state/status")
-        self.assertFalse(path.exists())
-        with StateRepository(path).session() as state:
-            state.set_meta("schema_version", "fixture")
-            state.enqueue_outbox({"session_id": "s1", "user_id": "u1", "kind": "reply",
-                                  "text": "private diagnostic fixture", "turn": 1})
-        data = json.loads(client.request("GET", "/state/status"))
-        self.assertEqual(data["schemaVersion"], "fixture")
-        self.assertEqual(data["queue"], [{"status": "pending", "kind": "reply", "n": 1}])
-        self.assertNotIn("private diagnostic fixture", json.dumps(data))
-        self.assertEqual(data["recent"][0]["turn"], 1)
-        memory = Mock()
-        memory.call.side_effect = [{"days": []}, {"nodes": [], "edges": []}]
-        with patch.object(ServiceCatalog, "get_service", return_value=client.cfg), \
-                patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path}), \
-                patch("tools.check_state.MemoryClient", return_value=memory), \
-                redirect_stdout(io.StringIO()) as output:
-            self.assertEqual(main(), 0)
-        self.assertIn("fixture", output.getvalue())
-        self.assertIn("pending", output.getvalue())
-        self.assertNotIn("private diagnostic fixture", output.getvalue())
-        setting = "/state/notification-preference"
-        for invalid in ({"target": "other", "enabled": True}, {"target": "codex", "enabled": 1}):
-            with self.assertRaisesRegex(RuntimeError, "HTTP 400"):
-                client.request("POST", setting, json.dumps(invalid).encode())
-        body = json.dumps({"target": "codex", "enabled": False}).encode()
-        self.assertEqual(json.loads(client.request("POST", setting, body)), {"ok": True})
-        with StateRepository(path).session() as state:
-            self.assertEqual(state.get_meta("notify.codex"), "0")
 
     def test_memory_reads_existing_data_and_routes_profile(self):
         """无参数；旧磁盘数据、写入幂等和画像读取均通过真实 HTTP 与 Worker。"""

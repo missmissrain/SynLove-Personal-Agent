@@ -218,6 +218,32 @@ class FactsChannelTests(unittest.TestCase):
         self.assertEqual(result["summary"]["status"], {"injected": 1})
         self.assertIn("13", result["gaps"][0])
 
+    def test_weixin_diagnostics_and_preference_use_owned_state(self):
+        """真实 HTTP 读取脱敏诊断，写入开关和拒绝跨源写入。"""
+        from facts.weixin.StateRepository import StateRepository
+        repo = StateRepository(self.root / "settings.db")
+        self.service.channel_facts["connections"] = ChannelConnections(
+            self.root, lambda: None, lambda pid: False, repository=repo)
+        with self.assertRaises(RuntimeError):
+            self.client.weixin_status()
+        self.assertFalse(repo.database.path.exists())
+        with repo.session() as state:
+            state.set_meta("schema_version", "fixture")
+            state.enqueue_outbox({"session_id": "s1", "user_id": "u1", "kind": "reply",
+                                 "text": "private diagnostic fixture", "turn": 1})
+        report = self.client.weixin_status()
+        self.assertEqual(report["schemaVersion"], "fixture")
+        self.assertNotIn("private diagnostic fixture", json.dumps(report))
+        http = JsonHttpClient(f"http://127.0.0.1:{self.service.server.server_port}")
+        path = "/v1/facts/channels/weixin/notification-preference"
+        body = {"target": "codex", "enabled": False}
+        status, _ = http.request_response("POST", path, json.dumps(body).encode(),
+                                         headers={"Origin": "https://example.test"}, accept_errors=True)
+        self.assertEqual(status, 403)
+        self.assertEqual(http.request_json("POST", path, body)["value"], {"ok": True})
+        with repo.session(initialize=False) as state:
+            self.assertEqual(state.get_meta("notify.codex"), "0")
+
     def test_collectors_do_not_modify_sources(self):
         """无参数；采集器只读，不改变队列和微信表内容。"""
         before = (self.root / "runtime/dsh/qq-outbox.json").read_text(encoding="utf-8")

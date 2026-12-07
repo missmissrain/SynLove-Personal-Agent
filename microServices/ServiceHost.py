@@ -138,12 +138,6 @@ class ServiceHost:
                 self.snapshot_at = time.monotonic()
             return self.snapshot_data
 
-    def state_diagnostics(self):
-        """无参数；从微信状态服务所属仓储取只读诊断快照。"""
-        from facts.weixin.StateRepository import StateRepository
-        path = self.worker_environment().get("SYNLOVE_STATE_DB")
-        return {"service": "state", "protocol": 1, **StateRepository(path).diagnostics()}
-
     def query_tasks(self, query):
         """query 为已解析查询参数；Core 只读接口返回固定任务查询结果，不接受数据库路径或 SQL。"""
         from coreService.storage.TaskStoreRepository import TaskStoreRepository
@@ -163,19 +157,6 @@ class ServiceHost:
             return repo.recent_requests(since, int(query.get("limit", [400])[0]))
         return repo.updated_between(since, int(query.get("until", [0])[0]),
                                     int(query.get("limit", [1000])[0]))
-
-    def set_notification_preference(self, data):
-        """data 包含 target/enabled；状态仓储设置既有微信完成通知标志。"""
-        from facts.weixin.StateRepository import StateRepository
-        if not isinstance(data, dict) or data.get("target") not in ("codex", "opencode") or type(data.get("enabled")) is not bool:
-            raise ValueError("无效通知设置")
-        path = self.worker_environment().get("SYNLOVE_STATE_DB")
-        repository = StateRepository(path)
-        if not repository.database.path.is_file():
-            raise FileNotFoundError("微信状态库尚未初始化")
-        with repository.session(initialize=False) as state:
-            state.set_meta("notify." + data["target"], "1" if data["enabled"] else "0")
-        return {"ok": True}
 
     def tool_catalog(self):
         """无参数；独立读取无副作用工具定义，长任务执行时仍能完成MCP挂载。"""

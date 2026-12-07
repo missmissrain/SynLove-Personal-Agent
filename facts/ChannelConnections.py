@@ -185,6 +185,22 @@ class ChannelConnections:
                     if row["status"] == "failed_terminal"
                 ]}
 
+    def state_diagnostics(self):
+        """返回本服务所属微信账本的诊断快照。"""
+        if self.repository is None:
+            raise FileNotFoundError("微信账本未配置")
+        return self.repository.diagnostics()
+
+    def set_notification_preference(self, target, enabled):
+        """target 为编码工具，enabled 为微信完成通知开关。"""
+        if target not in ("codex", "opencode") or type(enabled) is not bool:
+            raise ValueError("无效通知设置")
+        if self.repository is None or not self.repository.database.path.is_file():
+            raise FileNotFoundError("微信状态库尚未初始化")
+        with self.repository.session(initialize=False) as state:
+            state.set_meta("notify." + target, "1" if enabled else "0")
+        return {"ok": True}
+
     def snapshot(self):
         """返回微信鉴权与轮询结论、QQ 网关连接结论，不暴露底层记录。"""
         secrets = self._json(self.root / "config/secrets.json")

@@ -2,7 +2,6 @@
 实现：只调用状态与记忆服务接口。注册参数：无；使用当前服务登记。
 """
 
-import json
 import sys
 import time
 from pathlib import Path
@@ -10,7 +9,7 @@ from pathlib import Path
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kernel.transport.ServiceTransport import ServiceTransport
+from facts.FactsClient import FactsClient
 from pluginService.plugins.memory.MemoryClient import MemoryClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
@@ -24,8 +23,7 @@ def main():
     """无参数；打印只读诊断。任一服务失败时返回非零退出码。"""
     try:
         registry = ServiceCatalog()
-        client = ServiceTransport(registry.get_service("state"))
-        state = json.loads(client.request("GET", "/state/status"))
+        state = FactsClient().weixin_status()
     except Exception as error:
         print("微信状态服务不可用：" + type(error).__name__)
         return 1
