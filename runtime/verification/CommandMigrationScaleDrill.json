@@ -1,0 +1,54 @@
+{
+  "sourceType": "synthetic",
+  "rows": 298000,
+  "sourceBytes": 625864704,
+  "tableChecks": {
+    "devices": {
+      "sourceRows": 1,
+      "targetRows": 1,
+      "sourceHash": "4aa4213443b653da210090891914ab2eef7c91e34461cd396716dcc165f7b603",
+      "targetHash": "4aa4213443b653da210090891914ab2eef7c91e34461cd396716dcc165f7b603",
+      "ok": true
+    },
+    "pairs": {
+      "sourceRows": 0,
+      "targetRows": 0,
+      "sourceHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "targetHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "ok": true
+    },
+    "messages": {
+      "sourceRows": 0,
+      "targetRows": 0,
+      "sourceHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "targetHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "ok": true
+    },
+    "nonces": {
+      "sourceRows": 0,
+      "targetRows": 0,
+      "sourceHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "targetHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "ok": true
+    },
+    "commands": {
+      "sourceRows": 298000,
+      "targetRows": 298000,
+      "sourceHash": "00b72bb9ef3ef4c47f4247f7155b00636adee9e4deb476cbdf91e51034354476",
+      "targetHash": "00b72bb9ef3ef4c47f4247f7155b00636adee9e4deb476cbdf91e51034354476",
+      "ok": true
+    }
+  },
+  "sourceSha256": "1248b761f516319aee4253420a06bd58e4abe01345f6943f414de2e0b516d6e9",
+  "restoredSha256": "64740bd618246fe6ff55ce6dc3e44e0cbf6870ea3e48c9278dd877a8472b4d4d",
+  "startupChecksPassed": true,
+  "seconds": {
+    "generate": 1.91,
+    "split": 8.87,
+    "restore": 5.55,
+    "startup": 8.84
+  },
+  "task": "F02",
+  "environment": "local-isolated",
+  "backendCommit": "7ac130d"
+}
