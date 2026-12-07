@@ -8,7 +8,6 @@ from pathlib import Path
 from services.RuntimePaths import RuntimePaths
 from services.QqCredentials import QqCredentials
 from kernel.storage.OperationRepository import OperationRepository
-from facts.weixin.StateRpc import handle
 
 PROBE_TYPES = {
     "qq.gateway": "qq", "qq.health": "qqHealth",
@@ -28,15 +27,6 @@ class ChannelConnections:
         self.operations = OperationRepository(self.root / "runtime/facts/weixin-operations.sqlite") if repository else None
         self.paths = RuntimePaths(root)
         self.probe = Path(os.environ.get("DSH_WEIXIN_PROBE_LOG") or self.root / "runtime/weixin-probe.log")
-
-    def state_rpc(self, key, message):
-        """key 为请求 ID，message 为微信 RPC；重复请求返回原回执。"""
-        prior = self.operations.begin(key, message)
-        if prior is not None:
-            return prior
-        result = handle(message, self.repository)
-        self.operations.finish(key, result)
-        return {"id": key, "state": "done", "result": result}
 
     @staticmethod
     def _json(path):

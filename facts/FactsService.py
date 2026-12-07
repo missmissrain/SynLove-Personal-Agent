@@ -13,6 +13,8 @@ from microServices.BoundedHttpServer import BoundedHttpServer
 
 from facts.ListeningFact import listening_fact
 from facts.PresenceFact import presence_fact
+from facts.qq.QqStateRpc import handle as handle_qq_state
+from facts.weixin.StateRpc import handle as handle_weixin_state
 from fleetService.CapabilityTable import CapabilityTable
 
 LOG = logging.getLogger("synlove.facts")
@@ -69,8 +71,8 @@ class FactsService:
                 """无参数；读取事实或健康状态。"""
                 parsed = split_url(self.path)
                 query = query_values(parsed.query)
-                if parsed.path.startswith("/v1/facts/channels/weixin/operations/"):
-                    return self._channel_operation("rpc_status", parsed.path.rsplit("/", 1)[-1])
+                if parsed.path.startswith(("/v1/facts/channels/weixin/operations/", "/v1/facts/channels/qq/operations/")):
+                    return self._channel_operation("rpc_status", parsed.path.rsplit("/", 1)[-1], parsed.path.split("/")[4])
                 if parsed.path == "/v1/facts/channels/weixin/status":
                     return self._channel_operation("status", {})
                 if parsed.path == "/v1/facts/channels/inbound-audit":
@@ -147,10 +149,10 @@ class FactsService:
                     return self._notification('POST', parsed.path, body)
                 if not isinstance(body, dict):
                     return self._reply(400, {"ok": False, "error": "请求体必须是对象"})
-                if parsed.path == "/v1/facts/channels/weixin/rpc":
+                if parsed.path in ("/v1/facts/channels/weixin/rpc", "/v1/facts/channels/qq/rpc"):
                     if not isinstance(body.get("message"), dict) or not isinstance(body.get("requestId"), str):
                         return self._reply(400, {"ok": False, "error": "微信 RPC 请求无效"})
-                    return self._channel_operation("rpc", body)
+                    return self._channel_operation("rpc", body, parsed.path.split("/")[4])
                 if parsed.path == "/v1/facts/observations/events":
                     return self._append_observation(body)
                 if parsed.path == "/v1/facts/channels/weixin/notification-preference":
@@ -188,13 +190,13 @@ class FactsService:
                     return self._reply(200, {"ok": True, "value": watchdog.check_once()})
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
 
-            def _channel_operation(self, action, args):
-                """action 指定本机通道审计或维护，args 为对应的已解析参数。"""
+            def _channel_operation(self, action, args, channel="weixin"):
+                """action 为操作类型，args 为解析参数，channel 为状态协议所属通道。"""
                 host = self.headers.get("Host", "").split(":")[0].lower()
                 if (self.client_address[0] != "127.0.0.1" or host not in ("127.0.0.1", "localhost")
                         or self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site")):
                     return self._reply(403, {"ok": False, "error": "仅允许本机服务调用"})
-                collector = service.channel_facts.get("connections")
+                collector = service.channel_facts.get("qq" if channel == "qq" else "connections")
                 if collector is None:
                     return self._reply(503, {"ok": False, "error": "通道事实未装配"})
                 try:
@@ -204,7 +206,14 @@ class FactsService:
                         if action == "rpc_status":
                             value = collector.operations.get(args)
                             return self._reply(200 if value else 404, value or {"error": "操作不存在"})
-                        return self._reply(200, collector.state_rpc(args["requestId"], args["message"]))
+                        key, message = args["requestId"], args["message"]
+                        prior = collector.operations.begin(key, message)
+                        if prior is not None:
+                            return self._reply(200, prior)
+                        handler = handle_qq_state if channel == "qq" else handle_weixin_state
+                        result = handler(message, collector.repository)
+                        collector.operations.finish(key, result)
+                        return self._reply(200, {"id": key, "state": "done", "result": result})
                     if action == "audit":
                         hours = float(args.get("hours", ["24"])[0])
                         probe = args.get("probe", ["0"])[0]

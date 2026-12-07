@@ -16,7 +16,8 @@ function normalize_row(row) {
 export class QqStateRemoteClient {
     rpc;
     constructor(options = {}){
-        this.rpc = new ServiceRpcClient(service_config('qqstate', options), 'qqstate');
+        const cfg = service_config('facts', options);
+        this.rpc = new ServiceRpcClient({ ...cfg, base_url: cfg.base_url.replace(/\/v1$/, '') + '/v1/facts/channels/qq' }, 'facts');
     }
     async enqueue(reply) {
         return normalize_row((await this.rpc.call('qq_enqueue', {

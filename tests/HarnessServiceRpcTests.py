@@ -24,7 +24,7 @@ class HarnessServiceRpcTests(unittest.TestCase):
     def test_memory_and_state_clients_use_real_operation_protocol(self):
         """无参数；记忆、微信与QQ客户端逐一执行写读、轮询及超时，不用假HTTP掩盖字段不匹配。"""
         root = Path(__file__).resolve().parents[1]
-        for name in ('memory', 'state', 'qqstate'):
+        for name in ('memory',):
             with self.subTest(service=name), tempfile.TemporaryDirectory() as temp:
                 folder = Path(temp)
                 if name == 'memory':

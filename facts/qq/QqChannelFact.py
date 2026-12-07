@@ -9,6 +9,7 @@ import os
 import time
 from pathlib import Path
 from facts.qq.QqGatewayRepository import QqGatewayRepository
+from kernel.storage.OperationRepository import OperationRepository
 from services.RuntimePaths import RuntimePaths
 from tools.ProcessProbe import ProcessProbe
 
@@ -22,6 +23,7 @@ class QqChannelFact:
         self.outbox_path = Path(outbox_path or os.environ.get("DSH_QQ_OUTBOX") or home / "qq-outbox.json")
         self.lease_store = QqGatewayRepository(lease_path or home / "qq-gateway-lease.db")
         self.repository, self.remote = repository, remote
+        self.operations = OperationRepository(Path(root) / "runtime/facts/qq-operations.sqlite") if repository else None
 
     @staticmethod
     def _gateway(row):

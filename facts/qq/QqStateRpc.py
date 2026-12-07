@@ -1,9 +1,4 @@
-"""QQ 状态微服务：独立维护 QQ outbox 与网关租约，通过统一 MCP/HTTP RPC 提供读写。
-
-参数：SYNLOVE_QQ_STATE_DB 指向本服务唯一 SQLite 文件；服务不连接 QQ、不发送消息，
-只负责幂等队列、分段发送进度和单消费者租约，支持本地或远程部署。
-"""
-
+"""Facts 中 QQ 队列与租约的固定 RPC 操作。"""
 from facts.qq.QqRepository import QqRepository
 from facts.FactToolRpc import FactToolRpc
 

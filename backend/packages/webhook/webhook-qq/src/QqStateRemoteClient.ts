@@ -21,7 +21,8 @@ export class QqStateRemoteClient {
 
   /** options 为显式覆盖；默认消费统一目录注入，所有RPC只交公共传输层。 */
   constructor(options: { base_url?: string; api_key?: string; timeout_ms?: number } = {}) {
-    this.rpc = new ServiceRpcClient(service_config('qqstate', options), 'qqstate')
+    const cfg = service_config('facts', options)
+    this.rpc = new ServiceRpcClient({ ...cfg, base_url: cfg.base_url.replace(/\/v1$/, '') + '/v1/facts/channels/qq' }, 'facts')
   }
 
   /** 幂等加入 QQ outbox。 */

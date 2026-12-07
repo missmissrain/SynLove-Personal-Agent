@@ -19,7 +19,7 @@ class QqStateServiceTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         os.environ["SYNLOVE_QQ_STATE_DB"] = str(Path(self.temp.name) / "qq.db")
         import importlib
-        from qqState import qqStateService
+        from facts.qq import QqStateRpc as qqStateService
         self.service = importlib.reload(qqStateService)
 
     def tearDown(self):

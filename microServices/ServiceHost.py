@@ -25,7 +25,7 @@ from microServices.BoundedHttpServer import BoundedHttpServer
 class ServiceHost:
     """每进程一个业务服务，一个状态目录和一个串行执行槽；HTTP查询不等待长任务。"""
 
-    SERVICES = ("core", "reminders", "digest", "video", "history", "memory", "qqstate", "coding", "crawler")
+    SERVICES = ("core", "reminders", "digest", "video", "history", "memory", "coding", "crawler")
 
     def __init__(self, name, registry, root=ROOT, worker_env=None, readiness=None, crawler_default=None):
         """name/registry为服务及配置，root为数据根；worker_env为所属路径绑定，readiness为探针，crawler_default为兼容默认模式。"""
@@ -97,8 +97,6 @@ class ServiceHost:
         env = {"SYNLOVE_SERVICE_DATA_DIR": str(self.state), "SYNLOVE_SERVICE_CONFIG": self.config_path}
         if self.cfg.get("databasePath") and self.name in ("reminders", "digest"):
             env["SYNLOVE_" + self.name.upper() + "_DB"] = str((self.root / self.cfg["databasePath"]).resolve())
-        if self.cfg.get("databasePath") and self.name == "qqstate":
-            env["SYNLOVE_QQ_STATE_DB"] = str((self.root / self.cfg["databasePath"]).resolve())
         if self.name == "digest":
             env["SYNLOVE_DIGEST_LOG"] = str(self.state / "digest.log")
         if self.cfg.get("businessConfigPath") and self.name in ("reminders", "digest"):

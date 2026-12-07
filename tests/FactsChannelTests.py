@@ -92,6 +92,34 @@ class FactsChannelTests(unittest.TestCase):
         self.assertEqual(value["gateway"]["pid"], os.getpid())
         self.assertLess(value["lastEventAgeSeconds"], 5)
 
+    def test_qq_remote_client_uses_facts_for_queue_and_lease(self):
+        """真实 Node 客户端经 Facts 写入出站分段并释放租约。"""
+        import shutil
+        import subprocess
+        from facts.qq.QqRepository import QqRepository
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("需要 Node")
+        repo = QqRepository(self.root / "qq-rpc.db")
+        self.service.channel_facts["qq"] = QqChannelFact(self.root, repository=repo, remote=True)
+        code = """
+            import assert from 'node:assert/strict'
+            import {QqStateRemoteClient} from './backend/packages/webhook/webhook-qq/lib/types/QqStateRemoteClient.js'
+            const client = new QqStateRemoteClient({base_url: process.argv[1]})
+            const lease = {ownerId: 'owner', pid: 1, startedAt: 1, staleMs: 60000, accountId: 'fixture'}
+            assert.equal(await client.acquire_lease(lease), true)
+            assert.equal(await client.acquire_lease({...lease, ownerId: 'other'}), false)
+            const item = await client.enqueue({text: 'fixture', target: {userOpenid: 'user'}})
+            await client.mark_part_sent(item.id, 0)
+            assert.deepEqual((await client.list_pending())[0].sent_parts, [0])
+            await client.mark_sent(item.id)
+            await client.release_lease('owner')
+        """
+        result = subprocess.run([node, "--input-type=module", "-e", code, self.client.transport.cfg["baseURL"]],
+                                cwd=ROOT, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertEqual(repo.snapshot({}), {"outbox": {}, "lease": None})
+
     def test_connection_evidence_is_projected_by_facts(self):
         """真实 HTTP 请求验证在线、登录失效、重连和旧探针清除。"""
         cfg = self.root / "config"

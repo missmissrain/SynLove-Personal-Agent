@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from microServices.McpAdapter import McpAdapter
+from facts.qq.QqRepository import QqRepository
+from facts.qq.QqStateRpc import handle
 
 
 class QqRepositoryTests(unittest.TestCase):
@@ -15,14 +16,12 @@ class QqRepositoryTests(unittest.TestCase):
     def test_worker_receipt_survives_queue_removal(self):
         """无参数；跨 Worker 实例查询旧收据，避免重入队。"""
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(__file__).resolve().parents[1]
             database = Path(temp) / "qq.db"
 
             def call(name, **args):
                 """name 和 args 为真实 QQ 工具名及参数；返回结构化回执。"""
-                adapter = McpAdapter(root, "qqstate", 15, {"SYNLOVE_QQ_STATE_DB": str(database)})
-                answer = adapter.call({"jsonrpc": "2.0", "id": 4, "method": "tools/call",
-                                       "params": {"name": name, "arguments": args}})
+                answer = handle({"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+                                       "params": {"name": name, "arguments": args}}, QqRepository(database))
                 self.assertIn("structuredContent", answer["result"], answer)
                 return answer["result"]["structuredContent"]
 

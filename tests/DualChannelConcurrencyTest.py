@@ -27,7 +27,7 @@ class DualChannelConcurrencyTest(unittest.TestCase):
 
             os.environ["SYNLOVE_QQ_STATE_DB"] = str(Path(temp) / "qq.db")
             try:
-                qq_module = importlib.import_module("qqState.qqStateService")
+                qq_module = importlib.import_module("facts.qq.QqStateRpc")
                 qq = importlib.reload(qq_module)
 
                 weixin_payload = {
