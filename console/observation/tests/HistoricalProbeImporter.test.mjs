@@ -4,10 +4,11 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { HistoricalProbeImporter } from '../HistoricalProbeImporter.mjs'
+import { HistoricalProbeImporter } from '../../../facts/observation/HistoricalProbeImporter.mjs'
 import { ObservationStore } from '../ObservationStore.mjs'
 
 /** 参数 rows：模拟探针行；生成完整换行文本供解析。 */
@@ -16,6 +17,30 @@ const at = new Date().toISOString()
 const req = { at, kind: 'request', model: 'fake', provider: 'test' }
 const end = { at, kind: 'event', type: 'done', model: 'fake', stopReason: 'stop',
   usage: { input: 5, output: 2, cacheRead: 10, totalTokens: 17 } }
+
+test('Facts 补录命令保留原日志并重复生成同一份观测副本', async t => {
+  const fixture = await mkdtemp(join(tmpdir(), 'synlove-history-'))
+  t.after(() => rm(fixture, { recursive: true, force: true }))
+  const root = join(fixture, 'project')
+  const runtime = join(root, 'runtime')
+  const tools = join(root, 'facts', 'observation')
+  await mkdir(runtime, { recursive: true })
+  await mkdir(tools, { recursive: true })
+  for (const file of ['HistoricalProbeImporter.mjs', 'ImportHistoricalProbe.mjs']) {
+    await cp(new URL('../../../facts/observation/' + file, import.meta.url), join(tools, file))
+  }
+  const source = join(runtime, 'llm-probe.log')
+  const log = probe_text([req, end])
+  await writeFile(source, log)
+  const output = join(runtime, 'observations.history.jsonl')
+  const run = () => execFileSync(process.execPath, [join(tools, 'ImportHistoricalProbe.mjs')],
+                               { cwd: fixture, encoding: 'utf8', timeout: 5000 })
+  assert.equal(JSON.parse(run()).imported, 1)
+  const first = await readFile(output, 'utf8')
+  assert.equal(JSON.parse(run()).imported, 1)
+  assert.equal(await readFile(output, 'utf8'), first)
+  assert.equal(await readFile(source, 'utf8'), log)
+})
 
 test('补录保留缓存用量，输出稳定且不泄漏正文', () => {
   const importer = new HistoricalProbeImporter()

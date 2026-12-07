@@ -17,7 +17,7 @@
 ## 本机与远端启用
 
 1. 安装本仓库的 Harness 覆盖层并构建，按原流程启动 Harness 和控制台。控制台使用支持内置 SQLite 的 Node 24。
-2. 新请求生成后可检索真实 trace；可运行 `node console/observation/ImportHistoricalProbe.mjs` 补录旧版 `runtime/llm-probe.log` 中的可核实用量与终态。旧日志没有的会话、工具执行和版本关联不会补造；重复运行替换同一派生副本。
+2. 新请求生成后可检索真实 trace；可运行 `node facts/observation/ImportHistoricalProbe.mjs` 补录旧版 `runtime/llm-probe.log` 中的可核实用量与终态。旧日志没有的会话、工具执行和版本关联不会补造；重复运行替换同一派生副本。
 3. 远端需更新配套 `synlove-relay` 的 Hub 和节点。将 `relay.enabled` 改为 true，并填写 Hub `/v1` API 基址。
 4. 默认鉴权环境变量为 `RELAY_TOKEN`；也可通过已有服务端密钥配置解析。凭据不得提交到 Git。
 5. 控制台运行时每 15 秒导入一次远端元数据；旧 Hub 的 404、缓存缺口和查询截断会显式呈现。
