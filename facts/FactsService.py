@@ -69,6 +69,8 @@ class FactsService:
                 """无参数；读取事实或健康状态。"""
                 parsed = split_url(self.path)
                 query = query_values(parsed.query)
+                if parsed.path.startswith("/v1/facts/channels/weixin/operations/"):
+                    return self._channel_operation("rpc_status", parsed.path.rsplit("/", 1)[-1])
                 if parsed.path == "/v1/facts/channels/weixin/status":
                     return self._channel_operation("status", {})
                 if parsed.path == "/v1/facts/channels/inbound-audit":
@@ -145,6 +147,10 @@ class FactsService:
                     return self._notification('POST', parsed.path, body)
                 if not isinstance(body, dict):
                     return self._reply(400, {"ok": False, "error": "请求体必须是对象"})
+                if parsed.path == "/v1/facts/channels/weixin/rpc":
+                    if not isinstance(body.get("message"), dict) or not isinstance(body.get("requestId"), str):
+                        return self._reply(400, {"ok": False, "error": "微信 RPC 请求无效"})
+                    return self._channel_operation("rpc", body)
                 if parsed.path == "/v1/facts/observations/events":
                     return self._append_observation(body)
                 if parsed.path == "/v1/facts/channels/weixin/notification-preference":
@@ -192,6 +198,13 @@ class FactsService:
                 if collector is None:
                     return self._reply(503, {"ok": False, "error": "通道事实未装配"})
                 try:
+                    if action in ("rpc", "rpc_status"):
+                        if collector.operations is None:
+                            return self._reply(503, {"ok": False, "error": "微信状态账本未装配"})
+                        if action == "rpc_status":
+                            value = collector.operations.get(args)
+                            return self._reply(200 if value else 404, value or {"error": "操作不存在"})
+                        return self._reply(200, collector.state_rpc(args["requestId"], args["message"]))
                     if action == "audit":
                         hours = float(args.get("hours", ["24"])[0])
                         probe = args.get("probe", ["0"])[0]

@@ -13,7 +13,7 @@ globalThis.fetch = (url, options) => {
 process.env.SYNLOVE_MEMORY_BASE_URL = base
 process.env.SYNLOVE_MEMORY_API_KEY = 'fixture'
 process.env.SYNLOVE_STATE_MODE = 'remote'
-process.env.SYNLOVE_STATE_BASE_URL = base
+process.env.SYNLOVE_FACTS_BASE_URL = base
 process.env.DSH_HOME = home
 process.env.DSH_MEMORY_ENGINE = 'gemma'
 process.env.DSH_MEMORY_BACKUP_MODEL = ''

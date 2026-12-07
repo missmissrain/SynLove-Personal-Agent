@@ -6,13 +6,13 @@ import assert from 'node:assert/strict'
 
 const { service_config } = await import('../../../../kernel/registry/ServiceCatalog.ts')
 
-const saved = process.env.SYNLOVE_STATE_BASE_URL
-delete process.env.SYNLOVE_STATE_BASE_URL
-assert.throws(() => service_config('state'), /缺少服务目录注入地址/)
-process.env.SYNLOVE_STATE_BASE_URL = 'http://127.0.0.1:32123/v1'
-assert.equal(service_config('state').base_url, process.env.SYNLOVE_STATE_BASE_URL)
-if (saved === undefined) delete process.env.SYNLOVE_STATE_BASE_URL
-else process.env.SYNLOVE_STATE_BASE_URL = saved
+const saved = process.env.SYNLOVE_FACTS_BASE_URL
+delete process.env.SYNLOVE_FACTS_BASE_URL
+assert.throws(() => service_config('facts'), /缺少服务目录注入地址/)
+process.env.SYNLOVE_FACTS_BASE_URL = 'http://127.0.0.1:32123/v1'
+assert.equal(service_config('facts').base_url, process.env.SYNLOVE_FACTS_BASE_URL)
+if (saved === undefined) delete process.env.SYNLOVE_FACTS_BASE_URL
+else process.env.SYNLOVE_FACTS_BASE_URL = saved
 
 const custom = service_config('qqstate', {
   base_url: 'http://example.test/qqstate/v1/', api_key: 'fixture', timeout_ms: 1234,
@@ -23,6 +23,6 @@ assert.deepEqual(custom, {
 
 assert.throws(() => service_config('unknown'), /未知服务登记/)
 for (const base_url of ['file:///tmp/state', 'http://user:secret@example.test/v1', 'http://example.test/v1?token=x']) {
-  assert.throws(() => service_config('state', { base_url }), /服务地址无效/)
+  assert.throws(() => service_config('facts', { base_url }), /服务地址无效/)
 }
 console.log('typescript-service-catalog-ok')

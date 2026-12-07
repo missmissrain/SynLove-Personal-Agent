@@ -7,8 +7,7 @@ import unittest
 from pathlib import Path
 
 from facts.weixin.StateRepository import StateRepository
-from microServices.McpAdapter import McpAdapter
-from state.stateService import handle
+from facts.weixin.StateRpc import handle
 
 
 class StateServiceTests(unittest.TestCase):
@@ -54,18 +53,6 @@ class StateServiceTests(unittest.TestCase):
         self.assertFalse(self.call("heartbeat_lease", ownerId="o2")["updated"])
         self.call("release_lease", ownerId="o1")
         self.assertTrue(self.call("try_acquire_lease", input=args)["acquired"])
-
-    def test_worker_uses_configured_repository(self):
-        """无参数；真实 Worker 通过配置覆盖写入临时数据库，仓储读到原值。"""
-        root = Path(__file__).resolve().parents[1]
-        adapter = McpAdapter(root, "state", 15, {"SYNLOVE_STATE_DB": str(self.repository.database.path)})
-        reply = adapter.call({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
-            "name": "state_set_cursor", "arguments": {"cursor": "test-worker"},
-        }})
-        self.assertEqual(reply.get("result", {}).get("structuredContent"), {"updated": True}, reply)
-        with self.repository.session() as state:
-            self.assertEqual(state.get_cursor(), "test-worker")
-
 
 if __name__ == "__main__":
     unittest.main()

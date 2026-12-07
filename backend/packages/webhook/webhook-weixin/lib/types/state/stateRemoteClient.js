@@ -3,7 +3,8 @@ import { service_config } from '../../../../../../../kernel/registry/ServiceCata
 export class StateRemoteClient {
     rpc;
     constructor(options = {}){
-        this.rpc = new ServiceRpcClient(service_config('state', options), 'state');
+        const cfg = service_config('facts', options);
+        this.rpc = new ServiceRpcClient({ ...cfg, base_url: cfg.base_url.replace(/\/v1$/, '') + '/v1/facts/channels/weixin' }, 'facts');
     }
     close() {}
     async get_cursor() {

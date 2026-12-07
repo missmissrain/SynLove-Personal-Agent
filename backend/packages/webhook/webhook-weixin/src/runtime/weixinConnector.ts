@@ -325,7 +325,7 @@ export class WeixinConnector {
       const migration = migrate_legacy_route_state(this.store, legacy_path)
       probe('lifecycle', 'migration.result', { ...migration })
     } else {
-      probe('lifecycle', 'state.remote', { base_url: process.env.SYNLOVE_STATE_BASE_URL ?? 'default' })
+      probe('lifecycle', 'state.remote', { base_url: process.env.SYNLOVE_FACTS_BASE_URL ?? 'default' })
     }
     this.turn_context = new TurnContextStore(this.store)
     // 时间线和图谱只通过统一记忆服务访问；没有目录地址时显式失败，不创建本地仓储。

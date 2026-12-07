@@ -7,6 +7,8 @@ from pathlib import Path
 
 from services.RuntimePaths import RuntimePaths
 from services.QqCredentials import QqCredentials
+from kernel.storage.OperationRepository import OperationRepository
+from facts.weixin.StateRpc import handle
 
 PROBE_TYPES = {
     "qq.gateway": "qq", "qq.health": "qqHealth",
@@ -23,8 +25,18 @@ class ChannelConnections:
         """root 为项目路径，lease 读取租约，alive 检查进程，repository 为可选本地微信账本。"""
         self.root, self.lease, self.alive = Path(root), lease, alive
         self.repository = repository
+        self.operations = OperationRepository(self.root / "runtime/facts/weixin-operations.sqlite") if repository else None
         self.paths = RuntimePaths(root)
         self.probe = Path(os.environ.get("DSH_WEIXIN_PROBE_LOG") or self.root / "runtime/weixin-probe.log")
+
+    def state_rpc(self, key, message):
+        """key 为请求 ID，message 为微信 RPC；重复请求返回原回执。"""
+        prior = self.operations.begin(key, message)
+        if prior is not None:
+            return prior
+        result = handle(message, self.repository)
+        self.operations.finish(key, result)
+        return {"id": key, "state": "done", "result": result}
 
     @staticmethod
     def _json(path):
@@ -177,6 +189,7 @@ class ChannelConnections:
         if cleanup == "startup":
             return {"released": 0 if live else repository.close_interrupted_routing(), "deadPid": dead_pid}
         now = int(time.time() * 1000)
+        self.operations.expire_results(time.time() - 7 * 86400)
         released = repository.release_stuck_deliveries(now - 600000, "stuck before injection (guard retry)")
         outbox = repository.reset_outbox(now - 300000, now - 1800000)
         return {"released": len(released), "outbox": outbox, "deadPid": dead_pid,

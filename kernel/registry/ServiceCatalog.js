@@ -2,7 +2,7 @@
 export function service_config(service, options = {}) {
     if (![
         'memory',
-        'state',
+        'facts',
         'qqstate',
         'channels'
     ].includes(service)) throw new Error(`未知服务登记：${service}`);

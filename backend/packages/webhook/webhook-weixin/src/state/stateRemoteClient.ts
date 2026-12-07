@@ -16,7 +16,8 @@ export class StateRemoteClient {
 
   /** 读取配置并创建远程状态客户端。 */
   constructor(options: { base_url?: string; api_key?: string; timeout_ms?: number } = {}) {
-    this.rpc = new ServiceRpcClient(service_config('state', options), 'state')
+    const cfg = service_config('facts', options)
+    this.rpc = new ServiceRpcClient({ ...cfg, base_url: cfg.base_url.replace(/\/v1$/, '') + '/v1/facts/channels/weixin' }, 'facts')
   }
 
   /** 关闭远程客户端；HTTP 无持久连接，方法保持与本地状态库对称。 */

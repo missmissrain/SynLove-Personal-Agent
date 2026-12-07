@@ -170,7 +170,7 @@ export class WeixinConnector {
             });
         } else {
             probe('lifecycle', 'state.remote', {
-                base_url: process.env.SYNLOVE_STATE_BASE_URL ?? 'default'
+                base_url: process.env.SYNLOVE_FACTS_BASE_URL ?? 'default'
             });
         }
         this.turn_context = new TurnContextStore(this.store);

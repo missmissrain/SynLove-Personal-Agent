@@ -260,6 +260,45 @@ class FactsChannelTests(unittest.TestCase):
         with repo.session(initialize=False) as state:
             self.assertEqual(state.get_meta("notify.codex"), "0")
 
+    def test_weixin_remote_client_persists_cursor_through_facts(self):
+        """微信 Node 客户端经 Facts RPC 写入游标，并由所属账本读出。"""
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("需要 Node")
+        repo = StateRepository(self.root / "rpc.db")
+        self.service.channel_facts["connections"] = ChannelConnections(
+            self.root, lambda: None, lambda pid: False, repository=repo)
+        code = """
+            import {StateRemoteClient} from './backend/packages/webhook/webhook-weixin/lib/types/state/stateRemoteClient.js'
+            const client = new StateRemoteClient({base_url: process.argv[1]})
+            await client.set_cursor('fixture-cursor')
+            if (await client.get_cursor() !== 'fixture-cursor') process.exitCode = 1
+            const lease = {owner_id: 'owner', pid: 1, process_started_at: 1, account_id: 'fixture', stale_ms: 30000}
+            if (!await client.try_acquire_lease(lease)) process.exitCode = 1
+            if (await client.try_acquire_lease({...lease, owner_id: 'other'})) process.exitCode = 1
+            const sent = await client.enqueue_outbox({session_id: 'fixture', user_id: 'user', kind: 'reply', text: 'hello'})
+            await client.mark_outbox_sent(sent.outbound_id)
+            if ((await client.get_outbox(sent.outbound_id)).status !== 'sent') process.exitCode = 1
+        """
+        result = subprocess.run([node, "--input-type=module", "-e", code,
+                                 f"http://127.0.0.1:{self.service.server.server_port}/v1"],
+                                cwd=ROOT, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        with repo.session(initialize=False) as state:
+            self.assertEqual(state.get_cursor(), "fixture-cursor")
+        http = JsonHttpClient(f"http://127.0.0.1:{self.service.server.server_port}")
+        path = "/v1/facts/channels/weixin"
+        request = {"requestId": "fixture-replay", "message": {"method": "tools/call", "params": {
+            "name": "state_bump_context_epoch", "arguments": {"userId": "fixture"},
+        }}}
+        result = http.request_json("POST", path + "/rpc", request)
+        self.assertEqual(result, http.request_json("POST", path + "/rpc", request))
+        self.assertEqual(result, http.request_json("GET", path + "/operations/fixture-replay"))
+        with repo.session(initialize=False) as state:
+            self.assertEqual(state.context_epoch("fixture"), 1)
+
     def test_collectors_do_not_modify_sources(self):
         """无参数；采集器只读，不改变队列和微信表内容。"""
         before = (self.root / "runtime/dsh/qq-outbox.json").read_text(encoding="utf-8")

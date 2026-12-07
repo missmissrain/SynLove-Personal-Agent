@@ -16,7 +16,6 @@ class McpWorker:
 
     MODULES = {
         "history": "selfMemory/mcp/selfMemoryMcp.py",
-        "state": "state/stateService.py",
         "qqstate": "qqState/qqStateService.py",
     }
     NEWS_ALIASES = {"digest_schedule": "news_schedule", "digest_run": "news_run"}

@@ -163,11 +163,8 @@ class MicroServiceStressTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "本机缺少 Node")
     def test_dashboard_reads_real_owner_snapshots(self):
         """无参数；Node 调度页从真实 HTTP 与 Worker 取得任务，禁用所有真实调度。"""
-        from facts.weixin.StateRepository import StateRepository
         from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
-        servers = {name: self.start_host(name) for name in ("state", "reminders", "digest")}
-        with StateRepository(servers["state"][0].cfg["databasePath"]).session():
-            pass
+        servers = {name: self.start_host(name) for name in ("reminders", "digest")}
         ReminderRepository(servers["reminders"][0].cfg["databasePath"]).add(
             "测试提醒", "2036-12-01 12:00:00", "12:00", "2026-12-01 00:00:00")
         digest_host = servers["digest"][0]
@@ -299,12 +296,6 @@ class MicroServiceStressTests(unittest.TestCase):
             service = ReminderTick(root=self.root, app=app, sender=lambda text: {"ok": False})
             self.assertEqual(service.fire_due(), 0)
         self.assertEqual(repo.pending()[0][0], key)
-
-    def test_state_host_has_no_legacy_diagnostics(self):
-        """微信状态宿主只保留原有工作协议，旧诊断已经迁入 Facts。"""
-        _, client = self.start_host("state")
-        with self.assertRaisesRegex(RuntimeError, "HTTP 404"):
-            client.request("GET", "/state/status")
 
     def test_memory_reads_existing_data_and_routes_profile(self):
         """无参数；旧磁盘数据、写入幂等和画像读取均通过真实 HTTP 与 Worker。"""
