@@ -19,7 +19,6 @@ class RuntimePathsTests(unittest.TestCase):
             paths = RuntimePaths(tmp)
             self.assertEqual(paths.home, Path(tmp) / "runtime/dsh")
             self.assertEqual(paths.state, paths.home / "weixin-state.db")
-            self.assertEqual(paths.qq_lock, paths.home / "qq-gateway.pid")
 
     def test_explicit_overrides_are_consistent(self):
         """外部显式数据目录和状态文件覆盖必须作用于所有读取方。"""

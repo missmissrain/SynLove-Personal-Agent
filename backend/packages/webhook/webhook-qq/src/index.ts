@@ -17,7 +17,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import { readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { brandString } from '@deepseek-ai/dsh-brand'
@@ -389,31 +389,9 @@ export function apply(ctx: Context, config: Config): void {
     log: (message) => { console.error(`[webhook-qq] ${message}`); probe('lifecycle', 'qq.gateway', { message: message.slice(0, 160) }) },
   })
   // 单实例锁：两个 harness 同时连同一个机器人会被平台互相踢（op=7 死循环）。
-  const lock_path = join(process.env.DSH_HOME ?? join(homedir(), '.dsh'), 'qq-gateway.pid')
   const remote_state = (process.env.SYNLOVE_QQ_STATE_MODE ?? 'local').trim().toLowerCase() === 'remote'
-  const lock_held = (() => {
-    try {
-      const pid = Number(readFileSync(lock_path, 'utf8').trim())
-      if (pid > 0 && pid !== process.pid) {
-        try {
-          process.kill(pid, 0)
-          return true
-        } catch {
-          return false
-        }
-      }
-    } catch {
-      return false
-    }
-    return false
-  })()
   // 生命周期挂在 Cordis effect 上：插件卸载时关掉网关，不留野连接。
   ctx.effect(async () => {
-    if (!remote_state && lock_held) {
-      console.error('[webhook-qq] 另一个实例已占用网关（qq-gateway.pid），本实例不连 QQ')
-      probe('lifecycle', 'qq.gateway.skip_duplicate', { pid: process.pid })
-      return () => {}
-    }
     const home = process.env.DSH_HOME ?? join(homedir(), '.dsh')
     const remote_client = remote_state ? new QqStateRemoteClient() : undefined
     const lease = remote_client === undefined
@@ -426,7 +404,6 @@ export function apply(ctx: Context, config: Config): void {
     }
     let retry: ReturnType<typeof setInterval> | undefined
     try {
-      if (!remote_state) writeFileSync(lock_path, String(process.pid), 'utf8')
       get_outbox()
       const notifications = new BackendNotifications(home, row => get_outbox().enqueue_reply(row))
       retry = setInterval(() => {
@@ -440,9 +417,6 @@ export function apply(ctx: Context, config: Config): void {
       if (retry !== undefined) clearInterval(retry)
       outbox?.stop_queue()
       await lease.release_lease()
-      try {
-        if (!remote_state && readFileSync(lock_path, 'utf8').trim() === String(process.pid)) unlinkSync(lock_path)
-      } catch { /* ignore */ }
       throw error
     }
     return async () => {
@@ -450,9 +424,6 @@ export function apply(ctx: Context, config: Config): void {
       if (retry !== undefined) clearInterval(retry)
       outbox?.stop_queue()
       await lease.release_lease()
-      try {
-        if (!remote_state && readFileSync(lock_path, 'utf8').trim() === String(process.pid)) unlinkSync(lock_path)
-      } catch { /* ignore */ }
       probe('lifecycle', 'qq.gateway.stop', {})
     }
   })

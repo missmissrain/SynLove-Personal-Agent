@@ -5,7 +5,6 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from services.RuntimePaths import RuntimePaths
 from services.QqCredentials import QqCredentials
 from kernel.storage.OperationRepository import OperationRepository
 
@@ -20,12 +19,12 @@ PROBE_TYPES = {
 class ChannelConnections:
     """在 Facts 内合并租约、网关进程与最近探针，向界面发布连接结论。"""
 
-    def __init__(self, root, lease, alive, repository=None):
-        """root 为项目路径，lease 读取租约，alive 检查进程，repository 为可选本地微信账本。"""
+    def __init__(self, root, lease, alive, repository=None, qq_lease=None):
+        """root 为项目路径，lease 与 qq_lease 读取微信、QQ 租约，alive 检查进程，repository 为可选微信账本。"""
         self.root, self.lease, self.alive = Path(root), lease, alive
         self.repository = repository
         self.operations = OperationRepository(self.root / "runtime/facts/weixin-operations.sqlite") if repository else None
-        self.paths = RuntimePaths(root)
+        self.qq_lease = qq_lease or (lambda: None)
         self.probe = Path(os.environ.get("DSH_WEIXIN_PROBE_LOG") or self.root / "runtime/weixin-probe.log")
 
     @staticmethod
@@ -232,12 +231,8 @@ class ChannelConnections:
                     wx = "auth"
                 if event in ("poll.idle", "poll.messages", "poll.long_poll_timeout"):
                     wx = "connected"
-        try:
-            pid = int(self.paths.qq_lock.read_text(encoding="utf-8").strip())
-        except FileNotFoundError:
-            pid = None
-        except (OSError, ValueError):
-            pid = 0
+        qq_lease = self.qq_lease() or {}
+        pid = qq_lease.get("pid")
         health = evidence.get("qqHealth", (0, {}))[1].get("data") or {}
         recovery = self._qq_recovery(pid, health if isinstance(health, dict) else {}, now)
         try:
@@ -248,9 +243,9 @@ class ChannelConnections:
             qq = "unconfigured"
         elif configured and not self.alive(pid):
             qq = "offline"
-        elif configured and live and pid == lease.get("pid") and "qq" in evidence:
+        elif configured and "qq" in evidence:
             stamp, row = evidence["qq"]
-            if start <= stamp <= now:
+            if (qq_lease.get("started_at") or 0) / 1000 <= stamp <= now:
                 message = str((row.get("data") or {}).get("message", ""))
                 qq = "connected" if message == "gateway READY" or any(
                     word in message for word in ("心跳已确认", "已连接")) else "reconnecting"

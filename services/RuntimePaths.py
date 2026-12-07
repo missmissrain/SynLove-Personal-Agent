@@ -13,7 +13,6 @@ class RuntimePaths:
         self.root = Path(root or Path(__file__).resolve().parents[1])
         self.home = Path(os.environ.get("DSH_HOME") or self.root / "runtime/dsh")
         self.state = Path(os.environ.get("DSH_WEIXIN_STATE_DB") or self.home / "weixin-state.db")
-        self.qq_lock = self.home / "qq-gateway.pid"
         self.sessions = self.home / "sessions"
         self.credentials = self.home / ".credentials.yaml"
         self.preset = self.home / ".agent-presets/weixin-lite"

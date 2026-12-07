@@ -143,9 +143,14 @@ class FactsChannelTests(unittest.TestCase):
         }), encoding="utf-8")
         lease = {"pid": os.getpid(), "heartbeat_at": time.time() * 1000,
                  "process_started_at": (time.time() - 10) * 1000}
-        connections = ChannelConnections(self.root, lambda: lease, lambda pid: pid == os.getpid())
-        connections.paths.qq_lock = self.root / "runtime/dsh/qq-gateway.pid"
-        connections.paths.qq_lock.write_text(str(os.getpid()), encoding="utf-8")
+        from facts.qq.QqRepository import QqRepository
+        repo = QqRepository(self.root / "qq-connections.db")
+        qq = QqChannelFact(self.root, repository=repo, remote=True)
+        candidate = {"pid": os.getpid(), "ownerId": "qq", "accountId": "fixture",
+                     "staleMs": 60_000, "startedAt": int((time.time() - 10) * 1000)}
+        self.assertTrue(repo.acquire_lease(candidate)["acquired"])
+        connections = ChannelConnections(self.root, lambda: lease, lambda pid: pid == os.getpid(),
+                                         qq_lease=qq.read_lease)
         connections.probe = self.root / "runtime/weixin-probe.log"
         self.service.channel_facts["connections"] = connections
         http = JsonHttpClient("http://127.0.0.1:%d" % self.service.server.server_port)
@@ -176,10 +181,11 @@ class FactsChannelTests(unittest.TestCase):
                          {"weixin": "offline", "qq": "unknown", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False, "preset": unknown_preset})
         publish("poll.idle", expiry=(time.time() - 120) * 1000)
         self.assertEqual(self.client.channel("connections")["qqRecovery"], "QQ 协议心跳已过期")
-        connections.paths.qq_lock.write_text("0", encoding="utf-8")
+        repo.release_lease(candidate)
+        self.assertTrue(repo.acquire_lease({**candidate, "pid": 1234567})["acquired"])
         publish("poll.idle", expiry=(time.time() + 30) * 1000)
         self.assertEqual(self.client.channel("connections")["qqRecovery"], "")
-        self.assertEqual(connections.paths.qq_lock.read_text(encoding="utf-8"), "0")
+        self.assertEqual(qq.read_lease()["pid"], 1234567)
         publish("poll.idle", expiry=(time.time() - 120) * 1000)
         self.assertTrue(self.client.channel("connections")["qqRecovery"])
         from tools import guardService
@@ -188,7 +194,7 @@ class FactsChannelTests(unittest.TestCase):
              patch.object(guardService, "network_online", return_value=True), \
              patch.object(guardService, "restart_stack") as restart:
             guardService.check_channel_health()
-            restart.assert_called_once_with("QQ 网关进程不在（pid=0）")
+            restart.assert_called_once_with("QQ 网关进程不在（pid=1234567）")
             publish("poll.idle", expiry=(time.time() + 30) * 1000)
             restart.reset_mock()
             guardService.check_channel_health()
@@ -198,7 +204,7 @@ class FactsChannelTests(unittest.TestCase):
                 "at": datetime.fromtimestamp(now - 400, timezone.utc).isoformat()}
         network = {"event": "poll.network_error", "scope": "ingress",
                    "at": datetime.fromtimestamp(now - 450, timezone.utc).isoformat()}
-        connections.paths.qq_lock.unlink()
+        repo.release_lease(candidate)
         connections.probe.write_text(json.dumps(poll) + "\n", encoding="utf-8")
         self.assertAlmostEqual(self.client.channel("connections")["weixinStalledSince"], now - 400, places=4)
         with connections.probe.open("a", encoding="utf-8") as stream:

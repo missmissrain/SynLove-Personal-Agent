@@ -38,6 +38,14 @@ class QqChannelFact:
                       "alive": ProcessProbe.process_alive(pid, strict=True)})
         return value
 
+    def read_lease(self):
+        """读取当前模式的 QQ 租约。账本缺失时返回空。"""
+        if not self.remote:
+            row = self.lease_store.get()
+            return dict(row) if row else None
+        if self.repository and self.repository.database.path.is_file():
+            return self.repository.get_lease({})["lease"]
+
     def snapshot(self):
         """无参数；返回 QQ 网关、待发队列和最近活动的事实快照。"""
         if self.remote:
@@ -46,7 +54,7 @@ class QqChannelFact:
                 return {"connected": False, "state": "unknown", "gateway": self._gateway(None), "outbox": {}}
             counts, latest, lease = result
             return self._summary(self.repository.database.path.name, self._gateway(lease), counts, sum(counts.values()), latest)
-        gateway = self._gateway(self.lease_store.get())
+        gateway = self._gateway(self.read_lease())
         value = {"connected": bool(gateway["alive"]), "gateway": gateway,
                  "source": self.outbox_path.name, "outbox": {}}
         if not self.outbox_path.is_file():
