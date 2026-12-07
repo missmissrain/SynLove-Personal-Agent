@@ -1,0 +1,28 @@
+{
+  "name": "selfMemory MCP 记忆服务归属验证",
+  "date": "2026-12-07",
+  "scope": "selfMemory/mcp/selfMemoryMcp.py",
+  "source": "MemoryClient.read_entries",
+  "localFileFallback": false,
+  "tests": [
+    {
+      "command": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p SelfMemoryMcpTests.py",
+      "passed": 3
+    },
+    {
+      "command": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p Memory*Tests.py",
+      "passed": 14
+    },
+    {
+      "command": "D:/py39/python.exe -X utf8 tools/CheckArchitecture.py",
+      "passed": true,
+      "violations": 0
+    }
+  ],
+  "assertions": [
+    "MCP recent/search 只经 MemoryClient 分页读取时间线",
+    "注入提示和 rehearsal 条目在 MCP 层过滤",
+    "测试替身未提供本地会话文件，所有查询仍通过服务接口完成"
+  ],
+  "serverVerification": "pending"
+}
