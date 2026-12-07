@@ -100,6 +100,14 @@ class StateRepository:
                     (str(error_text), int(cutoff_ms)))
             return [dict(row) for row in rows]
 
+    def close_interrupted_routing(self):
+        """启动恢复时结束被中断的路由，释放等待终态的游标。"""
+        with self.session(initialize=False) as session:
+            return session._db.execute(
+                "UPDATE delivery SET status='failed_terminal', "
+                "last_error='stuck in routing before restart (auto recover)' WHERE status='routing'"
+            ).rowcount
+
     def reset_outbox(self, sending_cutoff_ms, retry_cutoff_ms):
         """sending_cutoff_ms/retry_cutoff_ms 为出箱超时边界；返回可重试和终态数量。"""
         if not self.database.path.is_file():

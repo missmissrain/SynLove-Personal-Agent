@@ -219,6 +219,21 @@ class FactsChannelTests(unittest.TestCase):
         self.assertEqual(result["summary"]["status"], {"injected": 1})
         self.assertIn("13", result["gaps"][0])
 
+    def test_startup_recovers_interrupted_routing_via_facts(self):
+        """真实 HTTP 验证启动恢复只结束中断的路由并可重复调用。"""
+        repo = StateRepository(self.root / "startup.db")
+        with repo.session() as state:
+            for status in ("routing", "received"):
+                state._db.execute("INSERT INTO delivery(delivery_id,user_id,status,received_at) VALUES(?,?,?,?)",
+                                  (status, "fixture", status, 1))
+        self.service.channel_facts["connections"] = ChannelConnections(
+            self.root, lambda: None, lambda pid: False, repository=repo)
+        self.assertEqual(self.client.maintain_weixin("startup")["released"], 1)
+        self.assertEqual(self.client.maintain_weixin("startup")["released"], 0)
+        with repo.session(initialize=False) as state:
+            self.assertEqual(state.get_delivery("routing")["status"], "failed_terminal")
+            self.assertEqual(state.get_delivery("received")["status"], "received")
+
     def test_weixin_diagnostics_and_preference_use_owned_state(self):
         """真实 HTTP 读取脱敏诊断，写入开关和拒绝跨源写入。"""
         from facts.weixin.StateRepository import StateRepository

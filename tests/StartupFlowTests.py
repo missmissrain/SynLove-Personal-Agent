@@ -103,7 +103,7 @@ class StartupFlowTests(unittest.TestCase):
                                     ("load_console_env", []), ("sync_credentials", (0, []))):
                     stack.enter_context(patch.object(start_stack, name, return_value=value))
                 calls = {}
-                for name in ("kill_orphan_harness", "clear_stale_lease", "clear_stuck_deliveries",
+                for name in ("kill_orphan_harness", "recover_weixin_startup",
                              "verify_harness_source", "apply_environment", "remember_python_for_console",
                              "sync_settings", "ensure_gemma_server", "ensure_opencode_server",
                              "ensure_rsshub", "ensure_reminder_service", "check_weixin_token"):

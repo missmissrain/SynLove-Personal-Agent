@@ -153,8 +153,9 @@ class FactsService:
                     return self._channel_operation("preference", body)
                 if parsed.path == "/v1/facts/channels/weixin/maintenance":
                     if body and (set(body) != {"cleanup", "preview"}
-                                 or body["cleanup"] not in ("nonterminal", "debug")
-                                 or not isinstance(body["preview"], bool)):
+                                 or body["cleanup"] not in ("nonterminal", "debug", "startup")
+                                 or not isinstance(body["preview"], bool)
+                                 or (body["cleanup"] == "startup" and body["preview"])):
                         return self._reply(400, {"ok": False, "error": "微信清理参数无效"})
                     return self._channel_operation("maintenance", body)
                 if parsed.path == "/v1/facts/observations/score":

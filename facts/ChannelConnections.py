@@ -167,15 +167,18 @@ class ChannelConnections:
             return repository.clear_nonterminal(terminal, delete=not preview)
         if cleanup == "debug":
             return repository.reset_debug_state(delete=not preview)
-        now = int(time.time() * 1000)
-        released = repository.release_stuck_deliveries(now - 600000, "stuck before injection (guard retry)")
-        outbox = repository.reset_outbox(now - 300000, now - 1800000)
         dead_pid = None
         with repository.session(initialize=False) as state:
             lease = state.get_lease()
-            if lease and not self.alive(int(lease.get("pid") or 0)):
+            live = lease and self.alive(int(lease.get("pid") or 0))
+            if lease and not live:
                 state.release_lease(lease["owner_id"])
                 dead_pid = lease.get("pid")
+        if cleanup == "startup":
+            return {"released": 0 if live else repository.close_interrupted_routing(), "deadPid": dead_pid}
+        now = int(time.time() * 1000)
+        released = repository.release_stuck_deliveries(now - 600000, "stuck before injection (guard retry)")
+        outbox = repository.reset_outbox(now - 300000, now - 1800000)
         return {"released": len(released), "outbox": outbox, "deadPid": dead_pid,
                 "outboundHealth": repository.outbound_health(now),
                 "recentFailures": repository.recent_failures(now - 1800000),

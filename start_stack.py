@@ -28,7 +28,7 @@ from services.StartupState import StartupState
 from services.StartupServices import StartupServices
 from services.GpuResourceManager import GpuResourceManager
 from kernel.process.ProcessLaunch import console_python, creation_flags, run_hidden, spawn_hidden
-from kernel.storage.SqlDatabase import SqlDatabase
+from facts.FactsClient import FactsClient
 from kernel.transport.HttpJson import JsonHttpClient
 from remoteControl.RemoteControlRegistration import RemoteControlRegistration
 
@@ -737,7 +737,6 @@ def start_harness_service(env: dict[str, str]):
 LOCK_FILE = Path(os.environ.get("DSH_STACK_LOCK") or (PROJECT_ROOT / "runtime" / "stack.lock.v3"))
 HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or "3080")
 HARNESS_INJECT_PORT = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or "3081")
-STATE_DB = DSH_HOME / "weixin-state.db"
 
 
 def port_open(port: int, host: str = "127.0.0.1", timeout: float = 1.2) -> bool:
@@ -810,50 +809,16 @@ def kill_orphan_harness() -> None:
         pass
 
 
-def clear_stale_lease() -> None:
-    """清掉指向"已死进程"的 consumer_lease（只删死记录，活着的实例绝不动）。"""
-    if not STATE_DB.exists():
-        return
+def recover_weixin_startup() -> None:
+    """通过 Facts 恢复启动前遗留的微信投递和租约。"""
     try:
-        connection = SqlDatabase(STATE_DB, timeout=8).connect()
-        try:
-            row = connection.execute("SELECT pid, owner_id FROM consumer_lease WHERE id = 1").fetchone()
-            if row is not None and not process_alive(int(row[0] or 0)):
-                connection.execute("DELETE FROM consumer_lease WHERE id = 1")
-                connection.commit()
-                print(f"lease_cleared=pid:{row[0]}（持有者已不在）")
-        finally:
-            connection.close()
-    except Exception as error:  # noqa: BLE001 —— 清理失败不该阻塞启动
-        print(f"lease_cleanup_failed={error}")
-
-
-def clear_stuck_deliveries() -> None:
-    """把重启时卡在 routing 的投递标记为终态，避免游标被永久扣住。
-
-    背景：微信入站协调器只有在投递到达终态后才提交游标；如果 harness 在
-    "routing" 阶段被重启，重启后没人收尾，后续消息就永远进不来。
-    """
-    if not STATE_DB.exists():
-        return
-    try:
-        connection = SqlDatabase(STATE_DB, timeout=8).connect()
-        try:
-            rows = connection.execute(
-                "SELECT delivery_id FROM delivery WHERE status = 'routing'"
-            ).fetchall()
-            if rows:
-                connection.execute(
-                    "UPDATE delivery SET status = 'failed_terminal', "
-                    "last_error = 'stuck in routing before restart (auto recover)' "
-                    "WHERE status = 'routing'"
-                )
-                connection.commit()
-                print(f"deliveries_released={len(rows)}（卡在 routing，已标记终态释放游标）")
-        finally:
-            connection.close()
-    except Exception as error:  # noqa: BLE001 —— 清理失败不该阻塞启动
-        print(f"delivery_cleanup_failed={error}")
+        result = FactsClient().maintain_weixin("startup")
+        if result.get("deadPid") is not None:
+            print(f"lease_cleared=pid:{result['deadPid']}")
+        if result.get("released"):
+            print(f"deliveries_released={result['released']}")
+    except (OSError, ValueError, RuntimeError) as error:
+        print(f"weixin_startup_recovery_unavailable={type(error).__name__}")
 
 
 def ensure_reminder_service(env: dict[str, str]) -> str:
@@ -984,8 +949,7 @@ def main() -> int:
         return 0
     # 没有健康实例时才清理残留：孤儿进程 + 死进程留下的 lease
     kill_orphan_harness()
-    clear_stale_lease()
-    clear_stuck_deliveries()
+    recover_weixin_startup()
     verify_harness_source()
     print("harness_source=" + str(HARNESS_ROOT))
     config = load_model_config()
