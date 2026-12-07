@@ -75,4 +75,4 @@ class ProactiveAudioRouteTests(unittest.TestCase):
         status, raw = self.http.request_response('POST', '/v1/audio/route', b'{}', accept_errors=True)
         self.assertEqual(status, 503)
         self.assertFalse(json.loads(raw)['ok'])
-        self.terminal.queue_command.assert_not_called()
+        self.terminal.enqueue.assert_not_called()

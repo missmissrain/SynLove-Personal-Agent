@@ -1,20 +1,68 @@
 """功能：离线核对屏幕观察静默门槛、路由、预算、去重与视觉模型协议。
 
-注册参数无；使用临时配置、假设备和假模型，不访问网络、不截图、不播放。
+注册参数无；使用临时配置、假设备、回环管理接口和假模型。
 """
 import json
 import tempfile
+import threading
 import time
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from unittest.mock import Mock, patch
 from screenInitiative.screenInitiative import ScreenInitiative
 from screenInitiative.screenModel import ScreenModel
 from screenInitiative.screenPolicy import ScreenPolicy
+from screenInitiative.screenTerminal import ScreenTerminal
+from presenceState.DeviceStateProbe import DeviceStateProbe
 
 
 class ScreenInitiativeTests(unittest.TestCase):
     """验证用户状态变化能够阻止错误打扰，模型不能突破投递规则。"""
+
+    def test_observation_and_probe_share_terminal_http(self):
+        """无参数；通过回环 HTTP 验证两条真实调用链各派单一次，并按原 ID 获取回执。"""
+        from terminalConnection.client.TerminalApiClient import TerminalApiClient
+        posted = []
+
+        class Handler(BaseHTTPRequestHandler):
+            """只接收测试命令并按原指令 ID 返回结果。"""
+
+            def do_POST(self):
+                """无参数；登记命令并返回原 ID。"""
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                posted.append(body)
+                self.reply({"id": body["command"].get("id", "fixture")})
+
+            def do_GET(self):
+                """无参数；仅返回已提交命令的测试回执。"""
+                key = posted[-1]["command"].get("id", "fixture")
+                self.reply({"state": "done", "result": {"ok": self.path == "/v1/commands/" + key}})
+
+            def reply(self, value):
+                """value 为 JSON 响应字段；由回环管理接口返回。"""
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, **value}).encode())
+
+        with tempfile.TemporaryDirectory() as folder, HTTPServer(("127.0.0.1", 0), Handler) as server:
+            worker = threading.Thread(target=server.serve_forever)
+            worker.start()
+            try:
+                client = TerminalApiClient({"adminURL": f"http://127.0.0.1:{server.server_port}",
+                                            "adminToken": "fixture"})
+                terminal = ScreenTerminal(Path(folder), {"terminalRoot": ".", "devices": ["pc"]},
+                                          client=client)
+                self.assertTrue(terminal.observe_device("pc", {"action": "status"})["ok"])
+                self.assertTrue(DeviceStateProbe(terminal).sample("pc", "device.probe", time.time())["ok"])
+                with self.assertRaises(ValueError):
+                    terminal.observe_audio("other")
+            finally:
+                server.shutdown()
+                worker.join()
+        self.assertEqual([row["deviceId"] for row in posted], ["pc", "pc"])
+        self.assertEqual([(row["command"]["type"], row["command"]["params"]) for row in posted],
+                         [("screen_observe", {"action": "status"}), ("device.probe", {})])
 
     def setUp(self):
         """无参数；事实接口与模型配置只使用测试替身，禁止访问运行服务与生产凭据。"""

@@ -83,15 +83,7 @@ class ListeningRouteService:
         action = body.get("action", "status")
         if action == "stop":
             current = self._read()
-            try:
-                if current.get("target"):
-                    terminal = self.route_service.get_terminal(
-                        self.route_service.load_config())
-                    terminal.queue_command(
-                        current["target"], {"type": "listening_stop",
-                                            "params": {}, "expiresAt": time.time() + 30})
-            except (AttributeError, OSError, RuntimeError, ValueError):
-                pass
+            self._stop_target(current.get("target"))
             value = {"state": "stopped", "updatedAt": time.time(), "target": None}
             self._write(value)
             return {"ok": True, **value}
@@ -106,9 +98,8 @@ class ListeningRouteService:
                 try:
                     terminal = self.route_service.get_terminal(
                         self.route_service.load_config())
-                    value["commandId"] = terminal.queue_command(
-                        route["target"], {"type": "listening_start",
-                                          "params": {}, "expiresAt": time.time() + 240})
+                    value["commandId"] = terminal.enqueue(
+                        route["target"], "listening_start", expiresAt=time.time() + 240)
                 except AttributeError:
                     # 纯推理测试适配器没有命令通道，不影响位置选择测试。
                     value["commandId"] = None
@@ -221,7 +212,6 @@ class ListeningRouteService:
             return
         try:
             terminal = self.route_service.get_terminal(self.route_service.load_config())
-            terminal.queue_command(target, {"type": "listening_stop",
-                                            "params": {}, "expiresAt": time.time() + 30})
+            terminal.enqueue(target, "listening_stop", expiresAt=time.time() + 30)
         except (AttributeError, OSError, RuntimeError, ValueError):
             return

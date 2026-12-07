@@ -83,14 +83,14 @@ class GatewayListeningTests(unittest.TestCase):
                                                     accept_errors=True)
             self.assertEqual(code, 503)
             self.assertFalse(json.loads(data)['ok'])
-        self.fixture.terminal.queue_command.assert_not_called()
+        self.fixture.terminal.enqueue.assert_not_called()
 
     def test_authentication_and_origin_checks_are_preserved(self):
         """错误令牌或浏览器Origin仍403，携带正文也不触发主动请求。"""
         for token, headers in (('wrong', {}), ('fixture', {'Origin': 'http://untrusted.invalid'})):
             code, _ = self.http.request_response('POST', '/v1/audio/listening', b'{}', token=token, headers=headers, accept_errors=True)
             self.assertEqual(code, 403)
-        self.fixture.terminal.queue_command.assert_not_called()
+        self.fixture.terminal.enqueue.assert_not_called()
 
     def test_real_entrypoint_wires_client_and_never_constructs_listener(self):
         """执行实际main装配；旧监听构造器若被调用立即失败，线程/发送器均替身。"""

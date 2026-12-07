@@ -6,8 +6,8 @@
 import base64
 import hashlib
 import sys
-import time
 from pathlib import Path
+from kernel.terminal.TerminalGateway import TerminalGateway
 
 
 class ScreenTerminal:
@@ -20,6 +20,8 @@ class ScreenTerminal:
         sys.path.insert(0, str(terminal))
         from terminalConnection.client.TerminalApiClient import TerminalApiClient
         self.client = client or TerminalApiClient(terminal / config["terminalConfig"])
+        self.gateway = TerminalGateway(root, client=self.client)
+        self.enqueue, self.command_result = self.gateway.enqueue, self.gateway.command_result
 
     def list_devices(self):
         """无参数；返回已登记在线设备，由上层白名单和能力二次筛选。"""
@@ -29,8 +31,7 @@ class ScreenTerminal:
         """device为白名单终端，args为status/capture/read/release；不执行任意shell。"""
         if device not in self.config["devices"]:
             raise ValueError("设备没有观察授权")
-        reply = self.client.execute_command(device, {"type": "screen_observe", "params": args},
-                                            wait_seconds=25)
+        reply = self.gateway.dispatch(device, "screen_observe", args, wait_seconds=25, nested=True)
         if not reply.get("ok"):
             raise RuntimeError("终端当前无法提供观察")
         return reply
@@ -39,8 +40,7 @@ class ScreenTerminal:
         """device为已登记采音终端；读取脱敏监听状态，供位置推理判断证据新鲜度。"""
         if device not in self.config["devices"]:
             raise ValueError("设备没有观察授权")
-        reply = self.client.execute_command(
-            device, {"type": "listening_status", "params": {}}, wait_seconds=10)
+        reply = self.gateway.dispatch(device, "listening_status", wait_seconds=10, nested=True)
         if not reply.get("ok"):
             raise RuntimeError("终端当前无法提供采音状态")
         return reply
@@ -69,11 +69,6 @@ class ScreenTerminal:
             except (OSError, RuntimeError, ValueError):
                 pass
 
-    def queue_text(self, ident, text, expires):
-        """ident/text/expires为受限主动消息；只进入服务器已有主人QQ收件箱。"""
-        return self.client.request_json("POST", "/v1/initiative/text",
-            {"id": ident, "text": text, "expiresAt": expires})
-
     def play_audio(self, target, ident, raw, expires, guard, require_active=True):
         """target为策略选定设备，guard在真正播放前复核状态；失败或过期不补播。"""
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend-service"))
@@ -82,10 +77,5 @@ class ScreenTerminal:
             target, ident, raw, not_after=expires, guard=guard, require_active=require_active)
 
     def queue_command(self, target, body):
-        """target/body为音频路由器生成的有界命令；返回原命令ID，不自动重试写入。"""
-        return self.client.request_json("POST", "/v1/commands",
-            {"deviceId": target, "command": body})["id"]
-
-    def command_result(self, key):
-        """key为已有命令ID；仅查询结果，不重新执行播放。"""
-        return self.client.request_json("GET", "/v1/commands/" + key)
+        """target/body 为播放路由器的目标和固定幂等指令；交统一网关入队。"""
+        return self.enqueue(target, body["type"], body["params"], id=body["id"])

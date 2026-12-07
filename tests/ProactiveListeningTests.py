@@ -38,7 +38,7 @@ class ProactiveListeningTests(unittest.TestCase):
         self.fact_client = FactsClient('http://127.0.0.1:%d' % self.facts.server.server_port)
         self.patch('proactive.ListeningRouteService.facts_client', return_value=self.fact_client)
         self.terminal = Mock()
-        self.terminal.queue_command.return_value = 'fixture-command'
+        self.terminal.enqueue.return_value = 'fixture-command'
         now = time.time()
         devices = [{'id': name, 'online': True, 'capabilities': ['audio.capture', 'audio.playback']}
                    for name in ('a', 'b')]
@@ -95,13 +95,13 @@ class ProactiveListeningTests(unittest.TestCase):
         self.assertEqual(value['state'], 'armed')
         self.assertEqual(value['presence']['target'], 'b')
         self.assertEqual(self.client.presence()['target'], 'b')
-        self.assertEqual(self.terminal.queue_command.call_args.args[0], 'b')
-        self.assertEqual(self.terminal.queue_command.call_args.args[1]['type'], 'listening_start')
+        self.assertEqual(self.terminal.enqueue.call_args.args[0], 'b')
+        self.assertEqual(self.terminal.enqueue.call_args.args[1], 'listening_start')
         self.assertEqual(self.fact_client.listening()['target'], 'b')
         self.assertTrue((self.root / 'facts/runtime/presence/listening.json').exists())
         self.assertFalse((self.root / 'proactive/runtime/presence/listening.json').exists())
         self.assertEqual(self.client.listening({'action': 'stop'})['state'], 'stopped')
-        self.assertEqual(self.terminal.queue_command.call_args.args[1]['type'], 'listening_stop')
+        self.assertEqual(self.terminal.enqueue.call_args.args[1], 'listening_stop')
 
     def test_bad_actions_and_stopped_runtime_do_not_dispatch(self):
         """边界拒绝非法对象或动作；运行时停止后503且不会本地选另一台设备。"""
@@ -112,13 +112,13 @@ class ProactiveListeningTests(unittest.TestCase):
         status, _ = http.request_response('POST', '/v1/listening', b'{"action":"start"}',
                                          headers={'Origin': 'http://untrusted.invalid'}, accept_errors=True)
         self.assertEqual(status, 403)
-        self.terminal.queue_command.assert_not_called()
+        self.terminal.enqueue.assert_not_called()
         self.runtime.stop()
         with patch.object(self.client.transport, 'request', wraps=self.client.transport.request) as request:
             with self.assertRaisesRegex(RuntimeError, '503'):
                 self.client.listening({'action': 'start'})
             request.assert_called_once()
-        self.terminal.queue_command.assert_not_called()
+        self.terminal.enqueue.assert_not_called()
 
     def test_control_requests_are_serialized(self):
         """两个并发HTTP动作不能同时运行底层监听切换，防止交叉start/stop。"""
