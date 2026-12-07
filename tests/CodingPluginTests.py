@@ -6,6 +6,10 @@ import os
 import subprocess
 import tempfile
 import unittest
+import threading
+from functools import partial
+from http.client import HTTPConnection
+from http.server import HTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -13,6 +17,8 @@ from unittest.mock import Mock, patch
 from kernel.process.ProcessManager import ProcessManager
 from microServices.McpWorker import McpWorker
 from pluginService.plugins.coding.CodexExecutor import CodexExecutor
+from pluginService.plugins.coding.Plugin import Plugin
+from pluginService.service.PluginHttpHandler import PluginHttpHandler
 
 
 class CodingPluginTests(unittest.TestCase):
@@ -39,6 +45,30 @@ class CodingPluginTests(unittest.TestCase):
                 "name": "server_codex", "arguments": {"action": "run", "workspace": "test", "prompt": "测试"}}})
         call.assert_called_once_with("codex", {"action": "run", "workspace": "test", "prompt": "测试"})
         self.assertFalse(value["result"]["isError"])
+
+    def test_http_readiness_uses_configured_executor(self):
+        """无参数。回环 HTTP 验证固定版本命令与失败状态。"""
+        app = Mock()
+        app.plugin.return_value = Plugin(self.root, executor=self.executor)
+        handler = partial(PluginHttpHandler, service=SimpleNamespace(app=app))
+        with HTTPServer(("127.0.0.1", 0), handler) as server:
+            worker = threading.Thread(target=server.serve_forever)
+            worker.start()
+            try:
+                for version, status in ((b"codex-cli 1", 200), (b"invalid", 503)):
+                    self.manager.run.return_value.stdout = version
+                    conn = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                    try:
+                        conn.request("GET", "/health/coding")
+                        reply = conn.getresponse()
+                        self.assertEqual(reply.status, status)
+                        self.assertEqual(json.load(reply)["plugin"], "coding")
+                    finally:
+                        conn.close()
+            finally:
+                server.shutdown()
+                worker.join()
+        self.assertEqual(self.manager.run.call_args.args[0], ["codex.exe", "--version"])
 
     def test_command_environment_and_output_limit(self):
         """无参数；精确参数、安全沙盒、密钥过滤和返回截断保持兼容。"""

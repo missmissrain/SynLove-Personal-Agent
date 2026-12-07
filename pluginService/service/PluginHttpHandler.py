@@ -40,12 +40,13 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         if path == "/health":
             return self._reply(200, {"ok": True, "service": "plugins",
                                     "count": len(self.service.mcp.app.loader.enabled())})
-        if path == "/health/crawler":
+        if path in ("/health/crawler", "/health/coding"):
+            name = path.rsplit("/", 1)[1]
             try:
-                ready = self.service.app.plugin("crawler").health() is True
-                return self._reply(200 if ready else 503, {"ok": ready, "service": "plugins", "plugin": "crawler"})
+                ready = self.service.app.plugin(name).health() is True
+                return self._reply(200 if ready else 503, {"ok": ready, "service": "plugins", "plugin": name})
             except Exception as error:
-                return self._reply(503, {"ok": False, "service": "plugins", "plugin": "crawler",
+                return self._reply(503, {"ok": False, "service": "plugins", "plugin": name,
                                          "error": type(error).__name__})
         if path == "/v1/plugins":
             return self._reply(200, {"ok": True, "value": self.service.app.legacy_catalog()})

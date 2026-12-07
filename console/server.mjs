@@ -15,7 +15,7 @@
  */
 
 import { createServer } from 'node:http'
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { execFileSync } from 'node:child_process'
 import {
   closeSync, copyFileSync, existsSync, openSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync,
@@ -139,55 +139,21 @@ async function probe_model_services() {
 /** codex 探活结果缓存：CLI 版本不会秒变，60 秒内复用，避免每次刷新都拉起进程。 */
 let codex_probe_cache = { at: 0, value: null }
 
-/** 无参数；解析可用的 codex CLI：环境变量 → Codex 桌面版自带二进制 → PATH 上的 codex.cmd。 */
-function resolve_codex_binary() {
-  if (process.env.CODEX_BIN && existsSync(process.env.CODEX_BIN)) return process.env.CODEX_BIN
-  const local = process.env.LOCALAPPDATA
-  if (local) {
-    const base = join(local, 'OpenAI', 'Codex', 'bin')
-    try {
-      const versions = readdirSync(base).map(name => join(base, name, 'codex.exe'))
-        .filter(file => existsSync(file)).sort().reverse()
-      if (versions.length > 0) return versions[0]
-    } catch { /* 没装桌面版就继续找 PATH */ }
-  }
-  for (const name of ['codex.exe', 'codex.cmd', 'codex.bat', 'codex']) {
-    const found = spawnSync('where', [name], { encoding: 'utf8', windowsHide: true, timeout: 5000 })
-    const first = String(found.stdout ?? '').split('\n').map(line => line.trim()).filter(Boolean)[0]
-    if (first && existsSync(first)) return first
-  }
-  return null
-}
-
-/**
- * 无参数；探测 Codex CLI 是否真的可调用（跑一次 --version）。
- * 亮灯标准是"能调用成功"，与是否正在执行任务无关；失败时把原因写进 detail。
- */
+/** 无参数。通过编码插件读取 Codex 版本探测结果，缓存一分钟。 */
 async function probe_codex_connector() {
   const now = Date.now()
   if (codex_probe_cache.value && now - codex_probe_cache.at < 60_000) return codex_probe_cache.value
-  const base = { name: 'CODEX', port: null, up: false, available: false }
-  let value
+  const status = { name: 'CODEX', port: null, up: false, available: false,
+    readiness: 'unavailable', detail: '编码插件版本探测暂不可用' }
   try {
-    const binary = resolve_codex_binary()
-    if (!binary) {
-      value = { ...base, readiness: 'unavailable', detail: '未找到 codex CLI；可安装或在 console.env 设置 CODEX_BIN' }
-    } else {
-      const is_script = /\.(cmd|bat)$/i.test(binary)
-      const result = spawnSync(is_script ? 'cmd.exe' : binary,
-        is_script ? ['/d', '/s', '/c', `"${binary}" --version`] : ['--version'],
-        { encoding: 'utf8', windowsHide: true, timeout: 15_000, env: { ...process.env } })
-      const text = String(result.stdout || result.stderr || '').trim()
-      const ok = result.status === 0 && /codex/i.test(text)
-      value = { ...base, up: ok, available: ok, readiness: ok ? 'running' : 'unavailable',
-        detail: ok ? `CLI 可调用：${text.split('\n')[0].slice(0, 60)}`
-          : `调用失败：${String(result.error?.message || text || '未知错误').slice(0, 90)}` }
+    const { client } = dashboard.endpoint('plugins')
+    const result = await client.request('GET', '/health/coding')
+    if (result.service === 'plugins' && result.plugin === 'coding' && result.ok === true) {
+      Object.assign(status, { up: true, available: true, readiness: 'running', detail: 'Codex 版本查询通过' })
     }
-  } catch (error) {
-    value = { ...base, readiness: 'unavailable', detail: `探测失败：${String(error).slice(0, 90)}` }
-  }
-  codex_probe_cache = { at: now, value }
-  return value
+  } catch { /* 插件不可用时保持当前失败状态。 */ }
+  codex_probe_cache = { at: now, value: status }
+  return status
 }
 
 /** 可展示的日志。 */

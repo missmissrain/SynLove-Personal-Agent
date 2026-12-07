@@ -1,6 +1,11 @@
 {
   "version": 1,
   "services": {
+    "plugins": {
+      "baseURL": "http://127.0.0.1:8830",
+      "management": "external",
+      "timeoutSeconds": 120
+    },
     "tts": {
       "baseURL": "http://127.0.0.1:7862/v1",
       "management": "external",

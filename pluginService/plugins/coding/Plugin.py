@@ -15,6 +15,10 @@ class Plugin:
         """无参数；返回所属编码能力。"""
         return ["coding"]
 
+    def health(self):
+        """无参数。由所属执行器检查固定版本命令。"""
+        return self.executor.version_ready()
+
     def handle(self, action, payload):
         """action 为已注册引擎名；payload 为经 MCP 校验的操作参数。"""
         return self.executor.execute(action, payload)

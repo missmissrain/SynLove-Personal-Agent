@@ -30,11 +30,7 @@ class CodexExecutor:
             value = CodingJobRouter(self.root, {**settings, "engine": engine}).cancel_task(job_id, engine)
             return {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}],
                     "isError": False}
-        binary = self.config.get("binaries", {}).get(engine) or shutil.which(engine)
-        if not binary:
-            raise RuntimeError(engine + "未安装或未配置")
-        if os.name == "nt" and str(binary).lower().endswith((".cmd", ".bat", ".ps1")):
-            raise ValueError("服务端请配置原生可执行文件，禁止Shell包装器")
+        binary = self._binary(engine)
         cwd = str(self.root)
         if action == "run":
             if self.config.get("allowRun") is not True:
@@ -59,14 +55,34 @@ class CodexExecutor:
             command = [binary] + (["session", "list"] if action == "list_sessions" else ["stats"])
         else:
             raise ValueError("该引擎不支持此操作")
-        env = {key: value for key, value in os.environ.items()
-               if not any(word in key.upper() for word in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
         self.manager = self.manager or ProcessManager(self.root)
-        result = self.manager.run(command, cwd=cwd, env=env, timeout=1700)
+        result = self.manager.run(command, cwd=cwd, env=self._environment(), timeout=1700)
         text = result.stdout.decode("utf-8", errors="replace")[-20000:]
         if result.returncode:
             text = f"编码失败，退出码{result.returncode}；" + text
         return {"content": [{"type": "text", "text": text}], "isError": result.returncode != 0}
+
+    def version_ready(self):
+        """无参数。用编码插件实际选择的 Codex 程序执行固定版本查询。"""
+        binary = self._binary("codex")
+        manager = self.manager or ProcessManager(self.root)
+        result = manager.run([binary, "--version"], env=self._environment(), timeout=3)
+        return result.returncode == 0 and b"codex" in result.stdout.lower()
+
+    def _binary(self, engine):
+        """engine 为编码引擎名。按插件配置选择原生程序。"""
+        binary = self.config.get("binaries", {}).get(engine) or shutil.which(engine)
+        if not binary:
+            raise RuntimeError(engine + "未安装或未配置")
+        if os.name == "nt" and str(binary).lower().endswith((".cmd", ".bat", ".ps1")):
+            raise ValueError("服务端请配置原生可执行文件，禁止Shell包装器")
+        return binary
+
+    @staticmethod
+    def _environment():
+        """无参数。返回剔除敏感变量的子进程环境。"""
+        return {key: value for key, value in os.environ.items()
+                if not any(word in key.upper() for word in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
 
     def execute_task(self, settings, prompt, work=None, timeout=None):
         """settings 为内部路由配置；prompt/work/timeout 为隔离维护任务参数。"""
@@ -77,21 +93,17 @@ class CodexExecutor:
         """engine为codex/opencode，prompt为内部修复提示词，cwd为受管工作区；返回兼容的(ok,text)。"""
         if engine not in ('codex', 'opencode'):
             raise ValueError('未知编码引擎')
-        binary = self.config.get('binaries', {}).get(engine) or shutil.which(engine)
-        if not binary:
-            return False, engine + '未安装或未配置'
-        binary = str(binary)
-        if os.name == 'nt' and binary.lower().endswith(('.cmd', '.bat', '.ps1')):
-            return False, '服务端禁止Shell包装器，请配置原生可执行文件'
+        try:
+            binary = self._binary(engine)
+        except (RuntimeError, ValueError) as error:
+            return False, str(error)
         work = str(cwd or self.root)
         if engine == 'codex':
             command = [binary, 'exec', '--skip-git-repo-check', '-s', 'danger-full-access',
                        '-C', work, prompt]
         else:
             command = [binary, 'run', '--auto', '--dir', work, prompt]
-        env = {key: value for key, value in os.environ.items()
-               if not any(word in key.upper() for word in ('KEY', 'SECRET', 'TOKEN', 'PASSWORD'))}
         result = (self.manager or ProcessManager(self.root)).run(
-            command, cwd=work, env=env, timeout=int(timeout or 1800))
+            command, cwd=work, env=self._environment(), timeout=int(timeout or 1800))
         text = (result.stdout + result.stderr).decode('utf-8', 'replace')[-20000:]
         return result.returncode == 0, text.strip()
