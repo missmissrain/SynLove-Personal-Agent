@@ -284,11 +284,11 @@ export class ObservationRecorder {
     static remote_url() {
         if ((process.env.SYNLOVE_OBSERVATION_MODE ?? 'local').trim().toLowerCase() !== 'remote')
             return undefined;
-        const raw = process.env.SYNLOVE_OBSERVATION_BASE_URL?.trim();
+        const raw = process.env.SYNLOVE_FACTS_BASE_URL?.trim();
         if (!raw || process.env.DSH_OBSERVATION_ENABLED === '0')
             return undefined;
         return {
-            url: `${raw.replace(/\/+$/, '')}/rpc`,
+            url: `${raw.replace(/\/+$/, '')}/facts/observations/events`,
             apiKey: process.env.SYNLOVE_OBSERVATION_API_KEY ?? '',
         };
     }
@@ -306,50 +306,20 @@ export class ObservationRecorder {
         while (this.remote_queue.length) {
             const item = this.remote_queue.shift();
             try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 5_000);
-                try {
-                    const response = await fetch(item.url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            ...(item.apiKey === '' ? {} : { Authorization: `Bearer ${item.apiKey}` }),
-                        },
-                        body: JSON.stringify({
-                            requestId: `observation-${randomBytes(8).toString('hex')}`,
-                            message: {
-                                jsonrpc: '2.0', id: 1, method: 'tools/call',
-                                params: { name: 'observation_append', arguments: { record: item.record } },
-                            },
-                        }),
-                        signal: controller.signal,
-                    });
-                    if (!response.ok)
-                        throw new Error(`observation 服务 HTTP ${response.status}`);
-                    let body = await response.json();
-                    while (body.state === 'running') {
-                        await new Promise(resolve => setTimeout(resolve, 50));
-                        const poll = await fetch(`${item.url.replace(/\/rpc$/, '')}/operations/${encodeURIComponent(String(body.requestId ?? ''))}`, {
-                            headers: item.apiKey === '' ? {} : { Authorization: `Bearer ${item.apiKey}` },
-                            signal: controller.signal,
-                        });
-                        if (!poll.ok)
-                            throw new Error(`observation 任务 HTTP ${poll.status}`);
-                        body = await poll.json();
-                    }
-                    if (body.state !== undefined && body.state !== 'done')
-                        throw new Error(`observation 任务状态 ${String(body.state)}`);
-                }
-                finally {
-                    clearTimeout(timer);
-                }
-            }
-            catch {
+                const response = await fetch(item.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + item.apiKey },
+                    body: JSON.stringify({ record: item.record }),
+                    redirect: "error",
+                    signal: AbortSignal.timeout(5_000),
+                });
+                if (!response.ok || typeof (await response.json()).inserted !== "boolean") this.dropped++;
+            } catch {
                 this.dropped++;
             }
         }
     }
-    /** 无参数；解析日志位置与有界轮转配置，配置损坏时沿用安全默认值。 */
+    /** 无参数；解析本地观测路径和轮转上限。 */
     static log_path() {
         const probe = process.env.DSH_LLM_PROBE_LOG ?? process.env.DSH_WEIXIN_PROBE_LOG;
         const path = process.env.DSH_OBSERVATION_LOG ?? (probe ? join(dirname(probe), 'observations.jsonl') : undefined);

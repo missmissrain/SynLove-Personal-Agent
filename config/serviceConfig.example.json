@@ -89,14 +89,6 @@
       "timeoutSeconds": 120,
       "databasePath": "runtime/qq-state.db"
     },
-    "observation": {
-      "baseURL": "http://127.0.0.1:8800/v1",
-      "management": "managed",
-      "mode": "local",
-      "apiKeyEnv": "SYNLOVE_OBSERVATION_API_KEY",
-      "timeoutSeconds": 120,
-      "databasePath": "runtime/observation.db"
-    },
     "session": {
       "baseURL": "http://127.0.0.1:8801/v1",
       "management": "managed",

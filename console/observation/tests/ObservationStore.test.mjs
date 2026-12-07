@@ -8,7 +8,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createServer } from 'node:http'
-import { ObservationStore } from '../ObservationStore.mjs'
+import { ObservationStore } from '../../../facts/observation/ObservationStore.mjs'
 import { ObservationRecorder } from '../../../backend/packages/llm/llm/lib/index.js'
 
 /** 参数 t/cfg：测试上下文与配置；创建独立运行目录，结束时只清理该临时目录。 */

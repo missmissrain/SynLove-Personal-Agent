@@ -16,13 +16,15 @@
 
 ## 本机与远端启用
 
-1. 安装本仓库的 Harness 覆盖层并构建，按原流程启动 Harness 和控制台。控制台使用支持内置 SQLite 的 Node 24。
+1. 安装本仓库的 Harness 覆盖层并构建，按原流程启动 Harness 和控制台。同时启动 Facts 服务。Facts 使用支持内置 SQLite 的 Node 24 管理观测工作进程，控制台通过 Facts 的回环 HTTP 接口查询。
 2. 新请求生成后可检索真实 trace；可运行 `node facts/observation/ImportHistoricalProbe.mjs` 补录旧版 `runtime/llm-probe.log` 中的可核实用量与终态。旧日志没有的会话、工具执行和版本关联不会补造；重复运行替换同一派生副本。
 3. 远端需更新配套 `synlove-relay` 的 Hub 和节点。将 `relay.enabled` 改为 true，并填写 Hub `/v1` API 基址。
 4. 默认鉴权环境变量为 `RELAY_TOKEN`；也可通过已有服务端密钥配置解析。凭据不得提交到 Git。
-5. 控制台运行时每 15 秒导入一次远端元数据；旧 Hub 的 404、缓存缺口和查询截断会显式呈现。
+5. Facts 每 15 秒导入一次远端元数据。旧 Hub 的 404、缓存缺口和查询截断会显式呈现。
 
-Hub 保留 4096 条易失观测。控制台长时间离线可能错过记录。未知的历史 outbox 关联不猜测；外部 Codex/OpenCode 的内部执行及不传播追踪头的工具不保证有内部片段。
+Harness 跨机写入时，在客户端服务目录的 `facts` 项中设置 `observationMode` 为 `remote`，将 `baseURL` 指向目标 Facts 的 `/v1` 地址，并为收发两端配置同一个 `SYNLOVE_OBSERVATION_API_KEY`。HTTPS 代理仅转发 `POST /v1/facts/observations/events`。旧 8800 观测宿主已退役。Facts 继续读取旧 `services.observation.databasePath` 指向的库，也可用 `services.facts.observationDatabasePath` 显式指定路径。
+
+Hub 保留 4096 条易失观测。Facts 长时间离线可能错过记录。未知的历史 outbox 关联不猜测；外部 Codex/OpenCode 的内部执行及不传播追踪头的工具不保证有内部片段。
 
 系统指纹来自实际模型输入。独立人格只有原文确实出现在实际系统文本中才标记生效；启动器将 `DSH_PERSONA_FILE` 指向包内 `prompts/XinAi.md`。
 

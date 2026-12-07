@@ -8,7 +8,8 @@ import { createServer } from 'node:http'
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ObservationStore } from '../ObservationStore.mjs'
+import { start_facts } from './FactsObservationFixture.mjs'
+import { ObservationRecorder } from '../../../backend/packages/llm/llm/lib/index.js'
 import { ObservationRoutes } from '../ObservationRoutes.mjs'
 
 test('真实路由查询与评分成功，非法来源、格式、ID 和超大正文分别拒绝', async () => {
@@ -20,8 +21,8 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
   await writeFile(join(root, 'runtime', 'observations.jsonl'), JSON.stringify({
     traceId, spanId, kind: 'model', phase: 'end', status: 'ok', at: new Date().toISOString(), model: 'fake',
   }) + '\n')
-  const store = new ObservationStore({ runtime: join(root, 'runtime'), config: join(root, 'config') })
-  const routes = new ObservationRoutes(store, 'http://127.0.0.1:3082')
+  const facts = await start_facts(root)
+  const routes = new ObservationRoutes(facts, 'http://127.0.0.1:3082')
   const server = createServer((req, res) => {
     if (!routes.handle(req, res, new URL(req.url, 'http://localhost'))) { res.writeHead(404); res.end() }
   })
@@ -40,10 +41,39 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
     assert.equal((await post({ 'Content-Type': 'application/json', Origin: 'http://127.0.0.1:3082' })).status, 200)
     const detail = await (await fetch(`${base}/api/observations/detail?traceId=${traceId}`)).json()
     assert.equal(detail.spans[0].score.score, 4)
-    assert.equal((await fetch(`${base}/api/observations/score`)).status, 405)
+    assert.equal((await fetch(base + '/api/observations/score')).status, 405)
+    const eventsPath = '/v1/facts/observations/events'
+    const remoteTrace = 'c'.repeat(32)
+    const record = { traceId: remoteTrace, spanId, kind: 'model', phase: 'end', at: new Date().toISOString(), status: 'ok' }
+    assert.equal((await facts.request('POST', eventsPath, { record })).status, 403)
+    process.env.SYNLOVE_FACTS_BASE_URL = facts.base + '/v1'
+    process.env.SYNLOVE_OBSERVATION_MODE = 'remote'
+    process.env.SYNLOVE_OBSERVATION_API_KEY = 'fixture-token'
+    delete process.env.DSH_OBSERVATION_LOG
+    delete process.env.DSH_LLM_PROBE_LOG
+    delete process.env.DSH_WEIXIN_PROBE_LOG
+    const dropped = ObservationRecorder.dropped
+    ObservationRecorder.emit(record)
+    await ObservationRecorder.flush()
+    assert.equal(ObservationRecorder.dropped, dropped)
+    assert.equal((await fetch(facts.base + '/v1/facts/observations', {
+      headers: { Origin: 'http://evil.invalid' },
+    })).status, 403)
+    await facts.close()
+    assert.equal((await fetch(base + '/api/observations')).status, 503)
+    const restarted = await start_facts(root)
+    try {
+      const result = await restarted.request('GET', '/v1/facts/observations/detail?traceId=' + traceId)
+      assert.equal(result.status, 200)
+      assert.equal(result.value.spans[0].score.note, '真实 HTTP 评分')
+      const remote = await restarted.request('GET', '/v1/facts/observations/detail?traceId=' + remoteTrace)
+      assert.equal(remote.value.spans[0].status, 'ok')
+    } finally {
+      await restarted.close()
+    }
   } finally {
     await new Promise(resolve => server.close(resolve))
-    store.close()
+    await facts.close()
     await rm(root, { recursive: true, force: true })
   }
 })

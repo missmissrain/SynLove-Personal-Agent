@@ -3,6 +3,7 @@
 注册参数root为主项目Path、host默认回环；port默认从唯一服务目录解析，不对外网开放。
 服务内部只调用各维护类（PresenceFact/ListeningFact/CapabilityTable），不直接读文件。
 """
+import hmac
 import json
 import logging
 from http.server import BaseHTTPRequestHandler
@@ -21,7 +22,7 @@ class FactsService:
     """把事实维护类包装成 HTTP API。"""
 
     def __init__(self, root, host="127.0.0.1", port=None, devices=None, device_store=None,
-                 channel_facts=None, notifications=None):
+                 channel_facts=None, notifications=None, observation=None, observation_writer=None, observation_key=""):
         """root为主项目Path；host/port为监听地址；devices为采集器；device_store为Facts仓储；channel_facts为通道采集器，notifications为通知状态API。"""
         self.root = root
         self.host = host
@@ -33,6 +34,8 @@ class FactsService:
         self.device_store = device_store
         self.channel_facts = channel_facts or {}
         self.notifications = notifications
+        self.observation = observation
+        self.observation_writer, self.observation_key = observation_writer, observation_key
 
     def serve_forever(self):
         """无参数；阻塞运行 HTTP 服务。"""
@@ -66,6 +69,10 @@ class FactsService:
                 """无参数；读取事实或健康状态。"""
                 parsed = split_url(self.path)
                 query = query_values(parsed.query)
+                action = {"/v1/facts/observations": "list", "/v1/facts/observations/detail": "detail",
+                          "/v1/facts/observations/trends": "trends"}.get(parsed.path)
+                if action:
+                    return self._observation(action, {key: values[0] for key, values in query.items()})
                 if parsed.path.startswith('/v1/facts/notifications'):
                     return self._notification('GET', parsed.path)
                 if parsed.path == "/health":
@@ -117,8 +124,13 @@ class FactsService:
             def do_POST(self):
                 """无参数；写入事实，body 支持 value 或 section+values。"""
                 parsed = split_url(self.path)
-                length = int(self.headers.get("Content-Length") or 0)
-                limit = 262144 if parsed.path.startswith('/v1/facts/notifications') else 65536
+                try:
+                    length = int(self.headers.get("Content-Length") or 0)
+                except ValueError:
+                    return self._reply(400, {"ok": False, "error": "请求体长度无效"})
+                limit = {"/v1/facts/observations/score": 8192}.get(parsed.path, 65536)
+                if parsed.path.startswith('/v1/facts/notifications'):
+                    limit = 262144
                 if length <= 0 or length > limit:
                     return self._reply(400, {"ok": False, "error": "请求体无效"})
                 try:
@@ -129,6 +141,10 @@ class FactsService:
                     return self._notification('POST', parsed.path, body)
                 if not isinstance(body, dict):
                     return self._reply(400, {"ok": False, "error": "请求体必须是对象"})
+                if parsed.path == "/v1/facts/observations/events":
+                    return self._append_observation(body)
+                if parsed.path == "/v1/facts/observations/score":
+                    return self._observation("score", body)
                 source = str(body.get("source") or "api")[:40]
                 if parsed.path == "/v1/facts/presence":
                     if isinstance(body.get("section"), str) and isinstance(body.get("values"), dict):
@@ -150,6 +166,39 @@ class FactsService:
                         return self._reply(503, {"ok": False, "error": "看门狗未装配"})
                     return self._reply(200, {"ok": True, "value": watchdog.check_once()})
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
+
+            def _append_observation(self, body):
+                """body.record 为脱敏观测。接收专用密钥认证的写入。"""
+                token = self.headers.get("Authorization", "").encode("utf-8")
+                expected = ("Bearer " + service.observation_key).encode("utf-8")
+                if self.headers.get("Origin") or not service.observation_key or not hmac.compare_digest(token, expected):
+                    return self._reply(403, {"error": "观测写入鉴权失败"})
+                if service.observation_writer is None:
+                    return self._reply(503, {"error": "观测仓储未装配"})
+                try:
+                    value = service.observation_writer.append(body)
+                except ValueError as error:
+                    return self._reply(400, {"error": str(error)})
+                except Exception as error:
+                    LOG.warning("观测写入失败：%s", type(error).__name__)
+                    return self._reply(503, {"error": "观测仓储不可用"})
+                return self._reply(200, value)
+
+            def _observation(self, action, args):
+                """action/args 为固定观测操作和参数，仅接受本机服务调用。"""
+                host = (self.headers.get("Host") or "").split(":", 1)[0].lower()
+                if (host not in ("127.0.0.1", "localhost") or self.client_address[0] != "127.0.0.1"
+                        or self.headers.get("Origin")):
+                    return self._reply(403, {"error": "观测接口仅接受本机服务请求"})
+                if service.observation is None:
+                    return self._reply(503, {"error": "观测服务未装配"})
+                try:
+                    value = service.observation.call(action, args)
+                except ValueError as error:
+                    return self._reply(400, {"error": str(error)[:200]})
+                except (OSError, RuntimeError):
+                    return self._reply(503, {"error": "观测工作进程不可用"})
+                return self._reply(200, value)
 
             def _notification(self, method, path, body=None):
                 """method/path/body为通知状态请求；鉴权和仓储访问委托Facts自己的API。"""

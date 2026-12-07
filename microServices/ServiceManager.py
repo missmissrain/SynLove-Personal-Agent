@@ -175,7 +175,7 @@ class ServiceManager:
 
     def stop_managed_services(self):
         """无参数；并发关闭本机业务服务，保留远程服务和核心管理API，任一失败明确抛错。"""
-        names = ("reminders", "digest", "video", "history", "memory", "state", "qqstate", "observation", "session", "coding", "crawler")
+        names = ("reminders", "digest", "video", "history", "memory", "state", "qqstate", "session", "coding", "crawler")
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(names)) as pool:
             results = list(pool.map(self.stop_service, names))
         return dict(zip(names, results))

@@ -3,68 +3,53 @@
 测试使用临时 SQLite，不启动模型、不连接远程端点。
 """
 
-import os
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from microServices.McpAdapter import McpAdapter
+from facts.observation.ObservationRepository import ObservationRepository
+from facts.observation.ObservationRuntime import ObservationRuntime
 
 
 class ObservationServiceTests(unittest.TestCase):
-    """观测服务最小回归。"""
+    """验证原有观测库兼容、写入上限与工作进程恢复。"""
 
     def setUp(self):
-        """创建临时数据库并加载服务模块。"""
+        """无参数；为每项验证建立隔离目录。"""
         self.temp = tempfile.TemporaryDirectory()
-        os.environ["SYNLOVE_OBSERVATION_DB"] = str(Path(self.temp.name) / "observation.db")
-        import importlib
-        from facts.observation import ObservationRpc
-        self.service = importlib.reload(ObservationRpc)
+        self.addCleanup(self.temp.cleanup)
 
-    def tearDown(self):
-        """清理临时目录和环境变量。"""
-        os.environ.pop("SYNLOVE_OBSERVATION_DB", None)
-        self.temp.cleanup()
+    def test_append_is_idempotent_and_reads_existing_database(self):
+        """无参数；旧 schema 数据通过 Facts 查询，重复和超限事件受控。"""
+        path = Path(self.temp.name) / "observation.db"
+        store = ObservationRepository(path)
+        record = {"traceId": "a" * 32, "spanId": "b" * 16, "kind": "model",
+                  "phase": "end", "status": "ok", "at": "2026-12-08T00:00:00Z"}
+        self.assertTrue(store.append({"record": record})["inserted"])
+        self.assertFalse(store.append({"record": record})["inserted"])
+        with self.assertRaises(ValueError):
+            store.append({"record": {"data": "测试" * 6000}})
+        runtime = ObservationRuntime(self.temp.name, events=path)
+        self.addCleanup(runtime.close)
+        detail = runtime.call("detail", {"traceId": record["traceId"]})
+        self.assertEqual(detail["spans"][0]["spanId"], record["spanId"])
 
-    def call(self, name, arguments):
-        """调用一个观测工具并返回结构化结果。"""
-        response = self.service.handle({
-            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-            "params": {"name": name, "arguments": arguments},
-        })
-        result = response["result"]
-        self.assertFalse(result.get("isError"), result)
-        return result["structuredContent"]
-
-    def test_append_is_idempotent(self):
-        """同一脱敏记录重复提交只保存一次。"""
-        record = {"traceId": "t1", "kind": "model", "phase": "start", "at": "2026-10-31T00:00:00Z"}
-        self.assertTrue(self.call("observation_append", {"record": record})["inserted"])
-        self.assertFalse(self.call("observation_append", {"record": record})["inserted"])
-        self.assertEqual(self.call("observation_snapshot", {})["count"], 1)
-        self.assertEqual(len(self.call("observation_recent", {"limit": 10})["records"]), 1)
-
-    def test_worker_uses_existing_database_and_rejects_oversized_records(self):
-        """无参数；真实 Worker 读到已有观测，拒绝超限记录且数据库保持原样。"""
-        record = {"eventId": "old-event", "kind": "tool", "at": "2026-11-30T00:00:00Z"}
-        self.call("observation_append", {"record": record})
-        root = Path(__file__).resolve().parents[1]
-        env = {"SYNLOVE_OBSERVATION_DB": str(Path(self.temp.name) / "observation.db")}
-
-        def worker_call(name, args):
-            """name、args 为观测工具及参数；使用独立 Worker 执行。"""
-            return McpAdapter(root, "observation", 15, env).call({
-                "jsonrpc": "2.0", "id": 2, "method": "tools/call",
-                "params": {"name": name, "arguments": args},
-            })["result"]
-
-        self.assertEqual(worker_call("observation_recent", {})["structuredContent"], {"records": [record]})
-        self.assertTrue(worker_call("observation_append", {"record": {"data": "测试" * 3000}})["isError"])
-        self.assertEqual(self.call("observation_snapshot", {}), {"count": 1, "latest": record["at"]})
+    def test_node_worker_recovers_after_exit_and_closes(self):
+        """无参数；终止隔离工作进程后重建，关闭后禁止重新启动。"""
+        runtime = ObservationRuntime(self.temp.name)
+        self.addCleanup(runtime.close)
+        runtime.start()
+        self.assertEqual(runtime.call("list", {})["total"], 0)
+        before = runtime.process
+        self.assertTrue(runtime.manager.stop(runtime.NAME, tree=True))
+        runtime.start()
+        self.assertNotEqual(runtime.process.pid, before.pid)
+        self.assertEqual(runtime.call("list", {})["total"], 0)
+        after = runtime.process
+        runtime.close()
+        self.assertIsNotNone(after.poll())
+        with self.assertRaises(RuntimeError):
+            runtime.start()
 
 
 if __name__ == "__main__":

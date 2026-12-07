@@ -4,7 +4,7 @@
  * 默认不访问远端；SQLite 只存观测副本、游标和评分，不读取或写入消息业务状态。
  */
 import { open, readdir, mkdir } from 'node:fs/promises'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -19,10 +19,11 @@ const DEFAULTS = {
 
 export class ObservationStore {
   /** 参数 runtime/config：目录；secret：服务端凭据解析器，不向浏览器返回密钥。 */
-  constructor({ runtime, config, secret = name => process.env[name] }) {
+  constructor({ runtime, config, secret = name => process.env[name], events }) {
     this.runtime = runtime
     this.config = config
     this.secret = secret
+    this.events = events
     this.db = undefined
     this.cache = undefined
     this.loading = undefined
@@ -228,6 +229,23 @@ export class ObservationStore {
       const item = this.normalize(JSON.parse(row.body))
       if (item) records.push(item)
     }
+    if (this.events && existsSync(this.events)) {
+      const events = new DatabaseSync(this.events, { readOnly: true, timeout: 1000 })
+      try {
+        if (events.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='observation'").get()) {
+          const seen = new Set(records.map(row => row.eventId).filter(Boolean))
+          for (const row of events.prepare('SELECT record_json FROM observation ORDER BY rowid DESC LIMIT ?').iterate(cfg.maxRecords)) {
+            try {
+              const item = this.normalize(JSON.parse(row.record_json))
+              if (item && !seen.has(item.eventId)) {
+                records.push(item)
+                if (item.eventId) seen.add(item.eventId)
+              }
+            } catch { malformed++ }
+          }
+        }
+      } finally { events.close() }
+    }
     if (records.length > cfg.maxRecords) {
       records.sort((a, b) => b.at.localeCompare(a.at))
       records.length = cfg.maxRecords
@@ -282,7 +300,7 @@ export class ObservationStore {
 
   /** 参数 trace_id：合法 trace ID；返回调用树所需的 spans 与独立事件。 */
   async detail(trace_id) {
-    if (!ID.test(trace_id)) throw new Error('调用链 ID 格式不正确')
+    if (!ID.test(trace_id)) throw new RangeError('调用链 ID 格式不正确')
     const { records, scores, health } = await this.snapshot()
     const events = records.filter(row => row.traceId === trace_id).sort((a, b) => a.at.localeCompare(b.at))
     const spans = new Map()
@@ -303,10 +321,10 @@ export class ObservationStore {
 
   /** 参数 body：模型 span、1–5 分与可选备注；仅对存在的模型执行记录更新评分。 */
   async set_score(body) {
-    if (!ID.test(body.traceId ?? '') || !SPAN.test(body.spanId ?? '') || !Number.isInteger(body.score) || body.score < 1 || body.score > 5) throw new Error('评分需要有效调用标识及 1–5 的整数')
-    if (typeof body.note !== 'string' || body.note.length > 500) throw new Error('评分备注最多 500 字')
+    if (!ID.test(body.traceId ?? '') || !SPAN.test(body.spanId ?? '') || !Number.isInteger(body.score) || body.score < 1 || body.score > 5) throw new RangeError('评分需要有效调用标识及 1–5 的整数')
+    if (typeof body.note !== 'string' || body.note.length > 500) throw new RangeError('评分备注最多 500 字')
     const detail = await this.detail(body.traceId)
-    if (!detail.spans.some(span => span.kind === 'model' && span.spanId === body.spanId && span.endedAt)) throw new Error('找不到已结束的模型调用，不能评分')
+    if (!detail.spans.some(span => span.kind === 'model' && span.spanId === body.spanId && span.endedAt)) throw new RangeError('找不到已结束的模型调用，不能评分')
     const db = await this.database()
     db.prepare('INSERT OR REPLACE INTO scores(traceId,spanId,score,note,updatedAt) VALUES (?,?,?,?,?)')
       .run(body.traceId, body.spanId, body.score, body.note, new Date().toISOString())

@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { HistoricalProbeImporter } from '../../../facts/observation/HistoricalProbeImporter.mjs'
-import { ObservationStore } from '../ObservationStore.mjs'
+import { ObservationStore } from '../../../facts/observation/ObservationStore.mjs'
 
 /** 参数 rows：模拟探针行；生成完整换行文本供解析。 */
 function probe_text(rows) { return rows.map(row => JSON.stringify(row)).join('\n') + '\n' }

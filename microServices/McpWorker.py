@@ -18,7 +18,6 @@ class McpWorker:
         "history": "selfMemory/mcp/selfMemoryMcp.py",
         "state": "state/stateService.py",
         "qqstate": "qqState/qqStateService.py",
-        "observation": "facts/observation/ObservationRpc.py",
     }
     NEWS_ALIASES = {"digest_schedule": "news_schedule", "digest_run": "news_run"}
 

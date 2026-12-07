@@ -26,7 +26,6 @@ class ServiceCatalog:
         "memory": {"port": 8797, "timeoutSeconds": 120},
         "state": {"port": 8798, "timeoutSeconds": 120},
         "qqstate": {"port": 8799, "timeoutSeconds": 120},
-        "observation": {"port": 8800, "timeoutSeconds": 120},
         "session": {"port": 8801, "timeoutSeconds": 120},
         "facts": {"port": 8802, "timeoutSeconds": 3},
         "proactive": {"port": 8820, "timeoutSeconds": 120},
@@ -207,17 +206,29 @@ class ServiceCatalog:
                 if mode not in ("local", "remote"):
                     raise ValueError("state.mode 只允许 local 或 remote")
                 env["SYNLOVE_STATE_MODE"] = mode
-            if name == "observation":
-                mode = str(service.get("mode", "local")).strip().lower()
-                if mode not in ("local", "remote"):
-                    raise ValueError("observation.mode 只允许 local 或 remote")
-                env["SYNLOVE_OBSERVATION_MODE"] = mode
             if name == "session":
                 mode = str(service.get("mode", "local")).strip().lower()
                 if mode not in ("local", "remote"):
                     raise ValueError("session.mode 只允许 local 或 remote")
                 env["SYNLOVE_SESSION_MODE"] = mode
+        observation = self.observation_settings(env)
+        env["SYNLOVE_OBSERVATION_MODE"] = observation["mode"]
+        if observation["key"]:
+            env["SYNLOVE_OBSERVATION_API_KEY"] = observation["key"]
         env["OPENCODE_SERVER_URL"] = self.get_service("opencode")["baseURL"]
+
+    def observation_settings(self, env=None):
+        """env 为启动环境；解析 Facts 观测配置并读取旧配置的数据路径和密钥。"""
+        cfg = self.get_service("facts")
+        legacy = self.data["services"].get("observation", {})
+        mode = str(cfg.get("observationMode", legacy.get("mode", "local"))).strip().lower()
+        if mode not in ("local", "remote"):
+            raise ValueError("facts.observationMode 只允许 local 或 remote")
+        credential = {**legacy, "apiKeyEnv": cfg.get("observationApiKeyEnv",
+                          legacy.get("apiKeyEnv", "SYNLOVE_OBSERVATION_API_KEY"))}
+        path = cfg.get("observationDatabasePath", legacy.get("databasePath", "runtime/observation.db"))
+        return {"mode": mode, "key": ServiceCredential.resolve_key(credential, env),
+                "path": (self.root / path).resolve()}
 
     def apply_model_config(self, config, env=None):
         """config 为已合并的模型配置；仅覆盖 llm.provider 指定的本地能力提供方。"""

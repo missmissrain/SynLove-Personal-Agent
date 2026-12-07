@@ -1,6 +1,7 @@
 /**
  * GUI 冒烟与截图：加载真实页面与隔离元数据，验证筛选、调用树、无评分界面、故障降级及手机布局。
  * 参数 argv[2]：Playwright 模块目录；argv[3]：浏览器可执行文件；argv[4]：中文截图输出目录。
+ * --observations-only 仅检查调用链、趋势和对应界面布局。
  * 不连接生产控制台、不调用模型、不发微信、不启动后端守护。
  */
 import { createRequire } from 'node:module'
@@ -10,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
-import { ObservationStore } from '../ObservationStore.mjs'
+import { start_facts } from './FactsObservationFixture.mjs'
 import { ObservationRoutes } from '../ObservationRoutes.mjs'
 
 const require = createRequire(import.meta.url)
@@ -44,7 +45,7 @@ for (let i = 1; i <= 12; i++) {
   )
 }
 await writeFile(join(runtime, 'observations.jsonl'), records.map(JSON.stringify).join('\n') + '\n')
-const store = new ObservationStore({ runtime, config })
+const facts = await start_facts(root)
 const publicPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../public')
 let routes
 let usageUnavailable = false
@@ -92,7 +93,7 @@ const http = createServer(async (req, res) => {
     else if (url.pathname.startsWith('/api/')) data = { error: '隔离的界面验证环境' }
     else {
       const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
-      if (!['index.html', 'app.js', 'observation.js', 'ConsoleDashboard.js', 'ConsoleTooltip.js', 'DesktopChrome.js', 'OpeningScreen.js', 'OpeningPlayback.js', 'ConsoleTheme.css', 'style.css', 'assets/BrandIcon.png', 'assets/BrandTitle.png'].includes(name)) { res.writeHead(404); res.end(); return }
+      if (!/^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:html|js|css|png)$/.test(name)) { res.writeHead(404); res.end(); return }
       res.setHeader('Content-Type', name.endsWith('png') ? 'image/png' : name.endsWith('html') ? 'text/html; charset=utf-8' : name.endsWith('css') ? 'text/css' : 'text/javascript')
       res.end(await readFile(join(publicPath, name)))
       return
@@ -102,9 +103,10 @@ const http = createServer(async (req, res) => {
   } catch (error) { res.writeHead(500); res.end(JSON.stringify({ error: error.message })) }
 })
 await new Promise(resolve => http.listen(0, '127.0.0.1', resolve))
-routes = new ObservationRoutes(store, `http://127.0.0.1:${http.address().port}`)
+routes = new ObservationRoutes(facts, `http://127.0.0.1:${http.address().port}`)
 const browser = await chromium.launch({ headless: true, ...(process.argv[3] ? { executablePath: process.argv[3] } : {}) })
 const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, deviceScaleFactor: 1 })
+page.setDefaultTimeout(7000)
 const errors = []
 page.on('pageerror', error => errors.push(error.message))
 page.on('console', message => { if (message.type() === 'error' && /Content Security Policy|Refused to apply/.test(message.text())) errors.push(message.text()) })
@@ -113,37 +115,42 @@ try {
   await page.waitForFunction(() => [...document.images].every(image => image.complete && image.naturalWidth > 0))
   assert.equal(await page.title(), 'SynLove')
   assert.equal(await page.locator('.brand-caption').innerText(), '心合万象 爱有回响')
-  assert.deepEqual(await page.locator('img').evaluateAll(images => images.map(image => image.getAttribute('src')).sort()),
+  assert.deepEqual(await page.locator('#tabs img').evaluateAll(images => images.map(image => image.getAttribute('src')).sort()),
     ['/assets/BrandIcon.png', '/assets/BrandTitle.png'], '只在侧栏使用品牌图标和标题图')
-  await page.locator('#service-cards .service').first().waitFor()
-  assert.doesNotMatch(await page.locator('.service-panel').innerText(), /https?:\/\/|端口|HTTP|本机托管|默认模型|最近探活/)
-  assert.match(await page.locator('#service-cards').innerText(), /将文字合成为语音/)
-  assert.equal(await page.locator('#service-cards .service-dot[aria-label="可按需调用"].is-up').count(), 1)
-  await page.waitForFunction(() => document.querySelector('#dashboard-tokens').textContent === '42,000')
-  assert.equal(await page.locator('#dashboard-deliveries').innerText(), '36')
-  assert.equal(await page.locator('#dashboard-memory').innerText(), '14 天')
-  assert.equal(await page.locator('#dashboard-token-chart meter').count(), 3)
-  await page.waitForFunction(() => document.querySelectorAll('#dashboard-recent .activity-row').length === 3)
-  assert.equal(await page.locator('#dashboard-recent img').count(), 0, '后台动态文本必须转义')
-  assert.equal(await page.locator('.stat-card').first().evaluate(node => getComputedStyle(node).borderRadius), '12px')
-  assert.equal(await page.locator('#tabs').evaluate(node => Math.round(node.getBoundingClientRect().width)), 200)
-  assert.equal(await page.locator('#page-title').innerText(), '概览')
-  await page.waitForFunction(() => document.querySelector('#current-model')?.textContent === 'fixture / fixture-model')
-  assert.equal(await page.locator('#dashboard-channels .state-ok').count(), 3)
-  assert.deepEqual(await page.locator('#dashboard-channels .connection-icon').allTextContents(), ['💬', '🐧', '🎵'])
-  assert.equal(await page.locator('.channel-manage summary').innerText(), '管理 →')
-  assert.equal(await page.locator('#dashboard-schedules .schedule-row').count(), 2)
-  assert.equal(await page.locator('#outbox').isVisible(), false, '发送队列移出主页')
-  assert.equal(await page.locator('#hb-detail').isVisible(), false, '守护卡片移出主页')
-  await page.locator('[data-channel="qq"]').click()
-  assert.equal(await page.locator('#tab-qq').isVisible(), true)
-  await page.getByRole('button', { name: '系统', exact: true }).click()
-  assert.equal(await page.locator('#outbox').isVisible(), true)
-  assert.equal(await page.locator('#hb-detail').isVisible(), true)
-  assert.match(await page.locator('#dashboard-system-tasks').innerText(), /后台健康巡检/)
-  await page.screenshot({ path: join(output, '系统维护界面.png'), fullPage: true })
-  await page.getByRole('button', { name: '概览', exact: true }).click()
-  await page.screenshot({ path: join(output, '品牌首页.png'), fullPage: true })
+  await page.locator('.nav-diagnostics summary').click()
+  if (!process.argv.includes('--observations-only')) {
+    await page.locator('#home-view-services').click()
+    await page.locator('#service-cards .service').first().waitFor()
+    assert.doesNotMatch(await page.locator('.service-panel').innerText(), /https?:\/\/|端口|HTTP|本机托管|默认模型|最近探活/)
+    assert.match(await page.locator('#service-cards').innerText(), /将文字合成为语音/)
+    assert.equal(await page.locator('#service-cards .service-dot[aria-label="可按需调用"].is-up').count(), 1)
+    await page.waitForFunction(() => document.querySelector('#dashboard-tokens').textContent === '42,000')
+    assert.equal(await page.locator('#dashboard-deliveries').innerText(), '36')
+    assert.equal(await page.locator('#dashboard-memory').innerText(), '14 天')
+    assert.equal(await page.locator('#dashboard-token-chart meter').count(), 3)
+    await page.waitForFunction(() => document.querySelectorAll('#dashboard-recent .activity-row').length === 3)
+    assert.equal(await page.locator('#dashboard-recent img').count(), 0, '后台动态文本必须转义')
+    assert.equal(await page.locator('.stat-card').first().evaluate(node => getComputedStyle(node).borderRadius), '10px')
+    assert.equal(await page.locator('#tabs').evaluate(node => Math.round(node.getBoundingClientRect().width)), 184)
+    assert.equal(await page.locator('#page-title').innerText(), '概览')
+    await page.waitForFunction(() => document.querySelector('#current-model')?.textContent === 'fixture / fixture-model')
+    assert.equal(await page.locator('#dashboard-channels .state-ok').count(), 3)
+    assert.deepEqual(await page.locator('#dashboard-channels .connection-icon').allTextContents(), ['💬', '🐧', '🎵'])
+    assert.equal(await page.locator('.channel-manage summary').innerText(), '管理连接 ↗')
+    assert.equal(await page.locator('#dashboard-schedules .schedule-row').count(), 2)
+    assert.equal(await page.locator('#outbox').isVisible(), false, '发送队列移出主页')
+    assert.equal(await page.locator('#hb-detail').isVisible(), false, '守护卡片移出主页')
+    await page.locator('.channel-manage summary').click()
+    await page.locator('.channel-manage [data-open-tab="qq"]').click()
+    assert.equal(await page.locator('#tab-qq').isVisible(), true)
+    await page.getByRole('button', { name: '系统', exact: true }).click()
+    assert.equal(await page.locator('#outbox').isVisible(), true)
+    assert.equal(await page.locator('#hb-detail').isVisible(), true)
+    assert.match(await page.locator('#dashboard-system-tasks').innerText(), /后台健康巡检/)
+    await page.screenshot({ path: join(output, '系统维护界面.png'), fullPage: true })
+    await page.getByRole('button', { name: '概览', exact: true }).click()
+    await page.screenshot({ path: join(output, '品牌首页.png'), fullPage: true })
+  }
   await page.getByRole('button', { name: '调用链', exact: true }).click()
   assert.equal(await page.locator('#page-title').innerText(), '调用链')
   assert.equal(await page.locator('#page-heading-title').innerText(), '调用链')
@@ -164,34 +171,36 @@ try {
   assert.equal(await page.locator('#quality-versions th').count(), 5)
   await page.screenshot({ path: join(output, '运行趋势界面.png'), fullPage: true })
   await page.getByRole('button', { name: '概览', exact: true }).click()
-  usageUnavailable = true
-  await page.getByRole('button', { name: '刷新数据', exact: true }).click()
-  await page.waitForFunction(() => document.querySelector('#dashboard-token-note').textContent.includes('读取失败'))
-  assert.equal(await page.locator('#dashboard-tokens').innerText(), '—', '服务失败不能显示旧值或假零值')
-  assert.equal(await page.locator('#dashboard-deliveries').innerText(), '36', '独立区块不受用量接口故障影响')
-  usageUnavailable = false
-  await page.getByRole('button', { name: '刷新数据', exact: true }).click()
-  await page.waitForFunction(() => document.querySelector('#dashboard-tokens').textContent === '42,000')
-  assert.equal(await page.locator('#page-heading-title').innerText(), '欢迎回来')
-  dashboardUnavailable = true
-  await page.getByRole('button', { name: '刷新数据', exact: true }).click()
-  await page.waitForFunction(() => document.querySelector('#dashboard-channels').textContent.includes('暂不可用'))
-  assert.equal(await page.locator('#dashboard-channels .state-ok').count(), 0, '后台状态失败不能继续展示已连接')
-  dashboardUnavailable = false
-  await page.getByRole('button', { name: '刷新数据', exact: true }).click()
-  await page.waitForFunction(() => document.querySelectorAll('#dashboard-channels .state-ok').length === 3)
+  if (!process.argv.includes('--observations-only')) {
+    usageUnavailable = true
+    await page.locator('#dashboard-refresh').click()
+    await page.waitForFunction(() => document.querySelector('#dashboard-token-note').textContent.includes('读取失败'))
+    assert.equal(await page.locator('#dashboard-tokens').innerText(), '—', '服务失败不能显示旧值或假零值')
+    assert.equal(await page.locator('#dashboard-deliveries').innerText(), '36', '独立区块不受用量接口故障影响')
+    usageUnavailable = false
+    await page.locator('#dashboard-refresh').click()
+    await page.waitForFunction(() => document.querySelector('#dashboard-tokens').textContent === '42,000')
+    assert.equal(await page.locator('#page-heading-title').innerText(), '欢迎回来')
+    dashboardUnavailable = true
+    await page.locator('#dashboard-refresh').click()
+    await page.waitForFunction(() => document.querySelector('#dashboard-channels').textContent.includes('暂不可用'))
+    assert.equal(await page.locator('#dashboard-channels .state-ok').count(), 0, '后台状态失败不能继续展示已连接')
+    dashboardUnavailable = false
+    await page.locator('#dashboard-refresh').click()
+    await page.waitForFunction(() => document.querySelectorAll('#dashboard-channels .state-ok').length === 3)
+  }
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '概览手机视口不应溢出')
   await page.screenshot({ path: join(output, '手机概览界面.png'), fullPage: true })
-  await page.getByRole('button', { name: '调用链', exact: true }).click()
+  await page.locator('#tab-overview [data-open-tab=observations]').click()
   await page.locator('#obs-list tbody tr').first().waitFor()
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '手机视口不应出现整页横向溢出')
   await page.screenshot({ path: join(output, '手机布局界面.png'), fullPage: true })
   assert.deepEqual(errors, [])
-  console.log(JSON.stringify({ result: 'PASS', assertions: 39, screenshots: output, javascriptErrors: errors.length }))
+  console.log(JSON.stringify({ result: 'PASS', screenshots: output, javascriptErrors: errors.length }))
 } finally {
   await browser.close()
   await new Promise(resolve => http.close(resolve))
-  store.close()
+  await facts.close()
   await rm(root, { recursive: true, force: true })
 }

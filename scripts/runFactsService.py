@@ -2,7 +2,6 @@
 
 import sys
 import threading
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +17,8 @@ sys.path.insert(0, str(ROOT.parent / "backend-service"))
 from facts.FactsService import FactsService  # noqa: E402
 from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from facts.DeviceFactStore import DeviceFactStore  # noqa: E402
+from facts.observation.ObservationRepository import ObservationRepository
+from facts.observation.ObservationRuntime import ObservationRuntime  # noqa: E402
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
 from facts.qq.QqChannelFact import QqChannelFact  # noqa: E402
 from facts.weixin.WeixinChannelFact import WeixinChannelFact  # noqa: E402
@@ -26,7 +27,10 @@ from terminalConnection.client.TerminalApiClient import TerminalApiClient  # noq
 
 def main():
     """无参数；只按统一服务目录装配监听地址，不读取第二份facts.json登记。"""
-    config = ServiceCatalog(root=ROOT).get_service('facts')
+    catalog = ServiceCatalog(root=ROOT)
+    config = catalog.get_service('facts')
+    settings = catalog.observation_settings()
+    key, events = settings["key"], settings["path"]
     watchdog = ServiceWatchdog(ROOT).start()
     terminal = None
     terminal_config = ROOT / "config" / "terminalConnection.json"
@@ -41,21 +45,38 @@ def main():
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
     channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(ROOT)}
+    observation = ObservationRuntime(ROOT, events=events)
+    try:
+        observation.start()
+    except OSError as error:
+        LOG.warning("观测工作进程启动失败：%s", type(error).__name__)
     service = FactsService(ROOT, host=config['host'],
                            port=config['port'], devices=read_devices,
-                           device_store=device_store, channel_facts=channel_facts)
+                           device_store=device_store, channel_facts=channel_facts, observation=observation,
+                           observation_writer=ObservationRepository(events) if key else None, observation_key=key)
+    stop = threading.Event()
+
     def refresh_loop():
         """无参数；周期采集终端状态，失败时保留 Facts 最近快照。"""
-        while True:
+        while not stop.is_set():
+            try:
+                observation.start()
+            except (OSError, RuntimeError) as error:
+                if not stop.is_set():
+                    LOG.warning("观测工作进程启动失败：%s", type(error).__name__)
             try:
                 service.refresh_devices()
             except Exception as error:
                 LOG.warning("终端事实刷新失败：%s", type(error).__name__)
-            time.sleep(5)
+            stop.wait(5)
     threading.Thread(target=refresh_loop, daemon=True, name="SynLoveFactsDeviceRefresh").start()
     service.watchdog = watchdog
     print("facts service on %s:%d" % (service.host, service.port), flush=True)
-    service.serve_forever()
+    try:
+        service.serve_forever()
+    finally:
+        stop.set()
+        observation.close()
 
 
 if __name__ == "__main__":

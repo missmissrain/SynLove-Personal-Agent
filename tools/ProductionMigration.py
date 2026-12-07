@@ -188,7 +188,6 @@ class ProductionMigration:
             "state": {"databasePath": "runtime/dsh/weixin-state.db"},
             "qqstate": {"databasePath": "runtime/dsh/qq-state.db"},
             "session": {"rootDir": "runtime/dsh/sessions"},
-            "observation": {"databasePath": "runtime/observations.sqlite"},
         }.items():
             services["services"].setdefault(name, {}).update(values)
         (cfg / "serviceConfig.json").write_text(json.dumps(services, ensure_ascii=False, indent=2), encoding="utf-8")

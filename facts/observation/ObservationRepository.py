@@ -33,13 +33,3 @@ class ObservationRepository(Repository):
         inserted = self.execute("INSERT OR IGNORE INTO observation(event_id,at,record_json) VALUES(?,?,?)",
                                 (event_id, str(record.get("at") or ""), encoded))
         return {"eventId": event_id, "inserted": inserted == 1}
-
-    def recent(self, args):
-        """args.limit 限制返回条数，最近写入的事件排在前面。"""
-        limit = max(1, min(500, int(args.get("limit", 50))))
-        rows = self.query("SELECT record_json FROM observation ORDER BY rowid DESC LIMIT ?", (limit,))
-        return {"records": [json.loads(row["record_json"]) for row in rows]}
-
-    def snapshot(self, args):
-        """args 无必填项；返回事件数量和最新时间。"""
-        return self.query("SELECT COUNT(*) AS count, MAX(at) AS latest FROM observation")[0]

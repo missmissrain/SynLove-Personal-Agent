@@ -9,7 +9,7 @@
  * - **密钥**（apiKey / 微信 token / TTS 凭据）→ config/secrets.json（与模型定义分开存放）
  * - 需要重启才生效的开关 → config/console.env（start_stack.py 会读它注入环境）
  * - 即时生效的开关（通知开关）→ Facts 状态接口
- * - 观测评分与中转观测副本 → 独立 runtime/observations.sqlite，不写业务状态
+ * - 观测查询及评分 → Facts HTTP
  *
  * 用法：node console/server.mjs [端口]，默认 3082。
  */
@@ -23,7 +23,6 @@ import {
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Heartbeat } from './heartbeat.mjs'
-import { ObservationStore } from './observation/ObservationStore.mjs'
 import { ObservationRoutes } from './observation/ObservationRoutes.mjs'
 import { DashboardStore } from './dashboard/DashboardStore.mjs'
 import { ServiceReadiness } from './dashboard/ServiceReadiness.mjs'
@@ -33,7 +32,7 @@ import { TerminalConnectionStore as RemoteConnectionStore } from './remote/Termi
 import { RemoteConnectionHeartbeat } from './remote/RemoteConnectionHeartbeat.mjs'
 import { TerminalConnectionRoutes as RemoteConnectionRoutes } from './remote/TerminalConnectionRoutes.mjs'
 import { PairingQrRenderer } from './remote/PairingQrRenderer.mjs'
-import { RelayTrust } from './remote/RelayTrust.mjs'
+import { RelayTrust } from '../kernel/transport/RelayTrust.mjs'
 import { PersonaStore } from './PersonaStore.mjs'
 import { AgentReasoningStore } from './AgentReasoningStore.mjs'
 import { SelfIterationStore } from './SelfIterationStore.mjs'
@@ -54,12 +53,16 @@ RelayTrust.configure_trust(PROJECT)
 const service_proxy = new ServiceProxy(PROJECT)
 const DSH_HOME = process.env.DSH_HOME ?? join(RUNTIME, 'dsh')
 const PORT = Number(process.argv[2] ?? process.env.CONSOLE_PORT ?? '3082')
+const facts_base = () => {
+  const registered = read_json(SERVICE_CATALOG_CONFIG, {}).services?.facts
+  return (process.env.SYNLOVE_FACTS_BASE_URL ?? registered?.baseURL ?? 'http://127.0.0.1:8802')
+    .replace(/(?:\/v1)?\/$|\/v1$/, '')
+}
 const facts_endpoint = {
   /** method/path 为 Facts 只读请求；不暴露任意上游地址。 */
   async request_json(method, path) {
     if (method !== 'GET' || path !== '/v1/facts/devices') throw new Error('非法 Facts 请求')
-    const base = process.env.SYNLOVE_FACTS_BASE_URL ?? 'http://127.0.0.1:8802'
-    const response = await fetch(base.replace(/\/$/, '') + path, { method, redirect: 'error', signal: AbortSignal.timeout(2500) })
+    const response = await fetch(facts_base() + path, { method, redirect: 'error', signal: AbortSignal.timeout(2500) })
     if (!response.ok) throw new Error(`Facts HTTP ${response.status}`)
     return response.json()
   },
@@ -68,21 +71,16 @@ const remote_connections = new RemoteConnectionStore({ project: PROJECT, facts: 
 const remote_routes = new RemoteConnectionRoutes(remote_connections, PORT, new PairingQrRenderer(resolve_python))
 const remote_heartbeat = new RemoteConnectionHeartbeat(remote_connections)
 const serviceReadiness = new ServiceReadiness({ project: PROJECT })
-const observations = service_proxy.mode === 'external' ? null : new ObservationStore({
-  runtime: RUNTIME,
-  config: CONFIG,
-  secret: name => {
-    const env = process.env[name]
-    if (env) return env
-    const secrets = read_secrets()
-    const config = read_json(join(CONFIG, 'modelConfig.json'), { providers: {} })
-    for (const [id, block] of Object.entries(config.providers ?? {})) {
-      if (block.apiKeyEnv === name) return secrets.providers?.[id]?.apiKey
-    }
-    return secrets.relay?.token
+const observation_routes = new ObservationRoutes({
+  /** method/path/body 为固定浏览器路由转换后的 Facts 请求。 */
+  async request(method, path, body) {
+    const response = await fetch(facts_base() + path, {
+      method, redirect: 'error', signal: AbortSignal.timeout(25000),
+      ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    })
+    return { status: response.status, value: await response.json() }
   },
-})
-const observation_routes = new ObservationRoutes(observations, `http://127.0.0.1:${PORT}`)
+}, `http://127.0.0.1:${PORT}`)
 const dashboard = new DashboardStore({
   project: PROJECT,
   home: DSH_HOME,
@@ -2134,12 +2132,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   remote_heartbeat.start_heartbeat()
   // 后端守护：定时探活，掉线到阈值就自动重启（前端页面也会发心跳触发检查）
   if (service_proxy.mode !== 'external') heartbeat.start()
-  // 复用控制台进程低频导入；关闭 GUI 标签页后仍保留远端片段，不启动业务消费者。
-  const observation_sync = setInterval(() => {
-    if (service_proxy.mode !== 'external') void observations.sync_remote().catch(() => {})
-  }, 15_000)
-  observation_sync.unref()
-  server.once('close', () => { clearInterval(observation_sync) })
 })
-server.on('close', () => { observations?.close() })
 server.on('close', () => remote_heartbeat.stop_heartbeat())

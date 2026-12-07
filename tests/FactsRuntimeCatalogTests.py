@@ -53,11 +53,14 @@ class FactsRuntimeCatalogTests(unittest.TestCase):
                 with patch.object(module, 'ServiceWatchdog') as watchdog, \
                         patch.object(module, 'DeviceFactStore'), patch.object(module, 'QqChannelFact'), \
                         patch.object(module, 'WeixinChannelFact'), patch.object(module, 'TerminalApiClient') as terminal, \
+                        patch.object(module, 'ObservationRuntime') as observation, \
                         patch.object(module, 'FactsService') as service, patch.object(module.threading, 'Thread'):
                     module.main()
                     self.assertEqual(service.call_args.kwargs['port'], 23456)
                     self.assertEqual(service.call_args.kwargs['host'], '127.0.0.1')
                     service.return_value.serve_forever.assert_called_once_with()
+                    observation.return_value.start.assert_called_once_with()
+                    observation.return_value.close.assert_called_once_with()
                     terminal.assert_not_called()
                     watchdog.return_value.start.assert_called_once_with()
 
