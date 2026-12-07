@@ -10,7 +10,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { TerminalConnectionStore } from '../console/remote/TerminalConnectionStore.mjs'
 import { TerminalConnectionRoutes } from '../console/remote/TerminalConnectionRoutes.mjs'
-import { DashboardStore } from '../console/dashboard/DashboardStore.mjs'
 
 /** handler为测试HTTP逻辑，run为测试主体；使用临时配置并确保测试监听器被关闭。 */
 async function with_manager(handler, run) {
@@ -119,23 +118,4 @@ test('GUI路由拒绝跨站写入与外部Host', () => {
   assert.equal(route.check_request({ method: 'POST', headers: {
     host: '127.0.0.1:3082', origin: 'http://127.0.0.1:3082', 'content-type': 'application/json',
   } }), true)
-})
-
-test('主页只统计新鲜终端心跳，旧SSH配置不再贡献在线数量', async () => {
-  await with_manager((_req,res) => res.end('{"ok":true}'), async (_store,root) => {
-    const file=join(root,'devices.json')
-    writeFileSync(join(root,'config/terminalConnection.json'),JSON.stringify({deviceSnapshot:file}))
-    const now=Date.now()/1000
-    const devices=[
-      {id:'first',online:true,enabled:1,lastSeen:now},
-      {id:'second',online:true,enabled:1,lastSeen:now-65},
-      {id:'reserved',online:false,enabled:1,lastSeen:0},
-    ]
-    writeFileSync(file,JSON.stringify({checkedAt:now,devices}))
-    const dashboard=new DashboardStore({project:root,home:join(root,'runtime')})
-    assert.equal(dashboard.remote_channel().label,'1 台在线')
-    writeFileSync(file,JSON.stringify({checkedAt:now-16,devices}))
-    assert.equal(dashboard.remote_channel().label,'0 台在线')
-    assert.equal(dashboard.remote_channel().status,'unverified')
-  })
 })

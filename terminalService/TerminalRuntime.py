@@ -58,7 +58,6 @@ class TerminalRuntime:
             try:
                 self.local.maintain_device()
                 self.manager.deliver_notifications()
-                self.manager.write_snapshot()
                 value = {"ok": True, "owner": "core", "relayConnected": self.node.connected}
             except Exception as exc:
                 value = {"ok": False, "owner": "core", "error": type(exc).__name__}

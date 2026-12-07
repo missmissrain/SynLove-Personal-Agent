@@ -10,7 +10,6 @@
   "logFile": "runtime/rehearsal.log",
   "stateFile": "runtime/rehearsal-state.json",
   "note": "预演由使用画像驱动：图谱更新后，读图谱+时间线+任务日志推断最近常用的软件，逐个预演；每软件 48 小时冷却，全部冷却就跳过。",
-  "deviceSnapshot": "../terminal-pc/runtime/server/devices.json",
   "devices": {
     "sonyXperia5III": {
       "kind": "android",
