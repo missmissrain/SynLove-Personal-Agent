@@ -70,7 +70,7 @@ class FactsService:
                 parsed = split_url(self.path)
                 query = query_values(parsed.query)
                 action = {"/v1/facts/observations": "list", "/v1/facts/observations/detail": "detail",
-                          "/v1/facts/observations/trends": "trends", "/v1/facts/usage": "usage"}.get(parsed.path)
+                          "/v1/facts/observations/trends": "trends", "/v1/facts/usage": "usage", "/v1/facts/logs": "logs"}.get(parsed.path)
                 if action:
                     return self._observation(action, {key: values[0] for key, values in query.items()})
                 if parsed.path.startswith('/v1/facts/notifications'):

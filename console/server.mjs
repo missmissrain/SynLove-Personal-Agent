@@ -144,14 +144,6 @@ async function probe_plugin(plugin, name, readyDetail, unavailableDetail, cache 
   return status
 }
 
-/** 可展示的日志。 */
-const LOGS = {
-  probe: { name: '微信链路探针', path: join(RUNTIME, 'weixin-probe.log') },
-  llm: { name: '模型请求（含 token 用量）', path: join(RUNTIME, 'llm-probe.log') },
-  harness: { name: 'harness 运行日志', path: join(RUNTIME, 'harness-run.log') },
-  opencode: { name: 'opencode server', path: join(RUNTIME, 'opencode-server.log') },
-}
-
 /** 需要重启才生效、由控制台管理的开关（写进 config/console.env）。 */
 const ENV_TOGGLES = [
   {
@@ -482,18 +474,6 @@ function port_listening(port) {
       socket.connect(port, '127.0.0.1')
     })
   })
-}
-
-/** 读日志尾部若干行。 */
-function tail_file(path, lines) {
-  if (!existsSync(path)) return { exists: false, text: '' }
-  const size = statSync(path).size
-  // 只读尾部最多 512KB，避免大日志把内存吃满
-  const read_bytes = Math.min(size, 512 * 1024)
-  const fd = readFileSync(path)
-  const slice = fd.subarray(Math.max(0, fd.length - read_bytes)).toString('utf8')
-  const all = slice.split('\n')
-  return { exists: true, text: all.slice(Math.max(0, all.length - lines - 1)).join('\n') }
 }
 
 /**
@@ -1781,14 +1761,6 @@ const api = {
     write_console_env(env)
     return { ok: true, note: '已保存，重启后端服务后生效' }
   },
-
-  logs(name, lines) {
-    const entry = LOGS[name]
-    if (entry === undefined) throw new Error(`未知日志：${name}`)
-    const result = tail_file(entry.path, lines)
-    return { name: entry.name, path: entry.path, ...result }
-  },
-
 }
 
 /**
@@ -1966,7 +1938,6 @@ export const server = createServer((req, res) => {
           return void api.weixin_qr_status(url.searchParams.get('qrcode') ?? '').then(send, fail)
         case '/api/persona': return void send(api.persona(url.searchParams.get('role') ?? 'presenter'))
         case '/api/tools': return void send(api.tools())
-        case '/api/logs': return void send(api.logs(url.searchParams.get('name') ?? 'probe', Number(url.searchParams.get('lines') ?? 200)))
         case '/api/heartbeat': return void send(heartbeat.snapshot())
         case '/api/avatar/actions': return void send(avatar_actions.snapshot())
         case '/api/backend': return void send({ ok: true, config: read_backend_service_config(), hasApiKey: Boolean(read_secrets().backendService?.apiKey),

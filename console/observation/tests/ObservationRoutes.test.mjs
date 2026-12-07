@@ -31,6 +31,7 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
   await writeFile(join(root, 'config', 'modelConfig.json'), JSON.stringify({
     providers: { test: { models: [{ id: 'fake', pricing: { input: 1, cacheRead: 0.25, output: 2 } }] } },
   }))
+  await writeFile(join(root, 'runtime', 'harness-run.log'), 'old line\n' + 'x'.repeat(600_000) + '\n第二行\n第三行')
   const facts = await start_facts(root)
   const routes = new ObservationRoutes(facts, 'http://127.0.0.1:3082')
   const server = createServer((req, res) => {
@@ -41,6 +42,11 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
   const body = JSON.stringify({ traceId, spanId, score: 4, note: '真实 HTTP 评分' })
   const post = (headers, text = body) => fetch(`${base}/api/observations/score`, { method: 'POST', headers, body: text })
   try {
+    const log = await (await fetch(base + '/api/logs?name=harness&lines=2')).json()
+    assert.equal(log.exists, true)
+    assert.equal(log.text, '第二行\\n第三行'.replace('\\n', '\n'))
+    assert.equal((await (await fetch(base + '/api/logs?name=opencode')).json()).exists, false)
+    assert.equal((await fetch(base + '/api/logs?name=../config/secrets.json')).status, 400)
     const usageResponse = await fetch(base + '/api/usage?days=7')
     assert.equal(usageResponse.status, 200)
     assert.deepEqual((await usageResponse.json()).total, {

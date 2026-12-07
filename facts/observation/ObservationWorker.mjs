@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { ObservationStore } from './ObservationStore.mjs'
+import { read_log } from './LogTail.mjs'
 import { read_usage } from './UsageSummary.mjs'
 import { RelayTrust } from '../../kernel/transport/RelayTrust.mjs'
 
@@ -43,7 +44,7 @@ try {
       const { action, args } = JSON.parse(line)
       if (action === 'list' || action === 'trends') await store.sync_remote()
       const operations = { list: () => store.list(args), trends: () => store.trends(args.days),
-        detail: () => store.detail(args.traceId), score: () => store.set_score(args),
+        detail: () => store.detail(args.traceId), score: () => store.set_score(args), logs: () => read_log(store.runtime, args.name, args.lines),
         usage: () => read_usage(store.runtime, read_config("modelConfig.json"), args.days) }
       if (!Object.hasOwn(operations, action)) throw new Error('观测操作未知')
       result = { value: await operations[action]() }
