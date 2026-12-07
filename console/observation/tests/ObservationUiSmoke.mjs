@@ -80,7 +80,7 @@ const http = createServer(async (req, res) => {
         channels: [
           { id: 'weixin', tab: 'weixin', name: '微信', status: 'connected', label: '已连接', detail: '单消费者租约有效，最近轮询正常' },
           { id: 'qq', tab: 'qq', name: 'QQ 机器人', status: 'connected', label: '已连接', detail: '现有网关已完成 READY 握手' },
-          { id: 'kugou', tab: 'agent', name: '酷狗音乐', status: 'connected', label: '已连接', detail: '音乐服务可连接' },
+          { id: 'remote', tab: 'remote', name: '服务与远控', status: 'connected', label: '已连接', detail: '测试终端在线' },
         ],
         schedules: [
           { id: 'reminder-1', name: '提醒测试', nextAt: '2026-10-31T12:00:00+08:00', rule: '每天 12:00', source: '用户提醒', status: 'pending' },
@@ -135,7 +135,7 @@ try {
     assert.equal(await page.locator('#page-title').innerText(), '概览')
     await page.waitForFunction(() => document.querySelector('#current-model')?.textContent === 'fixture / fixture-model')
     assert.equal(await page.locator('#dashboard-channels .state-ok').count(), 3)
-    assert.deepEqual(await page.locator('#dashboard-channels .connection-icon').allTextContents(), ['💬', '🐧', '🎵'])
+    assert.deepEqual(await page.locator('#dashboard-channels .connection-icon').allTextContents(), ['💬', '🐧', '⇄'])
     assert.equal(await page.locator('.channel-manage summary').innerText(), '管理连接 ↗')
     assert.equal(await page.locator('#dashboard-schedules .schedule-row').count(), 2)
     assert.equal(await page.locator('#outbox').isVisible(), false, '发送队列移出主页')
