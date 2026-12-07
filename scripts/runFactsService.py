@@ -25,6 +25,7 @@ from facts.observation.ObservationRuntime import ObservationRuntime  # noqa: E40
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
 from facts.qq.QqChannelFact import QqChannelFact  # noqa: E402
 from facts.weixin.WeixinChannelFact import WeixinChannelFact  # noqa: E402
+from services.RuntimePaths import RuntimePaths
 from terminalConnection.client.TerminalApiClient import TerminalApiClient  # noqa: E402
 
 
@@ -48,12 +49,16 @@ def main():
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
     state_config = catalog.get_service("state")
-    state_path = ROOT / state_config.get("databasePath", "runtime/weixin-state.db")
-    state = StateRepository(state_path) if state_config["management"] == "managed" else None
+    if state_config.get("mode", "local") == "local":
+        state = StateRepository(RuntimePaths(ROOT).state)
+    elif state_config["management"] == "managed":
+        state = StateRepository(ROOT / state_config.get("databasePath", "runtime/weixin-state.db"))
+    else:
+        state = None
     channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(state)}
     def read_lease():
         """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""
-        if state and state_path.is_file():
+        if state and state.database.path.is_file():
             return state.diagnostics().get("lease") or {}
 
     channel_facts["connections"] = ChannelConnections(

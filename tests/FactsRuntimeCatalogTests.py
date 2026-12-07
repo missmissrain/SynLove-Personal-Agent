@@ -45,19 +45,24 @@ class FactsRuntimeCatalogTests(unittest.TestCase):
             path = root / 'services.json'
             path.write_text(json.dumps({'version': 1, 'services': {'facts': {
                 'baseURL': 'http://127.0.0.1:23456/v1', 'management': 'managed'}}}), encoding='utf-8')
-            with patch.dict(os.environ, {'SYNLOVE_SERVICE_CONFIG': str(path)}):
+            legacy_db = root / "legacy-state.db"
+            with patch.dict(os.environ, {'SYNLOVE_SERVICE_CONFIG': str(path),
+                                         'DSH_WEIXIN_STATE_DB': str(legacy_db)}):
                 spec = importlib.util.spec_from_file_location('FactsRuntimeEntrypointFixture', script)
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 module.ROOT = root
                 with patch.object(module, 'ServiceWatchdog') as watchdog, \
                         patch.object(module, 'DeviceFactStore'), patch.object(module, 'QqChannelFact'), \
-                        patch.object(module, 'WeixinChannelFact'), patch.object(module, 'TerminalApiClient') as terminal, \
+                        patch.object(module, 'WeixinChannelFact') as weixin, patch.object(module, 'TerminalApiClient') as terminal, \
                         patch.object(module, 'ObservationRuntime') as observation, \
                         patch.object(module, 'FactsService') as service, patch.object(module.threading, 'Thread'):
                     module.main()
                     self.assertEqual(service.call_args.kwargs['port'], 23456)
                     self.assertEqual(service.call_args.kwargs['host'], '127.0.0.1')
+                    repository = weixin.call_args.args[0]
+                    self.assertEqual(repository.database.path, legacy_db)
+                    self.assertIs(service.call_args.kwargs['channel_facts']['connections'].repository, repository)
                     service.return_value.serve_forever.assert_called_once_with()
                     observation.return_value.start.assert_called_once_with()
                     observation.return_value.close.assert_called_once_with()
