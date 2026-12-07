@@ -20,6 +20,7 @@ from kernel.registry.ServiceCatalog import ServiceCatalog
 from channels.AsrSession import AsrSession
 from channels.ChannelRegistry import ChannelRegistry
 from channels.MessageGateway import MessageGateway
+from channels.OfficialQqSender import OfficialQqSender
 
 
 class GatewayService:
@@ -69,6 +70,12 @@ class GatewayService:
                 path = split_url(self.path).path
                 if path == "/health":
                     return self._reply(200, {"ok": True, "service": "message-gateway"})
+                if path == "/v1/qq/bot":
+                    host = self.headers.get("Host", "").split(":")[0].lower()
+                    if host not in ("localhost", "127.0.0.1") or self.headers.get("Origin") or self.client_address[0] != "127.0.0.1":
+                        return self._reply(403, {"ok": False, "error": "QQ 管理查询仅开放本机"})
+                    bot = OfficialQqSender(service.root / "config/secrets.json", "")
+                    return self._reply(200, bot.bot_status())
                 if path == "/v1/activity":
                     activity = getattr(service, "activity", None)
                     busy = bool(activity is not None and activity.is_set())

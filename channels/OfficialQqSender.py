@@ -33,8 +33,16 @@ class OfficialQqSender:
 
     def _token(self):
         """无参数；换取 access_token，失败抛异常。"""
-        secrets = json.loads(self.secrets_path.read_text(encoding="utf-8-sig"))
-        qq = secrets.get("qq") or {}
+        return self.token_for(self.read_credentials())
+
+    def read_credentials(self):
+        """读取所属 QQ 配置，缺少文件时返回空对象。"""
+        return (json.loads(self.secrets_path.read_text(encoding="utf-8-sig")).get("qq") or {}
+                if self.secrets_path.is_file() else {})
+
+    @staticmethod
+    def token_for(qq):
+        """qq 为机器人凭据；换取访问令牌。"""
         if not qq.get("appId") or not qq.get("clientSecret"):
             raise RuntimeError("secrets.json 缺 qq.appId / qq.clientSecret")
         data = JsonHttpClient(timeout=20, token=None).request_json(
@@ -43,6 +51,22 @@ class OfficialQqSender:
         if not token:
             raise RuntimeError("QQ 响应缺少访问令牌")
         return token
+
+    def bot_status(self):
+        """无参数；仅返回官方机器人身份和加入链接。"""
+        qq = self.read_credentials()
+        if not (qq.get("appId") and qq.get("clientSecret")):
+            return {"configured": False, "note": "还没填 AppID / AppSecret"}
+        result = {"configured": True, "appId": str(qq["appId"])}
+        try:
+            token = self.token_for(qq)
+            info = JsonHttpClient(timeout=10, token=None).request_json(
+                "GET", "https://api.bot.qq.com/users/@me", headers={"Authorization": f"QQBot {token}"})
+            result["bot"] = {key: info[key] for key in ("id", "username", "avatar", "share_url")
+                             if isinstance(info.get(key), str)}
+        except (ValueError, OSError, RuntimeError):
+            result["error"] = "QQ 官方机器人状态暂不可用"
+        return result
 
     def _send(self, token, content, wakeup=False):
         """发一条消息；wakeup=True 时带 is_wakeup，返回 (是否成功, 说明, 原始响应)。"""

@@ -1151,46 +1151,9 @@ function set_preset_row_disabled(text, id, disabled) {
 // ── API ─────────────────────────────────────────────────────────────────────
 
 const api = {
-  /**
-   * QQ 官方机器人：用 AppID/AppSecret 换 token，再取机器人自身信息。
-   *
-   * 为什么在控制台取：`/users/@me` 会返回 `share_url`（官方的"扫码添加/打开机器人"链接）
-   * 与头像、昵称 —— GUI 用它渲染二维码，不需要第三方生成，也不用用户自己找入口。
-   */
+  /** 通过通道服务读取 QQ 官方机器人身份。 */
   async qq_status() {
-    const qq = read_secrets().qq ?? {}
-    if (!qq.appId || !qq.clientSecret) {
-      return { configured: false, note: '还没填 AppID / AppSecret（填在 config/secrets.json 的 qq 段）' }
-    }
-    try {
-      const tokenResponse = await fetch('https://api.bot.qq.com/app/getAppAccessToken', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ appId: String(qq.appId), clientSecret: String(qq.clientSecret) }),
-        signal: AbortSignal.timeout(15_000),
-      })
-      const tokenData = await tokenResponse.json()
-      if (!tokenData.access_token) {
-        return { configured: true, appId: String(qq.appId), error: '换取 access_token 失败', detail: tokenData }
-      }
-      const infoResponse = await fetch('https://api.bot.qq.com/users/@me', {
-        headers: { Authorization: `QQBot ${tokenData.access_token}` },
-        signal: AbortSignal.timeout(15_000),
-      })
-      const info = await infoResponse.json()
-      return {
-        configured: true,
-        appId: String(qq.appId),
-        bot: {
-          id: info.id,
-          username: info.username,
-          avatar: info.avatar,
-          share_url: info.share_url,
-        },
-      }
-    } catch (error) {
-      return { configured: true, appId: String(qq.appId), error: String(error).slice(0, 160) }
-    }
+    return dashboard.endpoint('channels').client.request('GET', '/qq/bot', undefined, 32000)
   },
 
   /** 扫"添加机器人"的二维码：内容就是官方 share_url。 */

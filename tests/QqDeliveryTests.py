@@ -2,9 +2,11 @@
 实现：随机回环端口、临时目录和假 QQ 接口。参数：无，不调用外部平台。
 """
 
+import json
 import tempfile
 import threading
 import unittest
+from pathlib import Path
 from http.server import ThreadingHTTPServer
 from unittest.mock import patch
 
@@ -49,6 +51,36 @@ class QqDeliveryTests(unittest.TestCase):
                     server.shutdown()
                     server.server_close()
                     thread.join(5)
+
+    def test_bot_identity_uses_channel_http_and_filters_credentials(self):
+        """真实回环查询只返回官方身份字段，并拒绝浏览器跨源访问。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            gateway = GatewayService(root, port=0)
+            config = root / "config"
+            config.mkdir()
+            (config / "secrets.json").write_text(json.dumps({
+                "qq": {"appId": "fixture", "clientSecret": "secret"},
+            }), encoding="utf-8")
+            gateway.start()
+            self.addCleanup(lambda: gateway.server.server_close())
+            self.addCleanup(lambda: gateway.server.shutdown())
+            import time
+            deadline = time.monotonic() + 3
+            while gateway.server is None and time.monotonic() < deadline:
+                time.sleep(.01)
+            client = JsonHttpClient(f"http://127.0.0.1:{gateway.server.server_port}")
+            with patch("channels.OfficialQqSender.JsonHttpClient") as official:
+                official.return_value.request_json.side_effect = [
+                    {"access_token": "token"}, {"id": "bot", "username": "测试",
+                                                 "share_url": "https://example.test/bot", "secret": "hidden"},
+                ]
+                path = "/v1/qq/bot"
+                status, _ = client.request_response("GET", path, headers={"Origin": "https://example.test"}, accept_errors=True)
+                self.assertEqual(status, 403)
+                result = client.request_json("GET", path)
+                self.assertEqual(result["bot"], {"id": "bot", "username": "测试", "share_url": "https://example.test/bot"})
+                self.assertEqual(official.return_value.request_json.call_count, 2)
 
     def test_queued_result_is_not_delivery(self):
         """无参数；意外得到排队回执时，调用方不更新已送达状态。"""

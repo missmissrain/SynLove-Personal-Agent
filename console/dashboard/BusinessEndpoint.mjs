@@ -45,8 +45,8 @@ export class BusinessEndpoint {
     return this.request('POST', '/state/notification-preference', { target, enabled })
   }
 
-  /** method/path/body 是固定业务请求；设置超时并禁止重定向。 */
-  async request(method, path, body) {
+  /** method/path/body 为固定业务请求，timeoutMs 默认为 5000。 */
+  async request(method, path, body, timeoutMs = 5000) {
     const url = new URL(this.cfg.baseURL)
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash)
       throw Error('业务地址非法')
@@ -54,7 +54,7 @@ export class BusinessEndpoint {
     const res = await this.fetcher(target, {
       method, headers: { ...this.headers, 'Content-Type': 'application/json' },
       ...(body ? { body: JSON.stringify(body) } : {}),
-      redirect: 'error', signal: AbortSignal.timeout(5000),
+      redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
     })
     if (!res.ok) { await res.body?.cancel(); throw Error(`HTTP ${res.status}`) }
     return res.json()
