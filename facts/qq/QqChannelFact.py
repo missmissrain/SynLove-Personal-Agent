@@ -4,19 +4,15 @@
 注册参数：root 为主项目根目录；lease_path/outbox_path 可选，默认使用 runtime/dsh 下文件。
 """
 
-import ctypes
 import json
-import os
 import time
 from pathlib import Path
 from facts.qq.QqGatewayRepository import QqGatewayRepository
+from tools.ProcessProbe import ProcessProbe
 
 
 class QqChannelFact:
     """Facts 服务内的 QQ 状态采集器。"""
-
-    still_active = 259
-    process_query_limited_information = 0x1000
 
     def __init__(self, root, lease_path=None, outbox_path=None):
         """root 为主项目根目录；两个路径指定只读状态来源。"""
@@ -24,22 +20,6 @@ class QqChannelFact:
         self.lease_path = Path(lease_path) if lease_path else self.root / "runtime/dsh/qq-gateway-lease.db"
         self.outbox_path = Path(outbox_path) if outbox_path else self.root / "runtime/dsh/qq-outbox.json"
         self.lease_store = QqGatewayRepository(self.lease_path)
-
-    def _process_alive(self, pid):
-        """pid 为 Windows 进程号；返回租约进程是否仍存活。"""
-        if not isinstance(pid, int) or pid <= 0 or os.name != "nt":
-            return False
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.OpenProcess(self.process_query_limited_information, False, pid)
-        if not handle:
-            return False
-        try:
-            code = ctypes.c_ulong()
-            if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
-                return False
-            return code.value == self.still_active
-        finally:
-            kernel32.CloseHandle(handle)
 
     def _gateway(self):
         """无参数；只读租约库并返回网关租约和存活状态。"""
@@ -53,7 +33,7 @@ class QqChannelFact:
         started = row["started_at"]
         value.update({"pid": pid or None,
                       "startedAt": int(started) if isinstance(started, (int, float)) else None,
-                      "alive": self._process_alive(pid)})
+                      "alive": ProcessProbe.process_alive(pid, strict=True)})
         return value
 
     def snapshot(self):

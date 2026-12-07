@@ -14,6 +14,9 @@ LOG.info("服务启动 runFactsService.py")
 sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
 sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
+from tools.ProcessProbe import ProcessProbe  # noqa: E402
+from facts.ChannelConnections import ChannelConnections  # noqa: E402
+from facts.weixin.StateRepository import StateRepository  # noqa: E402
 from facts.FactsService import FactsService  # noqa: E402
 from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from facts.DeviceFactStore import DeviceFactStore  # noqa: E402
@@ -45,6 +48,14 @@ def main():
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
     channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(ROOT)}
+    state_config = catalog.get_service("state")
+    state_path = ROOT / state_config.get("databasePath", "runtime/weixin-state.db")
+    def read_lease():
+        """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""
+        if state_config["management"] == "managed" and state_path.is_file():
+            return StateRepository(state_path).diagnostics().get("lease") or {}
+
+    channel_facts["connections"] = ChannelConnections(ROOT, read_lease, lambda pid: ProcessProbe.process_alive(pid, strict=True))
     observation = ObservationRuntime(ROOT, events=events)
     try:
         observation.start()

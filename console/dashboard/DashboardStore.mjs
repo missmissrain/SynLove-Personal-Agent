@@ -1,28 +1,23 @@
 /**
  * DashboardStore：只读汇总后台动态、用户提醒、主动服务任务和既有微信/QQ 消费者状态。
- * 构造参数 project：链路根目录；home：DSH_HOME；credentials：凭据配置标志；tasks：主动任务查询器；musicProbe：可选的音乐服务测试探针。
- * 默认每 60 秒缓存主动服务任务；增量读取探针，每次最多 8MiB，不创建连接器、不修改业务库。
+ * 构造参数 project：链路根目录；home：DSH_HOME；tasks：主动任务查询器；musicProbe：可选的音乐服务测试探针。
+ * 默认每 60 秒缓存主动服务任务；不创建连接器、不修改业务库。
  */
-import { openSync, readSync, closeSync, existsSync, statSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, statSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { ServiceRpcClient } from '../../kernel/transport/ServiceRpcClient.js'
 import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
 export class DashboardStore {
   /** 参数 options：项目根目录、状态目录和可选依赖；初始化仅用于展示的读取游标与缓存。 */
-  constructor({ project, home, credentials = () => ({}), tasks, musicProbe, terminals, facts, env = process.env, fetcher = fetch } = {}) {
+  constructor({ project, home, tasks, musicProbe, facts, env = process.env, fetcher = fetch } = {}) {
     this.project = project
     this.home = home
-    this.credentials = credentials
     this.tasks = tasks ?? (() => this.proactive_tasks())
     this.musicProbe = musicProbe
-    this.terminals = terminals
     this.facts = facts
     this.env = env
     this.fetcher = fetcher
-    this.offset = 0
-    this.pending = ''
-    this.events = new Map()
     this.taskCache = null
     this.taskAt = 0
     this.taskPending = null
@@ -33,87 +28,20 @@ export class DashboardStore {
     try { return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) } catch { return fallback }
   }
 
-  /** 参数 pid：已有进程号；只检查存活，不启动或终止任何进程。 */
-  process_alive(pid) {
-    if (!Number.isSafeInteger(pid) || pid < 1) return false
-    try { process.kill(pid, 0); return true } catch (error) { return error.code === 'EPERM' }
-  }
-
-  /** 无参数；增量读取探针，只保留需要展示的事件元数据，限制单次读取量和残行长度。 */
-  read_probe() {
-    const file = join(this.project, 'runtime', 'weixin-probe.log')
-    if (!existsSync(file)) return
-    const stat = statSync(file)
-    if (stat.size < this.offset || (stat.size === this.offset && stat.mtimeMs !== this.probeMtime)) {
-      this.offset = 0
-      this.pending = ''
-      this.events.clear()
-    }
-    if (stat.size === this.offset) return
-    const max = 8 * 1024 * 1024
-    let start = this.offset
-    if (stat.size - start > max) { start = stat.size - max; this.pending = '' }
-    const fileHandle = openSync(file, 'r')
+  /** 通过 Facts 获取通道状态，界面仅映射展示文字。 */
+  async channels() {
+    let states
     try {
-      const bytes = Buffer.alloc(stat.size - start)
-      const count = readSync(fileHandle, bytes, 0, bytes.length, start)
-      let text = this.pending + bytes.subarray(0, count).toString('utf8')
-      if (start > this.offset) text = text.slice(text.indexOf('\n') + 1)
-      const lines = text.split('\n')
-      this.pending = (lines.pop() ?? '').slice(-65536)
-      for (const line of lines) {
-        if (!/"event":/.test(line)) continue
-        let row
-        try { row = JSON.parse(line) } catch { continue }
-        if (!Number.isFinite(Date.parse(row.at)) || typeof row.event !== 'string') continue
-        if (!/^(poll\.|qq\.(gateway|health|send)|scheduler\.|summar|update\.|check\.done)/.test(row.event)) continue
-        this.events.set(`${row.scope}:${row.event}`, {
-          at: row.at, scope: row.scope, event: row.event,
-          message: typeof row.data?.message === 'string' ? row.data.message.slice(0, 160) : '',
-          interval: Number(row.data?.interval_ms) || undefined,
-        })
-      }
-      this.offset = start + count
-      this.probeMtime = stat.mtimeMs
-    } finally { closeSync(fileHandle) }
-  }
-
-  /** 参数 rows：事件列表；取时间最新项，允许空列表返回 undefined。 */
-  latest(rows) {
-    return rows.reduce((last, row) => !last || Date.parse(row.at) >= Date.parse(last.at) ? row : last, undefined)
-  }
-
-  /** state 为 Facts 快照；结合本机探针区分已连接、重连与待确认。 */
-  channels(state) {
-    const cfg = this.credentials()
-    const rows = [...this.events.values()]
-    const lease = state?.data.lease
-    const age = Date.now() - Number(lease?.heartbeat_at)
-    const live = state?.local && lease && age >= 0 && age < 90_000 && this.process_alive(Number(lease.pid))
-    const poll = this.latest(rows.filter(row => row.scope === 'ingress' && row.event.startsWith('poll.')))
-    const wx = { id: 'weixin', tab: 'weixin', name: '微信', status: 'unknown', label: '待确认', detail: '暂无当前消费者的轮询证据' }
-    if (!cfg.weixin) Object.assign(wx, { status: 'unconfigured', label: '未配置', detail: '请在微信绑定页扫码' })
-    else if (!state) wx.detail = '微信状态服务暂不可用'
-    else if (!state.local) wx.detail = '本机无法核验异地消费者的轮询证据'
-    else if (!live) Object.assign(wx, { status: 'offline', label: '未连接', detail: '未发现活跃的消费者租约' })
-    else if (poll && Date.parse(poll.at) >= lease.process_started_at && Date.now() - Date.parse(poll.at) < 120_000) {
-      wx.lastEventAt = poll.at
-      if (['poll.session_timeout', 'poll.auth_required'].includes(poll.event)) Object.assign(wx, { status: 'auth', label: '需要登录', detail: '当前消费者报告鉴权异常，请查看微信绑定页' })
-      else if (['poll.idle', 'poll.messages', 'poll.long_poll_timeout'].includes(poll.event)) Object.assign(wx, { status: 'connected', label: '已连接', detail: '单消费者租约有效，最近轮询正常' })
-      else Object.assign(wx, { status: 'reconnecting', label: '连接异常', detail: '当前消费者报告网络或协议异常' })
-    }
-    let qqPid = 0
-    try { qqPid = Number(readFileSync(join(this.home, 'qq-gateway.pid'), 'utf8').trim()) } catch { /* 缺标记 */ }
-    const qq = { id: 'qq', tab: 'qq', name: 'QQ 机器人', status: 'unknown', label: '待确认', detail: '尚未读取到当前网关的 READY 记录' }
-    const gateway = this.latest(rows.filter(row => row.event === 'qq.gateway'))
-    if (!cfg.qq) Object.assign(qq, { status: 'unconfigured', label: '未配置', detail: '请在 QQ 通道页填写机器人凭据' })
-    else if (!this.process_alive(qqPid)) Object.assign(qq, { status: 'offline', label: '未连接', detail: 'QQ 网关进程不在运行' })
-    else if (gateway && live && qqPid === Number(lease.pid) && Date.parse(gateway.at) >= lease.process_started_at) {
-      qq.lastEventAt = gateway.at
-      if (gateway.message === 'gateway READY' || /心跳已确认|已连接/.test(gateway.message)) Object.assign(qq, { status: 'connected', label: '已连接', detail: gateway.message === 'gateway READY' ? '现有网关已完成 READY 握手' : '现有网关持续收到心跳' })
-      else Object.assign(qq, { status: 'reconnecting', label: '连接中', detail: /断开|失败|错误|失效|被踢|重连/.test(gateway.message) ? '网关正在恢复连接，请查看日志' : '等待 QQ 网关 READY' })
-    }
-    return [wx, qq]
+      const source = await this.facts.request_json('GET', '/v1/facts/channels/connections')
+      if (source.service === 'facts' && source.protocol === 1) states = source.value
+    } catch { /* 上游不可用时显示未知。 */ }
+    const labels = { auth: '需要登录', connected: '已连接', offline: '未连接',
+      reconnecting: '连接异常', unconfigured: '未配置', unknown: '待确认' }
+    return [['weixin', '微信'], ['qq', 'QQ 机器人']].map(([id, name]) => {
+      const status = Object.hasOwn(labels, states?.[id]) ? states[id] : 'unknown'
+      return { id, tab: id, name, status, label: labels[status],
+        detail: states ? labels[status] : '通道事实服务暂不可用' }
+    })
   }
 
   /** 无参数；探测已配置的酷狗 API 首页，只读请求不启动服务、不登录、不播放音乐。 */
@@ -215,8 +143,8 @@ export class DashboardStore {
   async read_snapshot(name) {
     try {
       const { client, local } = this.endpoint(name)
-      const data = await client.read_status(name === 'state' ? '/state/status' : '/snapshot')
-      if (data?.service !== name || data.protocol !== 1 || (name === 'state' && !Object.hasOwn(data, 'lease')))
+      const data = await client.read_status('/snapshot')
+      if (data?.service !== name || data.protocol !== 1)
         throw Error('业务快照身份不匹配')
       return { data, local }
     } catch { return null }
@@ -264,21 +192,17 @@ export class DashboardStore {
 
   /** 无参数；返回展示快照，所有查询只读，不复制业务调度器或消费者状态。 */
   async snapshot() {
-    this.read_probe()
-    const [system, music, digest, reminderState, state, remote] = await Promise.all([
+    const [system, music, digest, reminderState, channels, remote] = await Promise.all([
       this.system_tasks(), this.music_channel(), this.read_snapshot('digest'),
-      this.read_snapshot('reminders'), this.read_snapshot('state'), this.remote_channel(),
+      this.read_snapshot('reminders'), this.channels(), this.remote_channel(),
     ])
     const reminders = this.reminders(reminderState)
-    const tasks = [...system.rows]
-    const channels = this.channels(state)
     channels.push(remote)
-    tasks.push(this.news_schedule(digest?.data.schedule))
     const activities = this.activities(digest?.data, reminderState?.data)
     return {
       at: new Date().toISOString(), activities: activities.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 12), channels,
       backendFeatures: [music],
-      schedules: [...reminders.rows, ...tasks],
+      schedules: [...reminders.rows, ...system.rows, this.news_schedule(digest?.data.schedule)],
       systemTasks: [],
       reminderTotal: reminders.total, errors: [reminders.error, system.error].filter(Boolean),
     }

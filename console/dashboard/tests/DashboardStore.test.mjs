@@ -4,7 +4,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, appendFileSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createServer } from 'node:http'
@@ -36,31 +36,29 @@ function fixture(t) {
   mkdirSync(home)
   mkdirSync(runtime)
   t.after(() => rmSync(root, { recursive: true, force: true }))
-  const now = Date.now()
-  writeFileSync(join(home, 'qq-gateway.pid'), String(process.pid))
-  const probe = join(runtime, 'weixin-probe.log')
-  writeFileSync(probe, [
-    { at: new Date(now - 1000).toISOString(), scope: 'ingress', event: 'poll.idle' },
-    { at: new Date(now - 1000).toISOString(), scope: 'lifecycle', event: 'qq.gateway', data: { message: 'gateway READY' } },
-    { at: new Date(now - 1000).toISOString(), scope: 'timeline', event: 'scheduler.started', data: { interval_ms: 300000 } },
-  ].map(JSON.stringify).join('\n') + '\n')
   const snapshots = {
-    state: { lease: { pid: process.pid, process_started_at: now - 10000, heartbeat_at: now } },
+    channels: { weixin: 'connected', qq: 'connected' },
     reminders: { total: 0, rows: [], events: [] }, digest: { events: [] },
   }
-  const names = { 8798: 'state', 8791: 'reminders', 8792: 'digest' }
+  const names = { 8791: 'reminders', 8792: 'digest' }
   const fetcher = async value => {
     const url = new URL(value)
     const service = names[url.port]
-    assert.equal(url.pathname, service === 'state' ? '/v1/state/status' : '/v1/snapshot')
+    assert.equal(url.pathname, '/v1/snapshot')
     const data = snapshots[service]
     return data ? new Response(JSON.stringify({ service, protocol: 1, ...data })) : new Response('', { status: 503 })
   }
   const env = Object.fromEntries(Object.entries(names).map(([port, name]) =>
     [`SYNLOVE_${name.toUpperCase()}_BASE_URL`, `http://127.0.0.1:${port}/v1`]))
-  const store = new DashboardStore({ project: root, home, credentials: () => ({ weixin: true, qq: true }),
+  const store = new DashboardStore({ project: root, home, facts: { async request_json(method, path) {
+    assert.equal(method, 'GET')
+    if (path.endsWith('/devices')) return { service: 'facts', protocol: 1, value: { devices: [] } }
+    assert.equal(path, '/v1/facts/channels/connections')
+    if (!snapshots.channels) throw new Error('Facts unavailable')
+    return { service: 'facts', protocol: 1, value: snapshots.channels }
+  } },
     tasks: async () => [], env, fetcher })
-  return { root, home, runtime, probe, store, snapshots }
+  return { root, home, runtime, store, snapshots }
 }
 
 test('现有租约和 READY 证明已连接，读取不改变业务数据库', async t => {
@@ -73,31 +71,13 @@ test('现有租约和 READY 证明已连接，读取不改变业务数据库', a
   assert.equal(readFileSync(legacy, 'utf8'), '旧副本不可读取')
 })
 
-test('增量探针及时反映微信鉴权失败和 QQ 断线', async t => {
+test('概览显示 Facts 发布的鉴权异常和断线，故障时清除旧结论', async t => {
   const f = fixture(t)
   await f.store.snapshot()
-  appendFileSync(f.probe, [
-    { at: new Date().toISOString(), scope: 'ingress', event: 'poll.auth_required' },
-    { at: new Date().toISOString(), scope: 'lifecycle', event: 'qq.gateway', data: { message: 'gateway 断开，1s 后重连' } },
-  ].map(JSON.stringify).join('\n') + '\n')
-  const result = await f.store.snapshot()
-  assert.deepEqual(result.channels.slice(0, 2).map(row => row.status), ['auth', 'reconnecting'])
-})
-
-test('陈旧租约与旧进程的 READY 不能标成已连接', async t => {
-  const f = fixture(t)
-  f.snapshots.state.lease.heartbeat_at = Date.now() - 300_000
-  const result = await f.store.snapshot()
-  assert.equal(result.channels[0].status, 'offline')
-  assert.notEqual(result.channels[1].status, 'connected')
-})
-
-test('探针换文件后清除旧 READY，不沿用过期连接证据', async t => {
-  const f = fixture(t)
-  await f.store.snapshot()
-  writeFileSync(f.probe, JSON.stringify({ at: new Date().toISOString(), scope: 'ingress', event: 'poll.idle' }) + '\n')
-  const result = await f.store.snapshot()
-  assert.notEqual(result.channels[1].status, 'connected')
+  f.snapshots.channels = { weixin: 'auth', qq: 'reconnecting' }
+  assert.deepEqual((await f.store.snapshot()).channels.slice(0, 2).map(row => row.status), ['auth', 'reconnecting'])
+  delete f.snapshots.channels
+  assert.deepEqual((await f.store.snapshot()).channels.slice(0, 2).map(row => row.status), ['unknown', 'unknown'])
 })
 
 test('用户提醒和推送记录按真实字段展示，失败推送不能说成功', async t => {
@@ -123,7 +103,7 @@ test('主动服务查询合并并发且缓存，不混入Windows守护任务', a
 test('缺数据库不创建文件，查询故障明确给出错误', async t => {
   const f = fixture(t)
   f.store.tasks = async () => { throw new Error('isolated failure') }
-  delete f.snapshots.state
+  delete f.snapshots.channels
   delete f.snapshots.reminders
   const result = await f.store.snapshot()
   assert.ok(result.errors.includes('主动任务服务暂不可用'))
@@ -151,6 +131,7 @@ test('酷狗状态来自实际探测结果，关闭功能时不发探测请求',
 
 test('Facts 未装配时设备状态显示待确认', async t => {
   const f = fixture(t)
+  delete f.store.facts
   assert.equal((await f.store.snapshot()).channels.find(row => row.id === 'remote').status, 'unknown')
 })
 

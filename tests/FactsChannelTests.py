@@ -5,6 +5,7 @@
 """
 
 import json
+import os
 import sqlite3
 import sys
 import tempfile
@@ -12,11 +13,14 @@ import threading
 import time
 import unittest
 from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
+from facts.ChannelConnections import ChannelConnections
+from kernel.transport.HttpJson import JsonHttpClient
 from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
 from facts.qq.QqChannelFact import QqChannelFact
@@ -69,6 +73,39 @@ class FactsChannelTests(unittest.TestCase):
         self.assertEqual(qq["outbox"]["pending"], 1)
         self.assertTrue(weixin["connected"])
         self.assertEqual(weixin["outbox"]["pending"], 1)
+
+    def test_connection_evidence_is_projected_by_facts(self):
+        """真实 HTTP 请求验证在线、登录失效、重连和旧探针清除。"""
+        cfg = self.root / "config"
+        cfg.mkdir()
+        (cfg / "secrets.json").write_text(json.dumps({
+            "weixin": {"token": "fixture"}, "qq": {"appId": "fixture", "clientSecret": "fixture"},
+        }), encoding="utf-8")
+        lease = {"pid": os.getpid(), "heartbeat_at": time.time() * 1000,
+                 "process_started_at": (time.time() - 10) * 1000}
+        connections = ChannelConnections(self.root, lambda: lease, lambda pid: pid == os.getpid())
+        connections.paths.qq_lock = self.root / "runtime/dsh/qq-gateway.pid"
+        connections.paths.qq_lock.write_text(str(os.getpid()), encoding="utf-8")
+        connections.probe = self.root / "runtime/weixin-probe.log"
+        self.service.channel_facts["connections"] = connections
+        http = JsonHttpClient("http://127.0.0.1:%d" % self.service.server.server_port)
+        path = "/v1/facts/channels/connections"
+
+        def publish(poll, gateway=None):
+            """poll 与 gateway 为本轮测试事件，重写文件以覆盖日志轮转。"""
+            at = datetime.now(timezone.utc).isoformat()
+            rows = [{"event": poll, "scope": "ingress", "at": at}]
+            if gateway:
+                rows.append({"event": "qq.gateway", "at": at, "data": {"message": gateway}})
+            connections.probe.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+
+        publish("poll.idle", "gateway READY")
+        self.assertEqual(http.request_json("GET", path)["value"], {"weixin": "connected", "qq": "connected"})
+        publish("poll.auth_required", "gateway 断开")
+        self.assertEqual(http.request_json("GET", path)["value"], {"weixin": "auth", "qq": "reconnecting"})
+        publish("poll.idle")
+        lease["heartbeat_at"] -= 300_000
+        self.assertEqual(http.request_json("GET", path)["value"], {"weixin": "offline", "qq": "unknown"})
 
     def test_invalid_channel_rejected_before_http(self):
         """name 为未知通道时立即拒绝，避免形成隐式事实源。"""

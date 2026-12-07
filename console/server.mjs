@@ -61,7 +61,7 @@ const facts_base = () => {
 const facts_endpoint = {
   /** method/path 为 Facts 只读请求；不暴露任意上游地址。 */
   async request_json(method, path) {
-    if (method !== 'GET' || path !== '/v1/facts/devices') throw new Error('非法 Facts 请求')
+    if (method !== 'GET' || !['/v1/facts/devices', '/v1/facts/channels/connections'].includes(path)) throw new Error('非法 Facts 请求')
     const response = await fetch(facts_base() + path, { method, redirect: 'error', signal: AbortSignal.timeout(2500) })
     if (!response.ok) throw new Error(`Facts HTTP ${response.status}`)
     return response.json()
@@ -84,16 +84,7 @@ const observation_routes = new ObservationRoutes({
 const dashboard = new DashboardStore({
   project: PROJECT,
   home: DSH_HOME,
-  terminals: remote_connections,
   facts: facts_endpoint,
-  credentials: () => {
-    const secrets = read_secrets()
-    const config = read_json(join(CONFIG, 'modelConfig.json'), {})
-    return {
-      weixin: Boolean(secrets.weixin?.token || config.weixin?.token),
-      qq: Boolean(secrets.qq?.appId && secrets.qq?.clientSecret),
-    }
-  },
 })
 
 /** 面板里展示的端口 → 说明 + **真实探活用的 URL**。 */
