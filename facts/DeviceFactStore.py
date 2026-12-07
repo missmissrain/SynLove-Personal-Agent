@@ -20,8 +20,9 @@ class DeviceFactStore:
         self.db.migrate(["CREATE TABLE IF NOT EXISTS device_facts(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL)"])
 
     def replace(self, value):
-        """value 为终端管理接口返回的完整快照，校验后原子替换并返回快照。"""
-        if not isinstance(value, dict) or not isinstance(value.get("devices"), list):
+        """value 为原始设备观测和心跳窗口；校验后原子替换快照。"""
+        if (not isinstance(value, dict) or not isinstance(value.get("devices"), list)
+                or type(value.get("offlineSeconds")) is not int or value["offlineSeconds"] <= 0):
             raise ValueError("终端事实快照格式无效")
         value = {**value, "checkedAt": time.time()}
         payload = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
@@ -35,7 +36,19 @@ class DeviceFactStore:
         with self.db.snapshot() as connection:
             row = connection.execute("SELECT payload FROM device_facts WHERE id=1").fetchone()
         value = json.loads(row[0]) if row else {}
+        now = time.time()
         checked = value.get("checkedAt")
-        if type(checked) not in (int, float) or not 0 <= time.time() - checked < self.MAX_AGE_SECONDS:
+        if ("offlineSeconds" not in value or type(checked) not in (int, float)
+                or not 0 <= now - checked < self.MAX_AGE_SECONDS):
             raise TimeoutError("终端事实快照不可用")
-        return value
+        devices = []
+        for row in value["devices"]:
+            enabled, paired = bool(row["enabled"]), row["identityReady"]
+            seen = row["lastSeen"] or 0
+            online = (enabled and paired and row["adapterSupported"]
+                      and seen > 0 and 0 <= now - seen < value["offlineSeconds"])
+            status = ("disabled" if not enabled else "reserved" if not paired else
+                      "online" if online else "offline")
+            devices.append({**row, "enabled": enabled, "online": bool(online), "status": status,
+                            "leaseActive": bool(enabled and paired and (row["leaseUntil"] or 0) > now)})
+        return {"checkedAt": checked, "devices": devices}

@@ -37,7 +37,7 @@ def main():
         """无参数；通过终端管理 HTTP 读取设备状态，供 Facts 对外发布。"""
         if terminal is None:
             raise RuntimeError("终端管理未配置")
-        return terminal.request_json("GET", "/v1/devices")
+        return terminal.request_json("GET", "/v1/device-observations")
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
     channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(ROOT)}

@@ -8,6 +8,8 @@ import tempfile
 import threading
 import time
 import unittest
+from http.server import HTTPServer
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.error import HTTPError
 from pathlib import Path
@@ -18,7 +20,15 @@ sys.path.insert(0, str(ROOT.parent / "backend-service"))
 from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
 from facts.DeviceFactStore import DeviceFactStore
+from fleetService.TerminalAdminHandler import TerminalAdminHandler
+from fleetService.TerminalManager import TerminalManager
 from kernel.transport.HttpJson import JsonHttpClient
+
+
+def observations(seen=0, lease=0):
+    """seen/lease 为测试心跳与租约时间戳；返回终端原始观测。"""
+    return {"offlineSeconds": 60, "devices": [{"id": "phone", "enabled": 1, "identityReady": True,
+            "adapterSupported": True, "lastSeen": seen, "leaseUntil": lease}]}
 
 
 class FactsDevicesTests(unittest.TestCase):
@@ -27,6 +37,7 @@ class FactsDevicesTests(unittest.TestCase):
     def setUp(self):
         """无参数；临时目录和操作系统分配的端口隔离真实状态与监听冲突。"""
         self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
         self.store = DeviceFactStore(Path(self.temp.name) / "facts-devices.sqlite")
         self.service = FactsService(self.temp.name, port=0, device_store=self.store)
         self.thread = threading.Thread(target=self.service.serve_forever, daemon=True)
@@ -43,13 +54,13 @@ class FactsDevicesTests(unittest.TestCase):
         self.service.server.shutdown()
         self.service.server.server_close()
         self.thread.join(3)
-        self.temp.cleanup()
 
     def test_devices_snapshot(self):
         """无参数；注入设备读取器后客户端能读取完整列表。"""
-        self.service.devices = lambda: {"checkedAt": 123, "devices": [
-            {"id": "phone", "online": True, "enabled": True}]}
+        self.service.devices = observations
         self.service.refresh_devices()
+        self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
+        self.service.devices = lambda: (_ for _ in ()).throw(RuntimeError("terminal down"))
         self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
 
     def test_activation_routes_are_retired_from_facts(self):
@@ -68,7 +79,7 @@ class FactsDevicesTests(unittest.TestCase):
             raise RuntimeError("fixture-private-token")
 
         with patch("facts.DeviceFactStore.time.time", return_value=100) as now:
-            self.service.devices = lambda: {"checkedAt": 1, "devices": [{"id": "phone", "online": True}]}
+            self.service.devices = lambda: observations(90, 110)
             self.service.refresh_devices()
             self.service.devices = failed
             with self.assertRaises(RuntimeError):
@@ -81,7 +92,7 @@ class FactsDevicesTests(unittest.TestCase):
             with caught.exception as error:
                 self.assertEqual(error.code, 503)
                 self.assertNotIn(b"fixture-private-token", error.read())
-            self.service.devices = lambda: {"devices": []}
+            self.service.devices = lambda: {"offlineSeconds": 60, "devices": []}
             self.service.refresh_devices()
             self.assertEqual(self.client.devices(), {"checkedAt": 115, "devices": []})
 
@@ -101,11 +112,52 @@ class FactsDevicesTests(unittest.TestCase):
 
     def test_device_store_owns_last_snapshot(self):
         """采集器更新后，Facts API 从自有仓储读取最近快照。"""
-        self.service.devices = lambda: {"checkedAt": 1, "devices": [{"id": "phone", "online": True}]}
+        self.service.devices = observations
         self.service.refresh_devices()
         self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
-        self.service.devices = lambda: (_ for _ in ()).throw(RuntimeError("terminal down"))
-        self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
+
+    def test_heartbeat_and_lease_expire_independently(self):
+        """同一采集快照中，租约到期与心跳过期分别生效。"""
+        with patch("facts.DeviceFactStore.time.time", return_value=100) as clock:
+            self.service.devices = lambda: observations(45, 101)
+            self.service.refresh_devices()
+            row = self.client.devices()["devices"][0]
+            self.assertIs(row["enabled"], True)
+            self.assertTrue(row["leaseActive"])
+            self.assertTrue(row["online"])
+            clock.return_value = 101
+            row = self.client.devices()["devices"][0]
+            self.assertFalse(row["leaseActive"])
+            self.assertTrue(row["online"])
+            clock.return_value = 105
+            self.assertEqual(self.client.devices()["devices"][0]["status"], "offline")
+
+    def test_terminal_http_observations_are_projected_only_in_facts(self):
+        """无参数；通过真实终端接口采集预登记设备观测，再通过 Facts HTTP 读取状态。"""
+        root = Path(self.temp.name)
+        manager = TerminalManager({"runtimeDir": root / "terminal", "keyPath": root / "server.pem"})
+        self.addCleanup(manager.close)
+        manager.store.reserve_device({"deviceId": "board", "kind": "embedded"})
+        with HTTPServer(("127.0.0.1", 0), TerminalAdminHandler) as terminal:
+            terminal.manager = manager
+            terminal.token = "fixture"
+            terminal.node = SimpleNamespace(connected=False)
+            worker = threading.Thread(target=terminal.serve_forever)
+            worker.start()
+            try:
+                url = f"http://127.0.0.1:{terminal.server_port}"
+                http = JsonHttpClient(url, token="fixture")
+                self.service.devices = lambda: http.request_json("GET", "/v1/device-observations")
+                observed = self.service.refresh_devices()["devices"][0]
+                self.assertNotIn("online", observed)
+                self.assertNotIn("publicKey", observed)
+                result = self.client.devices()["devices"][0]
+                self.assertEqual(result["id"], "board")
+                self.assertEqual(result["status"], "reserved")
+                self.assertFalse(result["online"])
+            finally:
+                terminal.shutdown()
+                worker.join()
 
 
 if __name__ == "__main__":
