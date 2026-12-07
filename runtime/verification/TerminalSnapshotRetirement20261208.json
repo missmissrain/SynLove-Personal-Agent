@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-08",
+  "tasks": [
+    "T01",
+    "F02"
+  ],
+  "serverWorkspace": "test-artifacts/terminal-snapshot-8e54c46f92cf4f1196be86a064f032bb",
+  "verifiedArchives": {
+    "personal-agent": {
+      "commit": "eb1f240",
+      "sha256": "1751F966C5E8E5171720A410111739210A55279FA7BF3B77927A1E5FE3689ABB"
+    },
+    "terminal-pc": {
+      "commit": "26e6dd9",
+      "sha256": "1975B1CBFFCCBD042A4AD816691F2D7A5807432BE026447C89C55B5F9B9B510B"
+    },
+    "backend-service": {
+      "commit": "2f7d46a",
+      "sha256": "380C97F8E5F797E78EA9FAED1B4E7F532DBF79F6FC48BA8F675B5B6DE1D692D3"
+    }
+  },
+  "serverPassed": {
+    "terminalProtocol": 42,
+    "databaseMigration": 3,
+    "terminalHost": 3,
+    "refactorContract": 8,
+    "consoleNode": 20,
+    "architectureViolations": 0
+  },
+  "initialServerFailure": "a12ce79 的迁移套件出现 2 项 WinError 32；修正后全部复验。",
+  "scope": "临时测试库与回环 HTTP；未迁移生产设备库。"
+}
