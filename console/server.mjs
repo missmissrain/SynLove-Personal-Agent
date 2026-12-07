@@ -1323,8 +1323,6 @@ const api = {
       deliveries = Object.values(state.delivery).reduce((sum, count) => sum + count, 0)
       state_available = true
     } catch { /* 保留其它服务状态，并单独标明微信状态服务不可用。 */ }
-    const timeline_index = read_json(join(DSH_HOME, 'timeline', 'index.json'), { days: {} })
-    const days = Object.keys(timeline_index.days ?? {})
     return {
       services,
       harness_root: HARNESS,
@@ -1332,11 +1330,7 @@ const api = {
       outbox,
       deliveries,
       state_available,
-      memory: {
-        timeline_days: days.length,
-        last_day: days.sort().at(-1) ?? null,
-        graph: read_json(join(DSH_HOME, 'graph', 'index.json'), {}).last_person_seq ?? 0,
-      },
+      memory: (await dashboard.read_snapshot('memory'))?.data ?? null,
     }
   },
 

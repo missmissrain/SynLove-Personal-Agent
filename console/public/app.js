@@ -157,11 +157,11 @@ async function refresh_overview() {
     : `<table><tr><th>状态</th><th>类型</th><th class="num">数量</th></tr>${data.outbox.map(row => `
         <tr><td>${escape_service(row.status)}</td><td>${escape_service(row.kind)}</td><td class="num">${num(row.n)}</td></tr>`).join('')}</table>`
 
-  $('memory').innerHTML = `
+  $('memory').innerHTML = data.memory ? `
     <table>
       <tr><td>时间线</td><td class="num">${num(data.memory.timeline_days)} 天（最近 ${escape_service(data.memory.last_day ?? '—')}）</td></tr>
-      <tr><td>知识图谱人物索引序号</td><td class="num">${num(data.memory.graph)}</td></tr>
-    </table>`
+      <tr><td>知识图谱人物数</td><td class="num">${num(data.memory.graph)}</td></tr>
+    </table>` : '记忆服务暂不可用'
   document.dispatchEvent(new CustomEvent('synlove:overview', { detail: data }))
 }
 

@@ -49,6 +49,7 @@ const facts = await start_facts(root)
 const publicPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../public')
 let routes
 let usageUnavailable = false
+let memoryUnavailable = false
 let dashboardUnavailable = false
 const http = createServer(async (req, res) => {
   try {
@@ -59,7 +60,7 @@ const http = createServer(async (req, res) => {
       { name: '微信通道（界面验证数据）', up: true, port: 3081 },
       { name: 'LLM', up: true, port: 8080, endpoint: 'https://model.example.test/v1', management: '外部服务', detail: 'HTTP 200' },
       { name: 'TTS', up: false, available: true, readiness: 'standby', port: 7862, endpoint: 'http://127.0.0.1:7862/v1', management: '本机托管', detail: '可按需调用' },
-    ], deliveries: 36, outbox: [], memory: { timeline_days: 14, graph: 8, last_day: '2026-10-30' } }
+    ], deliveries: 36, outbox: [], memory: memoryUnavailable ? null : { timeline_days: 14, graph: 8, last_day: '2026-10-30' } }
     else if (url.pathname === '/api/usage') {
       if (usageUnavailable) { res.writeHead(503, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: '用量探针暂不可用' })); return }
       data = { total: { input: 12000, cacheRead: 24000, output: 6000, totalTokens: 42000, calls: 6 }, days: [], by_model: [] }
@@ -172,11 +173,15 @@ try {
   await page.screenshot({ path: join(output, '运行趋势界面.png'), fullPage: true })
   await page.getByRole('button', { name: '概览', exact: true }).click()
   if (!process.argv.includes('--observations-only')) {
+    memoryUnavailable = true
     usageUnavailable = true
     await page.locator('#dashboard-refresh').click()
     await page.waitForFunction(() => document.querySelector('#dashboard-token-note').textContent.includes('读取失败'))
     assert.equal(await page.locator('#dashboard-tokens').innerText(), '—', '服务失败不能显示旧值或假零值')
     assert.equal(await page.locator('#dashboard-deliveries').innerText(), '36', '独立区块不受用量接口故障影响')
+    assert.equal(await page.locator('#dashboard-memory').innerText(), '—')
+    assert.equal(await page.locator('#dashboard-deliveries').innerText(), '36')
+    memoryUnavailable = false
     usageUnavailable = false
     await page.locator('#dashboard-refresh').click()
     await page.waitForFunction(() => document.querySelector('#dashboard-tokens').textContent === '42,000')

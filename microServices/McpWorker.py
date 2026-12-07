@@ -35,9 +35,9 @@ class McpWorker:
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
             app = PluginServiceApp(ROOT / "pluginService")
-            if self.name == 'memory' and message.get('method') == 'service/admin':
-                return {'jsonrpc': '2.0', 'id': message.get('id'),
-                        'result': app.invoke('memory', 'admin', message.get('params'))}
+            if self.name == 'memory' and message.get('method') in ('service/admin', 'service/snapshot'):
+                args = {'action': 'overview'} if message['method'] == 'service/snapshot' else message.get('params')
+                return {'jsonrpc': '2.0', 'id': message.get('id'), 'result': app.invoke('memory', 'admin', args)}
             if message.get("method") == "service/snapshot" and self.name in ("reminders", "digest"):
                 plugin = "news" if self.name == "digest" else self.name
                 return {"jsonrpc": "2.0", "id": message.get("id"), "result": app.invoke(plugin, "snapshot", {})}

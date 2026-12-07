@@ -21,7 +21,7 @@ class MemoryAdministration:
         if not isinstance(body, dict) or set(body) - {'action', 'target'}:
             raise ValueError('记忆管理参数无效')
         action = body.get('action')
-        if action == 'stats' and set(body) == {'action'}:
+        if action in ('stats', 'overview') and set(body) == {'action'}:
             days, offset = [], 0
             while True:
                 page = self.timeline.days(100, offset)
@@ -30,6 +30,12 @@ class MemoryAdministration:
                     break
                 offset += len(page)
             graph = self.graph.snapshot()
+            if action == 'overview':
+                return {'timeline_days': len(days), 'last_day': days[0]['date'] if days else None,
+                        'graph': len(graph['nodes']),
+                        'timeline_updated_at': max((row['updated_at'] for row in days), default=None),
+                        'graph_updated_at': max((row['updated_at'] for row in graph['nodes'] + graph['edges']
+                                                 if isinstance(row.get('updated_at'), (int, float))), default=None)}
             return {'timeline': {'days': len(days), 'entries': sum(day['entries'] for day in days),
                     'bytes': sum(path.stat().st_size for path in self._files('timeline')), 'dir': 'remote'},
                     'graph': {'people': len(graph['nodes']), 'relations': len(graph['edges']),

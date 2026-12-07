@@ -52,8 +52,10 @@ class ConsoleDashboard {
   /** 参数 data：overview 原始响应；展示账本、记忆和服务状态，不推断微信凭据有效性。 */
   render_overview(data) {
     document.getElementById('dashboard-deliveries').textContent = num(data.deliveries)
-    document.getElementById('dashboard-memory').textContent = `${num(data.memory.timeline_days)} 天`
-    document.getElementById('dashboard-memory-note').textContent = `最近 ${data.memory.last_day ?? '暂无记录'}`
+    const memory = data.memory
+    document.getElementById('dashboard-memory').textContent = memory ? num(memory.timeline_days) + ' 天' : '—'
+    document.getElementById('dashboard-memory-note').textContent = memory
+      ? '最近 ' + (memory.last_day ?? '暂无记录') : '记忆服务暂不可用'
     document.getElementById('dashboard-checked').hidden = true
   }
 

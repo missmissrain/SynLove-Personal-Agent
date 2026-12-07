@@ -95,7 +95,7 @@ export class DashboardStore {
   }
 
   /** digest/reminders 为所属服务快照；按时间聚合各来源的活动。 */
-  activities(digest, reminders) {
+  activities(digest, reminders, memory) {
     const items = []
     const add = (id, at, text, kind = 'system') => {
       const date = new Date(at)
@@ -117,10 +117,8 @@ export class DashboardStore {
         if (existsSync(file)) add(`skill-${entry.name}`, statSync(file).mtime.toISOString(), `技能文件更新 · ${entry.name}`, 'skill')
       }
     }
-    const timeline = this.read_json(join(this.home, 'timeline', 'index.json'))
-    if (timeline.updated_at) add('timeline', timeline.updated_at, '时间线记忆索引已更新', 'memory')
-    const graph = this.read_json(join(this.home, 'graph', 'index.json'))
-    if (graph.updated_at) add('graph', graph.updated_at, '人物关系图谱已更新', 'memory')
+    if (memory?.timeline_updated_at) add('timeline', memory.timeline_updated_at, '时间线记忆已更新', 'memory')
+    if (memory?.graph_updated_at) add('graph', memory.graph_updated_at, '人物关系图谱已更新', 'memory')
     return items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 12)
   }
 
@@ -192,15 +190,14 @@ export class DashboardStore {
 
   /** 无参数；返回展示快照，所有查询只读，不复制业务调度器或消费者状态。 */
   async snapshot() {
-    const [system, music, digest, reminderState, channels, remote] = await Promise.all([
+    const [system, music, digest, reminderState, channels, remote, memory] = await Promise.all([
       this.system_tasks(), this.music_channel(), this.read_snapshot('digest'),
-      this.read_snapshot('reminders'), this.channels(), this.remote_channel(),
+      this.read_snapshot('reminders'), this.channels(), this.remote_channel(), this.read_snapshot('memory'),
     ])
     const reminders = this.reminders(reminderState)
     channels.push(remote)
-    const activities = this.activities(digest?.data, reminderState?.data)
     return {
-      at: new Date().toISOString(), activities: activities.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 12), channels,
+      at: new Date().toISOString(), activities: this.activities(digest?.data, reminderState?.data, memory?.data), channels,
       backendFeatures: [music],
       schedules: [...reminders.rows, ...system.rows, this.news_schedule(digest?.data.schedule)],
       systemTasks: [],

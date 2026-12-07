@@ -127,13 +127,14 @@ class ServiceHost:
 
     def business_snapshot(self):
         """无参数；同一时刻仅一次只读查询，缓存2秒，不能修改日程或触发推送。"""
-        if self.name not in ("reminders", "digest"):
+        if self.name not in ("reminders", "digest", "memory"):
             raise ValueError("该服务没有业务快照")
         with self.snapshot_lock:
             if self.snapshot_data is None or time.monotonic() - self.snapshot_at > 2:
                 result = McpAdapter(self.worker_root, self.name, 10, self.worker_environment()).call(
                     {"id": 0, "method": "service/snapshot"})
-                self.snapshot_data = {"service": self.name, "protocol": 1, **result["result"]}
+                value = result["result"]["structuredContent"] if self.name == "memory" else result["result"]
+                self.snapshot_data = {"service": self.name, "protocol": 1, **value}
                 self.snapshot_at = time.monotonic()
             return self.snapshot_data
 
