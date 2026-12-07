@@ -2,6 +2,7 @@
 实现：注入轻量调度器，不启动真实提醒、任务进程或外部通道。
 注册参数：无。
 """
+import json
 import unittest
 import threading
 import time
@@ -67,6 +68,17 @@ class ProactiveServiceTests(unittest.TestCase):
             presence = Mock()
             service = ProactiveService(root, "127.0.0.1", 0, plugins=reminder, iteration=iteration,
                                        activation=activation, presence=presence)
+            fixture = Path(root)
+            config = fixture / "skills/config/skillReview.json"
+            config.parent.mkdir(parents=True)
+            config.write_text(json.dumps({"skillsDir": "fixtureSkills"}), encoding="utf-8")
+            skill = fixture / "fixtureSkills/fixture/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text("test", encoding="utf-8")
+            (fixture / "runtime").mkdir()
+            (fixture / "runtime/skill-review-state.json").write_text(json.dumps({
+                "last_run_at": "2026-12-08 10:00:00", "last_saved": ["fixture"], "last_staged": [],
+            }), encoding="utf-8")
             thread = threading.Thread(target=service.serve_forever, daemon=True)
             thread.start()
             try:
@@ -84,6 +96,9 @@ class ProactiveServiceTests(unittest.TestCase):
                 activation.fresh_route.assert_called_once_with("source")
                 status, _ = client.request_response("POST", "/v1/activation/route", b'[]', accept_errors=True)
                 self.assertEqual(status, 400)
+                activity = client.request_json("GET", "/v1/status")["value"]["activities"]
+                self.assertEqual([row["id"] for row in activity], ["skill-review", "skill-fixture"])
+                self.assertIn("新增 1 项", activity[0]["text"])
                 self.assertEqual(client.request_json("GET", "/v1/jobs")["jobs"], [{"name": "fixture"}])
                 self.assertEqual(client.request_json("GET", "/v1/status")["value"]["jobs"],
                                  [{"name": "fixture"}])

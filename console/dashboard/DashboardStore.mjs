@@ -1,18 +1,17 @@
 /**
  * DashboardStore：只读汇总后台动态、用户提醒、主动服务任务和既有微信/QQ 消费者状态。
- * 构造参数 project：链路根目录；home：DSH_HOME；tasks：主动任务查询器；musicProbe：可选的音乐服务测试探针。
+ * 构造参数 project：链路根目录；tasks：主动任务查询器；musicProbe：可选的音乐服务测试探针。
  * 默认每 60 秒缓存主动服务任务；不创建连接器、不修改业务库。
  */
-import { existsSync, statSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ServiceRpcClient } from '../../kernel/transport/ServiceRpcClient.js'
 import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
 export class DashboardStore {
   /** 参数 options：项目根目录、状态目录和可选依赖；初始化仅用于展示的读取游标与缓存。 */
-  constructor({ project, home, tasks, musicProbe, facts, env = process.env, fetcher = fetch } = {}) {
+  constructor({ project, tasks, musicProbe, facts, env = process.env, fetcher = fetch } = {}) {
     this.project = project
-    this.home = home
     this.tasks = tasks ?? (() => this.proactive_tasks())
     this.musicProbe = musicProbe
     this.facts = facts
@@ -71,7 +70,7 @@ export class DashboardStore {
     const { value: data, ok } = await client.request('/status', AbortSignal.timeout(5000))
     if (ok !== true || data?.service !== 'proactive' || data.protocol !== 1 || data.running !== true || !Array.isArray(data.jobs))
       throw Error('主动服务状态协议无效')
-    return data.jobs.map(job => {
+    const rows = data.jobs.map(job => {
       if (typeof job.name !== 'string' || typeof job.enabled !== 'boolean' || !job.schedule) throw Error('主动任务协议无效')
       const plan = job.schedule
       return { id: 'proactive-' + job.name, name: job.description || job.name, source: '主动行动服务',
@@ -80,6 +79,7 @@ export class DashboardStore {
         rule: plan.type === 'daily' ? `每天 ${plan.at}` : plan.type === 'interval'
           ? `每 ${plan.seconds ?? Number(plan.minutes ?? 60) * 60} 秒` : '手动执行' }
     })
+    return { rows, activities: data.activities ?? [] }
   }
 
   /** 无参数；合并并发主动服务查询，60 秒内复用结果，失败状态也明确返回。 */
@@ -87,36 +87,27 @@ export class DashboardStore {
     if (this.taskCache && Date.now() - this.taskAt < 60_000) return this.taskCache
     if (this.taskPending) return this.taskPending
     this.taskPending = Promise.resolve().then(() => this.tasks()).then(
-      rows => ({ rows: rows, error: null }),
-      () => ({ rows: [], error: '主动任务服务暂不可用' }),
+      value => ({ ...value, error: null }),
+      () => ({ rows: [], activities: [], error: '主动任务服务暂不可用' }),
     ).then(result => { this.taskCache = result; this.taskAt = Date.now(); return result })
       .finally(() => { this.taskPending = null })
     return this.taskPending
   }
 
   /** digest/reminders 为所属服务快照；按时间聚合各来源的活动。 */
-  activities(digest, reminders, memory) {
+  activities(digest, reminders, memory, proactive) {
     const items = []
     const add = (id, at, text, kind = 'system') => {
       const date = new Date(at)
       if (Number.isFinite(date.getTime()) && date.getFullYear() >= 2000) items.push({ id, at: date.toISOString(), text, kind })
     }
-    const runtime = join(this.project, 'runtime')
     for (const row of digest?.events ?? []) {
       add(`push-${row.id}`, row.created_at, `新闻推送${row.ok ? '成功' : '失败'} · ${row.channel === 'qq' ? 'QQ' : row.channel === 'weixin' ? '微信' : '消息通道'}`, 'push')
     }
     for (const row of reminders?.events ?? []) {
       add(`reminder-${row.id}`, row.fired_at, `提醒 #${row.id} 已执行投递流程`, 'push')
     }
-    const state = this.read_json(join(runtime, 'skill-review-state.json'))
-    if (state.last_run_at) add('skill-review', state.last_run_at, `技能复盘完成 · 新增 ${Array.isArray(state.last_saved) ? state.last_saved.length : 0} 项 · 待审 ${Array.isArray(state.last_staged) ? state.last_staged.length : 0} 项`, 'skill')
-    const skills = join(this.home, 'skills')
-    if (existsSync(skills)) {
-      for (const entry of readdirSync(skills, { withFileTypes: true }).filter(entry => entry.isDirectory()).slice(0, 200)) {
-        const file = join(skills, entry.name, 'SKILL.md')
-        if (existsSync(file)) add(`skill-${entry.name}`, statSync(file).mtime.toISOString(), `技能文件更新 · ${entry.name}`, 'skill')
-      }
-    }
+    for (const row of proactive) add(row.id, row.at, row.text, 'skill')
     if (memory?.timeline_updated_at) add('timeline', memory.timeline_updated_at, '时间线记忆已更新', 'memory')
     if (memory?.graph_updated_at) add('graph', memory.graph_updated_at, '人物关系图谱已更新', 'memory')
     return items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 12)
@@ -190,15 +181,14 @@ export class DashboardStore {
 
   /** 无参数；返回展示快照，所有查询只读，不复制业务调度器或消费者状态。 */
   async snapshot() {
-    const [system, music, digest, reminderState, channels, remote, memory] = await Promise.all([
-      this.system_tasks(), this.music_channel(), this.read_snapshot('digest'),
+    const [system, digest, reminderState, channels, remote, memory] = await Promise.all([
+      this.system_tasks(), this.read_snapshot('digest'),
       this.read_snapshot('reminders'), this.channels(), this.remote_channel(), this.read_snapshot('memory'),
     ])
     const reminders = this.reminders(reminderState)
     channels.push(remote)
     return {
-      at: new Date().toISOString(), activities: this.activities(digest?.data, reminderState?.data, memory?.data), channels,
-      backendFeatures: [music],
+      at: new Date().toISOString(), activities: this.activities(digest?.data, reminderState?.data, memory?.data, system.activities), channels,
       schedules: [...reminders.rows, ...system.rows, this.news_schedule(digest?.data.schedule)],
       systemTasks: [],
       reminderTotal: reminders.total, errors: [reminders.error, system.error].filter(Boolean),

@@ -64,11 +64,6 @@ def log(path, message):
         print(f"[warn] 日志主文件不可写，本条已转存降级副本", file=sys.stderr, flush=True)
 
 
-def load_state(path):
-    """读水位状态（不存在 / 半截文件 / 被占用都返回空字典）。"""
-    return FILE_WRITER.read_json(path)
-
-
 def save_state(path, state):
     """原子写水位状态；被占用时重试，仍失败则转存降级副本（返回是否写进主文件）。"""
     payload = json.dumps(state, ensure_ascii=False, indent=2)
@@ -110,7 +105,7 @@ def _review_once(cfg, dry_run=False, since_hours=None, notify=True):
     log_path = cfg.get("logFile")
     sessions_home = Path(os.environ.get("DSH_HOME") or ROOT / "runtime/dsh") / "sessions"
     session_root = find_session_root(sessions_home, ROOT)
-    state = load_state(cfg.get("stateFile"))
+    state = FILE_WRITER.read_json(cfg.get("stateFile"))
     now = int(time.time() * 1000)
     if since_hours is not None:
         since = now - int(float(since_hours) * 3600 * 1000)

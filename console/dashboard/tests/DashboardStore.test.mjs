@@ -12,10 +12,10 @@ import { DashboardStore } from '../DashboardStore.mjs'
 
 test('只展示主动服务任务状态与原始下次时间，不用日志推测计划', async t => {
   const f = fixture(t)
-  f.store.tasks = async () => [{ id: 'proactive-skills', name: '自动沉淀 Skill', status: 'Ready',
-    nextAt: '2026-11-04T03:00:00+08:00', rule: '每天 03:00', source: '主动行动服务' }]
+  f.store.tasks = async () => ({ rows: [{ id: 'proactive-skills', name: '自动沉淀 Skill', status: 'Ready',
+    nextAt: '2026-11-04T03:00:00+08:00', rule: '每天 03:00', source: '主动行动服务' }], activities: [] })
   const result = await f.store.snapshot()
-  assert.deepEqual(result.schedules.find(item => item.id === 'proactive-skills'), (await f.store.tasks())[0])
+  assert.deepEqual(result.schedules.find(item => item.id === 'proactive-skills'), (await f.store.tasks()).rows[0])
   assert.ok(!result.schedules.some(row => row.id === 'maintenance-timeline'))
   assert.deepEqual(result.systemTasks, [])
 })
@@ -57,7 +57,7 @@ function fixture(t) {
     if (!snapshots.channels) throw new Error('Facts unavailable')
     return { service: 'facts', protocol: 1, value: snapshots.channels }
   } },
-    tasks: async () => [], env, fetcher })
+    tasks: async () => ({ rows: [], activities: [] }), env, fetcher })
   return { root, home, runtime, store, snapshots }
 }
 
@@ -93,7 +93,7 @@ test('用户提醒和推送记录按真实字段展示，失败推送不能说�
 test('主动服务查询合并并发且缓存，不混入Windows守护任务', async t => {
   const f = fixture(t)
   let calls = 0
-  f.store.tasks = async () => { calls++; return [{ id: 'proactive-skills', name: '技能复盘', source: '主动行动服务' }] }
+  f.store.tasks = async () => { calls++; return { rows: [{ id: 'proactive-skills', name: '技能复盘', source: '主动行动服务' }], activities: [] } }
   const results = await Promise.all(Array.from({ length: 12 }, () => f.store.snapshot()))
   assert.equal(calls, 1)
   assert.equal(results[0].systemTasks.length, 0)
@@ -153,7 +153,8 @@ test('设备状态优先使用 Facts 快照并校验协议身份', async t => {
 
 // 使用真正的HTTP端点验证公共传输，测试服务器不执行任何任务。
 test('真实HTTP读取主动状态：暂停、阻断、失败和未配置明确区分', async t => {
-  let value = { service: 'proactive', protocol: 1, running: true, jobs: [
+  let value = { service: 'proactive', protocol: 1, running: true,
+    activities: [{ id: 'skill-fixture', at: 1800000000000, text: '技能文件更新' }], jobs: [
     { name: 'skills', enabled: true, schedule: { type: 'daily', at: '03:30' }, nextAt: 1800000000 },
     { name: 'maintenance', enabled: false, schedule: { type: 'interval', minutes: 15 } },
     { name: 'rehearsal', enabled: true, blocked: true, schedule: { type: 'manual' } },
@@ -169,14 +170,16 @@ test('真实HTTP读取主动状态：暂停、阻断、失败和未配置明确�
   t.after(() => { server.closeAllConnections(); server.close() })
   const env = { SYNLOVE_PROACTIVE_BASE_URL: `http://127.0.0.1:${server.address().port}/v1`, SYNLOVE_PROACTIVE_API_KEY: 'fixture' }
   const store = new DashboardStore({ project: 'unavailable-project', env })
-  const rows = await store.proactive_tasks()
+  const { rows, activities } = await store.proactive_tasks()
+  assert.deepEqual(activities, value.activities)
+  assert.equal(store.activities(null, null, null, activities)[0].kind, 'skill')
   assert.deepEqual(paths, [['GET', '/v1/status']])
   assert.deepEqual(rows.map(row => row.status), ['Ready', 'Disabled', 'blocked', 'running', 'Failed'])
   assert.equal(rows[0].nextAt, new Date(1800000000000).toISOString())
   assert.equal(rows[1].rule, '每 900 秒')
   assert.equal(rows[2].nextAt, null)
-  value = { ...value, jobs: [], iteration: null }
-  assert.deepEqual(await store.proactive_tasks(), [])
+  value = { ...value, jobs: [], activities: [], iteration: null }
+  assert.deepEqual(await store.proactive_tasks(), { rows: [], activities: [] })
   for (const patch of [{ service: 'other' }, { protocol: 2 }, { running: false }, { jobs: null }]) {
     const original = value; value = { ...value, ...patch }
     await assert.rejects(store.proactive_tasks(), /协议无效/); value = original
@@ -187,11 +190,11 @@ test('真实HTTP读取主动状态：暂停、阻断、失败和未配置明确�
 
 test('主动服务掉线不保留成功缓存或退回系统任务查询', async t => {
   const f = fixture(t)
-  f.store.tasks = async () => [{ id: 'proactive-skills' }]
+  f.store.tasks = async () => ({ rows: [{ id: 'proactive-skills' }], activities: [] })
   assert.equal((await f.store.system_tasks()).rows.length, 1)
   f.store.taskAt = 0
   f.store.tasks = async () => { throw Error('offline') }
-  assert.deepEqual(await f.store.system_tasks(), { rows: [], error: '主动任务服务暂不可用' })
+  assert.deepEqual(await f.store.system_tasks(), { rows: [], activities: [], error: '主动任务服务暂不可用' })
 })
 
 test('概览的微信投递账本与出站队列读取状态服务专用接口', async t => {

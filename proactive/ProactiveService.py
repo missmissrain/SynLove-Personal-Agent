@@ -91,6 +91,25 @@ class ProactiveService:
         if self.server is not None:
             self.server.shutdown()
 
+    def skill_activity(self):
+        """读取所属技能目录及复盘结果，发布最近活动的固定展示字段。"""
+        from skills.config.configLoader import skillReviewConfig
+        from skills.store.durableFile import durableFile
+        try:
+            cfg = skillReviewConfig(self.root).data
+        except (OSError, ValueError):
+            return []
+        state = durableFile().read_json(cfg["stateFile"])
+        rows = []
+        if state.get("last_run_at"):
+            saved, staged = (len(state[key]) if isinstance(state.get(key), list) else 0
+                             for key in ("last_saved", "last_staged"))
+            rows.append({"id": "skill-review", "at": state["last_run_at"],
+                         "text": f"技能复盘完成 · 新增 {saved} 项 · 待审 {staged} 项"})
+        paths = sorted(Path(cfg["skillsDir"]).glob("*/SKILL.md"))[:200]
+        return rows + [{"id": f"skill-{path.parent.name}", "at": path.stat().st_mtime * 1000,
+                        "text": f"技能文件更新 · {path.parent.name}"} for path in paths if path.is_file()]
+
     def status(self):
         """无参数；返回主动服务和子调度器状态。"""
         iteration = self.iteration.status() if self.iteration is not None else None
@@ -128,7 +147,7 @@ class ProactiveService:
                 if path == "/health":
                     return self.reply(200, {"ok": True, **service.status()})
                 if path == "/v1/status":
-                    return self.reply(200, {"ok": True, "value": service.status()})
+                    return self.reply(200, {"ok": True, "value": {**service.status(), "activities": service.skill_activity()}})
                 if path == '/v1/settings':
                     try:
                         return self.reply(200, {'ok': True, 'value': service.settings.controls()})

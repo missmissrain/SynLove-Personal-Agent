@@ -83,7 +83,6 @@ const observation_routes = new ObservationRoutes({
 }, `http://127.0.0.1:${PORT}`)
 const dashboard = new DashboardStore({
   project: PROJECT,
-  home: DSH_HOME,
   facts: facts_endpoint,
 })
 

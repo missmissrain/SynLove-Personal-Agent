@@ -87,18 +87,12 @@ class durableFile:
 
         参数 path：JSON 文件；default：读不到时的返回值（内部会复制一份，避免共享可变默认值）。
         """
-        blank = {} if default is None else default
+        fallback = dict(default) if isinstance(default, dict) else default
         try:
-            raw = Path(path).read_text(encoding="utf-8-sig")
-        except OSError:
-            return dict(blank) if isinstance(blank, dict) else blank
-        if not raw.strip():
-            return dict(blank) if isinstance(blank, dict) else blank
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError:
-            return dict(blank) if isinstance(blank, dict) else blank
-        return data if isinstance(data, dict) else (dict(blank) if isinstance(blank, dict) else blank)
+            data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            data = None
+        return data if isinstance(data, dict) else ({} if default is None else fallback)
 
     def _sleep(self, attempt):
         """按指数退避等待（不阻塞太久，最长 2 秒一次）。"""

@@ -66,7 +66,7 @@ class SkillReviewService:
     def _skip_by_interval(self, cfg):
         """cfg 为配置；未到间隔返回跳过结果，可执行返回 None。"""
         module = self._module
-        previous = module.load_state(cfg.get("stateFile"))
+        previous = module.FILE_WRITER.read_json(cfg.get("stateFile"))
         last_run = previous.get("last_ok_at") or previous.get("last_run_at")
         interval_hours = max(1, int(cfg.get("intervalHours", 72)))
         if not last_run:
