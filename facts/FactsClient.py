@@ -65,9 +65,10 @@ class FactsClient:
             raise ValueError("不支持的通道")
         return self._channel_value(self._request("GET", "/v1/facts/channels/" + name))
 
-    def maintain_weixin(self):
-        """无参数；通过 Facts 执行微信账本例行维护并读取告警依据。"""
-        return self._channel_value(self._request("POST", "/v1/facts/channels/weixin/maintenance", {}))
+    def maintain_weixin(self, cleanup=None, preview=False):
+        """cleanup 指定清理范围，preview 只统计；缺省执行例行维护。"""
+        body = {} if cleanup is None else {"cleanup": cleanup, "preview": preview}
+        return self._channel_value(self._request("POST", "/v1/facts/channels/weixin/maintenance", body))
 
     def _channel_value(self, reply):
         """reply 为 Facts HTTP 回执，校验协议并提取通道事实。"""

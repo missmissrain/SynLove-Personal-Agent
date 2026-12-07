@@ -97,11 +97,16 @@ class ChannelConnections:
             return ""
         return f"QQ 网关进程不在（pid={pid}）"
 
-    def maintain_weixin(self):
-        """按服务时间处理超时投递、出箱和死租约，并返回告警所需字段。"""
+    def maintain_weixin(self, cleanup=None, preview=False):
+        """cleanup 指定非终态或调试数据清理，preview 只统计。缺省执行例行维护。"""
         repository = self.repository
         if repository is None or not repository.database.path.is_file():
             return {}
+        if cleanup == "nonterminal":
+            terminal = ("sent", "injected", "failed_terminal", "done", "delivered", "failed")
+            return repository.clear_nonterminal(terminal, delete=not preview)
+        if cleanup == "debug":
+            return repository.reset_debug_state(delete=not preview)
         now = int(time.time() * 1000)
         released = repository.release_stuck_deliveries(now - 600000, "stuck before injection (guard retry)")
         outbox = repository.reset_outbox(now - 300000, now - 1800000)

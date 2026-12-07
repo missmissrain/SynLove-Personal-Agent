@@ -189,6 +189,12 @@ class FactsChannelTests(unittest.TestCase):
         supervisor.tick(reported_failures=ledger["recentFailures"])
         self.assertEqual(len(supervisor.state["pending_failures"]), 1)
 
+        self.assertEqual(self.client.maintain_weixin("nonterminal", True)["delivery"], 1)
+        self.assertEqual(self.client.maintain_weixin("nonterminal", False)["delivery"], 1)
+        self.assertEqual(self.client.maintain_weixin("debug", True)["delivery"], 1)
+        self.assertEqual(self.client.maintain_weixin("debug", False)["delivery"], 1)
+        self.assertEqual(self.client.maintain_weixin("debug", True)["delivery"], 0)
+
     def test_collectors_do_not_modify_sources(self):
         """无参数；采集器只读，不改变队列和微信表内容。"""
         before = (self.root / "runtime/dsh/qq-outbox.json").read_text(encoding="utf-8")

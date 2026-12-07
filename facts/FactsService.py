@@ -151,10 +151,12 @@ class FactsService:
                     collector = service.channel_facts.get("connections")
                     if collector is None:
                         return self._reply(503, {"ok": False, "error": "微信维护未装配"})
-                    if body:
-                        return self._reply(400, {"ok": False, "error": "微信维护无需参数"})
+                    if body and (set(body) != {"cleanup", "preview"}
+                                 or body["cleanup"] not in ("nonterminal", "debug")
+                                 or not isinstance(body["preview"], bool)):
+                        return self._reply(400, {"ok": False, "error": "微信清理参数无效"})
                     try:
-                        value = collector.maintain_weixin()
+                        value = collector.maintain_weixin(**body)
                     except Exception as error:
                         LOG.warning("微信维护失败：%s", type(error).__name__)
                         return self._reply(503, {"ok": False, "error": "微信维护失败"})

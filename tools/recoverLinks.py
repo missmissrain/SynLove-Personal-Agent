@@ -38,12 +38,11 @@ sys.path.insert(0, str(ROOT))
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import JsonHttpClient  # noqa: E402
-from facts.weixin.StateRepository import StateRepository  # noqa: E402
+from facts.FactsClient import FactsClient
+from tools.ProcessProbe import ProcessProbe  # noqa: E402
 RUNTIME = ROOT / "runtime"
 LOG = RUNTIME / "recovery.log"
 PAUSE_MARKER = RUNTIME / "guardian.pause"
-STATE_DB = Path(os.environ.get("DSH_WEIXIN_STATE_DB") or
-                Path(os.environ.get("DSH_HOME") or ROOT / "runtime/dsh") / "weixin-state.db")
 HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or "3080")
 INJECT_PORT = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or "3081")
 PROCESS_MANAGER = ProcessManager(ROOT)
@@ -54,20 +53,6 @@ def port_open(port: int, timeout: float = 1.0) -> bool:
     with socket.socket() as probe:
         probe.settimeout(timeout)
         return probe.connect_ex(("127.0.0.1", port)) == 0
-
-
-def process_alive(pid: int) -> bool:
-    """pid 是否存活。参数 pid：进程号；<=0 直接判死。
-
-    起 tasklist 时隐藏窗口：这个函数会被反复调用，不隐藏就会在屏幕上闪 cmd。
-    """
-    if pid <= 0:
-        return False
-    try:
-        out = PROCESS_MANAGER.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], timeout=15)
-        return str(pid) in out.stdout.decode("utf-8", "replace")
-    except OSError:
-        return False
 
 
 class linkRecovery:
@@ -136,7 +121,7 @@ class linkRecovery:
                 pid = int((path.read_text(encoding="utf-8") or "0").strip() or 0)
             except (OSError, ValueError):
                 pid = 0
-            if pid > 0 and process_alive(pid):
+            if pid > 0 and ProcessProbe.process_alive(pid):
                 self.say(f"    {path.name}: pid={pid} 还活着，保留")
                 continue
             self.say(f"    {path.name}: pid={pid} 已死 → {'会删除' if self.dry_run else '删除'}")
@@ -157,35 +142,21 @@ class linkRecovery:
         分两档：
         - 默认（安全）：只删**非终态**的行（真卡住的那种），保留 `sent` / `injected`
           这些终态历史——它们还被用作「这条已经发过」的去重依据，删了会重复推送。
-        - `--hard`：调 reset_weixin_state.py 全清（连微信游标一起），
+        - `--hard`：通过 Facts 全清（连微信游标一起），
           代价是旧消息可能被重新拉一遍。
         """
         self.say("L2 清链路状态库 …")
-        if not STATE_DB.is_file():
-            self.say("    状态库不存在，跳过")
-            return
-
-        if self.hard:
-            command = [sys.executable, str(ROOT / "tools" / "reset_weixin_state.py")]
-            if self.dry_run:
-                command.append("--dry-run")
-            result = PROCESS_MANAGER.run(command, cwd=ROOT, timeout=120)
-            output = result.stdout.decode("utf-8", "replace") + result.stderr.decode("utf-8", "replace")
-            for line in output.splitlines():
-                if line.strip():
-                    self.say("    " + line.strip()[:160])
-            return
-
         try:
-            terminal = ("sent", "injected", "failed_terminal", "done", "delivered", "failed")
-            repository = StateRepository(STATE_DB)
-            result = repository.clear_nonterminal(terminal, delete=not self.dry_run)
-            for table in ("outbox", "delivery"):
-                self.say(f"    {table}: 非终态（真卡住）{result.get(table, 0)} 行")
+            counts = FactsClient().maintain_weixin("debug" if self.hard else "nonterminal", self.dry_run)
+            if not counts:
+                self.say("    微信状态库未配置或不存在")
+                return
+            for table, count in counts.items():
+                self.say(f"    {table}: {count} 行")
             if self.dry_run:
                 self.say("    （dry-run，不实际删除）")
             else:
-                self.say(f"    已清理 {sum(result.values())} 行；终态历史与微信游标都保留")
+                self.say(f"    已清理 {sum(counts.values())} 行")
         except Exception as error:
             self.say(f"    数据库操作失败：{error}")
 

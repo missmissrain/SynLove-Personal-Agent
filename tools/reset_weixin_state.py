@@ -22,10 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from facts.weixin.StateRepository import StateRepository  # noqa: E402
+from facts.FactsClient import FactsClient  # noqa: E402
 
 DSH_HOME = Path(os.environ.get("DSH_HOME") or Path(__file__).resolve().parents[1] / "runtime/dsh")
-STATE_DB = DSH_HOME / "weixin-state.db"
 MEMORY_DIRS = [DSH_HOME / "timeline", DSH_HOME / "graph"]
 
 
@@ -36,11 +35,14 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--dry-run", action="store_true", help="只显示会删什么")
     options = parser.parse_args(argv)
 
-    if not STATE_DB.is_file():
-        print("状态库不存在：%s" % STATE_DB)
+    try:
+        counts = FactsClient().maintain_weixin("debug", options.dry_run)
+    except (OSError, RuntimeError, ValueError) as error:
+        print(f"微信调试数据清理失败：{error}", file=sys.stderr)
+        return 1
+    if not counts:
+        print("微信状态库未配置或不存在")
     else:
-        repository = StateRepository(STATE_DB)
-        counts = repository.reset_debug_state(delete=not options.dry_run)
         print("当前：")
         for table in ("outbox", "delivery", "route", "turn_context"):
             print("  %-14s %d 行" % (table, counts.get(table, 0)))
