@@ -4,7 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from files.TerminalArtifacts import TerminalArtifacts
 from services.TerminalRepo import TerminalRepo
@@ -44,15 +44,17 @@ class TerminalArtifactsTests(unittest.TestCase):
             source.write_bytes(data)
             remote = TerminalFiles(root / "remote")
             client = Mock(execute_commands=None)
-            client.request_json.return_value = {"devices": [
-                {"id": "fixture-device", "enabled": True, "online": True, "capabilities": ["file.transfer"]}]}
             client.execute_command.side_effect = lambda device, command, wait_seconds: remote.run_request(command["params"])
             gateway = Mock()
             gateway.client.return_value = client
             artifacts = TerminalArtifacts(root, gateway)
             artifacts.terminal = Mock()
             artifacts.terminal.ensure_importable.return_value = root
-            result = artifacts.read_file("fixture-device", str(source), len(data), hashlib.sha256(data).hexdigest())
+            with patch("files.TerminalArtifacts.facts_client") as facts:
+                facts.return_value.devices.return_value = {"devices": [
+                    {"id": "fixture-device", "enabled": True, "online": True, "capabilities": ["file.transfer"]}]}
+                result = artifacts.read_file("fixture-device", str(source), len(data), hashlib.sha256(data).hexdigest())
+            client.request_json.assert_not_called()
             self.assertEqual(result, data)
             self.assertTrue(any(call.args[1]["params"]["action"] == "read"
                                 for call in client.execute_command.call_args_list))
