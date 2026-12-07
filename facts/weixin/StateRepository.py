@@ -34,13 +34,26 @@ class StateRepository:
                 session.ensure_schema()
             yield session
 
-    def diagnostics(self):
-        """无参数；在只读事务内导出一致快照，不创建或迁移状态库。"""
+    @contextmanager
+    def _snapshot(self):
+        """打开只读事务并返回状态会话。"""
         database = SqlDatabase(self.database.path, read_only=True, timeout=self.database.timeout,
                                row_factory=SqlDatabase.NAMED_ROW)
         with database.snapshot() as connection:
             connection.execute("BEGIN")
-            return StateSession(connection).diagnostics()
+            yield StateSession(connection)
+
+    def diagnostics(self):
+        """在只读事务内导出诊断快照。"""
+        with self._snapshot() as state:
+            return state.diagnostics()
+
+    def channel_activity(self):
+        """返回通道计数及最近入站时间，库缺失时返回 None。"""
+        if not self.database.path.is_file():
+            return None
+        with self._snapshot() as state:
+            return {**state.queue_counts(), "last": state.latest_received_at()}
 
     def audit_delivery(self, since_ms, limit=20):
         """since_ms 为入站时间下限毫秒；limit 为失败明细上限，返回脱敏审计汇总。"""

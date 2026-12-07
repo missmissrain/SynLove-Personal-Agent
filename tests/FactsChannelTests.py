@@ -25,6 +25,7 @@ from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
 from facts.qq.QqChannelFact import QqChannelFact
 from facts.weixin.WeixinChannelFact import WeixinChannelFact
+from facts.weixin.StateRepository import StateRepository
 
 
 class FactsChannelTests(unittest.TestCase):
@@ -48,7 +49,7 @@ class FactsChannelTests(unittest.TestCase):
             """)
         self.service = FactsService(self.root, port=0, channel_facts={
             "qq": QqChannelFact(self.root),
-            "weixin": WeixinChannelFact(self.root),
+            "weixin": WeixinChannelFact(StateRepository(db)),
         })
         self.thread = threading.Thread(target=self.service.serve_forever, daemon=True)
         self.thread.start()
@@ -252,6 +253,8 @@ class FactsChannelTests(unittest.TestCase):
         self.assertEqual(before, after)
         with closing(sqlite3.connect(self.root / "runtime/dsh/weixin-state.db")) as connection, connection:
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM delivery").fetchone()[0], 1)
+            connection.execute("UPDATE delivery SET received_at = ?", (int(time.time() * 1000) - 1000,))
+        self.assertLess(self.client.channel("weixin")["lastEventAgeSeconds"], 5)
 
 
 if __name__ == "__main__":

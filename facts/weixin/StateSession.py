@@ -451,16 +451,27 @@ class StateSession:
         return True
 
 
-    def snapshot(self):
-        """db 为状态连接；返回只读计数，不暴露令牌或原始消息正文。"""
+    def latest_received_at(self):
+        """返回最近入站时间，空账本返回零。"""
+        row = self._db.execute("SELECT MAX(received_at) AS last FROM delivery").fetchone()
+        return row["last"] or 0
+
+    def queue_counts(self):
+        """返回入站与出站的状态计数。"""
         return {
-            "cursor_len": len(self.get_cursor()),
-            "routes": {"users": self._db.execute("SELECT COUNT(*) AS n FROM route").fetchone()["n"],
-                       "sessions": self._db.execute("SELECT COUNT(DISTINCT session_id) AS n FROM route").fetchone()["n"]},
             "delivery": {row["status"]: row["n"] for row in self._db.execute(
                 "SELECT status,COUNT(*) AS n FROM delivery GROUP BY status").fetchall()},
             "outbox": {row["status"]: row["n"] for row in self._db.execute(
                 "SELECT status,COUNT(*) AS n FROM outbox GROUP BY status").fetchall()},
+        }
+
+    def snapshot(self):
+        """返回路由、租约与队列的只读计数。"""
+        return {
+            "cursor_len": len(self.get_cursor()),
+            "routes": {"users": self._db.execute("SELECT COUNT(*) AS n FROM route").fetchone()["n"],
+                       "sessions": self._db.execute("SELECT COUNT(DISTINCT session_id) AS n FROM route").fetchone()["n"]},
+            **self.queue_counts(),
             "lease": self.get_lease(),
         }
 

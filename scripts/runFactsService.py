@@ -47,10 +47,10 @@ def main():
         return terminal.request_json("GET", "/v1/device-observations")
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
-    channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(ROOT)}
     state_config = catalog.get_service("state")
     state_path = ROOT / state_config.get("databasePath", "runtime/weixin-state.db")
     state = StateRepository(state_path) if state_config["management"] == "managed" else None
+    channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(state)}
     def read_lease():
         """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""
         if state and state_path.is_file():
