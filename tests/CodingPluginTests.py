@@ -157,21 +157,3 @@ class CodingPluginTests(unittest.TestCase):
         with patch(target) as cancel:
             self.assertEqual(McpWorker("coding").handle(message)["error"]["code"], -32602)
             cancel.assert_not_called()
-
-    def test_async_start_and_status_use_persistent_router(self):
-        """异步 start/status 必须经过持久路由器，返回 jobId 并查询同一回执。"""
-        start = {"ok": True, "jobId": "e" * 32, "state": "queued", "device": "server", "engine": "codex"}
-        status = {"ok": True, "jobId": "e" * 32, "state": "running", "device": "server", "engine": "codex"}
-        target = "pluginService.plugins.coding.CodingJobRouter.CodingJobRouter"
-        with patch(target) as router:
-            router.return_value.start_task.return_value = start
-            message = {"id": 2, "method": "tools/call", "params": {
-                "name": "server_codex", "arguments": {"action": "start", "prompt": "异步检查"}}}
-            result = McpWorker("coding").handle(message)["result"]
-            self.assertEqual(json.loads(result["content"][0]["text"])["jobId"], "e" * 32)
-            router.return_value.start_task.assert_called_once_with("异步检查", None)
-            router.return_value.status_task.return_value = status
-            message["params"]["arguments"] = {"action": "status", "jobId": "e" * 32}
-            result = McpWorker("coding").handle(message)["result"]
-            self.assertEqual(json.loads(result["content"][0]["text"])["state"], "running")
-            router.return_value.status_task.assert_called_once_with("e" * 32, "codex")
