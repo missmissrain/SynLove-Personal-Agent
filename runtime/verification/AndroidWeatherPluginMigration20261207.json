@@ -1,0 +1,21 @@
+{
+  "task": "P09",
+  "date": "2026-12-07",
+  "androidRepository": "G:/SynLove/repos/_android-recover",
+  "branch": "update-20261130",
+  "commit": "0156f67",
+  "changes": [
+    "删除 WeatherProxy.java 及 /wx/* WebView 拦截",
+    "新增 WeatherServiceClient，经 DesktopBridge 调用 8830 插件 MCP",
+    "保留 WeatherLocation 作为本地前台一次性粗定位",
+    "WeatherCard 页面真实桥接走插件，浏览器测试走显式 fallback"
+  ],
+  "tests": {
+    "launcherPageChecks": "PASS:17",
+    "gradleCompileDebugJava": "PASS"
+  },
+  "remaining": [
+    "VPS 8830 外网可达性与鉴权部署验收",
+    "实机 APK 传输安装与天气真实端到端"
+  ]
+}
