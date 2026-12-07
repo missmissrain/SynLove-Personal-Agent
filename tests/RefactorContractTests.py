@@ -52,14 +52,15 @@ class DeviceDirectoryTests(unittest.TestCase):
 
 
 class UsageInferenceOnlineTests(unittest.TestCase):
-    """预演在线判断改走设备目录，不再读 devices.json。"""
+    """预演在线判断由 Facts 提供。"""
 
     def test_online_devices_delegates(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _bridge(root)
             inference = UsageInference(root, {"appCatalog": [], "devices": {}})
-            with patch.object(DeviceDirectory, "online_ids", return_value={"pcOne"}):
+            with patch("rehearsal.UsageInference.facts_client") as facts:
+                facts.return_value.devices.return_value = {"devices": [{"id": "pcOne", "online": True}]}
                 self.assertEqual(inference.online_devices(), {"pcOne"})
 
     def test_offline_windows_app_is_excluded(self):
@@ -69,11 +70,12 @@ class UsageInferenceOnlineTests(unittest.TestCase):
             config = {"appCatalog": [{"name": "微信", "device": "pcOne", "kind": "windows"}],
                       "devices": {"pcOne": {"kind": "windows"}}}
             inference = UsageInference(root, config)
-            with patch.object(DeviceDirectory, "online_ids", return_value={"otherDevice"}), \
+            with patch("rehearsal.UsageInference.facts_client") as facts, \
                     patch.object(UsageInference, "task_texts", return_value=[]), \
                     patch.object(UsageInference, "timeline_texts", return_value=[]), \
                     patch.object(UsageInference, "graph_text", return_value=""), \
                     patch.object(UsageInference, "score", return_value={"微信": (3.0, 1, 0)}):
+                facts.return_value.devices.return_value = {"devices": []}
                 rows = inference.candidates(packages=None, state={})
             self.assertEqual(len(rows), 1)
             self.assertFalse(rows[0]["available"])

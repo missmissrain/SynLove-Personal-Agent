@@ -1,7 +1,6 @@
 """远程音乐适配测试：核对终端API设备路由、未知结果不重放与所属播放ID限制；不连接真实设备。"""
 import sys
 import tempfile
-import json
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -65,18 +64,16 @@ class TerminalMusicAdapterTests(unittest.TestCase):
 
     def test_default_target_uses_online_playback_capable_device(self):
         """无参数；自动路由只选在线且开放音乐播放的设备，排除服务器。"""
-        root = Path(self.temp.name)
-        (root / "config").mkdir()
-        (root / "config/terminalConnection.json").write_text(
-            json.dumps({"serverDeviceId": "registeredServer"}), encoding="utf-8")
-        player = RemoteMusicPlayback(root, Mock(), {}, client=self.client)
-        self.client.request_json.return_value = {"devices": [
-            {"id": "server", "online": True, "capabilities": ["music.play"]},
-            {"id": "offline", "online": False, "capabilities": ["music.play"]},
-            {"id": "registeredSpeaker", "online": True, "capabilities": ["music.play"]},
-        ]}
+        player = RemoteMusicPlayback(Path(self.temp.name), Mock(), {}, client=self.client)
         self.client.execute_command.return_value = {"ok": True}
-        self.assertTrue(player.status()["ok"])
+        with patch("pluginService.plugins.music.client.RemoteMusicPlayback.facts_client") as facts:
+            facts.return_value.devices.return_value = {"devices": [
+                {"id": "server", "online": True, "capabilities": ["music.play"]},
+                {"id": "offline", "online": False, "capabilities": ["music.play"]},
+                {"id": "registeredSpeaker", "online": True, "capabilities": ["music.play"]},
+            ]}
+            self.assertTrue(player.status()["ok"])
+        self.client.request_json.assert_not_called()
         self.assertEqual(self.client.execute_command.call_args.args[0], "registeredSpeaker")
 
     def test_queue_navigation_and_refill_preserve_terminal_only_dispatch(self):

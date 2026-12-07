@@ -6,7 +6,7 @@
 - appCatalog：软件清单，含 name/device/package/aliases/flow。
 - lookbackDays：回看天数，默认 7。
 - cooldownHours：同一软件两次预演的最小间隔，默认 48。
-- devices：设备族与能力说明；在线状态改由 services/DeviceDirectory 查询设备管理接口。
+- devices：设备族与能力说明，在线状态通过 Facts 查询。
 """
 import re
 import time
@@ -14,6 +14,7 @@ from pathlib import Path
 
 from services.CoreTaskClient import CoreTaskClient
 from pluginService.plugins.memory.MemoryClient import MemoryClient
+from facts.FactsClient import facts_client
 
 
 class UsageInference:
@@ -47,9 +48,11 @@ class UsageInference:
         return set(str(item) for item in (packages or []))
 
     def online_devices(self):
-        """无参数；通过设备管理接口读取在线设备 id 集合；接口不可达时返回空集合（按未知处理）。"""
-        from services.DeviceDirectory import DeviceDirectory
-        return DeviceDirectory(self.root).online_ids()
+        """无参数。读取 Facts 在线设备集合，无法获取事实时返回 None。"""
+        try:
+            return {row["id"] for row in facts_client().devices()["devices"] if row.get("online") is True}
+        except RuntimeError:
+            return None
 
     def score(self, rows, graph_text, days):
         """rows为 [(ts, text)]；返回 {软件名: (分数, 命中次数, 最近时间)}。"""
@@ -104,7 +107,7 @@ class UsageInference:
             reason = ""
             if kind == "android" and installed and app.get("package") and app["package"] not in installed:
                 available, reason = False, "未安装"
-            if kind == "windows" and online and device not in online:
+            if kind == "windows" and online is not None and device not in online:
                 available, reason = False, "设备离线"
             cool = self.cooling(name, state)
             out.append({"name": name, "device": device, "kind": kind,

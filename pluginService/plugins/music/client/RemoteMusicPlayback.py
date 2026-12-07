@@ -10,7 +10,6 @@ import io
 import json
 import os
 import shutil
-import importlib.util
 import sys
 import threading
 import time
@@ -19,6 +18,8 @@ import uuid
 from pluginService.plugins.music.client.MusicQueue import MusicQueue
 from kernel.process.ProcessManager import ProcessManager
 from kernel.transport.BinaryHttpClient import BinaryHttpClient
+from kernel.terminal.TerminalGateway import TerminalGateway
+from facts.FactsClient import facts_client
 
 
 class RemoteMusicPlayback(MusicQueue):
@@ -30,25 +31,12 @@ class RemoteMusicPlayback(MusicQueue):
         self._lock = threading.RLock()
         self.root = root
         self.config = dict(config)
-        self.client = client
+        self.gateway = TerminalGateway(root, client=client)
         self.processes = ProcessManager(self.root)
 
     def connect_client(self):
         """无参数；首次播放控制时加载独立终端桥接，缺少可选组件不影响搜歌和登录工具加载。"""
-        cfg = None
-        if self.client is None or not self.config.get("target"):
-            bridge = self.root / "config" / "terminalConnection.json"
-            cfg = json.loads(bridge.read_text(encoding="utf-8-sig"))
-        if self.client is None:
-            repo = (self.root / cfg["repositoryRoot"]).resolve()
-            # terminal-pc 在 sys.path 上，TerminalApiClient 内部的 terminalConnection.* 才能导入。
-            if str(repo) not in sys.path:
-                sys.path.insert(0, str(repo))
-            entry = repo / "terminalConnection/client/TerminalApiClient.py"
-            spec = importlib.util.spec_from_file_location("synlove_terminal_api", entry)
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            self.client = module.TerminalApiClient(cfg)
+        self.gateway.client()
         if not self.config.get("target"):
             self.config["target"] = self._pick_terminal()
             if not self.config["target"]:
@@ -57,8 +45,8 @@ class RemoteMusicPlayback(MusicQueue):
     def _pick_terminal(self):
         """无参数；只在本机/大黄蜂等真实终端里选在线且支持 music.play 的设备，服务器本体不参与播放。"""
         try:
-            data = self.client.request_json("GET", "/v1/devices")
-        except Exception:
+            data = facts_client().devices()
+        except RuntimeError:
             return None
         for device in (data.get("devices") or []):
             if not isinstance(device, dict):
@@ -76,13 +64,7 @@ class RemoteMusicPlayback(MusicQueue):
             data.setdefault("requestId", uuid.uuid4().hex)
         try:
             self.connect_client()
-            response = self.client.execute_command(self.config["target"],
-                {"type": "music", "params": data}, wait_seconds=35)
-            if not isinstance(response, dict):
-                raise ValueError("目标响应不是对象")
-            if not response.get("ok"):
-                return response
-            return response
+            return self.gateway.dispatch(self.config["target"], "music", data, wait_seconds=35, nested=True)
         except Exception as exc:
             return {"ok": False, "error": "本机音乐远控失败：" + type(exc).__name__}
 
@@ -226,10 +208,10 @@ class RemoteMusicPlayback(MusicQueue):
         remote = self._upload_only(path)
         if not remote:
             return {"ok": False, "error": "终端流式上传失败"}
-        return self.client.execute_command(self.config["target"], {"type": "music", "params": {
+        return self.gateway.dispatch(self.config["target"], "music", {
             "action": "play_file", "path": remote, "kind": "audio",
             "duration": int(song.get("duration") or 0),
-            "volume": int(self.config.get("volume", 35)), "song": song}}, wait_seconds=60)
+            "volume": int(self.config.get("volume", 35)), "song": song}, wait_seconds=60, nested=True)
 
     def _watch_log(self, message):
         """message为文本；追加到 runtime/logs/music-watch.log，便于排查自动续播。"""
