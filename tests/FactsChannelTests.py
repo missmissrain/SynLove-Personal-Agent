@@ -105,7 +105,21 @@ class FactsChannelTests(unittest.TestCase):
         code = """
             import assert from 'node:assert/strict'
             import {QqStateRemoteClient} from './backend/packages/webhook/webhook-qq/lib/types/QqStateRemoteClient.js'
-            const client = new QqStateRemoteClient({base_url: process.argv[1]})
+            import {QqRemoteOutbox} from './backend/packages/webhook/webhook-qq/lib/types/QqRemoteOutbox.js'
+            const options = {base_url: process.argv[1]}
+            const client = new QqStateRemoteClient(options)
+            const outbox = new QqRemoteOutbox(client, async () => ({ok: true}), () => {})
+            const target = {userOpenid: 'user'}
+            const failed = await outbox.enqueue_reply({text: 'failed', target, dedupeKey: 'failed-task'})
+            assert.deepEqual(await outbox.delivery_status(failed), {status: 'pending'})
+            await client.mark_failed(failed, 'fixture error', 0, true)
+            assert.deepEqual(await outbox.delivery_status(failed), {status: 'failed_terminal', error: 'fixture error'})
+            const sent = await outbox.enqueue_reply({text: 'sent', target, dedupeKey: 'sent-task'})
+            await outbox.drain_queue()
+            const reopened = new QqRemoteOutbox(new QqStateRemoteClient(options))
+            assert.deepEqual(await reopened.delivery_status(sent), {status: 'sent'})
+            assert.equal(await reopened.enqueue_reply({text: 'sent', target, dedupeKey: 'sent-task'}), sent)
+            assert.deepEqual(await reopened.delivery_status('unknown'), {status: 'missing'})
             const lease = {ownerId: 'owner', pid: 1, startedAt: 1, staleMs: 60000, accountId: 'fixture'}
             assert.equal(await client.acquire_lease(lease), true)
             assert.equal(await client.acquire_lease({...lease, ownerId: 'other'}), false)
@@ -118,7 +132,7 @@ class FactsChannelTests(unittest.TestCase):
         result = subprocess.run([node, "--input-type=module", "-e", code, self.client.transport.cfg["baseURL"]],
                                 cwd=ROOT, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
-        self.assertEqual(repo.snapshot({}), {"outbox": {}, "lease": None})
+        self.assertEqual(repo.snapshot({}), {"outbox": {"failed_terminal": 1}, "lease": None})
 
     def test_connection_evidence_is_projected_by_facts(self):
         """真实 HTTP 请求验证在线、登录失效、重连和旧探针清除。"""

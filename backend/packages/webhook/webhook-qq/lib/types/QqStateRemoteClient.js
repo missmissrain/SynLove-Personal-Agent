@@ -49,6 +49,9 @@ export class QqStateRemoteClient {
             terminal
         });
     }
+    async delivery_status(id) {
+        return (await this.rpc.call('qq_get', { id })).delivery;
+    }
     async acquire_lease(input) {
         return (await this.rpc.call('qq_acquire_lease', input)).acquired === true;
     }

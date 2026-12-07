@@ -14,6 +14,9 @@ export class QqRemoteOutbox {
         const row = await this.client.enqueue(reply);
         return String(row.id);
     }
+    delivery_status(id) {
+        return this.client.delivery_status(id);
+    }
     async drain_queue() {
         if (this.draining || this.stopped) return;
         this.draining = true;
@@ -54,7 +57,7 @@ export class QqRemoteOutbox {
                 this.report({
                     outbound_id: row.id,
                     ok: result.ok,
-                    status: result.ok ? 'sent' : attempt_status(row, result),
+                    status: result.ok ? 'sent' : row.attempt + 1 >= 5 ? 'failed_terminal' : 'pending',
                     attempt: row.attempt + (result.ok ? 0 : 1)
                 });
             }
@@ -65,7 +68,4 @@ export class QqRemoteOutbox {
     stop_queue() {
         this.stopped = true;
     }
-}
-function attempt_status(row, result) {
-    return result.ok ? 'sent' : row.attempt + 1 >= 5 ? 'failed_terminal' : 'pending';
 }

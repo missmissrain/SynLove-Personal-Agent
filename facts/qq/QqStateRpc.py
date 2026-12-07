@@ -15,7 +15,7 @@ TOOLS = [
      "inputSchema": {"type": "object", "required": ["id", "error", "nextAt", "terminal"],
                      "properties": {"id": {"type": "string"}, "error": {"type": "string"},
                                     "nextAt": {"type": "integer"}, "terminal": {"type": "boolean"}}}},
-    {"name": "qq_get", "description": "读取一条 QQ 出站记录。",
+    {"name": "qq_get", "description": "读取一条 QQ 出站记录和投递状态。",
      "inputSchema": {"type": "object", "required": ["id"], "properties": {"id": {"type": "string"}}}},
     {"name": "qq_acquire_lease", "description": "原子获取 QQ 网关唯一消费者租约。",
      "inputSchema": {"type": "object", "required": ["ownerId", "pid", "startedAt", "staleMs", "accountId"],

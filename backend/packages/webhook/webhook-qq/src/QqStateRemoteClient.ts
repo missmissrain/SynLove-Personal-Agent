@@ -1,6 +1,6 @@
 /**
- * QQ 状态远程客户端：通过统一 HTTP/MCP RPC 访问 qqstate 微服务。
- * 参数：base_url、api_key、timeout_ms；默认读取 SYNLOVE_QQSTATE_* 环境变量。
+ * QQ 状态远程客户端：通过统一 HTTP/MCP RPC 访问 Facts 服务。
+ * 参数：base_url、api_key、timeout_ms；默认读取统一服务目录。
  * 本类不连接 QQ，不保存本地 outbox 或租约副本。
  */
 
@@ -43,6 +43,10 @@ export class QqStateRemoteClient {
   /** 标记失败并设置下次重试时间。 */
   async mark_failed(id: string, error: string, next_at: number, terminal: boolean): Promise<void> {
     await this.rpc.call('qq_mark_failed', { id, error, nextAt: next_at, terminal })
+  }
+  /** id 为出站回执；返回 Facts 账本中的投递状态。 */
+  async delivery_status(id: string): Promise<{ status: string; error?: string }> {
+    return (await this.rpc.call('qq_get', { id })).delivery as { status: string; error?: string }
   }
   /** 原子获取 QQ 网关租约。 */
   async acquire_lease(input: Json): Promise<boolean> {

@@ -1,5 +1,5 @@
 /**
- * QQ 远程持久发送队列：通过 QqStateRemoteClient 读写独立 qqstate 服务。
+ * QQ 远程持久发送队列：通过 QqStateRemoteClient 读写 Facts 服务。
  * 参数：send 为实际 QQ 发送函数；report 为脱敏状态回调；服务端保存唯一权威队列。
  */
 
@@ -34,6 +34,9 @@ export class QqRemoteOutbox {
     const row = await this.client.enqueue(reply as unknown as Record<string, unknown>)
     return String(row.id)
   }
+
+  /** id 为出站回执；查询 Facts 中的投递状态。 */
+  delivery_status(id: string) { return this.client.delivery_status(id) }
 
   /** 串行发送到期消息；同一目标的失败会阻塞其后续消息。 */
   async drain_queue(): Promise<void> {
@@ -77,7 +80,7 @@ export class QqRemoteOutbox {
         this.report({
           outbound_id: row.id,
           ok: result.ok,
-          status: result.ok ? 'sent' : attempt_status(row, result),
+          status: result.ok ? 'sent' : row.attempt + 1 >= 5 ? 'failed_terminal' : 'pending',
           attempt: row.attempt + (result.ok ? 0 : 1),
         })
       }
@@ -88,8 +91,4 @@ export class QqRemoteOutbox {
 
   /** 停止接收新发送任务；已在途请求由当前调用自然结束。 */
   stop_queue(): void { this.stopped = true }
-}
-
-function attempt_status(row: RemoteQqReply, result: QqSendResult): string {
-  return result.ok ? 'sent' : (row.attempt + 1 >= 5 ? 'failed_terminal' : 'pending')
 }

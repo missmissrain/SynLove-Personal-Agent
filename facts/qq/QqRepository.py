@@ -116,9 +116,16 @@ class QqRepository:
             return {"outbox": [self._row(row) for row in rows]}
 
     def get(self, args):
-        """args 中 id 为消息 ID；返回单条出站记录。"""
+        """args 中 id 为消息 ID；在同一快照返回队列记录和投递状态。"""
         with self._session() as db:
-            return {"outbox": self._row(db.execute("SELECT * FROM qq_outbox WHERE id=?", (str(args["id"]),)).fetchone())}
+            db.execute("BEGIN")
+            key = (str(args["id"]),)
+            row = db.execute("SELECT * FROM qq_outbox WHERE id=?", key).fetchone()
+            if row is not None:
+                return {"outbox": self._row(row),
+                        "delivery": {"status": row["status"], **({"error": row["error"]} if row["error"] else {})}}
+            receipt = db.execute("SELECT 1 FROM qq_task_receipts WHERE item_id=?", key).fetchone()
+            return {"outbox": None, "delivery": {"status": "sent" if receipt else "missing"}}
 
     def mark_part_sent(self, args):
         """args 中 id 与 index 为消息和分段编号；记录已发送。"""
