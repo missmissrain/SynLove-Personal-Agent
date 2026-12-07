@@ -4,19 +4,25 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
 
 
 class CodexRoutingTests(unittest.TestCase):
     """避免网络抖动触发两端同时跑相同任务。"""
 
+    def setUp(self):
+        """无参数。替换 Facts 客户端，避免回归查询真实设备。"""
+        fixture = patch("pluginService.plugins.coding.CodingJobRouter.facts_client")
+        self.facts = fixture.start().return_value
+        self.addCleanup(fixture.stop)
+
     def make_dispatcher(self, rows):
         """rows为假设备列表，不初始化真实管理器或读取任何凭据。"""
         service = CodingJobRouter.__new__(CodingJobRouter)
         service.settings = {}
         service.gateway = Mock()
-        service.gateway.client().request_json.return_value = {"devices": rows}
+        self.facts.devices.return_value = {"devices": rows}
         return service
 
     def test_online_primary(self):
@@ -33,11 +39,16 @@ class CodexRoutingTests(unittest.TestCase):
             service.select_device()
 
     def test_unknown_network_does_not_fallback(self):
-        """管理器超时与设备在线但能力缺失都不能被误判为离线。"""
+        """无参数。服务超时、缺少设备结论或能力不足时停止派单。"""
         service = self.make_dispatcher([])
-        service.gateway.client().request_json.side_effect = TimeoutError()
+        self.facts.devices.side_effect = TimeoutError()
         with self.assertRaises(TimeoutError):
             service.select_device()
+        self.facts.devices.side_effect = None
+        for rows in ([], [{"id": "tianxuanLaptop", "online": None}]):
+            service = self.make_dispatcher(rows)
+            with self.assertRaisesRegex(RuntimeError, "在线状态待确认"):
+                service.select_device()
         service = self.make_dispatcher([{"id": "tianxuanLaptop", "online": True, "capabilities": []}])
         with self.assertRaises(RuntimeError):
             service.select_device()
@@ -47,7 +58,7 @@ class CodexRoutingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             service = CodingJobRouter(Path(root), {"engine": "opencode"})
             service.gateway = Mock()
-            service.gateway.client().request_json.return_value = {"devices": [
+            self.facts.devices.return_value = {"devices": [
                 {"id": "tianxuanLaptop", "online": True, "capabilities": ["coding.opencode"]},
             ]}
             service.gateway.dispatch.return_value = {"pending": True, "requestId": "unknown"}
@@ -62,6 +73,7 @@ class CodexRoutingTests(unittest.TestCase):
             service.gateway.dispatch.return_value = {"ok": True, "state": "done", "resultPath": "done.txt",
                                                       "resultBytes": len(data), "resultSha256": digest}
             result = service.execute_task("测试任务")
+            self.facts.devices.assert_called_once_with()
             self.assertEqual(result["text"], "测试完成")
             calls = service.gateway.dispatch.call_args_list
             self.assertEqual(calls[0], first)

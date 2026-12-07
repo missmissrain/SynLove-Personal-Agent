@@ -11,6 +11,7 @@ import zipfile
 from contextlib import closing
 from pathlib import Path
 
+from facts.FactsClient import facts_client
 from files.TerminalArtifacts import TerminalArtifacts
 from kernel.process.ServiceLease import ServiceLease
 from kernel.terminal.TerminalGateway import TerminalGateway
@@ -38,13 +39,16 @@ class CodingJobRouter:
         self.home.mkdir(parents=True, exist_ok=True)
 
     def select_device(self):
-        """查询真实设备状态；管理器不可达不视为天选离线，避免两端重复执行。"""
+        """无参数。根据 Facts 选择设备，仅在明确离线时允许本机兜底。"""
         device = self.settings.get("primaryDevice", "tianxuanLaptop")
         if device == "server":
             return None
-        rows = self.gateway.client().request_json("GET", "/v1/devices")["devices"]
-        found = next((r for r in rows if r["id"] == device), None)
-        if found and found.get("online"):
+        rows = facts_client().devices()["devices"]
+        found = next((row for row in rows if row.get("id") == device), {})
+        online = found.get("online")
+        if type(online) is not bool:
+            raise RuntimeError("首选终端在线状态待确认")
+        if online:
             _, capability = self.PROTOCOLS[self.settings.get("engine") or "codex"]
             if capability not in found.get("capabilities", []):
                 raise RuntimeError("首选终端在线但未更新编码能力，不能误判为离线")
