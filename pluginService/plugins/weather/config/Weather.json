@@ -1,0 +1,5 @@
+{
+  "forecast": "https://api.open-meteo.com",
+  "search": "https://geocoding-api.open-meteo.com",
+  "timeoutSeconds": 8
+}

@@ -1,0 +1,20 @@
+"""功能：HTTP提前拒绝请求时有界消费JSON请求体，避免Windows关闭未读输入而丢失状态码。
+实现：仅消费无Transfer-Encoding、已声明且不超过1MiB的POST正文；不解析JSON、不访问业务。
+注册参数：handler为HTTP处理器，reply为所属序列化回调；超限/未知长度仍直接拒绝，不读取大文件。
+"""
+
+
+class HttpRejection:
+    """共享拒绝出口；不重试写操作，不把401改成成功或弱化鉴权。"""
+
+    @staticmethod
+    def send(handler, reply, code, value):
+        """handler/reply为请求与回执函数，code/value为拒绝状态和正文；消费范围只限1MiB。"""
+        if handler.command == 'POST' and not handler.headers.get('Transfer-Encoding'):
+            try:
+                size = int(handler.headers.get('Content-Length', '0'))
+            except ValueError:
+                size = 0
+            if 0 < size <= 1024 * 1024:
+                handler.rfile.read(size)
+        return reply(code, value)

@@ -1,0 +1,122 @@
+{
+  "name": "crawler",
+  "version": "0.4.0",
+  "entry": "Plugin.py",
+  "capabilities": [
+    "crawler"
+  ],
+  "enabled": true,
+  "description": "公开网页正文与 RSS/Atom 采集",
+  "tools": [
+    {
+      "name": "crawler_fetch",
+      "action": "raw",
+      "description": "抓取公开网页；mode=http取原文，browser用隔离浏览器并可摘要。拒绝私网、重定向和超过2MiB的资源。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "http",
+              "browser"
+            ]
+          },
+          "summarize": {
+            "type": "boolean",
+            "default": true
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "crawler_text",
+      "action": "fetch",
+      "description": "抓取公开网页并提取正文，返回总字符数和截断标记。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxChars": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000000
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "crawler_feed",
+      "action": "feed",
+      "description": "抓取配置的 RSSHub 路由或公开 RSS/Atom 地址。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "route": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "route"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "crawler_render",
+      "action": "render",
+      "description": "使用隔离浏览器渲染公开网页，所有资源经受限HTTP，返回标题、正文与最多200个链接。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "skills": [
+    {
+      "name": "usage",
+      "path": "skills/Usage.md",
+      "description": "网页与订阅源采集的工具选择、返回值和限制"
+    }
+  ]
+}

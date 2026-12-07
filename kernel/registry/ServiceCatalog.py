@@ -1,0 +1,240 @@
+"""功能：服务目录的只读合并视图——端口、超时、健康地址、守护任务。
+
+实现：直接解析服务配置、环境覆盖与生命周期参数，叠加 config/watchdog.json 的
+     健康地址与计划任务名；每次查询解析当前环境覆盖，配置错误直接上报。
+注册参数：root 为仓库根；path 可指定配置路径，voice_path 可指定语音路由配置，registry 可注入查询替身。
+"""
+
+import json
+import os
+from services.ProjectPaths import model_config
+from services.ServiceCredential import ServiceCredential
+from services.ServiceTls import ServiceTls
+from pathlib import Path
+from kernel.transport.HttpJson import split_url
+
+
+class ServiceCatalog:
+    """端口与健康信息的唯一查询入口；不启动进程、不探活。"""
+
+    DEFAULTS = {
+        "core": {"port": 8790, "timeoutSeconds": 240},
+        "reminders": {"port": 8791, "timeoutSeconds": 60},
+        "digest": {"port": 8792, "timeoutSeconds": 900},
+        "video": {"port": 8793, "timeoutSeconds": 3600},
+        "history": {"port": 8794, "timeoutSeconds": 120},
+        "memory": {"port": 8797, "timeoutSeconds": 120},
+        "state": {"port": 8798, "timeoutSeconds": 120},
+        "qqstate": {"port": 8799, "timeoutSeconds": 120},
+        "observation": {"port": 8800, "timeoutSeconds": 120},
+        "session": {"port": 8801, "timeoutSeconds": 120},
+        "facts": {"port": 8802, "timeoutSeconds": 3},
+        "proactive": {"port": 8820, "timeoutSeconds": 120},
+        "channels": {"port": 8805, "timeoutSeconds": 30},
+        "plugins": {"port": 8830, "timeoutSeconds": 120, "management": "external"},
+        "modelhub": {"port": 8810, "timeoutSeconds": 30, "management": "external"},
+        "coding": {"port": 8795, "timeoutSeconds": 1800},
+        "crawler": {"port": 8796, "timeoutSeconds": 300},
+        "rsshub": {"port": 1200, "timeoutSeconds": 30},
+        "opencode": {"port": 4096, "timeoutSeconds": 60},
+    }
+
+    def __init__(self, path=None, *, root=None, registry=None, watchdog=None, voice_path=None):
+        """path 为配置路径；root 为项目根；voice_path 为语音私有配置；registry/watchdog 用于注入。"""
+        self.root = Path(root or Path(__file__).resolve().parents[2])
+        self.registry = registry if registry is not None else self
+        self.watchdog = watchdog
+        self.voice = None
+        if registry is None:
+            self.path = Path(path or os.environ.get("SYNLOVE_SERVICE_CONFIG") or
+                             model_config(self.root, "serviceConfig.json"))
+            self.data = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if self.data.get("version") != 1:
+                raise ValueError("serviceConfig.version 必须是 1")
+        if voice_path is not None:
+            target = Path(voice_path)
+            self.voice = json.loads(target.read_text(encoding="utf-8-sig"))
+
+    def watchdog_config(self):
+        """无参数；统一读取守护频率与服务选择，允许注入空配置。"""
+        if self.watchdog is not None:
+            return dict(self.watchdog)
+        path = self.root / "config" / "watchdog.json"
+        return json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
+
+    def _watchdog_entries(self):
+        """无参数；读取看门狗配置，返回 {name: entry}。"""
+        data = self.watchdog_config()
+        return {str(row.get("name")): row for row in data.get("services", []) if row.get("name")}
+
+    def watched_services(self):
+        """无参数；解析守护目标，禁用条目跳过，外部服务清除本机重启任务。"""
+        result = []
+        for name, row in self._watchdog_entries().items():
+            entry = self.get(name)
+            if entry.get("management") == "disabled":
+                continue
+            task = "" if entry.get("management") == "external" else entry.get("task", "")
+            result.append({**row, **entry, "name": name, "url": entry.get("health", ""), "task": task})
+        return result
+
+    def services(self):
+        """无参数；返回完整服务配置与健康、计划任务元数据。"""
+        names = dict.fromkeys([*getattr(self.registry, "DEFAULTS", {}),
+                              *getattr(self.registry, "data", {}).get("services", {}),
+                              *self._watchdog_entries()])
+        return {name: self.get(name) for name in names}
+
+    def get(self, name):
+        """name 为服务名；返回当前目录项，未知服务及错误配置由注册表显式拒绝。"""
+        row = self._watchdog_entries().get(name, {})
+        registered = (name in getattr(self.registry, "DEFAULTS", {}) or
+                      name in getattr(self.registry, "data", {}).get("services", {}))
+        if row and not registered:
+            url = row.get("url") or ""
+            parsed = split_url(url)
+            default_port = {"https": 443, "http": 80}.get(parsed.scheme)
+            port = row.get("port") or parsed.port or default_port
+            return {**row, "port": port, "health": url, "source": "watchdog"}
+        service = dict(self.registry.get_service(name))
+        path = service.get("healthPath") or "/health"
+        health = path
+        if not split_url(path).scheme:
+            health = service.get("baseURL", "").rstrip("/") + "/" + path.lstrip("/")
+        return {**service, "health": health, "task": service.get("task", row.get("task", "")),
+                "source": "registry"}
+
+    def port(self, name):
+        """name 为服务名；返回已登记端口，错误配置直接上报。"""
+        return self.get(name).get("port")
+
+    def health_url(self, name):
+        """name 为服务名；返回健康检查地址，错误配置直接上报。"""
+        entry = self.get(name)
+        if entry.get("health"):
+            return entry["health"]
+        port = entry.get("port")
+        return "http://127.0.0.1:%s/health" % port if port else ""
+
+    def get_service(self, name):
+        """name为已登记服务名；校验并返回副本，拒绝带内嵌凭据或非法协议的地址。"""
+        defaults = self.DEFAULTS.get(name)
+        cfg = ({"baseURL": f"http://127.0.0.1:{defaults['port']}/v1",
+                "management": defaults.get("management", "managed"), "timeoutSeconds": defaults["timeoutSeconds"],
+                "apiKeyEnv": "SYNLOVE_" + name.upper() + "_API_KEY",
+                "healthPath": "/health"} if defaults else {})
+        if name in ("rsshub", "opencode", "plugins", "modelhub"):
+            cfg["baseURL"] = cfg["baseURL"].removesuffix("/v1")
+        cfg.update(self.data["services"].get(name, {}))
+        if not cfg:
+            raise ValueError(f"未知服务 {name}")
+        prefix = "SYNLOVE_" + name.upper()
+        override = os.environ.get(prefix + "_BASE_URL")
+        if override:
+            cfg["baseURL"] = override
+            cfg["management"] = "external"
+        cfg["management"] = os.environ.get(prefix + "_MANAGEMENT", cfg.get("management", "external"))
+        cfg["baseURL"] = str(cfg["baseURL"]).rstrip("/")
+        url = split_url(cfg["baseURL"])
+        if (url.scheme not in ("http", "https") or not url.hostname or
+                url.username or url.password or url.query or url.fragment):
+            raise ValueError(f"{name} 的 baseURL 必须是无内嵌凭据的 HTTP(S) API 根地址")
+        cfg["port"] = url.port or (443 if url.scheme == "https" else 80)
+        cfg["host"] = url.hostname
+        if cfg["management"] not in ("managed", "external", "disabled"):
+            raise ValueError(f"{name}.management 只允许 managed、external 或 disabled")
+        if cfg["management"] == "managed" and url.hostname not in ("127.0.0.1", "localhost"):
+            raise ValueError(f"{name} 托管服务必须使用回环地址；远程服务请设 external")
+        expected_path = "" if name in ("rsshub", "opencode", "plugins") else "/v1"
+        if cfg["management"] == "managed" and (url.scheme != "http" or url.path.rstrip("/") != expected_path):
+            raise ValueError(f"{name} 本机托管服务使用 http://回环地址:端口/v1；代理地址请设 external")
+        cfg["timeoutSeconds"] = float(cfg.get("timeoutSeconds", 240))
+        if not 0 < cfg["timeoutSeconds"] <= 3600:
+            raise ValueError(f"{name}.timeoutSeconds 必须在 (0, 3600] 内")
+        if not 1 <= float(cfg.get("cacheRetentionDays", 7)) <= 365:
+            raise ValueError(f"{name}.cacheRetentionDays必须在1至365天之间")
+        if name in ("tts", "asr", "llm") and (not isinstance(cfg.get("model"), str) or not cfg["model"].strip()):
+            raise ValueError(f"{name}.model 不能为空")
+        if self.voice is not None and name == "asr":
+            base = self.voice.get("asrBaseURL", "http://127.0.0.1:18881/v1")
+            if base != "http://127.0.0.1:18881/v1":
+                raise ValueError("端侧ASR必须使用已登记回环隧道")
+            cfg.update(baseURL=base, model=self.voice.get("asrModel", "small"), management="external",
+                       dialect="whisper", timeoutSeconds=180, host="127.0.0.1", port=18881)
+            cfg["streamingURL"] = self.voice.get("asrStreamingURL", "")
+            cfg["streamingEnabled"] = bool(self.voice.get("asrStreamingEnabled", False))
+            cfg["streamingTimeoutSeconds"] = self.voice.get("asrStreamingTimeoutSeconds", 60)
+        if self.voice is not None and name == "tts":
+            cfg["dialect"] = "breeze"
+            cfg["streamingPath"] = self.voice.get("ttsStreamingPath", "/audio/speech")
+            cfg["streamingEnabled"] = bool(self.voice.get("ttsStreamingEnabled", False))
+        return cfg
+
+    def apply_environment(self, env):
+        """env 为子进程环境；同步模型客户端和服务归属，外部服务禁用本机显存门控。"""
+        cfg = self.get_service("llm")
+        env["SYNLOVE_SERVICE_CONFIG"] = str(self.path.resolve())
+        env["GEMMA_LOCAL_BASE_URL"] = cfg["baseURL"]
+        env["DSH_GEMMA_MODEL"] = str(cfg["model"])
+        env["SYNLOVE_LLM_MANAGEMENT"] = cfg["management"]
+        env["GEMMA_SERVER_PORT"] = str(cfg["port"])
+        env["SYNLOVE_LLM_API_KEY_ENV"] = cfg.get("apiKeyEnv", "")
+        env["SYNLOVE_LLM_TIMEOUT_MS"] = str(int(cfg["timeoutSeconds"] * 1000))
+        if cfg["management"] == "external":
+            env["DSH_GEMMA_MIN_FREE_VRAM_MB"] = "0"
+        ca = ServiceTls.resolve_ca(cfg, self.path.resolve().parent.parent)
+        if ca:
+            env["NODE_EXTRA_CA_CERTS"] = ca
+        for name in dict.fromkeys([*self.DEFAULTS, "tts", "asr", "llm"]):
+            service = self.get_service(name)
+            key = ServiceCredential.resolve_key(service, env)
+            if key and service.get("apiKeyEnv"):
+                env[service["apiKeyEnv"]] = key
+            prefix = "SYNLOVE_" + name.upper()
+            env[prefix + "_BASE_URL"] = service["baseURL"]
+            env[prefix + "_MANAGEMENT"] = service["management"]
+            if name == "session":
+                env["SYNLOVE_SESSION_TIMEOUT_MS"] = str(int(service["timeoutSeconds"] * 1000))
+            if name == "qqstate":
+                mode = str(service.get("mode", "local")).strip().lower()
+                if mode not in ("local", "remote"):
+                    raise ValueError("qqstate.mode 只允许 local 或 remote")
+                env["SYNLOVE_QQ_STATE_MODE"] = mode
+            if name == 'memory' and 'mode' in service:
+                raise ValueError('memory.mode已退役；记忆只由插件服务持有，数据路径使用timelineDir/graphDir')
+            if name == "state":
+                mode = str(service.get("mode", "local")).strip().lower()
+                if mode not in ("local", "remote"):
+                    raise ValueError("state.mode 只允许 local 或 remote")
+                env["SYNLOVE_STATE_MODE"] = mode
+            if name == "observation":
+                mode = str(service.get("mode", "local")).strip().lower()
+                if mode not in ("local", "remote"):
+                    raise ValueError("observation.mode 只允许 local 或 remote")
+                env["SYNLOVE_OBSERVATION_MODE"] = mode
+            if name == "session":
+                mode = str(service.get("mode", "local")).strip().lower()
+                if mode not in ("local", "remote"):
+                    raise ValueError("session.mode 只允许 local 或 remote")
+                env["SYNLOVE_SESSION_MODE"] = mode
+        env["OPENCODE_SERVER_URL"] = self.get_service("opencode")["baseURL"]
+
+    def apply_model_config(self, config, env=None):
+        """config 为已合并的模型配置；仅覆盖 llm.provider 指定的本地能力提供方。"""
+        cfg = self.get_service("llm")
+        provider = config.get("providers", {}).get(cfg.get("provider", "gemma-local"))
+        if provider is not None:
+            provider["baseURL"] = cfg["baseURL"]
+            key_env = cfg.get("apiKeyEnv") or "SYNLOVE_LLM_API_KEY"
+            # Harness/兼容 SDK 要求非空凭据；无鉴权服务使用明确占位值，不复用旧供应商密钥。
+            key = ServiceCredential.resolve_key(cfg, env) or "synlove-no-auth"
+            provider["apiKeyEnv"] = key_env
+            provider["apiKey"] = key
+            if cfg.get("api"):
+                provider["api"] = cfg["api"]
+            models = provider.get("models", [])
+            if models:
+                provider["models"] = [{**models[0], "id": cfg["model"]}]
+            default = config.get("defaultModel", {})
+            if default.get("provider") == cfg.get("provider", "gemma-local"):
+                default["model"] = cfg["model"]

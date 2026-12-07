@@ -1,0 +1,24 @@
+{
+  "name": "video",
+  "version": "0.1.0",
+  "entry": "Plugin.py",
+  "capabilities": ["video"],
+  "enabled": true,
+  "description": "视频下载、转写、抽帧、画面描述和报告。",
+  "tools": [{
+    "name": "video_digest",
+    "action": "digest",
+    "resultMode": "mcp",
+    "description": "分析明确指定的视频并生成报告。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["pathOrUrl"],
+      "properties": {
+        "pathOrUrl": {"type": "string", "minLength": 1},
+        "frames": {"type": "integer", "minimum": 1, "maximum": 120},
+        "language": {"type": "string"}
+      }
+    }
+  }],
+  "skills": []
+}

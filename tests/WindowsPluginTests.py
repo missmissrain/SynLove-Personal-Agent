@@ -1,0 +1,116 @@
+"""功能：验证迁移后的 Windows 插件、配置与公共 MCP 调用。
+实现：临时项目与假通讯客户端；不连接桌面、不执行鼠标键盘。
+注册参数：无。
+"""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from pluginService.plugins.windows.Plugin import Plugin
+from pluginService.plugins.windows.WindowsDesktopService import WindowsDesktopService
+from pluginService.service.PluginServiceApp import PluginServiceApp
+from pluginService.service.mcp.PluginMcp import PluginMcp
+
+
+class WindowsPluginTests(unittest.TestCase):
+    """检查唯一实现的配置、发现、调用与失败语义。"""
+
+    def setUp(self):
+        """无参数；创建临时项目根，避免读取生产凭据。"""
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def test_config_and_lazy_client(self):
+        """无参数；保留配置文件与覆盖参数，实例构造不连接桌面。"""
+        folder = self.root / "config"
+        folder.mkdir()
+        (folder / "windowsMcpConfig.json").write_text(json.dumps({
+            "url": "http://127.0.0.1:19999/mcp", "token": "fake",
+            "toolCallTimeoutMs": 3500}), encoding="utf-8")
+        plugin = Plugin(self.root, {"toolCallTimeoutMs": 9000})
+        self.assertEqual(plugin.url, "http://127.0.0.1:19999/mcp")
+        self.assertEqual((plugin.token, plugin.timeout, plugin.client), ("fake", 9, None))
+
+    def test_discover_and_call_keep_payload_and_result(self):
+        """无参数；只透传已选工具参数，保留原生内容与错误标记。"""
+        plugin = Plugin(self.root, {"token": "fake"})
+        native = {"content": [{"type": "text", "text": "失败"}], "isError": True}
+        with patch("pluginService.plugins.windows.Plugin.McpHttpClient") as factory:
+            factory.return_value.tools.return_value = [{"name": "screen"}]
+            factory.return_value.call_tool.return_value = native
+            self.assertEqual(plugin.handle("tools", {}), [{"name": "screen"}])
+            self.assertEqual(plugin.handle("call", {"tool": "screen", "arguments": {"x": 4}}), native)
+            factory.assert_called_once_with(plugin.url, token="fake", timeout=120)
+            factory.return_value.call_tool.assert_called_once_with("screen", {"x": 4})
+
+    def test_invalid_action_does_not_connect(self):
+        """无参数；未知动作不初始化客户端，网络错误显式抛出。"""
+        plugin = Plugin(self.root)
+        with patch("pluginService.plugins.windows.Plugin.McpHttpClient") as factory:
+            with self.assertRaises(KeyError):
+                plugin.handle("list_windows", {})
+            factory.assert_not_called()
+            factory.return_value.tools.side_effect = RuntimeError("offline")
+            with self.assertRaisesRegex(RuntimeError, "offline"):
+                plugin.handle("tools", {})
+
+    def test_legacy_configuration_uses_new_implementation(self):
+        """无参数；旧注册配置定位新源码，兼容动作复用同一实现。"""
+        source = Path(__file__).resolve().parents[1] / "pluginService/plugins/windows"
+        folder = self.root / "pluginService/plugins/windows"
+        folder.mkdir(parents=True)
+        for name in ("Plugin.py", "plugin.json"):
+            (folder / name).write_bytes((source / name).read_bytes())
+        app = PluginServiceApp(self.root / "pluginService", settings={"plugins": [{
+            "name": "windows", "module": "plugins.windows.WindowsPlugin",
+            "class": "WindowsPlugin", "config": {"token": "fake"}}]})
+        plugin = app.legacy_plugin("windows")
+        self.assertIs(plugin, app.plugin("windows"))
+        self.assertEqual(plugin.token, "fake")
+        self.assertEqual([row["name"] for row in plugin.actions()], ["tools", "call"])
+        with patch.object(plugin, "handle", return_value={"ok": True}) as handle:
+            self.assertEqual(plugin.call("tools", {}), {"ok": True})
+            handle.assert_called_once_with("tools", {})
+
+    def test_public_mcp_loads_with_injected_root(self):
+        """无参数；实际加载器注入临时项目根，MCP 保留原生错误和离线错误。"""
+        source = Path(__file__).resolve().parents[1] / "pluginService/plugins/windows"
+        folder = self.root / "pluginService/plugins/windows"
+        folder.mkdir(parents=True)
+        for name in ("Plugin.py", "plugin.json"):
+            (folder / name).write_bytes((source / name).read_bytes())
+        app = PluginServiceApp(self.root / "pluginService")
+        mcp = PluginMcp(app)
+        request = {"jsonrpc": "2.0", "id": 7, "method": "tools/call",
+                   "params": {"name": "windows_call", "arguments": {
+                       "tool": "screen", "arguments": {"x": 1}}}}
+        native = {"content": [{"type": "text", "text": "工具失败"}], "isError": True}
+        with patch("kernel.transport.McpHttpClient.McpHttpClient") as factory:
+            factory.return_value.call_tool.return_value = native
+            result = mcp.handle(request)
+            self.assertEqual(result["result"], native)
+            self.assertEqual(app._loaded["windows"].root, self.root.resolve())
+            factory.return_value.call_tool.side_effect = RuntimeError("offline")
+            self.assertTrue(mcp.handle(request)["result"]["isError"])
+
+    def test_capabilities(self):
+        """无参数；保留 Windows 插件能力标识。"""
+        self.assertEqual(Plugin(self.root).capabilities(), ["windows"])
+
+    def test_desktop_runtime_uses_process_manager(self):
+        """配置有效时由统一进程层启动桌面 MCP，不直接创建 subprocess。"""
+        folder = self.root / "config"
+        folder.mkdir()
+        python = self.root / "python.exe"
+        python.write_bytes(b"fixture")
+        (folder / "windowsMcpConfig.json").write_text(json.dumps({
+            "enabled": True, "url": "http://127.0.0.1:17865/mcp",
+            "token": "x" * 32, "python": str(python)}), encoding="utf-8")
+        with patch("pluginService.plugins.windows.WindowsDesktopService.ProcessManager") as manager:
+            manager.return_value.spawn.return_value.wait.return_value = 0
+            self.assertEqual(WindowsDesktopService(self.root).run_service(), 0)
+            spec = manager.return_value.spawn.call_args.args[0]
+            self.assertEqual(spec.name, "windows-mcp")
+            self.assertEqual(spec.command[-4:-2], ["--host", "127.0.0.1"])

@@ -1,0 +1,18 @@
+{
+  "enabled": false,
+  "interest": "科技与日常生活",
+  "maxItems": 3,
+  "maxChars": 120,
+  "sources": [],
+  "hot": {
+    "enabled": false
+  },
+  "browser": {
+    "timeoutSeconds": 120
+  },
+  "push": {
+    "channel": "disabled",
+    "userOpenid": "",
+    "allowWakeupFallback": false
+  }
+}

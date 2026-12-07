@@ -1,0 +1,24 @@
+{
+  "最终源码": "51f0e4f",
+  "分支": "update-20261130",
+  "主仓库归档SHA256": "98EFECED77552FEB0692803E4CEBD598D58DB9299AED75B795EFEC5814ACFE4C",
+  "后台源码": "9ddf4839c9aa2fecd3a996ad7dc432b170e645e1",
+  "后台归档SHA256": "1688DD88A9351D8C8368A704BA3F4937B279454D717F4952CC9388A5567B12A4",
+  "本机": {"用例": 145, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 25.91},
+  "服务器主仓库": {"用例": 145, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 24.86},
+  "服务器后台": {"用例": 13, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 13.73},
+  "服务器测试根": "G:/SynLove-houtai/repos/proactive-drain-verification-51f0e4f",
+  "后台测试根": "G:/SynLove-houtai/repos/proactive-drain-backend-verification-51f0e4f",
+  "依赖来源断言": "CapabilityTable实际源码位于隔离后台根",
+  "架构扫描": {"范围": "Python导入规则", "违规": 0},
+  "生产": {"分支": "main", "前后提交": "83061c186053b12631754625884cf7dc108f249b", "前后工作树": "干净", "部署": false},
+  "首次失败保留": {
+    "源码": "7eb5adc",
+    "用例": "test_host_keeps_lease_until_inflight_http_request_finishes",
+    "定点统计": {"用例": 3, "失败": 1},
+    "原因": "删除实例daemon_threads赋值仍继承HTTP宿主类的True默认值，旧请求尚未结束就释放锁",
+    "提交问题": "该失败之后独立工具调用仍提交和推送；未部署生产，随即显式False修正，没有改写失败历史"
+  },
+  "原始报告": ["runtime/verification/ProactiveDrainRegression.json", "runtime/verification/ServerProactiveDrain51f0e4f.json", "runtime/verification/ServerProactiveDrainBackend51f0e4f.json"],
+  "验证边界": "事件闸门验证真实线程、真实HTTP和实例锁；模型与终端均为替身，不等同实际设备或七加二部署验收。"
+}

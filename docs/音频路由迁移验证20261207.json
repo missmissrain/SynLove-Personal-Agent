@@ -1,0 +1,22 @@
+{
+  "源码": "7c02af4",
+  "分支": "update-20261130",
+  "主仓库归档SHA256": "324951018EF48F226E08294350979CCED09C9A21ABAD168B2FFAA44E11957DA7",
+  "后台源码": "9ddf4839c9aa2fecd3a996ad7dc432b170e645e1",
+  "后台归档SHA256": "1688DD88A9351D8C8368A704BA3F4937B279454D717F4952CC9388A5567B12A4",
+  "本机": {"用例": 130, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 23.59},
+  "服务器主仓库": {"用例": 130, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 22.86},
+  "服务器后台": {"用例": 13, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 14.09},
+  "服务器测试根": "G:/SynLove-houtai/repos/audio-ownership-verification-7c02af4",
+  "后台测试根": "G:/SynLove-houtai/repos/audio-ownership-backend-verification-7c02af4",
+  "依赖来源断言": "CapabilityTable实际源码位于对应隔离后台根",
+  "架构扫描": {"范围": "Python导入规则", "违规": 0},
+  "生产": {"分支": "main", "前后提交": "83061c186053b12631754625884cf7dc108f249b", "前后工作树": "干净", "部署": false},
+  "原始报告": [
+    "runtime/verification/AudioOwnershipRegression.json",
+    "runtime/verification/ServerAudioOwnership7c02af4.json",
+    "runtime/verification/ServerAudioOwnershipBackend7c02af4.json"
+  ],
+  "闭环": ["VoiceGateway→ProactiveClient→唯一策略及偏好", "澄清→Channels通知HTTP→Facts持久入队", "回复文字→NotificationRelay→Facts", "固定音色及情绪→合成前决策→播放前HTTP复核→设备确认"],
+  "边界": "所有模型和设备播放均为替身，没有真实QQ通知、摄像头或麦克风操作；不据此声称完成7+2实际部署。"
+}

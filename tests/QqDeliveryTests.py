@@ -1,0 +1,74 @@
+"""功能：验证 QQ 调用方到通道服务的本机 HTTP 闭环。
+实现：随机回环端口、临时目录和假 QQ 接口。参数：无，不调用外部平台。
+"""
+
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from unittest.mock import patch
+
+from channels.GatewayService import GatewayService
+from channels.QqDeliveryClient import QqDeliveryClient
+from channels.QqSender import QqSender
+from kernel.transport.HttpJson import JsonHttpClient
+
+
+class QqDeliveryTests(unittest.TestCase):
+    """验证原有召回行为、入站隔离和统一回执。"""
+
+    def test_http_relay_and_wakeup(self):
+        """无参数；真网关接收两种策略，假 QQ 拒绝直发后按授权召回。"""
+        with tempfile.TemporaryDirectory() as root:
+            sender = QqSender(secrets_path="unused.json")
+            gateway = GatewayService(root, port=0, senders={"qq": sender})
+            server = ThreadingHTTPServer(("127.0.0.1", 0), None)
+            base = f"http://127.0.0.1:{server.server_port}"
+
+            def use_test_server(address, handler):
+                """address 为生产绑定参数；将 handler 装配到已分配端口的测试服务。"""
+                server.RequestHandlerClass = handler
+                return server
+
+            with patch("channels.GatewayService.ThreadingHTTPServer", side_effect=use_test_server), \
+                 patch("channels.OfficialQqSender.OfficialQqSender._token", return_value="fake"), \
+                 patch("channels.OfficialQqSender.OfficialQqSender._send", side_effect=[
+                     (False, "权限", {"code": 40034100}), (True, "已发送", {"id": "fake-id"}),
+                     (False, "权限", {"code": 40034100}),
+                 ]) as qq, patch.dict("os.environ", {"SYNLOVE_MESSAGE_URL": base}):
+                thread = threading.Thread(target=gateway.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    result = QqDeliveryClient("fake-user").push("测试")
+                    self.assertEqual((result["state"], result["mode"], result["id"]),
+                                     ("delivered", "wakeup", "fake-id"))
+                    self.assertFalse(QqDeliveryClient("fake-user", False).push("测试")["ok"])
+                    self.assertEqual(qq.call_count, 3)
+                    self.assertTrue(qq.call_args_list[1].kwargs["wakeup"])
+                finally:
+                    server.shutdown()
+                    server.server_close()
+                    thread.join(5)
+
+    def test_queued_result_is_not_delivery(self):
+        """无参数；意外得到排队回执时，调用方不更新已送达状态。"""
+        with patch.object(JsonHttpClient, "request_json", return_value={
+            "ok": True, "dispatch": {"ok": True, "state": "queued", "id": "queued-id"},
+        }):
+            self.assertFalse(QqDeliveryClient("fake-user").push("测试")["ok"])
+
+    def test_inbound_cannot_select_official_delivery(self):
+        """无参数；丢弃入站元数据中专供主动投递使用的字段。"""
+        with tempfile.TemporaryDirectory() as root:
+            meta_seen = {}
+
+            def sender(envelope, text):
+                """envelope 为网关生成的信封；记录通道看到的元数据。"""
+                meta_seen.update(envelope.meta)
+                return {"ok": True}
+
+            gateway = GatewayService(root, senders={"qq": sender}, agent=lambda _: "测试").gateway
+            gateway.handle_inbound({"channel": "qq", "text": "测试", "meta": {
+                "officialQq": True, "allowWakeupFallback": True, "msgId": "reply-id",
+            }})
+            self.assertEqual(meta_seen, {"msgId": "reply-id"})

@@ -1,0 +1,22 @@
+{
+  "name": "reminders", "version": "0.1.0", "entry": "Plugin.py",
+  "capabilities": ["reminders"], "enabled": true,
+  "description": "持久提醒增删查、只读展示和到期调度规则；投递由 Channels 注入。",
+  "tools": [
+    {"name": "remind_add", "action": "add", "resultMode": "mcp",
+      "description": "创建持久提醒；时间三选一，到期投递仍可能因通道离线延迟。",
+      "inputSchema": {"type": "object", "properties": {
+        "text": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "at": {"type": "string"}, "dailyAt": {"type": "string"},
+        "inSeconds": {"type": "integer", "minimum": 1, "maximum": 31536000}
+      }, "required": ["text"], "additionalProperties": false}},
+    {"name": "remind_list", "action": "list", "resultMode": "mcp",
+      "description": "列出待处理提醒。",
+      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
+    {"name": "remind_delete", "action": "delete", "resultMode": "mcp",
+      "description": "按正整数 ID 删除提醒。",
+      "inputSchema": {"type": "object", "properties": {"id": {"type": "integer", "minimum": 1}},
+        "required": ["id"], "additionalProperties": false}}
+  ],
+  "skills": [{"name": "usage", "path": "skills/Usage.md", "description": "提醒参数、返回和调度边界"}]
+}

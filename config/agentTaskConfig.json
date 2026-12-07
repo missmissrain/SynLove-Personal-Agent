@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "presenterPreset": "presenter",
+  "workerPreset": "task-worker",
+  "maxConcurrent": 4,
+  "taskTimeoutMs": 3600000,
+  "presentationTimeoutMs": 180000,
+  "workerModel": {
+    "provider": "qwen",
+    "model": "qwen3.8-flash"
+  },
+  "deadlineLeadMs": 300000
+}

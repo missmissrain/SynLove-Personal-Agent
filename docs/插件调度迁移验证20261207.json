@@ -1,0 +1,59 @@
+{
+  "source": "a5f2cf2",
+  "migrationSource": "e482fcb",
+  "backendSource": "9ddf4839c9aa2fecd3a996ad7dc432b170e645e1",
+  "date": "2026-12-07",
+  "scope": "主动服务HTTP触发提醒/新闻插件、删除独立循环与旧包装、任务正文消费修复",
+  "archiveSha256": {
+    "agent": "47156954E475C842047BE348C1957A2F6BEEAA9B8D7318B87F4A7DACE27C5452",
+    "backend": "1688DD88A9351D8C8368A704BA3F4937B279454D717F4952CC9388A5567B12A4"
+  },
+  "local": {
+    "python": "3.9.20",
+    "migrationAgentTests": 93,
+    "migrationBackendTests": 13,
+    "httpFixTargetedTests": 17,
+    "architectureViolations": 0,
+    "passed": true
+  },
+  "server": {
+    "directory": "G:/SynLove-houtai/repos/plugin-schedule-verification-a5f2cf2",
+    "backendDirectory": "G:/SynLove-houtai/repos/plugin-schedule-backend-verification-a5f2cf2",
+    "python": "3.12.10",
+    "agentTests": 93,
+    "agentSeconds": 31.11,
+    "backendTests": 13,
+    "backendSeconds": 13.94,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "architectureViolations": 0,
+    "passed": true,
+    "agentReport": "runtime/verification/PluginScheduleRegression.json",
+    "backendReport": "runtime/verification/BackendScheduleRegression.json",
+    "completionMarker": "ISOLATED_PLUGIN_SCHEDULE_PASSED"
+  },
+  "earlierFailure": {
+    "source": "e482fcb",
+    "tests": 93,
+    "errors": 1,
+    "passed": false,
+    "error": "ProactiveServiceTests的POST任务404/409响应出现WinError 10053",
+    "report": "runtime/verification/ServerPluginSchedulee482fcbFailed.json",
+    "fix": "执行任务或响应前有界消费正文；没有增加客户端写重试"
+  },
+  "production": {
+    "branch": "main",
+    "commitBefore": "83061c186053b12631754625884cf7dc108f249b",
+    "commitAfter": "83061c186053b12631754625884cf7dc108f249b",
+    "cleanBefore": true,
+    "cleanAfter": true,
+    "deployed": false
+  },
+  "limits": [
+    "真实Worker/HTTP/临时数据库验证，没有执行真实模型或消息平台发送",
+    "新闻执行使用MCP提交替身，验证真实新闻计划领取与去重",
+    "accepted仅表示插件接收计划，不代表业务完成",
+    "七加二全拓扑、通道监听推理旁路和统一8830插件进程仍待迁移验收"
+  ]
+}

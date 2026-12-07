@@ -1,0 +1,18 @@
+{
+  "源码": "6481554",
+  "分支": "update-20261130",
+  "主仓库归档SHA256": "66AFE54B14CB54A0C3722E2CE6473C73845F0FC57672282A76B8A51A4272611E",
+  "后台源码": "9ddf4839c9aa2fecd3a996ad7dc432b170e645e1",
+  "后台归档SHA256": "1688DD88A9351D8C8368A704BA3F4937B279454D717F4952CC9388A5567B12A4",
+  "本机": {"用例": 173, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 36.73, "末次参数清理后定点": 13},
+  "服务器主仓库": {"用例": 173, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 32.59},
+  "服务器后台": {"用例": 13, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 14.45},
+  "服务器测试根": "G:/SynLove-houtai/repos/facts-catalog-verification-6481554",
+  "后台测试根": "G:/SynLove-houtai/repos/facts-catalog-backend-verification-6481554",
+  "依赖来源断言": "CapabilityTable实际位于隔离后台根",
+  "架构扫描": {"范围": "Python导入规则", "违规": 0},
+  "生产": {"分支": "main", "前后提交": "83061c186053b12631754625884cf7dc108f249b", "前后工作树": "干净", "部署": false},
+  "定点初始化失败": "先前未准备公共目录时有4项初始化错误；测试夹具补临时目录，未增加生产兜底地址。最终173项在服务器最终源码全部通过。",
+  "原始报告": ["runtime/verification/FactsCatalogRegression.json", "runtime/verification/ServerFactsCatalog6481554.json", "runtime/verification/ServerFactsCatalogBackend6481554.json"],
+  "验证边界": "QQ/微信状态、通知和监听事实为真实临时HTTP与库；没有真实QQ投递、设备或模型调用，不等同完整七加二部署验收。"
+}

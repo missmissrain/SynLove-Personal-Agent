@@ -1,0 +1,59 @@
+{
+  "source": "f7b8d8e",
+  "date": "2026-12-07",
+  "scope": "自迭代设置归主动服务、真实计划热更新、GUI旁路删除",
+  "archiveSha256": "608A016D09F39AF969FE8E828D0D7C9B2B3666A6CF89634C4B9DA613071EB89A",
+  "local": {
+    "python": "3.9.20",
+    "pythonTests": 86,
+    "nodeTests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "architectureViolations": 0,
+    "passed": true
+  },
+  "server": {
+    "directory": "G:/SynLove-houtai/repos/proactive-settings-verification-f7b8d8e",
+    "python": "3.12.10",
+    "node": "24.22.2",
+    "pythonTests": 86,
+    "pythonSeconds": 29.09,
+    "nodeTests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "architectureViolations": 0,
+    "passed": true,
+    "report": "runtime/verification/ServerSettingsRegressionf7b8d8e.json",
+    "completionMarker": "ISOLATED_SETTINGS_PASSED"
+  },
+  "pythonSuites": [
+    "IterationSettingsTests.py",
+    "IterationSchedulerTests.py",
+    "ProactiveServiceTests.py",
+    "ProactiveDashboardTests.py",
+    "BackgroundTaskEntrypointTests.py",
+    "SkillQualityTests.py",
+    "SkillTranscriptTests.py",
+    "SkillRepairTests.py",
+    "MemoryWindowTests.py",
+    "RuntimePathsTests.py",
+    "ServiceBoundaryTest.py",
+    "StartupFlowTests.py"
+  ],
+  "production": {
+    "branch": "main",
+    "commitBefore": "83061c186053b12631754625884cf7dc108f249b",
+    "commitAfter": "83061c186053b12631754625884cf7dc108f249b",
+    "cleanBefore": true,
+    "cleanAfter": true,
+    "deployed": false
+  },
+  "limits": [
+    "验证在隔离源码目录进行，未启用真实预演、模型、通知或设备监听",
+    "Windows旧cmd壳未在生产执行，Python入口与Node GUI的真实HTTP闭环已测试",
+    "本报告不代表七加二全拓扑健康、全部TS/Java边界或生产回滚验收完成",
+    "首次SSH测试脚本被执行策略拒绝，随后使用仅本进程生效的参数成功运行，未修改系统执行策略"
+  ]
+}

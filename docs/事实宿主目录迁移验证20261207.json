@@ -1,0 +1,18 @@
+{
+  "源码": "a827eaa",
+  "分支": "update-20261130",
+  "主仓库归档SHA256": "68C503A179E8A8E14630D7A97D544E337D6A888B74FA6B574B56738C074DA94E",
+  "后台源码": "9ddf4839c9aa2fecd3a996ad7dc432b170e645e1",
+  "后台归档SHA256": "1688DD88A9351D8C8368A704BA3F4937B279454D717F4952CC9388A5567B12A4",
+  "本机": {"用例": 176, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 37.11},
+  "服务器主仓库": {"用例": 176, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 34.03},
+  "服务器后台": {"用例": 13, "失败": 0, "错误": 0, "跳过": 0, "默认记忆调用": 0, "秒": 13.83},
+  "服务器测试根": "G:/SynLove-houtai/repos/facts-runtime-catalog-verification-a827eaa",
+  "后台测试根": "G:/SynLove-houtai/repos/facts-runtime-catalog-backend-verification-a827eaa",
+  "依赖来源断言": "CapabilityTable实际位于隔离后台根",
+  "架构扫描": {"范围": "Python导入规则", "违规": 0},
+  "生产": {"分支": "main", "前后提交": "83061c186053b12631754625884cf7dc108f249b", "前后工作树": "干净", "部署": false},
+  "定点失败保留": "初始测试未装配watchdog，services按协议返回503；夹具补入假快照后通过，生产错误语义未改。",
+  "原始报告": ["runtime/verification/FactsRuntimeCatalogRegression.json", "runtime/verification/ServerFactsRuntimeCataloga827eaa.json", "runtime/verification/ServerFactsRuntimeCatalogBackenda827eaa.json"],
+  "验证范围": "真实临时事实HTTP三项探针、真实main装配、目录优先与错误拒绝，以及此前监听/路由/调度回归；线程、终端和模型按夹具隔离。不是完整七加二生产验收。"
+}

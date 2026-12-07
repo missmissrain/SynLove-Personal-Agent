@@ -1,0 +1,12 @@
+[
+  {"key": "enabled", "label": "夜间代码自迭代", "default": true, "kind": "bool"},
+  {"key": "skillEnabled", "label": "Codex 自动沉淀 Skill", "default": true, "kind": "bool"},
+  {"key": "primaryDevice", "label": "自迭代首选设备", "default": "tianxuanLaptop", "kind": "select", "options": [{"value": "tianxuanLaptop", "label": "天选笔记本"}, {"value": "server", "label": "服务器"}], "section": "execution"},
+  {"key": "fallbackLocal", "label": "天选离线时使用服务器 Codex", "default": true, "kind": "bool", "section": "execution"},
+  {"key": "timeoutSec", "label": "单项任务最长等待", "default": 900, "kind": "select", "options": [{"value": 600, "label": "10分钟"}, {"value": 900, "label": "15分钟"}, {"value": 1800, "label": "30分钟"}, {"value": 3600, "label": "1小时"}], "section": "execution"},
+  {"key": "skillHour", "label": "Skill 沉淀时间", "default": null, "kind": "select", "options": [{"value": "01:00", "label": "01:00"}, {"value": "02:00", "label": "02:00"}, {"value": "03:00", "label": "03:00"}, {"value": "04:00", "label": "04:00"}, {"value": "05:00", "label": "05:00"}], "job": "skills"},
+  {"key": "maintenanceHour", "label": "代码自迭代时间", "default": null, "kind": "select", "options": [{"value": "02:30", "label": "02:30"}, {"value": "03:30", "label": "03:30"}, {"value": "04:30", "label": "04:30"}, {"value": "05:30", "label": "05:30"}], "job": "maintenance"},
+  {"key": "intervalDays", "label": "代码维护周期", "default": 3, "kind": "select", "options": [{"value": 1, "label": "每天"}, {"value": 3, "label": "每3天"}, {"value": 7, "label": "每7天"}]},
+  {"key": "maxRepositoriesPerRun", "label": "每次维护仓库数", "default": 0, "kind": "select", "options": [{"value": 0, "label": "全部仓库"}, {"value": 1, "label": "1个"}, {"value": 2, "label": "2个"}, {"value": 3, "label": "3个"}, {"value": 4, "label": "4个"}]},
+  {"key": "autoApply", "label": "自动应用已验证更新", "default": true, "kind": "bool"}
+]

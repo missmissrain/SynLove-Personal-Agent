@@ -1,0 +1,655 @@
+"""链路兜底巡检：定时释放卡住的微信投递、清理死租约、检查 QQ 网关与 RSSHub。
+
+背景：
+- 微信入站协调器要等投递到终态才提交游标；一条卡在 routing 就能把后续消息全堵死
+  （2026-10-28 实际发生过）。这里每 60 秒扫一次，把超时的非终态投递收尾。
+- QQ 没有持久入站队列：网关挂了就收不到。这里检查网关 pid，异常时拉起整套栈。
+- 日报依赖本机 RSSHub（1200）；挂了就顺手拉起来。
+- 主动任务的业务时间和重试只归 Proactive，不在巡检器补跑。
+
+用法：
+    python tools\\guardService.py --loop        # 常驻（start_stack 自动拉起）
+    python tools\\guardService.py --once        # 只巡检一次
+"""
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import socket
+import sys
+import time
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from skills.store.durableFile import durableFile  # noqa: E402
+from skills.store.runLock import runLock  # noqa: E402
+from tools.PowerKeepAlive import PowerKeepAlive  # noqa: E402
+from services.RuntimePaths import RuntimePaths
+from kernel.process.ProcessLaunch import console_python  # noqa: E402
+from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
+from kernel.transport.HttpJson import split_url  # noqa: E402
+from facts.weixin.StateRepository import StateRepository  # noqa: E402
+
+PATHS = RuntimePaths(ROOT)
+STATE_DB = PATHS.state
+STATE_REPOSITORY = StateRepository(STATE_DB)
+QQ_LOCK = PATHS.qq_lock
+GUARD_STARTED_AT = time.time()
+LOG = ROOT / "runtime" / "guard-service.log"
+PID_FILE = ROOT / "runtime" / "guard.pid"
+
+DELIVERY_STUCK_MINUTES = 10
+OUTBOX_SENDING_MINUTES = 5
+OUTBOX_RETRY_MINUTES = 30
+IN_FLIGHT_GRACE_MINUTES = 45
+
+# ── 语义级健康检查（2026-10-30 加）────────────────────────────────────────
+# 事故复盘：harness 进程活着、QQ 网关 READY，但 preset 挂载失败，
+# 每条消息都回"我这边刚才没处理成"。当时所有基于 pid/端口的巡检全部放过。
+HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or "3080")
+
+_gemma_failures = 0         # Gemma 探活连续失败次数
+_last_outbound_alert = 0.0  # 上次「推送失败」告警时间（1 小时去重）
+_seen_inbound_failures: set[str] = set()   # 已告警过的入站失败（按 delivery_id 去重）
+PAUSE_MARKER = ROOT / "runtime" / "guardian.pause"
+_SUPERVISOR = None                         # 自愈状态机（第一次用到时才建）
+_POWER = PowerKeepAlive()
+
+# 语义探针的最近结果：心跳要用它判断"链路到底能不能用"，
+# 而不是只看"有没有抓到新失败"（没人发消息时永远抓不到）。
+_health = {"preset_ok": None, "preset_detail": "", "preset_at": 0.0,
+           "gemma_ok": None, "gemma_at": 0.0}
+
+FILE_WRITER = durableFile()
+PROCESS_MANAGER = ProcessManager(ROOT)
+
+
+def log(message):
+    """写日志并打印（写不进去只降级，不抛异常——巡检自己不能因为日志崩掉）。"""
+    line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {message}"
+    print(line, flush=True)
+    if not FILE_WRITER.append_line(LOG, line):
+        print("[warn] 巡检日志主文件不可写，已转存降级副本", file=sys.stderr, flush=True)
+
+
+def process_alive(pid):
+    """进程是否存活。
+
+    必须带 CREATE_NO_WINDOW：巡检进程自己没有控制台，若直接起 console 程序（tasklist），
+    Windows 会给它新建一个控制台窗口——每轮查一次就在屏幕上闪一下 cmd，
+    这正是"系统老是闪屏"的元凶之一。
+    """
+    if pid <= 0:
+        return False
+    try:
+        result = PROCESS_MANAGER.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], timeout=10)
+        return str(pid) in result.stdout.decode("utf-8", "replace")
+    except OSError:
+        return False
+
+
+def port_open(port):
+    """端口是否可连。"""
+    with socket.socket() as probe:
+        probe.settimeout(1.0)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
+
+
+def release_deliveries(now_ms):
+    """now_ms 为当前毫秒；把未注入的陈旧投递交回有限重试，保留原错及合法终态。"""
+    if not STATE_DB.is_file():
+        return 0
+    cutoff = now_ms - DELIVERY_STUCK_MINUTES * 60 * 1000
+    try:
+        rows = STATE_REPOSITORY.release_stuck_deliveries(cutoff, "stuck before injection (guard retry)")
+        if rows:
+            log("重试卡住投递 " + ", ".join(f"{row['delivery_id']}({row['status']})" for row in rows))
+        return len(rows)
+    except Exception as error:  # noqa: BLE001
+        log(f"释放投递失败：{error}")
+        return 0
+
+
+def reset_outbox(now_ms):
+    """把卡在 sending 出箱重置为可重试；重试太久的置为终态。"""
+    if not STATE_DB.is_file():
+        return
+    cutoff = now_ms - OUTBOX_SENDING_MINUTES * 60 * 1000
+    retry_cutoff = now_ms - OUTBOX_RETRY_MINUTES * 60 * 1000
+    try:
+        result = STATE_REPOSITORY.reset_outbox(cutoff, retry_cutoff)
+        if result["changed"]:
+            log(f"出箱 sending → 可重试：{result['changed']} 条")
+        if result["dropped"]:
+            log(f"出箱 重试超时 → 终态：{result['dropped']} 条")
+    except Exception as error:  # noqa: BLE001
+        log(f"清理出箱失败：{error}")
+
+
+def clear_dead_lease():
+    """清掉指向死进程的 consumer_lease。"""
+    if not STATE_DB.is_file():
+        return
+    try:
+        with STATE_REPOSITORY.session(initialize=False) as state:
+            lease = state.get_lease()
+            if lease and not process_alive(int(lease.get("pid") or 0)):
+                state.release_lease(lease.get("owner_id"))
+                log(f"清理死租约 pid={lease.get('pid')}")
+    except Exception as error:  # noqa: BLE001
+        log(f"清理租约失败：{error}")
+
+
+def check_rsshub():
+    """无参数；复用抓取插件管理的 RSSHub 启动入口。"""
+    from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
+    from kernel.registry.ServiceCatalog import ServiceCatalog
+    try:
+        state = RssHubRuntime(ROOT).ensure(ServiceCatalog().get_service("rsshub"), os.environ)
+        if state in ("started", "start_failed"):
+            log("RSSHub：" + state)
+    except (OSError, ValueError, RuntimeError) as error:
+        log("RSSHub 巡检失败：" + type(error).__name__)
+
+
+_last_stack_restart = 0.0
+
+
+def restart_stack(reason):
+    """重启整套栈（10 分钟冷却，避免重启风暴）。
+
+    注意：如果 `runtime/guardian.pause` 存在且未过期，说明系统是**被人或自愈流程
+    主动停机的**（例如连续自救失败后选择不再空转），这时不能再拉起来，
+    否则就是「停了又被拉起」的死循环。
+    """
+    global _last_stack_restart
+    if _halt_marker_active():
+        log(f"系统处于停机状态（guardian.pause 未过期），跳过重启：{reason}")
+        return
+    if time.time() - _last_stack_restart < 600:
+        return
+    _last_stack_restart = time.time()
+    log(f"重启栈：{reason}")
+    try:
+        PROCESS_MANAGER.spawn(ProcessSpec(
+            name="stack-restart", command=[console_python(), str(ROOT / "start_stack.py")],
+            cwd=ROOT, env=os.environ, log_path=ROOT / "runtime" / "stack-restart.log"))
+    except OSError as error:
+        log(f"重启栈失败：{error}")
+
+
+def _halt_marker_active():
+    """`runtime/guardian.pause` 是否存在且未到期。存在=true 表示不该自动重启。"""
+    try:
+        if not PAUSE_MARKER.is_file():
+            return False
+        data = json.loads(PAUSE_MARKER.read_text(encoding="utf-8") or "{}")
+        until = float(data.get("until") or 0)
+        if until and time.time() * 1000 >= until:
+            return False
+        return True
+    except (OSError, json.JSONDecodeError, ValueError):
+        # 标记文件坏了：当作存在处理，宁可不动手
+        return PAUSE_MARKER.is_file()
+
+
+
+_NET_CACHE = {"at": 0.0, "ok": True}
+
+
+def network_online(timeout: float = 3.0) -> bool:
+    """参数 timeout 为单次连接超时秒数；用 TCP 443 探测出口是否连通，结果缓存 60 秒。"""
+    now = time.time()
+    if now - _NET_CACHE["at"] < 60:
+        return bool(_NET_CACHE["ok"])
+    target = [("223.5.5.5", 443), ("1.1.1.1", 443), ("www.baidu.com", 443)]
+    ok = False
+    for host, port in target:
+        sock = socket.socket()
+        sock.settimeout(timeout)
+        try:
+            sock.connect((host, port))
+            ok = True
+            break
+        except OSError:
+            continue
+        finally:
+            try:
+                sock.close()
+            except OSError:
+                pass
+    if now - _NET_CACHE["at"] >= 600 or _NET_CACHE["ok"] != ok:
+        log(f"网络连通性检查：{'通' if ok else '不通'}（{int(now)}）")
+    _NET_CACHE["at"] = now
+    _NET_CACHE["ok"] = ok
+    return ok
+
+def check_weixin_stall():
+    """微信 ingress 若长时间没有任何 poll 事件，说明链路卡死，重启栈。
+
+    2026-10-30 修的一个盲点：原来只看最后 80 行，而且要求「这 80 行里必须有 poll」才判断。
+    QQ 的事件一多，poll 就被挤出窗口 → has_poll=False → 这项检查等于自动失效，
+    微信真卡死了也不会有人管。现在改成扫最近 800 条，并且只在「窗口里有 poll 事件」
+    时才用时间戳判断（避免刚启动还没开始轮询就误杀）。
+    """
+    if not network_online():
+        return
+    probe = ROOT / "runtime" / "weixin-probe.log"
+    if not probe.is_file():
+        return
+    try:
+        lines = probe.read_text(encoding="utf-8", errors="replace").splitlines()[-800:]
+    except OSError:
+        return
+    last_poll = 0.0
+    last_network = 0.0
+    for line in lines:
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not str(item.get("event", "")).startswith("poll."):
+            continue
+        at = item.get("at")
+        if isinstance(at, str):
+            try:
+                stamp = datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                stamp = 0.0
+            if stamp:
+                last_poll = max(last_poll, stamp)
+                # 出口网络的错误重启整栈也没用，留 15 分钟豁免期，避免重启风暴。
+                if str(item.get("event", "")) in {"poll.network_error", "poll.long_poll_timeout"}:
+                    last_network = max(last_network, stamp)
+    if last_network and time.time() - last_network < 900:
+        return
+    if last_poll >= GUARD_STARTED_AT and time.time() - last_poll > 300:
+        restart_stack(f"微信 ingress 静默 {int(time.time() - last_poll)} 秒")
+
+
+def check_qq_gateway():
+    """无参数；核对 QQ 进程及有期限的协议心跳，不能把进程存活当连接正常。"""
+    if not network_online():
+        return
+    if not QQ_LOCK.is_file():
+        return
+    try:
+        pid = int(QQ_LOCK.read_text(encoding="utf-8").strip() or 0)
+    except (OSError, ValueError):
+        pid = 0
+    rows = []
+    try:
+        rows = (ROOT / "runtime" / "weixin-probe.log").read_text(encoding="utf-8", errors="replace").splitlines()[-400:]
+    except OSError:
+        rows = []
+    latest_health = None
+    for line in reversed(rows):
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if item.get("event") == "qq.health":
+            latest_health = item.get("data", {})
+            break
+    if pid > 0 and process_alive(pid):
+        if latest_health is not None and latest_health.get("pid") == pid:
+            if time.time() * 1000 > float(latest_health.get("expires_at") or 0) + 60000:
+                restart_stack("QQ 协议心跳已过期")
+        return
+    # 锁文件里的 pid 已退出：先看协议心跳。心跳还活着说明只是锁没刷新，改锁即可。
+    if latest_health is not None:
+        live_pid = int(latest_health.get("pid") or 0)
+        fresh = time.time() * 1000 <= float(latest_health.get("expires_at") or 0) + 60000
+        if live_pid > 0 and fresh and process_alive(live_pid):
+            try:
+                QQ_LOCK.write_text(str(live_pid), encoding="utf-8")
+            except OSError:
+                pass
+            return
+    restart_stack(f"QQ 网关进程不在（pid={pid}）")
+
+
+def check_gemma_alive():
+    """本地 Gemma 服务探活：连不上就记一次失败。
+
+    为什么单独查：模型服务是"回复"的前提。它挂了，链路看起来全通（网关在、进程在），
+    但每条消息都会失败。这里只做 GET /health（不触发加载，休眠中也能回）。
+    """
+    global _gemma_failures
+    try:
+        from kernel.registry.ServiceCatalog import ServiceCatalog
+        from services.ServiceClient import ServiceClient
+        cfg = ServiceCatalog().get_service("llm")
+        if cfg["management"] == "external":
+            _gemma_failures = 0
+            return None  # 外部服务不归本机守护器管理，也不应显示假绿。
+        model_path = ROOT / "config/modelConfig.json"
+        model_cfg = json.loads(model_path.read_text(encoding="utf-8-sig"))
+        if model_cfg.get("defaultModel", {}).get("provider") != cfg.get("provider", "gemma-local"):
+            _gemma_failures = 0
+            return None  # 云端对话不依赖可选本地模型，不能因此重启微信/QQ。
+        url = split_url(cfg["baseURL"])
+        cfg["baseURL"] = f"{url.scheme}://{url.netloc}"
+        cfg["timeoutSeconds"] = 10
+        body, _ = ServiceClient(cfg).request(cfg.get("healthPath", "/health"), limit=65536)
+        data = json.loads(body)
+        if data.get("ok") is not True and data.get("status") != "ok":
+            raise ValueError("模型服务健康检查失败")
+    except Exception as error:  # noqa: BLE001
+        _gemma_failures += 1
+        log(f"Gemma 探活失败（第 {_gemma_failures} 次）：{error}")
+        return False
+    if _gemma_failures > 0:
+        log(f"Gemma 探活恢复（之前连续失败 {_gemma_failures} 次）")
+    _gemma_failures = 0
+    return True
+
+
+def check_semantic_health():
+    """语义级巡检：从**真实流量**推断「欣爱现在能不能起来」，不制造假会话。
+
+    为什么不再用 `/admin/reload-preset` 定时探活：那个接口会真的创建一个探针 Agent
+    再释放。每 10 分钟建一次会话，既浪费又干扰（会话列表被污染、可能撞上正在进行的
+    对话）。**探活不应该产生业务副作用。**
+
+    改成纯观察：既有的证据链已经足够判断——
+      正常证据：探针日志里的 `agent.created` / `agent.resumed`，或 `delivery` 里
+                最近一条 `status=injected`（消息成功交给模型，说明会话建起来了）
+      故障证据：`qq.handle_failed`（preset 挂载失败/会话创建失败）、`preset.reload_failed`
+    比较两边最近的时间戳即可。没人发消息时结论是「未验证」而不是假绿。
+
+    Gemma 仍然每轮 GET /health（纯读，无副作用）。
+    """
+    _health.update(_preset_evidence())
+    gemma_ok = check_gemma_alive()
+    _health["gemma_ok"] = gemma_ok
+    _health["gemma_at"] = time.time()
+    if gemma_ok is False and _gemma_failures >= 2:
+        restart_stack(f"Gemma 连续 {_gemma_failures} 次探活失败")
+
+
+def _preset_evidence():
+    """从探针日志与状态库推断 preset 健康度。
+
+    返回 {'preset_ok': True|False|None, 'preset_detail': str, 'preset_at': float}。
+    None 表示"这段时间没有足够证据"，心跳会如实说「未验证」。
+    """
+    good_at = 0.0
+    good_what = ""
+    bad_at = 0.0
+    bad_what = ""
+
+    probe = ROOT / "runtime" / "weixin-probe.log"
+    if probe.is_file():
+        try:
+            lines = probe.read_text(encoding="utf-8", errors="replace").splitlines()[-4000:]
+        except OSError:
+            lines = []
+        for line in lines:
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            event = str(record.get("event") or "")
+            at = str(record.get("at") or "")
+            try:
+                ts = datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
+            except ValueError:
+                continue
+            if event in ("agent.created", "agent.resumed"):
+                if ts > good_at:
+                    good_at, good_what = ts, event
+            elif event == "preset.reload_failed" or (
+                event in ("qq.handle_failed", "admin.failed")
+                and any(word in str(record.get("error") or "").lower()
+                        for word in ("preset", "failed to mount", "failed to load"))
+            ):
+                if ts > bad_at:
+                    bad_at, bad_what = ts, event
+
+    # 消息成功交给模型，同样证明"会话能建、链路能用"
+    if STATE_DB.is_file():
+        try:
+            injected = STATE_REPOSITORY.latest_injected_at()
+            if injected:
+                injected_at = float(injected) / 1000
+                if injected_at > good_at:
+                    good_at, good_what = injected_at, "最近一条入站已交给模型"
+        except Exception:
+            pass
+
+    if bad_at and bad_at > good_at:
+        return {"preset_ok": False, "preset_at": bad_at,
+                "preset_detail": f"{bad_what}（{datetime.datetime.fromtimestamp(bad_at):%m-%d %H:%M}）"}
+    if good_at and time.time() - good_at < 6 * 3600:
+        return {"preset_ok": True, "preset_at": good_at,
+                "preset_detail": f"{good_what}（{datetime.datetime.fromtimestamp(good_at):%m-%d %H:%M}）"}
+    return {"preset_ok": None, "preset_at": good_at,
+            "preset_detail": "最近 6 小时没有入站，无法验证（不制造假会话去探）"}
+
+
+def check_outbound_health():
+    """对账式心跳：从状态库判「收到了但发不出去」以及「推送失败的具体原因」。
+
+    为什么这么设计：主动发一条测试消息会打扰人，而状态库本来就记着每一笔进出：
+      delivery 表 → 收到的消息（status=injected 表示已交给模型）
+      outbox   表 → 要发的消息（status=sent / failed_terminal，last_error 带原因）
+
+    两条判定：
+    1. **收得到但发不出**：最近 30 分钟有入站、却没有任何新的 outbox 记录
+       （正常情况下模型回一句就会写一行）。这直接对应"你发了消息她不理"。
+    2. **推送被平台拒**：最近 2 小时的 failed_terminal 按 last_error 聚合，
+       同类原因 ≥3 次 → 说明是结构性问题（比如微信会话窗口关了），
+       此时用**另一条通道**（QQ）把原因告诉主人 —— 两条链路互为备份。
+
+    告警做 1 小时去重，避免同一条原因刷屏。
+    """
+    global _last_outbound_alert
+    if not STATE_DB.is_file():
+        return
+    now_ms = int(time.time() * 1000)
+    try:
+        health = STATE_REPOSITORY.outbound_health(now_ms)
+        inbound, outbound, failures = health["inbound"], health["outbound"], health["failures"]
+    except Exception as error:
+        log(f"读状态库失败（不影响其他巡检）：{error}")
+        return
+
+    # 长回合期间，入站已经落库并注入，但模型尚未产生第一条 outbox。
+    # 这种状态是“正在处理”，不能误报成“只进不出”。超过宽限期仍无回合结束，
+    # 才交给下面的收发对账告警处理。
+    if inbound > 0 and outbound == 0 and _has_in_flight_turn(now_ms):
+        return
+
+    if inbound > 0 and outbound == 0:
+        log(f"疑似「收得到发不出」：30 分钟内入站 {inbound} 条，但零条出站")
+        warn_owner("微信这边好像只进不出：最近 30 分钟收到消息但没有发出任何回复。")
+
+    for reason, count in failures:
+        if count < 3:
+            continue
+        if time.time() - _last_outbound_alert < 3600:
+            return
+        _last_outbound_alert = time.time()
+        log(f"推送被平台拒绝 {count} 次，原因：{reason[:120]}")
+        warn_owner(f"微信推送连续失败 {count} 次，平台给的原因是：{reason[:120]}")
+        return
+
+
+def _has_in_flight_turn(now_ms):
+    """参数 now_ms：当前毫秒；读取探针中的回合边界，判断是否仍有长回合在执行。"""
+    probe = ROOT / "runtime" / "weixin-probe.log"
+    if not probe.is_file():
+        return False
+    try:
+        lines = probe.read_text(encoding="utf-8", errors="replace").splitlines()[-4000:]
+    except OSError:
+        return False
+    latest_begin = 0
+    latest_done = 0
+    for line in lines:
+        try:
+            record = json.loads(line)
+            event = str(record.get("event") or "")
+            at = str(record.get("at") or "")
+            stamp = int(datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp() * 1000)
+        except (ValueError, TypeError, json.JSONDecodeError):
+            continue
+        if event in ("turn.begin", "turn.start"):
+            latest_begin = max(latest_begin, stamp)
+        elif event in ("turn.done", "turn.end"):
+            latest_done = max(latest_done, stamp)
+    return latest_begin > latest_done and now_ms - latest_begin <= IN_FLIGHT_GRACE_MINUTES * 60 * 1000
+
+
+def check_inbound_failures():
+    """入站失败告警：有消息进来了但没处理成，用 QQ 告诉你「哪条、为什么」。
+
+    数据来源是 `delivery` 表：每条入站都有自己的 status 与 last_error。
+    正常情况下状态会从「非终态」走到 `injected`（已交给模型）；
+    走到 `failed_terminal` 就说明这条消息**收到了但没处理成**——
+    这正是「我在外面发了消息，她没回」在数据层的样子。
+
+    只对**新出现**的失败告警（用 delivery_id 去重），"用户已取消"这类主动放弃的不算故障。
+    """
+    global _seen_inbound_failures
+    if not STATE_DB.is_file():
+        return
+    now_ms = int(time.time() * 1000)
+    try:
+        rows = STATE_REPOSITORY.recent_deliveries(now_ms - 30 * 60 * 1000, limit=50)
+    except Exception as error:
+        log(f"读入站记录失败：{error}")
+        return
+
+    if not rows:
+        return
+
+    fresh = 0
+    failed = 0
+    for row in rows:
+        delivery_id = str(row["delivery_id"])
+        fresh += 1
+        if str(row["status"]) != "failed_terminal":
+            continue
+        if delivery_id in _seen_inbound_failures:
+            continue
+        _seen_inbound_failures.add(delivery_id)
+        reason = str(row["last_error"] or "")
+        if "用户已取消" in reason:
+            continue
+        failed += 1
+        log(f"入站消息没处理成：{delivery_id[:36]} 原因={reason[:120]}")
+        warn_owner(f"你刚才那条消息没处理成。原因：{reason[:100] or '未知'}（已记录，可稍后重发）")
+
+    # 内存里的去重集合不能无限长
+    if len(_seen_inbound_failures) > 500:
+        _seen_inbound_failures = set(list(_seen_inbound_failures)[-200:])
+
+    # received/routing 不等于注入成功；不再打印误导性的“全部已交给模型”。
+
+
+def warn_owner(text):
+    """用**另一条通道**把告警告诉主人（这里用 QQ；两条链路互为备份）。
+
+    走 tools/qq_notify.py，失败只记日志——告警自己不能再抛异常。
+    """
+    try:
+        # 统一告警去重，覆盖“有入站零出站”分支；落盘后重启守护也不会每分钟刷屏。
+        state_file = ROOT / "runtime" / "guard-alert-state.json"
+        state = FILE_WRITER.read_json(state_file)
+        key = hashlib.sha256(str(text).encode("utf-8")).hexdigest()
+        now = time.time()
+        if now - float(state.get(key) or 0) < 3600:
+            return
+        state = {name: stamp for name, stamp in state.items()
+                 if isinstance(stamp, (int, float)) and now - stamp < 86400}
+        state[key] = now
+        FILE_WRITER.write_text(state_file, json.dumps(state, ensure_ascii=False))
+        sys.path.insert(0, str(ROOT / "tools"))
+        from qq_notify import send_qq_text_message  # noqa: PLC0415 —— 惰性导入，避免启动时强依赖
+        result = send_qq_text_message(f"【链路告警】{text}")
+        log(f"已通过 QQ 发出告警：ok={result.get('ok')} mode={result.get('mode')}")
+    except Exception as error:  # noqa: BLE001
+        log(f"QQ 告警发送失败（可能两条链路都出问题了）：{error}")
+
+
+def check_self_healing():
+    """自愈状态机：发现「进来就报错 / 回不出去」就重启+清状态，救不回来两次就停机。
+
+    这一层是**动手**的，前面几个 check_ 只负责发现和告警。委托给 linkSupervisor，
+    它自己维护「连续失败次数 / 冷却 / 停机」的状态，进程重启也不丢。
+
+    把 `_health` 一并传进去：preset 挂不上意味着"欣爱起不来"，
+    哪怕一条消息都没进来，也必须当成故障处理 —— 这正是 2026-10-30 09:00 那次的情形。
+    """
+    global _SUPERVISOR
+    try:
+        if _SUPERVISOR is None:
+            sys.path.insert(0, str(ROOT / "tools"))
+            from linkSupervisor import linkSupervisor  # noqa: PLC0415 —— 惰性导入
+            _SUPERVISOR = linkSupervisor(ROOT)
+        phase = _SUPERVISOR.tick(health=dict(_health))
+        if phase == "halted":
+            log("自愈状态机已停机（需要人工介入），此后不再自动重启")
+    except Exception as error:  # noqa: BLE001 —— 自愈自己不能把巡检带崩
+        log(f"自愈状态机异常：{type(error).__name__}: {error}")
+
+
+def guard_once():
+    """跑一轮巡检。"""
+    # 所有守护动作共享维护暂停，不能只在 restart_stack 内检查。
+    paused = _halt_marker_active()
+    _POWER.set_active(not paused and port_open(HARNESS_PORT))
+    if paused:
+        return
+    process = _SUPERVISOR._repair.get("process") if _SUPERVISOR is not None else None
+    if process is not None and process.poll() is None:
+        return
+    now_ms = int(time.time() * 1000)
+    release_deliveries(now_ms)
+    reset_outbox(now_ms)
+    clear_dead_lease()
+    check_rsshub()
+    check_weixin_stall()
+    check_qq_gateway()
+    check_semantic_health()
+    check_outbound_health()
+    check_inbound_failures()
+    check_self_healing()
+
+
+def main(argv=None):
+    """入口。"""
+    parser = argparse.ArgumentParser(description="链路兜底巡检")
+    parser.add_argument("--once", action="store_true", help="只跑一次")
+    parser.add_argument("--loop", action="store_true", help="常驻，每 60 秒一次")
+    args = parser.parse_args(argv)
+
+    if args.once or not args.loop:
+        guard_once()
+        return 0
+
+    PID_FILE.parent.mkdir(parents=True, exist_ok=True)
+    PID_FILE.write_text(str(os.getpid()), encoding="utf-8")
+    log("兜底巡检启动：每 60 秒一次")
+    try:
+        while True:
+            try:
+                guard_once()
+            except Exception as error:  # noqa: BLE001
+                log(f"巡检异常：{type(error).__name__}: {error}")
+            time.sleep(60)
+    finally:
+        _POWER.set_active(False)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

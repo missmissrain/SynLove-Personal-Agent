@@ -1,0 +1,69 @@
+{
+  "source": "92de347",
+  "migrationSource": "db2fc67",
+  "apiSource": "09d4b05",
+  "backendSource": "9ddf4839c9aa2fecd3a996ad7dc432b170e645e1",
+  "date": "2026-12-07",
+  "scope": "网关监听控制归Proactive、Facts唯一事实源、实现收容及画像测试隔离",
+  "archiveSha256": {
+    "agent": "91E047DE3DDAAF0CC4FE38AC2AC56472DFF8552E11A418778ED728146777099C",
+    "backend": "1688DD88A9351D8C8368A704BA3F4937B279454D717F4952CC9388A5567B12A4"
+  },
+  "local": {
+    "python": "3.9.20",
+    "sourceLabel": "db2fc67-isolation-fix",
+    "codeCommittedAs": "92de347",
+    "tests": 122,
+    "seconds": 14.84,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "memoryClientCalls": 0,
+    "architectureViolations": 0,
+    "passed": true,
+    "report": "runtime/verification/LocalListeningIsolationFix.json"
+  },
+  "server": {
+    "directory": "G:/SynLove-houtai/repos/listening-verification-92de347",
+    "backendDirectory": "G:/SynLove-houtai/repos/listening-backend-verification-92de347",
+    "python": "3.12.10",
+    "tests": 122,
+    "seconds": 13.75,
+    "backendTests": 13,
+    "backendSeconds": 14.58,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "memoryClientCalls": 0,
+    "backendMemoryClientCalls": 0,
+    "capabilitySourceVerifiedInTestBackend": true,
+    "architectureViolations": 0,
+    "passed": true,
+    "report": "runtime/verification/ListeningRegression.json",
+    "backendReport": "runtime/verification/ListeningBackendRegression.json",
+    "completionMarker": "ISOLATED_LISTENING_PASSED"
+  },
+  "earlierFailure": {
+    "source": "db2fc67",
+    "tests": 121,
+    "failures": 1,
+    "errors": 0,
+    "passed": false,
+    "cause": "测试默认读取在线graph_snapshot，覆盖work/home用例画像；外部依赖未完全隔离",
+    "report": "runtime/verification/ServerListeningdb2fc67Failed.json",
+    "fix": "显式测试快照、加载与执行期默认MemoryClient零调用检查，保留生产图谱优先规则"
+  },
+  "production": {
+    "branch": "main",
+    "commitBefore": "83061c186053b12631754625884cf7dc108f249b",
+    "commitAfter": "83061c186053b12631754625884cf7dc108f249b",
+    "cleanBefore": true,
+    "cleanAfter": true,
+    "deployed": false
+  },
+  "limits": [
+    "HTTP与Facts状态读写真实执行，设备命令/模型为替身，不代表实际采音或播放已验收",
+    "首次失败轮次存在默认在线图谱只读查询；修复后的两环境默认MemoryClient调用为零",
+    "通道TTS路由决策、其他线程完整收尾及7+2全拓扑仍待后续完成"
+  ]
+}

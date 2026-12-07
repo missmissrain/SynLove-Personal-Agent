@@ -1,0 +1,79 @@
+"""功能：消息层的主动投递执行器。只负责把主动服务的判断变成文字或语音。
+
+注册参数 root 为主项目 Path、pipeline 为语音流水线、relay 为通道投递出口；
+terminal/proactive 可注入测试。
+投递前回问主动服务最新路由，不一致就丢弃过时语音；失败直接报错。
+"""
+import json
+import time
+from pathlib import Path
+
+from proactive.ProactiveClient import ProactiveClient
+from screenInitiative.screenTerminal import ScreenTerminal
+from voiceRouting.DeliveryGuard import DeliveryGuard
+
+
+class InitiativeExecutor:
+    """消息层唯一的主动投递出口。"""
+
+    def __init__(self, root, pipeline, relay, terminal=None, proactive=None):
+        """root/pipeline为安装根和语音流水线；relay/terminal/proactive为所属服务接口。"""
+        self.root = Path(root)
+        self.pipeline = pipeline
+        self.relay = relay
+        path = self.root / "config" / "screenInitiative.json"
+        config = json.loads(path.read_text("utf-8-sig")) if path.is_file() else {}
+        self.terminal = terminal or ScreenTerminal(self.root, config)
+        self.proactive = proactive or ProactiveClient(self.root)
+
+    @property
+    def status(self):
+        """无参数；读取主动服务激活状态，供 /v1/initiative/status 透传。"""
+        try:
+            return self.proactive.activation()
+        except Exception as error:  # noqa: BLE001
+            return {"state": "proactiveUnavailable", "errorType": type(error).__name__}
+
+    def deliver(self, request):
+        """request 含 mode/text/deviceId/ident/expiresAt/route；返回最终投递状态。"""
+        mode = str(request.get("mode") or "")
+        text = str(request.get("text") or "")
+        ident = str(request.get("ident") or "")
+        expires = float(request.get("expiresAt") or 0)
+        if not text.strip() or not ident:
+            raise ValueError("投递请求缺少 text 或 ident")
+        if mode == "qq":
+            if len(text.strip()) > 160:
+                raise ValueError("主动文字最长160字")
+            receipt = self.relay.send("qq", "", text, extra={"deliveryId": ident, "deliveryExpiry": expires})
+            if receipt.get("state") != "queued":
+                raise RuntimeError(receipt.get("detail") or "主动消息未入队")
+            return {"state": "textQueued", "channel": "qq"}
+        if mode != "tts":
+            raise ValueError("不支持的投递方式：" + mode)
+        device = str(request.get("deviceId") or "")
+        route = request.get("route") or {}
+        result = self.pipeline.process_reply(
+            {"text": text, "ttsEmotion": request.get("emotion") or "neutral"},
+            session_id="screenInitiative", device_id=device)
+        output = Path(result["audioPath"])
+        try:
+            if time.time() >= expires:
+                return {"state": "speechExpired", "channel": "tts"}
+            guard = DeliveryGuard.make(route, lambda: self._fresh_route(device))
+            playback = self.terminal.play_audio(route["target"], ident, output.read_bytes(), expires, guard,
+                                                require_active=False)
+            if not isinstance(playback, dict) or playback.get("remotePlaybackCompleted") is not True:
+                raise RuntimeError("播放设备未确认播完")
+            return {"state": "spoken", "channel": "tts", "outputDevice": route.get("target")}
+        finally:
+            target = output.resolve()
+            target.relative_to((self.root / "runtime/voice").resolve())
+            target.unlink(missing_ok=True)
+
+    def _fresh_route(self, device):
+        """device 为观察设备；回问主动服务最新路由，失败返回空字典以拒绝过时投递。"""
+        try:
+            return self.proactive.activation_route(device)
+        except Exception:  # noqa: BLE001
+            return {}

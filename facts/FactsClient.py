@@ -1,0 +1,90 @@
+"""功能：事实服务的唯一客户端，主进程只通过它读写事实，不直接碰文件。
+
+注册参数base_url显式覆盖服务根地址；默认地址/鉴权/超时来自ServiceCatalog，timeout可显式覆盖。
+失败时抛出 RuntimeError，由调用方决定降级；本类不做本地兜底，避免出现第二事实源。
+"""
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import encode_json, decode_json
+from kernel.transport.ServiceTransport import ServiceTransport
+
+
+class FactsClient:
+    """与事实服务通信的唯一入口。"""
+
+    def __init__(self, base_url=None, timeout=None):
+        """base_url为显式源站（测试或旧配置）；timeout为秒，默认只消费目录不自备地址表。"""
+        cfg = ServiceCatalog().get_service('facts') if base_url is None else {
+            'baseURL': base_url, 'timeoutSeconds': 3.0}
+        cfg = {**cfg, 'baseURL': cfg['baseURL'].rstrip('/').removesuffix('/v1')}
+        if timeout is not None:
+            cfg['timeoutSeconds'] = float(timeout)
+        self.transport = ServiceTransport(cfg)
+
+    def presence(self, ttl=None):
+        """ttl为可接受的最大年龄秒数；返回在场事实，失败抛 RuntimeError。"""
+        path = "/v1/facts/presence"
+        if ttl:
+            path += "?ttl=%d" % int(ttl)
+        return self._request("GET", path).get("value") or {}
+
+    def write_presence(self, value, source="unknown"):
+        """value为完整在场结论、source为写入方；整体覆写并返回写入结果。"""
+        reply = self._request("POST", "/v1/facts/presence",
+                              {"value": value or {}, "source": source})
+        return reply.get("value") or {}
+
+    def update_presence_section(self, section, values, source="unknown"):
+        """section为子节名、values为字段；只更新该子节并返回最新事实。"""
+        reply = self._request("POST", "/v1/facts/presence",
+                              {"section": section, "values": values or {}, "source": source})
+        return reply.get("value") or {}
+
+    def listening(self):
+        """无参数；返回监听目标事实。"""
+        return self._request("GET", "/v1/facts/listening").get("value") or {}
+
+    def write_listening(self, value, source="unknown"):
+        """value为完整监听状态；覆写并返回写入结果。"""
+        reply = self._request("POST", "/v1/facts/listening",
+                              {"value": value or {}, "source": source})
+        return reply.get("value") or {}
+
+    def devices(self):
+        """无参数；读取 Facts 服务确认过的终端状态，不直接访问终端数据库。"""
+        reply = self._request("GET", "/v1/facts/devices")
+        if reply.get("service") != "facts" or reply.get("protocol") != 1:
+            raise RuntimeError("终端事实协议版本不匹配")
+        value = reply.get("value")
+        if not isinstance(value, dict) or not isinstance(value.get("devices"), list):
+            raise RuntimeError("终端事实格式无效")
+        return value
+
+    def channel(self, name):
+        """name 为 qq 或 weixin；读取 Facts 服务确认过的通道状态。"""
+        if name not in ("qq", "weixin"):
+            raise ValueError("不支持的通道")
+        reply = self._request("GET", "/v1/facts/channels/" + name)
+        if reply.get("service") != "facts" or reply.get("protocol") != 1:
+            raise RuntimeError("通道事实协议版本不匹配")
+        value = reply.get("value")
+        if not isinstance(value, dict):
+            raise RuntimeError("通道事实格式无效")
+        return value
+
+    def _request(self, method, path, body=None):
+        """method/path/body为请求要素；通信、鉴权和超时由公共传输负责，失败不回落其他地址。"""
+        try:
+            return decode_json(self.transport.request(method, path, encode_json(body)))
+        except (OSError, ValueError) as error:
+            raise RuntimeError("事实服务不可用：" + type(error).__name__)
+
+
+_SHARED = {}
+
+
+def facts_client(base_url=None):
+    """base_url为可选覆盖；返回进程内共享客户端，避免每次请求都新建连接。"""
+    key = base_url or "default"
+    if key not in _SHARED:
+        _SHARED[key] = FactsClient(base_url)
+    return _SHARED[key]
