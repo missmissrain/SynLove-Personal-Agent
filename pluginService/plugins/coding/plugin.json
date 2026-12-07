@@ -10,19 +10,19 @@
       "name": "server_codex", "action": "codex", "resultMode": "mcp",
       "description": "在配置的服务端工作区执行Codex；路径属于服务端。",
       "inputSchema": {"type": "object", "properties": {
-        "action": {"type": "string", "enum": ["run", "cancel", "list_sessions", "stats"]},
+        "action": {"type": "string", "enum": ["run", "start", "status", "cancel", "list_sessions", "stats"]},
         "workspace": {"type": "string"}, "prompt": {"type": "string", "maxLength": 100000},
         "jobId": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
-        "sessionId": {"type": "string"}}, "required": ["action"], "additionalProperties": false}
+        "sessionId": {"type": "string"}, "timeoutSec": {"type": "integer", "minimum": 30, "maximum": 3600}}, "required": ["action"], "additionalProperties": false}
     },
     {
       "name": "server_opencode", "action": "opencode", "resultMode": "mcp",
       "description": "在配置的服务端工作区执行OpenCode或查询会话与统计。",
       "inputSchema": {"type": "object", "properties": {
-        "action": {"type": "string", "enum": ["run", "cancel", "list_sessions", "stats"]},
+        "action": {"type": "string", "enum": ["run", "start", "status", "cancel", "list_sessions", "stats"]},
         "workspace": {"type": "string"}, "prompt": {"type": "string", "maxLength": 100000},
         "jobId": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
-        "sessionId": {"type": "string"}}, "required": ["action"], "additionalProperties": false}
+        "sessionId": {"type": "string"}, "timeoutSec": {"type": "integer", "minimum": 30, "maximum": 3600}}, "required": ["action"], "additionalProperties": false}
     }
   ],
   "skills": [{"name": "usage", "path": "skills/Usage.md", "description": "编码工作区、授权与失败处理"}]

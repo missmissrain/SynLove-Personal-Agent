@@ -30,6 +30,14 @@ class CodexExecutor:
             value = CodingJobRouter(self.root, {**settings, "engine": engine}).cancel_task(job_id, engine)
             return {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}],
                     "isError": False}
+        if action in ("start", "status"):
+            from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
+            settings = self.config.get("dispatch") or self.config
+            router = CodingJobRouter(self.root, {**settings, "engine": engine})
+            value = (router.start_task(args.get("prompt"), args.get("timeoutSec"))
+                     if action == "start" else router.status_task(args.get("jobId"), engine))
+            return {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}],
+                    "isError": False}
         binary = self.config.get("binaries", {}).get(engine) or shutil.which(engine)
         if not binary:
             raise RuntimeError(engine + "未安装或未配置")

@@ -1,0 +1,22 @@
+{
+  "task": "P04",
+  "date": "2026-12-08",
+  "repository": "G:/SynLove/dev/personal-agent",
+  "branch": "update-20261130",
+  "changes": [
+    "coding MCP 新增 start/status 动作",
+    "start 通过 CodingJobRouter 生成持久 jobId 并只提交一次",
+    "status 按回执中的设备与引擎查询，不重新路由或重复提交",
+    "plugin.json 与 Usage.md 同步异步协议"
+  ],
+  "tests": {
+    "CodingPluginTests": "PASS:11",
+    "CodexRoutingTests": "PASS:7",
+    "CheckArchitecture": "PASS:0 violations",
+    "pluginManifestJson": "PASS"
+  },
+  "remaining": [
+    "真实部署环境的异步 CLI 运行验收",
+    "终端与中继服务整体归并仍待 T01"
+  ]
+}

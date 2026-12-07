@@ -4,6 +4,7 @@
 维护源码与补丁均校验SHA256。任务状态保存到runtime/codexDispatch，禁止失联即重复提交。
 """
 import hashlib
+import re
 import json
 import os
 import time
@@ -111,6 +112,67 @@ class CodingJobRouter:
         ident = digest.hexdigest()[:32]
         with closing(ServiceLease(self.home / (ident + ".lock")).acquire()):
             return self.run_locked(ident, prompt, archive, timeout)
+
+    @staticmethod
+    def _validate_job_id(job_id):
+        """job_id 为持久任务标识；校验为 32 位十六进制，避免路径穿越。"""
+        if not isinstance(job_id, str) or not re.fullmatch("[0-9a-f]{32}", job_id):
+            raise ValueError("任务ID无效")
+        return job_id
+
+    def start_task(self, prompt, timeout=None):
+        """prompt 为编码任务提示词；只提交一次异步任务并返回持久 jobId。"""
+        if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 100000:
+            raise ValueError("prompt为空或过长")
+        timeout = min(3600, max(30, int(timeout or self.settings.get("timeoutSec", 900))))
+        engine = self.settings.get("engine") or "codex"
+        if engine not in self.PROTOCOLS:
+            raise ValueError("未知编码引擎")
+        clean = prompt.strip()
+        ident = hashlib.sha256(clean.encode("utf-8")).hexdigest()[:32]
+        receipt = self.home / (ident + ".json")
+        if receipt.exists():
+            return self.status_task(ident, engine)
+        device = self.select_device()
+        kind, _ = self.PROTOCOLS[engine]
+        request = {"action": "start", "jobId": ident, "prompt": clean, "timeoutSec": timeout}
+        record = {"device": device, "engine": engine, "jobId": ident, "submitted": True,
+                  "state": "submission_started", "promptSha256": hashlib.sha256(clean.encode("utf-8")).hexdigest()}
+        self.save_receipt(receipt, record)
+        local = self.local_job(engine) if device is None else None
+        value = (local.run_request(request) if local is not None else
+                 self.gateway.dispatch(device, kind, request, nested=True))
+        if not value.get("ok") and not value.get("pending"):
+            self.save_receipt(receipt, {**record, "state": "failed", "error": value.get("error", "unknown")})
+            raise RuntimeError("编码任务提交失败：" + str(value.get("error", "unknown")))
+        state = value.get("state", "pending" if value.get("pending") else "queued")
+        self.save_receipt(receipt, {**record, "state": state, "requestId": value.get("requestId")})
+        return {"ok": True, "jobId": ident, "device": device or "server", "engine": engine,
+                "state": state, "pending": bool(value.get("pending"))}
+
+    def status_task(self, job_id, engine=None):
+        """job_id 为已提交任务；沿用回执设备和引擎查询状态，不重新提交任务。"""
+        self._validate_job_id(job_id)
+        receipt = self.home / (job_id + ".json")
+        if not receipt.is_file():
+            raise FileNotFoundError("任务不存在：" + job_id)
+        record = json.loads(receipt.read_text(encoding="utf-8"))
+        target_engine = record.get("engine") or engine or self.settings.get("engine") or "codex"
+        if target_engine not in self.PROTOCOLS:
+            raise ValueError("未知编码引擎")
+        if engine is not None and engine != target_engine:
+            raise ValueError("任务引擎与回执不一致")
+        device = record.get("device")
+        local = self.local_job(target_engine) if device is None else None
+        value = self.status_request(device, self.PROTOCOLS[target_engine][0],
+                                   {"action": "status", "jobId": job_id}, local)
+        state = value.get("state", record.get("state", "unknown"))
+        self.save_receipt(receipt, {**record, "state": state, "resultPath": value.get("resultPath"),
+                                    "resultBytes": value.get("resultBytes"), "resultSha256": value.get("resultSha256"),
+                                    "patchPath": value.get("patchPath"), "patchBytes": value.get("patchBytes"),
+                                    "patchSha256": value.get("patchSha256"), "error": value.get("error")})
+        return {"ok": True, "jobId": job_id, "device": device or "server", "engine": target_engine,
+                **value}
 
     def cancel_task(self, job_id, engine=None):
         """job_id 为已提交任务标识；engine 可指定编码引擎，按持久回执取消原设备任务。"""
