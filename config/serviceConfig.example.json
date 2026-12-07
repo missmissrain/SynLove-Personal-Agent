@@ -73,13 +73,10 @@
       "timelineDir": "runtime/timeline",
       "graphDir": "runtime/graph"
     },
-    "state": {
-      "baseURL": "http://127.0.0.1:8798/v1",
+    "facts": {
+      "baseURL": "http://127.0.0.1:8802/v1",
       "management": "managed",
-      "mode": "local",
-      "apiKeyEnv": "SYNLOVE_STATE_API_KEY",
-      "timeoutSeconds": 120,
-      "databasePath": "runtime/weixin-state.db"
+      "timeoutSeconds": 3
     },
     "qqstate": {
       "baseURL": "http://127.0.0.1:8799/v1",

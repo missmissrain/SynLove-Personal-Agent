@@ -49,20 +49,15 @@ def main():
         return terminal.request_json("GET", "/v1/device-observations")
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
-    state_config = catalog.get_service("state")
-    if state_config.get("mode", "local") == "local":
-        state = StateRepository(RuntimePaths(ROOT).state)
-    elif state_config["management"] == "managed":
-        state = StateRepository(ROOT / state_config.get("databasePath", "runtime/weixin-state.db"))
-    else:
-        state = None
-    if state and state_config.get("mode", "local") == "local":
+    local_path = RuntimePaths(ROOT).state
+    state = StateRepository(catalog.weixin_database_path() or local_path)
+    if state.database.path.resolve() == local_path.resolve():
         state.import_legacy_routes(Path(os.environ.get("DSH_WEIXIN_STATE_FILE")
                                         or ROOT / "runtime/weixin-route-state.json"))
     channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(state)}
     def read_lease():
         """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""
-        if state and state.database.path.is_file():
+        if state.database.path.is_file():
             return state.diagnostics().get("lease") or {}
 
     channel_facts["connections"] = ChannelConnections(

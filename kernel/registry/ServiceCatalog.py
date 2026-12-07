@@ -24,7 +24,6 @@ class ServiceCatalog:
         "video": {"port": 8793, "timeoutSeconds": 3600},
         "history": {"port": 8794, "timeoutSeconds": 120},
         "memory": {"port": 8797, "timeoutSeconds": 120},
-        "state": {"port": 8798, "timeoutSeconds": 120},
         "qqstate": {"port": 8799, "timeoutSeconds": 120},
         "session": {"port": 8801, "timeoutSeconds": 120},
         "facts": {"port": 8802, "timeoutSeconds": 3},
@@ -201,11 +200,6 @@ class ServiceCatalog:
                 env["SYNLOVE_QQ_STATE_MODE"] = mode
             if name == 'memory' and 'mode' in service:
                 raise ValueError('memory.mode已退役；记忆只由插件服务持有，数据路径使用timelineDir/graphDir')
-            if name == "state":
-                mode = str(service.get("mode", "local")).strip().lower()
-                if mode not in ("local", "remote"):
-                    raise ValueError("state.mode 只允许 local 或 remote")
-                env["SYNLOVE_STATE_MODE"] = mode
             if name == "session":
                 mode = str(service.get("mode", "local")).strip().lower()
                 if mode not in ("local", "remote"):
@@ -216,6 +210,16 @@ class ServiceCatalog:
         if observation["key"]:
             env["SYNLOVE_OBSERVATION_API_KEY"] = observation["key"]
         env["OPENCODE_SERVER_URL"] = self.get_service("opencode")["baseURL"]
+
+    def weixin_database_path(self):
+        """返回 Facts 的微信账本路径，兼容旧远程状态服务的数据路径。"""
+        path = self.get_service("facts").get("weixinDatabasePath")
+        legacy = self.data["services"].get("state", {})
+        if not path and legacy.get("mode") == "remote":
+            if legacy.get("management", "managed") != "managed" or os.environ.get("SYNLOVE_STATE_BASE_URL"):
+                raise ValueError("旧微信外部状态服务需要在 Facts 宿主指定 weixinDatabasePath")
+            path = legacy.get("databasePath", "runtime/weixin-state.db")
+        return self.root / path if path else None
 
     def observation_settings(self, env=None):
         """env 为启动环境；解析 Facts 观测配置并读取旧配置的数据路径和密钥。"""

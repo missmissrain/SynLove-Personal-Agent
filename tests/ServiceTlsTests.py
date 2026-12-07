@@ -56,4 +56,4 @@ class ServiceTlsTests(unittest.TestCase):
             for name in ("tts", "asr", "llm"):
                 self.assertEqual(env["TEST_" + name.upper()], "test-key")
             self.assertEqual(env["NODE_EXTRA_CA_CERTS"], str(ca.resolve()))
-            self.assertEqual(env["SYNLOVE_STATE_MODE"], "local")
+            self.assertNotIn("SYNLOVE_STATE_MODE", env)

@@ -11,12 +11,29 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 from facts.FactsService import FactsService
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from verification.HttpProbe import HttpProbe
 from verification.Probes.MemoryProbe import MemoryProbe
 
 
 class FactsRuntimeCatalogTests(unittest.TestCase):
     """实际监听参数和探针目标不会再受到第二份登记覆盖。"""
+
+    def test_weixin_path_follows_facts_then_legacy_managed_path(self):
+        """Facts 显式路径优先，旧托管路径仍可读取，外部服务必须配置数据位置。"""
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {"SYNLOVE_STATE_BASE_URL": ""}):
+            root = Path(folder)
+            path = root / "services.json"
+            services = {"state": {"mode": "remote", "databasePath": "legacy.db"}}
+            for expected, override in (("legacy.db", {}), ("facts.db", {"weixinDatabasePath": "facts.db"})):
+                services["facts"] = override
+                path.write_text(json.dumps({"version": 1, "services": services}), encoding="utf-8")
+                self.assertEqual(ServiceCatalog(path, root=root).weixin_database_path(), root / expected)
+            services["facts"] = {}
+            services["state"]["management"] = "external"
+            path.write_text(json.dumps({"version": 1, "services": services}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "weixinDatabasePath"):
+                ServiceCatalog(path, root=root).weixin_database_path()
 
     def test_host_default_port_and_real_probe_follow_same_directory(self):
         """配置端口来自真实随机端口服务；探针三项实际HTTP可达，不访问图谱或时间线。"""
