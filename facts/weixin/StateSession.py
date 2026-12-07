@@ -529,14 +529,14 @@ class StateSession:
         cutoff = int(now if now is not None else time.time() * 1000) - int(max_age)
         cursor = self._db.execute(
             "DELETE FROM outbox WHERE turn IS NULL AND status IN "
-            "('pending','failed_retryable','failed_terminal') AND created_at < ?", (cutoff,))
+            "('pending','failed_retryable','failed_terminal') AND client_id NOT LIKE 'task-%' AND created_at < ?", (cutoff,))
         return cursor.rowcount
 
     def trim_pending_notices(self, session_id, keep=3):
         """session_id 为会话；keep 为最多保留的待发通知数，返回删除数。"""
         cursor = self._db.execute(
             "DELETE FROM outbox WHERE outbound_id IN (SELECT outbound_id FROM outbox "
-            "WHERE session_id=? AND status='pending' AND turn IS NULL "
+            "WHERE session_id=? AND status='pending' AND turn IS NULL AND client_id NOT LIKE 'task-%' "
             "ORDER BY sequence DESC LIMIT -1 OFFSET ?)", (session_id, max(0, int(keep))))
         return cursor.rowcount
 

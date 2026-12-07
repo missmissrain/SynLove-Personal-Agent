@@ -281,6 +281,14 @@ class FactsChannelTests(unittest.TestCase):
             const sent = await client.enqueue_outbox({session_id: 'fixture', user_id: 'user', kind: 'reply', text: 'hello'})
             await client.mark_outbox_sent(sent.outbound_id)
             if ((await client.get_outbox(sent.outbound_id)).status !== 'sent') process.exitCode = 1
+            const task = await client.enqueue_outbox({
+              session_id: 'fixture', user_id: 'user', kind: 'assistant', text: 'done', client_id: 'task-fixture',
+            })
+            await client.enqueue_outbox({session_id: 'fixture', user_id: 'user', kind: 'progress', text: 'old'})
+            if (await client.trim_pending_notices('fixture', 0) !== 1) process.exitCode = 1
+            await client.mark_outbox_failed(task.outbound_id, 'failed_terminal', 'awaiting token')
+            await client.prune_parked_results(1, Date.now() + 86400000)
+            if ((await client.get_outbox(task.outbound_id))?.status !== 'failed_terminal') process.exitCode = 1
         """
         result = subprocess.run([node, "--input-type=module", "-e", code,
                                  f"http://127.0.0.1:{self.service.server.server_port}/v1"],
