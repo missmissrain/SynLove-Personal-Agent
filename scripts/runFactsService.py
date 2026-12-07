@@ -50,12 +50,16 @@ def main():
     channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(ROOT)}
     state_config = catalog.get_service("state")
     state_path = ROOT / state_config.get("databasePath", "runtime/weixin-state.db")
+    state = StateRepository(state_path) if state_config["management"] == "managed" else None
     def read_lease():
         """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""
-        if state_config["management"] == "managed" and state_path.is_file():
-            return StateRepository(state_path).diagnostics().get("lease") or {}
+        if state and state_path.is_file():
+            return state.diagnostics().get("lease") or {}
 
-    channel_facts["connections"] = ChannelConnections(ROOT, read_lease, lambda pid: ProcessProbe.process_alive(pid, strict=True))
+    channel_facts["connections"] = ChannelConnections(
+        ROOT, read_lease, lambda pid: ProcessProbe.process_alive(pid, strict=True),
+        latest_injected=state.latest_injected_at if state else None,
+    )
     observation = ObservationRuntime(ROOT, events=events)
     try:
         observation.start()

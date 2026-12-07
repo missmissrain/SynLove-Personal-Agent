@@ -344,8 +344,8 @@ class ServiceBoundaryTest(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         guard = importlib.import_module("guardService")
         with patch.dict(os.environ, {"SYNLOVE_LLM_BASE_URL": "https://example.invalid/v1"}):
-            with patch.object(guard, "restart_stack") as restart, patch.object(guard, "_preset_evidence", return_value={}):
-                guard.check_semantic_health()
+            with patch.object(guard, "restart_stack") as restart:
+                guard.check_semantic_health({})
                 self.assertIsNone(guard._health["gemma_ok"])
                 restart.assert_not_called()
 

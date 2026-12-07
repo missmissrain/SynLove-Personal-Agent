@@ -282,87 +282,16 @@ def check_gemma_alive():
     return True
 
 
-def check_semantic_health():
-    """语义级巡检：从**真实流量**推断「欣爱现在能不能起来」，不制造假会话。
-
-    为什么不再用 `/admin/reload-preset` 定时探活：那个接口会真的创建一个探针 Agent
-    再释放。每 10 分钟建一次会话，既浪费又干扰（会话列表被污染、可能撞上正在进行的
-    对话）。**探活不应该产生业务副作用。**
-
-    改成纯观察：既有的证据链已经足够判断——
-      正常证据：探针日志里的 `agent.created` / `agent.resumed`，或 `delivery` 里
-                最近一条 `status=injected`（消息成功交给模型，说明会话建起来了）
-      故障证据：`qq.handle_failed`（preset 挂载失败/会话创建失败）、`preset.reload_failed`
-    比较两边最近的时间戳即可。没人发消息时结论是「未验证」而不是假绿。
-
-    Gemma 仍然每轮 GET /health（纯读，无副作用）。
-    """
-    _health.update(_preset_evidence())
+def check_semantic_health(channel_state):
+    """channel_state 为 Facts 快照，汇总会话判定及模型探活。"""
+    _health.update(channel_state.get("preset") or {
+        "preset_ok": None, "preset_at": 0, "preset_detail": "事实服务暂不可用",
+    })
     gemma_ok = check_gemma_alive()
     _health["gemma_ok"] = gemma_ok
     _health["gemma_at"] = time.time()
     if gemma_ok is False and _gemma_failures >= 2:
         restart_stack(f"Gemma 连续 {_gemma_failures} 次探活失败")
-
-
-def _preset_evidence():
-    """从探针日志与状态库推断 preset 健康度。
-
-    返回 {'preset_ok': True|False|None, 'preset_detail': str, 'preset_at': float}。
-    None 表示"这段时间没有足够证据"，心跳会如实说「未验证」。
-    """
-    good_at = 0.0
-    good_what = ""
-    bad_at = 0.0
-    bad_what = ""
-
-    probe = ROOT / "runtime" / "weixin-probe.log"
-    if probe.is_file():
-        try:
-            lines = probe.read_text(encoding="utf-8", errors="replace").splitlines()[-4000:]
-        except OSError:
-            lines = []
-        for line in lines:
-            try:
-                record = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            event = str(record.get("event") or "")
-            at = str(record.get("at") or "")
-            try:
-                ts = datetime.datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
-            except ValueError:
-                continue
-            if event in ("agent.created", "agent.resumed"):
-                if ts > good_at:
-                    good_at, good_what = ts, event
-            elif event == "preset.reload_failed" or (
-                event in ("qq.handle_failed", "admin.failed")
-                and any(word in str(record.get("error") or "").lower()
-                        for word in ("preset", "failed to mount", "failed to load"))
-            ):
-                if ts > bad_at:
-                    bad_at, bad_what = ts, event
-
-    # 消息成功交给模型，同样证明"会话能建、链路能用"
-    if STATE_DB.is_file():
-        try:
-            injected = STATE_REPOSITORY.latest_injected_at()
-            if injected:
-                injected_at = float(injected) / 1000
-                if injected_at > good_at:
-                    good_at, good_what = injected_at, "最近一条入站已交给模型"
-        except Exception:
-            pass
-
-    if bad_at and bad_at > good_at:
-        return {"preset_ok": False, "preset_at": bad_at,
-                "preset_detail": f"{bad_what}（{datetime.datetime.fromtimestamp(bad_at):%m-%d %H:%M}）"}
-    if good_at and time.time() - good_at < 6 * 3600:
-        return {"preset_ok": True, "preset_at": good_at,
-                "preset_detail": f"{good_what}（{datetime.datetime.fromtimestamp(good_at):%m-%d %H:%M}）"}
-    return {"preset_ok": None, "preset_at": good_at,
-            "preset_detail": "最近 6 小时没有入站，无法验证（不制造假会话去探）"}
 
 
 def check_outbound_health(channel_state):
@@ -520,7 +449,7 @@ def guard_once():
     clear_dead_lease()
     check_rsshub()
     channel_state = check_channel_health()
-    check_semantic_health()
+    check_semantic_health(channel_state)
     check_outbound_health(channel_state)
     check_inbound_failures()
     check_self_healing()

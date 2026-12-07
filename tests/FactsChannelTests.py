@@ -102,16 +102,18 @@ class FactsChannelTests(unittest.TestCase):
                              "data": {"pid": os.getpid(), "expires_at": expiry}})
             connections.probe.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
+        unknown_preset = http.request_json("GET", path)["value"]["preset"]
+        self.assertIsNone(unknown_preset["preset_ok"])
         publish("poll.idle", "gateway READY")
         self.assertEqual(http.request_json("GET", path)["value"],
-                         {"weixin": "connected", "qq": "connected", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False})
+                         {"weixin": "connected", "qq": "connected", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False, "preset": unknown_preset})
         publish("poll.auth_required", "gateway 断开")
         self.assertEqual(http.request_json("GET", path)["value"],
-                         {"weixin": "auth", "qq": "reconnecting", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False})
+                         {"weixin": "auth", "qq": "reconnecting", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False, "preset": unknown_preset})
         publish("poll.idle")
         lease["heartbeat_at"] -= 300_000
         self.assertEqual(http.request_json("GET", path)["value"],
-                         {"weixin": "offline", "qq": "unknown", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False})
+                         {"weixin": "offline", "qq": "unknown", "qqRecovery": "", "weixinStalledSince": None, "turnInFlight": False, "preset": unknown_preset})
         publish("poll.idle", expiry=(time.time() - 120) * 1000)
         self.assertEqual(self.client.channel("connections")["qqRecovery"], "QQ 协议心跳已过期")
         connections.paths.qq_lock.write_text("0", encoding="utf-8")
@@ -148,6 +150,11 @@ class FactsChannelTests(unittest.TestCase):
         with connections.probe.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"event": "turn.done", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
         self.assertFalse(self.client.channel("connections")["turnInFlight"])
+        with connections.probe.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"event": "preset.reload_failed", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
+        self.assertIs(self.client.channel("connections")["preset"]["preset_ok"], False)
+        connections.latest_injected = lambda: time.time() * 1000
+        self.assertIs(self.client.channel("connections")["preset"]["preset_ok"], True)
 
     def test_invalid_channel_rejected_before_http(self):
         """name 为未知通道时立即拒绝，避免形成隐式事实源。"""

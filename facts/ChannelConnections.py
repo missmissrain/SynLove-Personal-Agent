@@ -13,14 +13,16 @@ PROBE_TYPES = {
     "turn.begin": "turnStarted", "turn.start": "turnStarted",
     "turn.done": "turnFinished", "turn.end": "turnFinished",
     "poll.network_error": "weixinNetwork", "poll.long_poll_timeout": "weixinNetwork",
+    "agent.created": "presetReady", "agent.resumed": "presetReady", "preset.reload_failed": "presetFailed",
 }
 
 class ChannelConnections:
     """在 Facts 内合并租约、网关进程与最近探针，向界面发布连接结论。"""
 
-    def __init__(self, root, lease, alive):
-        """root 为项目路径，lease 读取微信租约，alive 检查指定进程是否存活。"""
+    def __init__(self, root, lease, alive, latest_injected=None):
+        """root 为项目路径，lease 读取租约，alive 检查进程，latest_injected 可读取最近注入时间。"""
         self.root, self.lease, self.alive = Path(root), lease, alive
+        self.latest_injected = latest_injected
         self.paths = RuntimePaths(root)
         self.probe = Path(os.environ.get("DSH_WEIXIN_PROBE_LOG") or self.root / "runtime/weixin-probe.log")
 
@@ -47,6 +49,10 @@ class ChannelConnections:
                 row = json.loads(line)
                 event = row.get("event", "")
                 channels = [PROBE_TYPES[event]] if event in PROBE_TYPES else []
+                if event in ("qq.handle_failed", "admin.failed") and any(
+                    word in str(row.get("error") or "").lower() for word in ("preset", "failed to mount", "failed to load")
+                ):
+                    channels.append("presetFailed")
                 if row.get("scope") == "ingress" and event.startswith("poll."):
                     channels.append("weixin")
                 if channels:
@@ -57,6 +63,24 @@ class ChannelConnections:
             except (ValueError, TypeError, AttributeError, KeyError):
                 continue
         return latest
+
+    def _preset(self, evidence, now):
+        """evidence 为最近探针，now 为当前秒数。返回会话建立能力的事实。"""
+        good_at, good = evidence.get("presetReady", (0, {}))
+        bad_at, bad = evidence.get("presetFailed", (0, {}))
+        try:
+            injected_at = (self.latest_injected() or 0) / 1000 if self.latest_injected else 0
+        except (OSError, RuntimeError, ValueError):
+            injected_at = 0
+        if injected_at > good_at:
+            good_at, good = injected_at, {"event": "最近一条入站已交给模型"}
+        if bad_at > good_at:
+            return {"preset_ok": False, "preset_at": bad_at,
+                    "preset_detail": f"{bad['event']}（{datetime.fromtimestamp(bad_at):%m-%d %H:%M}）"}
+        if good_at and now - good_at < 6 * 3600:
+            return {"preset_ok": True, "preset_at": good_at,
+                    "preset_detail": f"{good['event']}（{datetime.fromtimestamp(good_at):%m-%d %H:%M}）"}
+        return {"preset_ok": None, "preset_at": good_at, "preset_detail": "最近 6 小时没有可验证的入站"}
 
     def _qq_recovery(self, pid, health, now):
         """pid 为网关登记进程，health 为协议心跳，now 为当前秒数。"""
@@ -126,4 +150,5 @@ class ChannelConnections:
         began = evidence.get("turnStarted", (0, None))[0]
         ended = evidence.get("turnFinished", (0, None))[0]
         return {"weixin": wx, "qq": qq, "qqRecovery": recovery, "weixinStalledSince": stalled,
-                "turnInFlight": began > ended and 0 <= now - began <= 45 * 60}
+                "turnInFlight": began > ended and 0 <= now - began <= 45 * 60,
+                "preset": self._preset(evidence, now)}
