@@ -195,6 +195,29 @@ class FactsChannelTests(unittest.TestCase):
         self.assertEqual(self.client.maintain_weixin("debug", False)["delivery"], 1)
         self.assertEqual(self.client.maintain_weixin("debug", True)["delivery"], 0)
 
+    def test_inbound_audit_cli_reads_facts_http(self):
+        """命令行经真实 HTTP 获取审计结果和探针间隔。"""
+        from io import StringIO
+        from unittest.mock import patch
+        from facts.weixin.StateRepository import StateRepository
+        from tools import inboundAudit
+        repo = StateRepository(self.root / "audit.db")
+        now = time.time()
+        with repo.session() as state:
+            state._db.execute("INSERT INTO delivery(delivery_id,user_id,status,received_at) VALUES(?,?,?,?)",
+                              ("audit", "fixture-user", "injected", int(now * 1000)))
+        connections = ChannelConnections(self.root, lambda: None, lambda pid: False, repository=repo)
+        connections.probe.write_text("".join(
+            json.dumps({"event": "poll.idle", "at": datetime.fromtimestamp(stamp, timezone.utc).isoformat()}) + "\n"
+            for stamp in (now - 800, now)
+        ), encoding="utf-8")
+        self.service.channel_facts["connections"] = connections
+        with patch.object(inboundAudit, "FactsClient", return_value=self.client), patch("sys.stdout", new_callable=StringIO) as output:
+            self.assertEqual(inboundAudit.main(["--hours", "1", "--json", "--probe"]), 0)
+            result = json.loads(output.getvalue())
+        self.assertEqual(result["summary"]["status"], {"injected": 1})
+        self.assertIn("13", result["gaps"][0])
+
     def test_collectors_do_not_modify_sources(self):
         """无参数；采集器只读，不改变队列和微信表内容。"""
         before = (self.root / "runtime/dsh/qq-outbox.json").read_text(encoding="utf-8")

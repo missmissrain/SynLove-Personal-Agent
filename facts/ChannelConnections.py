@@ -34,20 +34,25 @@ class ChannelConnections:
         except (OSError, ValueError):
             return {}
 
-    def _evidence(self):
-        """从日志尾部最多读取 8MiB，按时间选取最后完整记录。"""
-        latest = {}
-        try:
-            with self.probe.open("rb") as stream:
-                start = max(0, stream.seek(0, 2) - 8 * 1024 * 1024)
-                stream.seek(start)
-                lines = stream.read(8 * 1024 * 1024).split(b"\n")
-        except OSError:
-            return latest
+    def _probe_rows(self):
+        """读取最近 8 MiB 完整记录，并统一解析时间。"""
+        with self.probe.open("rb") as stream:
+            start = max(0, stream.seek(0, 2) - 8 * 1024 * 1024)
+            stream.seek(start)
+            lines = stream.read(8 * 1024 * 1024).split(b"\n")
         for line in lines[bool(start):-1]:
             try:
                 row = json.loads(line)
-                event = row.get("event", "")
+                yield datetime.fromisoformat(row["at"].replace("Z", "+00:00")).timestamp(), row
+            except (ValueError, TypeError, AttributeError, KeyError):
+                continue
+
+    def _evidence(self):
+        """按时间选取各类探针的最近记录。"""
+        latest = {}
+        try:
+            for stamp, row in self._probe_rows():
+                event = str(row.get("event") or "")
                 channels = [PROBE_TYPES[event]] if event in PROBE_TYPES else []
                 if event in ("qq.handle_failed", "admin.failed") and any(
                     word in str(row.get("error") or "").lower() for word in ("preset", "failed to mount", "failed to load")
@@ -55,14 +60,69 @@ class ChannelConnections:
                     channels.append("presetFailed")
                 if row.get("scope") == "ingress" and event.startswith("poll."):
                     channels.append("weixin")
-                if channels:
-                    stamp = datetime.fromisoformat(row["at"].replace("Z", "+00:00")).timestamp()
-                    for channel in channels:
-                        if stamp >= latest.get(channel, (0, None))[0]:
-                            latest[channel] = (stamp, row)
-            except (ValueError, TypeError, AttributeError, KeyError):
-                continue
+                for channel in channels:
+                    if stamp >= latest.get(channel, (0, None))[0]:
+                        latest[channel] = (stamp, row)
+        except OSError:
+            pass
         return latest
+
+    def audit(self, hours, include_probe):
+        """hours 为统计窗口，include_probe 控制是否查询断连证据。"""
+        since = time.time() - hours * 3600
+        summary = (self.repository.audit_delivery(int(since * 1000)) if self.repository
+                   else {"total": 0, "status": {}, "failures": [], "oldest": None, "newest": None})
+        return {"summary": summary, "gaps": self._probe_gaps(since) if include_probe else []}
+
+    def _probe_gaps(self, since) -> list[str]:
+        """从探针日志里找链路中断的证据（QQ 网关断开、微信长轮询停摆）。
+
+        since 为起始秒数。返回人读的描述列表（空表示没发现异常）。
+        """
+        if not self.probe.is_file():
+            return ["探针日志不存在，无法判断链路有没有停过"]
+
+        findings = []
+        last_poll = 0.0
+        recycle = 0          # 平台要求的正常保活重连（op=7，每小时一次）
+        abnormal = 0         # 非预期的断开（网络错误、1006 等）
+        pending_recycle = False
+
+        for ts, record in self._probe_rows():
+            if ts < since:
+                continue
+            event = str(record.get("event") or "")
+            if event.startswith("poll."):
+                if last_poll:
+                    gap = ts - last_poll
+                    if gap > 600:                     # 长轮询正常 20 秒一次，超过 10 分钟就是停过
+                        findings.append(
+                            f"{datetime.fromtimestamp(last_poll).strftime('%H:%M:%S')} → "
+                            f"{datetime.fromtimestamp(ts).strftime('%H:%M:%S')} 微信长轮询停了 {gap / 60:.0f} 分钟")
+                last_poll = ts
+            elif event == "qq.gateway":
+                data = record.get("data")
+                if not isinstance(data, dict):
+                    continue
+                message = str(data.get("message") or "")
+                if "op=7" in message:
+                    pending_recycle = True            # 平台主动要求重连，属于正常保活
+                    continue
+                if "断开" in message or "失败" in message:
+                    if pending_recycle:
+                        recycle += 1
+                        pending_recycle = False
+                    else:
+                        abnormal += 1
+
+        if abnormal:
+            findings.append(f"QQ 网关**异常**断开 {abnormal} 次（不是平台保活，断线期间平台不补发，那段时间可能漏消息）")
+        if recycle:
+            findings.append(f"（参考）QQ 网关正常保活重连 {recycle} 次 —— 平台每小时要求一次，属正常，不算漏消息）")
+        if last_poll and time.time() - last_poll > 300:
+            findings.append(f"微信长轮询已经 {int(time.time() - last_poll)} 秒没有动静（链路可能停摆）")
+        return findings
+
 
     def _preset(self, evidence, now):
         """evidence 为最近探针，now 为当前秒数。返回会话建立能力的事实。"""

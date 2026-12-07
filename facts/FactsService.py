@@ -69,6 +69,8 @@ class FactsService:
                 """无参数；读取事实或健康状态。"""
                 parsed = split_url(self.path)
                 query = query_values(parsed.query)
+                if parsed.path == "/v1/facts/channels/inbound-audit":
+                    return self._channel_operation("audit", query)
                 action = {"/v1/facts/observations": "list", "/v1/facts/observations/detail": "detail",
                           "/v1/facts/observations/trends": "trends", "/v1/facts/usage": "usage", "/v1/facts/logs": "logs"}.get(parsed.path)
                 if action:
@@ -144,23 +146,11 @@ class FactsService:
                 if parsed.path == "/v1/facts/observations/events":
                     return self._append_observation(body)
                 if parsed.path == "/v1/facts/channels/weixin/maintenance":
-                    host = self.headers.get("Host", "").split(":")[0].lower()
-                    if (self.client_address[0] != "127.0.0.1" or host not in ("127.0.0.1", "localhost")
-                            or self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site")):
-                        return self._reply(403, {"ok": False, "error": "微信维护仅允许本机服务调用"})
-                    collector = service.channel_facts.get("connections")
-                    if collector is None:
-                        return self._reply(503, {"ok": False, "error": "微信维护未装配"})
                     if body and (set(body) != {"cleanup", "preview"}
                                  or body["cleanup"] not in ("nonterminal", "debug")
                                  or not isinstance(body["preview"], bool)):
                         return self._reply(400, {"ok": False, "error": "微信清理参数无效"})
-                    try:
-                        value = collector.maintain_weixin(**body)
-                    except Exception as error:
-                        LOG.warning("微信维护失败：%s", type(error).__name__)
-                        return self._reply(503, {"ok": False, "error": "微信维护失败"})
-                    return self._reply(200, {"ok": True, "service": "facts", "protocol": 1, "value": value})
+                    return self._channel_operation("maintenance", body)
                 if parsed.path == "/v1/facts/observations/score":
                     return self._observation("score", body)
                 source = str(body.get("source") or "api")[:40]
@@ -184,6 +174,31 @@ class FactsService:
                         return self._reply(503, {"ok": False, "error": "看门狗未装配"})
                     return self._reply(200, {"ok": True, "value": watchdog.check_once()})
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
+
+            def _channel_operation(self, action, args):
+                """action 指定本机通道审计或维护，args 为对应的已解析参数。"""
+                host = self.headers.get("Host", "").split(":")[0].lower()
+                if (self.client_address[0] != "127.0.0.1" or host not in ("127.0.0.1", "localhost")
+                        or self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site")):
+                    return self._reply(403, {"ok": False, "error": "仅允许本机服务调用"})
+                collector = service.channel_facts.get("connections")
+                if collector is None:
+                    return self._reply(503, {"ok": False, "error": "通道事实未装配"})
+                try:
+                    if action == "audit":
+                        hours = float(args.get("hours", ["24"])[0])
+                        probe = args.get("probe", ["0"])[0]
+                        if not 0 < hours <= 24 * 365 or probe not in ("0", "1"):
+                            raise ValueError("审计参数无效")
+                        value = collector.audit(hours, probe == "1")
+                    else:
+                        value = collector.maintain_weixin(**args)
+                except ValueError:
+                    return self._reply(400, {"ok": False, "error": "通道参数无效"})
+                except Exception as error:
+                    LOG.warning("通道操作失败：%s", type(error).__name__)
+                    return self._reply(503, {"ok": False, "error": "通道操作失败"})
+                return self._reply(200, {"ok": True, "service": "facts", "protocol": 1, "value": value})
 
             def _append_observation(self, body):
                 """body.record 为脱敏观测。接收专用密钥认证的写入。"""

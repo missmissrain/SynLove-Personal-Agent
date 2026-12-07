@@ -70,6 +70,13 @@ class FactsClient:
         body = {} if cleanup is None else {"cleanup": cleanup, "preview": preview}
         return self._channel_value(self._request("POST", "/v1/facts/channels/weixin/maintenance", body))
 
+    def inbound_audit(self, hours, include_probe=False):
+        """hours 为统计小时数，include_probe 控制是否附带断连证据。"""
+        if not 0 < hours <= 24 * 365:
+            raise ValueError("审计窗口须大于零且不超过一年")
+        path = f"/v1/facts/channels/inbound-audit?hours={float(hours)}&probe={int(bool(include_probe))}"
+        return self._channel_value(self._request("GET", path))
+
     def _channel_value(self, reply):
         """reply 为 Facts HTTP 回执，校验协议并提取通道事实。"""
         if reply.get("service") != "facts" or reply.get("protocol") != 1:
