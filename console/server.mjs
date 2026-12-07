@@ -1168,69 +1168,6 @@ function set_preset_row_disabled(text, id, disabled) {
   return lines.join('\n')
 }
 
-/** 模型 id → 定价（从 providers 里找）。 */
-function pricing_index(cfg) {
-  const index = {}
-  for (const provider of Object.values(cfg.providers ?? {})) {
-    for (const model of provider.models ?? []) {
-      if (model.pricing) index[model.id] = model.pricing
-    }
-  }
-  return index
-}
-
-/** 聚合 llm-probe.log 的 token 用量。 */
-function usage_summary(days) {
-  const path = LOGS.llm.path
-  if (!existsSync(path)) return { days: [], total: {}, by_model: [] }
-  const cfg = read_json(join(CONFIG, 'modelConfig.json'), { providers: {} })
-  const prices = pricing_index(cfg)
-  const since = Date.now() - days * 24 * 3600_000
-
-  const by_day = {}
-  const by_model = {}
-  const total = { input: 0, output: 0, cacheRead: 0, totalTokens: 0, calls: 0, cost: 0 }
-
-  for (const line of readFileSync(path, 'utf8').split('\n')) {
-    if (line === '' || !line.includes('"usage"')) continue
-    let d
-    try { d = JSON.parse(line) } catch { continue }
-    if (d.kind !== 'event' || d.type !== 'done' || d.usage === undefined) continue
-    const at = Date.parse(d.at)
-    if (Number.isFinite(at) && at < since) continue
-    const date = (d.at ?? '').slice(0, 10)
-    const usage = d.usage
-    const price = prices[d.model]
-    // 成本按定价表估算（元/M token）；没有定价就不算，避免编造。
-    // 豆包是**按总输入长度分档**计价，所以支持 tiers：取"输入 token 落在哪一档"。
-    let cost = 0
-    if (price) {
-      const tiers = Array.isArray(price.tiers) ? price.tiers : []
-      const tier = tiers.find(item => (usage.input ?? 0) <= (item.maxInputTokens ?? Infinity)) ?? tiers.at(-1)
-      const rate = tier ?? price
-      cost = ((usage.input ?? 0) * (rate.input ?? 0)
-        + (usage.cacheRead ?? 0) * (rate.cacheRead ?? rate.input ?? 0)
-        + (usage.output ?? 0) * (rate.output ?? 0)) / 1_000_000
-    }
-    const day = by_day[date] ??= { date, input: 0, output: 0, cacheRead: 0, totalTokens: 0, calls: 0, cost: 0 }
-    const model = by_model[d.model] ??= { model: d.model, input: 0, output: 0, cacheRead: 0, totalTokens: 0, calls: 0, cost: 0, priced: Boolean(price) }
-    for (const target of [day, model, total]) {
-      target.input += usage.input ?? 0
-      target.output += usage.output ?? 0
-      target.cacheRead += usage.cacheRead ?? 0
-      target.totalTokens += usage.totalTokens ?? 0
-      target.calls += 1
-      target.cost += cost
-    }
-  }
-
-  return {
-    days: Object.values(by_day).sort((a, b) => a.date.localeCompare(b.date)),
-    by_model: Object.values(by_model).sort((a, b) => b.totalTokens - a.totalTokens),
-    total,
-  }
-}
-
 // ── API ─────────────────────────────────────────────────────────────────────
 
 const api = {
@@ -1852,9 +1789,6 @@ const api = {
     return { name: entry.name, path: entry.path, ...result }
   },
 
-  usage(days) {
-    return usage_summary(days)
-  },
 }
 
 /**
@@ -2033,7 +1967,6 @@ export const server = createServer((req, res) => {
         case '/api/persona': return void send(api.persona(url.searchParams.get('role') ?? 'presenter'))
         case '/api/tools': return void send(api.tools())
         case '/api/logs': return void send(api.logs(url.searchParams.get('name') ?? 'probe', Number(url.searchParams.get('lines') ?? 200)))
-        case '/api/usage': return void send(api.usage(Number(url.searchParams.get('days') ?? 7)))
         case '/api/heartbeat': return void send(heartbeat.snapshot())
         case '/api/avatar/actions': return void send(avatar_actions.snapshot())
         case '/api/backend': return void send({ ok: true, config: read_backend_service_config(), hasApiKey: Boolean(read_secrets().backendService?.apiKey),

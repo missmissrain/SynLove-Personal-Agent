@@ -21,6 +21,16 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
   await writeFile(join(root, 'runtime', 'observations.jsonl'), JSON.stringify({
     traceId, spanId, kind: 'model', phase: 'end', status: 'ok', at: new Date().toISOString(), model: 'fake',
   }) + '\n')
+  const probePath = join(root, 'runtime', 'llm-probe.log')
+  const probeUsage = { kind: 'event', type: 'done', model: 'fake',
+    usage: { input: 10, cacheRead: 5, output: 3, totalTokens: 18 } }
+  await writeFile(probePath, [
+    { ...probeUsage, at: new Date().toISOString() },
+    { ...probeUsage, at: '2000-01-01T00:00:00Z' },
+  ].map(JSON.stringify).join('\n') + '\n')
+  await writeFile(join(root, 'config', 'modelConfig.json'), JSON.stringify({
+    providers: { test: { models: [{ id: 'fake', pricing: { input: 1, cacheRead: 0.25, output: 2 } }] } },
+  }))
   const facts = await start_facts(root)
   const routes = new ObservationRoutes(facts, 'http://127.0.0.1:3082')
   const server = createServer((req, res) => {
@@ -31,6 +41,11 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
   const body = JSON.stringify({ traceId, spanId, score: 4, note: '真实 HTTP 评分' })
   const post = (headers, text = body) => fetch(`${base}/api/observations/score`, { method: 'POST', headers, body: text })
   try {
+    const usageResponse = await fetch(base + '/api/usage?days=7')
+    assert.equal(usageResponse.status, 200)
+    assert.deepEqual((await usageResponse.json()).total, {
+      input: 10, output: 3, cacheRead: 5, totalTokens: 18, calls: 1, cost: 17.25 / 1_000_000,
+    })
     assert.equal((await fetch(`${base}/api/observations`)).status, 200)
     assert.equal((await fetch(`${base}/api/observations/trends`)).status, 200)
     assert.equal((await fetch(`${base}/api/observations/detail?traceId=invalid`)).status, 400)
@@ -61,6 +76,7 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
     })).status, 403)
     await facts.close()
     assert.equal((await fetch(base + '/api/observations')).status, 503)
+    assert.equal((await fetch(base + '/api/usage')).status, 503)
     const restarted = await start_facts(root)
     try {
       const result = await restarted.request('GET', '/v1/facts/observations/detail?traceId=' + traceId)

@@ -19,7 +19,7 @@ export class ObservationRoutes {
 
   /** 参数 req/res/url：HTTP 请求、响应、解析地址；返回是否属于本模块的接口。 */
   handle(req, res, url) {
-    if (!['/api/observations', '/api/observations/detail', '/api/observations/trends', '/api/observations/score'].includes(url.pathname)) return false
+    if (!['/api/observations', '/api/observations/detail', '/api/observations/trends', '/api/observations/score', '/api/usage'].includes(url.pathname)) return false
     const path = url.pathname.replace('/api/', '/v1/facts/') + url.search
     const forward = body => this.client.request(req.method, path, body)
       .then(reply => this.send(res, reply.status, reply.value))
