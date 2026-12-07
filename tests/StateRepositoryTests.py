@@ -20,6 +20,22 @@ class StateRepositoryTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         return StateRepository(Path(tmp.name) / "state.sqlite")
 
+    def test_legacy_route_import_is_atomic_and_once(self):
+        """旧 JSON 导入保留游标和已处理记录，损坏时回滚。"""
+        repo = self._repo()
+        legacy = repo.database.path.with_suffix(".json")
+        legacy.write_text('{"sessions":{"u":"s"},"cursor":"old","deliveries":[1]}', encoding="utf-8")
+        with self.assertRaises(ValueError):
+            repo.import_legacy_routes(legacy)
+        legacy.write_text('{"sessions":{"u":"s"},"cursor":"old","deliveries":["d"]}', encoding="utf-8")
+        self.assertTrue(repo.import_legacy_routes(legacy))
+        self.assertFalse(repo.import_legacy_routes(legacy))
+        with repo.session() as state:
+            self.assertEqual(state.get_cursor(), "old")
+            self.assertEqual(state.get_session("u"), "s")
+            self.assertEqual(state.get_delivery("d")["status"], "injected")
+        self.assertEqual(len(list(legacy.parent.glob("*.migrated-*"))), 1)
+
     def test_schema_is_idempotent(self):
         """无参数；反复初始化不清除旧库中已持久化的路由。"""
         repo = self._repo()

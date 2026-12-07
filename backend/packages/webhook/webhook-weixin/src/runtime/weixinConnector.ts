@@ -42,7 +42,6 @@ import { OutboundCoordinator } from '../coordination/outboundCoordinator.ts'
 import { ReplyAggregator } from '../reply/replyAggregator.ts'
 import { HarnessSessionHost, type WeixinAttachmentStore } from '../session/weixinSessionHost.ts'
 import { VoiceTurnBridge } from '../voice/VoiceTurnBridge.ts'
-import { migrate_legacy_route_state } from '../state/migrateLegacyRouteState.ts'
 import { MemoryRemoteClient } from '../memory/memoryRemoteClient.ts'
 import { register_timeline_tools } from '../memory/timelineTools.ts'
 import { register_graph_tools } from '../memory/graphTools.ts'
@@ -80,7 +79,7 @@ import { start_timeline_scheduler, type TimelineScheduler } from '../memory/time
 import { set_shared_memory } from '../memory/sharedMemory.ts'
 import type { TimelineAttachment, TimelineEntry } from '../memory/timelineTypes.ts'
 import type { NormalizedMedia, NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
-import { INFLIGHT_TURN_PREFIX, WeixinStateStore } from '../state/weixinStateStore.ts'
+import { INFLIGHT_TURN_PREFIX } from '../state/weixinStateStore.ts'
 import { StateRemoteClient } from '../state/stateRemoteClient.ts'
 import { TurnContextStore } from '../state/turnContextStore.ts'
 import { WeixinIngress } from '../transport/weixinIngress.ts'
@@ -311,21 +310,7 @@ export class WeixinConnector {
       }),
       ctx.on('session/disposed', session => { ObservationRecorder.forget_session(String(session.id)) }),
     ]
-    const db_path = options.state_db ?? join(join(process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? '.', '.dsh')), 'weixin-state.db')
-    const remote_state = process.env.SYNLOVE_STATE_MODE === 'remote'
-    this.store = remote_state
-      ? new StateRemoteClient()
-      : new WeixinStateStore({ path: db_path })
-    if (!remote_state) {
-      // 阶段 5：把旧 JSON 路由状态迁移进 SQLite（只在目标库为空时执行；失败 fail closed）。
-      // 旧文件保持只读，迁移会先复制一份 .migrated-<时间戳> 副本。
-      const legacy_path = options.state_file
-        ?? join(process.env.DSH_WEIXIN_STATE_FILE ?? join(process.cwd(), 'runtime', 'weixin-route-state.json'))
-      const migration = migrate_legacy_route_state(this.store, legacy_path)
-      probe('lifecycle', 'migration.result', { ...migration })
-    } else {
-      probe('lifecycle', 'state.remote', { base_url: process.env.SYNLOVE_FACTS_BASE_URL ?? 'default' })
-    }
+    this.store = new StateRemoteClient()
     this.turn_context = new TurnContextStore(this.store)
     // 时间线和图谱只通过统一记忆服务访问；没有目录地址时显式失败，不创建本地仓储。
     const timeline_enabled = process.env.DSH_TIMELINE_ENABLED !== '0'
@@ -585,7 +570,7 @@ export class WeixinConnector {
       record_entry: entry => this.record_timeline(entry),
     })
     probe('lifecycle', 'connector.constructed', {
-      db_path, preset: options.agent_preset ?? '(default)', workspace: options.workspace_path,
+      preset: options.agent_preset ?? '(default)', workspace: options.workspace_path,
     })
   }
 

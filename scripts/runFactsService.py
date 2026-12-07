@@ -1,5 +1,6 @@
 """启动事实层微服务。参数：无。由计划任务 SynLove-FactsService 调用。"""
 
+import os
 import sys
 import threading
 from pathlib import Path
@@ -55,6 +56,9 @@ def main():
         state = StateRepository(ROOT / state_config.get("databasePath", "runtime/weixin-state.db"))
     else:
         state = None
+    if state and state_config.get("mode", "local") == "local":
+        state.import_legacy_routes(Path(os.environ.get("DSH_WEIXIN_STATE_FILE")
+                                        or ROOT / "runtime/weixin-route-state.json"))
     channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(state)}
     def read_lease():
         """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""

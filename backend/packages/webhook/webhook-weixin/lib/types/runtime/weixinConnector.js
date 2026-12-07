@@ -19,7 +19,6 @@ import { OutboundCoordinator } from '../coordination/outboundCoordinator.js';
 import { ReplyAggregator } from '../reply/replyAggregator.js';
 import { HarnessSessionHost } from '../session/weixinSessionHost.js';
 import { VoiceTurnBridge } from '../voice/VoiceTurnBridge.js';
-import { migrate_legacy_route_state } from '../state/migrateLegacyRouteState.js';
 import { MemoryRemoteClient } from '../memory/memoryRemoteClient.js';
 import { register_timeline_tools } from '../memory/timelineTools.js';
 import { register_graph_tools } from '../memory/graphTools.js';
@@ -46,7 +45,7 @@ import { create_memory_model } from '../memory/memoryModel.js';
 import { GraphModel } from '../memory/GraphModel.js';
 import { start_timeline_scheduler } from '../memory/timelineScheduler.js';
 import { set_shared_memory } from '../memory/sharedMemory.js';
-import { INFLIGHT_TURN_PREFIX, WeixinStateStore } from '../state/weixinStateStore.js';
+import { INFLIGHT_TURN_PREFIX } from '../state/weixinStateStore.js';
 import { StateRemoteClient } from '../state/stateRemoteClient.js';
 import { TurnContextStore } from '../state/turnContextStore.js';
 import { WeixinIngress } from '../transport/weixinIngress.js';
@@ -156,22 +155,7 @@ export class WeixinConnector {
                 ObservationRecorder.forget_session(String(session.id));
             })
         ];
-        const db_path = options.state_db ?? join(join(process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? '.', '.dsh')), 'weixin-state.db');
-        const remote_state = process.env.SYNLOVE_STATE_MODE === 'remote';
-        this.store = remote_state ? new StateRemoteClient() : new WeixinStateStore({
-            path: db_path
-        });
-        if (!remote_state) {
-            const legacy_path = options.state_file ?? join(process.env.DSH_WEIXIN_STATE_FILE ?? join(process.cwd(), 'runtime', 'weixin-route-state.json'));
-            const migration = migrate_legacy_route_state(this.store, legacy_path);
-            probe('lifecycle', 'migration.result', {
-                ...migration
-            });
-        } else {
-            probe('lifecycle', 'state.remote', {
-                base_url: process.env.SYNLOVE_FACTS_BASE_URL ?? 'default'
-            });
-        }
+        this.store = new StateRemoteClient();
         this.turn_context = new TurnContextStore(this.store);
         const timeline_enabled = process.env.DSH_TIMELINE_ENABLED !== '0';
         const memory = new MemoryRemoteClient();
@@ -456,7 +440,6 @@ export class WeixinConnector {
             record_entry: (entry)=>this.record_timeline(entry)
         });
         probe('lifecycle', 'connector.constructed', {
-            db_path,
             preset: options.agent_preset ?? '(default)',
             workspace: options.workspace_path
         });

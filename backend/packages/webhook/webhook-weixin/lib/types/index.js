@@ -7,7 +7,6 @@ export * from './diagnostics/probe.js';
 export * from './types/domain.js';
 export * from './state/weixinStateStore.js';
 export * from './state/turnContextStore.js';
-export * from './state/migrateLegacyRouteState.js';
 export * from './transport/weixinIngress.js';
 export * from './coordination/inboundCoordinator.js';
 export * from './coordination/outboundCoordinator.js';

@@ -55,6 +55,13 @@ class StateRepository:
         with self._snapshot() as state:
             return {**state.queue_counts(), "last": state.latest_received_at()}
 
+    def import_legacy_routes(self, path):
+        """path 为旧 JSON，目标无游标和路由时在一个事务内导入。"""
+        if not path.is_file():
+            return False
+        with self.session() as state:
+            return state.import_legacy_routes(path)
+
     def audit_delivery(self, since_ms, limit=20):
         """since_ms 为入站时间下限毫秒；limit 为失败明细上限，返回脱敏审计汇总。"""
         if not self.database.path.is_file():

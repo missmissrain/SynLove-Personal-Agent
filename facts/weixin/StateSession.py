@@ -6,6 +6,7 @@
 import hashlib
 import json
 import time
+from shutil import copyfile
 
 
 class StateSession:
@@ -65,6 +66,39 @@ class StateSession:
         """db 为状态连接；返回当前游标，初始为空字符串。"""
         row = self._db.execute("SELECT cursor FROM transport_cursor WHERE id=1").fetchone()
         return row["cursor"] if row else ""
+
+    def import_legacy_routes(self, path):
+        """path 为旧路由文件；导入游标、路由与已处理投递，失败回滚。"""
+        self._db.execute("BEGIN IMMEDIATE")
+        try:
+            if self.get_meta("legacy_routes_imported") or self.get_cursor() or self.list_users():
+                self.set_meta("legacy_routes_imported", "1")
+                self._db.execute("COMMIT")
+                return False
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
+            sessions = data.get("sessions", {})
+            deliveries = data.get("deliveries", [])
+            cursor = data.get("cursor", "")
+            if (not isinstance(sessions, dict) or not isinstance(deliveries, list)
+                    or not isinstance(cursor, str)
+                    or any(not isinstance(value, str) for value in [*sessions.values(), *deliveries])):
+                raise ValueError("旧微信路由状态格式无效")
+            now = int(time.time() * 1000)
+            copyfile(path, path.with_name(f"{path.name}.migrated-{now}"))
+            self._db.executemany("INSERT INTO route VALUES(?,?,?)",
+                                 [(user, session, now) for user, session in sessions.items()])
+            user = next(iter(sessions), "legacy")
+            self._db.executemany(
+                "INSERT OR IGNORE INTO delivery(delivery_id,user_id,session_id,status,received_at,injected_at) "
+                "VALUES(?,?,?,'injected',?,?)", [(item, user, user, now, now) for item in deliveries])
+            if cursor:
+                self._db.execute("INSERT OR REPLACE INTO transport_cursor VALUES(1,?,?)", (cursor, now))
+            self.set_meta("legacy_routes_imported", "1")
+            self._db.execute("COMMIT")
+            return True
+        except Exception:
+            self._db.execute("ROLLBACK")
+            raise
 
 
     def set_cursor(self, cursor):
