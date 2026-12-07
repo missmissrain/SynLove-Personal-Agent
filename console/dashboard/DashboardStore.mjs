@@ -143,7 +143,7 @@ export class DashboardStore {
   async read_snapshot(name) {
     try {
       const { client, local } = this.endpoint(name)
-      const data = await client.read_status('/snapshot')
+      const data = await client.read_status(name === 'state' ? '/state/status' : '/snapshot')
       if (data?.service !== name || data.protocol !== 1)
         throw Error('业务快照身份不匹配')
       return { data, local }

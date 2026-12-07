@@ -193,3 +193,22 @@ test('主动服务掉线不保留成功缓存或退回系统任务查询', async
   f.store.tasks = async () => { throw Error('offline') }
   assert.deepEqual(await f.store.system_tasks(), { rows: [], error: '主动任务服务暂不可用' })
 })
+
+test('概览的微信投递账本与出站队列读取状态服务专用接口', async t => {
+  const server = createServer((req, res) => {
+    if (req.method !== 'GET' || req.url !== '/v1/state/status') {
+      res.writeHead(404).end()
+      return
+    }
+    res.end(JSON.stringify({ service: 'state', protocol: 1,
+      queue: [{ status: 'pending' }], delivery: { injected: 36 } }))
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => new Promise(resolve => server.close(resolve)))
+  const store = new DashboardStore({ project: 'unavailable-project', env: {
+    SYNLOVE_STATE_BASE_URL: 'http://127.0.0.1:' + server.address().port + '/v1',
+  } })
+  const result = await store.read_snapshot('state')
+  assert.deepEqual(result?.data.delivery, { injected: 36 })
+  assert.deepEqual(result?.data.queue, [{ status: 'pending' }])
+})
