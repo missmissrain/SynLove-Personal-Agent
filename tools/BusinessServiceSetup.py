@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import shutil
 import sys
 import time
@@ -11,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from microServices.ServiceManager import ServiceManager
+from kernel.storage.AtomicJson import AtomicJson
 from kernel.transport.ServiceTransport import ServiceTransport
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
@@ -88,12 +88,7 @@ class BusinessServiceSetup:
             data["services"][name] = cfg
         # RSSHub由远端爬虫中心维护，本机启动器不再启动第二个RSSHub。
         data["services"].setdefault("rsshub", {})["management"] = "disabled"
-        temp = self.registry.path.with_suffix(".tmp")
-        with temp.open("w", encoding="utf-8") as out:
-            json.dump(data, out, ensure_ascii=False, indent=2)
-            out.flush()
-            os.fsync(out.fileno())
-        os.replace(temp, self.registry.path)
+        AtomicJson.write(self.registry.path, data)
         return {"configured": True, "services": result, "restartRequired": True}
 
 

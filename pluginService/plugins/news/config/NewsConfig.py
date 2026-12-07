@@ -13,9 +13,9 @@
 
 import json
 import os
-import tempfile
 from pathlib import Path
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.storage.AtomicJson import AtomicJson
 
 DEFAULT = {
     "enabled": True,
@@ -53,18 +53,7 @@ class NewsConfig:
 
     def write_config(self, config):
         """config 为完整配置；同目录原子替换，失败时保留原文件。"""
-        name = None
-        try:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.path.parent,
-                                             prefix=".digest-", suffix=".tmp", delete=False) as handle:
-                name = handle.name
-                json.dump(config, handle, ensure_ascii=False, indent=2)
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(name, self.path)
-        finally:
-            if name:
-                Path(name).unlink(missing_ok=True)
+        AtomicJson.write(self.path, config)
 
     def load(self):
         """读配置并与默认值做浅合并-深合并，返回规范化后的 dict。"""

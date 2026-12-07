@@ -7,9 +7,10 @@
 - 去重：runtime/rehearsal-state.json 里 apps[<名字>].journaled 记录已记账的 delivery。
 """
 import json
-import os
 import time
 from pathlib import Path
+
+from kernel.storage.AtomicJson import AtomicJson
 
 from services.CoreTaskClient import CoreTaskClient
 from pluginService.plugins.memory.MemoryClient import MemoryClient
@@ -40,9 +41,7 @@ class RehearsalJournal:
     def save_state(self, state):
         """state为状态字典；原子写入。"""
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.state_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(tmp, self.state_path)
+        AtomicJson.write(self.state_path, state)
 
     def find_task(self, delivery):
         """delivery为注入编号；返回 (task_id, state) 或 None。"""

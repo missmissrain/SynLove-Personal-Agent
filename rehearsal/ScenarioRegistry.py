@@ -9,9 +9,10 @@
 - forbidActions：不可逆动作关键词，命中就禁止执行并停在原地。
 """
 import json
-import os
 import time
 from pathlib import Path
+
+from kernel.storage.AtomicJson import AtomicJson
 
 
 class ScenarioRegistry:
@@ -39,9 +40,7 @@ class ScenarioRegistry:
         """state为要落盘的状态字典；写入成功返回 True。"""
         path = self.root / str(self.data.get("stateFile") or "runtime/rehearsal-state.json")
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-        os.replace(tmp, path)
+        AtomicJson.write(path, state)
         return True
 
     def find(self, key):

@@ -7,7 +7,6 @@
 
 import argparse
 import json
-import os
 import ssl
 import sys
 import time
@@ -17,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from services.ServiceClient import ServiceClient
+from kernel.storage.AtomicJson import AtomicJson
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient, split_url
 
@@ -55,13 +55,7 @@ class RelayServiceSetup:
         """path 为配置或报告路径，value 为对象；同目录临时文件原子替换。"""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        temp = path.with_name(path.name + ".relay.tmp")
-        try:
-            temp.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            os.replace(temp, path)
-        finally:
-            if temp.exists():
-                temp.unlink()
+        AtomicJson.write(path, value)
 
     def configure_remote(self, server_config, node_config):
         """server_config/node_config 为既有 SSH/Hub 配置路径；核验 TLS 与能力后保存服务指向。"""

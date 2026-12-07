@@ -3,7 +3,6 @@
 import argparse
 import hashlib
 import json
-import os
 import sys
 import time
 from pathlib import Path
@@ -12,6 +11,7 @@ from contextlib import closing
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from microServices.ServiceManager import ServiceManager
+from kernel.storage.AtomicJson import AtomicJson
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.storage.SqlDatabase import SqlDatabase
 
@@ -42,12 +42,7 @@ class BusinessDataExport:
             disabled = json.loads(json.dumps(current))
             for name in ("reminders", "digest", "video", "crawler", "rsshub"):
                 disabled["services"].setdefault(name, {})["management"] = "disabled"
-            temp = registry.path.with_suffix(".migration.tmp")
-            with temp.open("w", encoding="utf-8") as out:
-                json.dump(disabled, out, ensure_ascii=False, indent=2)
-                out.flush()
-                os.fsync(out.fileno())
-            os.replace(temp, registry.path)
+            AtomicJson.write(registry.path, disabled)
             for name in ("reminders", "digest", "video", "crawler"):
                 manager.stop_service(name)
         files = {}
