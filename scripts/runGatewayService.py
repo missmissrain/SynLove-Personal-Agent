@@ -41,6 +41,8 @@ def load(name):
 def main():
     """无参数；按配置装配发送器与入站适配器后常驻。"""
     config = load("channels.json")
+    catalog = ServiceCatalog(voice_path=ROOT / "config" / "voiceConfig.json")
+    endpoint = catalog.get_service("channels")
     terminal = load("terminalConnection.json")
     audio_router = config.get("audioRouteURL", "http://127.0.0.1:8812")
     weixin_admin = config.get("weixinAdminURL", "http://127.0.0.1:3081")
@@ -53,13 +55,11 @@ def main():
         "test": TestSender(str(ROOT)),
     }
     proactive = ProactiveClient(ROOT)
-    pipeline = VoicePipeline(registry=ServiceCatalog(voice_path=ROOT / "config" / "voiceConfig.json"),
-                             agent=PrimaryAgentClient())
+    pipeline = VoicePipeline(registry=catalog, agent=PrimaryAgentClient())
     active = threading.Event()
     # 监听决策在主动服务，事实只由Facts持有；通道仅提交请求与执行投递。
-    service = GatewayService(ROOT, host=config.get("host", "127.0.0.1"),
-                             port=int(config.get("port", 8805)),
-                             senders=senders, agent=AgentBridge())
+    service = GatewayService(ROOT, host=endpoint["host"], port=endpoint["port"],
+                             senders=senders, agent=AgentBridge(), notification_config=endpoint)
     initiative = InitiativeExecutor(ROOT, pipeline, service.gateway.relay, proactive=proactive)
     voice = VoiceGateway(pipeline=pipeline, activity=active, initiative=initiative,
                          proactive=proactive)

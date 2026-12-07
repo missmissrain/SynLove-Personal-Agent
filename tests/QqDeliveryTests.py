@@ -82,6 +82,14 @@ class QqDeliveryTests(unittest.TestCase):
                 self.assertEqual(result["bot"], {"id": "bot", "username": "测试", "share_url": "https://example.test/bot"})
                 self.assertEqual(official.return_value.request_json.call_count, 2)
 
+    def test_default_delivery_endpoint_uses_service_catalog(self):
+        """通过非默认目录端口构造统一出站路径。"""
+        with patch.dict("os.environ", {"SYNLOVE_MESSAGE_URL": ""}), \
+                patch("channels.QqDeliveryClient.ServiceCatalog") as catalog:
+            catalog.return_value.get_service.return_value = {"baseURL": "http://localhost:18805/v1"}
+            self.assertEqual(QqDeliveryClient("fixture").http.base, "http://localhost:18805")
+            catalog.return_value.get_service.assert_called_once_with("channels")
+
     def test_queued_result_is_not_delivery(self):
         """无参数；意外得到排队回执时，调用方不更新已送达状态。"""
         with patch.object(JsonHttpClient, "request_json", return_value={

@@ -103,7 +103,7 @@ class GatewayListeningTests(unittest.TestCase):
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             module.ROOT = Path(root)
-            module.load = lambda _name: {}
+            module.load = lambda _name: {"host": "192.0.2.4", "port": 1}
             names = ['ProactiveClient', 'VoicePipeline', 'PrimaryAgentClient',
                      'ServiceCatalog', 'GatewayService', 'AgentBridge', 'InitiativeExecutor', 'VoiceGateway',
                      'VoiceInbound', 'NotificationPuller', 'QqSender', 'VoiceSender', 'WeixinSender', 'TestSender']
@@ -112,8 +112,13 @@ class GatewayListeningTests(unittest.TestCase):
             try:
                 for name, context in zip(names, contexts):
                     values[name] = context.start()
+                endpoint = {"host": "127.0.0.1", "port": 18805}
+                values["ServiceCatalog"].return_value.get_service.return_value = endpoint
                 with patch.object(module.threading, 'Thread'):
                     module.main()
+                values['ServiceCatalog'].return_value.get_service.assert_called_once_with("channels")
+                self.assertEqual(values['GatewayService'].call_args.kwargs['host'], "127.0.0.1")
+                self.assertEqual(values['GatewayService'].call_args.kwargs['port'], 18805)
                 client = values['ProactiveClient'].return_value
                 values['ProactiveClient'].assert_called_once_with(Path(root))
                 self.assertIs(values['VoiceGateway'].call_args.kwargs['proactive'], client)

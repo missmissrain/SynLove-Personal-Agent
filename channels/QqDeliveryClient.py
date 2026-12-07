@@ -4,6 +4,7 @@
 
 import os
 
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
 
 
@@ -14,8 +15,8 @@ class QqDeliveryClient:
         """target 为收件人，allow_wakeup 指定是否允许召回。"""
         self.target = target
         self.allow_wakeup = bool(allow_wakeup)
-        base = os.environ.get("SYNLOVE_MESSAGE_URL") or "http://127.0.0.1:8805"
-        self.http = JsonHttpClient(base=base, timeout=85)
+        base = os.environ.get("SYNLOVE_MESSAGE_URL") or ServiceCatalog().get_service("channels")["baseURL"]
+        self.http = JsonHttpClient(base=base.rstrip("/").removesuffix("/v1"), timeout=85)
 
     def push(self, text):
         """text 为正文；从统一回执提取 QQ 编号及状态。"""

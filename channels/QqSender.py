@@ -16,9 +16,8 @@ class QqSender:
     def __init__(self, base_url="http://127.0.0.1:17864", token="",
                  admin_url="http://127.0.0.1:3083", secrets_path=None):
         """base_url/token 为终端地址与令牌；admin_url 为 QQ 管理口；secrets_path 为通道凭据。"""
-        self.base_url = str(base_url or "http://127.0.0.1:17864").rstrip("/")
         self.admin_url = str(admin_url or "").rstrip("/")
-        self.client = JsonHttpClient(base=self.base_url, token=token, timeout=10)
+        self.client = JsonHttpClient(base=str(base_url or "http://127.0.0.1:17864"), token=token, timeout=10)
         self.secrets_path = secrets_path
 
     def __call__(self, envelope, text):
