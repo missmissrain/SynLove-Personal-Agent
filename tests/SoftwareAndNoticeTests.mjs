@@ -7,7 +7,10 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { WeixinStateStore } from '../backend/packages/webhook/webhook-weixin/lib/types/state/weixinStateStore.js'
+import { StateRemoteClient } from '../backend/packages/webhook/webhook-weixin/lib/types/state/stateRemoteClient.js'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { createInterface } from 'node:readline'
 import { TurnContextStore } from '../backend/packages/webhook/webhook-weixin/lib/types/state/turnContextStore.js'
 import { OutboundCoordinator } from '../backend/packages/webhook/webhook-weixin/lib/types/coordination/outboundCoordinator.js'
 import { WeixinConnector } from '../backend/packages/webhook/webhook-weixin/lib/types/runtime/weixinConnector.js'
@@ -17,14 +20,44 @@ import { PresenterEventBridge } from '../backend/packages/webhook/webhook-weixin
 import { QqOutbox } from '../backend/packages/webhook/webhook-qq/lib/types/QqOutbox.js'
 
 /** sender为假平台发送器；实际队列、上下文库均落在临时目录。 */
-function make_fixture(sender) {
+async function make_fixture(sender) {
   const root = mkdtempSync(join(tmpdir(), 'synlove-notice-'))
-  const store = new WeixinStateStore({ path:join(root,'state.db') })
+  const source = `
+import sys, threading, time
+from pathlib import Path
+from facts.ChannelConnections import ChannelConnections
+from facts.FactsService import FactsService
+from facts.weixin.StateRepository import StateRepository
+root = Path(sys.argv[1])
+repo = StateRepository(root / "state.db")
+service = FactsService(root, port=0, channel_facts={
+    "connections": ChannelConnections(root, lambda: None, lambda _pid: False, repository=repo),
+})
+threading.Thread(target=service.serve_forever, daemon=True).start()
+while service.server is None:
+    time.sleep(0.01)
+print(service.server.server_port, flush=True)
+sys.stdin.read()
+`
+  const child = spawn(process.env.SYNLOVE_TEST_PYTHON || 'python', ['-X', 'utf8', '-c', source, root])
+  const lines = createInterface({ input: child.stdout })
+  const [port] = await Promise.race([
+    once(lines, 'line'),
+    once(child, 'exit').then(([code]) => { throw Error('Facts fixture exited: ' + code) }),
+  ])
+  const store = new StateRemoteClient({ base_url: 'http://127.0.0.1:' + port })
   const context = new TurnContextStore(store)
   const outbound = new OutboundCoordinator({ store,turn_context:context,sender,classify_retryable:()=>false,
     send_min_gap_ms:0,send_batch_limit:20 })
   return { root,store,context,outbound,
-    close() { outbound.stop();store.close();rmSync(root,{recursive:true,force:true}) } }
+    async close() {
+      outbound.stop()
+      const exited = once(child, 'exit')
+      child.stdin.end()
+      await exited
+      rmSync(root,{recursive:true,force:true})
+    },
+  }
 }
 
 test('同一微信会话按入队顺序持久化，写入完成后触发发送', async () => {
@@ -66,63 +99,63 @@ test('异步状态通知先裁剪队列和查询凭据，再返回持久化回�
 
 test('十五分钟前的入站凭据仍用于后台通知，平台成功才标sent', async () => {
   const sent = []
-  const f = make_fixture(async input => sent.push(input))
+  const f = await make_fixture(async input => sent.push(input))
   try {
-    f.store.put_delivery_if_absent({delivery_id:'old',user_id:'u',received_at:Date.now()-15*60000,context_token:'fixture-old'})
-    f.store.update_delivery('old','injected',{session_id:'s'})
-    const row=f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'任务完成',client_id:'task-old'})
+    await f.store.put_delivery_if_absent({delivery_id:'old',user_id:'u',received_at:Date.now()-15*60000,context_token:'fixture-old'})
+    await f.store.update_delivery('old','injected',{session_id:'s'})
+    const row=await f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'任务完成',client_id:'task-old'})
     await f.outbound.drain()
     assert.equal(sent[0].context_token,'fixture-old')
-    assert.equal(f.store.get_outbox(row.outbound_id).status,'sent')
-  } finally { f.close() }
+    assert.equal((await f.store.get_outbox(row.outbound_id)).status,'sent')
+  } finally { await f.close() }
 })
 
 test('通知拒收不阻塞正常回复；新凭据自动补发，旧凭据不反复重试', async () => {
   const sent=[]
-  const f=make_fixture(async input=>{
+  const f=await make_fixture(async input=>{
     if(input.text==='任务完成' && input.context_token!=='fixture-new')
       throw Object.assign(new Error('prepare failed ret=-2'),{rate_limited:true})
     sent.push(input)
   })
   try {
-    const row=f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'任务完成',client_id:'task-one'})
+    const row=await f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'任务完成',client_id:'task-one'})
     await f.outbound.drain()
-    assert.equal(f.store.get_outbox(row.outbound_id).status,'failed_terminal')
-    assert.match(f.store.get_outbox(row.outbound_id).last_error,/等待新入站凭据/)
-    f.store.put_delivery_if_absent({delivery_id:'new',user_id:'u',received_at:Date.now(),context_token:'fixture-new'})
-    f.store.update_delivery('new','injected',{session_id:'s'})
+    assert.equal((await f.store.get_outbox(row.outbound_id)).status,'failed_terminal')
+    assert.match((await f.store.get_outbox(row.outbound_id)).last_error,/等待新入站凭据/)
+    await f.store.put_delivery_if_absent({delivery_id:'new',user_id:'u',received_at:Date.now(),context_token:'fixture-new'})
+    await f.store.update_delivery('new','injected',{session_id:'s'})
     assert.equal(await f.outbound.resume_parked_notices('s','another-user'),0)
-    f.store.enqueue_outbox({session_id:'s',user_id:'u',turn:1,kind:'assistant',text:'普通回复',context_token:'fixture-new'})
+    await f.store.enqueue_outbox({session_id:'s',user_id:'u',turn:1,kind:'assistant',text:'普通回复',context_token:'fixture-new'})
     assert.equal(await f.outbound.resume_parked_notices('s','u'),1)
     await f.outbound.drain()
     assert.deepEqual(sent.map(item=>item.text),['普通回复','任务完成'])
-    assert.equal(f.store.get_outbox(row.outbound_id).status,'sent')
+    assert.equal((await f.store.get_outbox(row.outbound_id)).status,'sent')
     assert.equal(await f.outbound.resume_parked_notices('s','u'),0)
-  } finally {f.close()}
+  } finally {await f.close()}
 })
 
 test('带凭据的ret=-2先退避，不立即断言会话关闭', async () => {
-  const f=make_fixture(async ()=>{throw Object.assign(new Error('ret=-2'),{rate_limited:true})})
+  const f=await make_fixture(async ()=>{throw Object.assign(new Error('ret=-2'),{rate_limited:true})})
   try {
-    const row=f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'完成',context_token:'fixture'})
+    const row=await f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'完成',context_token:'fixture'})
     await f.outbound.drain()
-    const value=f.store.get_outbox(row.outbound_id)
+    const value=await f.store.get_outbox(row.outbound_id)
     assert.equal(value.status,'failed_retryable')
     assert.match(value.last_error,/尚不能判定凭据过期/)
-  } finally {f.close()}
+  } finally {await f.close()}
 })
 
-test('正式任务通知不会被过期清理或待发条数上限删除', () => {
-  const f=make_fixture(async()=>{})
+test('正式任务通知不会被过期清理或待发条数上限删除', async () => {
+  const f=await make_fixture(async()=>{})
   try {
-    const row=f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'结果',client_id:'task-keep'})
-    f.store.mark_outbox_failed(row.outbound_id,'failed_terminal','等待新入站凭据')
-    f.store.prune_parked_results(1,Date.now()+86400000)
-    assert.ok(f.store.get_outbox(row.outbound_id))
-    f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'新结果',client_id:'task-keep2'})
-    f.store.trim_pending_notices('s',0)
-    assert.equal(f.store.parked_results().length,2)
-  } finally {f.close()}
+    const row=await f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'结果',client_id:'task-keep'})
+    await f.store.mark_outbox_failed(row.outbound_id,'failed_terminal','等待新入站凭据')
+    await f.store.prune_parked_results(1,Date.now()+86400000)
+    assert.ok(await f.store.get_outbox(row.outbound_id))
+    await f.store.enqueue_outbox({session_id:'s',user_id:'u',kind:'assistant',text:'新结果',client_id:'task-keep2'})
+    await f.store.trim_pending_notices('s',0)
+    assert.equal((await f.store.parked_results()).length,2)
+  } finally {await f.close()}
 })
 
 test('任务入队、等待凭据与送达分开记录，重开数据库仍可追踪', async () => {

@@ -9,11 +9,11 @@
  * 本实现用状态库里的 `consumer_lease` 表做主（原子事务）；同时写一个人类可读的标记文件便于运维排查。
  * @module dsh-webhook-weixin/consumer-lease
  */
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 /** 构造参数。 */
 export interface ConsumerLeaseOptions {
     /** 状态库。 */
-    readonly store: WeixinStateStore;
+    readonly store: StatePort;
     /** 账号标识（通常是 bot id），用于提示"谁占着这个账号"。 */
     readonly account_id: string;
     /** 人类可读的锁文件路径（仅诊断用，不参与互斥判定）。 */

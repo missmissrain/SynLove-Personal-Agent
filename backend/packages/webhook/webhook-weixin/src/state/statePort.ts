@@ -1,14 +1,18 @@
-/**
- * 微信出站状态端口。参数由出站协调器传入；实现可以是本地 SQLite 或远程 HTTP 服务。
- *
- * 返回值允许同步或异步，协调器统一使用 await，因此本地模式保持原有行为，
- * 远程模式不会把 HTTP Promise 当成本地记录。
- */
-import type { DeliveryRecord, OutboxRecord } from '../types/domain.ts'
-import type { WeixinStateStore } from './weixinStateStore.ts'
+/** 微信状态接口。消息协调器通过此接口访问 Facts。 */
+import type { DeliveryRecord, OutboxKind, OutboxRecord } from '../types/domain.ts'
 
 type MaybePromise<T> = T | Promise<T>
-type OutboxInput = Parameters<WeixinStateStore['enqueue_outbox']>[0]
+type OutboxInput = {
+  session_id: string
+  user_id: string
+  kind: OutboxKind
+  text: string
+  turn?: number
+  context_token?: string
+  client_id?: string
+}
+
+export const INFLIGHT_TURN_PREFIX = 'inflight_turn:'
 type Json = Record<string, unknown>
 
 export interface StatePort {

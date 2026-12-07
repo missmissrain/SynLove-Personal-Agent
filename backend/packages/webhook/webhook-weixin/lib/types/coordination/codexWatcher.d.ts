@@ -14,12 +14,12 @@
  * 关键行为：**首次扫描只记录基线、不通知**（否则重启会把历史任务全推一遍）。
  * @module dsh-webhook-weixin/codex-watcher
  */
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 /** 推送回调（由连接器注入，走 outbox）。 */
 export type WatchPush = (user_id: string, text: string) => void;
 /** 构造参数。 */
 export interface CodexWatcherOptions {
-    readonly store: WeixinStateStore;
+    readonly store: StatePort;
     /** 有任务完成时调用；user_id 由连接器决定。 */
     readonly push: WatchPush;
     /** 轮询间隔（毫秒）；默认 8 秒。 */

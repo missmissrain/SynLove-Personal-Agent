@@ -13,12 +13,12 @@
  *   - `part`：message_id + data(JSON, type=text/tool/step-finish)
  * @module dsh-webhook-weixin/opencode-watcher
  */
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 /** 推送回调。 */
 export type WatchPush = (user_id: string, text: string) => void;
 /** 构造参数。 */
 export interface OpencodeWatcherOptions {
-    readonly store: WeixinStateStore;
+    readonly store: StatePort;
     readonly push: WatchPush;
     /** 轮询间隔（毫秒）；默认 10 秒。 */
     readonly poll_ms?: number;

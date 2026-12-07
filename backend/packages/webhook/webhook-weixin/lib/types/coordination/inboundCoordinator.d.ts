@@ -16,7 +16,7 @@
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { WeixinAttachmentStore, WeixinSessionHost } from '../session/weixinSessionHost.ts';
 import type { NormalizedWeixinMessage } from '../message/messageNormalizer.ts';
-import { type WeixinStateStore } from '../state/weixinStateStore.ts';
+import { type StatePort } from '../state/statePort.ts';
 import type { TurnContextStore } from '../state/turnContextStore.ts';
 import type { CodexCommand } from './codexBridge.ts';
 import type { OpencodeCommand } from './opencodeBridge.ts';
@@ -42,7 +42,7 @@ export type EnqueueOutbound = (input: {
 }) => void;
 /** 构造参数。 */
 export interface InboundCoordinatorOptions {
-    readonly store: WeixinStateStore;
+    readonly store: StatePort;
     readonly turn_context: TurnContextStore;
     readonly host: WeixinSessionHost;
     readonly attachments?: WeixinAttachmentStore;

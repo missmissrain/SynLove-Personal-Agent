@@ -16,7 +16,7 @@ export * from './media/mediaTranscoder.ts';
 export * from './message/messageNormalizer.ts';
 export * from './diagnostics/probe.ts';
 export * from './types/domain.ts';
-export * from './state/weixinStateStore.ts';
+export * from './state/statePort.ts';
 export * from './state/turnContextStore.ts';
 export * from './transport/weixinIngress.ts';
 export * from './coordination/inboundCoordinator.ts';

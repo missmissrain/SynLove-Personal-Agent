@@ -10,7 +10,7 @@
  *
  * @module dsh-webhook-weixin/notify-settings
  */
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 /** 可开关的通知来源。 */
 export type NotifyTarget = 'codex' | 'opencode';
 /** 通知开关。 */
@@ -27,5 +27,5 @@ export interface NotifySettings {
  *
  * @param store - 微信状态库（复用 meta 表，避免再引入一份配置）。
  */
-export declare function create_notify_settings(store: WeixinStateStore): NotifySettings;
+export declare function create_notify_settings(store: StatePort): NotifySettings;
 //# sourceMappingURL=notifySettings.d.ts.map

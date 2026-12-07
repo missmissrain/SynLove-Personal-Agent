@@ -79,7 +79,7 @@ import { start_timeline_scheduler, type TimelineScheduler } from '../memory/time
 import { set_shared_memory } from '../memory/sharedMemory.ts'
 import type { TimelineAttachment, TimelineEntry } from '../memory/timelineTypes.ts'
 import type { NormalizedMedia, NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
-import { INFLIGHT_TURN_PREFIX } from '../state/weixinStateStore.ts'
+import { INFLIGHT_TURN_PREFIX } from '../state/statePort.ts'
 import { StateRemoteClient } from '../state/stateRemoteClient.ts'
 import { TurnContextStore } from '../state/turnContextStore.ts'
 import { WeixinIngress } from '../transport/weixinIngress.ts'
@@ -159,7 +159,7 @@ const AGENT_ERROR_GRACE_MS = Number(process.env.DSH_WEIXIN_AGENT_ERROR_GRACE_MS 
  * 轮次开始写；**正常结束或用户取消时删**。进程被强杀（重启/崩溃）时会留下残留记录 ——
  * 启动时用它认出"哪一轮没跑完"，把那条 delivery 退回 received 让恢复流程重投。
  * 否则 delivery 停在 injected（终态），恢复流程不看它，用户就只看到"发出去了没回音"。
- * 前缀常量本身定义在 state/weixinStateStore（取消路径也要用，避免两处字符串漂移）。
+ * 前缀常量本身定义在 state/statePort（取消路径也要用，避免两处字符串漂移）。
  */
 
 /** 补跑时的最小冷却：避免把"刚起 5 秒的一轮"误判成被杀掉的。 */

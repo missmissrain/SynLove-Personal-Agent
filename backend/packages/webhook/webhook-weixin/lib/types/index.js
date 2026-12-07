@@ -5,7 +5,7 @@ export * from './media/mediaTranscoder.js';
 export * from './message/messageNormalizer.js';
 export * from './diagnostics/probe.js';
 export * from './types/domain.js';
-export * from './state/weixinStateStore.js';
+export * from './state/statePort.js';
 export * from './state/turnContextStore.js';
 export * from './transport/weixinIngress.js';
 export * from './coordination/inboundCoordinator.js';

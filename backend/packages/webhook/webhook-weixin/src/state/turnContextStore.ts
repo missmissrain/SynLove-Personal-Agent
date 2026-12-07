@@ -4,12 +4,12 @@
  * 重构设计文档 §7.1：回复层必须按 turn 查找上下文，而不是读"当前 Session 的最后一条 token"。
  * 旧实现用 Session 级单值 Map，长任务期间连续来消息会让旧 turn 误用新 token。
  *
- * 本模块只是 WeixinStateStore 的语义化包装，保证调用点不直接拼表名。
+ * 本模块只是 StatePort 的语义化包装，保证调用点不直接拼表名。
  * @module dsh-webhook-weixin/turn-context
  */
 
 import { probe } from '../diagnostics/probe.ts'
-import type { WeixinStateStore } from './weixinStateStore.ts'
+import type { StatePort } from './statePort.ts'
 
 /** 一次 turn 的回复上下文。 */
 export interface TurnContext {
@@ -18,18 +18,8 @@ export interface TurnContext {
   readonly context_token?: string
 }
 
-type MaybePromise<T> = T | Promise<T>
-type ContextStorePort = {
-  bind_turn_context: (input: Parameters<WeixinStateStore['bind_turn_context']>[0]) => MaybePromise<void>
-  get_turn_context: (
-    session_id: string,
-    turn: number,
-  ) => MaybePromise<ReturnType<WeixinStateStore['get_turn_context']>>
-  latest_delivery_for_session: (
-    session_id: string,
-  ) => MaybePromise<ReturnType<WeixinStateStore['latest_delivery_for_session']>>
-  prune_turn_context: (session_id: string, keep?: number) => MaybePromise<void>
-}
+type ContextStorePort = Required<Pick<StatePort,
+  'bind_turn_context' | 'get_turn_context' | 'latest_delivery_for_session' | 'prune_turn_context'>>
 
 /** Turn 上下文的读写入口。 */
 export class TurnContextStore {

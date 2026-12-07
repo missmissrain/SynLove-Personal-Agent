@@ -45,7 +45,7 @@ import { create_memory_model } from '../memory/memoryModel.js';
 import { GraphModel } from '../memory/GraphModel.js';
 import { start_timeline_scheduler } from '../memory/timelineScheduler.js';
 import { set_shared_memory } from '../memory/sharedMemory.js';
-import { INFLIGHT_TURN_PREFIX } from '../state/weixinStateStore.js';
+import { INFLIGHT_TURN_PREFIX } from '../state/statePort.js';
 import { StateRemoteClient } from '../state/stateRemoteClient.js';
 import { TurnContextStore } from '../state/turnContextStore.js';
 import { WeixinIngress } from '../transport/weixinIngress.js';

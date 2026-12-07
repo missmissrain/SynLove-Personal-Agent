@@ -4,10 +4,10 @@
  * 重构设计文档 §7.1：回复层必须按 turn 查找上下文，而不是读"当前 Session 的最后一条 token"。
  * 旧实现用 Session 级单值 Map，长任务期间连续来消息会让旧 turn 误用新 token。
  *
- * 本模块只是 WeixinStateStore 的语义化包装，保证调用点不直接拼表名。
+ * 本模块只是 StatePort 的语义化包装，保证调用点不直接拼表名。
  * @module dsh-webhook-weixin/turn-context
  */
-import type { WeixinStateStore } from './weixinStateStore.ts';
+import type { StatePort } from './statePort.ts';
 /** 一次 turn 的回复上下文。 */
 export interface TurnContext {
     readonly delivery_id: string;
@@ -18,7 +18,7 @@ export interface TurnContext {
 export declare class TurnContextStore {
     private readonly store;
     /** 绑定到状态库。 */
-    constructor(store: WeixinStateStore);
+    constructor(store: StatePort);
     /** 绑定 `session_id + turn`；同 turn 重复绑定会覆盖为最新。 */
     bind(session_id: string, turn: number, context: TurnContext): void;
     /** 读取 turn 上下文；未绑定返回 undefined（回复层应回退到最近一条，而不是别的 turn 的 token）。 */

@@ -2,7 +2,7 @@ import { createUserMessage } from '@deepseek-ai/dsh-llm';
 import { brandString } from '@deepseek-ai/dsh-brand';
 import { probe, probe_timer } from '../diagnostics/probe.js';
 import { defineTool } from '@deepseek-ai/dsh-tools';
-import { INFLIGHT_TURN_PREFIX } from '../state/weixinStateStore.js';
+import { INFLIGHT_TURN_PREFIX } from '../state/statePort.js';
 import { is_cursor_committable } from '../types/domain.js';
 function serialize_payload(message) {
     return JSON.stringify({

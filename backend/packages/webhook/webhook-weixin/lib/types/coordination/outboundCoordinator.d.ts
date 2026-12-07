@@ -8,7 +8,7 @@
  * 超过阈值时，才补发一条心跳；不再固定间隔刷屏。
  * @module dsh-webhook-weixin/outbound-coordinator
  */
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 import type { TurnContextStore } from '../state/turnContextStore.ts';
 import type { OutboxRecord } from '../types/domain.ts';
 import type { TimelineEntry } from '../memory/timelineTypes.ts';
@@ -23,7 +23,7 @@ export type OutboxSender = (input: {
 export type RetryClassifier = (error: unknown) => boolean;
 /** 构造参数。 */
 export interface OutboundCoordinatorOptions {
-    readonly store: WeixinStateStore;
+    readonly store: StatePort;
     readonly turn_context: TurnContextStore;
     readonly sender: OutboxSender;
     readonly classify_retryable: RetryClassifier;

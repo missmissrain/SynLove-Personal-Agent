@@ -88,7 +88,7 @@ export class StateRemoteClient {
     async get_delivery(delivery_id) {
         return (await this.rpc.call('state_get_delivery', {
             deliveryId: delivery_id
-        })).delivery;
+        })).delivery ?? undefined;
     }
     async delivery_context_token(delivery_id) {
         const value = (await this.rpc.call('state_delivery_context_token', {
@@ -131,7 +131,7 @@ export class StateRemoteClient {
             ...now === undefined ? {} : {
                 now
             }
-        })).outbox;
+        })).outbox ?? undefined;
     }
     async next_outbox_per_session(now) {
         const rows = (await this.rpc.call('state_next_outbox_per_session', now === undefined ? {} : {
@@ -148,7 +148,7 @@ export class StateRemoteClient {
     async get_outbox(outbound_id) {
         return (await this.rpc.call('state_get_outbox', {
             outboundId: outbound_id
-        })).outbox;
+        })).outbox ?? undefined;
     }
     async mark_outbox_sending(outbound_id) {
         await this.rpc.call('state_mark_outbox_sending', {
@@ -207,12 +207,12 @@ export class StateRemoteClient {
         return (await this.rpc.call('state_get_turn_context', {
             sessionId: session_id,
             turn
-        })).context;
+        })).context ?? undefined;
     }
     async latest_delivery_for_session(session_id) {
         return (await this.rpc.call('state_latest_delivery_for_session', {
             sessionId: session_id
-        })).delivery;
+        })).delivery ?? undefined;
     }
     async prune_turn_context(session_id, keep = 20) {
         await this.rpc.call('state_prune_turn_context', {
@@ -221,7 +221,7 @@ export class StateRemoteClient {
         });
     }
     async get_lease() {
-        return (await this.rpc.call('state_get_lease')).lease;
+        return (await this.rpc.call('state_get_lease')).lease ?? undefined;
     }
     async try_acquire_lease(input) {
         return (await this.rpc.call('state_try_acquire_lease', {

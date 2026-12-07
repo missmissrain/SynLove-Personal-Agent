@@ -10,7 +10,7 @@
  * @module dsh-webhook-weixin/bridge-result-tools
  */
 import type { Context } from '@deepseek-ai/cordis';
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 /**
  * 注册"处理结果日志"工具。
  *
@@ -18,5 +18,5 @@ import type { WeixinStateStore } from '../state/weixinStateStore.ts';
  * @param store - 微信状态库（停放结果就在 outbox 里）。
  * @param retention_ms - 停放保留期，用于告诉模型结果会保留多久。
  */
-export declare function register_bridge_result_tools(agent_ctx: Context, store: WeixinStateStore, retention_ms?: number): void;
+export declare function register_bridge_result_tools(agent_ctx: Context, store: StatePort, retention_ms?: number): void;
 //# sourceMappingURL=bridgeResultTools.d.ts.map

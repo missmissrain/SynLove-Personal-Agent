@@ -10,7 +10,7 @@
  * - 可用 `DSH_OPENCODE_MODEL` 覆盖模型，绕开出故障的默认 provider。
  * @module dsh-webhook-weixin/opencode-bridge
  */
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 /** `/opencode` 指令。 */
 export interface OpencodeCommand {
     readonly action: 'run' | 'stop' | 'status' | 'help' | 'new' | 'yes' | 'no';
@@ -31,7 +31,7 @@ export declare class OpencodeBridge {
     private readonly approvals;
     private readonly chain;
     /** 绑定状态库、推送回调、server 地址与工作区。 */
-    constructor(store: WeixinStateStore, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void, server_url?: string, workspace?: string);
+    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void, server_url?: string, workspace?: string);
     /** 当前是否在有效期内的"已同意切火山"。 */
     private has_volcengine_approval;
     /** 处理一条 `/opencode` 指令。 */

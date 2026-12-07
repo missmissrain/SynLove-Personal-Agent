@@ -7,7 +7,7 @@
  * **没有 delete/clear**（见 `packages/session/session-persistence/src/index.ts:135`）。
  * 所以"清空某个用户的对话上下文"只能由两件事配合完成：
  *
- * 1. **换会话 id（epoch）** ← 真正保证上下文干净的一步（见 `weixinStateStore.context_epoch`）；
+ * 1. **换会话 id（epoch）** ← 真正保证上下文干净的一步（见 `statePort.context_epoch`）；
  * 2. **顺手删掉旧会话目录** ← 回收磁盘，纯尽力而为。
  *
  * 第 2 步的路径规则照抄 `@deepseek-ai/dsh-session-persistence-jsonl` 的 `format.ts`

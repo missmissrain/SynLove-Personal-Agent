@@ -12,7 +12,7 @@
  * 比 app-server 的 JSON-RPC 简单得多，足够做"边跑边推"。
  * @module dsh-webhook-weixin/codex-bridge
  */
-import type { WeixinStateStore } from '../state/weixinStateStore.ts';
+import type { StatePort } from '../state/statePort.ts';
 /** 推送回调：把一条消息推给用户（走 outbox）。 */
 export type CodexPush = (text: string, kind: 'progress' | 'assistant' | 'error') => void;
 /** 解析出来的命令。 */
@@ -30,7 +30,7 @@ export declare class CodexBridge {
     private readonly tasks;
     private readonly seq;
     /** 绑定状态库与推送实现。 */
-    constructor(store: WeixinStateStore, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void, workspace?: string);
+    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void, workspace?: string);
     /** 处理一条 `/codex` 指令。 */
     handle(user_id: string, session_id: string, command: CodexCommand, context_token?: string): Promise<void>;
     /** 终止某用户当前任务；返回是否真的终止了。 */

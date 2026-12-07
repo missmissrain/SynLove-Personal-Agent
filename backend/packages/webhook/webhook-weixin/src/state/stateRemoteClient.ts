@@ -91,7 +91,7 @@ export class StateRemoteClient {
   }
   /** 读取入站投递。 */
   async get_delivery(delivery_id: string): Promise<Json | undefined> {
-    return (await this.rpc.call('state_get_delivery', { deliveryId: delivery_id })).delivery as Json | undefined
+    return ((await this.rpc.call('state_get_delivery', { deliveryId: delivery_id })).delivery ?? undefined) as Json | undefined
   }
   /** 读取入站投递的上下文令牌。 */
   async delivery_context_token(delivery_id: string): Promise<string | undefined> {
@@ -122,7 +122,7 @@ export class StateRemoteClient {
   }
   /** 读取指定会话下一条出站消息。 */
   async next_outbox(session_id: string, now?: number): Promise<OutboxRecord | undefined> {
-    return (await this.rpc.call('state_next_outbox', { sessionId: session_id, ...(now === undefined ? {} : { now }) })).outbox as OutboxRecord | undefined
+    return ((await this.rpc.call('state_next_outbox', { sessionId: session_id, ...(now === undefined ? {} : { now }) })).outbox ?? undefined) as OutboxRecord | undefined
   }
   /** 读取各会话下一条待发送消息。 */
   async next_outbox_per_session(now?: number): Promise<OutboxRecord[]> {
@@ -136,7 +136,7 @@ export class StateRemoteClient {
   }
   /** 读取出站消息。 */
   async get_outbox(outbound_id: string): Promise<Json | undefined> {
-    return (await this.rpc.call('state_get_outbox', { outboundId: outbound_id })).outbox as Json | undefined
+    return ((await this.rpc.call('state_get_outbox', { outboundId: outbound_id })).outbox ?? undefined) as Json | undefined
   }
   /** 标记出站消息发送中。 */
   async mark_outbox_sending(outbound_id: string): Promise<void> {
@@ -181,7 +181,7 @@ export class StateRemoteClient {
     user_id: string
     context_token?: string
   } | undefined> {
-    return (await this.rpc.call('state_get_turn_context', { sessionId: session_id, turn })).context as {
+    return ((await this.rpc.call('state_get_turn_context', { sessionId: session_id, turn })).context ?? undefined) as {
       delivery_id: string
       user_id: string
       context_token?: string
@@ -189,14 +189,14 @@ export class StateRemoteClient {
   }
   /** 读取会话最近一条已处理入站消息。 */
   async latest_delivery_for_session(session_id: string): Promise<DeliveryRecord | undefined> {
-    return (await this.rpc.call('state_latest_delivery_for_session', { sessionId: session_id })).delivery as DeliveryRecord | undefined
+    return ((await this.rpc.call('state_latest_delivery_for_session', { sessionId: session_id })).delivery ?? undefined) as DeliveryRecord | undefined
   }
   /** 清理旧轮次上下文。 */
   async prune_turn_context(session_id: string, keep = 20): Promise<void> {
     await this.rpc.call('state_prune_turn_context', { sessionId: session_id, keep })
   }
   /** 读取当前消费者租约。 */
-  async get_lease(): Promise<Json | undefined> { return (await this.rpc.call('state_get_lease')).lease as Json | undefined }
+  async get_lease(): Promise<Json | undefined> { return ((await this.rpc.call('state_get_lease')).lease ?? undefined) as Json | undefined }
   /** 原子获取消费者租约。 */
   async try_acquire_lease(input: Json): Promise<boolean> {
     return (await this.rpc.call('state_try_acquire_lease', { input })).acquired === true

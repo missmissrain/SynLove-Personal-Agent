@@ -288,7 +288,7 @@ class StateSession:
         """row 为 outbox 行；转换为远程客户端使用的稳定字段。"""
         if row is None:
             return None
-        result = dict(row)
+        result = {key: value for key, value in dict(row).items() if value is not None}
         try:
             result["sent_parts"] = json.loads(result.pop("sent_parts_json") or "[]")
         except json.JSONDecodeError:
