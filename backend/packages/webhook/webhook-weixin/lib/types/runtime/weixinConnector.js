@@ -463,8 +463,9 @@ export class WeixinConnector {
         });
     }
     queue_notice(input) {
-        if (this.remote_state) void this.outbound.enqueue_notice_async(input);
-        else this.outbound.enqueue_notice(input);
+        void this.outbound.enqueue_notice(input).then(record => {
+            if (record) return this.outbound.drain();
+        }).catch(error => probe('outbound', 'notice.enqueue_failed', { error: String(error) }));
     }
     queue_assistant(input) {
         if (this.remote_state) void this.outbound.enqueue_assistant_async(input);

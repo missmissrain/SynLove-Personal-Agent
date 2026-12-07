@@ -10,6 +10,7 @@
  */
 import type { WeixinStateStore } from '../state/weixinStateStore.ts';
 import type { TurnContextStore } from '../state/turnContextStore.ts';
+import type { OutboxRecord } from '../types/domain.ts';
 import type { TimelineEntry } from '../memory/timelineTypes.ts';
 /** 发送函数：由连接器注入（真实 iLink 或测试替身）。 */
 export type OutboxSender = (input: {
@@ -124,7 +125,7 @@ export declare class OutboundCoordinator {
         text: string;
         context_token?: string;
         turn?: number;
-    }): void;
+    }): Promise<OutboxRecord | undefined>;
     /**
      * 泵出所有会话的可发送消息。
      * - 不同 Session 并发；同一 Session 严格按 sequence。

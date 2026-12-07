@@ -237,42 +237,6 @@ export class OutboundCoordinator {
     })).catch(error => probe('timeline', 'append.failed', { id: record.outbound_id, error: String(error) }))
   }
 
-  /** 入队控制回执 / 错误 / 进度。 */
-  enqueue_notice(input: {
-    session_id: string
-    user_id: string
-    /** assistant 用于 Codex 远程桥的"由模型执行"的正式输出 */
-    kind: 'control_ack' | 'progress' | 'heartbeat' | 'error' | 'assistant'
-    text: string
-    context_token?: string
-    turn?: number
-  }): OutboxRecord | Promise<OutboxRecord> | undefined {
-    if (!input.text.trim()) return undefined
-    // 通知类（turn 为空）不做无上限堆积：超出上限丢最旧的。
-    // 理由：通知时效性强，且会占用平台发送限额、把正式回复挤出窗口。
-    // 带 turn 的正式回复不受影响（trim 只删 turn IS NULL 的 pending）。
-    if (input.turn === undefined) {
-      const trimmed = this.store.trim_pending_notices(input.session_id)
-      if (trimmed instanceof Promise) void trimmed
-    }
-    // 没显式给 token 的通知，退而带上"该会话最近一次**且仍然新鲜**的 token"。
-    //
-    // 为什么强调新鲜：无 token 的发送在会话窗口关闭后会被拒（→ 延后，不阻塞队列），
-    // 而**过期 token 的发送同样被拒**，且更容易被误判成真限流。
-    // 所以只在窗口还开着时才带，过期的宁可不带（走"延后"而不是"熔断"）。
-    const fallback_token = input.context_token
-      ?? this.turn_context.latest_token_if_fresh(input.session_id)
-    const record = this.store.enqueue_outbox({
-      session_id: input.session_id,
-      user_id: input.user_id,
-      kind: input.kind,
-      text: input.text,
-      ...input.turn === undefined ? {} : { turn: input.turn },
-      ...fallback_token === undefined ? {} : { context_token: fallback_token },
-    })
-    return record
-  }
-
   // ── 发送 ──────────────────────────────────────────────────────────────
 
   /**
@@ -610,20 +574,20 @@ export class OutboundCoordinator {
     }))
   }
 
-  /** 远程状态端口专用的异步通知入口。 */
-  async enqueue_notice_async(input: {
+  /** input 为通知字段，等待队列裁剪与凭据查询后返回落库回执。 */
+  async enqueue_notice(input: {
     session_id: string
     user_id: string
     kind: 'control_ack' | 'progress' | 'heartbeat' | 'error' | 'assistant'
     text: string
     context_token?: string
     turn?: number
-  }): Promise<void> {
+  }): Promise<OutboxRecord | undefined> {
     if (!input.text.trim()) return
     if (input.turn === undefined) await this.store.trim_pending_notices(input.session_id)
     const fallback_token = input.context_token
       ?? await this.turn_context.latest_token_if_fresh_async(input.session_id)
-    await this.store.enqueue_outbox({
+    return await this.store.enqueue_outbox({
       session_id: input.session_id,
       user_id: input.user_id,
       kind: input.kind,

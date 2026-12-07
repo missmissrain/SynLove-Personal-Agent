@@ -592,8 +592,9 @@ export class WeixinConnector {
 
   /** 入队通知；远程状态模式等待 outbox 与 token 的异步提交。 */
   private queue_notice(input: Parameters<OutboundCoordinator['enqueue_notice']>[0]): void {
-    if (this.remote_state) void this.outbound.enqueue_notice_async(input)
-    else this.outbound.enqueue_notice(input)
+    void this.outbound.enqueue_notice(input).then(record => {
+      if (record) return this.outbound.drain()
+    }).catch(error => probe('outbound', 'notice.enqueue_failed', { error: String(error) }))
   }
 
   /** 入队正式回复；远程状态模式等待轮次上下文和 outbox 提交。 */

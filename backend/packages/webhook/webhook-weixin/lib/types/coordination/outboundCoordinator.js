@@ -113,27 +113,6 @@ export class OutboundCoordinator {
                 error: String(error)
             }));
     }
-    enqueue_notice(input) {
-        if (!input.text.trim()) return undefined;
-        if (input.turn === undefined) {
-            const trimmed = this.store.trim_pending_notices(input.session_id);
-            if (trimmed instanceof Promise) void trimmed;
-        }
-        const fallback_token = input.context_token ?? this.turn_context.latest_token_if_fresh(input.session_id);
-        const record = this.store.enqueue_outbox({
-            session_id: input.session_id,
-            user_id: input.user_id,
-            kind: input.kind,
-            text: input.text,
-            ...input.turn === undefined ? {} : {
-                turn: input.turn
-            },
-            ...fallback_token === undefined ? {} : {
-                context_token: fallback_token
-            }
-        });
-        return record;
-    }
     async drain() {
         if (this.stopped) return;
         const wait = this.paused_until - Date.now();
@@ -444,11 +423,11 @@ export class OutboundCoordinator {
             turn: input.turn
         }));
     }
-    async enqueue_notice_async(input) {
+    async enqueue_notice(input) {
         if (!input.text.trim()) return;
         if (input.turn === undefined) await this.store.trim_pending_notices(input.session_id);
         const fallback_token = input.context_token ?? await this.turn_context.latest_token_if_fresh_async(input.session_id);
-        await this.store.enqueue_outbox({
+        return await this.store.enqueue_outbox({
             session_id: input.session_id,
             user_id: input.user_id,
             kind: input.kind,

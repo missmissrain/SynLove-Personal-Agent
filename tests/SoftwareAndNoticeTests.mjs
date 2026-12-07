@@ -26,6 +26,22 @@ function make_fixture(sender) {
     close() { outbound.stop();store.close();rmSync(root,{recursive:true,force:true}) } }
 }
 
+test('异步状态通知先裁剪队列和查询凭据，再返回持久化回执', async () => {
+  const events = []
+  const outbound = new OutboundCoordinator({
+    store: {
+      async trim_pending_notices() { events.push('trim') },
+      async enqueue_outbox(input) { events.push(input.context_token); return { outbound_id: 'fixture:1' } },
+    },
+    turn_context: {
+      async latest_token_if_fresh_async() { events.push('lookup'); return 'fresh-token' },
+    },
+  })
+  assert.deepEqual(await outbound.enqueue_notice({ session_id: 'fixture', user_id: 'u',
+    kind: 'assistant', text: '完成' }), { outbound_id: 'fixture:1' })
+  assert.deepEqual(events, ['trim', 'lookup', 'fresh-token'])
+})
+
 test('十五分钟前的入站凭据仍用于后台通知，平台成功才标sent', async () => {
   const sent = []
   const f = make_fixture(async input => sent.push(input))
