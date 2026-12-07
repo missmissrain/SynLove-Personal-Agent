@@ -75,6 +75,23 @@ class FactsChannelTests(unittest.TestCase):
         self.assertTrue(weixin["connected"])
         self.assertEqual(weixin["outbox"]["pending"], 1)
 
+    def test_qq_remote_snapshot_reads_owned_ledger(self):
+        """远程模式使用 QQ 账本，缺库时返回未知且不创建文件。"""
+        from facts.qq.QqRepository import QqRepository
+        repo = QqRepository(self.root / "qq.db")
+        self.service.channel_facts["qq"] = QqChannelFact(self.root, repository=repo, remote=True)
+        self.assertEqual(self.client.channel("qq")["state"], "unknown")
+        self.assertFalse(repo.database.path.exists())
+        for value in ("one", "two"):
+            repo.enqueue({"reply": {"text": value, "target": {"kind": "c2c", "id": "fixture"}}})
+        repo.acquire_lease({"pid": os.getpid(), "startedAt": 1, "staleMs": 60000,
+                            "accountId": "fixture", "ownerId": "fixture"})
+        value = self.client.channel("qq")
+        self.assertEqual(value["source"], "qq.db")
+        self.assertEqual(value["outbox"]["pending"], 2)
+        self.assertEqual(value["gateway"]["pid"], os.getpid())
+        self.assertLess(value["lastEventAgeSeconds"], 5)
+
     def test_connection_evidence_is_projected_by_facts(self):
         """真实 HTTP 请求验证在线、登录失效、重连和旧探针清除。"""
         cfg = self.root / "config"

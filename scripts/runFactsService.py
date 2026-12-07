@@ -25,6 +25,7 @@ from facts.observation.ObservationRepository import ObservationRepository
 from facts.observation.ObservationRuntime import ObservationRuntime  # noqa: E402
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
 from facts.qq.QqChannelFact import QqChannelFact  # noqa: E402
+from facts.qq.QqRepository import QqRepository
 from facts.weixin.WeixinChannelFact import WeixinChannelFact  # noqa: E402
 from services.RuntimePaths import RuntimePaths
 from terminalConnection.client.TerminalApiClient import TerminalApiClient  # noqa: E402
@@ -54,7 +55,12 @@ def main():
     if state.database.path.resolve() == local_path.resolve():
         state.import_legacy_routes(Path(os.environ.get("DSH_WEIXIN_STATE_FILE")
                                         or ROOT / "runtime/weixin-route-state.json"))
-    channel_facts = {"qq": QqChannelFact(ROOT), "weixin": WeixinChannelFact(state)}
+    qq_config = catalog.get_service("qqstate")
+    qq_remote = qq_config.get("mode", "local") == "remote"
+    qq = QqRepository(ROOT / qq_config.get("databasePath", "runtime/qq-state.db")) if (
+        qq_remote and qq_config["management"] == "managed") else None
+    channel_facts = {"qq": QqChannelFact(ROOT, repository=qq, remote=qq_remote),
+                     "weixin": WeixinChannelFact(state)}
     def read_lease():
         """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""
         if state.database.path.is_file():

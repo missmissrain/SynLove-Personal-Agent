@@ -5,28 +5,28 @@
 """
 
 import json
+import os
 import time
 from pathlib import Path
 from facts.qq.QqGatewayRepository import QqGatewayRepository
+from services.RuntimePaths import RuntimePaths
 from tools.ProcessProbe import ProcessProbe
 
 
 class QqChannelFact:
     """Facts 服务内的 QQ 状态采集器。"""
 
-    def __init__(self, root, lease_path=None, outbox_path=None):
-        """root 为主项目根目录；两个路径指定只读状态来源。"""
-        self.root = Path(root)
-        self.lease_path = Path(lease_path) if lease_path else self.root / "runtime/dsh/qq-gateway-lease.db"
-        self.outbox_path = Path(outbox_path) if outbox_path else self.root / "runtime/dsh/qq-outbox.json"
-        self.lease_store = QqGatewayRepository(self.lease_path)
+    def __init__(self, root, lease_path=None, outbox_path=None, repository=None, remote=False):
+        """root 为主项目根，两个路径覆盖本地来源；remote 模式读取所属 repository。"""
+        home = RuntimePaths(root).home
+        self.outbox_path = Path(outbox_path or os.environ.get("DSH_QQ_OUTBOX") or home / "qq-outbox.json")
+        self.lease_store = QqGatewayRepository(lease_path or home / "qq-gateway-lease.db")
+        self.repository, self.remote = repository, remote
 
-    def _gateway(self):
-        """无参数；只读租约库并返回网关租约和存活状态。"""
+    @staticmethod
+    def _gateway(row):
+        """row 为已读租约，提取 PID 与存活状态。"""
         value = {"pid": None, "startedAt": None, "alive": False}
-        if not self.lease_path.is_file():
-            return value
-        row = self.lease_store.get()
         if row is None:
             return value
         pid = int(row["pid"] or 0)
@@ -38,7 +38,13 @@ class QqChannelFact:
 
     def snapshot(self):
         """无参数；返回 QQ 网关、待发队列和最近活动的事实快照。"""
-        gateway = self._gateway()
+        if self.remote:
+            result = self.repository.channel_activity() if self.repository else None
+            if result is None:
+                return {"connected": False, "state": "unknown", "gateway": self._gateway(None), "outbox": {}}
+            counts, latest, lease = result
+            return self._summary(self.repository.database.path.name, self._gateway(lease), counts, sum(counts.values()), latest)
+        gateway = self._gateway(self.lease_store.get())
         value = {"connected": bool(gateway["alive"]), "gateway": gateway,
                  "source": self.outbox_path.name, "outbox": {}}
         if not self.outbox_path.is_file():
@@ -61,7 +67,11 @@ class QqChannelFact:
             stamp = row.get("created_at") or row.get("next_at") or 0
             if isinstance(stamp, (int, float)):
                 latest = max(latest, float(stamp))
-        value.update({"outbox": counts, "rows": len(rows),
-                      "lastEventAgeSeconds": int(time.time() - latest) if latest else None,
-                      "state": "offline" if not gateway["alive"] else ("active" if rows else "idle")})
-        return value
+        return self._summary(self.outbox_path.name, gateway, counts, len(rows), latest)
+
+    @staticmethod
+    def _summary(source, gateway, counts, size, latest):
+        """source、gateway、counts、size、latest 分别为来源、租约、计数、总量与活动时间。"""
+        return {"connected": gateway["alive"], "gateway": gateway, "source": source, "outbox": counts,
+                "rows": size, "lastEventAgeSeconds": max(0, int(time.time() - latest)) if latest else None,
+                "state": "offline" if not gateway["alive"] else ("active" if size else "idle")}

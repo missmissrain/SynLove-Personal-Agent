@@ -188,6 +188,23 @@ class QqRepository:
     def snapshot(self, args):
         """args 中 无必填参数；汇总出站状态和租约。"""
         with self._session() as db:
-            counts = db.execute("SELECT status,COUNT(*) AS n FROM qq_outbox GROUP BY status").fetchall()
-            return {"outbox": {str(row["status"]): int(row["n"]) for row in counts},
+            return {"outbox": self._queue_counts(db),
                     "lease": dict(db.execute("SELECT * FROM qq_lease WHERE id=1").fetchone() or {}) or None}
+
+    @staticmethod
+    def _queue_counts(db):
+        """db 为状态库连接，返回出站状态计数。"""
+        return {row["status"]: row["n"] for row in db.execute(
+            "SELECT status, COUNT(*) AS n FROM qq_outbox GROUP BY status")}
+
+    def channel_activity(self):
+        """只读统计出站状态和最近活动，库缺失时返回空。"""
+        if not self.database.path.is_file():
+            return None
+        database = SqlDatabase(self.database.path, read_only=True, row_factory=SqlDatabase.NAMED_ROW)
+        with database.snapshot() as db:
+            db.execute("BEGIN")
+            counts = self._queue_counts(db)
+            last = db.execute("SELECT MAX(created_at) FROM qq_outbox").fetchone()[0]
+            lease = db.execute("SELECT pid,started_at FROM qq_lease WHERE id=1").fetchone()
+            return counts, (last or 0) / 1000, lease
