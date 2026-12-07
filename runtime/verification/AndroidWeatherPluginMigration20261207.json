@@ -17,5 +17,11 @@
   "remaining": [
     "VPS 8830 外网可达性与鉴权部署验收",
     "实机 APK 传输安装与天气真实端到端"
-  ]
+  ],
+  "deploymentProbe": {
+    "host": "47.111.64.20",
+    "port443": "reachable",
+    "port8830": "not_listening_or_blocked",
+    "checkedBy": "Test-NetConnection"
+  }
 }
