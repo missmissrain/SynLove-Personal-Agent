@@ -1,0 +1,22 @@
+{
+  "task": "P04",
+  "date": "2026-12-07",
+  "terminalRepository": "G:/SynLove/dev/terminal-pc",
+  "branch": "update-20261130",
+  "commit": "190db98",
+  "changes": [
+    "CommandExecutor 直接构造统一 CodingJob(root, engine)",
+    "删除 CodexJob.py 与 OpencodeJob.py 两个无独立职责的兼容入口",
+    "保留单一任务协议：jobId 幂等启动、状态查询、取消和结果校验"
+  ],
+  "tests": {
+    "terminalCodingJobTests": "PASS:4",
+    "terminalPyCompile": "PASS",
+    "personalAgentCodingPluginTests": "PASS:10",
+    "personalAgentCodexRoutingTests": "PASS:7"
+  },
+  "remaining": [
+    "终端与中继服务整体归并仍待 T01",
+    "真实异步 CLI 运行时验收仍待部署环境"
+  ]
+}
