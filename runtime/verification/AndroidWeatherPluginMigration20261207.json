@@ -4,9 +4,15 @@
   "androidRepository": "G:/SynLove/repos/_android-recover",
   "branch": "update-20261130",
   "commit": "0156f67",
+  "relayRepository": {
+    "branch": "update-20261130",
+    "commit": "5e88346"
+  },
+  "androidRelayCommit": "d6b192e",
   "changes": [
     "删除 WeatherProxy.java 及 /wx/* WebView 拦截",
     "新增 WeatherServiceClient，经 DesktopBridge 调用 8830 插件 MCP",
+    "已配对设备改经 VPS relay plugins 能力，由大黄蜂回环访问 8830",
     "保留 WeatherLocation 作为本地前台一次性粗定位",
     "WeatherCard 页面真实桥接走插件，浏览器测试走显式 fallback"
   ],
@@ -15,7 +21,7 @@
     "gradleCompileDebugJava": "PASS"
   },
   "remaining": [
-    "VPS 8830 外网可达性与鉴权部署验收",
+    "VPS 节点安装 relay plugins 能力并完成鉴权部署验收",
     "实机 APK 传输安装与天气真实端到端"
   ],
   "deploymentProbe": {
