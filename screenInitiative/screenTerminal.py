@@ -7,6 +7,7 @@ import base64
 import hashlib
 import sys
 from pathlib import Path
+from facts.FactsClient import facts_client
 from kernel.terminal.TerminalGateway import TerminalGateway
 
 
@@ -19,13 +20,12 @@ class ScreenTerminal:
         terminal = (root / config["terminalRoot"]).resolve()
         sys.path.insert(0, str(terminal))
         from terminalConnection.client.TerminalApiClient import TerminalApiClient
-        self.client = client or TerminalApiClient(terminal / config["terminalConfig"])
-        self.gateway = TerminalGateway(root, client=self.client)
+        self.gateway = TerminalGateway(root, client=client or TerminalApiClient(terminal / config["terminalConfig"]))
         self.enqueue, self.command_result = self.gateway.enqueue, self.gateway.command_result
 
     def list_devices(self):
-        """无参数；返回已登记在线设备，由上层白名单和能力二次筛选。"""
-        return self.client.request_json("GET", "/v1/devices")["devices"]
+        """无参数；从 Facts 读取设备结论，由上层白名单和能力二次筛选。"""
+        return facts_client().devices()["devices"]
 
     def observe_device(self, device, args):
         """device为白名单终端，args为status/capture/read/release；不执行任意shell。"""

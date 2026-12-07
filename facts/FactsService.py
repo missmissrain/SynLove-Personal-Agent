@@ -89,19 +89,13 @@ class FactsService:
                         return self._reply(503, {"ok": False, "error": "看门狗未装配"})
                     return self._reply(200, {"ok": True, "value": watchdog.snapshot()})
                 if parsed.path == "/v1/facts/devices":
-                    reader = getattr(service, "devices", None)
-                    if reader is None:
+                    if service.device_store is None:
                         return self._reply(503, {"ok": False, "error": "终端事实查询未装配"})
                     try:
-                        if service.device_store is not None:
-                            value = service.device_store.read()
-                        else:
-                            value = reader() if callable(reader) else reader
+                        value = service.device_store.read()
                     except Exception as error:
                         LOG.warning("终端状态查询失败：%s", type(error).__name__)
                         return self._reply(503, {"ok": False, "error": "终端状态查询失败"})
-                    if not isinstance(value, dict) or not isinstance(value.get("devices"), list):
-                        return self._reply(502, {"ok": False, "error": "终端事实格式无效"})
                     return self._reply(200, {"ok": True, "service": "facts", "protocol": 1,
                                              "value": value})
                 if parsed.path == "/v1/facts/capabilities":

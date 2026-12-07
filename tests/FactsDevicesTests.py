@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from pathlib import Path
 
@@ -61,30 +62,42 @@ class FactsDevicesTests(unittest.TestCase):
             caught.exception.close()
 
     def test_failure_returns_status_and_recovers(self):
-        """无参数；上游异常返回503且不回显异常正文，恢复后同一服务继续响应。"""
-        self.service.device_store = None
+        """无参数；采集失败后只提供尚未过期的状态，恢复后返回新快照。"""
         def failed():
             """无参数；模拟含敏感正文的终端异常。"""
             raise RuntimeError("fixture-private-token")
 
-        self.service.devices = failed
-        with self.assertRaises(HTTPError) as caught:
-            self.http.request_json("GET", "/v1/facts/devices")
-        with caught.exception as error:
-            self.assertEqual(error.code, 503)
-            self.assertNotIn(b"fixture-private-token", error.read())
-        self.service.devices = lambda: {"devices": []}
-        self.assertEqual(self.client.devices(), {"devices": []})
-
-    def test_missing_and_invalid_readers_are_explicit(self):
-        """无参数；缺少查询器与错误数据分别返回503和502。"""
-        self.service.device_store = None
-        for reader, status in [(None, 503), (lambda: {"devices": "invalid"}, 502)]:
-            self.service.devices = reader
+        with patch("facts.DeviceFactStore.time.time", return_value=100) as now:
+            self.service.devices = lambda: {"checkedAt": 1, "devices": [{"id": "phone", "online": True}]}
+            self.service.refresh_devices()
+            self.service.devices = failed
+            with self.assertRaises(RuntimeError):
+                self.service.refresh_devices()
+            now.return_value = 114
+            self.assertTrue(self.client.devices()["devices"][0]["online"])
+            now.return_value = 115
             with self.assertRaises(HTTPError) as caught:
                 self.http.request_json("GET", "/v1/facts/devices")
             with caught.exception as error:
-                self.assertEqual(error.code, status)
+                self.assertEqual(error.code, 503)
+                self.assertNotIn(b"fixture-private-token", error.read())
+            self.service.devices = lambda: {"devices": []}
+            self.service.refresh_devices()
+            self.assertEqual(self.client.devices(), {"checkedAt": 115, "devices": []})
+
+    def test_missing_store_never_calls_collector(self):
+        """无参数；空仓储返回503，移除仓储后也禁止 HTTP 直接触发采集。"""
+        with patch.object(self.service, "devices") as reader:
+            with self.assertRaises(HTTPError) as caught:
+                self.http.request_json("GET", "/v1/facts/devices")
+            with caught.exception as error:
+                self.assertEqual(error.code, 503)
+            self.service.device_store = None
+            with self.assertRaises(HTTPError) as caught:
+                self.http.request_json("GET", "/v1/facts/devices")
+            with caught.exception as error:
+                self.assertEqual(error.code, 503)
+            reader.assert_not_called()
 
     def test_device_store_owns_last_snapshot(self):
         """采集器更新后，Facts API 从自有仓储读取最近快照。"""

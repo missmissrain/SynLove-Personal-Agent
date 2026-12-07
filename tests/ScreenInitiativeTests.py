@@ -53,6 +53,10 @@ class ScreenInitiativeTests(unittest.TestCase):
                                             "adminToken": "fixture"})
                 terminal = ScreenTerminal(Path(folder), {"terminalRoot": ".", "devices": ["pc"]},
                                           client=client)
+                with patch("screenInitiative.screenTerminal.facts_client") as facts:
+                    facts.return_value.devices.return_value = {"devices": [{"id": "pc", "online": True}]}
+                    self.assertEqual(terminal.list_devices(), [{"id": "pc", "online": True}])
+                    facts.return_value.devices.assert_called_once_with()
                 self.assertTrue(terminal.observe_device("pc", {"action": "status"})["ok"])
                 self.assertTrue(DeviceStateProbe(terminal).sample("pc", "device.probe", time.time())["ok"])
                 with self.assertRaises(ValueError):
