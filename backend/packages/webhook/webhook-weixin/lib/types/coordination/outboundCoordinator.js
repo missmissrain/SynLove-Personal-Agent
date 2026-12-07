@@ -80,39 +80,6 @@ export class OutboundCoordinator {
         });
         return count;
     }
-    enqueue_assistant(input) {
-        if (!input.text.trim()) return;
-        const context = this.turn_context.resolve(input.session_id, input.turn);
-        const record = this.store.enqueue_outbox({
-            session_id: input.session_id,
-            user_id: context?.user_id ?? input.user_id,
-            kind: 'assistant',
-            text: input.text,
-            turn: input.turn,
-            ...context?.context_token === undefined ? {} : {
-                context_token: context.context_token
-            }
-        });
-        if (record instanceof Promise) {
-            void record.then((value)=>{
-                ObservationRecorder.bind_outbound(value.outbound_id, input.session_id, input.turn);
-            });
-            return;
-        }
-        ObservationRecorder.bind_outbound(record.outbound_id, input.session_id, input.turn);
-        void Promise.resolve(this.record_entry?.({
-            id: record.outbound_id,
-            ts: record.created_at,
-            role: 'assistant',
-            text: input.text,
-            user_id: record.user_id,
-            session_id: record.session_id,
-            turn: input.turn
-        })).catch((error)=>probe('timeline', 'append.failed', {
-                id: record.outbound_id,
-                error: String(error)
-            }));
-    }
     async drain() {
         if (this.stopped) return;
         const wait = this.paused_until - Date.now();
@@ -381,25 +348,7 @@ export class OutboundCoordinator {
         });
         await this.drain();
     }
-    enqueue_progress(session_id, text) {
-        const state = this.progress.get(session_id);
-        if (state === undefined) return;
-        const context = this.turn_context.resolve(session_id, state.turn);
-        if (context === undefined) return;
-        this.note_visible(session_id);
-        const record = this.store.enqueue_outbox({
-            session_id,
-            user_id: context.user_id,
-            kind: 'progress',
-            text,
-            turn: state.turn,
-            ...context.context_token === undefined ? {} : {
-                context_token: context.context_token
-            }
-        });
-        if (record instanceof Promise) void record;
-    }
-    async enqueue_assistant_async(input) {
+    async enqueue_assistant(input) {
         if (!input.text.trim()) return;
         const context = await this.turn_context.resolve_async(input.session_id, input.turn);
         const record = await this.store.enqueue_outbox({
@@ -413,7 +362,7 @@ export class OutboundCoordinator {
             }
         });
         ObservationRecorder.bind_outbound(record.outbound_id, input.session_id, input.turn);
-        await Promise.resolve(this.record_entry?.({
+        void Promise.resolve().then(() => this.record_entry?.({
             id: record.outbound_id,
             ts: record.created_at,
             role: 'assistant',
@@ -421,7 +370,7 @@ export class OutboundCoordinator {
             user_id: record.user_id,
             session_id: record.session_id,
             turn: input.turn
-        }));
+        })).catch(error => probe('timeline', 'append.failed', { id: record.outbound_id, error: String(error) }));
     }
     async enqueue_notice(input) {
         if (!input.text.trim()) return;
@@ -440,7 +389,7 @@ export class OutboundCoordinator {
             }
         });
     }
-    async enqueue_progress_async(session_id, text) {
+    async enqueue_progress(session_id, text) {
         const state = this.progress.get(session_id);
         if (state === undefined) return;
         const context = await this.turn_context.resolve_async(session_id, state.turn);

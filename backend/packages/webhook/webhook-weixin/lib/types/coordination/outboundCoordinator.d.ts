@@ -115,7 +115,7 @@ export declare class OutboundCoordinator {
         user_id: string;
         turn: number;
         text: string;
-    }): void;
+    }): Promise<void>;
     /** 入队控制回执 / 错误 / 进度。 */
     enqueue_notice(input: {
         session_id: string;
@@ -157,7 +157,7 @@ export declare class OutboundCoordinator {
     /** 距上次可见输出超过阈值才补发心跳。 */
     private maybe_heartbeat;
     /** 入队一条思考摘要（进度）：它既是进度也是心跳。 */
-    enqueue_progress(session_id: string, text: string): void;
+    enqueue_progress(session_id: string, text: string): Promise<void>;
     /** 清理某会话的进度状态。 */
     private clear_progress;
     /** 停止出站泵；幂等。 */

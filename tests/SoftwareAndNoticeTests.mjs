@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { WeixinStateStore } from '../backend/packages/webhook/webhook-weixin/lib/types/state/weixinStateStore.js'
 import { TurnContextStore } from '../backend/packages/webhook/webhook-weixin/lib/types/state/turnContextStore.js'
 import { OutboundCoordinator } from '../backend/packages/webhook/webhook-weixin/lib/types/coordination/outboundCoordinator.js'
+import { WeixinConnector } from '../backend/packages/webhook/webhook-weixin/lib/types/runtime/weixinConnector.js'
 import { TaskStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskStore.js'
 import { TaskNoticeTracker } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskNoticeTracker.js'
 import { PresenterEventBridge } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/PresenterEventBridge.js'
@@ -25,6 +26,27 @@ function make_fixture(sender) {
   return { root,store,context,outbound,
     close() { outbound.stop();store.close();rmSync(root,{recursive:true,force:true}) } }
 }
+
+test('同一微信会话按入队顺序持久化，写入完成后触发发送', async () => {
+  const events = []
+  let release
+  const firstWrite = new Promise(resolve => { release = resolve })
+  const connector = Object.create(WeixinConnector.prototype)
+  connector.pending_outbound = new Map()
+  connector.outbound = { async drain() { events.push('drain') } }
+  const first = connector.queue_outbound('s', async () => {
+    events.push('first started')
+    await firstWrite
+    events.push('first stored')
+  })
+  const second = connector.queue_outbound('s', async () => { events.push('second stored') })
+  await Promise.resolve()
+  assert.deepEqual(events, ['first started'])
+  release()
+  await Promise.all([first, second])
+  assert.deepEqual(events, ['first started', 'first stored', 'drain', 'second stored', 'drain'])
+  assert.equal(connector.pending_outbound.size, 0)
+})
 
 test('异步状态通知先裁剪队列和查询凭据，再返回持久化回执', async () => {
   const events = []

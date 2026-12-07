@@ -93,7 +93,7 @@ function read_json_file(path) {
 }
 export class WeixinConnector {
     store;
-    remote_state;
+    pending_outbound = new Map();
     turn_context;
     ingress;
     inbound;
@@ -158,7 +158,6 @@ export class WeixinConnector {
         ];
         const db_path = options.state_db ?? join(join(process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? '.', '.dsh')), 'weixin-state.db');
         const remote_state = process.env.SYNLOVE_STATE_MODE === 'remote';
-        this.remote_state = remote_state;
         this.store = remote_state ? new StateRemoteClient() : new WeixinStateStore({
             path: db_path
         });
@@ -467,13 +466,16 @@ export class WeixinConnector {
             if (record) return this.outbound.drain();
         }).catch(error => probe('outbound', 'notice.enqueue_failed', { error: String(error) }));
     }
-    queue_assistant(input) {
-        if (this.remote_state) void this.outbound.enqueue_assistant_async(input);
-        else this.outbound.enqueue_assistant(input);
-    }
-    queue_progress(session_id, text) {
-        if (this.remote_state) void this.outbound.enqueue_progress_async(session_id, text);
-        else this.outbound.enqueue_progress(session_id, text);
+    queue_outbound(session_id, enqueue) {
+        const pending = (this.pending_outbound.get(session_id) ?? Promise.resolve())
+            .then(enqueue)
+            .catch(error => probe('outbound', 'enqueue.failed', { session_id, error: String(error) }));
+        this.pending_outbound.set(session_id, pending);
+        void pending.then(() => {
+            if (this.pending_outbound.get(session_id) === pending) this.pending_outbound.delete(session_id);
+            return this.outbound.drain();
+        }).catch(error => probe('outbound', 'drain.failed', { session_id, error: String(error) }));
+        return pending;
     }
     async start() {
         if (this.running !== undefined) return this.running;
@@ -1582,12 +1584,12 @@ export class WeixinConnector {
             detail
         });
         this.turn_error.delete(session_id);
-        this.queue_assistant({
+        this.queue_outbound(session_id, () => this.outbound.enqueue_assistant({
             session_id,
             user_id,
             turn,
             text: `我这轮没做成：模型接口报错「${detail.slice(0, 140)}」。\n${this.explain_llm_failure(detail)}`
-        });
+        }));
         await this.handle_turn_end(session_id, turn);
     }
     async handle_turn_end(session_id, turn) {
@@ -1614,14 +1616,15 @@ export class WeixinConnector {
         if (aggregator !== undefined) {
             const tail = aggregator.finish();
             if (tail) {
-                this.queue_assistant({
+                this.queue_outbound(session_id, async () => this.outbound.enqueue_assistant({
                     session_id,
                     user_id: (await this.turn_context.resolve_async(session_id, turn))?.user_id ?? '',
                     turn,
                     text: tail
-                });
+                }));
             }
         }
+        await this.pending_outbound.get(session_id);
         this.outbound.end_turn(session_id);
         this.tool_calls_seen.delete(session_id);
         this.current_turn.delete(session_id);
@@ -1644,12 +1647,12 @@ export class WeixinConnector {
             for (const segment of aggregator.accept_chunk(chunk.text)){
                 this.outbound.note_visible(session_id);
                 this.turn_visible.add(session_id);
-                this.queue_assistant({
+                this.queue_outbound(session_id, () => this.outbound.enqueue_assistant({
                     session_id,
                     user_id: '',
                     turn,
                     text: segment
-                });
+                }));
             }
             this.outbound.note_visible(session_id);
             void this.outbound.drain();
@@ -1680,7 +1683,7 @@ export class WeixinConnector {
         const cjk = (excerpt.match(/[\u4e00-\u9fff]/g) ?? []).length;
         if (cjk < PROGRESS_MIN_CHARS) return;
         this.last_progress_at.set(session_id, now);
-        this.queue_progress(session_id, `（进度·欣爱在想）${excerpt}`);
+        this.queue_outbound(session_id, () => this.outbound.enqueue_progress(session_id, `（进度·欣爱在想）${excerpt}`));
         probe('outbound', 'progress.pushed', {
             session_id,
             chars: excerpt.length

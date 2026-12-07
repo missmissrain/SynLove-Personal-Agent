@@ -206,39 +206,6 @@ export class OutboundCoordinator {
     return count
   }
 
-  /** 入队一条正式回复（转级上下文由 turn 决定）。 */
-  enqueue_assistant(input: { session_id: string; user_id: string; turn: number; text: string }): void {
-    if (!input.text.trim()) return
-    const context = this.turn_context.resolve(input.session_id, input.turn)
-    const record = this.store.enqueue_outbox({
-      session_id: input.session_id,
-      user_id: context?.user_id ?? input.user_id,
-      kind: 'assistant',
-      text: input.text,
-      turn: input.turn,
-      ...context?.context_token === undefined ? {} : { context_token: context.context_token },
-    })
-    if (record instanceof Promise) {
-      void record.then(value => {
-        ObservationRecorder.bind_outbound(value.outbound_id, input.session_id, input.turn)
-      })
-      return
-    }
-    ObservationRecorder.bind_outbound(record.outbound_id, input.session_id, input.turn)
-    // 长期记忆：只记"对用户的最终回复"（通知类走 enqueue_notice，不算对话回复）。
-    void Promise.resolve(this.record_entry?.({
-      id: record.outbound_id,
-      ts: record.created_at,
-      role: 'assistant',
-      text: input.text,
-      user_id: record.user_id,
-      session_id: record.session_id,
-      turn: input.turn,
-    })).catch(error => probe('timeline', 'append.failed', { id: record.outbound_id, error: String(error) }))
-  }
-
-  // ── 发送 ──────────────────────────────────────────────────────────────
-
   /**
    * 泵出所有会话的可发送消息。
    * - 不同 Session 并发；同一 Session 严格按 sequence。
@@ -522,31 +489,13 @@ export class OutboundCoordinator {
     await this.drain()
   }
 
-  /** 入队一条思考摘要（进度）：它既是进度也是心跳。 */
-  enqueue_progress(session_id: string, text: string): void {
-    const state = this.progress.get(session_id)
-    if (state === undefined) return
-    const context = this.turn_context.resolve(session_id, state.turn)
-    if (context === undefined) return
-    this.note_visible(session_id)
-    const record = this.store.enqueue_outbox({
-      session_id,
-      user_id: context.user_id,
-      kind: 'progress',
-      text,
-      turn: state.turn,
-      ...context.context_token === undefined ? {} : { context_token: context.context_token },
-    })
-    if (record instanceof Promise) void record
-  }
-
   /**
    * 远程状态端口专用的异步正式回复入口。
    *
    * 本方法与旧同步入口语义一致，但会等待 turn context、outbox 和长期记忆写入，
    * 用于避免远程 HTTP 状态尚未落库就开始发送。
    */
-  async enqueue_assistant_async(input: {
+  async enqueue_assistant(input: {
     session_id: string
     user_id: string
     turn: number
@@ -563,7 +512,7 @@ export class OutboundCoordinator {
       ...context?.context_token === undefined ? {} : { context_token: context.context_token },
     })
     ObservationRecorder.bind_outbound(record.outbound_id, input.session_id, input.turn)
-    await Promise.resolve(this.record_entry?.({
+    void Promise.resolve().then(() => this.record_entry?.({
       id: record.outbound_id,
       ts: record.created_at,
       role: 'assistant',
@@ -571,7 +520,7 @@ export class OutboundCoordinator {
       user_id: record.user_id,
       session_id: record.session_id,
       turn: input.turn,
-    }))
+    })).catch(error => probe('timeline', 'append.failed', { id: record.outbound_id, error: String(error) }))
   }
 
   /** input 为通知字段，等待队列裁剪与凭据查询后返回落库回执。 */
@@ -598,7 +547,7 @@ export class OutboundCoordinator {
   }
 
   /** 远程状态端口专用的异步进度入口。 */
-  async enqueue_progress_async(session_id: string, text: string): Promise<void> {
+  async enqueue_progress(session_id: string, text: string): Promise<void> {
     const state = this.progress.get(session_id)
     if (state === undefined) return
     const context = await this.turn_context.resolve_async(session_id, state.turn)

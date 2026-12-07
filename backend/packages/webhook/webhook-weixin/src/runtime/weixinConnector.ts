@@ -196,7 +196,7 @@ export class WeixinConnector {
   /** 本地 SQLite 或远程 state API；远程模式下所有调用点必须等待可能的 Promise。 */
   private readonly store: any
   /** 是否使用远程状态服务；用于选择同步兼容入口或真正等待的异步入口。 */
-  private readonly remote_state: boolean
+  private readonly pending_outbound = new Map<string, Promise<void>>()
   private readonly turn_context: TurnContextStore
   private readonly ingress: WeixinIngress
   private readonly inbound: InboundCoordinator
@@ -313,7 +313,6 @@ export class WeixinConnector {
     ]
     const db_path = options.state_db ?? join(join(process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? '.', '.dsh')), 'weixin-state.db')
     const remote_state = process.env.SYNLOVE_STATE_MODE === 'remote'
-    this.remote_state = remote_state
     this.store = remote_state
       ? new StateRemoteClient()
       : new WeixinStateStore({ path: db_path })
@@ -597,16 +596,17 @@ export class WeixinConnector {
     }).catch(error => probe('outbound', 'notice.enqueue_failed', { error: String(error) }))
   }
 
-  /** 入队正式回复；远程状态模式等待轮次上下文和 outbox 提交。 */
-  private queue_assistant(input: Parameters<OutboundCoordinator['enqueue_assistant']>[0]): void {
-    if (this.remote_state) void this.outbound.enqueue_assistant_async(input)
-    else this.outbound.enqueue_assistant(input)
-  }
-
-  /** 入队思考进度；远程状态模式等待状态服务写入。 */
-  private queue_progress(session_id: string, text: string): void {
-    if (this.remote_state) void this.outbound.enqueue_progress_async(session_id, text)
-    else this.outbound.enqueue_progress(session_id, text)
+  /** session_id 为会话，enqueue 为待持久化操作。按会话顺序执行。 */
+  private queue_outbound(session_id: string, enqueue: () => Promise<void>): Promise<void> {
+    const pending = (this.pending_outbound.get(session_id) ?? Promise.resolve())
+      .then(enqueue)
+      .catch(error => probe('outbound', 'enqueue.failed', { session_id, error: String(error) }))
+    this.pending_outbound.set(session_id, pending)
+    void pending.then(() => {
+      if (this.pending_outbound.get(session_id) === pending) this.pending_outbound.delete(session_id)
+      return this.outbound.drain()
+    }).catch(error => probe('outbound', 'drain.failed', { session_id, error: String(error) }))
+    return pending
   }
 
   /**
@@ -1823,10 +1823,10 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
     probe('inbound', 'turn.failed', { session_id, turn, detail })
     // 已经在这里说明过了：清掉错误标记，免得 handle_turn_end 再补一条重复的
     this.turn_error.delete(session_id)
-    this.queue_assistant({
+    this.queue_outbound(session_id, () => this.outbound.enqueue_assistant({
       session_id, user_id, turn,
       text: `我这轮没做成：模型接口报错「${detail.slice(0, 140)}」。\n${this.explain_llm_failure(detail)}`,
-    })
+    }))
     await this.handle_turn_end(session_id, turn)
   }
 
@@ -1855,11 +1855,12 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
     if (aggregator !== undefined) {
       const tail = aggregator.finish()
       if (tail) {
-        this.queue_assistant({
+        this.queue_outbound(session_id, async () => this.outbound.enqueue_assistant({
           session_id, user_id: (await this.turn_context.resolve_async(session_id, turn))?.user_id ?? '', turn, text: tail,
-        })
+        }))
       }
     }
+    await this.pending_outbound.get(session_id)
     this.outbound.end_turn(session_id)
     this.tool_calls_seen.delete(session_id)
     this.current_turn.delete(session_id)
@@ -1883,7 +1884,7 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
       for (const segment of aggregator.accept_chunk(chunk.text)) {
         this.outbound.note_visible(session_id)
         this.turn_visible.add(session_id)          // 本轮确实有正文发出
-        this.queue_assistant({ session_id, user_id: '', turn, text: segment })
+        this.queue_outbound(session_id, () => this.outbound.enqueue_assistant({ session_id, user_id: '', turn, text: segment }))
       }
       this.outbound.note_visible(session_id)
       void this.outbound.drain()
@@ -1926,7 +1927,7 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
     const cjk = (excerpt.match(/[\u4e00-\u9fff]/g) ?? []).length
     if (cjk < PROGRESS_MIN_CHARS) return
     this.last_progress_at.set(session_id, now)
-    this.queue_progress(session_id, `（进度·欣爱在想）${excerpt}`)
+    this.queue_outbound(session_id, () => this.outbound.enqueue_progress(session_id, `（进度·欣爱在想）${excerpt}`))
     probe('outbound', 'progress.pushed', { session_id, chars: excerpt.length })
     void this.outbound.drain()
   }
