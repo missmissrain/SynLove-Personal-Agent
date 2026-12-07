@@ -292,22 +292,15 @@ def warn_owner(text):
         log(f"QQ 告警发送失败（可能两条链路都出问题了）：{error}")
 
 
-def check_self_healing():
-    """自愈状态机：发现「进来就报错 / 回不出去」就重启+清状态，救不回来两次就停机。
-
-    这一层是**动手**的，前面几个 check_ 只负责发现和告警。委托给 linkSupervisor，
-    它自己维护「连续失败次数 / 冷却 / 停机」的状态，进程重启也不丢。
-
-    把 `_health` 一并传进去：preset 挂不上意味着"欣爱起不来"，
-    哪怕一条消息都没进来，也必须当成故障处理 —— 这正是 2026-10-30 09:00 那次的情形。
-    """
+def check_self_healing(failures):
+    """failures 为事实服务的终态失败摘要，和语义健康一起交给自愈状态机。"""
     global _SUPERVISOR
     try:
         if _SUPERVISOR is None:
             sys.path.insert(0, str(ROOT / "tools"))
             from linkSupervisor import linkSupervisor  # noqa: PLC0415 —— 惰性导入
             _SUPERVISOR = linkSupervisor(ROOT)
-        phase = _SUPERVISOR.tick(health=dict(_health))
+        phase = _SUPERVISOR.tick(health=dict(_health), reported_failures=failures)
         if phase == "halted":
             log("自愈状态机已停机（需要人工介入），此后不再自动重启")
     except Exception as error:  # noqa: BLE001 —— 自愈自己不能把巡检带崩
@@ -340,7 +333,7 @@ def guard_once():
     check_semantic_health(channel_state)
     check_outbound_health(channel_state, ledger.get("outboundHealth", {}))
     check_inbound_failures(ledger.get("inboundFailures", []))
-    check_self_healing()
+    check_self_healing(ledger.get("recentFailures", []))
 
 
 def main(argv=None):

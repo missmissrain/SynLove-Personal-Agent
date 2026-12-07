@@ -113,6 +113,7 @@ class ChannelConnections:
                 dead_pid = lease.get("pid")
         return {"released": len(released), "outbox": outbox, "deadPid": dead_pid,
                 "outboundHealth": repository.outbound_health(now),
+                "recentFailures": repository.recent_failures(now - 1800000),
                 "inboundFailures": [
                     {"delivery_id": row["delivery_id"], "last_error": row["last_error"]}
                     for row in repository.recent_deliveries(now - 1800000)

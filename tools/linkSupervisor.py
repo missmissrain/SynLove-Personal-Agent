@@ -2,7 +2,7 @@
 推得通就提醒主人重发，连续两次救不回来就停机（不再空转）。
 
 职责：
-- `tick`：巡检每分钟调一次，扫状态库里**新出现**的失败（入站 failed_terminal、
+- `tick`：巡检每分钟调一次，处理事实服务报告的**新出现**的失败（入站 failed_terminal、
   出站 failed_terminal）以及语义失败（preset 挂不上），命中就走一遍恢复流程；
 - `recover`：调 `recoverLinks.linkRecovery`（L0 重启 → L1 清死锁 → L2 清状态库，
   preset 仍挂不上再升 L3 清上下文）；
@@ -28,8 +28,6 @@ import time
 from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
-from services.RuntimePaths import RuntimePaths
-from facts.weixin.StateRepository import StateRepository
 
 ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 
@@ -43,8 +41,6 @@ class linkSupervisor:
         self.runtime = self.root / "runtime"
         self.state_file = self.runtime / "link-supervisor.json"
         self.log_file = self.runtime / "link-supervisor.log"
-        self.state_db = RuntimePaths(self.root).state
-        self.state_repository = StateRepository(self.state_db)
         self.processes = ProcessManager(self.root)
         self.cooldown = cooldown
         self.max_attempts = max_attempts
@@ -92,28 +88,6 @@ class linkSupervisor:
                 handle.write(line + "\n")
         except OSError:
             pass
-
-    # ---------------------------------------------------------------- 侦测
-
-    def new_failures(self) -> list[dict]:
-        """返回「上次以来新出现」的失败记录（入站失败 + 出站被拒）。
-
-        判据：`delivery.status='failed_terminal'` 或 `outbox.status='failed_terminal'`，
-        按「表名:主键」去重，只认最近 30 分钟内产生的。
-        """
-        if not self.state_db.is_file():
-            return []
-        since_ms = int(time.time() * 1000) - 30 * 60 * 1000
-        seen = set(self.state["seen_failures"])
-        found = []
-        try:
-            for item in self.state_repository.recent_failures(since_ms):
-                if item["key"] in seen:
-                    continue
-                found.append({key: item[key] for key in ("key", "kind", "reason")})
-        except Exception as error:
-            self.log(f"读状态库失败：{error}")
-        return found
 
     # ---------------------------------------------------------------- 动作
 
@@ -347,12 +321,11 @@ class linkSupervisor:
 
     # ---------------------------------------------------------------- 主流程
 
-    def tick(self, health: dict | None = None) -> str:
+    def tick(self, health: dict | None = None, reported_failures: list[dict] | None = None) -> str:
         """巡检每轮调用一次。返回当前阶段（healthy / recovered / retrying / halted）。
 
         参数 health：语义健康结论（preset_ok / preset_detail / gemma_ok）。
-        **preset 挂不上必须当成故障**——那意味着欣爱根本创建不出会话，
-        哪怕一条消息都没进来、`new_failures()` 空着，也不能说链路正常。
+        reported_failures 为事实服务发布的入站及出站终态失败。
         """
         if self.state["phase"] == "halted":
             return "halted"
@@ -370,11 +343,13 @@ class linkSupervisor:
             self._heartbeat(health)
             return self.state["phase"]
 
-        failures = self.new_failures()
+        seen = set(self.state["seen_failures"])
+        failures = [{key: item[key] for key in ("key", "kind", "reason")}
+                    for item in reported_failures or [] if item["key"] not in seen]
 
         if health.get("preset_ok") is False:
             key = f"preset:{int(float(health.get('preset_at') or 0))}"
-            if key not in set(self.state["seen_failures"]):
+            if key not in seen:
                 failures.append({
                     "key": key,
                     "kind": "语义",
@@ -391,7 +366,6 @@ class linkSupervisor:
             self._heartbeat(health)
             return self.state["phase"]
 
-        seen = set(self.state["seen_failures"])
         for item in failures:
             if item["key"] not in seen:
                 self.state["seen_failures"].append(item["key"])

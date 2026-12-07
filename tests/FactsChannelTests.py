@@ -165,18 +165,29 @@ class FactsChannelTests(unittest.TestCase):
     def test_weixin_maintenance_uses_owned_repository(self):
         """回环维护恢复临时账本的卡住投递，跨源请求没有副作用。"""
         from facts.weixin.StateRepository import StateRepository
+        from tools.linkSupervisor import linkSupervisor
         repo = StateRepository(self.root / "maintenance.db")
         with repo.session() as state:
             state._db.execute("INSERT INTO delivery(delivery_id,user_id,status,received_at) VALUES(?,?,?,?)",
                               ("stuck", "fixture-user", "routing", 1))
+            state._db.execute("INSERT INTO delivery(delivery_id,user_id,status,received_at,last_error) VALUES(?,?,?,?,?)",
+                              ("failed", "fixture-user", "failed_terminal", int(time.time() * 1000), "fixture error"))
         self.service.channel_facts["connections"] = ChannelConnections(
             self.root, lambda: None, lambda pid: False, repository=repo)
         http = JsonHttpClient(f"http://127.0.0.1:{self.service.server.server_port}")
         status, _ = http.request_response("POST", "/v1/facts/channels/weixin/maintenance", b"{}",
                                           headers={"Origin": "https://example.test"}, accept_errors=True)
         self.assertEqual(status, 403)
-        self.assertEqual(self.client.maintain_weixin()["released"], 1)
+        ledger = self.client.maintain_weixin()
+        self.assertEqual(ledger["released"], 1)
         self.assertEqual(self.client.maintain_weixin()["released"], 0)
+        supervisor = linkSupervisor(self.root)
+        supervisor.state["last_attempt_at"] = time.time()
+        supervisor.tick(reported_failures=ledger["recentFailures"])
+        self.assertEqual(supervisor.state["seen_failures"], ["delivery:failed"])
+        self.assertEqual(len(supervisor.state["pending_failures"]), 1)
+        supervisor.tick(reported_failures=ledger["recentFailures"])
+        self.assertEqual(len(supervisor.state["pending_failures"]), 1)
 
     def test_collectors_do_not_modify_sources(self):
         """无参数；采集器只读，不改变队列和微信表内容。"""
