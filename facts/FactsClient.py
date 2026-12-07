@@ -63,7 +63,14 @@ class FactsClient:
         """name 为 qq、weixin 或 connections；读取通道状态。"""
         if name not in ("qq", "weixin", "connections"):
             raise ValueError("不支持的通道")
-        reply = self._request("GET", "/v1/facts/channels/" + name)
+        return self._channel_value(self._request("GET", "/v1/facts/channels/" + name))
+
+    def maintain_weixin(self):
+        """无参数；通过 Facts 执行微信账本例行维护并读取告警依据。"""
+        return self._channel_value(self._request("POST", "/v1/facts/channels/weixin/maintenance", {}))
+
+    def _channel_value(self, reply):
+        """reply 为 Facts HTTP 回执，校验协议并提取通道事实。"""
         if reply.get("service") != "facts" or reply.get("protocol") != 1:
             raise RuntimeError("通道事实协议版本不匹配")
         value = reply.get("value")

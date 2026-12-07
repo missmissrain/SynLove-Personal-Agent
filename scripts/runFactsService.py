@@ -58,7 +58,7 @@ def main():
 
     channel_facts["connections"] = ChannelConnections(
         ROOT, read_lease, lambda pid: ProcessProbe.process_alive(pid, strict=True),
-        latest_injected=state.latest_injected_at if state else None,
+        repository=state,
     )
     observation = ObservationRuntime(ROOT, events=events)
     try:

@@ -19,10 +19,10 @@ PROBE_TYPES = {
 class ChannelConnections:
     """在 Facts 内合并租约、网关进程与最近探针，向界面发布连接结论。"""
 
-    def __init__(self, root, lease, alive, latest_injected=None):
-        """root 为项目路径，lease 读取租约，alive 检查进程，latest_injected 可读取最近注入时间。"""
+    def __init__(self, root, lease, alive, repository=None):
+        """root 为项目路径，lease 读取租约，alive 检查进程，repository 为可选本地微信账本。"""
         self.root, self.lease, self.alive = Path(root), lease, alive
-        self.latest_injected = latest_injected
+        self.repository = repository
         self.paths = RuntimePaths(root)
         self.probe = Path(os.environ.get("DSH_WEIXIN_PROBE_LOG") or self.root / "runtime/weixin-probe.log")
 
@@ -69,7 +69,7 @@ class ChannelConnections:
         good_at, good = evidence.get("presetReady", (0, {}))
         bad_at, bad = evidence.get("presetFailed", (0, {}))
         try:
-            injected_at = (self.latest_injected() or 0) / 1000 if self.latest_injected else 0
+            injected_at = (self.repository.latest_injected_at() or 0) / 1000 if self.repository else 0
         except (OSError, RuntimeError, ValueError):
             injected_at = 0
         if injected_at > good_at:
@@ -96,6 +96,28 @@ class ChannelConnections:
         if current and isinstance(reported, int) and self.alive(reported):
             return ""
         return f"QQ 网关进程不在（pid={pid}）"
+
+    def maintain_weixin(self):
+        """按服务时间处理超时投递、出箱和死租约，并返回告警所需字段。"""
+        repository = self.repository
+        if repository is None or not repository.database.path.is_file():
+            return {}
+        now = int(time.time() * 1000)
+        released = repository.release_stuck_deliveries(now - 600000, "stuck before injection (guard retry)")
+        outbox = repository.reset_outbox(now - 300000, now - 1800000)
+        dead_pid = None
+        with repository.session(initialize=False) as state:
+            lease = state.get_lease()
+            if lease and not self.alive(int(lease.get("pid") or 0)):
+                state.release_lease(lease["owner_id"])
+                dead_pid = lease.get("pid")
+        return {"released": len(released), "outbox": outbox, "deadPid": dead_pid,
+                "outboundHealth": repository.outbound_health(now),
+                "inboundFailures": [
+                    {"delivery_id": row["delivery_id"], "last_error": row["last_error"]}
+                    for row in repository.recent_deliveries(now - 1800000)
+                    if row["status"] == "failed_terminal"
+                ]}
 
     def snapshot(self):
         """返回微信鉴权与轮询结论、QQ 网关连接结论，不暴露底层记录。"""

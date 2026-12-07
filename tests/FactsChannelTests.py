@@ -153,13 +153,30 @@ class FactsChannelTests(unittest.TestCase):
         with connections.probe.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"event": "preset.reload_failed", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
         self.assertIs(self.client.channel("connections")["preset"]["preset_ok"], False)
-        connections.latest_injected = lambda: time.time() * 1000
+        from types import SimpleNamespace
+        connections.repository = SimpleNamespace(latest_injected_at=lambda: time.time() * 1000)
         self.assertIs(self.client.channel("connections")["preset"]["preset_ok"], True)
 
     def test_invalid_channel_rejected_before_http(self):
         """name 为未知通道时立即拒绝，避免形成隐式事实源。"""
         with self.assertRaises(ValueError):
             self.client.channel("mail")
+
+    def test_weixin_maintenance_uses_owned_repository(self):
+        """回环维护恢复临时账本的卡住投递，跨源请求没有副作用。"""
+        from facts.weixin.StateRepository import StateRepository
+        repo = StateRepository(self.root / "maintenance.db")
+        with repo.session() as state:
+            state._db.execute("INSERT INTO delivery(delivery_id,user_id,status,received_at) VALUES(?,?,?,?)",
+                              ("stuck", "fixture-user", "routing", 1))
+        self.service.channel_facts["connections"] = ChannelConnections(
+            self.root, lambda: None, lambda pid: False, repository=repo)
+        http = JsonHttpClient(f"http://127.0.0.1:{self.service.server.server_port}")
+        status, _ = http.request_response("POST", "/v1/facts/channels/weixin/maintenance", b"{}",
+                                          headers={"Origin": "https://example.test"}, accept_errors=True)
+        self.assertEqual(status, 403)
+        self.assertEqual(self.client.maintain_weixin()["released"], 1)
+        self.assertEqual(self.client.maintain_weixin()["released"], 0)
 
     def test_collectors_do_not_modify_sources(self):
         """无参数；采集器只读，不改变队列和微信表内容。"""

@@ -30,24 +30,16 @@ sys.path.insert(0, str(ROOT))
 from skills.store.durableFile import durableFile  # noqa: E402
 from skills.store.runLock import runLock  # noqa: E402
 from tools.PowerKeepAlive import PowerKeepAlive  # noqa: E402
-from services.RuntimePaths import RuntimePaths
 from kernel.process.ProcessLaunch import console_python  # noqa: E402
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import split_url  # noqa: E402
 from facts.FactsClient import FactsClient
-from facts.weixin.StateRepository import StateRepository  # noqa: E402
 
-PATHS = RuntimePaths(ROOT)
-STATE_DB = PATHS.state
-STATE_REPOSITORY = StateRepository(STATE_DB)
 GUARD_STARTED_AT = time.time()
 LOG = ROOT / "runtime" / "guard-service.log"
 PID_FILE = ROOT / "runtime" / "guard.pid"
 
-DELIVERY_STUCK_MINUTES = 10
-OUTBOX_SENDING_MINUTES = 5
-OUTBOX_RETRY_MINUTES = 30
 
 # ── 语义级健康检查（2026-10-30 加）────────────────────────────────────────
 # 事故复盘：harness 进程活着、QQ 网关 READY，但 preset 挂载失败，
@@ -78,72 +70,11 @@ def log(message):
         print("[warn] 巡检日志主文件不可写，已转存降级副本", file=sys.stderr, flush=True)
 
 
-def process_alive(pid):
-    """进程是否存活。
-
-    必须带 CREATE_NO_WINDOW：巡检进程自己没有控制台，若直接起 console 程序（tasklist），
-    Windows 会给它新建一个控制台窗口——每轮查一次就在屏幕上闪一下 cmd，
-    这正是"系统老是闪屏"的元凶之一。
-    """
-    if pid <= 0:
-        return False
-    try:
-        result = PROCESS_MANAGER.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], timeout=10)
-        return str(pid) in result.stdout.decode("utf-8", "replace")
-    except OSError:
-        return False
-
-
 def port_open(port):
     """端口是否可连。"""
     with socket.socket() as probe:
         probe.settimeout(1.0)
         return probe.connect_ex(("127.0.0.1", port)) == 0
-
-
-def release_deliveries(now_ms):
-    """now_ms 为当前毫秒；把未注入的陈旧投递交回有限重试，保留原错及合法终态。"""
-    if not STATE_DB.is_file():
-        return 0
-    cutoff = now_ms - DELIVERY_STUCK_MINUTES * 60 * 1000
-    try:
-        rows = STATE_REPOSITORY.release_stuck_deliveries(cutoff, "stuck before injection (guard retry)")
-        if rows:
-            log("重试卡住投递 " + ", ".join(f"{row['delivery_id']}({row['status']})" for row in rows))
-        return len(rows)
-    except Exception as error:  # noqa: BLE001
-        log(f"释放投递失败：{error}")
-        return 0
-
-
-def reset_outbox(now_ms):
-    """把卡在 sending 出箱重置为可重试；重试太久的置为终态。"""
-    if not STATE_DB.is_file():
-        return
-    cutoff = now_ms - OUTBOX_SENDING_MINUTES * 60 * 1000
-    retry_cutoff = now_ms - OUTBOX_RETRY_MINUTES * 60 * 1000
-    try:
-        result = STATE_REPOSITORY.reset_outbox(cutoff, retry_cutoff)
-        if result["changed"]:
-            log(f"出箱 sending → 可重试：{result['changed']} 条")
-        if result["dropped"]:
-            log(f"出箱 重试超时 → 终态：{result['dropped']} 条")
-    except Exception as error:  # noqa: BLE001
-        log(f"清理出箱失败：{error}")
-
-
-def clear_dead_lease():
-    """清掉指向死进程的 consumer_lease。"""
-    if not STATE_DB.is_file():
-        return
-    try:
-        with STATE_REPOSITORY.session(initialize=False) as state:
-            lease = state.get_lease()
-            if lease and not process_alive(int(lease.get("pid") or 0)):
-                state.release_lease(lease.get("owner_id"))
-                log(f"清理死租约 pid={lease.get('pid')}")
-    except Exception as error:  # noqa: BLE001
-        log(f"清理租约失败：{error}")
 
 
 def check_rsshub():
@@ -294,36 +225,12 @@ def check_semantic_health(channel_state):
         restart_stack(f"Gemma 连续 {_gemma_failures} 次探活失败")
 
 
-def check_outbound_health(channel_state):
-    """对账式心跳：从状态库判「收到了但发不出去」以及「推送失败的具体原因」。
-
-    为什么这么设计：主动发一条测试消息会打扰人，而状态库本来就记着每一笔进出：
-      delivery 表 → 收到的消息（status=injected 表示已交给模型）
-      outbox   表 → 要发的消息（status=sent / failed_terminal，last_error 带原因）
-
-    两条判定：
-    1. **收得到但发不出**：最近 30 分钟有入站、却没有任何新的 outbox 记录
-       （正常情况下模型回一句就会写一行）。这直接对应"你发了消息她不理"。
-    2. **推送被平台拒**：最近 2 小时的 failed_terminal 按 last_error 聚合，
-       同类原因 ≥3 次 → 说明是结构性问题（比如微信会话窗口关了），
-       此时用**另一条通道**（QQ）把原因告诉主人 —— 两条链路互为备份。
-
-    告警做 1 小时去重，避免同一条原因刷屏。
-    """
+def check_outbound_health(channel_state, health):
+    """channel_state 为通道快照，health 为事实服务发布的微信收发计数。"""
     global _last_outbound_alert
-    if not STATE_DB.is_file():
-        return
-    now_ms = int(time.time() * 1000)
-    try:
-        health = STATE_REPOSITORY.outbound_health(now_ms)
-        inbound, outbound, failures = health["inbound"], health["outbound"], health["failures"]
-    except Exception as error:
-        log(f"读状态库失败（不影响其他巡检）：{error}")
-        return
-
-    # 长回合期间，入站已经落库并注入，但模型尚未产生第一条 outbox。
-    # 这种状态是“正在处理”，不能误报成“只进不出”。超过宽限期仍无回合结束，
-    # 才交给下面的收发对账告警处理。
+    inbound = health.get("inbound", 0)
+    outbound = health.get("outbound", 0)
+    failures = health.get("failures", [])
     if inbound > 0 and outbound == 0 and channel_state.get("turnInFlight") is False:
         log(f"疑似「收得到发不出」：30 分钟内入站 {inbound} 条，但零条出站")
         warn_owner("微信这边好像只进不出：最近 30 分钟收到消息但没有发出任何回复。")
@@ -339,43 +246,17 @@ def check_outbound_health(channel_state):
         return
 
 
-def check_inbound_failures():
-    """入站失败告警：有消息进来了但没处理成，用 QQ 告诉你「哪条、为什么」。
-
-    数据来源是 `delivery` 表：每条入站都有自己的 status 与 last_error。
-    正常情况下状态会从「非终态」走到 `injected`（已交给模型）；
-    走到 `failed_terminal` 就说明这条消息**收到了但没处理成**——
-    这正是「我在外面发了消息，她没回」在数据层的样子。
-
-    只对**新出现**的失败告警（用 delivery_id 去重），"用户已取消"这类主动放弃的不算故障。
-    """
+def check_inbound_failures(rows):
+    """rows 为事实服务发布的微信终态失败列表。"""
     global _seen_inbound_failures
-    if not STATE_DB.is_file():
-        return
-    now_ms = int(time.time() * 1000)
-    try:
-        rows = STATE_REPOSITORY.recent_deliveries(now_ms - 30 * 60 * 1000, limit=50)
-    except Exception as error:
-        log(f"读入站记录失败：{error}")
-        return
-
-    if not rows:
-        return
-
-    fresh = 0
-    failed = 0
     for row in rows:
         delivery_id = str(row["delivery_id"])
-        fresh += 1
-        if str(row["status"]) != "failed_terminal":
-            continue
         if delivery_id in _seen_inbound_failures:
             continue
         _seen_inbound_failures.add(delivery_id)
         reason = str(row["last_error"] or "")
         if "用户已取消" in reason:
             continue
-        failed += 1
         log(f"入站消息没处理成：{delivery_id[:36]} 原因={reason[:120]}")
         warn_owner(f"你刚才那条消息没处理成。原因：{reason[:100] or '未知'}（已记录，可稍后重发）")
 
@@ -443,15 +324,22 @@ def guard_once():
     process = _SUPERVISOR._repair.get("process") if _SUPERVISOR is not None else None
     if process is not None and process.poll() is None:
         return
-    now_ms = int(time.time() * 1000)
-    release_deliveries(now_ms)
-    reset_outbox(now_ms)
-    clear_dead_lease()
+    try:
+        ledger = FactsClient().maintain_weixin()
+    except (OSError, RuntimeError, ValueError) as error:
+        log(f"微信账本维护不可用：{error}")
+        ledger = {}
+    if ledger.get("released"):
+        log(f"恢复卡住投递：{ledger['released']} 条")
+    if any(ledger.get("outbox", {}).values()):
+        log(f"出箱恢复结果 {ledger['outbox']}")
+    if ledger.get("deadPid") is not None:
+        log(f"清理死租约 pid={ledger['deadPid']}")
     check_rsshub()
     channel_state = check_channel_health()
     check_semantic_health(channel_state)
-    check_outbound_health(channel_state)
-    check_inbound_failures()
+    check_outbound_health(channel_state, ledger.get("outboundHealth", {}))
+    check_inbound_failures(ledger.get("inboundFailures", []))
     check_self_healing()
 
 
