@@ -565,9 +565,11 @@ export class InboundCoordinator {
           ...message.context_token === undefined ? {} : { context_token: message.context_token },
         })
       } else {
+        const taskOriginId = this.note_task_input(agent, message, control.text)
         agent.steer(createUserMessage({
           content: [{ type: 'text', text: control.text }],
-          source: { kind: 'plugin', plugin: 'dsh-webhook-weixin', form: 'notice', summary: '微信插话' },
+          source: { kind: 'plugin', plugin: 'dsh-webhook-weixin', form: 'notice', summary: '微信插话',
+            ...(taskOriginId ? { taskOriginId } : {}) },
         }))
         this.options.enqueue_outbound({
           session_id, user_id: message.user_id, kind: 'control_ack',
@@ -798,31 +800,7 @@ export class InboundCoordinator {
     // 却要等一整轮跑完才生效，体验很差。`steer()` 把消息追加到当前对话，
     // 模型在**下一个 step** 就能看到，可以立刻改动作或收手。
     // 空闲时仍然用 followup（正常开新一轮）。
-    let taskOriginId = this.options.host.tasks?.note_input(agent, {
-      channel: 'weixin', messageId: message.delivery_id, userId: message.user_id,
-      owner: (process.env.DSH_SESSION_SHARED ?? '').trim() ? 'shared-household' : `weixin:${message.user_id}`,
-      originalText: text,
-    })
-    // origin-direct-write：与 JS 版一致，直接写入 taskOrigins，保证任务提交有可信来源。
-    if (!taskOriginId) taskOriginId = 'weixin:' + message.delivery_id
-    try {
-      const _fs = process.getBuiltinModule('node:fs')
-      const _path = process.getBuiltinModule('node:path')
-      const _sqlite = process.getBuiltinModule('node:sqlite')
-      const _state = process.env.DSH_WEIXIN_STATE_FILE || ''
-      const _root = _state ? _path.dirname(_path.dirname(_state))
-        : (process.env.SYNLOVE_PROJECT_ROOT || process.cwd())
-      const _dbPath = _path.join(_root, 'runtime', 'agentTasks', 'taskStore.sqlite')
-      if (_fs.existsSync(_dbPath)) {
-        const _db = new _sqlite.DatabaseSync(_dbPath)
-        _db.prepare('INSERT OR IGNORE INTO taskOrigins VALUES (?,?,?)').run(
-          String(taskOriginId), String(agent.id),
-          JSON.stringify({ channel: 'weixin', messageId: message.delivery_id, userId: message.user_id,
-            owner: (process.env.DSH_SESSION_SHARED ?? '').trim() ? 'shared-household' : (`weixin:${message.user_id}`),
-            originalText: text }))
-        _db.close()
-      }
-    } catch (error) {}
+    const taskOriginId = this.note_task_input(agent, message, text)
     const incoming = createUserMessage({
       content,
       source: { kind: 'plugin', plugin: 'dsh-webhook-weixin', form: 'notice', summary: '微信消息',
@@ -934,6 +912,15 @@ export class InboundCoordinator {
   async is_committable_async(delivery_id: string): Promise<boolean> {
     const record = await this.options.store.get_delivery(delivery_id)
     return record !== undefined && is_cursor_committable(record.status)
+  }
+  /** agent 为目标会话，message 和 text 为入站消息及有效正文，登记本轮任务来源。 */
+  private note_task_input(agent: Agent,
+    message: { delivery_id: string; user_id: string }, text: string): string | undefined {
+    return this.options.host.tasks?.note_input(agent, {
+      channel: 'weixin', messageId: message.delivery_id, userId: message.user_id,
+      owner: (process.env.DSH_SESSION_SHARED ?? '').trim() ? 'shared-household' : `weixin:${message.user_id}`,
+      originalText: text,
+    })
   }
 }
 

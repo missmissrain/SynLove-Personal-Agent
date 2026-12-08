@@ -435,6 +435,7 @@ export class InboundCoordinator {
                     }
                 });
             } else {
+                const taskOriginId = this.note_task_input(agent, message, control.text);
                 agent.steer(createUserMessage({
                     content: [
                         {
@@ -446,7 +447,8 @@ export class InboundCoordinator {
                         kind: 'plugin',
                         plugin: 'dsh-webhook-weixin',
                         form: 'notice',
-                        summary: '微信插话'
+                        summary: '微信插话',
+                        ...taskOriginId ? { taskOriginId } : {}
                     }
                 }));
                 this.options.enqueue_outbound({
@@ -713,33 +715,7 @@ export class InboundCoordinator {
             type: 'text',
             text: '[微信空消息]'
         });
-        let taskOriginId = this.options.host.tasks?.note_input(agent, {
-            channel: 'weixin',
-            messageId: message.delivery_id,
-            userId: message.user_id,
-            owner: (process.env.DSH_SESSION_SHARED ?? '').trim() ? 'shared-household' : `weixin:${message.user_id}`,
-            originalText: text
-        });
-        if (!taskOriginId) taskOriginId = 'weixin:' + message.delivery_id;
-        try {
-            const _fs = process.getBuiltinModule('node:fs');
-            const _path = process.getBuiltinModule('node:path');
-            const _sqlite = process.getBuiltinModule('node:sqlite');
-            const _state = process.env.DSH_WEIXIN_STATE_FILE || '';
-            const _root = _state ? _path.dirname(_path.dirname(_state)) : process.env.SYNLOVE_PROJECT_ROOT || process.cwd();
-            const _dbPath = _path.join(_root, 'runtime', 'agentTasks', 'taskStore.sqlite');
-            if (_fs.existsSync(_dbPath)) {
-                const _db = new _sqlite.DatabaseSync(_dbPath);
-                _db.prepare('INSERT OR IGNORE INTO taskOrigins VALUES (?,?,?)').run(String(taskOriginId), String(agent.id), JSON.stringify({
-                    channel: 'weixin',
-                    messageId: message.delivery_id,
-                    userId: message.user_id,
-                    owner: (process.env.DSH_SESSION_SHARED ?? '').trim() ? 'shared-household' : `weixin:${message.user_id}`,
-                    originalText: text
-                }));
-                _db.close();
-            }
-        } catch (error) {}
+        const taskOriginId = this.note_task_input(agent, message, text);
         const incoming = createUserMessage({
             content,
             source: {
@@ -876,6 +852,13 @@ export class InboundCoordinator {
     async is_committable_async(delivery_id) {
         const record = await this.options.store.get_delivery(delivery_id);
         return record !== undefined && is_cursor_committable(record.status);
+    }
+    note_task_input(agent, message, text) {
+        return this.options.host.tasks?.note_input(agent, {
+            channel: 'weixin', messageId: message.delivery_id, userId: message.user_id,
+            owner: (process.env.DSH_SESSION_SHARED ?? '').trim() ? 'shared-household' : `weixin:${message.user_id}`,
+            originalText: text
+        });
     }
 }
 async function with_timeout(promise, ms, label) {
