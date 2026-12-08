@@ -18,12 +18,14 @@ class PluginSchedulerService:
         """root为部署根；registry可供测试或统一宿主复用，不在构造时读取业务配置。"""
         self.root, self.registry = Path(root), registry
 
-    def _tick(self, name):
-        """name为固定插件端点；只提交一次，错误隔离且日志不包含凭据或正文。"""
+    def tick(self, name, timeout=None):
+        """name 为插件端点，timeout 覆盖配置超时；提交一次并返回接收状态。"""
         try:
             cfg = (self.registry or ServiceCatalog(root=self.root)).get_service(name)
             if cfg['management'] == 'disabled':
                 return name, {'ok': True, 'state': 'skipped', 'reason': 'disabled'}
+            if timeout is not None:
+                cfg = {**cfg, 'timeoutSeconds': timeout}
             value = json.loads(ServiceTransport(cfg).request('POST', '/schedule/tick', b'{}'))
             if not isinstance(value, dict) or value.get('ok') is not True:
                 raise RuntimeError('插件未接收调度')
@@ -39,4 +41,4 @@ class PluginSchedulerService:
     def run_once(self):
         """无参数；并行触发固定两个插件，单个离线不会阻止另一个接收。"""
         with ThreadPoolExecutor(max_workers=2) as pool:
-            return dict(pool.map(self._tick, ('reminders', 'digest')))
+            return dict(pool.map(self.tick, ('reminders', 'digest')))
