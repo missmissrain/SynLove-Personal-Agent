@@ -19,6 +19,7 @@ from screenInitiative.screenPolicy import ScreenPolicy
 from screenInitiative.screenTerminal import ScreenTerminal
 from screenInitiative.PresenceInference import PresenceInference
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class ScreenInitiative:
@@ -140,7 +141,8 @@ class ScreenInitiative:
 
     def primary_idle(self):
         """无参数；主人格忙碌或不可用时不发起后台模型判断。"""
-        value = JsonHttpClient("http://127.0.0.1:8813", timeout=5, limit=64 * 1024).request_json(
+        base = str(ServiceCatalog(root=self.root).get_service("primaryAgent").get("baseURL") or "").rstrip("/")
+        value = JsonHttpClient(base, timeout=5, limit=64 * 1024).request_json(
             "GET", "/health")
         return value.get("ok") is True and value.get("busy") is False
 

@@ -104,6 +104,11 @@
       "management": "external",
       "timeoutSeconds": 30
     },
+    "primaryAgent": {
+      "baseURL": "http://127.0.0.1:8813",
+      "management": "external",
+      "timeoutSeconds": 180
+    },
     "channels": {
       "baseURL": "http://127.0.0.1:8805/v1",
       "management": "managed",
