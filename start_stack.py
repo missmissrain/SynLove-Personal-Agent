@@ -859,10 +859,12 @@ def ensure_voice_gateway(env: dict[str, str]) -> str:
     return "start_unverified"
 
 
-def wait_harness_ready(seconds: int = 120, startup=None) -> bool:
-    """等 3080/3081 两个端口就绪；超时返回 False（自启动据此判断要不要重试）。"""
-    deadline = time.time() + seconds
-    while time.time() < deadline:
+def wait_harness_ready(process, seconds: int = 120, startup=None) -> bool:
+    """检查 process 和双端口，startup 提供取消状态，seconds 为最长等待时间。"""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            return False
         if startup is not None and startup.was_stopped():
             return False
         if port_open(HARNESS_PORT) and port_open(HARNESS_INJECT_PORT):
@@ -883,6 +885,7 @@ def main() -> int:
     if core["management"] == "disabled":
         print("core=disabled")
         return 0
+    core_only = "--core-only" in sys.argv
     startup = StartupState(PROJECT_ROOT)
     startup.record_stage("requested")
     # 开机延时任务入口：只补拉起可选服务（微服务、语音网关、守护等），不重复启动 harness。
@@ -945,14 +948,17 @@ def main() -> int:
     print("dsh_harness_pid=" + str(harness.pid))
     print("harness service started (silent, log=runtime/harness-run.log)")
     # 等真正就绪再返回：自启动脚本/守护据此判断成功与否（失败会重试，而不是"看起来启动了"）
-    if wait_harness_ready(480, startup) and not startup.was_stopped():
+    if wait_harness_ready(harness, 480, startup) and not startup.was_stopped():
         startup.complete_start()
         startup.record_stage("core_ready")
-        print("optional_services_pid=" + str(StartupServices(PROJECT_ROOT).detach_start(env)))
+        if not core_only:
+            print("optional_services_pid=" + str(StartupServices(PROJECT_ROOT).detach_start(env)))
         print("harness_ready=1")
         return 0
-    startup.record_stage("cancelled" if startup.was_stopped() else "core_timeout")
-    print("harness_ready=0（480 秒内 3080/3081 未就绪，详见 runtime/harness-run.log）")
+    exit_code = harness.poll()
+    stage = "core_exited" if exit_code is not None else "core_timeout"
+    startup.record_stage("cancelled" if startup.was_stopped() else stage)
+    print(f"harness_ready=0 stage={stage} exit={exit_code}，详见 runtime/harness-run.log")
     return 1
 
 

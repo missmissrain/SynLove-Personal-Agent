@@ -102,6 +102,15 @@ class StartupFlowTests(unittest.TestCase):
             self.assertEqual(cfg["args"], [str(entry), "--config", str(bridge)])
             self.assertTrue(cfg["toolCallTimeoutMs"] >= 210000)
 
+    def test_readiness_stops_when_child_exits(self):
+        """启动的真实子进程退出后，等待器应立即失败并保留退出码。"""
+        from kernel.process.ProcessLaunch import spawn_hidden
+        child = spawn_hidden([sys.executable, "-c", "raise SystemExit(23)"])
+        self.assertEqual(child.wait(timeout=5), 23)
+        with patch.object(start_stack, "port_open") as probe:
+            self.assertFalse(start_stack.wait_harness_ready(child, 1))
+            probe.assert_not_called()
+
     def test_cloud_start_prioritizes_harness(self):
         """无参数；云端默认模型直接启动Harness，所有可选依赖只能在核心就绪后派生。"""
         with tempfile.TemporaryDirectory() as folder:
@@ -137,6 +146,10 @@ class StartupFlowTests(unittest.TestCase):
                                                 side_effect=lambda env: order.append("optional") or 2))
                 self.assertEqual(start_stack.main(), 0)
                 self.assertEqual(order, ["core", "ready", "optional"])
+                order.clear()
+                with patch.object(sys, "argv", ["start_stack.py", "--core-only"]):
+                    self.assertEqual(start_stack.main(), 0)
+                self.assertEqual(order, ["core", "ready"])
                 for name in ("ensure_gemma_server", "ensure_opencode_server", "ensure_rsshub",
                              "ensure_reminder_service", "check_weixin_token"):
                     calls[name].assert_not_called()
