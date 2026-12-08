@@ -20,7 +20,9 @@ export class TaskStore {
       CREATE INDEX IF NOT EXISTS taskPending ON agentTasks(state,queued,created);
       CREATE TABLE IF NOT EXISTS taskDeadlineNotices (
         taskId TEXT NOT NULL, deadlineAt INTEGER NOT NULL, text TEXT NOT NULL,
-        queued INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(taskId,deadlineAt));`);
+        queued INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(taskId,deadlineAt));
+      CREATE TABLE IF NOT EXISTS taskNoticeDelivery(
+        taskId TEXT PRIMARY KEY, receipt TEXT, status TEXT NOT NULL, error TEXT, updated INTEGER NOT NULL);`);
         if (!this.db.prepare('PRAGMA table_info(agentTasks)').all().some((row)=>row.name === 'timeoutMs')) this.db.exec('ALTER TABLE agentTasks ADD COLUMN timeoutMs INTEGER');
         if (!this.db.prepare('PRAGMA table_info(taskLease)').all().some((row)=>row.name === 'pid')) this.db.exec('ALTER TABLE taskLease ADD COLUMN pid INTEGER NOT NULL DEFAULT 0');
     }
@@ -72,6 +74,21 @@ export class TaskStore {
     }
     queue_deadline_notice(id, deadline) {
         this.db.prepare('UPDATE taskDeadlineNotices SET queued=1 WHERE taskId=? AND deadlineAt=?').run(id, deadline);
+    }
+    save_notice_delivery(taskId, receipt, status, error = null) {
+        this.db.prepare(`INSERT INTO taskNoticeDelivery VALUES(?,?,?,?,?)
+      ON CONFLICT(taskId) DO UPDATE SET receipt=excluded.receipt,status=excluded.status,
+      error=excluded.error,updated=excluded.updated`).run(taskId, receipt, status, error, Date.now());
+    }
+    get_notice_delivery(taskId) {
+        return this.db.prepare('SELECT receipt,status,error,updated FROM taskNoticeDelivery WHERE taskId=?').get(taskId) ?? { status: 'not_queued' };
+    }
+    list_pending_notice_deliveries(cutoff) {
+        return this.db.prepare(`SELECT t.*,d.receipt,d.status AS deliveryStatus
+      FROM agentTasks t LEFT JOIN taskNoticeDelivery d ON d.taskId=t.id
+      WHERE t.queued=1 AND t.notice IS NOT NULL AND
+      ((d.taskId IS NULL AND t.updated>?) OR d.status NOT IN ('sent','failed_terminal','missing'))
+      ORDER BY t.created LIMIT 128`).all(cutoff);
     }
     recover_tasks() {
         this.db.prepare(`UPDATE agentTasks SET state='interrupted',
