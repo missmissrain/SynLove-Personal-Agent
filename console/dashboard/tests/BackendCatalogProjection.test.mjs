@@ -21,3 +21,13 @@ test('ServiceCatalog是四个业务端口唯一来源', () => {
     assert.equal(catalog.services[name].healthPath ?? '/health', '/health')
   }
 })
+
+test('ServiceCatalog也是模型服务端口唯一来源', () => {
+  const catalog = JSON.parse(readFileSync(join(root, 'config/serviceConfig.example.json'), 'utf8'))
+  const expected = { tts: 7862, asr: 8081, llm: 8080 }
+  for (const [name, port] of Object.entries(expected)) {
+    const url = new URL(catalog.services[name].baseURL)
+    assert.equal(Number(url.port), port)
+    assert.equal(catalog.services[name].healthPath ?? '/health', '/health')
+  }
+})

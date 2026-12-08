@@ -223,14 +223,23 @@ function read_backend_service_config() {
     host: '127.0.0.1',
     scanRadius: 12,
     services: {
-      tts: { label: 'TTS', defaultPort: 7862, healthPath: '/health' },
-      asr: { label: 'ASR', defaultPort: 8081, healthPath: '/health' },
-      llm: { label: 'LLM', defaultPort: 8080, healthPath: '/health' },
+      tts: { label: 'TTS', defaultPort: 0, healthPath: '/health' },
+      asr: { label: 'ASR', defaultPort: 0, healthPath: '/health' },
+      llm: { label: 'LLM', defaultPort: 0, healthPath: '/health' },
     },
     resolved: {},
   }
   const value = read_json(BACKEND_SERVICE_CONFIG, fallback)
   const catalog = read_json(SERVICE_CATALOG_CONFIG, { version: 1, services: {} })
+  const modelServices = Object.fromEntries(['tts', 'asr', 'llm'].map(name => {
+    const service = catalog.services?.[name] ?? {}
+    const parsed = (() => { try { return new URL(service.baseURL ?? '') } catch { return null } })()
+    return [name, {
+      label: name.toUpperCase(),
+      defaultPort: Number(service.port ?? parsed?.port ?? 0),
+      healthPath: service.healthPath ?? '/health',
+    }]
+  }))
   const labels = {
     reminders: ['定时任务', 'scheduler'], digest: ['爬虫中心', 'crawlerCenter'],
     video: ['视频理解', 'video'], crawler: ['网页收集', 'webCollection'],
@@ -251,7 +260,7 @@ function read_backend_service_config() {
     ...fallback,
     ...value,
     // 业务端口、管理方式和传输地址只从 ServiceCatalog 投影；backendService.json 只保留UI偏好。
-    services: { ...fallback.services, ...business, ...Object.fromEntries(
+    services: { ...fallback.services, ...modelServices, ...business, ...Object.fromEntries(
       Object.entries(value.services ?? {}).filter(([name]) => !Object.prototype.hasOwnProperty.call(business, name))) },
     resolved: { ...(value.resolved ?? {}) },
   }
