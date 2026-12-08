@@ -699,7 +699,9 @@ export class InboundCoordinator {
         gateway_session = await this.options.store.session_id_for(message.user_id)
         await this.options.store.set_session_id(message.user_id, gateway_session)
       }
-      const base = (process.env.DSH_CHANNEL_GATEWAY_URL ?? 'http://127.0.0.1:8805').replace(/\/$/, '')
+      const configured = process.env.DSH_CHANNEL_GATEWAY_URL?.trim()
+      if (!configured) throw new Error('通道网关地址未由 ServiceCatalog 注入')
+      const base = configured.replace(/\/$/, '')
       const response = await (globalThis as unknown as {
         fetch: (url: string, init: unknown) => Promise<{ ok: boolean; status: number; text: () => Promise<string> }>
       }).fetch(base + '/v1/inbound/weixin', {

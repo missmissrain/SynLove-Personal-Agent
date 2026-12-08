@@ -225,6 +225,8 @@ class ServiceCatalog:
                 if mode not in ("local", "remote"):
                     raise ValueError("session.mode 只允许 local 或 remote")
                 env["SYNLOVE_SESSION_MODE"] = mode
+        channels = self.get_service("channels")
+        env["DSH_CHANNEL_GATEWAY_URL"] = channels["baseURL"].removesuffix("/v1")
         observation = self.observation_settings(env)
         env["SYNLOVE_OBSERVATION_MODE"] = observation["mode"]
         if observation["key"]:
