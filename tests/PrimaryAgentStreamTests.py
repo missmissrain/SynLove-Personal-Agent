@@ -62,7 +62,7 @@ class PrimaryAgentStreamTests(unittest.TestCase):
 
     def test_chinese_byte_splits_and_missing_final_newline(self):
         """无参数；每次只交付一个字节，确认中文、多个事件及无尾换行最终事件均正确。"""
-        client = PrimaryAgentClient()
+        client = PrimaryAgentClient("http://127.0.0.1:1")
         wire = ('data: ' + json.dumps({'type': 'ack', 'text': '收到啦'}, ensure_ascii=False) + '\n\n'
                 + 'data: ' + json.dumps({'type': 'final', 'reply': '完成了'}, ensure_ascii=False)).encode()
         close = Mock()
@@ -75,7 +75,7 @@ class PrimaryAgentStreamTests(unittest.TestCase):
 
     def test_json_fallback_returns_reply_and_closes(self):
         """无参数；非流式服务返回 JSON 时正常交付确认、回复并关闭连接。"""
-        client = PrimaryAgentClient()
+        client = PrimaryAgentClient("http://127.0.0.1:1")
         close = Mock()
         client.client.request_stream = Mock(return_value=(iter([b'{"ok":true,"ack":"yes","reply":"done"}']),
                                                         {'Content-Type': 'application/json'}, close))
@@ -86,7 +86,7 @@ class PrimaryAgentStreamTests(unittest.TestCase):
 
     def test_callback_failure_is_preserved(self):
         """无参数；最终事件回调报错时保留异常，同时关闭连接。"""
-        client = PrimaryAgentClient()
+        client = PrimaryAgentClient("http://127.0.0.1:1")
         close = Mock()
         client.client.request_stream = Mock(return_value=(iter([b'data: {"type":"final","reply":"done"}\n']),
                                                         {'Content-Type': 'text/event-stream'}, close))
@@ -101,7 +101,7 @@ class PrimaryAgentStreamTests(unittest.TestCase):
             yield b'data: {"type":"final","reply":"done"}\n'
             raise ConnectionError('stream failed')
 
-        client = PrimaryAgentClient()
+        client = PrimaryAgentClient("http://127.0.0.1:1")
         close = Mock()
         client.client.request_stream = Mock(return_value=(chunks(), {'Content-Type': 'text/event-stream'}, close))
         with self.assertRaisesRegex(ConnectionError, 'stream failed'):

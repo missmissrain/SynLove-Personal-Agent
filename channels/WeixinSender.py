@@ -1,18 +1,25 @@
 """功能：微信通道发送器，通过 Harness 本机管理口把文本排队进既有 outbox，不重复实现 iLink 协议。
 
-注册参数 base_url 默认 http://127.0.0.1:3081、timeout 默认 20 秒；默认走 /admin/send-text。
+注册参数 base_url 可显式指定；未指定时读取 ServiceCatalog.channels.weixinAdminURL；timeout 默认 20 秒。
 失败抛 RuntimeError 并保留管理口返回的原因；不重试、不改道、不伪造成功回执。
 """
 
+from pathlib import Path
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class WeixinSender:
     """微信外发：文本 → Harness outbox → iLink。"""
 
-    def __init__(self, base_url="http://127.0.0.1:3081", timeout=20.0):
-        """base_url 为 Harness 注入口地址；timeout 为管理动作等待秒数。"""
-        self.base_url = str(base_url or "http://127.0.0.1:3081").rstrip("/")
+    def __init__(self, base_url=None, timeout=20.0, root=None):
+        """base_url 为可选 Harness 注入口地址；root 为配置根；timeout 为管理动作等待秒数。"""
+        if base_url is None:
+            base_root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
+            base_url = ServiceCatalog(root=base_root).get_service("channels").get("weixinAdminURL")
+        if not base_url:
+            raise ValueError("channels.weixinAdminURL 未登记")
+        self.base_url = str(base_url).rstrip("/")
         self.client = JsonHttpClient(base=self.base_url, timeout=timeout)
 
     def __call__(self, envelope, text):

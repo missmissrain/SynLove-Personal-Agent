@@ -55,11 +55,11 @@ def main():
                        endpoint.get("qqAdminURL", CHANNEL_DEFAULTS["qqAdminURL"]),
                        ROOT / "config" / "secrets.json"),
         "voice": VoiceSender(audio_router),
-        "weixin": WeixinSender(weixin_admin),
+        "weixin": WeixinSender(weixin_admin, root=ROOT),
         "test": TestSender(str(ROOT)),
     }
     proactive = ProactiveClient(ROOT)
-    pipeline = VoicePipeline(registry=catalog, agent=PrimaryAgentClient())
+    pipeline = VoicePipeline(registry=catalog, agent=PrimaryAgentClient(root=ROOT))
     active = threading.Event()
     # 监听决策在主动服务，事实只由Facts持有；通道仅提交请求与执行投递。
     service = GatewayService(ROOT, host=endpoint["host"], port=endpoint["port"],

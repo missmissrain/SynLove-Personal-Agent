@@ -3,18 +3,25 @@
 注册参数 base_url 默认回环 8813；timeout 默认180秒；该接口由主人格进程持有。
 """
 import json
+from pathlib import Path
 from itertools import chain
 import time
 
 from kernel.transport.BinaryHttpClient import BinaryHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class PrimaryAgentClient:
     """调用本机主人格语音桥，不创建第二个人格模型会话。"""
 
-    def __init__(self, base_url="http://127.0.0.1:8813", timeout=180):
-        """base_url 为本机主人格桥；timeout 为整轮等待秒数，默认180。"""
-        self.url = base_url.rstrip("/")
+    def __init__(self, base_url=None, timeout=180, root=None):
+        """base_url 为可选主人格桥；root 为配置根；timeout 为整轮等待秒数，默认180。"""
+        if base_url is None:
+            base_root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
+            base_url = ServiceCatalog(root=base_root).get_service("primaryAgent").get("baseURL")
+        if not base_url:
+            raise ValueError("primaryAgent.baseURL 未登记")
+        self.url = str(base_url).rstrip("/")
         self.timeout = timeout
         self.client = BinaryHttpClient(self.url, timeout=timeout, redirect=True)
 
