@@ -20,7 +20,8 @@ class ServiceCatalog:
     STREAMING_ASR_DEFAULT_URL = "ws://127.0.0.1:10095"
 
     DEFAULTS = {
-        "core": {"port": 8790, "timeoutSeconds": 240},
+        "core": {"port": 8790, "timeoutSeconds": 240,
+                 "webURL": "http://127.0.0.1:3080"},
         "reminders": {"port": 8791, "timeoutSeconds": 60},
         "digest": {"port": 8792, "timeoutSeconds": 900},
         "video": {"port": 8793, "timeoutSeconds": 3600},

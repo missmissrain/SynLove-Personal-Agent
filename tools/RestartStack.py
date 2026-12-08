@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import socket
 import sys
 import time
@@ -30,6 +31,18 @@ RUNTIME = ROOT / "runtime"
 LOG_PATH = RUNTIME / "restart-stack.log"
 PAUSE_MARKER = RUNTIME / "guardian.pause"
 PORTS = (3080, 3081)
+
+
+def backend_ports() -> tuple[int, int]:
+    """无参数；读取 Core Web 与 Channels 注入口端口，环境变量可显式覆盖。"""
+    catalog = ServiceCatalog(root=ROOT)
+    web = os.environ.get("DSH_HARNESS_PORT") or ""
+    inject = os.environ.get("DSH_WEIXIN_INJECT_PORT") or ""
+    if not web:
+        web = split_url(str(catalog.get_service("core").get("webURL") or "")).port or 3080
+    if not inject:
+        inject = split_url(str(catalog.get_service("channels").get("weixinAdminURL") or "")).port or 3081
+    return int(web), int(inject)
 # 重启窗口内按住守护，避免它和我们同时拉起第二个消费者；过期后照常自愈
 GUARD_HOLD_SECONDS = 300
 if str(ROOT) not in sys.path:
@@ -37,6 +50,8 @@ if str(ROOT) not in sys.path:
 from kernel.process.ProcessLaunch import console_python  # noqa: E402
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
+from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
+from kernel.transport.HttpJson import split_url  # noqa: E402
 
 PROCESS_MANAGER = ProcessManager(ROOT)
 
@@ -63,17 +78,17 @@ def port_open(port: int) -> bool:
 
 def ports_ready() -> bool:
     """3080 与 3081 是否同时就绪（只认同时就绪，避免"起了一半"被当成成功）。"""
-    return all(port_open(port) for port in PORTS)
+    return all(port_open(port) for port in backend_ports())
 
 
 def wait_ports(target: bool, timeout: float) -> bool:
     """等到两个端口同时达到目标状态。参数 target：True 等就绪、False 等释放；timeout：上限秒数。"""
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        if all(port_open(port) is target for port in PORTS):
+        if all(port_open(port) is target for port in backend_ports()):
             return True
         time.sleep(1.0)
-    return all(port_open(port) is target for port in PORTS)
+    return all(port_open(port) is target for port in backend_ports())
 
 
 def run_stop(python: str) -> bool:

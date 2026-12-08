@@ -30,6 +30,7 @@ from services.GpuResourceManager import GpuResourceManager
 from kernel.process.ProcessLaunch import console_python, creation_flags, run_hidden, spawn_hidden
 from facts.FactsClient import FactsClient
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.transport.HttpJson import split_url
 from coreService.HarnessRuntime import HarnessRuntime
 
 
@@ -693,8 +694,16 @@ def verify_harness_source() -> None:
 #   1. 上一次进程被强杀后 consumer_lease 还留着它的 pid → 新实例被"已有消费者"挡回；
 #   2. 守护/手动/自启动同时拉起 → 两个实例互抢 lease 与端口，谁都起不来。
 LOCK_FILE = Path(os.environ.get("DSH_STACK_LOCK") or (PROJECT_ROOT / "runtime" / "stack.lock.v3"))
-HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or "3080")
-HARNESS_INJECT_PORT = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or "3081")
+def catalog_port(service: str, field: str, fallback: int) -> int:
+    """service/field 为服务目录字段；无环境覆盖时返回登记 URL 的端口。"""
+    value = ServiceCatalog().get_service(service).get(field)
+    parsed = split_url(str(value or ""))
+    return int(parsed.port or fallback)
+
+
+HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or catalog_port("core", "webURL", 3080))
+HARNESS_INJECT_PORT = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or
+                           catalog_port("channels", "weixinAdminURL", 3081))
 
 
 def port_open(port: int, host: str = "127.0.0.1", timeout: float = 1.2) -> bool:

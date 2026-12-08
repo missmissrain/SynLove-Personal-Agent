@@ -19,6 +19,8 @@ import time
 from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import split_url
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
@@ -29,7 +31,16 @@ LOG_PATH = ROOT / "runtime" / "console-watch.log"
 PAUSE_MARKER = ROOT / "runtime" / "guardian.pause"
 ELECTRON = CONSOLE_DIR / "node_modules" / "electron" / "dist" / "electron.exe"
 CONSOLE_PORT = int(os.environ.get("CONTROL_PANEL_PORT", "3082"))
-BACKEND_PORTS = (3080, 3081)
+def backend_ports() -> tuple[int, int]:
+    """无参数；读取 Core Web 与 Channels 注入口端口，环境变量可显式覆盖。"""
+    catalog = ServiceCatalog(root=ROOT)
+    web = os.environ.get("DSH_HARNESS_PORT") or ""
+    inject = os.environ.get("DSH_WEIXIN_INJECT_PORT") or ""
+    if not web:
+        web = split_url(str(catalog.get_service("core").get("webURL") or "")).port or 3080
+    if not inject:
+        inject = split_url(str(catalog.get_service("channels").get("weixinAdminURL") or "")).port or 3081
+    return int(web), int(inject)
 HOUR_LIMIT = int(os.environ.get("DSH_CONSOLE_HOUR_LIMIT", "4"))
 STATE_PATH = ROOT / "runtime" / "console-watch.json"
 PROCESS_MANAGER = ProcessManager(ROOT)
@@ -98,7 +109,7 @@ def main() -> int:
         return 0
     if port_open(CONSOLE_PORT):
         return 0
-    if not all(port_open(port) for port in BACKEND_PORTS):
+    if not all(port_open(port) for port in backend_ports()):
         return 0  # 后端没起来时由 autostart / 守护负责，这里不抢
     if not ELECTRON.exists():
         append_log(f"控制台掉了，但找不到 {ELECTRON}")

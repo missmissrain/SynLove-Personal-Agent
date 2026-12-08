@@ -30,6 +30,7 @@
     },
     "core": {
       "baseURL": "http://127.0.0.1:8790/v1",
+      "webURL": "http://127.0.0.1:3080",
       "management": "managed",
       "upstreamURL": "http://127.0.0.1:3082",
       "apiKeyEnv": "SYNLOVE_CORE_API_KEY",
