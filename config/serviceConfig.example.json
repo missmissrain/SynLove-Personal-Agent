@@ -18,6 +18,7 @@
       "management": "external",
       "model": "your-asr-model",
       "apiKeyEnv": "SYNLOVE_ASR_API_KEY",
+      "streamingURL": "ws://127.0.0.1:10095",
       "timeoutSeconds": 300
     },
     "llm": {

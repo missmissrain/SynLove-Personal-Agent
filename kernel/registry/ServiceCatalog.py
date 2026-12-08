@@ -34,6 +34,8 @@ class ServiceCatalog:
                       "terminalAdminURL": "http://127.0.0.1:17864"},
         "plugins": {"port": 8830, "timeoutSeconds": 120, "management": "external"},
         "modelhub": {"port": 8810, "timeoutSeconds": 30, "management": "external"},
+        "asr": {"port": 8081, "timeoutSeconds": 300, "management": "external",
+                "streamingURL": "ws://127.0.0.1:10095"},
         "coding": {"port": 8795, "timeoutSeconds": 1800},
         "crawler": {"port": 8796, "timeoutSeconds": 300},
         "rsshub": {"port": 1200, "timeoutSeconds": 30},

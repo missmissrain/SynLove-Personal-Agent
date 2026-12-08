@@ -13,6 +13,7 @@ from kernel.process.ProcessManager import ProcessManager
 from kernel.transport.HttpJson import split_url
 
 from services.StreamingAsrClient import StreamingAsrClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class AsrSession:
@@ -29,8 +30,14 @@ class AsrSession:
 
     def open(self):
         """无参数；拉起并预热 ASR，返回 {ok, ws, ready, model, loadSeconds, started}。"""
-        url = os.path.expandvars(str(self.config.get("asrStreamingURL")
-                                  or "ws://127.0.0.1:10095"))
+        url = self.config.get("asrStreamingURL")
+        if not url:
+            try:
+                url = ServiceCatalog(root=self.root,
+                                     voice_path=self.root / "config" / "voiceConfig.json").get_service("asr").get("streamingURL")
+            except (FileNotFoundError, ValueError):
+                url = None
+        url = os.path.expandvars(str(url or ServiceCatalog.DEFAULTS["asr"]["streamingURL"]))
         model = os.path.expandvars(str(self.config.get("asrStreamingModel") or ""))
         started = time.monotonic()
         launched = self._ensure_running(url)
