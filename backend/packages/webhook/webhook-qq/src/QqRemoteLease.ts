@@ -1,5 +1,5 @@
 /**
- * QQ 远程网关租约：租约裁决完全由 qqstate 服务完成。
+ * QQ 远程网关租约：租约裁决完全由 Facts 服务完成。
  * 参数：client 为远程状态客户端，account_id 为 QQ 机器人账号命名空间，stale_ms 为失效窗口。
  */
 

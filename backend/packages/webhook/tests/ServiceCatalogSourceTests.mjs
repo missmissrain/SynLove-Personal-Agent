@@ -14,14 +14,14 @@ assert.equal(service_config('facts').base_url, process.env.SYNLOVE_FACTS_BASE_UR
 if (saved === undefined) delete process.env.SYNLOVE_FACTS_BASE_URL
 else process.env.SYNLOVE_FACTS_BASE_URL = saved
 
-const custom = service_config('qqstate', {
-  base_url: 'http://example.test/qqstate/v1/', api_key: 'fixture', timeout_ms: 1234,
+const custom = service_config('facts', {
+  base_url: 'http://example.test/facts/v1/', api_key: 'fixture', timeout_ms: 1234,
 })
 assert.deepEqual(custom, {
-  base_url: 'http://example.test/qqstate/v1', api_key: 'fixture', timeout_ms: 1234,
+  base_url: 'http://example.test/facts/v1', api_key: 'fixture', timeout_ms: 1234,
 })
 
-assert.throws(() => service_config('unknown'), /未知服务登记/)
+assert.throws(() => service_config('qqstate'), /未知服务登记/)
 for (const base_url of ['file:///tmp/state', 'http://user:secret@example.test/v1', 'http://example.test/v1?token=x']) {
   assert.throws(() => service_config('facts', { base_url }), /服务地址无效/)
 }

@@ -76,15 +76,8 @@
     "facts": {
       "baseURL": "http://127.0.0.1:8802/v1",
       "management": "managed",
-      "timeoutSeconds": 3
-    },
-    "qqstate": {
-      "baseURL": "http://127.0.0.1:8799/v1",
-      "management": "managed",
-      "mode": "local",
-      "apiKeyEnv": "SYNLOVE_QQSTATE_API_KEY",
-      "timeoutSeconds": 120,
-      "databasePath": "runtime/qq-state.db"
+      "timeoutSeconds": 3,
+      "qqDatabasePath": "runtime/qq-state.db"
     },
     "session": {
       "baseURL": "http://127.0.0.1:8801/v1",

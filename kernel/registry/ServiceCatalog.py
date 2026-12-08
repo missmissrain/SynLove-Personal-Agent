@@ -24,7 +24,6 @@ class ServiceCatalog:
         "video": {"port": 8793, "timeoutSeconds": 3600},
         "history": {"port": 8794, "timeoutSeconds": 120},
         "memory": {"port": 8797, "timeoutSeconds": 120},
-        "qqstate": {"port": 8799, "timeoutSeconds": 120},
         "session": {"port": 8801, "timeoutSeconds": 120},
         "facts": {"port": 8802, "timeoutSeconds": 3},
         "proactive": {"port": 8820, "timeoutSeconds": 120},
@@ -49,6 +48,7 @@ class ServiceCatalog:
             self.data = json.loads(self.path.read_text(encoding="utf-8-sig"))
             if self.data.get("version") != 1:
                 raise ValueError("serviceConfig.version 必须是 1")
+            self.legacy_qq = self.data["services"].pop("qqstate", {})
         if voice_path is not None:
             target = Path(voice_path)
             self.voice = json.loads(target.read_text(encoding="utf-8-sig"))
@@ -193,11 +193,6 @@ class ServiceCatalog:
             env[prefix + "_MANAGEMENT"] = service["management"]
             if name == "session":
                 env["SYNLOVE_SESSION_TIMEOUT_MS"] = str(int(service["timeoutSeconds"] * 1000))
-            if name == "qqstate":
-                mode = str(service.get("mode", "local")).strip().lower()
-                if mode not in ("local", "remote"):
-                    raise ValueError("qqstate.mode 只允许 local 或 remote")
-                env["SYNLOVE_QQ_STATE_MODE"] = mode
             if name == 'memory' and 'mode' in service:
                 raise ValueError('memory.mode已退役；记忆只由插件服务持有，数据路径使用timelineDir/graphDir')
             if name == "session":
@@ -220,6 +215,18 @@ class ServiceCatalog:
                 raise ValueError("旧微信外部状态服务需要在 Facts 宿主指定 weixinDatabasePath")
             path = legacy.get("databasePath", "runtime/weixin-state.db")
         return self.root / path if path else None
+
+    def qq_storage(self):
+        """解析 Facts 的 QQ 账本路径及一次性 JSON 导入条件。"""
+        path = self.get_service("facts").get("qqDatabasePath")
+        legacy = self.legacy_qq
+        mode = str(legacy.get("mode", "local")).strip().lower()
+        if mode not in ("local", "remote"):
+            raise ValueError("旧 qqstate.mode 只允许 local 或 remote")
+        if mode == "remote" and not path and (
+                legacy.get("management", "managed") == "external" or os.environ.get("SYNLOVE_QQSTATE_BASE_URL")):
+            raise ValueError("旧 QQ 外部账本需要在 Facts 宿主指定 qqDatabasePath")
+        return self.root / (path or legacy.get("databasePath", "runtime/qq-state.db")), mode == "local"
 
     def observation_settings(self, env=None):
         """env 为启动环境；解析 Facts 观测配置并读取旧配置的数据路径和密钥。"""

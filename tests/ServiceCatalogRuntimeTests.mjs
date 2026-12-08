@@ -21,7 +21,7 @@ test('源码和运行产物均消费目录注入，鉴权与目标服务一致',
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const saved = {}
   try {
-    for (const name of ['memory', 'state', 'qqstate']) {
+    for (const name of ['memory', 'facts']) {
       for (const suffix of ['BASE_URL', 'API_KEY']) {
         const key = `SYNLOVE_${name.toUpperCase()}_${suffix}`
         saved[key] = process.env[key]
@@ -41,8 +41,9 @@ test('源码和运行产物均消费目录注入，鉴权与目标服务一致',
     }
     assert.equal(calls.length, 6)
     for (let i = 0; i < calls.length; i++) {
-      const name = ['memory', 'state', 'qqstate'][i % 3]
-      assert.equal(calls[i].path, `/${name}/v1/rpc`)
+      const path = ['/memory/v1/rpc', '/facts/v1/facts/channels/weixin/rpc', '/facts/v1/facts/channels/qq/rpc'][i % 3]
+      const name = i % 3 === 0 ? 'memory' : 'facts'
+      assert.equal(calls[i].path, path)
       assert.equal(calls[i].token, `Bearer fixture-${name}`)
     }
   } finally {

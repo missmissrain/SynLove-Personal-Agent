@@ -33,6 +33,28 @@ class WatchdogCatalogTests(unittest.TestCase):
             "services": rows})
         return ServiceWatchdog(self.root, catalog=catalog)
 
+    def test_qq_storage_uses_facts_and_keeps_legacy_path(self):
+        """验证旧 QQ 配置仅用于定位数据，服务目录只登记 Facts。"""
+        path = self.root / "ServiceConfig.json"
+        def catalog(legacy, facts=None):
+            """legacy 与 facts 为新旧账本配置，写入临时目录后读取。"""
+            path.write_text(json.dumps({"version": 1, "services": {"qqstate": legacy,
+                                                                  "facts": facts or {}}}), encoding="utf-8")
+            return ServiceCatalog(path, root=self.root, watchdog={})
+
+        legacy = {"mode": "remote", "databasePath": "legacy/qq.db"}
+        with patch.dict(os.environ, {"SYNLOVE_QQSTATE_BASE_URL": ""}):
+            old = catalog(legacy)
+            self.assertEqual(old.qq_storage(), (self.root / "legacy/qq.db", False))
+            self.assertNotIn("qqstate", old.services())
+            with self.assertRaisesRegex(ValueError, "未知服务"):
+                old.get_service("qqstate")
+            configured = catalog({**legacy, "management": "external"}, {"qqDatabasePath": "facts/qq.db"})
+            self.assertEqual(configured.qq_storage(), (self.root / "facts/qq.db", False))
+            with self.assertRaisesRegex(ValueError, "qqDatabasePath"):
+                catalog({**legacy, "management": "external"}).qq_storage()
+            self.assertEqual(catalog({}).qq_storage(), (self.root / "runtime/qq-state.db", True))
+
     def test_real_http_uses_registered_address_and_credentials(self):
         """无参数；旧地址被目录覆盖，鉴权失败保持错误码，恢复后上线。"""
         calls = []
@@ -79,7 +101,7 @@ class WatchdogCatalogTests(unittest.TestCase):
             {"name": "state", "task": "fixture-external"},
             {"name": "memory", "task": "fixture-disabled"},
             {"name": "session", "task": "fixture-managed"},
-        ], {"state": {"management": "external"}, "memory": {"management": "disabled"}})
+        ], {"state": {"management": "external", "baseURL": "http://127.0.0.1:1/v1"}, "memory": {"management": "disabled"}})
         watchdog.process = Mock()
         watchdog.process.run.return_value = SimpleNamespace(returncode=0, stderr=b'')
         self.assertEqual([row["name"] for row in watchdog.services], ["state", "session"])

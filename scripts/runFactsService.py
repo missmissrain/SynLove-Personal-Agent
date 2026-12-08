@@ -56,16 +56,12 @@ def main():
     if state.database.path.resolve() == local_path.resolve():
         state.import_legacy_routes(Path(os.environ.get("DSH_WEIXIN_STATE_FILE")
                                         or ROOT / "runtime/weixin-route-state.json"))
-    qq_config = catalog.get_service("qqstate")
-    qq_mode = str(qq_config.get("mode", "local")).strip().lower()
-    qq_path = config.get("qqDatabasePath")
-    if qq_mode == "remote" and qq_config["management"] == "external" and not qq_path:
-        raise ValueError("旧 QQ 外部账本需要在 Facts 宿主指定 qqDatabasePath")
-    qq = QqRepository(ROOT / (qq_path or qq_config.get("databasePath", "runtime/qq-state.db")))
-    if qq_mode == "local":
-        home = RuntimePaths(ROOT).home
-        legacy_lease = QqGatewayRepository(home / "qq-gateway-lease.db")
-        qq.import_legacy_outbox(Path(os.environ.get("DSH_QQ_OUTBOX") or home / "qq-outbox.json"),
+    qq_path, import_legacy_qq = catalog.qq_storage()
+    qq = QqRepository(qq_path)
+    if import_legacy_qq:
+        qq_home = RuntimePaths(ROOT).home
+        legacy_lease = QqGatewayRepository(qq_home / "qq-gateway-lease.db")
+        qq.import_legacy_outbox(Path(os.environ.get("DSH_QQ_OUTBOX") or qq_home / "qq-outbox.json"),
                                 legacy_lease.get, lambda pid: ProcessProbe.process_alive(pid, strict=True))
     channel_facts = {"qq": QqChannelFact(ROOT, qq),
                      "weixin": WeixinChannelFact(state)}

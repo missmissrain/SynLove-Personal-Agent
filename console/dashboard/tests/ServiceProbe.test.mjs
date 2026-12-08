@@ -90,7 +90,7 @@ test('业务服务按API前缀探活，身份正确才亮灯', async t => {
   const probe = new ServiceProbe({ env: {} })
   const config = { ...cfg, baseURL: `http://127.0.0.1:${server.address().port}/v1` }
   assert.equal((await probe.probe_service('state', config)).available, true)
-  assert.equal((await probe.probe_service('qqstate', config)).available, false)
+  assert.equal((await probe.probe_service('memory', config)).available, false)
   assert.deepEqual(paths, ['/v1/health', '/v1/health'])
 })
 

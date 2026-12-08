@@ -13,8 +13,8 @@ export class ServiceProbe {
     this.fetcher = fetcher
     this.secret = secret
     this.business = new Set(['core', 'reminders', 'digest', 'video', 'history', 'coding',
-      'crawler', 'memory', 'state', 'qqstate', 'observation', 'session'])
-    this.optional = new Set(['memory', 'state', 'qqstate', 'observation', 'session'])
+      'crawler', 'memory', 'state', 'observation', 'session'])
+    this.optional = new Set(['memory', 'state', 'observation', 'session'])
   }
 
   /** 参数 name/cfg 为注册服务；返回真实可用性与原因，HTTP 200也必须匹配业务身份。 */

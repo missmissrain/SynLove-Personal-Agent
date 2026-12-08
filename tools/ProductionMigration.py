@@ -185,8 +185,8 @@ class ProductionMigration:
         services = json.loads((cfg / "serviceConfig.json").read_text(encoding="utf-8"))
         for name, values in {
             "memory": {"timelineDir": "runtime/dsh/timeline", "graphDir": "runtime/dsh/graph"},
-            "facts": {"weixinDatabasePath": "runtime/dsh/weixin-state.db"},
-            "qqstate": {"databasePath": "runtime/dsh/qq-state.db"},
+            "facts": {"weixinDatabasePath": "runtime/dsh/weixin-state.db",
+                      "qqDatabasePath": "runtime/dsh/qq-state.db"},
             "session": {"rootDir": "runtime/dsh/sessions"},
         }.items():
             services["services"].setdefault(name, {}).update(values)
