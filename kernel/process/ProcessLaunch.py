@@ -72,6 +72,7 @@ def run_hidden(args, **kwargs):
         kwargs.setdefault("stdin", subprocess.DEVNULL)
     if kwargs.get("env") is None:
         kwargs["env"] = dict(os.environ)
+    kwargs["env"].setdefault("PYTHONUTF8", "1")
     return subprocess.run(args, **kwargs)
 
 
@@ -87,4 +88,5 @@ def spawn_hidden(args, **kwargs) -> subprocess.Popen:
     kwargs.setdefault("stdin", subprocess.DEVNULL)
     if kwargs.get("env") is None:
         kwargs["env"] = dict(os.environ)
+    kwargs["env"].setdefault("PYTHONUTF8", "1")
     return subprocess.Popen(args, **kwargs)
