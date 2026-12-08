@@ -31,7 +31,7 @@ class ServiceHost:
         """name/registry为服务及配置，root为数据根；worker_env为所属路径绑定，readiness为探针，crawler_default为兼容默认模式。"""
         if name not in self.SERVICES:
             raise ValueError("未知业务服务")
-        self.name, self.root, self.cfg = name, Path(root), registry.get_service(name)
+        self.name, self.root, self.registry, self.cfg = name, Path(root), registry, registry.get_service(name)
         self.worker_root = ROOT
         self.worker_env = dict(worker_env or {})
         self.readiness, self.crawler_default = readiness, crawler_default

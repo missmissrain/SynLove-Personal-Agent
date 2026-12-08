@@ -66,9 +66,16 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 return self.send_json(200, service.schedule_tick())
             if self.command == "GET" and route.path == "/v1/core-status" and service.name == "core":
                 import socket
+                core = service.registry.get_service("core")
+                channels = service.registry.get_service("channels")
                 status = {}
-                for label, port in (("harness", int(service.cfg.get("harnessPort", 3080))),
-                                    ("inject", int(service.cfg.get("injectPort", 3081)))):
+                for label, endpoint in (("harness", core.get("webURL")),
+                                        ("inject", channels.get("weixinAdminURL"))):
+                    if not endpoint:
+                        raise ValueError(label + " 地址未在 ServiceCatalog 登记")
+                    port = split_url(endpoint).port
+                    if port is None:
+                        raise ValueError(label + " 地址缺少端口")
                     with socket.socket() as probe:
                         probe.settimeout(1)
                         status[label] = probe.connect_ex(("127.0.0.1", port)) == 0
