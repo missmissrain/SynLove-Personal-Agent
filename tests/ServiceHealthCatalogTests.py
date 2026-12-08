@@ -20,6 +20,7 @@ class ServiceHealthCatalogTests(unittest.TestCase):
                          "weixinAdminURL": "http://127.0.0.1:18881",
                          "voiceBaseURL": "http://127.0.0.1:18812",
                          "terminalAdminURL": "http://127.0.0.1:18864"},
+            "core": {"webURL": "http://127.0.0.1:18880"},
             "facts": {"baseURL": "http://127.0.0.1:18802/v1"},
             "proactive": {"baseURL": "http://127.0.0.1:18820/v1"},
             "plugins": {"baseURL": "http://127.0.0.1:18830"},
@@ -29,13 +30,14 @@ class ServiceHealthCatalogTests(unittest.TestCase):
         with patch.object(module, "ServiceCatalog", catalog):
             rows = probe._services()
         self.assertEqual(rows[0][1], 18881)
-        self.assertEqual(rows[1][1], 18802)
-        self.assertEqual(rows[2][1], 18805)
-        self.assertEqual(rows[3][1], 18812)
-        self.assertEqual(rows[4][1], 18820)
-        self.assertEqual(rows[5][1], 18830)
-        self.assertEqual(rows[6][1], 18813)
-        self.assertEqual(rows[7][1], 18864)
+        self.assertEqual(rows[1][1], 18880)
+        self.assertEqual(rows[2][1], 18802)
+        self.assertEqual(rows[3][1], 18805)
+        self.assertEqual(rows[4][1], 18812)
+        self.assertEqual(rows[5][1], 18820)
+        self.assertEqual(rows[6][1], 18830)
+        self.assertEqual(rows[7][1], 18813)
+        self.assertEqual(rows[8][1], 18864)
         self.assertNotIn(3425, [row[1] for row in rows])
 
 

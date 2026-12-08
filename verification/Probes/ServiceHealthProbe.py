@@ -12,6 +12,7 @@ from kernel.transport.HttpJson import split_url
 # 目录服务 → (中文名, 目录字段, 探测路径, 判定方式)
 CATALOG_SERVICES = (
     ("weixin-admin", "注入服务", "channels", "weixinAdminURL", "/", "json-any"),
+    ("core-web", "控制台 Web", "core", "webURL", "/", "auth"),
     ("facts", "事实服务", "facts", "baseURL", "/health", "health"),
     ("channels", "消息网关", "channels", "baseURL", "/health", "health"),
     ("voice", "语音网关", "channels", "voiceBaseURL", "/health", "health"),
@@ -22,9 +23,7 @@ CATALOG_SERVICES = (
 )
 
 # 尚未有对应 ServiceCatalog 登记的遗留探针，保留至对应服务迁移完成。
-LEGACY_SERVICES = (
-    (3080, "控制台 Web", "/", "auth"),
-)
+LEGACY_SERVICES = ()
 
 
 class ServiceHealthProbe:
