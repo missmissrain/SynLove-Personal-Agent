@@ -24,7 +24,9 @@ export class TaskStore {
       CREATE INDEX IF NOT EXISTS taskPending ON agentTasks(state,queued,created);
       CREATE TABLE IF NOT EXISTS taskDeadlineNotices (
         taskId TEXT NOT NULL, deadlineAt INTEGER NOT NULL, text TEXT NOT NULL,
-        queued INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(taskId,deadlineAt));`)
+        queued INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(taskId,deadlineAt));
+      CREATE TABLE IF NOT EXISTS taskNoticeDelivery(
+        taskId TEXT PRIMARY KEY, receipt TEXT, status TEXT NOT NULL, error TEXT, updated INTEGER NOT NULL);`)
     if (!(this.db.prepare('PRAGMA table_info(agentTasks)').all() as any[]).some(row => row.name === 'timeoutMs'))
       this.db.exec('ALTER TABLE agentTasks ADD COLUMN timeoutMs INTEGER')
     if (!(this.db.prepare('PRAGMA table_info(taskLease)').all() as any[]).some(row => row.name === 'pid'))
@@ -88,6 +90,25 @@ export class TaskStore {
   /** id、deadline 为原提醒身份；仅在原通道已接收入队后标记，最终结果去重独立。 */
   queue_deadline_notice(id: string, deadline: number): void {
     this.db.prepare('UPDATE taskDeadlineNotices SET queued=1 WHERE taskId=? AND deadlineAt=?').run(id, deadline)
+  }
+  /** taskId、receipt、status、error 为通道送达事实；只由 Core 任务仓储维护通知状态。 */
+  save_notice_delivery(taskId: string, receipt: string, status: string, error: string | null = null): void {
+    this.db.prepare(`INSERT INTO taskNoticeDelivery VALUES(?,?,?,?,?)
+      ON CONFLICT(taskId) DO UPDATE SET receipt=excluded.receipt,status=excluded.status,
+      error=excluded.error,updated=excluded.updated`).run(taskId, receipt, status, error, Date.now())
+  }
+  /** taskId 为任务编号；返回独立送达状态，未知状态不被解释为已送达。 */
+  get_notice_delivery(taskId: string): any {
+    return this.db.prepare('SELECT receipt,status,error,updated FROM taskNoticeDelivery WHERE taskId=?').get(taskId)
+      ?? { status: 'not_queued' }
+  }
+  /** cutoff 为通知重试时间界限；返回任务与通知回执的受控联合快照。 */
+  list_pending_notice_deliveries(cutoff: number): any[] {
+    return this.db.prepare(`SELECT t.*,d.receipt,d.status AS deliveryStatus
+      FROM agentTasks t LEFT JOIN taskNoticeDelivery d ON d.taskId=t.id
+      WHERE t.queued=1 AND t.notice IS NOT NULL AND
+      ((d.taskId IS NULL AND t.updated>?) OR d.status NOT IN ('sent','failed_terminal','missing'))
+      ORDER BY t.created LIMIT 128`).all(cutoff) as any[]
   }
   /** 无参数；运行中的旧进程不可安全重放，改为中断并产生持久通知待办。 */
   recover_tasks(): void {
