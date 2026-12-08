@@ -124,5 +124,15 @@
       "management": "managed",
       "timeoutSeconds": 120
     }
+  },
+  "watchdog": {
+    "intervalSeconds": 30,
+    "failThreshold": 2,
+    "restartCooldownSeconds": 300,
+    "maxRestartsPerHour": 3,
+    "services": [
+      {"name": "channels", "task": "SynLove-MessageGateway", "note": "消息通道服务"},
+      {"name": "facts", "task": "SynLove-FactsService", "note": "事实服务"}
+    ]
   }
 }

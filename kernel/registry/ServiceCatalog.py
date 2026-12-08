@@ -65,6 +65,20 @@ class ServiceCatalog:
         """无参数；统一读取守护频率与服务选择，允许注入空配置。"""
         if self.watchdog is not None:
             return dict(self.watchdog)
+        configured = getattr(self.registry, "data", {}) or {}
+        unified = configured.get("watchdog") if isinstance(configured, dict) else None
+        services = configured.get("services", {}) if isinstance(configured, dict) else {}
+        projected = []
+        if isinstance(services, dict):
+            for name, entry in services.items():
+                policy = entry.get("watchdog") if isinstance(entry, dict) else None
+                if isinstance(policy, dict) and policy.get("enabled", True) is not False:
+                    projected.append({"name": str(name), **policy})
+        if isinstance(unified, dict) and (unified.get("services") or projected):
+            result = dict(unified)
+            if not result.get("services"):
+                result["services"] = projected
+            return result
         path = self.root / "config" / "watchdog.json"
         return json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
 

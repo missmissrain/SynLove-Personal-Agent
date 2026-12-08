@@ -257,6 +257,21 @@ class ServiceCatalogTests(unittest.TestCase):
             self.assertEqual(entry["dataDir"], "runtime/state")
             self.assertEqual(entry["apiKeyEnv"], "SYNLOVE_STATE_API_KEY")
 
+    def test_watchdog_policy_projects_from_service_catalog(self):
+        """服务目录内的 watchdog 策略应直接投影为守护目标。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "ServiceConfig.json"
+            path.write_text(json.dumps({"version": 1, "services": {
+                "state": {"baseURL": "http://127.0.0.1:8802/v1", "management": "external",
+                          "watchdog": {"task": "fixture-state", "note": "Facts"}},
+            }, "watchdog": {"intervalSeconds": 11, "failThreshold": 3}}), encoding="utf-8")
+            catalog = ServiceCatalog(path, root=root)
+            config = catalog.watchdog_config()
+            self.assertEqual(config["intervalSeconds"], 11)
+            self.assertEqual(catalog.watched_services()[0]["name"], "state")
+            self.assertEqual(catalog.watched_services()[0]["task"], "")
+
 
 class TerminalGatewayTests(unittest.TestCase):
     """指令出口统一封装超时与错误语义。"""
