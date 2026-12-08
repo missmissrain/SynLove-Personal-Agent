@@ -9,8 +9,10 @@ import argparse
 import json
 import time
 import uuid
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from kernel.transport.HttpJson import split_url
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 if __package__:
     from .OpenCodeClient import OpenCodeClient
@@ -276,9 +278,15 @@ class OpenAiAdapter:
         parser = argparse.ArgumentParser()
         parser.add_argument("--host", default="127.0.0.1")
         parser.add_argument("--port", type=int, default=4097)
-        parser.add_argument("--upstream", default="http://127.0.0.1:4096")
+        parser.add_argument("--upstream", help="显式覆盖 OpenCode 上游地址")
         args = parser.parse_args()
-        OpenAiAdapter(args.host, args.port, args.upstream).serve_forever()
+        upstream = args.upstream
+        if not upstream:
+            root = Path(__file__).resolve().parents[1]
+            upstream = ServiceCatalog(root=root).get_service("opencode").get("baseURL")
+        if not upstream:
+            raise ValueError("opencode.baseURL 未登记")
+        OpenAiAdapter(args.host, args.port, upstream).serve_forever()
 
 
 if __name__ == "__main__":
