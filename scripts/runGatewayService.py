@@ -63,7 +63,7 @@ def main():
     active = threading.Event()
     # 监听决策在主动服务，事实只由Facts持有；通道仅提交请求与执行投递。
     service = GatewayService(ROOT, host=endpoint["host"], port=endpoint["port"],
-                             senders=senders, agent=AgentBridge(), notification_config=endpoint)
+                             senders=senders, agent=AgentBridge(root=ROOT), notification_config=endpoint)
     initiative = InitiativeExecutor(ROOT, pipeline, service.gateway.relay, proactive=proactive)
     voice = VoiceGateway(pipeline=pipeline, activity=active, initiative=initiative,
                          proactive=proactive)
