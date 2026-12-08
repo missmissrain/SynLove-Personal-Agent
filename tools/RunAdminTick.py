@@ -1,7 +1,7 @@
 """功能：由自迭代服务调用消息服务的管理 tick（记忆更新、主动研究）。
 
 参数：--action 为 memory-tick 或 proactive-tick；--timeout 为等待秒数，默认 1800。
-入口固定为 127.0.0.1 的注入口（默认 3081），失败直接报错并以非零码退出，不降级。
+入口读取 `ServiceCatalog.channels.weixinAdminURL`，失败直接报错并以非零码退出，不降级。
 """
 import argparse
 import json
