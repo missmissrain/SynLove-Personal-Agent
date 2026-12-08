@@ -6,18 +6,24 @@
 """
 
 from verification.ProbeResult import ProbeResult
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import split_url
 
-# 端口 → (中文名, 探测路径, 判定方式)
-SERVICES = (
+# 目录服务 → (中文名, 目录字段, 探测路径, 判定方式)
+CATALOG_SERVICES = (
+    ("weixin-admin", "注入服务", "channels", "weixinAdminURL", "/", "json-any"),
+    ("facts", "事实服务", "facts", "baseURL", "/health", "health"),
+    ("channels", "消息网关", "channels", "baseURL", "/health", "health"),
+    ("voice", "语音网关", "channels", "voiceBaseURL", "/health", "health"),
+    ("proactive", "自迭代服务", "proactive", "baseURL", "/health", "health"),
+    ("plugins", "插件服务", "plugins", "baseURL", "/health", "health"),
+    ("terminal", "终端服务", "channels", "terminalAdminURL", "/", "auth"),
+)
+
+# 尚未有对应 ServiceCatalog 登记的遗留探针，保留至对应服务迁移完成。
+LEGACY_SERVICES = (
     (3080, "控制台 Web", "/", "auth"),
-    (3081, "注入服务", "/", "json-any"),
-    (8802, "事实服务", "/health", "health"),
-    (8805, "消息网关", "/health", "health"),
-    (8812, "语音网关", "/health", "health"),
     (8813, "模型网关", "/health", "health"),
-    (8820, "自迭代服务", "/health", "health"),
-    (8830, "插件服务", "/health", "health"),
-    (17864, "终端服务", "/", "auth"),
     (3425, "Magpie 模型代理", "/", "json-any"),
 )
 
@@ -34,13 +40,30 @@ class ServiceHealthProbe:
     def run(self):
         """无参数；返回每个端口的 ProbeResult 列表。"""
         results = []
-        for port, title, path, mode in SERVICES:
+        for probe_id, port, title, path, mode in self._services():
             status, data, error = self.http.get_json("http://127.0.0.1:%d%s" % (port, path), timeout=6)
             ok, detail = self._judge(mode, status, data, error)
-            results.append(ProbeResult("service-%d" % port, title, ok, detail,
+            results.append(ProbeResult("service-" + probe_id, title, ok, detail,
                                        {"status": status, "body": str(data)[:200]},
                                        category="微服务"))
         return results
+
+    def _services(self):
+        """无参数；合并 ServiceCatalog 服务与尚未迁移的兼容探针。"""
+        catalog = ServiceCatalog(root=self.root)
+        result = []
+        for probe_id, title, service, field, path, mode in CATALOG_SERVICES:
+            config = catalog.get_service(service)
+            raw = str(config.get(field) or "").rstrip("/")
+            if field == "baseURL" and raw.endswith("/v1"):
+                raw = raw[:-3]
+            parsed = split_url(raw)
+            if not parsed.port:
+                raise ValueError("%s 未登记可探测端口" % field)
+            result.append((probe_id, parsed.port, title, path, mode))
+        result.extend(("legacy-%d" % port, port, title, path, mode)
+                      for port, title, path, mode in LEGACY_SERVICES)
+        return result
 
     @staticmethod
     def _judge(mode, status, data, error):
