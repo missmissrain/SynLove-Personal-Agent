@@ -98,6 +98,29 @@ class ProactiveServiceTests(unittest.TestCase):
             self.assertEqual(service.last_error["type"], "ValueError")
             self.assertEqual(service.status()["lastError"]["type"], "ValueError")
 
+    def test_manual_tick_returns_503_on_scheduler_failure(self):
+        """手动 HTTP tick 失败时返回明确 503，不让请求线程断开。"""
+        reminder = Mock()
+        reminder.run_once.side_effect = RuntimeError("fixture")
+        with TemporaryDirectory() as root:
+            service = ProactiveService(root, "127.0.0.1", 0, plugins=reminder,
+                                       presence=Mock(), activation=Mock())
+            thread = threading.Thread(target=service.serve_forever, daemon=True)
+            thread.start()
+            try:
+                deadline = time.monotonic() + 3
+                while service.server is None and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertIsNotNone(service.server)
+                status, body = JsonHttpClient(
+                    "http://127.0.0.1:%d" % service.server.server_port
+                ).request_response("POST", "/v1/tick", b"", accept_errors=True)
+                self.assertEqual(status, 503)
+                self.assertEqual(json.loads(body)["errorType"], "RuntimeError")
+            finally:
+                service.stop()
+                thread.join(3)
+
     def test_catalog_controls_endpoint_and_invalid_config_is_not_hidden(self):
         """显式覆盖与目录默认均生效，损坏目录不回落到另一端口。"""
         registry = Mock()

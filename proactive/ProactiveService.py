@@ -258,7 +258,12 @@ class ProactiveService:
                     value = service.activation.fresh_route(body["deviceId"])
                     return self.reply(200, {"ok": True, "value": value})
                 if path == "/v1/tick":
-                    return self.reply(200, {"ok": True, "value": service.run_once()})
+                    try:
+                        return self.reply(200, {"ok": True, "value": service.run_once()})
+                    except Exception as error:
+                        service.last_error = {"type": type(error).__name__, "at": time.time()}
+                        logging.getLogger("synlove.proactive").exception("手动调度 tick 失败")
+                        return self.reply(503, {"ok": False, "errorType": type(error).__name__})
                 if job_request:
                     if service.iteration is None:
                         return self.reply(404, {"ok": False, "error": "未配置自迭代任务"})
