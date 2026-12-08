@@ -91,17 +91,34 @@ class StartupFlowTests(unittest.TestCase):
             bridge.write_text(json.dumps({"repositoryRoot": str(terminal)}), encoding="utf-8")
             from unittest.mock import Mock
             profile = root / "config/weixinDoubaoProfile.patch.yml"
-            old = (b"  args: ['G:/legacy/reminders/mcp/reminderMcp.py'] # reminder\r\n"
-                   b'  args: ["G:/legacy/videoDigest/mcp/videoMcp.py"]\r\n'
-                   b"  personaSuffix: !!js process.env.FIXTURE\r\n")
+            old = ("- insert:\r\n"
+                   "    - id: mcp-reminders\r\n"
+                   "      config:\r\n"
+                   "        args: ['G:/legacy/reminders/mcp/reminderMcp.py'] # reminder\r\n"
+                   "    - id: mcp-video\r\n"
+                   "      config:\r\n"
+                   "        args:\r\n"
+                   "          - G:/legacy/videoDigest/mcp/videoMcp.py # video\r\n"
+                   "        personaSuffix: !!js process.env.FIXTURE\r\n"
+                   "- id: custom\r\n"
+                   "  config:\r\n"
+                   "    prompt: |-\r\n"
+                   "      args: ['G:/legacy/reminders/mcp/reminderMcp.py']\r\n").encode("utf-8")
             profile.write_bytes(old)
             manager = Mock()
             HarnessRuntime(root, 3081, manager=manager, web_port=31980).start({})
             spec = manager.spawn.call_args.args[0]
-            bridge_args = json.dumps([(root / "microServices/ServiceMcpBridge.py").as_posix(), "reminders"])
-            video_args = json.dumps([(root / "microServices/ServiceMcpBridge.py").as_posix(), "video"])
-            expected = f"  args: {bridge_args} # reminder\r\n  args: {video_args}\r\n  personaSuffix: !!js process.env.FIXTURE\r\n"
-            self.assertEqual(profile.read_bytes(), expected.encode("utf-8"))
+            bridge_script = json.dumps((root / "microServices/ServiceMcpBridge.py").as_posix())
+            expected = old.replace(
+                b"['G:/legacy/reminders/mcp/reminderMcp.py'] # reminder",
+                f'[{bridge_script}, "reminders"] # reminder'.encode(),
+            ).replace(
+                b"G:/legacy/videoDigest/mcp/videoMcp.py # video\r\n",
+                f'{bridge_script} # video\r\n          - "video"\r\n'.encode(),
+            )
+            self.assertEqual(profile.read_bytes(), expected)
+            HarnessRuntime(root, 3081, manager=manager).start({})
+            self.assertEqual(profile.read_bytes(), expected)
             self.assertEqual(Path(spec.cwd), root / "backend")
             self.assertEqual(spec.env["DSH_WEIXIN_INJECT_PORT"], "3081")
             command = spec.command

@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import shutil
 import sys
 from tempfile import NamedTemporaryFile
+
+import yaml
+from yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
 from kernel.process.ProcessLaunch import console_python
 from kernel.process.ProcessManager import ProcessManager
@@ -46,18 +48,50 @@ class HarnessRuntime:
         return child
 
     def _profile_patch(self):
-        """迁移已有安装生成的旧 MCP 参数，只改匹配的参数行。"""
+        """迁移已有安装生成的旧 MCP 参数，定位实际 YAML 参数并保留其他源码。"""
         path = self.root / "config/weixinDoubaoProfile.patch.yml"
         if not path.is_file():
             return path
         original = path.read_bytes()
         text = original.decode("utf-8")
         bridge = (self.root / "microServices/ServiceMcpBridge.py").as_posix()
-        for legacy, service in (("reminders/mcp/reminderMcp.py", "reminders"),
-                                ("videoDigest/mcp/videoMcp.py", "video")):
-            suffix = re.escape(legacy).replace("/", r"[/\\]+")
-            pattern = r"""(?m)^([ \t]*args:[ \t]*)\[[ \t]*(["'])(?:[^\r\n]*[/\\])?""" + suffix + r"""\2[ \t]*\]"""
-            text = re.sub(pattern, lambda match: match[1] + json.dumps([bridge, service]), text)
+        legacy = {"reminders/mcp/reminderMcp.py": "reminders", "videoDigest/mcp/videoMcp.py": "video"}
+        changes = []
+        document = yaml.compose(text, Loader=yaml.SafeLoader)
+        for row in document.value if isinstance(document, SequenceNode) else ():
+            if not isinstance(row, MappingNode):
+                continue
+            fields = {key.value: value for key, value in row.value}
+            entries = fields.get("insert")
+            for entry in entries.value if isinstance(entries, SequenceNode) else (row,):
+                if not isinstance(entry, MappingNode):
+                    continue
+                config = next((value for key, value in entry.value if key.value == "config"), None)
+                if not isinstance(config, MappingNode):
+                    continue
+                args = next((value for key, value in config.value if key.value == "args"), None)
+                if not isinstance(args, SequenceNode) or not args.value:
+                    continue
+                script = args.value[0]
+                if not isinstance(script, ScalarNode) or script.tag != "tag:yaml.org,2002:str":
+                    continue
+                target = script.value.replace("\\", "/").lower()
+                service = next((name for old, name in legacy.items()
+                                if target == old.lower() or target.endswith("/" + old.lower())), None)
+                if not service:
+                    continue
+                start, end = script.start_mark.index, script.end_mark.index
+                if args.flow_style:
+                    changes.append((start, end, json.dumps(bridge) + ", " + json.dumps(service)))
+                else:
+                    newline = text.find("\n", end)
+                    offset = newline + 1 if newline >= 0 else len(text)
+                    eol = "\r\n" if newline > 0 and text[newline - 1] == "\r" else "\n"
+                    prefix = " " * (script.start_mark.column - 2)
+                    extra = prefix + "- " + json.dumps(service) + eol
+                    changes.extend(((start, end, json.dumps(bridge)), (offset, offset, extra if newline >= 0 else eol + extra)))
+        for start, end, replacement in sorted(set(changes), reverse=True):
+            text = text[:start] + replacement + text[end:]
         if text.encode("utf-8") != original:
             with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
                 temporary = stream.name
