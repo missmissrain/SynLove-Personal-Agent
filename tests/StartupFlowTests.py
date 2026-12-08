@@ -90,9 +90,18 @@ class StartupFlowTests(unittest.TestCase):
             bridge = root / "config/terminalConnection.json"
             bridge.write_text(json.dumps({"repositoryRoot": str(terminal)}), encoding="utf-8")
             from unittest.mock import Mock
+            profile = root / "config/weixinDoubaoProfile.patch.yml"
+            old = (b"  args: ['G:/legacy/reminders/mcp/reminderMcp.py'] # reminder\r\n"
+                   b'  args: ["G:/legacy/videoDigest/mcp/videoMcp.py"]\r\n'
+                   b"  personaSuffix: !!js process.env.FIXTURE\r\n")
+            profile.write_bytes(old)
             manager = Mock()
             HarnessRuntime(root, 3081, manager=manager, web_port=31980).start({})
             spec = manager.spawn.call_args.args[0]
+            bridge_args = json.dumps([(root / "microServices/ServiceMcpBridge.py").as_posix(), "reminders"])
+            video_args = json.dumps([(root / "microServices/ServiceMcpBridge.py").as_posix(), "video"])
+            expected = f"  args: {bridge_args} # reminder\r\n  args: {video_args}\r\n  personaSuffix: !!js process.env.FIXTURE\r\n"
+            self.assertEqual(profile.read_bytes(), expected.encode("utf-8"))
             self.assertEqual(Path(spec.cwd), root / "backend")
             self.assertEqual(spec.env["DSH_WEIXIN_INJECT_PORT"], "3081")
             command = spec.command

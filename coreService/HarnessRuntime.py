@@ -3,9 +3,12 @@
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 import shutil
 import sys
+from tempfile import NamedTemporaryFile
 
 from kernel.process.ProcessLaunch import console_python
 from kernel.process.ProcessManager import ProcessManager
@@ -42,6 +45,30 @@ class HarnessRuntime:
         child.setdefault("DSH_WIRE_ZH", "0")
         return child
 
+    def _profile_patch(self):
+        """迁移已有安装生成的旧 MCP 参数，只改匹配的参数行。"""
+        path = self.root / "config/weixinDoubaoProfile.patch.yml"
+        if not path.is_file():
+            return path
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        bridge = (self.root / "microServices/ServiceMcpBridge.py").as_posix()
+        for legacy, service in (("reminders/mcp/reminderMcp.py", "reminders"),
+                                ("videoDigest/mcp/videoMcp.py", "video")):
+            suffix = re.escape(legacy).replace("/", r"[/\\]+")
+            pattern = r"""(?m)^([ \t]*args:[ \t]*)\[[ \t]*(["'])(?:[^\r\n]*[/\\])?""" + suffix + r"""\2[ \t]*\]"""
+            text = re.sub(pattern, lambda match: match[1] + json.dumps([bridge, service]), text)
+        if text.encode("utf-8") != original:
+            with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+                temporary = stream.name
+                stream.write(text.encode("utf-8"))
+            try:
+                os.replace(temporary, path)
+            finally:
+                if os.path.exists(temporary):
+                    os.unlink(temporary)
+        return path
+
     def start(self, env: dict[str, str]):
         """参数 env：已合并的完整环境；启动 DeepSeek Harness（静默无窗口，日志进 runtime/harness-run.log）。"""
         node = os.environ.get("CONSOLE_NODE") or shutil.which("node") or "node"
@@ -49,7 +76,7 @@ class HarnessRuntime:
         remote_patch = RemoteControlRegistration(self.root, console_python(sys.executable)).build_patch()
         command = [
             node, str(entry),
-            "--patch", str(self.root / "config" / "weixinDoubaoProfile.patch.yml"),
+            "--patch", str(self._profile_patch()),
             "--patch", str(self.root / "config" / "disabledTools.patch.yml"),
             "--patch", str(remote_patch),
             "--profile", "web",
