@@ -356,7 +356,7 @@ test('主人格未正式完成时抛错，超时不返回原始总结或半截�
     ctx:{on:(name,fn)=>{if(name==='session/event')handler=fn;return ()=>{}}},
     followup:()=>{},cancel:()=>{cancelled=true}}
   try {
-    await assert.rejects(runtime.bridge.present_result(agent,{id:'one',state:'succeeded',result:'不允许透传的原文'}),/未完成结果整理/)
+    await assert.rejects(runtime.bridge.render_result(agent,{id:'one',state:'succeeded',result:'不允许透传的原文'}),/未完成结果整理/)
     assert.equal(cancelled,true);assert.equal(runtime.bridge.is_presenting(agent.id),false)
   } finally {await runtime.close_runtime();rmSync(root,{recursive:true,force:true})}
 })
@@ -368,7 +368,7 @@ test('超时提出取消后，直到内核真正停稳仍屏蔽结果流', async
   const agent={id:'slow-stop-presenter',session:{snapshotEvents:()=>[]},
     ctx:{on:()=>()=>{}},followup:()=>{},cancel:()=>{},whenIdle:()=>stopped}
   try {
-    await assert.rejects(runtime.bridge.present_result(agent,{id:'slow',state:'failed',result:'原文'}),/未完成/)
+    await assert.rejects(runtime.bridge.render_result(agent,{id:'slow',state:'failed',result:'原文'}),/未完成/)
     assert.equal(runtime.bridge.is_presenting(agent.id),true)
     idle()
     await wait_for(()=>!runtime.bridge.is_presenting(agent.id))

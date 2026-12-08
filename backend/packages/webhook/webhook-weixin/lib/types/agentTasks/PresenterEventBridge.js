@@ -104,7 +104,12 @@ export class PresenterEventBridge {
         await this.pumping;
     }
     async present_result(agent, task) {
-        return await this.render_result(agent, task);
+        const handle = await new PresentationSessionFactory(this.runtime).create_session(agent, task);
+        try {
+            return await this.render_result(handle.agent, task);
+        } finally{
+            await handle.dispose();
+        }
     }
     async render_result(agent, task) {
         const artifacts = task.deadlineNotice ? undefined : new TaskReportStore(this.runtime.root).persist_result(task);
