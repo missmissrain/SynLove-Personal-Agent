@@ -102,8 +102,9 @@ export class DashboardStore {
     const prefix = `SYNLOVE_${name.toUpperCase()}`
     const override = this.env[`${prefix}_BASE_URL`]
     const registered = override || cfg?.baseURL
+    if (!registered) throw Error(`${name}.baseURL 未在 ServiceCatalog 登记`)
     const baseURL = name === 'facts'
-      ? (registered || 'http://127.0.0.1:8802').replace(/(?:\/v1)?\/$|\/v1$/, '') + '/v1'
+      ? registered.replace(/(?:\/v1)?\/$|\/v1$/, '') + '/v1'
       : registered
     const mode = this.env[`${prefix}_MANAGEMENT`] || (override ? 'external' : cfg?.management)
     if (!baseURL || mode === 'disabled') throw Error('业务服务未启用')
