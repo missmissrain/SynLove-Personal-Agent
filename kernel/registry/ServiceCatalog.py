@@ -21,7 +21,10 @@ class ServiceCatalog:
 
     DEFAULTS = {
         "core": {"port": 8790, "timeoutSeconds": 240,
-                 "webURL": "http://127.0.0.1:3080"},
+                 "webURL": "http://127.0.0.1:3080",
+                 "upstreamURL": "http://127.0.0.1:3082"},
+        "console": {"port": 3082, "timeoutSeconds": 30,
+                     "management": "external"},
         "reminders": {"port": 8791, "timeoutSeconds": 60},
         "digest": {"port": 8792, "timeoutSeconds": 900},
         "video": {"port": 8793, "timeoutSeconds": 3600},
@@ -143,7 +146,7 @@ class ServiceCatalog:
                 "management": defaults.get("management", "managed"), "timeoutSeconds": defaults["timeoutSeconds"],
                 "apiKeyEnv": "SYNLOVE_" + name.upper() + "_API_KEY",
                 "healthPath": "/health"} if defaults else {})
-        if name in ("rsshub", "opencode", "plugins", "modelhub"):
+        if name in ("rsshub", "opencode", "plugins", "modelhub", "console"):
             cfg["baseURL"] = cfg["baseURL"].removesuffix("/v1")
         cfg.update(self.data["services"].get(name, {}))
         if not cfg:

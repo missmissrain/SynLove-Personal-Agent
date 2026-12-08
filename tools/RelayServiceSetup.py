@@ -104,7 +104,8 @@ class RelayServiceSetup:
         body = {"mode": "remote", "host": origin.hostname, "protocol": "https",
                 "ports": {name: origin.port or 443 for name in ("tts", "asr", "llm")},
                 "apiKey": token}
-        console = JsonHttpClient("http://127.0.0.1:3082", token=None, timeout=10,
+        console_url = ServiceCatalog(root=self.root).get_service("console")["baseURL"]
+        console = JsonHttpClient(console_url, token=None, timeout=10,
                                 limit=2 * 1024 * 1024, proxy=False, redirect=False)
         if not console.request_json("POST", "/api/backend/config", body).get("ok"):
             raise RuntimeError("控制台未确认配置保存")

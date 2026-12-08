@@ -274,8 +274,10 @@ class ServiceHost:
         """method/path为GUI请求；只转发固定本机控制台API，禁止客户端选择上游地址。"""
         if self.name != "core" or not path.startswith("/api/") or "\r" in path or "\n" in path:
             raise ValueError("非法核心API")
-        cfg = {**self.cfg, "baseURL": self.cfg.get("upstreamURL", "http://127.0.0.1:3082"),
-               "apiKeyEnv": ""}
+        console_url = self.cfg.get("upstreamURL")
+        if not console_url:
+            raise ValueError("core.upstreamURL 未在 ServiceCatalog 登记")
+        cfg = {**self.cfg, "baseURL": console_url, "apiKeyEnv": ""}
         upstream = split_url(cfg["baseURL"])
         if upstream.hostname not in ("127.0.0.1", "localhost", "::1"):
             raise ValueError("核心服务必须与其状态控制台同机部署")

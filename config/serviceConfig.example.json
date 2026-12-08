@@ -36,6 +36,11 @@
       "apiKeyEnv": "SYNLOVE_CORE_API_KEY",
       "timeoutSeconds": 240
     },
+    "console": {
+      "baseURL": "http://127.0.0.1:3082",
+      "management": "external",
+      "timeoutSeconds": 30
+    },
     "reminders": {
       "implementation": "backend",
       "baseURL": "http://127.0.0.1:8791/v1",
