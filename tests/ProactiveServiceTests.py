@@ -80,6 +80,24 @@ class ProactiveServiceTests(unittest.TestCase):
         self.assertEqual(peak, 1)
         self.assertEqual(calls, 2)
 
+    def test_background_tick_failure_is_visible_in_status(self):
+        """后台 tick 失败后继续存活，并向状态接口暴露错误类型。"""
+        reminder = Mock()
+        reminder.run_once.side_effect = ValueError("fixture")
+        with TemporaryDirectory() as root:
+            service = ProactiveService(Path(root), host="127.0.0.1", port=0, plugins=reminder)
+            service.stop_event.set()
+            service.stop_event.clear()
+            thread = threading.Thread(target=service._loop, daemon=True)
+            thread.start()
+            deadline = time.monotonic() + 1
+            while service.last_error is None and time.monotonic() < deadline:
+                time.sleep(.01)
+            service.stop_event.set()
+            thread.join(2)
+            self.assertEqual(service.last_error["type"], "ValueError")
+            self.assertEqual(service.status()["lastError"]["type"], "ValueError")
+
     def test_catalog_controls_endpoint_and_invalid_config_is_not_hidden(self):
         """显式覆盖与目录默认均生效，损坏目录不回落到另一端口。"""
         registry = Mock()

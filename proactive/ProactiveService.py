@@ -4,6 +4,7 @@
 """
 import argparse
 import json
+import logging
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -45,6 +46,7 @@ class ProactiveService:
         self.thread = None
         self.stop_event = threading.Event()
         self.tick_lock = threading.Lock()
+        self.last_error = None
 
     def run_once(self):
         """无参数；提交插件计划和执行 iteration 一轮，返回各自结果。"""
@@ -54,6 +56,7 @@ class ProactiveService:
             if self.iteration is not None:
                 self.iteration._tick(time.time())
                 iteration = self.iteration.status()
+            self.last_error = None
             return {"plugins": self.plugin_result, "iteration": iteration, "at": time.time()}
 
     def _loop(self):
@@ -61,8 +64,9 @@ class ProactiveService:
         while not self.stop_event.is_set():
             try:
                 self.run_once()
-            except Exception:
-                pass
+            except Exception as error:
+                self.last_error = {"type": type(error).__name__, "at": time.time()}
+                logging.getLogger("synlove.proactive").exception("主动调度 tick 失败")
             self.stop_event.wait(self.interval)
 
     def start(self):
@@ -117,7 +121,8 @@ class ProactiveService:
         iteration = self.iteration.status() if self.iteration is not None else None
         return {"service": "proactive", "protocol": 1, "running": bool(self.thread and self.thread.is_alive()),
                 "pluginInterval": self.interval, "pluginSchedules": self.plugin_result,
-                "iteration": iteration, "jobs": iteration.get("jobs", []) if iteration else []}
+                "iteration": iteration, "jobs": iteration.get("jobs", []) if iteration else [],
+                "lastError": self.last_error}
 
     def serve_forever(self):
         """无参数；启动 HTTP 入口并持续提供健康/状态/tick。"""
