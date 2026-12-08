@@ -75,22 +75,11 @@ export class VoiceTurnBridge {
                 let channelOrigin = null;
                 if (channel) {
                     const originId = channel + ':' + key;
-                    try {
-                        const _fs = process.getBuiltinModule('node:fs');
-                        const _path = process.getBuiltinModule('node:path');
-                        const _sqlite = process.getBuiltinModule('node:sqlite');
-                        const _candidates = [process.env.DSH_STACK_ROOT || '', process.env.SYNLOVE_PROJECT_ROOT || '', process.cwd(), _path.dirname(process.cwd())].filter(Boolean);
-                        let _dbPath = '';
-                        for (const _c of _candidates) {
-                            const _p = _path.join(_c, 'runtime', 'agentTasks', 'taskStore.sqlite');
-                            if (_fs.existsSync(_p)) { _dbPath = _p; break; }
-                        }
-                        if (_dbPath) {
-                            const _db = new _sqlite.DatabaseSync(_dbPath);
-                            _db.prepare('INSERT OR IGNORE INTO taskOrigins VALUES (?,?,?)').run(originId, String(agent.id), JSON.stringify({ channel, messageId: key, userId: userId || ('test:' + channel), owner: 'shared-household', originalText: body.text.trim() }));
-                            _db.close();
-                        }
-                    } catch (error) {}
+                    const task_runtime = agent.tasks ?? agent.ctx?.tasks;
+                    task_runtime?.store?.save_origin?.(originId, String(agent.id), {
+                        channel, messageId: key, userId: userId || ('test:' + channel),
+                        owner: 'shared-household', originalText: body.text.trim(),
+                    });
                     channelOrigin = { kind: 'plugin', plugin: channel === 'qq' ? 'webhook-qq' : (channel === 'test' ? 'test' : 'dsh-webhook-weixin'), form: 'notice', summary: '测试通道', taskOriginId: originId };
                 }
                 agent[flag] = key;

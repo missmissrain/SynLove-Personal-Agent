@@ -51,6 +51,18 @@ export class VoiceTurnBridge {
         const is_text = body.mode === 'text'
         const flag = Symbol.for('synlove.voice.turn')
         const key = randomUUID()
+        const channel = String(body.channel ?? '').trim()
+        const userId = String(body.userId ?? body.user_id ?? '').trim()
+        let channelOrigin: any = null
+        if (channel) {
+          const originId = channel + ':' + key
+          const taskRuntime = (agent as any).tasks ?? agent.ctx?.tasks
+          taskRuntime?.store?.save_origin?.(originId, String(agent.id), {
+            channel, messageId: key, userId: userId || ('test:' + channel),
+            owner: 'shared-household', originalText: body.text.trim(),
+          })
+          channelOrigin = { kind:'plugin', plugin: channel === 'qq' ? 'webhook-qq' : (channel === 'test' ? 'test' : 'dsh-webhook-weixin'), form:'notice', summary:'测试通道', taskOriginId:originId }
+        }
         ;(agent as any)[flag] = key
         const boundary = agent.session.snapshotEvents().length
         const section = agent.ctx.systemPrompt.section({
@@ -74,7 +86,7 @@ export class VoiceTurnBridge {
             stage = 'generateReply'
             agent.followup(createUserMessage({
               content:[{type:'text',text:body.text.trim()}],
-              source:{kind:'user',rpcId:key},
+              source:channelOrigin || {kind:'user',rpcId:key},
             }))
           })
           await done
