@@ -49,6 +49,24 @@ const self_iteration = new SelfIterationStore(() => dashboard.endpoint('proactiv
 const avatar_actions = new AvatarActionRegistry(PROJECT)
 const BACKEND_SERVICE_CONFIG = join(CONFIG, 'backendService.json')
 const SERVICE_CATALOG_CONFIG = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
+
+/** 从 ServiceCatalog 配置投影控制台所需的少量端点，不维护第二份服务登记。 */
+function catalog_service(name) {
+  const data = read_json(SERVICE_CATALOG_CONFIG, {})
+  return data.services?.[name] ?? {}
+}
+
+/** name 为已登记服务；读取目录端点并允许隔离回归显式覆盖。 */
+function catalog_url(name, field, fallback) {
+  return process.env[`SYNLOVE_${name.toUpperCase()}_${field.toUpperCase()}`]
+    ?? catalog_service(name)[field]
+    ?? fallback
+}
+
+const core_web_url = () => catalog_url('core', 'webURL', 'http://127.0.0.1:3080')
+const weixin_admin_url = () => process.env.DSH_WEIXIN_INJECT_URL
+  ?? (process.env.DSH_WEIXIN_INJECT_PORT ? `http://127.0.0.1:${process.env.DSH_WEIXIN_INJECT_PORT}` : null)
+  ?? catalog_url('channels', 'weixinAdminURL', 'http://127.0.0.1:3081')
 RelayTrust.configure_trust(PROJECT)
 const service_proxy = new ServiceProxy(PROJECT)
 const DSH_HOME = process.env.DSH_HOME ?? join(RUNTIME, 'dsh')
@@ -84,8 +102,8 @@ const dashboard = new DashboardStore({
 
 /** 面板里展示的端口 → 说明 + **真实探活用的 URL**。 */
 const PORTS = [
-  { port: 3080, name: 'harness（Agent 本体）', probe: 'http://127.0.0.1:3080/' },
-  { port: 3081, name: '调试注入口', probe: 'http://127.0.0.1:3081/' },
+  { name: 'harness（Agent 本体）', probe: new URL('/', core_web_url()).toString() },
+  { name: '调试注入口', probe: new URL('/', weixin_admin_url()).toString() },
 ]
 
 /**
@@ -888,17 +906,17 @@ function merged_model_config(fallback = { providers: {} }) {
  * 这些动作挂在 harness 的本机管理口上（默认 3081，只绑 127.0.0.1）。
  */
 async function admin_call(action, body = {}) {
-  const port = Number(process.env.DSH_WEIXIN_INJECT_PORT ?? '3081')
+  const target = new URL(weixin_admin_url())
   let response
   try {
-    response = await fetch(`http://127.0.0.1:${port}/admin/${action}`, {
+    response = await fetch(new URL(`/admin/${action}`, target), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(180_000),
     })
   } catch (error) {
-    throw new Error(`连不上后端管理口（127.0.0.1:${port}）：${error.message}。后端没在运行？`)
+    throw new Error(`连不上后端管理口（${target.origin}）：${error.message}。后端没在运行？`)
   }
   const data = await response.json().catch(() => ({}))
   if (data.ok !== true) throw new Error(data.error ?? `管理动作 ${action} 失败（HTTP ${response.status}）`)
@@ -1173,7 +1191,7 @@ const api = {
     // 真实探活（并发，避免串行等待拖慢面板）
     const services = await Promise.all(PORTS.map(async item => {
       const probe = await probe_http(item.probe)
-      return { port: item.port, name: item.name, up: probe.up, detail: probe.detail }
+      return { port: new URL(item.probe).port || null, name: item.name, up: probe.up, detail: probe.detail }
     }))
     services.push(...await probe_model_services())
     services.push(...await Promise.all([
@@ -1806,18 +1824,18 @@ function stop_service() {
     const child = spawn(resolve_background_python(), [stop_script],
       { cwd: PROJECT, stdio: 'ignore', windowsHide: true })
     child.unref()
-    return { ok: true, note: '已请求停止后端服务（3080/3081 会随之关闭）' }
+    return { ok: true, note: `已请求停止后端服务（${new URL(core_web_url()).port}/${new URL(weixin_admin_url()).port} 会随之关闭）` }
   }
   // 兜底：tools 缺失时也能停
   const script = [
     "$ErrorActionPreference='SilentlyContinue'",
     "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'apps/cli/src/bin\\.ts|startHarnessBackend' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }",
-    "Get-NetTCPConnection -LocalPort 3080 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }",
+    `Get-NetTCPConnection -LocalPort ${new URL(core_web_url()).port} -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`,
   ].join('; ')
   const child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-Command', script],
     { stdio: 'ignore', windowsHide: true })
   child.unref()
-  return { ok: true, note: '已请求停止后端服务（3080/3081 会随之关闭）' }
+  return { ok: true, note: `已请求停止后端服务（${new URL(core_web_url()).port}/${new URL(weixin_admin_url()).port} 会随之关闭）` }
 }
 
 // ── 后端守护心跳 ─────────────────────────────────────────────────────────────
@@ -1831,8 +1849,8 @@ function stop_service() {
 const heartbeat = new Heartbeat({
   project_dir: PROJECT,
   probes: [
-    { port: 3080, name: 'harness', url: 'http://127.0.0.1:3080/' },
-    { port: 3081, name: '注入口', url: 'http://127.0.0.1:3081/' },
+    { port: new URL(core_web_url()).port, name: 'harness', url: new URL('/', core_web_url()).toString() },
+    { port: new URL(weixin_admin_url()).port, name: '注入口', url: new URL('/', weixin_admin_url()).toString() },
   ],
   probe_http,
   resolve_python: resolve_background_python,
