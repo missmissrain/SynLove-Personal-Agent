@@ -83,7 +83,7 @@ def check_rsshub():
     from kernel.registry.ServiceCatalog import ServiceCatalog
     try:
         state = RssHubRuntime(ROOT).ensure(ServiceCatalog().get_service("rsshub"), os.environ)
-        if state in ("started", "start_failed"):
+        if state in ("started", "start_failed", "port_unhealthy"):
             log("RSSHub：" + state)
     except (OSError, ValueError, RuntimeError) as error:
         log("RSSHub 巡检失败：" + type(error).__name__)

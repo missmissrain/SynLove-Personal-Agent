@@ -11,6 +11,7 @@ from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
 from kernel.process.ServiceLease import ServiceLease
+from kernel.transport.HttpJson import JsonHttpClient
 
 
 class RssHubRuntime:
@@ -31,12 +32,6 @@ class RssHubRuntime:
         if config["management"] != "managed":
             return config["management"]
         port = config["port"]
-        if self._port_open(port):
-            return "already_running"
-        folder = self.directory()
-        entry = folder / "dist/index.mjs"
-        if not entry.is_file():
-            return "missing_build"
         runtime = self.root / "runtime"
         lease = ServiceLease(runtime / "rsshub-start.lock")
         try:
@@ -45,7 +40,11 @@ class RssHubRuntime:
             return "starting"
         try:
             if self._port_open(port):
-                return "already_running"
+                return "already_running" if self._healthy(port) else "port_unhealthy"
+            folder = self.directory()
+            entry = folder / "dist/index.mjs"
+            if not entry.is_file():
+                return "missing_build"
             node = env.get("DSH_NODE") or shutil.which("node") or "node"
             child_env = {**env, "HOST": "127.0.0.1", "PORT": str(port), "NODE_ENV": "production",
                          "NODE_OPTIONS": "--max-http-header-size=32768"}
@@ -55,14 +54,24 @@ class RssHubRuntime:
             for _ in range(40):
                 if child.poll() is not None:
                     return "start_failed"
-                if self._port_open(port):
+                if self._healthy(port):
                     (runtime / "rsshub.pid").write_text(str(child.pid), encoding="utf-8")
                     return "started"
                 time.sleep(0.5)
-            self.manager.stop("rsshub")
+            self.manager.stop("rsshub", tree=True)
             return "start_failed"
         finally:
             lease.close()
+
+    @staticmethod
+    def _healthy(port):
+        """port 为回环端口，查询 RSSHub 的 HTTP 健康路径。"""
+        try:
+            client = JsonHttpClient(f"http://127.0.0.1:{port}", timeout=0.5)
+            status, _ = client.request_response("GET", "/healthz", accept_errors=True)
+            return status == 200
+        except (OSError, ValueError):
+            return False
 
     @staticmethod
     def _port_open(port):

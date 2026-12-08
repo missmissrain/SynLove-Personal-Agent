@@ -45,6 +45,7 @@ class StartupServices:
         from kernel.process.ServiceLease import ServiceLease
         from microServices.ServiceManager import ServiceManager
         from kernel.registry.ServiceCatalog import ServiceCatalog
+        from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
         import start_stack
         registry = ServiceCatalog()
         manager = ServiceManager(self.root, registry)
@@ -61,7 +62,7 @@ class StartupServices:
                 "proactive": lambda: self.start_proactive_service(dict(os.environ), registry),
                 "digest": lambda: manager.ensure_service("digest"),
                 "opencode": lambda: start_stack.ensure_opencode_server(dict(os.environ)),
-                "rsshub": lambda: start_stack.ensure_rsshub(dict(os.environ)),
+                "rsshub": lambda: RssHubRuntime(self.root).ensure(registry.get_service("rsshub"), dict(os.environ)),
                 "guard": lambda: start_stack.ensure_guard_service(dict(os.environ)),
                 "taskreport": lambda: start_stack.ensure_task_report(dict(os.environ)),
                 "voice": lambda: start_stack.ensure_voice_gateway(dict(os.environ)),

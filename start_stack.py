@@ -779,12 +779,6 @@ def recover_weixin_startup() -> None:
         print(f"weixin_startup_recovery_unavailable={type(error).__name__}")
 
 
-def ensure_rsshub(env: dict[str, str]) -> str:
-    """env 为运行环境；启动所属插件的本机 RSSHub。"""
-    from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
-    return RssHubRuntime(PROJECT_ROOT).ensure(ServiceCatalog().get_service("rsshub"), env)
-
-
 def ensure_guard_service(env: dict[str, str]) -> str:
     """确保链路兜底巡检常驻（每 60 秒：释放卡住投递、清死租约、检查 QQ 网关、补跑技能复盘）。
 
