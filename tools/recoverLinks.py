@@ -45,8 +45,17 @@ from tools.ProcessProbe import ProcessProbe  # noqa: E402
 RUNTIME = ROOT / "runtime"
 LOG = RUNTIME / "recovery.log"
 PAUSE_MARKER = RUNTIME / "guardian.pause"
-HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or "3080")
 PROCESS_MANAGER = ProcessManager(ROOT)
+
+
+def harness_port() -> int:
+    """无参数；返回 Core Harness Web 端口，环境变量可显式覆盖。"""
+    override = os.environ.get("DSH_HARNESS_PORT")
+    if override:
+        return int(override)
+    catalog = ServiceCatalog(root=ROOT)
+    value = catalog.get_service("core").get("webURL")
+    return int(split_url(str(value or "")).port or 3080)
 
 
 def inject_base() -> str:
@@ -118,9 +127,9 @@ class linkRecovery:
         for line in output.splitlines()[-6:]:
             self.say("    " + line[:160])
         deadline = time.time() + 60
-        while time.time() < deadline and (port_open(HARNESS_PORT) or port_open(inject_port())):
+        while time.time() < deadline and (port_open(harness_port()) or port_open(inject_port())):
             time.sleep(1)
-        alive_ports = [port for port in (HARNESS_PORT, inject_port()) if port_open(port)]
+        alive_ports = [port for port in (harness_port(), inject_port()) if port_open(port)]
         if alive_ports:
             self.say(f"    端口仍占用：{alive_ports}")
         else:
@@ -206,7 +215,7 @@ class linkRecovery:
         """轮询等待 Harness 与目录登记的注入口就绪。"""
         deadline = time.time() + self.wait_seconds
         while time.time() < deadline:
-            if port_open(HARNESS_PORT) and port_open(inject_port()):
+            if port_open(harness_port()) and port_open(inject_port()):
                 return True
             time.sleep(3)
         return False

@@ -32,6 +32,18 @@ class RecoverLinksCatalogTests(unittest.TestCase):
             self.assertEqual(recoverLinks.inject_base(), "http://127.0.0.1:19082")
             self.assertEqual(recoverLinks.inject_port(), 19082)
 
+    def test_harness_port_uses_core_catalog(self):
+        """验证链路恢复等待 Harness 使用 core.webURL。"""
+        from tools import recoverLinks
+        catalog = MagicMock()
+        catalog.return_value.get_service.return_value = {
+            "webURL": "http://127.0.0.1:19083"
+        }
+        with patch.object(recoverLinks, "ServiceCatalog", catalog), \
+             patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("DSH_HARNESS_PORT", None)
+            self.assertEqual(recoverLinks.harness_port(), 19083)
+
 
 if __name__ == "__main__":
     unittest.main()
