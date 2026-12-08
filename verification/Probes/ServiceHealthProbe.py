@@ -17,13 +17,13 @@ CATALOG_SERVICES = (
     ("voice", "语音网关", "channels", "voiceBaseURL", "/health", "health"),
     ("proactive", "自迭代服务", "proactive", "baseURL", "/health", "health"),
     ("plugins", "插件服务", "plugins", "baseURL", "/health", "health"),
+    ("primary-agent", "主人格服务", "primaryAgent", "baseURL", "/health", "health"),
     ("terminal", "终端服务", "channels", "terminalAdminURL", "/", "auth"),
 )
 
 # 尚未有对应 ServiceCatalog 登记的遗留探针，保留至对应服务迁移完成。
 LEGACY_SERVICES = (
     (3080, "控制台 Web", "/", "auth"),
-    (8813, "模型网关", "/health", "health"),
     (3425, "Magpie 模型代理", "/", "json-any"),
 )
 

@@ -23,6 +23,7 @@ class ServiceHealthCatalogTests(unittest.TestCase):
             "facts": {"baseURL": "http://127.0.0.1:18802/v1"},
             "proactive": {"baseURL": "http://127.0.0.1:18820/v1"},
             "plugins": {"baseURL": "http://127.0.0.1:18830"},
+            "primaryAgent": {"baseURL": "http://127.0.0.1:18813"},
         }[name]
         probe = module.ServiceHealthProbe("G:/fixture", MagicMock(), {})
         with patch.object(module, "ServiceCatalog", catalog):
@@ -33,7 +34,8 @@ class ServiceHealthCatalogTests(unittest.TestCase):
         self.assertEqual(rows[3][1], 18812)
         self.assertEqual(rows[4][1], 18820)
         self.assertEqual(rows[5][1], 18830)
-        self.assertEqual(rows[6][1], 18864)
+        self.assertEqual(rows[6][1], 18813)
+        self.assertEqual(rows[7][1], 18864)
 
 
 if __name__ == "__main__":
