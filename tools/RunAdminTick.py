@@ -5,7 +5,6 @@
 """
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -13,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 ACTIONS = ("memory-tick", "proactive-tick")
 
@@ -23,10 +23,12 @@ def main():
     parser.add_argument("--action", choices=ACTIONS, required=True)
     parser.add_argument("--timeout", type=float, default=1800.0)
     args = parser.parse_args()
-    port = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or "3081")
-    url = "http://127.0.0.1:%d/admin/%s" % (port, args.action)
+    catalog = ServiceCatalog(root=ROOT, voice_path=ROOT / "config" / "voiceConfig.json")
+    base = str(catalog.get_service("channels").get("weixinAdminURL") or "").rstrip("/")
+    if not base:
+        raise ValueError("channels.weixinAdminURL 未登记")
     try:
-        value = JsonHttpClient("http://127.0.0.1:%d" % port, timeout=args.timeout,
+        value = JsonHttpClient(base, timeout=args.timeout,
                                limit=2 * 1024 * 1024).request_json("POST", "/admin/" + args.action, {})
         print(json.dumps(value, ensure_ascii=False))
         return 0 if value.get("ok", True) else 2
