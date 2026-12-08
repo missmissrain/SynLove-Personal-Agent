@@ -30,12 +30,11 @@ from services.GpuResourceManager import GpuResourceManager
 from kernel.process.ProcessLaunch import console_python, creation_flags, run_hidden, spawn_hidden
 from facts.FactsClient import FactsClient
 from kernel.transport.HttpJson import JsonHttpClient
-from remoteControl.RemoteControlRegistration import RemoteControlRegistration
+from coreService.HarnessRuntime import HarnessRuntime
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 HARNESS_ROOT = PROJECT_ROOT / "backend"
-HARNESS_SCRIPT = PROJECT_ROOT / "config" / "startHarnessBackend.ps1"
 CONFIG_JSON = model_config(PROJECT_ROOT, "modelConfig.json")
 # 密钥单独存放（apiKey / 微信 token / TTS 凭据），启动时合并进内存配置；见 merge_secrets()。
 SECRETS_JSON = model_config_dir(PROJECT_ROOT) / "secrets.json"
@@ -689,47 +688,6 @@ def verify_harness_source() -> None:
               + str(HARNESS_ROOT) + "）: " + ", ".join(sorted(stray)))
 
 
-def harness_child_env(env: dict[str, str]) -> dict[str, str]:
-    """参数 env：启动器已合并好的环境；补齐 Harness 子进程必需的非机密默认值。
-
-    这些默认值原本写在 config/startHarnessBackend.ps1 里。生产路径改为直接 spawn Node 后，
-    必须在这里补回来，否则 webhook 的 workspace_path 等必填项为空、微信/QQ 通道直接不加载。
-    一律用 setdefault：调用方显式设置的值优先，绝不覆盖。
-    """
-    child = dict(env)
-    child.setdefault("DSH_WEIXIN_WORKSPACE", str(PROJECT_ROOT))
-    child.setdefault("DSH_WEIXIN_STATE_FILE", str(PROJECT_ROOT / "runtime" / "weixin-route-state.json"))
-    child.setdefault("DSH_WEIXIN_INJECT_PORT", str(HARNESS_INJECT_PORT))
-    child.setdefault("DSH_WEIXIN_DEBUG_LOG", str(PROJECT_ROOT / "runtime" / "weixin-debug.log"))
-    child.setdefault("DSH_WEIXIN_PROBE_LOG", str(PROJECT_ROOT / "runtime" / "weixin-probe.log"))
-    child.setdefault("WEIXIN_ILINK_BASE_URL", "https://ilinkai.weixin.qq.com")
-    child.setdefault("WEIXIN_ILINK_CDN_BASE_URL", "https://novac2c.cdn.weixin.qq.com/c2c")
-    child.setdefault("DSH_DEFAULT_PROVIDER", "volcengine")
-    child.setdefault("DSH_DEFAULT_MODEL", "doubao-seed-2-1-pro-260628")
-    child.setdefault("DSH_WIRE_ZH", "0")
-    return child
-
-
-def start_harness_service(env: dict[str, str]):
-    """参数 env：已合并的完整环境；启动 DeepSeek Harness（静默无窗口，日志进 runtime/harness-run.log）。"""
-    # 生产路径直接拉起 Node，不再经过 wscript → PowerShell → wscript 三层跳板：
-    # 那三层里任何一层都可能给 Node 留下一个"没有控制台"的父进程，
-    # 于是 Node 再去拉 MCP 的 python 子进程时，每个子进程都新建可见黑窗（已实测）。
-    # 直接 spawn 才能保证整棵进程树共享同一个隐藏控制台。
-    node = os.environ.get("CONSOLE_NODE") or shutil.which("node") or "node"
-    entry = HARNESS_ROOT / "apps" / "cli" / "lib" / "bin.js"
-    remote_patch = RemoteControlRegistration(PROJECT_ROOT, console_python(sys.executable)).build_patch()
-    command = [
-        node, str(entry),
-        "--patch", str(PROJECT_ROOT / "config" / "weixinDoubaoProfile.patch.yml"),
-        "--patch", str(PROJECT_ROOT / "config" / "disabledTools.patch.yml"),
-        "--patch", str(remote_patch),
-        "--profile", "web",
-        "--no-open",
-    ]
-    return spawn_silent(command, HARNESS_ROOT, harness_child_env(env), "harness-run.log")
-
-
 # ── 单实例 / 自愈 ─────────────────────────────────────────────────────────────
 # 自启动最容易踩的两个坑，全在这里兜住：
 #   1. 上一次进程被强杀后 consumer_lease 还留着它的 pid → 新实例被"已有消费者"挡回；
@@ -939,8 +897,6 @@ def main() -> int:
         pid = StartupServices(PROJECT_ROOT).detach_start(env)
         print("optional_services_pid=" + str(pid))
         return 0
-    if not HARNESS_SCRIPT.exists():
-        raise FileNotFoundError("启动文件不存在: " + str(HARNESS_SCRIPT))
     # 幂等：已经在跑就直接返回，避免守护/自启动/手动同时拉起造成多实例互抢
     if port_open(HARNESS_PORT) and port_open(HARNESS_INJECT_PORT):
         startup.complete_start()
@@ -982,7 +938,7 @@ def main() -> int:
         startup.record_stage("cancelled")
         return 1
     # 不在启动前调用notifystart或消费历史token告警；真实鉴权交给唯一通道消费者。
-    harness = start_harness_service(env)
+    harness = HarnessRuntime(PROJECT_ROOT, HARNESS_INJECT_PORT, spawn_silent).start(env)
     startup.record_stage("harness_spawned")
     print("config=" + str(CONFIG_JSON))
     print("settings_synced=" + str(SETTINGS_FILE))

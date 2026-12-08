@@ -232,27 +232,6 @@ class RemoteControlTests(unittest.TestCase):
         self.assertEqual(len(replies), 2)
         self.assertEqual(len(replies[1]["result"]["tools"]), 3)
 
-    def test_portable_registration_and_startup_arguments(self):
-        """实际启动器加载附加 patch，且使用当前生产路径，不改用户 profile。"""
-        import start_stack
-        terminal = self.root / "terminalComponent"
-        entry = terminal / "terminalConnection/tools/TerminalMcp.py"
-        entry.parent.mkdir(parents=True)
-        entry.write_text("# isolated entry", encoding="utf-8")
-        bridge = self.root / "config/terminalConnection.json"
-        bridge.write_text(json.dumps({"repositoryRoot": str(terminal)}), encoding="utf-8")
-        with patch.object(start_stack, "PROJECT_ROOT", self.root), \
-                patch.object(start_stack, "spawn_silent") as spawn:
-            start_stack.start_harness_service({})
-        command = spawn.call_args.args[0]
-        paths = [command[index + 1] for index, value in enumerate(command) if value == "--patch"]
-        self.assertEqual(len(paths), 3)
-        data = json.loads(Path(paths[-1]).read_text(encoding="utf-8"))
-        cfg = data[0]["insert"][0]["config"]
-        self.assertEqual(cfg["serverName"], "remote-cmd")
-        self.assertEqual(cfg["args"], [str(entry), "--config", str(bridge)])
-        self.assertTrue(cfg["toolCallTimeoutMs"] >= 210000)
-
     def test_registration_idempotent(self):
         """重复生成相同 patch 不改文件时间，避免不必要的配置重载。"""
         register = RemoteControlRegistration(self.root, sys.executable)

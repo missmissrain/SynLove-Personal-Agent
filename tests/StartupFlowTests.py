@@ -76,12 +76,36 @@ class StartupFlowTests(unittest.TestCase):
             state.path.write_text("stop", encoding="utf-8")
             self.assertTrue(state.was_stopped())
 
+    def test_portable_registration_and_startup_arguments(self):
+        """实际启动器加载附加 patch，且使用当前生产路径，不改用户 profile。"""
+        from coreService.HarnessRuntime import HarnessRuntime
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "config").mkdir()
+            terminal = root / "terminalComponent"
+            entry = terminal / "terminalConnection/tools/TerminalMcp.py"
+            entry.parent.mkdir(parents=True)
+            entry.write_text("# isolated entry", encoding="utf-8")
+            bridge = root / "config/terminalConnection.json"
+            bridge.write_text(json.dumps({"repositoryRoot": str(terminal)}), encoding="utf-8")
+            from unittest.mock import Mock
+            spawn = Mock()
+            HarnessRuntime(root, 3081, spawn).start({})
+            self.assertEqual(spawn.call_args.args[1], root / "backend")
+            self.assertEqual(spawn.call_args.args[2]["DSH_WEIXIN_INJECT_PORT"], "3081")
+            command = spawn.call_args.args[0]
+            paths = [command[index + 1] for index, value in enumerate(command) if value == "--patch"]
+            self.assertEqual(len(paths), 3)
+            data = json.loads(Path(paths[-1]).read_text(encoding="utf-8"))
+            cfg = data[0]["insert"][0]["config"]
+            self.assertEqual(cfg["serverName"], "remote-cmd")
+            self.assertEqual(cfg["args"], [str(entry), "--config", str(bridge)])
+            self.assertTrue(cfg["toolCallTimeoutMs"] >= 210000)
+
     def test_cloud_start_prioritizes_harness(self):
         """无参数；云端默认模型直接启动Harness，所有可选依赖只能在核心就绪后派生。"""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            entry = root / "start.ps1"
-            entry.touch()
             registry = SimpleNamespace(
                 get_service=lambda name: {"management": "managed", "provider": "gemma-local"},
                 apply_environment=lambda env: None,
@@ -96,8 +120,7 @@ class StartupFlowTests(unittest.TestCase):
                 order.append("ready")
                 return True
             with ExitStack() as stack:
-                for name, value in (("PROJECT_ROOT", root), ("HARNESS_SCRIPT", entry)):
-                    stack.enter_context(patch.object(start_stack, name, value))
+                stack.enter_context(patch.object(start_stack, "PROJECT_ROOT", root))
                 for name, value in (("ServiceCatalog", registry), ("port_open", False),
                                     ("load_model_config", {"defaultModel": {"provider": "cloud"}}),
                                     ("load_console_env", []), ("sync_credentials", (0, []))):
@@ -108,7 +131,7 @@ class StartupFlowTests(unittest.TestCase):
                              "sync_settings", "ensure_gemma_server", "ensure_opencode_server",
                              "ensure_rsshub", "ensure_reminder_service", "check_weixin_token"):
                     calls[name] = stack.enter_context(patch.object(start_stack, name))
-                stack.enter_context(patch.object(start_stack, "start_harness_service", side_effect=spawn_core))
+                stack.enter_context(patch.object(start_stack.HarnessRuntime, "start", side_effect=spawn_core))
                 stack.enter_context(patch.object(start_stack, "wait_harness_ready", side_effect=ready))
                 stack.enter_context(patch.object(start_stack.StartupServices, "detach_start",
                                                 side_effect=lambda env: order.append("optional") or 2))
