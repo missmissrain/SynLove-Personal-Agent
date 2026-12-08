@@ -38,14 +38,33 @@ sys.path.insert(0, str(ROOT))
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import JsonHttpClient  # noqa: E402
+from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
+from kernel.transport.HttpJson import split_url  # noqa: E402
 from facts.FactsClient import FactsClient
 from tools.ProcessProbe import ProcessProbe  # noqa: E402
 RUNTIME = ROOT / "runtime"
 LOG = RUNTIME / "recovery.log"
 PAUSE_MARKER = RUNTIME / "guardian.pause"
 HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or "3080")
-INJECT_PORT = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or "3081")
 PROCESS_MANAGER = ProcessManager(ROOT)
+
+
+def inject_base() -> str:
+    """无参数；返回注入口基地址，显式环境变量用于隔离回归覆盖目录。"""
+    override = os.environ.get("DSH_WEIXIN_INJECT_PORT")
+    if override:
+        return "http://127.0.0.1:%d" % int(override)
+    catalog = ServiceCatalog(root=ROOT, voice_path=ROOT / "config" / "voiceConfig.json")
+    base = str(catalog.get_service("channels").get("weixinAdminURL") or "").rstrip("/")
+    if not base:
+        raise ValueError("channels.weixinAdminURL 未登记")
+    return base
+
+
+def inject_port() -> int:
+    """无参数；返回注入口基地址中的监听端口。"""
+    parsed = split_url(inject_base())
+    return int(parsed.port or (443 if parsed.scheme == "https" else 80))
 
 
 def port_open(port: int, timeout: float = 1.0) -> bool:
@@ -99,9 +118,9 @@ class linkRecovery:
         for line in output.splitlines()[-6:]:
             self.say("    " + line[:160])
         deadline = time.time() + 60
-        while time.time() < deadline and (port_open(HARNESS_PORT) or port_open(INJECT_PORT)):
+        while time.time() < deadline and (port_open(HARNESS_PORT) or port_open(inject_port())):
             time.sleep(1)
-        alive_ports = [port for port in (HARNESS_PORT, INJECT_PORT) if port_open(port)]
+        alive_ports = [port for port in (HARNESS_PORT, inject_port()) if port_open(port)]
         if alive_ports:
             self.say(f"    端口仍占用：{alive_ports}")
         else:
@@ -184,10 +203,10 @@ class linkRecovery:
             self.say(f"    {self.wait_seconds} 秒内端口没起来（看 runtime/harness-run.log）")
 
     def wait_ready(self) -> bool:
-        """轮询等 3080/3081 就绪。"""
+        """轮询等待 Harness 与目录登记的注入口就绪。"""
         deadline = time.time() + self.wait_seconds
         while time.time() < deadline:
-            if port_open(HARNESS_PORT) and port_open(INJECT_PORT):
+            if port_open(HARNESS_PORT) and port_open(inject_port()):
                 return True
             time.sleep(3)
         return False
@@ -205,7 +224,7 @@ class linkRecovery:
             return True
         for index in range(1, attempts + 1):
             try:
-                client = JsonHttpClient(f"http://127.0.0.1:{INJECT_PORT}", token=None,
+                client = JsonHttpClient(inject_base(), token=None,
                                         timeout=120, limit=2 * 1024 * 1024,
                                         proxy=False, redirect=False)
                 body = client.request_json("POST", "/admin/reload-preset", {})
@@ -225,7 +244,7 @@ class linkRecovery:
             self.actions.append("清上下文：POST /admin/clear-context")
             return True
         try:
-            client = JsonHttpClient(f"http://127.0.0.1:{INJECT_PORT}", token=None,
+            client = JsonHttpClient(inject_base(), token=None,
                                     timeout=120, limit=2 * 1024 * 1024,
                                     proxy=False, redirect=False)
             body = client.request_json("POST", "/admin/clear-context", {})
