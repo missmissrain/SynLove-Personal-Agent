@@ -24,7 +24,6 @@ DEFAULT = {
     "maxItems": 3,
     "maxChars": 120,
     "gemma": {
-        "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
         "model": "gemma-4-E4B-it-Q4_K_M",
         "timeoutSeconds": 240,
     },

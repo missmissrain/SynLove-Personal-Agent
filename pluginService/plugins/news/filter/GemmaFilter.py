@@ -6,8 +6,8 @@
 - 输出超字数时按句号截断（不硬切半句），并打印提示便于调参。
 
 注册参数（来自配置 gemma 段）：
-    endpoint        默认 http://127.0.0.1:8080/v1/chat/completions
-    model           默认 gemma-4-E4B-it-Q4_K_M
+    endpoint        由 ServiceCatalog 的 llm.baseURL 运行时注入
+    model           由 ServiceCatalog 的 llm.model 运行时注入
     timeoutSeconds  默认 240（冷启动要等模型从休眠状态重载，约 30 秒）
     maxChars        消息字数上限（由调用方传入，默认 300）
     maxItems        一条消息最多写几条（由调用方传入，默认 5）
