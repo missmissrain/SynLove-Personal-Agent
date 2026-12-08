@@ -30,8 +30,22 @@ PAUSE_MARKER = PROJECT_ROOT / "runtime" / "guardian.pause"
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
+from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
+from kernel.transport.HttpJson import split_url  # noqa: E402
 
 PROCESS_MANAGER = ProcessManager(PROJECT_ROOT)
+
+
+def backend_ports() -> tuple[int, int]:
+    """无参数；读取 Core Web 与 Channels 注入口端口，环境变量可显式覆盖。"""
+    catalog = ServiceCatalog(root=PROJECT_ROOT)
+    web = os.environ.get("DSH_HARNESS_PORT") or ""
+    inject = os.environ.get("DSH_WEIXIN_INJECT_PORT") or ""
+    if not web:
+        web = split_url(str(catalog.get_service("core").get("webURL") or "")).port or 3080
+    if not inject:
+        inject = split_url(str(catalog.get_service("channels").get("weixinAdminURL") or "")).port or 3081
+    return int(web), int(inject)
 
 
 def write_pause_marker(reason: str, hours: float = 24.0) -> Path:
@@ -116,13 +130,14 @@ def listeners_on(port: int) -> list[int]:
     return sorted({int(line.strip()) for line in out.splitlines() if line.strip().isdigit()})
 
 
-def kill_port_owners(ports: tuple[int, ...] = (3080, 3081)) -> list[int]:
+def kill_port_owners(ports: tuple[int, ...] | None = None) -> list[int]:
     """按"端口持有者"结束进程（含子进程树）。
 
     比"命令行特征匹配"可靠：pnpm/powershell 包装层的命令行里不一定带 harness 特征，
     历史上就漏杀过——旧进程继续占着 3080 和微信租约，新进程起来撞 EADDRINUSE 直接崩。
     """
     killed: list[int] = []
+    ports = tuple(backend_ports() if ports is None else ports)
     me = os.getpid()
     owned = {proc.get("ProcessId") for proc in list_processes()
              if str(PROJECT_ROOT).replace("\\", "/").lower() in
@@ -164,9 +179,10 @@ def main() -> int:
     print("killed_by_port=%s" % by_port)
     print("killed_by_cmd=%s" % by_cmd)
     time.sleep(2)
-    print("port3080=%s" % ("free" if port_free(3080) else "still_listening"))
-    print("port3081=%s" % ("free" if port_free(3081) else "still_listening"))
-    if not port_free(3080) or not port_free(3081):
+    ports = backend_ports()
+    print("port%s=%s" % (ports[0], "free" if port_free(ports[0]) else "still_listening"))
+    print("port%s=%s" % (ports[1], "free" if port_free(ports[1]) else "still_listening"))
+    if not all(port_free(port) for port in ports):
         return 1
     if args.with_business:
         # 相对 argv 的 Node 会话服务不能靠命令行绝对路径识别；由服务身份和配置决定归属。
