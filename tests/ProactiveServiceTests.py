@@ -43,6 +43,43 @@ class ProactiveServiceTests(unittest.TestCase):
         self.assertEqual(status["service"], "proactive")
         self.assertIsNone(status["iteration"])
 
+    def test_manual_tick_cannot_overlap_background_tick(self):
+        """并发手动与后台 tick 必须串行，避免重复领取计划或并发推进 iteration。"""
+        started = threading.Event()
+        release = threading.Event()
+        active = 0
+        peak = 0
+        calls = 0
+        lock = threading.Lock()
+
+        def tick():
+            nonlocal active, peak, calls
+            calls += 1
+            with lock:
+                active += 1
+                peak = max(peak, active)
+            started.set()
+            release.wait(2)
+            with lock:
+                active -= 1
+            return {}
+
+        reminder = Mock(run_once=tick)
+        with TemporaryDirectory() as root:
+            service = ProactiveService(Path(root), host="127.0.0.1", port=0, plugins=reminder)
+            first = threading.Thread(target=service.run_once)
+            second = threading.Thread(target=service.run_once)
+            first.start()
+            self.assertTrue(started.wait(1))
+            second.start()
+            time.sleep(.05)
+            self.assertEqual(peak, 1)
+            release.set()
+            first.join(2)
+            second.join(2)
+        self.assertEqual(peak, 1)
+        self.assertEqual(calls, 2)
+
     def test_catalog_controls_endpoint_and_invalid_config_is_not_hidden(self):
         """显式覆盖与目录默认均生效，损坏目录不回落到另一端口。"""
         registry = Mock()

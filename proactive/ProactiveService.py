@@ -44,15 +44,17 @@ class ProactiveService:
         self.server = None
         self.thread = None
         self.stop_event = threading.Event()
+        self.tick_lock = threading.Lock()
 
     def run_once(self):
         """无参数；提交插件计划和执行 iteration 一轮，返回各自结果。"""
-        self.plugin_result = self.plugins.run_once()
-        iteration = None
-        if self.iteration is not None:
-            self.iteration._tick(time.time())
-            iteration = self.iteration.status()
-        return {"plugins": self.plugin_result, "iteration": iteration, "at": time.time()}
+        with self.tick_lock:
+            self.plugin_result = self.plugins.run_once()
+            iteration = None
+            if self.iteration is not None:
+                self.iteration._tick(time.time())
+                iteration = self.iteration.status()
+            return {"plugins": self.plugin_result, "iteration": iteration, "at": time.time()}
 
     def _loop(self):
         """无参数；周期运行主动任务，错误隔离后继续下一轮。"""
