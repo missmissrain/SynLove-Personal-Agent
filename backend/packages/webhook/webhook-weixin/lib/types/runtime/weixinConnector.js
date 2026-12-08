@@ -495,6 +495,7 @@ export class WeixinConnector {
                 const session = existsSync(path) ? readFileSync(path, 'utf8').split('\n')[0].trim() : 'main';
                 const id = brandString(session || 'main');
                 const agent = this.host.get_agent(id) ?? await this.host.resume_agent(id);
+                if (this.host.tasks) agent.tasks = this.host.tasks;
                 this.bind_agent_stream(agent);
                 return agent;
             }, readFileSync(join(voice_home, '..', '..', 'prompts', 'VoiceInteraction.md'), 'utf8'));
