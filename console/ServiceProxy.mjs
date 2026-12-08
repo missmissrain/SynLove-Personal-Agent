@@ -13,7 +13,9 @@ export class ServiceProxy {
     const cfg = data.services?.core ?? {}
     this.mode = env.SYNLOVE_CORE_MANAGEMENT
       || (env.SYNLOVE_CORE_BASE_URL ? 'external' : cfg.management) || 'managed'
-    this.url = (env.SYNLOVE_CORE_BASE_URL || cfg.baseURL || 'http://127.0.0.1:8790/v1').replace(/\/$/, '')
+    const configured_url = env.SYNLOVE_CORE_BASE_URL || cfg.baseURL
+    if (!configured_url) throw new Error('core.baseURL 未在 ServiceCatalog 登记')
+    this.url = configured_url.replace(/\/$/, '')
     const url = new URL(this.url)
     if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
       throw new Error('核心服务地址非法')
