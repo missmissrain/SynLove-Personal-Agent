@@ -1,6 +1,7 @@
 """统一启动回归。使用临时停止标记和启动函数桩，不连接真实模型、QQ或微信，不改变生产文件。"""
 
 import json
+import os
 from contextlib import ExitStack
 import tempfile
 import unittest
@@ -89,11 +90,12 @@ class StartupFlowTests(unittest.TestCase):
             bridge = root / "config/terminalConnection.json"
             bridge.write_text(json.dumps({"repositoryRoot": str(terminal)}), encoding="utf-8")
             from unittest.mock import Mock
-            spawn = Mock()
-            HarnessRuntime(root, 3081, spawn).start({})
-            self.assertEqual(spawn.call_args.args[1], root / "backend")
-            self.assertEqual(spawn.call_args.args[2]["DSH_WEIXIN_INJECT_PORT"], "3081")
-            command = spawn.call_args.args[0]
+            manager = Mock()
+            HarnessRuntime(root, 3081, manager=manager).start({})
+            spec = manager.spawn.call_args.args[0]
+            self.assertEqual(Path(spec.cwd), root / "backend")
+            self.assertEqual(spec.env["DSH_WEIXIN_INJECT_PORT"], "3081")
+            command = spec.command
             paths = [command[index + 1] for index, value in enumerate(command) if value == "--patch"]
             self.assertEqual(len(paths), 3)
             data = json.loads(Path(paths[-1]).read_text(encoding="utf-8"))
@@ -110,6 +112,35 @@ class StartupFlowTests(unittest.TestCase):
         with patch.object(start_stack, "port_open") as probe:
             self.assertFalse(start_stack.wait_harness_ready(child, 1))
             probe.assert_not_called()
+
+    def test_harness_runtime_reaps_started_node(self):
+        """用实际 Node 监听临时端口，验证共享进程管理器可回收该子进程。"""
+        import shutil
+        from coreService.HarnessRuntime import HarnessRuntime
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("需要 Node")
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            entry = root / "backend/apps/cli/lib/bin.js"
+            entry.parent.mkdir(parents=True)
+            entry.write_text("require('node:net').createServer().listen(0, '127.0.0.1', "
+                             "function () { console.log(this.address().port) })", encoding="utf-8")
+            runtime = HarnessRuntime(root, 0)
+            with patch.dict("os.environ", {"CONSOLE_NODE": node}), \
+                 patch("coreService.HarnessRuntime.RemoteControlRegistration") as registration:
+                registration.return_value.build_patch.return_value = root / "fixture.json"
+                child = runtime.start(os.environ.copy())
+            try:
+                import time
+                deadline = time.monotonic() + 5
+                log = root / "runtime/harness-run.log"
+                while not log.read_text().strip() and child.poll() is None and time.monotonic() < deadline:
+                    time.sleep(0.025)
+                self.assertTrue(start_stack.port_open(int(log.read_text().strip())))
+            finally:
+                self.assertTrue(runtime.stop())
+                self.assertIsNotNone(child.poll())
 
     def test_cloud_start_prioritizes_harness(self):
         """无参数；云端默认模型直接启动Harness，所有可选依赖只能在核心就绪后派生。"""

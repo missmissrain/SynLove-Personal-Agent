@@ -941,7 +941,8 @@ def main() -> int:
         startup.record_stage("cancelled")
         return 1
     # 不在启动前调用notifystart或消费历史token告警；真实鉴权交给唯一通道消费者。
-    harness = HarnessRuntime(PROJECT_ROOT, HARNESS_INJECT_PORT, spawn_silent).start(env)
+    runtime = HarnessRuntime(PROJECT_ROOT, HARNESS_INJECT_PORT)
+    harness = runtime.start(env)
     startup.record_stage("harness_spawned")
     print("config=" + str(CONFIG_JSON))
     print("settings_synced=" + str(SETTINGS_FILE))
@@ -959,6 +960,8 @@ def main() -> int:
     stage = "core_exited" if exit_code is not None else "core_timeout"
     startup.record_stage("cancelled" if startup.was_stopped() else stage)
     print(f"harness_ready=0 stage={stage} exit={exit_code}，详见 runtime/harness-run.log")
+    if not runtime.stop():
+        print(f"harness_stop_failed pid={harness.pid}")
     return 1
 
 
