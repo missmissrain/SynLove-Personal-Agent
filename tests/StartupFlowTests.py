@@ -91,11 +91,12 @@ class StartupFlowTests(unittest.TestCase):
             bridge.write_text(json.dumps({"repositoryRoot": str(terminal)}), encoding="utf-8")
             from unittest.mock import Mock
             manager = Mock()
-            HarnessRuntime(root, 3081, manager=manager).start({})
+            HarnessRuntime(root, 3081, manager=manager, web_port=31980).start({})
             spec = manager.spawn.call_args.args[0]
             self.assertEqual(Path(spec.cwd), root / "backend")
             self.assertEqual(spec.env["DSH_WEIXIN_INJECT_PORT"], "3081")
             command = spec.command
+            self.assertEqual(command[command.index('--port') + 1], '31980')
             paths = [command[index + 1] for index, value in enumerate(command) if value == "--patch"]
             self.assertEqual(len(paths), 3)
             data = json.loads(Path(paths[-1]).read_text(encoding="utf-8"))

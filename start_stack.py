@@ -941,7 +941,7 @@ def main() -> int:
         startup.record_stage("cancelled")
         return 1
     # 不在启动前调用notifystart或消费历史token告警；真实鉴权交给唯一通道消费者。
-    runtime = HarnessRuntime(PROJECT_ROOT, HARNESS_INJECT_PORT)
+    runtime = HarnessRuntime(PROJECT_ROOT, HARNESS_INJECT_PORT, web_port=HARNESS_PORT)
     harness = runtime.start(env)
     startup.record_stage("harness_spawned")
     print("config=" + str(CONFIG_JSON))

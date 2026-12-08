@@ -1,5 +1,5 @@
 """Core 的 Harness 启动装配，负责 Node 入口、附加配置与子进程环境。
-参数 root 为安装根，inject_port 为注入口，manager 可注入共享进程管理器。
+参数 root 为安装根，inject_port 为注入口，web_port 为网页端口（默认 3080），manager 可注入共享进程管理器。
 """
 from __future__ import annotations
 
@@ -16,11 +16,12 @@ from remoteControl.RemoteControlRegistration import RemoteControlRegistration
 class HarnessRuntime:
     """组装并启动单个 Harness 进程。"""
 
-    def __init__(self, root, inject_port, manager=None):
-        """root 决定配置位置，inject_port 是调试端口，manager 管理进程句柄。"""
+    def __init__(self, root, inject_port, manager=None, *, web_port=3080):
+        """root 决定配置位置，inject_port 是调试端口，web_port 是网页端口，manager 管理进程句柄。"""
         self.root = root
         self.backend = root / "backend"
         self.inject_port = inject_port
+        self.web_port = web_port
         self.manager = manager if manager is not None else ProcessManager(root)
 
     def _child_env(self, env: dict[str, str]) -> dict[str, str]:
@@ -52,6 +53,7 @@ class HarnessRuntime:
             "--patch", str(self.root / "config" / "disabledTools.patch.yml"),
             "--patch", str(remote_patch),
             "--profile", "web",
+            "--port", str(self.web_port),
             "--no-open",
         ]
         return self.manager.spawn(ProcessSpec("harness", command, self.backend,
