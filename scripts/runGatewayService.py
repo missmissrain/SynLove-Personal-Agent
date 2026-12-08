@@ -29,6 +29,8 @@ from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from channels.InitiativeExecutor import InitiativeExecutor  # noqa: E402
 from proactive.ProactiveClient import ProactiveClient  # noqa: E402
 
+CHANNEL_DEFAULTS = ServiceCatalog.DEFAULTS["channels"]
+
 
 def load(name):
     """name为配置文件名；返回字典，缺失返回空。"""
@@ -44,12 +46,14 @@ def main():
     catalog = ServiceCatalog(voice_path=ROOT / "config" / "voiceConfig.json")
     endpoint = catalog.get_service("channels")
     terminal = load("terminalConnection.json")
-    audio_router = config.get("audioRouteURL", "http://127.0.0.1:8812")
-    weixin_admin = config.get("weixinAdminURL", "http://127.0.0.1:3081")
+    audio_router = endpoint.get("voiceBaseURL", CHANNEL_DEFAULTS["voiceBaseURL"])
+    weixin_admin = endpoint.get("weixinAdminURL", CHANNEL_DEFAULTS["weixinAdminURL"])
     senders = {
-        "qq": QqSender(terminal.get("adminURL", "http://127.0.0.1:17864"),
+        "qq": QqSender(terminal.get("adminURL") or
+                       endpoint.get("terminalAdminURL", CHANNEL_DEFAULTS["terminalAdminURL"]),
                        terminal.get("adminToken", ""),
-                       config.get("qqAdminURL", "http://127.0.0.1:3083"), ROOT / "config" / "secrets.json"),
+                       endpoint.get("qqAdminURL", CHANNEL_DEFAULTS["qqAdminURL"]),
+                       ROOT / "config" / "secrets.json"),
         "voice": VoiceSender(audio_router),
         "weixin": WeixinSender(weixin_admin),
         "test": TestSender(str(ROOT)),
