@@ -23,11 +23,25 @@ class CodexExecutor:
         if engine not in ("codex", "opencode"):
             raise ValueError("未知编码引擎")
         action = args.get("action")
-        if action == "cancel":
+        if action in ("cancel", "start", "status"):
             from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
             job_id = args.get("jobId")
             settings = self.config.get("dispatch") or self.config
-            value = CodingJobRouter(self.root, {**settings, "engine": engine}).cancel_task(job_id, engine)
+            router = CodingJobRouter(self.root, {**settings, "engine": engine})
+            if action == "cancel":
+                value = router.cancel_task(job_id, engine)
+            elif action == "status":
+                value = router.status_task(job_id)
+            else:
+                if self.config.get("allowRun") is not True:
+                    raise ValueError("服务端尚未开启编码执行")
+                workspace = self.config.get("workspaces", {}).get(args.get("workspace"))
+                if not workspace:
+                    raise ValueError("必须指定已配置的服务端工作区别名")
+                prompt = args.get("prompt", "")
+                if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 100000:
+                    raise ValueError("prompt为空或过长")
+                value = router.start_task(prompt.strip(), workspace, args.get("timeoutSec"))
             return {"content": [{"type": "text", "text": json.dumps(value, ensure_ascii=False)}],
                     "isError": False}
         binary = self._binary(engine)

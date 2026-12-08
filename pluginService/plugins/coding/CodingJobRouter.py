@@ -92,6 +92,14 @@ class CodingJobRouter:
     def execute_task(self, prompt, work=None, timeout=None):
         """prompt为脱敏任务，work为可选隔离源码；返回独立Codex结果及可选补丁。"""
         timeout = min(3600, max(30, int(timeout or self.settings.get("timeoutSec", 900))))
+        archive, ident = self._prepare_task(prompt, work)
+        with closing(ServiceLease(self.home / (ident + ".lock")).acquire()):
+            return self.run_locked(ident, prompt, archive, timeout)
+
+    def _prepare_task(self, prompt, work=None):
+        """prompt/work 为任务正文和可选工作区；返回源码包路径与稳定任务 ID。"""
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ValueError("编码提示词不能为空")
         archive = None
         digest = hashlib.sha256(prompt.encode("utf-8"))
         if work is not None:
@@ -99,7 +107,6 @@ class CodingJobRouter:
             with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as writer:
                 skip = {"node_modules", ".venv", "__pycache__", "dist", "build", "coverage",
                         "runtime", "fork", ".pytest_cache", "target"}
-                # 终端对源码包有 100MB/10000 文件预算；只收代码与文本，二进制素材不进包。
                 allow = {".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".json", ".md", ".yml",
                          ".yaml", ".toml", ".txt", ".css", ".html", ".sql", ".sh", ".cmd",
                          ".ps1", ".bat", ".gradle", ".xml", ".properties", ".kt", ".java",
@@ -112,9 +119,39 @@ class CodingJobRouter:
                         writer.write(file, rel.as_posix())
                         digest.update(rel.as_posix().encode())
                         digest.update(file.read_bytes())
-        ident = digest.hexdigest()[:32]
+        return archive, digest.hexdigest()[:32]
+
+    def start_task(self, prompt, work=None, timeout=None):
+        """prompt/work/timeout 为任务参数；提交一次并立即返回持久任务回执。"""
+        timeout = min(3600, max(30, int(timeout or self.settings.get("timeoutSec", 900))))
+        archive, ident = self._prepare_task(prompt, work)
         with closing(ServiceLease(self.home / (ident + ".lock")).acquire()):
-            return self.run_locked(ident, prompt, archive, timeout)
+            value = self.run_locked(ident, prompt, archive, timeout, wait=False)
+        return {"ok": True, "jobId": ident, "state": value.get("state", "running"),
+                "device": value.get("device", "server"), "engine": value.get("engine")}
+
+    def status_task(self, job_id):
+        """job_id 为持久任务 ID；沿回执路由查询状态并返回可序列化状态。"""
+        if not isinstance(job_id, str) or len(job_id) != 32 or any(c not in "0123456789abcdef" for c in job_id):
+            raise ValueError("任务ID无效")
+        receipt = self.home / (job_id + ".json")
+        if not receipt.is_file():
+            raise FileNotFoundError("任务不存在：" + job_id)
+        record = json.loads(receipt.read_text(encoding="utf-8"))
+        engine = record.get("engine") or self.settings.get("engine") or "codex"
+        if engine not in self.PROTOCOLS:
+            raise ValueError("未知编码引擎")
+        device = record.get("device")
+        request = {"action": "status", "jobId": job_id}
+        value = self.status_request(device, self.PROTOCOLS[engine][0], request,
+                                    self.local_job(engine) if device is None else None)
+        state = value.get("state", record.get("state", "unknown"))
+        self.save_receipt(receipt, {**record, "state": state,
+                                    **{key: value.get(key) for key in
+                                       ("resultPath", "resultBytes", "resultSha256", "patchPath", "patchBytes", "patchSha256")
+                                       if key in value}})
+        return {"ok": True, "jobId": job_id, "state": state, "device": device or "server",
+                "engine": engine, "error": value.get("error")}
 
     def cancel_task(self, job_id, engine=None):
         """job_id 为已提交任务标识；engine 可指定编码引擎，按持久回执取消原设备任务。"""
@@ -139,7 +176,7 @@ class CodingJobRouter:
         return {"ok": True, "jobId": job_id, "device": device or "server",
                 "engine": target_engine, "state": value.get("state", "cancelling")}
 
-    def run_locked(self, ident, prompt, archive, timeout):
+    def run_locked(self, ident, prompt, archive, timeout, wait=True):
         """ident 为已加锁任务；prompt/archive/timeout 用于同一路由的启动与查询。"""
         receipt = self.home / (ident + ".json")
         engine = self.settings.get("engine") or "codex"
@@ -173,8 +210,17 @@ class CodingJobRouter:
                       "archive": request.get("archive"), "state": "submission_started"}
             self.save_receipt(receipt, record)
             # 首次提交由统一入口负责；若只收到 pending，回执保留给下次状态查询。
-            value = (local.run_request(request) if local is not None
-                     else self.remote_request(device, kind, request))
+            if not wait and local is None:
+                value = self.gateway.dispatch(device, kind, request, nested=True)
+                if not value.get("pending") and not value.get("ok"):
+                    raise RuntimeError("终端编码任务启动失败：" + str(value.get("error", "unknown")))
+            else:
+                value = (local.run_request(request) if local is not None
+                         else self.remote_request(device, kind, request))
+        if not wait:
+            state = value.get("state", "running")
+            self.save_receipt(receipt, {**record, "state": state})
+            return {"state": state, "device": device or "server", "engine": engine}
         deadline = time.monotonic() + timeout + 120
         while value.get("state") not in ("done", "failed"):
             if time.monotonic() > deadline:
