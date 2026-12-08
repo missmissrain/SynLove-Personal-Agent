@@ -5,19 +5,27 @@
 """
 import time
 import uuid
+from pathlib import Path
 
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from channels.OfficialQqSender import OfficialQqSender
 
 
 class QqSender:
     """把文本投递到 QQ：优先被动回复，没有 msgId 时退回主动消息。"""
 
-    def __init__(self, base_url="http://127.0.0.1:17864", token="",
-                 admin_url="http://127.0.0.1:3083", secrets_path=None):
-        """base_url/token 为终端地址与令牌；admin_url 为 QQ 管理口；secrets_path 为通道凭据。"""
+    def __init__(self, base_url=None, token="", admin_url=None, secrets_path=None, root=None):
+        """base_url/token 为可选终端地址与令牌；admin_url 为可选 QQ 管理口；root 为目录配置根；secrets_path 为通道凭据。"""
+        if base_url is None or admin_url is None:
+            try:
+                channels = ServiceCatalog(root=Path(root) if root else None).get_service("channels")
+            except FileNotFoundError:
+                channels = ServiceCatalog.DEFAULTS["channels"]
+            base_url = base_url or channels["terminalAdminURL"]
+            admin_url = admin_url or channels["qqAdminURL"]
         self.admin_url = str(admin_url or "").rstrip("/")
-        self.client = JsonHttpClient(base=str(base_url or "http://127.0.0.1:17864"), token=token, timeout=10)
+        self.client = JsonHttpClient(base=str(base_url), token=token, timeout=10)
         self.secrets_path = secrets_path
 
     def __call__(self, envelope, text):

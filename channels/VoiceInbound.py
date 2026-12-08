@@ -5,15 +5,22 @@
 """
 import json
 import uuid
+from pathlib import Path
 
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class VoiceInbound:
     """语音入站：音频 → 识别 → 主人格 → 回复（由语音网关完成）。"""
 
-    def __init__(self, base_url="http://127.0.0.1:8812", timeout=180.0):
-        """base_url为语音网关地址；timeout为整轮等待秒数。"""
+    def __init__(self, base_url=None, timeout=180.0, root=None):
+        """base_url为可选语音网关地址；root为目录配置根；timeout为整轮等待秒数。"""
+        if base_url is None:
+            try:
+                base_url = ServiceCatalog(root=Path(root) if root else None).get_service("channels")["voiceBaseURL"]
+            except (FileNotFoundError, KeyError):
+                base_url = ServiceCatalog.DEFAULTS["channels"]["voiceBaseURL"]
         self.base_url = base_url.rstrip("/")
         self.timeout = float(timeout)
 

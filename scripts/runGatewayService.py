@@ -53,8 +53,8 @@ def main():
                        endpoint.get("terminalAdminURL", CHANNEL_DEFAULTS["terminalAdminURL"]),
                        terminal.get("adminToken", ""),
                        endpoint.get("qqAdminURL", CHANNEL_DEFAULTS["qqAdminURL"]),
-                       ROOT / "config" / "secrets.json"),
-        "voice": VoiceSender(audio_router),
+                       ROOT / "config" / "secrets.json", root=ROOT),
+        "voice": VoiceSender(audio_router, root=ROOT),
         "weixin": WeixinSender(weixin_admin, root=ROOT),
         "test": TestSender(str(ROOT)),
     }
@@ -69,7 +69,7 @@ def main():
                          proactive=proactive)
     threading.Thread(target=voice.serve_forever, daemon=True,
                      name="SynLoveVoiceInMessageService").start()
-    service.gateway.voice_inbound = VoiceInbound(audio_router)
+    service.gateway.voice_inbound = VoiceInbound(audio_router, root=ROOT)
     service.initiative = initiative
     service.activity = active
     print("message gateway on %s:%d" % (service.host, service.port), flush=True)

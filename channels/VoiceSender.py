@@ -3,14 +3,21 @@
 注册参数baseURL默认 127.0.0.1:8812；默认走既有 /v1/audio/route 的 speak 动作。
 失败抛 RuntimeError，由网关统一上报，不做重试与改投。
 """
+from pathlib import Path
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class VoiceSender:
     """语音外发：文本 → TTS → 路由播放。"""
 
-    def __init__(self, base_url="http://127.0.0.1:8812", timeout=90.0):
-        """base_url为语音网关地址；timeout为整段合成与播放的等待秒数。"""
+    def __init__(self, base_url=None, timeout=90.0, root=None):
+        """base_url为可选语音网关地址；root为目录配置根；timeout为整段合成与播放的等待秒数。"""
+        if base_url is None:
+            try:
+                base_url = ServiceCatalog(root=Path(root) if root else None).get_service("channels")["voiceBaseURL"]
+            except (FileNotFoundError, KeyError):
+                base_url = ServiceCatalog.DEFAULTS["channels"]["voiceBaseURL"]
         self.base_url = base_url.rstrip("/")
         self.client = JsonHttpClient(base=self.base_url, timeout=timeout)
 
