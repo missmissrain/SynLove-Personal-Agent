@@ -17,6 +17,8 @@ from kernel.transport.HttpJson import split_url
 class ServiceCatalog:
     """端口与健康信息的唯一查询入口；不启动进程、不探活。"""
 
+    STREAMING_ASR_DEFAULT_URL = "ws://127.0.0.1:10095"
+
     DEFAULTS = {
         "core": {"port": 8790, "timeoutSeconds": 240},
         "reminders": {"port": 8791, "timeoutSeconds": 60},
@@ -34,8 +36,6 @@ class ServiceCatalog:
                       "terminalAdminURL": "http://127.0.0.1:17864"},
         "plugins": {"port": 8830, "timeoutSeconds": 120, "management": "external"},
         "modelhub": {"port": 8810, "timeoutSeconds": 30, "management": "external"},
-        "asr": {"port": 8081, "timeoutSeconds": 300, "management": "external",
-                "streamingURL": "ws://127.0.0.1:10095"},
         "coding": {"port": 8795, "timeoutSeconds": 1800},
         "crawler": {"port": 8796, "timeoutSeconds": 300},
         "rsshub": {"port": 1200, "timeoutSeconds": 30},

@@ -8,8 +8,7 @@
 import time
 
 from verification.ProbeResult import ProbeResult
-
-BASE = "http://127.0.0.1:8805"
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class GatewayProbe:
@@ -33,9 +32,14 @@ class GatewayProbe:
                                        skipped=True, category="对话"))
         return results
 
+    def _base(self):
+        """无参数；读取 Channels 服务基地址并去掉版本路径。"""
+        base = str(ServiceCatalog(root=self.root).get_service("channels").get("baseURL") or "").rstrip("/")
+        return base[:-3] if base.endswith("/v1") else base
+
     def _channels(self):
         """无参数；检查注册通道与微信连接状态。"""
-        status, data, error = self.http.get_json(BASE + "/v1/status", timeout=10)
+        status, data, error = self.http.get_json(self._base() + "/v1/status", timeout=10)
         value = (data or {}).get("value") or {}
         channels = ((value.get("channels") or {}).get("channels") or {})
         registered = value.get("registered") or []
@@ -47,7 +51,7 @@ class GatewayProbe:
 
     def _activity(self):
         """无参数；检查活动流接口可用。"""
-        status, data, error = self.http.get_json(BASE + "/v1/activity", timeout=8)
+        status, data, error = self.http.get_json(self._base() + "/v1/activity", timeout=8)
         ok = status == 200 and isinstance(data, dict)
         return ProbeResult("gateway-activity", "活动流查询", ok, "HTTP %d %s" % (status, error),
                            {"body": str(data)[:160]}, category="对话")
@@ -56,7 +60,7 @@ class GatewayProbe:
         """无参数；向 test 通道发一条自检消息，确认人格回复非空。"""
         payload = {"sender": "verify:local", "text": "能力自检：只用一句话回复“自检通过”。"}
         started = time.time()
-        status, data, error = self.http.post_json(BASE + "/v1/inbound/test", payload, timeout=180)
+        status, data, error = self.http.post_json(self._base() + "/v1/inbound/test", payload, timeout=180)
         reply = str((data or {}).get("reply") or "")
         ok = status == 200 and bool((data or {}).get("ok")) and len(reply.strip()) >= 2
         return ProbeResult("gateway-inbound", "测试通道人格回复", ok,

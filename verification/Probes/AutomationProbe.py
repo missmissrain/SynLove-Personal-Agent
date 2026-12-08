@@ -11,6 +11,7 @@ import os
 import time
 
 from verification.ProbeResult import ProbeResult
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class AutomationProbe:
@@ -26,9 +27,14 @@ class AutomationProbe:
         """无参数；返回自动化类 ProbeResult 列表。"""
         return [self._jobs(), self._pending_round(), self._skills(), self._proactive(), self._backup()]
 
+    def _base(self):
+        """无参数；读取主动行动服务基地址并去掉版本路径。"""
+        base = str(ServiceCatalog(root=self.root).get_service("proactive").get("baseURL") or "").rstrip("/")
+        return base[:-3] if base.endswith("/v1") else base
+
     def _jobs(self):
         """无参数；检查 8820 调度中的四类任务是否启用且无错误。"""
-        status, data, error = self.http.get_json("http://127.0.0.1:8820/v1/status", timeout=12)
+        status, data, error = self.http.get_json(self._base() + "/v1/status", timeout=12)
         jobs = ((data or {}).get("value") or {}).get("jobs") or []
         index = {job.get("name"): job for job in jobs}
         need = ("proactive", "fork-sync", "skills", "maintenance")

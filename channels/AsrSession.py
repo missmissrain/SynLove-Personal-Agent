@@ -37,7 +37,7 @@ class AsrSession:
                                      voice_path=self.root / "config" / "voiceConfig.json").get_service("asr").get("streamingURL")
             except (FileNotFoundError, ValueError):
                 url = None
-        url = os.path.expandvars(str(url or ServiceCatalog.DEFAULTS["asr"]["streamingURL"]))
+        url = os.path.expandvars(str(url or ServiceCatalog.STREAMING_ASR_DEFAULT_URL))
         model = os.path.expandvars(str(self.config.get("asrStreamingModel") or ""))
         started = time.monotonic()
         launched = self._ensure_running(url)

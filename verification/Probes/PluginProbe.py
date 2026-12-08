@@ -8,8 +8,7 @@
 import json
 
 from verification.ProbeResult import ProbeResult
-
-BASE = "http://127.0.0.1:8830"
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class PluginProbe:
@@ -25,9 +24,13 @@ class PluginProbe:
         """无参数；返回插件类 ProbeResult 列表。"""
         return [self._plugins(), self._music_status()]
 
+    def _base(self):
+        """无参数；读取插件服务的统一基地址并去掉结尾斜杠。"""
+        return str(ServiceCatalog(root=self.root).get_service("plugins").get("baseURL") or "").rstrip("/")
+
     def _plugins(self):
         """无参数；检查插件清单接口。"""
-        status, data, error = self.http.get_json(BASE + "/v1/plugins", timeout=8)
+        status, data, error = self.http.get_json(self._base() + "/v1/plugins", timeout=8)
         items = data if isinstance(data, list) else (data or {}).get("value") or (data or {}).get("plugins")
         ok = status == 200 and bool(items)
         names = []
@@ -38,7 +41,7 @@ class PluginProbe:
 
     def _music_status(self):
         """无参数；检查音乐插件状态与队列字段。"""
-        status, data, error = self.http.post_json(BASE + "/v1/plugins/music/status", {}, timeout=15)
+        status, data, error = self.http.post_json(self._base() + "/v1/plugins/music/status", {}, timeout=15)
         value = (data or {}).get("value") or {}
         keys = ("playing", "paused", "queue", "target", "position")
         ok = status == 200 and (data or {}).get("ok") is not False and all(key in value for key in keys)
