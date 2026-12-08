@@ -36,6 +36,7 @@ class ServiceHealthCatalogTests(unittest.TestCase):
         self.assertEqual(rows[5][1], 18830)
         self.assertEqual(rows[6][1], 18813)
         self.assertEqual(rows[7][1], 18864)
+        self.assertNotIn(3425, [row[1] for row in rows])
 
 
 if __name__ == "__main__":

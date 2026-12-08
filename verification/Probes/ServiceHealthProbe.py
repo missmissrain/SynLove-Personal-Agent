@@ -24,7 +24,6 @@ CATALOG_SERVICES = (
 # 尚未有对应 ServiceCatalog 登记的遗留探针，保留至对应服务迁移完成。
 LEGACY_SERVICES = (
     (3080, "控制台 Web", "/", "auth"),
-    (3425, "Magpie 模型代理", "/", "json-any"),
 )
 
 
