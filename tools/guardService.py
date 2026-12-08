@@ -34,6 +34,7 @@ from kernel.process.ProcessLaunch import console_python  # noqa: E402
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import split_url  # noqa: E402
+from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from facts.FactsClient import FactsClient
 
 GUARD_STARTED_AT = time.time()
@@ -44,7 +45,13 @@ PID_FILE = ROOT / "runtime" / "guard.pid"
 # ── 语义级健康检查（2026-10-30 加）────────────────────────────────────────
 # 事故复盘：harness 进程活着、QQ 网关 READY，但 preset 挂载失败，
 # 每条消息都回"我这边刚才没处理成"。当时所有基于 pid/端口的巡检全部放过。
-HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or "3080")
+def harness_port() -> int:
+    """无参数；读取 Core Harness Web 端口，环境变量可显式覆盖。"""
+    override = os.environ.get("DSH_HARNESS_PORT")
+    if override:
+        return int(override)
+    value = ServiceCatalog(root=ROOT).get_service("core").get("webURL")
+    return int(split_url(str(value or "")).port or 3080)
 
 _gemma_failures = 0         # Gemma 探活连续失败次数
 _last_outbound_alert = 0.0  # 上次「推送失败」告警时间（1 小时去重）
@@ -311,7 +318,7 @@ def guard_once():
     """跑一轮巡检。"""
     # 所有守护动作共享维护暂停，不能只在 restart_stack 内检查。
     paused = _halt_marker_active()
-    _POWER.set_active(not paused and port_open(HARNESS_PORT))
+    _POWER.set_active(not paused and port_open(harness_port()))
     if paused:
         return
     process = _SUPERVISOR._repair.get("process") if _SUPERVISOR is not None else None

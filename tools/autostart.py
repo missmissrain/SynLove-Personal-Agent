@@ -19,16 +19,25 @@
 from __future__ import annotations
 
 import argparse
+import os
 import runpy
 import socket
 import sys
 import time
 from pathlib import Path
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import split_url
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 START_STACK = PROJECT_ROOT / "start_stack.py"
 LOG_PATH = PROJECT_ROOT / "runtime" / "autostart.log"
-HARNESS_PORT = int(__import__("os").environ.get("DSH_HARNESS_PORT") or "3080")
+def harness_port() -> int:
+    """无参数；读取 Core Harness Web 端口，环境变量可显式覆盖。"""
+    override = os.environ.get("DSH_HARNESS_PORT")
+    if override:
+        return int(override)
+    value = ServiceCatalog(root=PROJECT_ROOT).get_service("core").get("webURL")
+    return int(split_url(str(value or "")).port or 3080)
 
 
 def port_open(port: int, host: str = "127.0.0.1", timeout: float = 1.5) -> bool:
@@ -81,9 +90,10 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     if args.check:
+        port = harness_port()
         print("项目目录:", PROJECT_ROOT)
         print("启动器存在:", START_STACK.is_file())
-        print(f"harness 端口 {HARNESS_PORT} 已在监听:", port_open(HARNESS_PORT))
+        print(f"harness 端口 {port} 已在监听:", port_open(port))
         print("日志文件:", LOG_PATH)
         print("（--check 不启动任何东西）")
         return 0
@@ -100,8 +110,9 @@ def main(argv: list[str]) -> int:
         log(f"先等 {args.delay} 秒，让网络/代理就绪…")
         time.sleep(args.delay)
 
-    if port_open(HARNESS_PORT):
-        log(f"harness 已经在跑（端口 {HARNESS_PORT} 在监听），不重复拉起")
+    port = harness_port()
+    if port_open(port):
+        log(f"harness 已经在跑（端口 {port} 在监听），不重复拉起")
         return 0
 
     # 启动 → 校验 → 失败重试一次：自启动最怕"脚本跑完了但服务没起来"，
@@ -117,10 +128,10 @@ def main(argv: list[str]) -> int:
         except Exception as error:  # noqa: BLE001 - 自启场景下必须留下痕迹而不是静默死掉
             log(f"启动失败：{type(error).__name__}: {error}")
             code = 1
-        if code == 0 and port_open(HARNESS_PORT):
+        if code == 0 and port_open(port):
             log("服务已就绪")
             return 0
-        log(f"第 {attempt} 次未就绪（code={code}，端口 {HARNESS_PORT} 未监听）")
+        log(f"第 {attempt} 次未就绪（code={code}，端口 {port} 未监听）")
         if attempt == 1:
             log("30 秒后重试一次")
             time.sleep(30)
