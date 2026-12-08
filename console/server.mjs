@@ -253,7 +253,7 @@ function read_backend_service_config() {
   if (value.services?.llm?.transport === 'relay') {
     for (const spec of Object.values(business)) {
       spec.transport = 'relay'
-      spec.defaultPort = value.services.llm.defaultPort
+      spec.defaultPort = modelServices.llm.defaultPort
     }
   }
   return {
@@ -261,7 +261,9 @@ function read_backend_service_config() {
     ...value,
     // 业务端口、管理方式和传输地址只从 ServiceCatalog 投影；backendService.json 只保留UI偏好。
     services: { ...fallback.services, ...modelServices, ...business, ...Object.fromEntries(
-      Object.entries(value.services ?? {}).filter(([name]) => !Object.prototype.hasOwnProperty.call(business, name))) },
+      Object.entries(value.services ?? {}).filter(([name]) =>
+        !Object.prototype.hasOwnProperty.call(business, name) &&
+        !Object.prototype.hasOwnProperty.call(modelServices, name))) },
     resolved: { ...(value.resolved ?? {}) },
   }
 }
@@ -276,12 +278,6 @@ function save_backend_service_config(body) {
   const protocol = body.protocol ?? current.protocol ?? 'http'
   if (!['http', 'https'].includes(protocol)) throw new Error('服务协议须为 HTTP 或 HTTPS')
   const services = { ...current.services }
-  for (const name of ['tts', 'asr', 'llm']) {
-    const port = body.ports?.[name]
-    if (port === undefined) continue
-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('服务端口须为 1 至 65535 的整数')
-    services[name] = { ...services[name], defaultPort: port }
-  }
   if (body.apiKey !== undefined && (typeof body.apiKey !== 'string' || body.apiKey.length > 4096 || /[\r\n]/.test(body.apiKey))) throw new Error('访问密钥格式不正确')
   if (body.apiKey || body.clearApiKey === true) write_secrets(secrets => {
     secrets.backendService = { ...secrets.backendService, apiKey: body.clearApiKey === true ? '' : body.apiKey }

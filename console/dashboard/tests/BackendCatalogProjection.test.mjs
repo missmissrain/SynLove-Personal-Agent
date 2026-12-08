@@ -31,3 +31,8 @@ test('ServiceCatalog也是模型服务端口唯一来源', () => {
     assert.equal(catalog.services[name].healthPath ?? '/health', '/health')
   }
 })
+
+test('控制台保存配置不再写入模型服务端口副本', () => {
+  const server = readFileSync(join(root, 'console/server.mjs'), 'utf8')
+  assert.doesNotMatch(server, /body\.ports\?\./)
+})
