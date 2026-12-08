@@ -30,8 +30,8 @@ from rehearsal.UsageInference import UsageInference
 from services.CoreTaskClient import CoreTaskClient
 from kernel.process.ProcessManager import ProcessManager
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
-INJECT = "http://127.0.0.1:3081/inject"
 MCP = ROOT.parent / "terminal-pc" / "terminalConnection" / "tools" / "TerminalMcp.py"
 MCP_CONFIG = ROOT / "config" / "terminalConnection.json"
 CONFIG = ROOT / "config" / "rehearsal.json"
@@ -105,7 +105,11 @@ def profile_text():
 def inject(config, text):
     """config为预演配置，text为提示词；投给隔离用户并返回应答。"""
     user = str(config.get("silentUserId") or "rehearsal@local")
-    return JsonHttpClient("http://127.0.0.1:3081", timeout=30).request_json(
+    catalog = ServiceCatalog(root=ROOT, voice_path=ROOT / "config" / "voiceConfig.json")
+    base = str(catalog.get_service("channels").get("weixinAdminURL") or "").rstrip("/")
+    if not base:
+        raise ValueError("channels.weixinAdminURL 未登记")
+    return JsonHttpClient(base, timeout=30).request_json(
         "POST", "/inject", {"text": text, "user_id": user}, limit=2 * 1024 * 1024,
     )
 
