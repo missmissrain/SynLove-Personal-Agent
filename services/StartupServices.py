@@ -62,7 +62,6 @@ class StartupServices:
                 "digest": lambda: manager.ensure_service("digest"),
                 "opencode": lambda: start_stack.ensure_opencode_server(dict(os.environ)),
                 "rsshub": lambda: start_stack.ensure_rsshub(dict(os.environ)),
-                "kugou": lambda: start_stack.ensure_kugou_api(dict(os.environ)),
                 "guard": lambda: start_stack.ensure_guard_service(dict(os.environ)),
                 "taskreport": lambda: start_stack.ensure_task_report(dict(os.environ)),
                 "voice": lambda: start_stack.ensure_voice_gateway(dict(os.environ)),
@@ -77,9 +76,8 @@ class StartupServices:
                 at = time.monotonic()
                 if (runtime / "guardian.pause").exists():
                     return name, {"state": "cancelled", "seconds": 0}
-                # kuGou 不在统一服务注册表内，由 kugou.json 自己声明是否启用。
-                # 同理，完成汇报不是注册表服务，是启动器直接拉起的常驻脚本。
-                if name not in ("guard", "kugou", "taskreport", "voice") and registry.get_service(name)["management"] != "managed":
+                # 完成汇报由统一启动器直接派生。
+                if name not in ("guard", "taskreport", "voice") and registry.get_service(name)["management"] != "managed":
                     return name, {"state": "external_or_disabled", "seconds": 0}
                 try:
                     value = call()

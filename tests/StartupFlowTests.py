@@ -196,7 +196,7 @@ class StartupFlowTests(unittest.TestCase):
                 for name in ("kill_orphan_harness", "recover_weixin_startup",
                              "verify_harness_source", "apply_environment", "remember_python_for_console",
                              "sync_settings", "ensure_gemma_server", "ensure_opencode_server",
-                             "ensure_rsshub", "ensure_reminder_service", "check_weixin_token"):
+                             "ensure_rsshub", "check_weixin_token"):
                     calls[name] = stack.enter_context(patch.object(start_stack, name))
                 stack.enter_context(patch.object(start_stack.HarnessRuntime, "start", side_effect=spawn_core))
                 stack.enter_context(patch.object(start_stack, "wait_harness_ready", side_effect=ready))
@@ -209,7 +209,7 @@ class StartupFlowTests(unittest.TestCase):
                     self.assertEqual(start_stack.main(), 0)
                 self.assertEqual(order, ["core", "ready"])
                 for name in ("ensure_gemma_server", "ensure_opencode_server", "ensure_rsshub",
-                             "ensure_reminder_service", "check_weixin_token"):
+                             "check_weixin_token"):
                     calls[name].assert_not_called()
 
 

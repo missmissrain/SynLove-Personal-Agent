@@ -779,34 +779,10 @@ def recover_weixin_startup() -> None:
         print(f"weixin_startup_recovery_unavailable={type(error).__name__}")
 
 
-def ensure_reminder_service(env: dict[str, str]) -> str:
-    """确保独立提醒服务常驻（每 30 秒轮询、到点 QQ 直推）。"""
-    from microServices.ServiceManager import ServiceManager
-    cfg = ServiceCatalog().get_service("reminders")
-    if cfg["management"] != "managed":
-        return cfg["management"]
-    ServiceManager(PROJECT_ROOT).ensure_service("reminders")
-    return "microservice_ready"
-
-
 def ensure_rsshub(env: dict[str, str]) -> str:
     """env 为运行环境；启动所属插件的本机 RSSHub。"""
     from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
     return RssHubRuntime(PROJECT_ROOT).ensure(ServiceCatalog().get_service("rsshub"), env)
-
-
-def ensure_kugou_api(env: dict[str, str]) -> str:
-    """无参数；读取 kugou.json，确保本机 KuGouMusicApi 在 3001 端口运行。"""
-    from pluginService.plugins.music.client.KugouApi import KugouApi
-    path = PROJECT_ROOT / "plugins" / "music" / "kugou" / "config" / "kugou.json"
-    try:
-        config = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError):
-        return "missing_config"
-    if config.get("enabled") is False:
-        return "disabled"
-    api = KugouApi(PROJECT_ROOT, config)
-    return "server_ready" if api.ensure_server() else "start_failed"
 
 
 def ensure_guard_service(env: dict[str, str]) -> str:

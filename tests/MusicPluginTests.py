@@ -77,6 +77,8 @@ class MusicPluginTests(unittest.TestCase):
                     status, _ = client.request_response("GET", "/health/music", accept_errors=True)
                     self.assertEqual(status, 503)
                     self.assertEqual(calls, ["/", "/"])
+                    with self.assertRaisesRegex(RuntimeError, "酷狗音乐已禁用"):
+                        plugin.handle("search", {"query": "fixture"})
                     self.assertIsNone(plugin.service.playback)
                 finally:
                     for item in (upstream, server):

@@ -116,7 +116,10 @@ class MusicService:
         if self.api is None or self.playback is None:
             from pluginService.plugins.music.client.KugouApi import KugouApi
             from pluginService.plugins.music.client.RemoteMusicPlayback import RemoteMusicPlayback
-            api = KugouApi(self.root, self._config() or {})
+            config = self._config() or {}
+            if config.get("enabled") is False:
+                raise RuntimeError("酷狗音乐已禁用")
+            api = KugouApi(self.root, config)
             playback_path = self.root / "config" / "musicPlayback.json"
             playback_config = (json.loads(playback_path.read_text("utf-8-sig"))
                                if playback_path.is_file() else {})
