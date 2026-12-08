@@ -51,6 +51,13 @@ export interface MemoryModel {
 /** 默认的云端模型（配置里没有指定时的兜底）。 */
 const DEFAULT_CLOUD_MODEL = 'volcengine/doubao-seed-2-0-pro-260215'
 
+/** 读取 ServiceCatalog 注入的本地模型地址，拒绝隐藏的第二份默认端点。 */
+function local_model_url(explicit?: string): string {
+  const value = explicit?.trim() || process.env.GEMMA_LOCAL_BASE_URL?.trim()
+  if (!value) throw new Error('本地记忆模型地址未由 ServiceCatalog 注入')
+  return value.replace(/\/$/, '')
+}
+
 /** 项目里 modelConfig.json 的位置（本包 → 项目根 → config）。 */
 function default_config_path(): string {
   // 本文件在 packages/webhook/webhook-weixin/src/memory/ 下
@@ -137,8 +144,7 @@ export function create_memory_model(options: MemoryModelOptions): MemoryModel {
     if (target === undefined) {
       // 配置里找不到就退回本地——总比"记忆永远不更新"好，并留下明显痕迹。
       probe('memory-model', 'cloud.resolve_failed', { wanted, config_path })
-      const fallback = (options.gemma_base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '')
-      base_url = fallback
+      base_url = local_model_url(options.gemma_base_url)
       model = options.gemma_model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M'
       api_key = process.env[process.env.SYNLOVE_LLM_API_KEY_ENV ?? 'SYNLOVE_LLM_API_KEY']
       label = `本地 Gemma（云端 ${wanted} 解析失败，已回退）`
@@ -149,7 +155,7 @@ export function create_memory_model(options: MemoryModelOptions): MemoryModel {
       label = `云端 ${wanted}`
     }
   } else {
-    base_url = (options.gemma_base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '')
+    base_url = local_model_url(options.gemma_base_url)
     model = options.gemma_model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M'
     api_key = process.env[process.env.SYNLOVE_LLM_API_KEY_ENV ?? 'SYNLOVE_LLM_API_KEY']
     label = `本地 Gemma（${model}）`

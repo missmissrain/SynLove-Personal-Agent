@@ -41,8 +41,15 @@ function chunk_entries(entries, budget) {
     if (current.length > 0) chunks.push(current);
     return chunks;
 }
+/** 读取 ServiceCatalog 注入的本地模型地址，拒绝隐藏的第二份默认端点。 */
+function local_model_url(explicit) {
+    const value = explicit?.trim() || process.env.GEMMA_LOCAL_BASE_URL?.trim();
+    if (!value)
+        throw new Error('本地摘要模型地址未由 ServiceCatalog 注入');
+    return value.replace(/\/$/, '');
+}
 export function create_gemma_summarizer(options) {
-    const base_url = (options?.base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '');
+    const base_url = local_model_url(options?.base_url);
     const model = options?.model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M';
     const max_tokens = options?.max_tokens ?? 8000;
     const timeout_ms = options?.timeout_ms ?? Number(process.env.SYNLOVE_LLM_TIMEOUT_MS ?? '300000');
@@ -117,7 +124,7 @@ export function create_gemma_summarizer(options) {
     };
 }
 export function create_gemma_image_describer(options) {
-    const base_url = (options?.base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '');
+    const base_url = local_model_url(options?.base_url);
     const model = options?.model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M';
     const timeout_ms = options?.timeout_ms ?? Number(process.env.SYNLOVE_LLM_TIMEOUT_MS ?? '300000');
     const instruction = options?.instruction ?? '用一句中文描述这张图片的主要内容（谁/什么、在哪、在做什么、明显的文字）。只输出这一句话，不要评价，不要客套。';

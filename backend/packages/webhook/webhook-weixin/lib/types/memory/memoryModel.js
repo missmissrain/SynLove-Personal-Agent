@@ -2,6 +2,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { probe } from '../diagnostics/probe.js';
 const DEFAULT_CLOUD_MODEL = 'volcengine/doubao-seed-2-0-pro-260215';
+/** 读取 ServiceCatalog 注入的本地模型地址，拒绝隐藏的第二份默认端点。 */
+function local_model_url(explicit) {
+    const value = explicit?.trim() || process.env.GEMMA_LOCAL_BASE_URL?.trim();
+    if (!value)
+        throw new Error('本地记忆模型地址未由 ServiceCatalog 注入');
+    return value.replace(/\/$/, '');
+}
 function default_config_path() {
     return join(process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd(), 'config', 'modelConfig.json');
 }
@@ -55,8 +62,7 @@ export function create_memory_model(options) {
                 wanted,
                 config_path
             });
-            const fallback = (options.gemma_base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '');
-            base_url = fallback;
+            base_url = local_model_url(options.gemma_base_url);
             model = options.gemma_model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M';
             api_key = process.env[process.env.SYNLOVE_LLM_API_KEY_ENV ?? 'SYNLOVE_LLM_API_KEY'];
             label = `本地 Gemma（云端 ${wanted} 解析失败，已回退）`;
@@ -67,7 +73,7 @@ export function create_memory_model(options) {
             label = `云端 ${wanted}`;
         }
     } else {
-        base_url = (options.gemma_base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '');
+        base_url = local_model_url(options.gemma_base_url);
         model = options.gemma_model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M';
         api_key = process.env[process.env.SYNLOVE_LLM_API_KEY_ENV ?? 'SYNLOVE_LLM_API_KEY'];
         label = `本地 Gemma（${model}）`;

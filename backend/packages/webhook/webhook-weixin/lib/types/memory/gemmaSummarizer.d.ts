@@ -14,7 +14,7 @@
 import type { TimelineAttachment, TimelineSummarizer } from './timelineTypes.ts';
 /** 摘要生成参数。 */
 export interface GemmaSummarizerOptions {
-    /** OpenAI 兼容端点根，默认 `http://127.0.0.1:8080/v1`。 */
+    /** OpenAI 兼容端点根，未传入时读取 ServiceCatalog 注入的环境变量。 */
     readonly base_url?: string;
     /** 模型名，默认 `gemma-4-E4B-it-Q4_K_M`。 */
     readonly model?: string;

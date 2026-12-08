@@ -17,7 +17,7 @@ import type { TimelineAttachment, TimelineEntry, TimelineSummarizer, TimelineSum
 
 /** 摘要生成参数。 */
 export interface GemmaSummarizerOptions {
-  /** OpenAI 兼容端点根，默认 `http://127.0.0.1:8080/v1`。 */
+  /** OpenAI 兼容端点根，未传入时读取 ServiceCatalog 注入的环境变量。 */
   readonly base_url?: string
   /** 模型名，默认 `gemma-4-E4B-it-Q4_K_M`。 */
   readonly model?: string
@@ -40,6 +40,13 @@ export interface GemmaSummarizerOptions {
    * 而这里只需关心"给提示词、拿文本"。
    */
   readonly complete?: (prompt: string, max_tokens: number) => Promise<string>
+}
+
+/** 读取 ServiceCatalog 注入的本地模型地址，拒绝隐藏的第二份默认端点。 */
+function local_model_url(explicit?: string): string {
+  const value = explicit?.trim() || process.env.GEMMA_LOCAL_BASE_URL?.trim()
+  if (!value) throw new Error('本地摘要模型地址未由 ServiceCatalog 注入')
+  return value.replace(/\/$/, '')
 }
 
 /**
@@ -109,7 +116,7 @@ function chunk_entries(entries: readonly TimelineEntry[], budget: number): Timel
  * @returns 可直接交给远程memory客户端的摘要器。
  */
 export function create_gemma_summarizer(options?: GemmaSummarizerOptions): TimelineSummarizer {
-  const base_url = (options?.base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '')
+  const base_url = local_model_url(options?.base_url)
   const model = options?.model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M'
   const max_tokens = options?.max_tokens ?? 8000
   const timeout_ms = options?.timeout_ms ?? Number(process.env.SYNLOVE_LLM_TIMEOUT_MS ?? '300000')
@@ -210,7 +217,7 @@ export interface GemmaImageDescriberOptions extends GemmaSummarizerOptions {
 export function create_gemma_image_describer(
   options?: GemmaImageDescriberOptions,
 ): (input: { data: Uint8Array, media_type: string }) => Promise<string> {
-  const base_url = (options?.base_url ?? process.env.GEMMA_LOCAL_BASE_URL ?? 'http://127.0.0.1:8080/v1').replace(/\/$/, '')
+  const base_url = local_model_url(options?.base_url)
   const model = options?.model ?? process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M'
   const timeout_ms = options?.timeout_ms ?? Number(process.env.SYNLOVE_LLM_TIMEOUT_MS ?? '300000')
   const instruction = options?.instruction
