@@ -10,11 +10,9 @@ import { QqGateway } from './gateway.js';
 import { send_qq_media, send_qq_text } from './send.js';
 import { start_qq_admin_server } from './adminServer.js';
 import { QqTokenProvider } from './token.js';
-import { QqOutbox } from './QqOutbox.js';
 import { QqRemoteOutbox } from './QqRemoteOutbox.js';
 import { QqStateRemoteClient } from './QqStateRemoteClient.js';
 import { QqRemoteLease } from './QqRemoteLease.js';
-import { QqGatewayLease } from './QqGatewayLease.js';
 import { BackendNotifications } from './BackendNotifications.js';
 function shared_session_id() {
     if ((process.env.DSH_SESSION_SHARED ?? '').trim() === '') return '';
@@ -76,6 +74,7 @@ export function apply(ctx, config) {
     const pending = new Map();
     const bound = new WeakSet();
     let outbox;
+    let owns_gateway = false;
     const last_msg = new Map();
     const asst_seq = new Map();
     const record_memory = async (session_id, role, text, stable_id)=>{
@@ -112,7 +111,7 @@ export function apply(ctx, config) {
         {
             await get_outbox().enqueue_reply(item);
             pending.delete(session_id);
-            await get_outbox().drain_queue();
+            if (owns_gateway) await get_outbox().drain_queue();
         }
     };
     const bind_stream = (agent, session_id)=>{
@@ -333,11 +332,7 @@ export function apply(ctx, config) {
             return result;
         };
         const report = (state)=>probe('outbound', 'qq.send', state);
-        if ((process.env.SYNLOVE_QQ_STATE_MODE ?? 'local').trim().toLowerCase() === 'remote') {
-            outbox = new QqRemoteOutbox(new QqStateRemoteClient(), send, report);
-        } else {
-            outbox = new QqOutbox(process.env.DSH_QQ_OUTBOX ?? join(process.env.DSH_HOME ?? join(homedir(), '.dsh'), 'qq-outbox.json'), send, report);
-        }
+        outbox = new QqRemoteOutbox(new QqStateRemoteClient(), send, report);
         return outbox;
     };
     host.tasks?.register_channel('qq', {
@@ -354,7 +349,7 @@ export function apply(ctx, config) {
                 target: task.origin.target,
                 dedupeKey: `task-${task.id}`
             });
-            void get_outbox().drain_queue();
+            if (owns_gateway) void get_outbox().drain_queue();
             return id;
         }
     });
@@ -380,11 +375,9 @@ export function apply(ctx, config) {
             });
         }
     });
-    const remote_state = (process.env.SYNLOVE_QQ_STATE_MODE ?? 'local').trim().toLowerCase() === 'remote';
     ctx.effect(async ()=>{
         const home = process.env.DSH_HOME ?? join(homedir(), '.dsh');
-        const remote_client = remote_state ? new QqStateRemoteClient() : undefined;
-        const lease = remote_client === undefined ? new QqGatewayLease(join(home, 'qq-gateway-lease.db')) : new QqRemoteLease(remote_client, config.app_id);
+        const lease = new QqRemoteLease(new QqStateRemoteClient(), config.app_id);
         if (!await lease.acquire_lease()) {
             await lease.release_lease();
             probe('lifecycle', 'qq.gateway.skip_duplicate', {
@@ -392,6 +385,7 @@ export function apply(ctx, config) {
             });
             return ()=>{};
         }
+        owns_gateway = true;
         let retry;
         try {
             get_outbox();
@@ -408,6 +402,7 @@ export function apply(ctx, config) {
             probe('lifecycle', 'qq.gateway.start', {});
         } catch (error) {
             if (retry !== undefined) clearInterval(retry);
+            owns_gateway = false;
             outbox?.stop_queue();
             await lease.release_lease();
             throw error;
@@ -415,6 +410,7 @@ export function apply(ctx, config) {
         return async ()=>{
             gateway.stop();
             if (retry !== undefined) clearInterval(retry);
+            owns_gateway = false;
             outbox?.stop_queue();
             await lease.release_lease();
             probe('lifecycle', 'qq.gateway.stop', {});

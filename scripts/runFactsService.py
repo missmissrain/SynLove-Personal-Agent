@@ -25,6 +25,7 @@ from facts.observation.ObservationRepository import ObservationRepository
 from facts.observation.ObservationRuntime import ObservationRuntime  # noqa: E402
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
 from facts.qq.QqChannelFact import QqChannelFact  # noqa: E402
+from facts.qq.QqGatewayRepository import QqGatewayRepository  # noqa: E402
 from facts.qq.QqRepository import QqRepository
 from facts.weixin.WeixinChannelFact import WeixinChannelFact  # noqa: E402
 from services.RuntimePaths import RuntimePaths
@@ -56,10 +57,17 @@ def main():
         state.import_legacy_routes(Path(os.environ.get("DSH_WEIXIN_STATE_FILE")
                                         or ROOT / "runtime/weixin-route-state.json"))
     qq_config = catalog.get_service("qqstate")
-    qq_remote = qq_config.get("mode", "local") == "remote"
-    qq = QqRepository(ROOT / qq_config.get("databasePath", "runtime/qq-state.db")) if (
-        qq_remote and qq_config["management"] == "managed") else None
-    channel_facts = {"qq": QqChannelFact(ROOT, repository=qq, remote=qq_remote),
+    qq_mode = str(qq_config.get("mode", "local")).strip().lower()
+    qq_path = config.get("qqDatabasePath")
+    if qq_mode == "remote" and qq_config["management"] == "external" and not qq_path:
+        raise ValueError("旧 QQ 外部账本需要在 Facts 宿主指定 qqDatabasePath")
+    qq = QqRepository(ROOT / (qq_path or qq_config.get("databasePath", "runtime/qq-state.db")))
+    if qq_mode == "local":
+        home = RuntimePaths(ROOT).home
+        legacy_lease = QqGatewayRepository(home / "qq-gateway-lease.db")
+        qq.import_legacy_outbox(Path(os.environ.get("DSH_QQ_OUTBOX") or home / "qq-outbox.json"),
+                                legacy_lease.get, lambda pid: ProcessProbe.process_alive(pid, strict=True))
+    channel_facts = {"qq": QqChannelFact(ROOT, qq),
                      "weixin": WeixinChannelFact(state)}
     def read_lease():
         """读取本宿主的租约事实，缺少旧状态库时允许控制台显示未知。"""

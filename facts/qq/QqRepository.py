@@ -60,6 +60,39 @@ class QqRepository:
             )
             yield db
 
+    def import_legacy_outbox(self, path, legacy_lease, alive):
+        """将 path 的旧队列一次性导入。legacy_lease 与 alive 用于拒绝在线迁移。"""
+        with self._session() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("CREATE TABLE IF NOT EXISTS qq_migrations(name TEXT PRIMARY KEY)")
+            if db.execute("SELECT 1 FROM qq_migrations WHERE name='legacy-outbox-v1'").fetchone():
+                return
+            owner = legacy_lease()
+            if owner and alive(owner["pid"]):
+                raise RuntimeError("请先停止使用旧 JSON 出箱的 QQ 网关")
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                data = {"version": 1, "rows": []}
+            if data.get("version") != 1 or not isinstance(data.get("rows"), list):
+                raise ValueError("旧 QQ 出箱格式无效")
+            receipts = dict(data.get("receipts", {}))
+            created = min(int(time.time() * 1000), db.execute(
+                "SELECT COALESCE(MIN(created_at), ?) FROM qq_outbox", (int(time.time() * 1000),)
+            ).fetchone()[0]) - len(data["rows"])
+            for offset, row in enumerate(data["rows"]):
+                db.execute(
+                    "INSERT INTO qq_outbox VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    (row["id"], json.dumps(row["target"], sort_keys=True, ensure_ascii=False), row["text"],
+                     row.get("msgId"), row["attempt"], row["next_at"], row["status"],
+                     json.dumps(row["sent_parts"]), row.get("error"), created + offset),
+                )
+                key = row.get("dedupeKey")
+                if key and receipts.setdefault(key, row["id"]) != row["id"]:
+                    raise ValueError("旧 QQ 出箱的去重键重复")
+            db.executemany("INSERT INTO qq_task_receipts VALUES(?,?)", receipts.items())
+            db.execute("INSERT INTO qq_migrations VALUES('legacy-outbox-v1')")
+
     def _row(self, row):
         """row 为 SQLite 行；转换为稳定的 QQ 状态对象。"""
         if row is None:

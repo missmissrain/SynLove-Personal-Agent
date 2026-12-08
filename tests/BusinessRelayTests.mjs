@@ -230,20 +230,22 @@ class BusinessRelayTests {
     const name = readdirSync(inbox).find(name => name.endsWith('.json'))
     const notice = readFileSync(join(inbox, name))
     const { BackendNotifications } = await import('../backend/packages/webhook/webhook-qq/lib/types/BackendNotifications.js')
-    const { QqOutbox } = await import('../backend/packages/webhook/webhook-qq/lib/types/QqOutbox.js')
-    let sent = 0
-    const queueFile = join(home, 'isolated-qq-outbox.json')
-    const sender = async () => { sent++; return { ok: true, mode: 'active' } }
-    const queue = new QqOutbox(queueFile, sender, () => {})
-    await new BackendNotifications(home, row => queue.enqueue_reply(row)).receive_results()
-    await queue.drain_queue()
-    assert.equal(sent, 2)
-    // 模拟本机收到确认前重启并再次收到相同结果；持久收据必须防止二次发送。
-    writeFileSync(join(inbox, name), notice)
-    const restored = new QqOutbox(queueFile, sender, () => {})
-    await new BackendNotifications(home, row => restored.enqueue_reply(row)).receive_results()
-    await restored.drain_queue()
-    assert.equal(sent, 2)
+    const { start_qq_facts } = await import('./QqFactsFixture.mjs')
+    const fixture = await start_qq_facts(home, this.python)
+    try {
+      let sent = 0
+      const sender = async () => { sent++; return { ok: true, mode: 'active' } }
+      const queue = fixture.outbox(sender)
+      await new BackendNotifications(home, row => queue.enqueue_reply(row)).receive_results()
+      await queue.drain_queue()
+      assert.equal(sent, 2)
+      // 模拟确认前重启并重新收到同一结果，持久回执阻止重复发送。
+      writeFileSync(join(inbox, name), notice)
+      const restored = fixture.outbox(sender)
+      await new BackendNotifications(home, row => restored.enqueue_reply(row)).receive_results()
+      await restored.drain_queue()
+      assert.equal(sent, 2)
+    } finally { await fixture.close() }
     assert.equal(JSON.parse((await this.run_command(this.python, ['-c', pullScript, local], this.agent,
       { SYNLOVE_SERVICE_CONFIG: fullConfig, DSH_HOME: home })).trim()).accepted, 0)
     const read = new BusinessEndpoint(config, fetch, this.token)

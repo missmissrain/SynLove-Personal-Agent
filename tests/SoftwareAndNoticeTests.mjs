@@ -17,7 +17,6 @@ import { WeixinConnector } from '../backend/packages/webhook/webhook-weixin/lib/
 import { TaskStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskStore.js'
 import { TaskNoticeTracker } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskNoticeTracker.js'
 import { PresenterEventBridge } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/PresenterEventBridge.js'
-import { QqOutbox } from '../backend/packages/webhook/webhook-qq/lib/types/QqOutbox.js'
 
 /** sender为假平台发送器；实际队列、上下文库均落在临时目录。 */
 async function make_fixture(sender) {
@@ -177,19 +176,6 @@ test('任务入队、等待凭据与送达分开记录，重开数据库仍可�
     assert.equal(sends,1)
     assert.equal(store.get_task(task.id,'s').state,'succeeded')
   } finally {store.close_store();rmSync(root,{recursive:true,force:true})}
-})
-
-test('QQ成功回执持久化，缺失记录不会被误判为送达', async () => {
-  const root=mkdtempSync(join(tmpdir(),'synlove-qq-receipt-')),path=join(root,'queue.json')
-  try {
-    let box=new QqOutbox(path,async()=>({ok:true,mode:'active'}),()=>{})
-    const id=box.enqueue_reply({text:'完成',target:{userOpenid:'fixture'},dedupeKey:'task-fixture'})
-    assert.equal(box.delivery_status(id).status,'pending')
-    await box.drain_queue()
-    box=new QqOutbox(path,async()=>{throw Error('不得重发')},()=>{})
-    assert.equal(box.delivery_status(id).status,'sent')
-    assert.equal(box.delivery_status('unknown').status,'missing')
-  } finally {rmSync(root,{recursive:true,force:true})}
 })
 
 test('漏部署通知提示词时回退现有主人格协议，不阻断结果生成', () => {

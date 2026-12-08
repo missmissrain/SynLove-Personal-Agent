@@ -16,7 +16,6 @@ import { TaskReportStore } from '../backend/packages/webhook/webhook-weixin/lib/
 import { TaskReportTool } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportTool.js'
 import { WorkerWebSearch } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerWebSearch.js'
 import { TaskProgressCache } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskProgressCache.js'
-import { QqOutbox } from '../backend/packages/webhook/webhook-qq/lib/types/QqOutbox.js'
 const require = createRequire(join(process.cwd(),'backend/package.json'))
 const { Context } = require('@deepseek-ai/cordis')
 const { assembleContextFor } = require('@deepseek-ai/dsh-agent')
@@ -212,23 +211,6 @@ test('双端60任务并发有界，主人格仍可对话，定向取消不影响
     await wait_for(()=>runtime.active.size===0)
     assert.equal(runtime.store.get_task(tasks[1].id,'u').state,'succeeded')
   } finally {await runtime.close_runtime();await main?.dispose();await ctx.fiber.dispose();rmSync(root,{recursive:true,force:true})}
-})
-
-test('QQ 完成通知发送后重启依然幂等，不重复发送', async () => {
-  const root=make_root(), path=join(root,'qq.json')
-  let sent=0
-  const send=async()=>{sent++;return {ok:true,mode:'active'}}
-  try {
-    const queue=new QqOutbox(path,send,()=>{})
-    const reply={text:'完成',target:{kind:'c2c',id:'fixture'},dedupeKey:'task-one'}
-    const id=queue.enqueue_reply(reply)
-    assert.equal(queue.enqueue_reply(reply),id)
-    await queue.drain_queue()
-    const next=new QqOutbox(path,send,()=>{})
-    assert.equal(next.enqueue_reply(reply),id)
-    await next.drain_queue()
-    assert.equal(sent,1)
-  } finally { rmSync(root,{recursive:true,force:true}) }
 })
 
 test('实际 MCP SDK 七工具、鉴权、中文、幂等提交和模型自然回复指令', async () => {

@@ -24,6 +24,7 @@ from kernel.transport.HttpJson import JsonHttpClient
 from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
 from facts.qq.QqChannelFact import QqChannelFact
+from facts.qq.QqRepository import QqRepository
 from facts.weixin.WeixinChannelFact import WeixinChannelFact
 from facts.weixin.StateRepository import StateRepository
 
@@ -37,8 +38,13 @@ class FactsChannelTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         dsh = self.root / "runtime/dsh"
         dsh.mkdir(parents=True)
-        (dsh / "qq-outbox.json").write_text(json.dumps({"rows": [
-            {"status": "pending", "created_at": time.time()}]}), encoding="utf-8")
+        self.qq_source = dsh / "qq-outbox.json"
+        self.qq_source.write_text(json.dumps({"version": 1, "rows": [
+            {"id": "pending", "target": {"userOpenid": "fixture"}, "text": "排队",
+             "status": "pending", "attempt": 1, "next_at": 123, "sent_parts": [0],
+             "dedupeKey": "task-pending"}], "receipts": {"task-sent": "sent"}}), encoding="utf-8")
+        self.qq_repo = QqRepository(dsh / "qq-state.db")
+        self.qq_repo.import_legacy_outbox(self.qq_source, lambda: None, lambda _: False)
         db = dsh / "weixin-state.db"
         with closing(sqlite3.connect(db)) as connection, connection:
             connection.executescript("""
@@ -48,7 +54,7 @@ class FactsChannelTests(unittest.TestCase):
                 INSERT INTO outbox VALUES ('pending');
             """)
         self.service = FactsService(self.root, port=0, channel_facts={
-            "qq": QqChannelFact(self.root),
+            "qq": QqChannelFact(self.root, self.qq_repo),
             "weixin": WeixinChannelFact(StateRepository(db)),
         })
         self.thread = threading.Thread(target=self.service.serve_forever, daemon=True)
@@ -75,11 +81,26 @@ class FactsChannelTests(unittest.TestCase):
         self.assertTrue(weixin["connected"])
         self.assertEqual(weixin["outbox"]["pending"], 1)
 
+    def test_qq_legacy_import_keeps_progress_and_never_replays(self):
+        """迁移尊重活动旧网关，保留进度与回执，重启后不重复导入。"""
+        repo = QqRepository(self.root / "cutover.db")
+        with self.assertRaisesRegex(RuntimeError, "请先停止"):
+            repo.import_legacy_outbox(self.qq_source, lambda: {"pid": 1}, lambda _: True)
+        self.assertEqual(repo.list_pending({})["outbox"], [])
+        repo.import_legacy_outbox(self.qq_source, lambda: None, lambda _: False)
+        pending = repo.get({"id": "pending"})["outbox"]
+        self.assertEqual((pending["attempt"], pending["next_at"], pending["sent_parts"]), (1, 123, [0]))
+        self.assertEqual(repo.get({"id": "sent"})["delivery"], {"status": "sent"})
+        repo.mark_sent({"id": "pending"})
+        reopened = QqRepository(self.root / "cutover.db")
+        reopened.import_legacy_outbox(self.qq_source, lambda: None, lambda _: False)
+        self.assertEqual(reopened.list_pending({})["outbox"], [])
+        self.assertEqual(reopened.get({"id": "pending"})["delivery"], {"status": "sent"})
+
     def test_qq_remote_snapshot_reads_owned_ledger(self):
         """远程模式使用 QQ 账本，缺库时返回未知且不创建文件。"""
-        from facts.qq.QqRepository import QqRepository
         repo = QqRepository(self.root / "qq.db")
-        self.service.channel_facts["qq"] = QqChannelFact(self.root, repository=repo, remote=True)
+        self.service.channel_facts["qq"] = QqChannelFact(self.root, repo)
         self.assertEqual(self.client.channel("qq")["state"], "unknown")
         self.assertFalse(repo.database.path.exists())
         for value in ("one", "two"):
@@ -96,12 +117,11 @@ class FactsChannelTests(unittest.TestCase):
         """真实 Node 客户端经 Facts 写入出站分段并释放租约。"""
         import shutil
         import subprocess
-        from facts.qq.QqRepository import QqRepository
         node = shutil.which("node")
         if not node:
             self.skipTest("需要 Node")
         repo = QqRepository(self.root / "qq-rpc.db")
-        self.service.channel_facts["qq"] = QqChannelFact(self.root, repository=repo, remote=True)
+        self.service.channel_facts["qq"] = QqChannelFact(self.root, repo)
         code = """
             import assert from 'node:assert/strict'
             import {QqStateRemoteClient} from './backend/packages/webhook/webhook-qq/lib/types/QqStateRemoteClient.js'
@@ -143,9 +163,8 @@ class FactsChannelTests(unittest.TestCase):
         }), encoding="utf-8")
         lease = {"pid": os.getpid(), "heartbeat_at": time.time() * 1000,
                  "process_started_at": (time.time() - 10) * 1000}
-        from facts.qq.QqRepository import QqRepository
         repo = QqRepository(self.root / "qq-connections.db")
-        qq = QqChannelFact(self.root, repository=repo, remote=True)
+        qq = QqChannelFact(self.root, repo)
         candidate = {"pid": os.getpid(), "ownerId": "qq", "accountId": "fixture",
                      "staleMs": 60_000, "startedAt": int((time.time() - 10) * 1000)}
         self.assertTrue(repo.acquire_lease(candidate)["acquired"])
@@ -375,7 +394,7 @@ class FactsChannelTests(unittest.TestCase):
     def test_collectors_do_not_modify_sources(self):
         """无参数；采集器只读，不改变队列和微信表内容。"""
         before = (self.root / "runtime/dsh/qq-outbox.json").read_text(encoding="utf-8")
-        QqChannelFact(self.root).snapshot()
+        QqChannelFact(self.root, self.qq_repo).snapshot()
         after = (self.root / "runtime/dsh/qq-outbox.json").read_text(encoding="utf-8")
         self.assertEqual(before, after)
         with closing(sqlite3.connect(self.root / "runtime/dsh/weixin-state.db")) as connection, connection:

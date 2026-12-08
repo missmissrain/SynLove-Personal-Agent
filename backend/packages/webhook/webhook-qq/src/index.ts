@@ -30,11 +30,9 @@ import { QqGateway } from './gateway.ts'
 import { send_qq_media, send_qq_text, type QqSendTarget } from './send.ts'
 import { start_qq_admin_server } from './adminServer.ts'
 import { QqTokenProvider } from './token.ts'
-import { QqOutbox } from './QqOutbox.ts'
 import { QqRemoteOutbox } from './QqRemoteOutbox.ts'
 import { QqStateRemoteClient } from './QqStateRemoteClient.ts'
 import { QqRemoteLease } from './QqRemoteLease.ts'
-import { QqGatewayLease } from './QqGatewayLease.ts'
 import { BackendNotifications } from './BackendNotifications.ts'
 
 /**
@@ -130,7 +128,8 @@ export function apply(ctx: Context, config: Config): void {
   const pending = new Map<string, PendingReply>()
   /** 已经绑定过流监听的会话。 */
   const bound = new WeakSet<object>()
-  let outbox: QqOutbox | QqRemoteOutbox | undefined
+  let outbox: QqRemoteOutbox | undefined
+  let owns_gateway = false
   /** 各会话最近一条消息 id（媒体被动回复要用）。 */
   const last_msg = new Map<string, string>()
   /** 已经装过记忆查询工具（timeline 系列 / relation_query）的 agent ctx。 */
@@ -174,7 +173,7 @@ export function apply(ctx: Context, config: Config): void {
     {
       await get_outbox().enqueue_reply(item)
       pending.delete(session_id)
-      await get_outbox().drain_queue()
+      if (owns_gateway) await get_outbox().drain_queue()
     }
   }
 
@@ -339,8 +338,8 @@ export function apply(ctx: Context, config: Config): void {
     }
   }
 
-  /** 无参数；仅当前网关的实际发送链按需打开本地队列。 */
-  const get_outbox = (): QqOutbox | QqRemoteOutbox => {
+  /** 无参数；仅当前网关的实际发送链按需装配 Facts 出箱。 */
+  const get_outbox = (): QqRemoteOutbox => {
     if (outbox !== undefined) return outbox
     const send = async (row: { sent_parts: number[]; target: QqSendTarget; text: string; msgId?: string }, mark: (index: number) => void): Promise<Awaited<ReturnType<typeof send_qq_text>>> => {
       const progress = { sent_parts: row.sent_parts, on_sent: mark }
@@ -351,15 +350,7 @@ export function apply(ctx: Context, config: Config): void {
       return result
     }
     const report = (state: Record<string, unknown>): void => probe('outbound', 'qq.send', state)
-    if ((process.env.SYNLOVE_QQ_STATE_MODE ?? 'local').trim().toLowerCase() === 'remote') {
-      outbox = new QqRemoteOutbox(new QqStateRemoteClient(), send, report)
-    } else {
-      outbox = new QqOutbox(
-        process.env.DSH_QQ_OUTBOX ?? join(process.env.DSH_HOME ?? join(homedir(), '.dsh'), 'qq-outbox.json'),
-        send,
-        report,
-      )
-    }
+    outbox = new QqRemoteOutbox(new QqStateRemoteClient(), send, report)
     return outbox
   }
 
@@ -375,7 +366,7 @@ export function apply(ctx: Context, config: Config): void {
       const id = await get_outbox().enqueue_reply({
         text, target: task.origin.target, dedupeKey: `task-${task.id}`,
       })
-      void get_outbox().drain_queue()
+      if (owns_gateway) void get_outbox().drain_queue()
       return id
     },
   })
@@ -389,19 +380,16 @@ export function apply(ctx: Context, config: Config): void {
     log: (message) => { console.error(`[webhook-qq] ${message}`); probe('lifecycle', 'qq.gateway', { message: message.slice(0, 160) }) },
   })
   // 单实例锁：两个 harness 同时连同一个机器人会被平台互相踢（op=7 死循环）。
-  const remote_state = (process.env.SYNLOVE_QQ_STATE_MODE ?? 'local').trim().toLowerCase() === 'remote'
   // 生命周期挂在 Cordis effect 上：插件卸载时关掉网关，不留野连接。
   ctx.effect(async () => {
     const home = process.env.DSH_HOME ?? join(homedir(), '.dsh')
-    const remote_client = remote_state ? new QqStateRemoteClient() : undefined
-    const lease = remote_client === undefined
-      ? new QqGatewayLease(join(home, 'qq-gateway-lease.db'))
-      : new QqRemoteLease(remote_client, config.app_id)
+    const lease = new QqRemoteLease(new QqStateRemoteClient(), config.app_id)
     if (!await lease.acquire_lease()) {
       await lease.release_lease()
       probe('lifecycle', 'qq.gateway.skip_duplicate', { pid: process.pid })
       return () => {}
     }
+    owns_gateway = true
     let retry: ReturnType<typeof setInterval> | undefined
     try {
       get_outbox()
@@ -415,6 +403,7 @@ export function apply(ctx: Context, config: Config): void {
       probe('lifecycle', 'qq.gateway.start', {})
     } catch (error) {
       if (retry !== undefined) clearInterval(retry)
+      owns_gateway = false
       outbox?.stop_queue()
       await lease.release_lease()
       throw error
@@ -422,6 +411,7 @@ export function apply(ctx: Context, config: Config): void {
     return async () => {
       gateway.stop()
       if (retry !== undefined) clearInterval(retry)
+      owns_gateway = false
       outbox?.stop_queue()
       await lease.release_lease()
       probe('lifecycle', 'qq.gateway.stop', {})
