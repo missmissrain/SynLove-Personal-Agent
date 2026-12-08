@@ -66,7 +66,10 @@ export class DashboardStore {
     if (this.taskCache && Date.now() - this.taskAt < 60_000) return this.taskCache
     if (this.taskPending) return this.taskPending
     this.taskPending = Promise.resolve().then(() => this.tasks()).then(
-      value => ({ ...value, error: null }),
+      value => {
+        const normalized = Array.isArray(value) ? { rows: value, activities: [] } : (value ?? {})
+        return { ...normalized, error: null }
+      },
       () => ({ rows: [], activities: [], error: '主动任务服务暂不可用' }),
     ).then(result => { this.taskCache = result; this.taskAt = Date.now(); return result })
       .finally(() => { this.taskPending = null })

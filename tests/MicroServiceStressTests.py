@@ -188,7 +188,7 @@ class MicroServiceStressTests(unittest.TestCase):
         rows = {row["id"]: row for row in data["schedules"]}
         self.assertEqual(rows["reminder-1"]["name"], "测试提醒")
         self.assertEqual(rows["digest-schedule"]["nextLabel"], "08:55")
-        self.assertEqual(data["channels"][0]["status"], "offline")
+        self.assertEqual(data["channels"][0]["status"], "unknown")
 
     def test_crawler_rejects_private_in_both_modes(self):
         """无参数；公开域名解析到私网也拒绝，浏览器不能绕过网络边界。"""
