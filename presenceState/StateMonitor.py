@@ -101,4 +101,4 @@ class StateMonitor:
 
     def _listen_target(self):
         """无参数；读取当前待命设备，供镜头采样与上下文参考。"""
-        return facts_client().listening().get("target")
+        return facts_client(root=self.root).listening().get("target")

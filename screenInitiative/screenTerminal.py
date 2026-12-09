@@ -25,7 +25,7 @@ class ScreenTerminal:
 
     def list_devices(self):
         """无参数；从 Facts 读取设备结论，由上层白名单和能力二次筛选。"""
-        return facts_client().devices()["devices"]
+        return facts_client(root=self.root).devices()["devices"]
 
     def observe_device(self, device, args):
         """device为白名单终端，args为status/capture/read/release；不执行任意shell。"""

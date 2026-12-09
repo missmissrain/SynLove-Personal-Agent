@@ -106,7 +106,7 @@ class ScreenInitiative:
 
     def save_presence(self, presence):
         """presence为脱敏设备位置状态；原子保存当前设备、置信度、证据时间和过期时间。"""
-        facts_client().update_presence_section("screenInitiative", presence,
+        facts_client(root=self.root).update_presence_section("screenInitiative", presence,
                                                source="screenInitiative")
 
     def update_presence(self, cfg, terminal, policy, now, force=False):
