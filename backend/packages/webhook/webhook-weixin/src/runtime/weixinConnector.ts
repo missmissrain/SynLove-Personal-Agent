@@ -1224,14 +1224,22 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
   private async ensure_gemma_running(): Promise<void> {
     // 外部服务的生命周期由部署方负责，不探测或补拉本机进程。
     if (process.env.SYNLOVE_LLM_MANAGEMENT === 'external') return
-    if (await port_open(Number(process.env.GEMMA_SERVER_PORT ?? '8080'))) return
+    const port_text = process.env.GEMMA_SERVER_PORT?.trim()
+    if (port_text === undefined || port_text === '') {
+      throw new Error('Gemma 服务端口未由 ServiceCatalog 注入')
+    }
+    const port = Number(port_text)
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('Gemma 服务端口无效')
+    }
+    if (await port_open(port)) return
     const binary = process.env.GEMMA_SERVER_BIN
     const model = process.env.GEMMA_MODEL_PATH
     if (binary === undefined || model === undefined) {
       throw new Error('不知道 Gemma 怎么启动（缺 GEMMA_SERVER_BIN/GEMMA_MODEL_PATH），请重启一次链路。')
     }
     const args = [
-      '-m', model, '--host', '127.0.0.1', '--port', process.env.GEMMA_SERVER_PORT ?? '8080',
+      '-m', model, '--host', '127.0.0.1', '--port', String(port),
       '-c', process.env.GEMMA_CONTEXT ?? '32768', '-ngl', '99', '--jinja', '--reasoning', 'off',
       '-np', '1', '-fa', 'on', '--alias', process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M',
       '--sleep-idle-seconds', process.env.DSH_GEMMA_SLEEP_IDLE_SECONDS ?? '120',
@@ -1244,7 +1252,7 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
     child.unref()
     // 等它就绪（冷启动读 5GB 权重，给足时间）
     for (let attempt = 0; attempt < 120; attempt += 1) {
-      if (await port_open(Number(process.env.GEMMA_SERVER_PORT ?? '8080'))) return
+      if (await port_open(port)) return
       await new Promise(resolve => setTimeout(resolve, 2_000))
     }
     throw new Error('Gemma 服务启动后一直没就绪')

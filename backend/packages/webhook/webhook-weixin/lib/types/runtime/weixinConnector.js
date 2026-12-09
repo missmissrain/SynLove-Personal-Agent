@@ -1004,7 +1004,15 @@ export class WeixinConnector {
     }
     async ensure_gemma_running() {
         if (process.env.SYNLOVE_LLM_MANAGEMENT === 'external') return;
-        if (await port_open(Number(process.env.GEMMA_SERVER_PORT ?? '8080'))) return;
+        const port_text = process.env.GEMMA_SERVER_PORT?.trim();
+        if (port_text === undefined || port_text === '') {
+            throw new Error('Gemma 服务端口未由 ServiceCatalog 注入');
+        }
+        const port = Number(port_text);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+            throw new Error('Gemma 服务端口无效');
+        }
+        if (await port_open(port)) return;
         const binary = process.env.GEMMA_SERVER_BIN;
         const model = process.env.GEMMA_MODEL_PATH;
         if (binary === undefined || model === undefined) {
@@ -1016,7 +1024,7 @@ export class WeixinConnector {
             '--host',
             '127.0.0.1',
             '--port',
-            process.env.GEMMA_SERVER_PORT ?? '8080',
+            String(port),
             '-c',
             process.env.GEMMA_CONTEXT ?? '32768',
             '-ngl',
@@ -1047,7 +1055,7 @@ export class WeixinConnector {
         });
         child.unref();
         for(let attempt = 0; attempt < 120; attempt += 1){
-            if (await port_open(Number(process.env.GEMMA_SERVER_PORT ?? '8080'))) return;
+            if (await port_open(port)) return;
             await new Promise((resolve)=>setTimeout(resolve, 2_000));
         }
         throw new Error('Gemma 服务启动后一直没就绪');
