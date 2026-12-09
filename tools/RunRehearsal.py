@@ -11,7 +11,7 @@
 
 注册参数：
 - silentUserId：注入用隔离用户（默认 rehearsal@local），回复与任务通知都发往它，主人收不到。
-- graphGate：图谱 gate，比对 runtime/dsh/graph/graph.md 的 mtime。
+- graphGate：图谱 gate，经记忆服务快照指纹判断是否更新。
 - cooldownHours / maxAppsPerRound / lookbackDays：冷却、单轮软件数、回看天数。
 """
 import argparse
