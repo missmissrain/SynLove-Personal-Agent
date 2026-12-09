@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from services.ServiceClient import ServiceClient
+from services.ModelHub import ModelHub
 from kernel.storage.AtomicJson import AtomicJson
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient, split_url
@@ -139,6 +140,7 @@ class RelayServiceSetup:
     def verify_services(self):
         """无参数；通过生产客户端执行短 LLM、TTS→ASR 测试，不发送平台消息。"""
         registry = ServiceCatalog(self.root / "config" / "serviceConfig.json")
+        model_hub = ModelHub(registry)
         report = {"date": time.strftime("%Y-%m-%d %H:%M:%S%z"), "transport": "relay",
                   "checks": {}, "platformMessagesSent": 0}
         for name in ("llm", "tts", "asr"):
@@ -148,7 +150,7 @@ class RelayServiceSetup:
         checks = report["checks"]
         start = time.monotonic()
         try:
-            result = ServiceClient(registry.get_service("llm")).chat({
+            result = model_hub.client("llm").chat({
                 "messages": [{"role": "user", "content": "这是连接测试，请只回复：连接成功"}],
                 "max_tokens": 64, "temperature": 0, "stream": False})
             text = result["choices"][0].get("message", {}).get("content", "")
@@ -159,7 +161,7 @@ class RelayServiceSetup:
         start = time.monotonic()
         audio = None
         try:
-            audio, fmt = ServiceClient(registry.get_service("tts")).synthesize(
+            audio, fmt = model_hub.client("tts").synthesize(
                 "欣爱连接测试，今天阳光很好。")
             valid = audio[:4] == b"RIFF" and audio[8:12] == b"WAVE"
             checks["tts"] = {"ok": valid, "bytes": len(audio),
@@ -175,7 +177,7 @@ class RelayServiceSetup:
         if audio:
             start = time.monotonic()
             try:
-                result = ServiceClient(registry.get_service("asr")).transcribe(path, language="zh")
+                result = model_hub.client("asr").transcribe(path, language="zh")
                 text = result["text"]
                 checks["asr"] = {"ok": bool(text.strip()), "text": text[:200],
                                  "seconds": round(time.monotonic() - start, 2)}
