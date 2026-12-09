@@ -20,7 +20,7 @@ class WebCollection:
         if summarize:
             from kernel.registry.ServiceCatalog import ServiceCatalog
             from services.ServiceClient import ServiceClient
-            reply = ServiceClient(ServiceCatalog().get_service("llm")).chat({"messages": [
+            reply = ServiceClient(ServiceCatalog(root=self.root).get_service("llm")).chat({"messages": [
                 {"role": "system", "content": (Path(__file__).parent / "prompts" / "WebCollectionSummary.md").read_text(encoding="utf-8")},
                 {"role": "user", "content": "页面地址：" + url + "\n标题：" + title + "\n正文资料：\n" + text}],
                 "max_tokens": 1500})
