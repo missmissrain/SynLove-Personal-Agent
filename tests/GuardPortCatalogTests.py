@@ -5,6 +5,8 @@
 """
 
 import unittest
+import tempfile
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 
@@ -26,6 +28,16 @@ class GuardPortCatalogTests(unittest.TestCase):
         catalog.return_value.get_service.return_value = {"webURL": "http://127.0.0.1:19981"}
         with patch.object(guardService, "ServiceCatalog", catalog):
             self.assertEqual(guardService.harness_port(), 19981)
+
+    def test_guard_catalog_uses_project_config(self):
+        """验证守护器服务目录读取当前项目配置文件。"""
+        from tools import guardService
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            with patch.object(guardService, "ROOT", root), \
+                    patch("kernel.registry.ServiceCatalog.ServiceCatalog") as catalog:
+                guardService.service_catalog()
+                catalog.assert_called_once_with(root=root)
 
 
 if __name__ == "__main__":

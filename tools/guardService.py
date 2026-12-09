@@ -42,6 +42,12 @@ LOG = ROOT / "runtime" / "guard-service.log"
 PID_FILE = ROOT / "runtime" / "guard.pid"
 
 
+def service_catalog():
+    """无参数；读取当前项目根的服务登记，避免守护器回到默认工作目录。"""
+    from kernel.registry.ServiceCatalog import ServiceCatalog as Registry
+    return Registry(root=ROOT)
+
+
 # ── 语义级健康检查（2026-10-30 加）────────────────────────────────────────
 # 事故复盘：harness 进程活着、QQ 网关 READY，但 preset 挂载失败，
 # 每条消息都回"我这边刚才没处理成"。当时所有基于 pid/端口的巡检全部放过。
@@ -89,7 +95,7 @@ def check_rsshub():
     from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
     from kernel.registry.ServiceCatalog import ServiceCatalog
     try:
-        state = RssHubRuntime(ROOT).ensure(ServiceCatalog().get_service("rsshub"), os.environ)
+        state = RssHubRuntime(ROOT).ensure(service_catalog().get_service("rsshub"), os.environ)
         if state in ("started", "start_failed", "port_unhealthy"):
             log("RSSHub：" + state)
     except (OSError, ValueError, RuntimeError) as error:
@@ -194,7 +200,7 @@ def check_gemma_alive():
     try:
         from kernel.registry.ServiceCatalog import ServiceCatalog
         from services.ServiceClient import ServiceClient
-        cfg = ServiceCatalog().get_service("llm")
+        cfg = service_catalog().get_service("llm")
         if cfg["management"] == "external":
             _gemma_failures = 0
             return None  # 外部服务不归本机守护器管理，也不应显示假绿。
