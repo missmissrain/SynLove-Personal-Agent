@@ -196,11 +196,11 @@ class ListeningRouteService:
 
     def _write_presence(self, presence):
         """presence 为脱敏在场结论；写入统一事实源（唯一 presence.json）。"""
-        facts_client().write_presence(presence, source="listeningRouter")
+        facts_client(root=self.root).write_presence(presence, source="listeningRouter")
 
     def read_presence(self, ttl=180):
         """ttl 为有效秒数；读取最近结论，过期或损坏返回 None。"""
-        value = facts_client().presence(ttl=ttl)
+        value = facts_client(root=self.root).presence(ttl=ttl)
         updated = value.get("updatedAt")
         if type(updated) in (int, float) and time.time() - updated <= ttl:
             return value
