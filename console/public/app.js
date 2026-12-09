@@ -952,7 +952,7 @@ function render_backend(data) {
   $('backend-protocol').value = config.protocol ?? 'http'
   $('backend-key').value = ''
   $('backend-key').placeholder = data.hasApiKey ? '已保存；留空保留原密钥' : '无需鉴权可留空'
-  for (const name of ['tts', 'asr', 'llm']) $(`backend-${name}-port`).value = config.services?.[name]?.defaultPort ?? ({ tts: 7862, asr: 8081, llm: 8080 })[name]
+  for (const name of ['tts', 'asr', 'llm']) $(`backend-${name}-port`).value = config.services?.[name]?.defaultPort ?? 0
   const rows = data.services ?? Object.entries(config.services ?? {}).map(([name, spec]) => ({
     name, label: spec.label ?? name.toUpperCase(), port: config.resolved?.[name]?.port,
     available: Boolean(config.resolved?.[name]), detail: config.resolved?.[name] ? '已记录上次通过协议的端口' : '尚未查验',
