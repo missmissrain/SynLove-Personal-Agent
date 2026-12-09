@@ -37,7 +37,9 @@ class AsrSession:
                                      voice_path=self.root / "config" / "voiceConfig.json").get_service("asr").get("streamingURL")
             except (FileNotFoundError, ValueError):
                 url = None
-        url = os.path.expandvars(str(url or ServiceCatalog.STREAMING_ASR_DEFAULT_URL))
+        if not url:
+            raise RuntimeError("流式 ASR 地址未由 ServiceCatalog 登记")
+        url = os.path.expandvars(str(url))
         model = os.path.expandvars(str(self.config.get("asrStreamingModel") or ""))
         started = time.monotonic()
         launched = self._ensure_running(url)
@@ -54,7 +56,9 @@ class AsrSession:
         """url 为 ws 地址；端口未监听时拉起计划任务并等待，返回是否由本次拉起。"""
         parsed = split_url(url)
         host = parsed.hostname or "127.0.0.1"
-        port = parsed.port or 10095
+        if parsed.port is None:
+            raise RuntimeError("流式 ASR 地址缺少端口")
+        port = parsed.port
         if self._port_open(host, port):
             return False
         result = self.manager.run(["schtasks", "/run", "/tn", "SynLove-StreamingAsr"], timeout=30)
