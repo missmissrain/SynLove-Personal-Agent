@@ -1,14 +1,14 @@
 """流式 ASR 服务：基于 sherpa-onnx 的 WebSocket 实时识别服务。
 
 功能：
-- 监听本机 WebSocket 端口（默认 127.0.0.1:10095），接收 16kHz 单声道 16bit PCM 帧；
+- 监听配置提供的本机 WebSocket 端口，接收 16kHz 单声道 16bit PCM 帧；
 - 用 sherpa-onnx 流式模型做增量解码，边收边返回 partial 文本；
 - 收到 `{"is_speaking": false}` 或检测到句尾时返回 final 文本，并重置本轮会话；
 - 不保存原始音频，不改变模型权重。
 
 注册参数（均来自 config/voiceConfig.json 或命令行）：
 - host：监听地址，默认 127.0.0.1；
-- port：监听端口，默认 10095；
+- port：监听端口，必须由配置或调用方提供；
 - modelDir：模型目录，默认 G:/SynLove-models/asrStreaming；
 - threads：解码线程数，默认 2；
 - endpointSilence：句尾静音秒数，默认 1.2。
@@ -32,11 +32,13 @@ import sherpa_onnx
 class StreamingAsrServer:
     """sherpa-onnx 流式识别服务，支持多连接共用一份模型。"""
 
-    def __init__(self, host="127.0.0.1", port=10095, model_dir=None, threads=2,
+    def __init__(self, host="127.0.0.1", port=None, model_dir=None, threads=2,
                  endpoint_silence=1.2, sample_rate=16000):
         """host/port 为监听地址；model_dir 为模型目录；threads 为解码线程；
         endpoint_silence 为句尾静音秒数；sample_rate 固定 16000。"""
         self.host = str(host)
+        if port is None:
+            raise ValueError("流式 ASR 端口必须由 voiceConfig 或调用方提供")
         self.port = int(port)
         self.model_dir = os.path.expandvars(str(model_dir or ""))
         self.threads = int(threads)
