@@ -54,6 +54,12 @@ let dashboardUnavailable = false
 const http = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost')
+    if (url.pathname === '/api/usage') {
+      if (usageUnavailable) { res.writeHead(503, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: '用量探针暂不可用' })); return }
+      res.setHeader('Content-Type', 'application/json')
+      res.end(JSON.stringify({ total: { input: 12000, cacheRead: 24000, output: 6000, totalTokens: 42000, calls: 6 }, days: [], by_model: [] }))
+      return
+    }
     if (routes.handle(req, res, url)) return
     let data
     if (url.pathname === '/api/overview') data = { services: [
@@ -61,10 +67,6 @@ const http = createServer(async (req, res) => {
       { name: 'LLM', up: true, port: 8080, endpoint: 'https://model.example.test/v1', management: '外部服务', detail: 'HTTP 200' },
       { name: 'TTS', up: false, available: true, readiness: 'standby', port: 7862, endpoint: 'http://127.0.0.1:7862/v1', management: '本机托管', detail: '可按需调用' },
     ], deliveries: 36, outbox: [], memory: memoryUnavailable ? null : { timeline_days: 14, graph: 8, last_day: '2026-10-30' } }
-    else if (url.pathname === '/api/usage') {
-      if (usageUnavailable) { res.writeHead(503, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: '用量探针暂不可用' })); return }
-      data = { total: { input: 12000, cacheRead: 24000, output: 6000, totalTokens: 42000, calls: 6 }, days: [], by_model: [] }
-    }
     else if (url.pathname === '/api/models') data = {
       default: { provider: 'fixture', model: 'fixture-model' },
       providers: [{ id: 'fixture', models: [{ id: 'fixture-model', name: '界面验证模型' }] }],
