@@ -3,6 +3,7 @@
 """
 
 import os
+from pathlib import Path
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
@@ -11,11 +12,12 @@ from kernel.transport.HttpJson import JsonHttpClient
 class QqDeliveryClient:
     """新闻、提醒和手动通知共用的通道客户端。"""
 
-    def __init__(self, target, allow_wakeup=True):
-        """target 为收件人，allow_wakeup 指定是否允许召回。"""
+    def __init__(self, target, allow_wakeup=True, root=None):
+        """target 为收件人，allow_wakeup 指定是否允许召回，root 为所属项目根。"""
         self.target = target
         self.allow_wakeup = bool(allow_wakeup)
-        base = os.environ.get("SYNLOVE_MESSAGE_URL") or ServiceCatalog().get_service("channels")["baseURL"]
+        registry = ServiceCatalog(root=Path(root)) if root is not None else ServiceCatalog()
+        base = os.environ.get("SYNLOVE_MESSAGE_URL") or registry.get_service("channels")["baseURL"]
         self.http = JsonHttpClient(base=base.rstrip("/").removesuffix("/v1"), timeout=85)
 
     def push(self, text):

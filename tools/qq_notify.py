@@ -26,7 +26,7 @@ def send_qq_text_message(text, dry_run=False):
     if dry_run:
         print(f"[QQ][dry-run] {text[:80]}")
         return {"ok": True, "mode": "dry-run"}
-    pusher = QqDeliveryClient(openid, (config.get("push") or {}).get("allowWakeupFallback", True))
+    pusher = QqDeliveryClient(openid, (config.get("push") or {}).get("allowWakeupFallback", True), root=ROOT)
     relay = NotificationRelay(ROOT, qq_sender=lambda _target, payload: pusher.push(payload["text"]))
     now = time.time()
     return relay.send("qq", openid, text, extra={"deliveryId": "manual:" + str(int(now)),
