@@ -1,6 +1,6 @@
 """功能：语音通道发送器，把已生成文本交给语音网关合成并播放，不重复实现 TTS。
 
-注册参数baseURL默认 127.0.0.1:8812；默认走既有 /v1/audio/route 的 speak 动作。
+注册参数baseURL由 ServiceCatalog.channels.voiceBaseURL 注入；默认走既有 /v1/audio/route 的 speak 动作。
 失败抛 RuntimeError，由网关统一上报，不做重试与改投。
 """
 from pathlib import Path

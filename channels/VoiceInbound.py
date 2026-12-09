@@ -1,6 +1,6 @@
 """功能：语音通道入站，把一段音频交给语音网关完成识别与回复，不重复实现 ASR。
 
-注册参数baseURL默认 127.0.0.1:8812、timeout为整轮等待秒数；默认走 /v1/voice/turn。
+注册参数baseURL由 ServiceCatalog.channels.voiceBaseURL 注入、timeout为整轮等待秒数；默认走 /v1/voice/turn。
 失败抛 RuntimeError；本类不改写音频、不做兜底识别。
 """
 import json
