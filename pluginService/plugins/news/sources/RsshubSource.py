@@ -18,8 +18,10 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122 Sa
 class RsshubSource:
     """RSSHub RSS 读取器。"""
 
-    def __init__(self, base="http://127.0.0.1:1200", timeout=30):
-        """base：RSSHub 地址；timeout：单次请求超时。"""
+    def __init__(self, base, timeout=30):
+        """base：由 NewsConfig/ServiceCatalog 注入的 RSSHub 地址；timeout：单次请求超时。"""
+        if not isinstance(base, str) or not base.strip():
+            raise ValueError("RSSHub 地址必须由 ServiceCatalog 注入")
         self.base = str(base).rstrip("/")
         self.client = HttpText(timeout)
 

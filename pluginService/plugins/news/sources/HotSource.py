@@ -6,7 +6,7 @@
 - 单个来源失败不影响其它来源（记录在 errors 里）。
 
 注册参数（构造）：
-    rsshub_base   本机 RSSHub 地址（默认 http://127.0.0.1:1200）
+    rsshub_base   由 NewsConfig/ServiceCatalog 注入的 RSSHub 地址
     max_weibo     微博热搜条数（默认 3）
     max_bilibili  B 站热搜条数（默认 2）
     max_rsshub    每个 RSSHub 热榜条数（默认 2）
@@ -27,8 +27,8 @@ RSSHUB_HOT = (
 class HotSource:
     """各平台热搜/热榜聚合（无浏览器）。"""
 
-    def __init__(self, rsshub_base="http://127.0.0.1:1200", max_weibo=3, max_bilibili=2, max_rsshub=2):
-        """见模块说明。"""
+    def __init__(self, rsshub_base, max_weibo=3, max_bilibili=2, max_rsshub=2):
+        """rsshub_base 为 ServiceCatalog 注入的 RSSHub 地址；其余参数见模块说明。"""
         self.rsshub = RsshubSource(rsshub_base)
         self.max_weibo = int(max_weibo)
         self.max_bilibili = int(max_bilibili)
