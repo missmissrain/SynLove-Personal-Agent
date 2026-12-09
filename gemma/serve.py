@@ -6,11 +6,11 @@
 - 以 OpenAI 兼容接口方式跑在 127.0.0.1:<port>/v1，带视觉投影器（--mmproj）；
 - 等到端口可连才返回，日志单独落文件。
 
-注册参数（命令行，默认值见 DEFAULT_* 常量）：
+注册参数（命令行，端口由统一服务目录传入）：
     --bin            llama-server 可执行文件（默认按 PATH 找，或环境变量 LLAMA_SERVER_BIN）
     --model          GGUF 权重路径
     --mmproj         视觉投影器路径（给了就开多模态）
-    --port           监听端口，默认 8080
+    --port           监听端口（必填）
     --ctx            上下文长度，默认 32768
     --ngl            卸载到 GPU 的层数，默认 99（全量）
     --alias          模型名（客户端调用时用），默认 gemma-4-E4B-it-Q4_K_M
@@ -33,7 +33,6 @@ from kernel.process.ProcessSpec import ProcessSpec
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_PORT = 8080
 DEFAULT_CTX = 32768
 DEFAULT_NGL = 99
 DEFAULT_ALIAS = "gemma-4-E4B-it-Q4_K_M"
@@ -120,7 +119,7 @@ def main(argv=None):
     parser.add_argument("--bin", default=None, help="llama-server 路径")
     parser.add_argument("--model", required=True, help="GGUF 权重路径")
     parser.add_argument("--mmproj", default=None, help="视觉投影器路径")
-    parser.add_argument("--port", type=int, default=DEFAULT_PORT)
+    parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--ctx", type=int, default=DEFAULT_CTX)
     parser.add_argument("--ngl", type=int, default=DEFAULT_NGL)
     parser.add_argument("--alias", default=DEFAULT_ALIAS)

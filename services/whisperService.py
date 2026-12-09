@@ -8,8 +8,8 @@
 - **闲置 N 秒自动退出进程**（释放端口与显存）；
 - 模型下载默认走国内镜像（HF_ENDPOINT=https://hf-mirror.com，可用环境变量覆盖）。
 
-启动参数（均可选）：
-    --port 8081         监听端口
+启动参数：
+    --port 监听端口（必填，由统一服务目录传入）
     --model small       模型：tiny/base/small/medium/large-v3
     --device auto       auto / cuda / cpu；auto 时按空闲显存决定
     --idle-seconds 180  闲置多久自动退出（0=不退出）
@@ -213,7 +213,7 @@ def idle_watchdog(idle_seconds):
 def main(argv):
     """入口：解析参数 → 起服务。"""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=8081)
+    parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--host", default="127.0.0.1", help="监听地址，默认仅本机")
     parser.add_argument("--api-key-env", default="SYNLOVE_ASR_API_KEY", help="Bearer 密钥的环境变量名")
     parser.add_argument("--model", default="small")

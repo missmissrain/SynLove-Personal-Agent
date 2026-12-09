@@ -174,7 +174,11 @@ class StartupFlowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             registry = SimpleNamespace(
-                get_service=lambda name: {"management": "managed", "provider": "gemma-local"},
+                get_service=lambda name: {
+                    "management": "managed", "provider": "gemma-local",
+                    **({"webURL": "http://127.0.0.1:19980"} if name == "core" else {}),
+                    **({"weixinAdminURL": "http://127.0.0.1:19981"} if name == "channels" else {}),
+                },
                 apply_environment=lambda env: None,
                 apply_model_config=lambda config, env=None: None)
             order = []

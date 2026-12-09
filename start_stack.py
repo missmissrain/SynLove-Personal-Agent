@@ -718,9 +718,15 @@ def catalog_port(service: str, field: str) -> int:
     return int(parsed.port)
 
 
-HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or catalog_port("core", "webURL"))
-HARNESS_INJECT_PORT = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or
-                           catalog_port("channels", "weixinAdminURL"))
+HARNESS_PORT = int(os.environ["DSH_HARNESS_PORT"]) if os.environ.get("DSH_HARNESS_PORT") else None
+HARNESS_INJECT_PORT = int(os.environ["DSH_WEIXIN_INJECT_PORT"]) if os.environ.get("DSH_WEIXIN_INJECT_PORT") else None
+
+
+def resolve_runtime_ports() -> tuple[int, int]:
+    """无参数；启动前从 ServiceCatalog 解析 Core 与微信注入口端口。"""
+    web = HARNESS_PORT if HARNESS_PORT is not None else catalog_port("core", "webURL")
+    inject = HARNESS_INJECT_PORT if HARNESS_INJECT_PORT is not None else catalog_port("channels", "weixinAdminURL")
+    return int(web), int(inject)
 
 
 def port_open(port: int, host: str = "127.0.0.1", timeout: float = 1.2) -> bool:
@@ -857,6 +863,8 @@ def ensure_voice_gateway(env: dict[str, str]) -> str:
 
 def wait_harness_ready(process, seconds: int = 120, startup=None) -> bool:
     """检查 process 和双端口，startup 提供取消状态，seconds 为最长等待时间。"""
+    global HARNESS_PORT, HARNESS_INJECT_PORT
+    HARNESS_PORT, HARNESS_INJECT_PORT = resolve_runtime_ports()
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if process.poll() is not None:
@@ -881,6 +889,8 @@ def main() -> int:
     if core["management"] == "disabled":
         print("core=disabled")
         return 0
+    global HARNESS_PORT, HARNESS_INJECT_PORT
+    HARNESS_PORT, HARNESS_INJECT_PORT = resolve_runtime_ports()
     core_only = "--core-only" in sys.argv
     startup = StartupState(PROJECT_ROOT)
     startup.record_stage("requested")

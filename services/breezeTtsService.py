@@ -14,7 +14,7 @@ Breeze-TTS-2 语音合成服务（本地 HTTP，懒加载 + 长文本分段 + �
     POST /unload            立刻退出进程（释放显存）
 
 启动参数：
-    --port 7862             监听端口
+    --port                  监听端口（必填，由统一服务目录传入）
     --ckpt <项目>/models/breezeTts2
     --idle-seconds 600      闲置多久退出（0=不退出）
     --out-dir runtime/tts
@@ -415,7 +415,7 @@ def idle_watchdog(idle_seconds):
 def main(argv):
     """入口。"""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=7862)
+    parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--host", default="127.0.0.1", help="监听地址，默认仅本机")
     parser.add_argument("--api-key-env", default="SYNLOVE_TTS_API_KEY", help="Bearer 密钥环境变量")
     parser.add_argument("--ckpt", default=os.path.join(ROOT, "models", "breezeTts2"))
