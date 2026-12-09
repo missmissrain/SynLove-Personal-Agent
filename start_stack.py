@@ -116,7 +116,17 @@ def _resolve_gemma_root() -> Path:
 
 # 本地 Gemma 默认放在**本项目的同级目录**（.../智能秘书/Gemma4），不再写死盘符。
 GEMMA_ROOT = _resolve_gemma_root()
-GEMMA_SERVER_PORT = int(os.environ.get("GEMMA_SERVER_PORT") or "8080")
+
+
+def llm_server_port() -> int:
+    """无参数；读取统一服务目录中的 LLM 端口，缺失时显式失败。"""
+    port = service_catalog().get_service("llm").get("port")
+    if port is None:
+        raise RuntimeError("ServiceCatalog 未提供 LLM 端口")
+    return int(port)
+
+
+GEMMA_SERVER_PORT = int(os.environ["GEMMA_SERVER_PORT"]) if os.environ.get("GEMMA_SERVER_PORT") else llm_server_port()
 
 
 def merge_secrets(config: dict) -> dict:
