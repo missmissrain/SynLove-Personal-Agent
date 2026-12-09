@@ -8,8 +8,11 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 from pluginService.plugins.memory.MemoryClient import MemoryClient
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -62,11 +65,11 @@ def channel_of(item):
     return str(value).strip() if value else "other"
 
 
-def collect(days, client=None):
-    """days 为回看天数；通过记忆服务分页读取并返回升序消息。"""
+def collect(days, client=None, root=None):
+    """days 为回看天数；root 为所属项目根；通过记忆服务分页读取并返回升序消息。"""
     amount = max(0.0, float(days))
     cutoff = (time.time() - amount * 86400) * 1000
-    service = client or MemoryClient()
+    service = client or MemoryClient(root=root or PROJECT_ROOT)
     messages = []
     for item in service.read_entries(cutoff):
         if not isinstance(item, dict):
@@ -91,12 +94,12 @@ def format_time(millis):
     return time.strftime("%m-%d %H:%M", time.localtime(millis / 1000))
 
 
-def tool_recent(arguments, client=None):
-    """arguments 为 recent 参数；通过记忆服务生成最近消息文本。"""
+def tool_recent(arguments, client=None, root=None):
+    """arguments 为 recent 参数；root 为所属项目根；通过记忆服务生成最近消息文本。"""
     limit = max(1, min(int(arguments.get("limit", 20)), 100))
     days = float(arguments.get("days", DEFAULT_DAYS))
     channel = str(arguments.get("channel", "")).strip().lower()
-    messages = collect(days, client)
+    messages = collect(days, client, root=root)
     if channel:
         messages = [item for item in messages if item["channel"].lower() == channel]
     if not messages:
@@ -109,8 +112,8 @@ def tool_recent(arguments, client=None):
     return "\n".join(lines)
 
 
-def tool_search(arguments, client=None):
-    """arguments 为 search 参数；通过记忆服务检索所有关键词。"""
+def tool_search(arguments, client=None, root=None):
+    """arguments 为 search 参数；root 为所属项目根；通过记忆服务检索所有关键词。"""
     query = str(arguments.get("query", "")).strip()
     if not query:
         raise ValueError("query 不能为空")
@@ -118,7 +121,7 @@ def tool_search(arguments, client=None):
     limit = max(1, min(int(arguments.get("limit", 10)), 50))
     days = float(arguments.get("days", DEFAULT_DAYS))
     hits = []
-    for item in collect(days, client):
+    for item in collect(days, client, root=root):
         lowered = item["text"].lower()
         if not all(term in lowered for term in terms):
             continue
@@ -134,8 +137,8 @@ def tool_search(arguments, client=None):
     return "\n".join(lines)
 
 
-def handle(message, client=None):
-    """message 为 JSON-RPC 请求；返回 MCP 响应或 None。"""
+def handle(message, client=None, root=None):
+    """message 为 JSON-RPC 请求；root 为所属项目根；返回 MCP 响应或 None。"""
     method = message.get("method")
     request_id = message.get("id")
     if method == "initialize":
@@ -154,9 +157,9 @@ def handle(message, client=None):
         name, arguments = params.get("name"), params.get("arguments") or {}
         try:
             if name == "memory_recent":
-                text = tool_recent(arguments, client)
+                text = tool_recent(arguments, client, root=root)
             elif name == "memory_search":
-                text = tool_search(arguments, client)
+                text = tool_search(arguments, client, root=root)
             else:
                 raise ValueError(f"未知工具：{name}")
             return {"jsonrpc": "2.0", "id": request_id,
@@ -180,7 +183,7 @@ def main():
             message = json.loads(line)
         except json.JSONDecodeError:
             continue
-        response = handle(message)
+        response = handle(message, root=PROJECT_ROOT)
         if response is not None:
             sys.stdout.write(json.dumps(response, ensure_ascii=False) + "\n")
             sys.stdout.flush()

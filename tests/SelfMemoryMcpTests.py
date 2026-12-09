@@ -5,6 +5,8 @@
 
 import time
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from selfMemory.mcp import selfMemoryMcp
 
@@ -55,6 +57,13 @@ class SelfMemoryMcpTests(unittest.TestCase):
         reply = selfMemoryMcp.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                                       "params": {"name": "unknown", "arguments": {}}}, self.client)
         self.assertTrue(reply["result"]["isError"])
+
+    def test_default_client_receives_project_root(self):
+        """无注入客户端时 selfMemory 必须把项目根传给 MemoryClient。"""
+        with patch("selfMemory.mcp.selfMemoryMcp.MemoryClient") as factory:
+            factory.return_value.read_entries.return_value = iter([])
+            selfMemoryMcp.collect(1)
+            factory.assert_called_once_with(root=Path(selfMemoryMcp.PROJECT_ROOT))
 
 
 if __name__ == "__main__":
