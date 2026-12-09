@@ -27,8 +27,17 @@ import stop_stack  # noqa: E402  （复用"停 harness"与"写暂停标记"的�
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 GEMMA_MARKER = "Gemma4"                      # 我们自己的本地模型路径特征（别误杀别的项目）
 CONSOLE_MARKER = str(PROJECT_ROOT / "console")
-CONSOLE_PORT = 3082
 OPencode = ["opencode", "server"]            # opencode server 的命令行特征（默认不动它）
+
+
+def service_ports() -> tuple[int, int, int]:
+    """无参数；从 ServiceCatalog 返回 Core、Channels 与 LLM 端口。"""
+    web, inject = stop_stack.backend_ports()
+    catalog = stop_stack.ServiceCatalog(root=PROJECT_ROOT)
+    llm = catalog.get_service("llm").get("port")
+    if llm is None:
+        raise RuntimeError("ServiceCatalog 未提供 LLM 端口")
+    return int(web), int(inject), int(llm)
 
 
 def port_free(port: int) -> bool:
@@ -73,11 +82,16 @@ def main() -> int:
     print("stop_frontend=先关控制台…")
     front = kill_matching(lambda cmd: "electron" in cmd.lower() and CONSOLE_MARKER.lower() in cmd.lower())
     front += kill_matching(lambda cmd: "server.mjs" in cmd and CONSOLE_MARKER.lower() in cmd.lower())
+    console_value = os.environ.get("CONTROL_PANEL_PORT") or \
+        stop_stack.ServiceCatalog(root=PROJECT_ROOT).get_service("console").get("port")
+    if console_value is None:
+        raise RuntimeError("ServiceCatalog 未提供控制台端口")
+    console_port = int(console_value)
     for _ in range(10):
-        if port_free(CONSOLE_PORT):
+        if port_free(console_port):
             break
         time.sleep(1)
-    print("frontend_killed=%s console_port=%s" % (front, "free" if port_free(CONSOLE_PORT) else "still_listening"))
+    print("frontend_killed=%s console_port=%s" % (front, "free" if port_free(console_port) else "still_listening"))
 
     # ③ 再关后端（harness + 我们自己的 Gemma）
     print("stop_backend=再关后端…")
@@ -85,15 +99,17 @@ def main() -> int:
     gemma = kill_matching(lambda cmd: GEMMA_MARKER in cmd and "llama-server" in cmd.lower())
     if args.with_opencode:
         gemma += kill_matching(lambda cmd: all(word in cmd.lower() for word in OPencode) and "node" in cmd.lower())
+    web_port, inject_port, llm_port = service_ports()
     for _ in range(15):
-        if port_free(3080) and port_free(8080):
+        if port_free(web_port) and port_free(inject_port) and port_free(llm_port):
             break
         time.sleep(2)
     print("harness_killed=%s" % harness)
     print("gemma_killed=%s" % gemma)
-    print("ports_3080=%s ports_8080=%s" % (
-        "free" if port_free(3080) else "still_listening",
-        "free" if port_free(8080) else "still_listening",
+    print("ports_core=%s ports_channels=%s ports_llm=%s" % (
+        "free" if port_free(web_port) else "still_listening",
+        "free" if port_free(inject_port) else "still_listening",
+        "free" if port_free(llm_port) else "still_listening",
     ))
     print("提示：要重新开始，双击桌面/启动文件夹里的控制台，或在项目目录跑 python start_stack.py")
     print("提示：自动重启守护现在是**暂停**状态（runtime/guardian.pause）；想恢复就在控制台点“恢复自动重启”")
