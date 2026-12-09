@@ -27,7 +27,7 @@ class OpenAiAdapterTests(unittest.TestCase):
                     raise ValueError("empty prompt")
                 return "fixture-answer"
 
-        self.adapter = OpenAiAdapter()
+        self.adapter = OpenAiAdapter(port=0)
         self.adapter.client = FakeClient()
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), self.adapter._handler_class())
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)

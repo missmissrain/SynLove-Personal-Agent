@@ -24,9 +24,11 @@ else:
 class OpenAiAdapter:
     """OpenAI 兼容 HTTP 适配器；一个实例拥有一个上游客户端与监听服务。"""
 
-    def __init__(self, host="127.0.0.1", port=4097, upstream=""):
-        """host/port 为监听地址；upstream 为显式 OpenCode serve 地址。"""
+    def __init__(self, host="127.0.0.1", port=None, upstream=""):
+        """host/port 为监听地址；port 必须由目录或调用方提供；upstream 为显式 OpenCode serve 地址。"""
         self.host = str(host)
+        if port is None:
+            raise ValueError("OpenCode 兼容端口必须由 ServiceCatalog 或调用方提供")
         self.port = int(port)
         self.client = OpenCodeClient(upstream)
         self.server = None
