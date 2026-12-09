@@ -124,7 +124,7 @@ class LegacyServiceMigration:
         if task:
             from pluginService.plugins.news.NewsSchedule import NewsSchedule
             from kernel.registry.ServiceCatalog import ServiceCatalog
-            cfg = (self.registry or ServiceCatalog()).get_service("digest")
+            cfg = (self.registry or ServiceCatalog(root=self.root)).get_service("digest")
             state = Path(cfg.get("dataDir") or self.root / "runtime" / "microServices" / "digest")
             if not state.is_absolute():
                 state = self.root / state
