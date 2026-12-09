@@ -1,7 +1,7 @@
 """RSSHub 采集源：从本机 RSSHub 拉取 RSS，返回统一新闻条目。
 
 职责：
-- 请求 `http://127.0.0.1:1200/<path>`，解析 RSS 的 title/link/pubDate；
+- 请求注册表注入的 RSSHub 根地址，解析 RSS 的 title/link/pubDate；
 - 不启动浏览器、不解析网页；
 - 失败抛异常，由主编排统一记录。
 
