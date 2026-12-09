@@ -75,27 +75,13 @@ def send_qq_voice(path):
     openid = qq_owner_openid()
     if openid == "":
         raise RuntimeError("找不到 QQ 收件人 openid（newsDigest.json 的 push.userOpenid）")
-    from channels.OfficialQqSender import OfficialQqSender
-    from services.QqCredentials import QqCredentials
-    token = OfficialQqSender.token_for(QqCredentials(ROOT).read(), proxy=True)
-
-    payload = {
-        "file_type": 3,
-        "file_data": base64.b64encode(Path(path).read_bytes()).decode("ascii"),
-        "srv_send_msg": False,
-    }
-    upload_client = JsonHttpClient("", timeout=60, proxy=True, limit=16 * 1024 * 1024,
-                                   headers={"Authorization": f"QQBot {token}"})
-    file_info = upload_client.request_json(
-        "POST", f"https://api.bot.qq.com/v2/users/{openid}/files", payload).get("file_info")
-    if not file_info:
-        raise RuntimeError("QQ 上传没有返回 file_info")
-
-    send_client = JsonHttpClient("", timeout=30, proxy=True, limit=4 * 1024 * 1024,
-                                 headers={"Authorization": f"QQBot {token}"})
-    return send_client.request_json(
-        "POST", f"https://api.bot.qq.com/v2/users/{openid}/messages",
-        {"content": " ", "msg_type": 7, "media": {"file_info": file_info}})
+    from channels.NotificationRelay import NotificationRelay
+    from channels.QqVoiceSender import QqVoiceSender
+    sender = QqVoiceSender(ROOT)
+    relay = NotificationRelay(ROOT, senders={
+        "qq": lambda envelope, _text: sender.push(path, envelope.sender),
+    })
+    return relay.send("qq", openid, "语音", kind="voice", extra={"officialQq": True})
 
 
 def main(argv):
