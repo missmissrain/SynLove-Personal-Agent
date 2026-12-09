@@ -6,6 +6,11 @@
       "management": "external",
       "timeoutSeconds": 120
     },
+    "windows": {
+      "baseURL": "http://127.0.0.1:17865",
+      "management": "external",
+      "timeoutSeconds": 120
+    },
     "tts": {
       "baseURL": "http://127.0.0.1:7862/v1",
       "management": "external",

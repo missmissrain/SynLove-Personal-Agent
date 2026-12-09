@@ -21,11 +21,18 @@ class WindowsPluginTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
+        config = self.root / "config"
+        config.mkdir()
+        (config / "serviceConfig.json").write_text(json.dumps({
+            "version": 1,
+            "services": {"windows": {"baseURL": "http://127.0.0.1:17865",
+                                       "management": "external", "timeoutSeconds": 120}},
+        }), encoding="utf-8")
 
     def test_config_and_lazy_client(self):
         """无参数；保留配置文件与覆盖参数，实例构造不连接桌面。"""
         folder = self.root / "config"
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
         (folder / "windowsMcpConfig.json").write_text(json.dumps({
             "url": "http://127.0.0.1:19999/mcp", "token": "fake",
             "toolCallTimeoutMs": 3500}), encoding="utf-8")
@@ -102,7 +109,7 @@ class WindowsPluginTests(unittest.TestCase):
     def test_desktop_runtime_uses_process_manager(self):
         """配置有效时由统一进程层启动桌面 MCP，不直接创建 subprocess。"""
         folder = self.root / "config"
-        folder.mkdir()
+        folder.mkdir(exist_ok=True)
         python = self.root / "python.exe"
         python.write_bytes(b"fixture")
         (folder / "windowsMcpConfig.json").write_text(json.dumps({

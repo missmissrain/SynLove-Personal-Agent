@@ -1,12 +1,13 @@
 """功能：Windows 桌面插件唯一业务入口，查询和调用设备侧 MCP 工具。
 实现：公共插件 MCP 层分发动作，统一通讯客户端承担对外 HTTP 与会话协议。
 注册参数：root 默认项目根；config 覆盖 config/windowsMcpConfig.json；
-url 默认本机 17865/mcp，token 默认空，toolCallTimeoutMs 默认120000毫秒。
+url 未显式提供时读取 ServiceCatalog.windows，token 默认空，toolCallTimeoutMs 默认120000毫秒。
 """
 
 import json
 from pathlib import Path
 from kernel.transport.McpHttpClient import McpHttpClient
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class Plugin:
@@ -21,7 +22,13 @@ class Plugin:
         path = self.root / "config" / "windowsMcpConfig.json"
         data = json.loads(path.read_text("utf-8-sig")) if path.is_file() else {}
         data.update(dict(config or {}))
-        self.url = str(data.get("url") or "http://127.0.0.1:17865/mcp")
+        if data.get("url"):
+            self.url = str(data["url"])
+        else:
+            catalog_path = self.root / "config" / "serviceConfig.json"
+            catalog = ServiceCatalog(str(catalog_path)) if catalog_path.is_file() else ServiceCatalog(root=self.root)
+            base_url = catalog.get_service("windows")["baseURL"]
+            self.url = str(base_url).rstrip("/") + "/mcp"
         self.token = str(data.get("token") or "")
         self.timeout = float(data.get("toolCallTimeoutMs") or 120000) / 1000.0
         self.client = None

@@ -39,6 +39,7 @@ class ServiceCatalog:
                       "qqAdminURL": "http://127.0.0.1:3083",
                       "terminalAdminURL": "http://127.0.0.1:17864"},
         "plugins": {"port": 8830, "timeoutSeconds": 120, "management": "external"},
+        "windows": {"port": 17865, "timeoutSeconds": 120, "management": "external"},
         "modelhub": {"port": 8810, "timeoutSeconds": 30, "management": "external"},
         "primaryAgent": {"port": 8813, "timeoutSeconds": 180, "management": "external"},
         "coding": {"port": 8795, "timeoutSeconds": 1800},
@@ -146,7 +147,7 @@ class ServiceCatalog:
                 "management": defaults.get("management", "managed"), "timeoutSeconds": defaults["timeoutSeconds"],
                 "apiKeyEnv": "SYNLOVE_" + name.upper() + "_API_KEY",
                 "healthPath": "/health"} if defaults else {})
-        if name in ("rsshub", "opencode", "plugins", "modelhub", "console"):
+        if name in ("rsshub", "opencode", "plugins", "windows", "modelhub", "console"):
             cfg["baseURL"] = cfg["baseURL"].removesuffix("/v1")
         cfg.update(self.data["services"].get(name, {}))
         if not cfg:
