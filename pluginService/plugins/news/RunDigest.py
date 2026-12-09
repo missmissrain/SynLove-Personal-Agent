@@ -34,6 +34,14 @@ ROOT = Path(__file__).resolve().parents[3]
 LOG_PATH = Path(os.environ.get("SYNLOVE_DIGEST_LOG") or ROOT / "runtime" / "news-digest.log")
 
 
+def configured_rsshub(config):
+    """config 为 NewsConfig 规范化结果；返回 ServiceCatalog 注入的 RSSHub 地址。"""
+    value = str(config.get("rsshubBase") or "").strip()
+    if not value:
+        raise RuntimeError("rsshub.baseURL 未由 ServiceCatalog 注入")
+    return value.rstrip("/")
+
+
 def log(message):
     """把一行带时间戳的消息同时打印到前台并追加到日志文件。"""
     stamp = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -62,7 +70,7 @@ def main():
     limit_override = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--limit=")), None)
     browser = config.get("browser")
     chrome = None
-    rsshub = RsshubSource(config.get("rsshubBase") or "http://127.0.0.1:1200")
+    rsshub = RsshubSource(configured_rsshub(config))
     store = NewsStore(NewsStore.database_path(ROOT))
     try:
         total_fresh = []
@@ -86,7 +94,7 @@ def main():
         hot_items = []
         if hot_cfg.get("enabled", True):
             collector = HotSource(
-                config.get("rsshubBase") or "http://127.0.0.1:1200",
+                configured_rsshub(config),
                 hot_cfg.get("maxWeibo", 3),
                 hot_cfg.get("maxBilibili", 2),
                 hot_cfg.get("maxRsshub", 2),
