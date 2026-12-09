@@ -50,7 +50,8 @@ class UsageInference:
     def online_devices(self):
         """无参数。读取 Facts 在线设备集合，无法获取事实时返回 None。"""
         try:
-            return {row["id"] for row in facts_client().devices()["devices"] if row.get("online") is True}
+            return {row["id"] for row in facts_client(root=self.root).devices()["devices"]
+                    if row.get("online") is True}
         except RuntimeError:
             return None
 
