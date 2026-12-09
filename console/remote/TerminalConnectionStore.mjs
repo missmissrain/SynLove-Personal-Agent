@@ -1,10 +1,11 @@
 /**
  * 终端管理桥接：从终端服务取清单与管理信息，从 Facts 取设备状态。
  * 参数 project 为主项目根目录，facts 为设备事实客户端；管理凭据来自私有配置。
- * 默认仅允许本机17864接口，请求期限8秒，拒绝重定向和非回环地址。
+ * 管理地址默认读取 ServiceCatalog.channels.terminalAdminURL，请求期限8秒，拒绝重定向和非回环地址。
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { ServiceCatalogProjection } from '../ServiceCatalogProjection.mjs'
 
 export class TerminalConnectionStore {
   /** project 为主项目目录，facts 为只读状态接口。 */
@@ -13,7 +14,9 @@ export class TerminalConnectionStore {
   /** 无参数；读取私有桥接配置，校验管理端点，不向浏览器返回令牌。 */
   read_bridge() {
     const data = JSON.parse(readFileSync(join(this.project, 'config', 'terminalConnection.json'), 'utf8').replace(/^\uFEFF/, ''))
-    const url = new URL(data.adminURL ?? 'http://127.0.0.1:17864')
+    const configured = data.adminURL
+      ?? new ServiceCatalogProjection(this.project).url('channels', 'terminalAdminURL')
+    const url = new URL(configured)
     if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
       url.username || url.password || url.search || url.hash || !['', '/'].includes(url.pathname) ||
       typeof data.adminToken !== 'string' || !data.adminToken) throw new Error('终端管理配置无效')
