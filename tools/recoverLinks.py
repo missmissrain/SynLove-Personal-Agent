@@ -55,7 +55,10 @@ def harness_port() -> int:
         return int(override)
     catalog = ServiceCatalog(root=ROOT)
     value = catalog.get_service("core").get("webURL")
-    return int(split_url(str(value or "")).port or 3080)
+    port = split_url(str(value or "")).port
+    if port is None:
+        raise RuntimeError("ServiceCatalog 未提供 Core Web 端口")
+    return int(port)
 
 
 def inject_base() -> str:

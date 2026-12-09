@@ -57,7 +57,10 @@ def harness_port() -> int:
     if override:
         return int(override)
     value = ServiceCatalog(root=ROOT).get_service("core").get("webURL")
-    return int(split_url(str(value or "")).port or 3080)
+    port = split_url(str(value or "")).port
+    if port is None:
+        raise RuntimeError("ServiceCatalog 未提供 Core Web 端口")
+    return int(port)
 
 _gemma_failures = 0         # Gemma 探活连续失败次数
 _last_outbound_alert = 0.0  # 上次「推送失败」告警时间（1 小时去重）

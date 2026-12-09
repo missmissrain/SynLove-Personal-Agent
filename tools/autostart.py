@@ -37,7 +37,10 @@ def harness_port() -> int:
     if override:
         return int(override)
     value = ServiceCatalog(root=PROJECT_ROOT).get_service("core").get("webURL")
-    return int(split_url(str(value or "")).port or 3080)
+    port = split_url(str(value or "")).port
+    if port is None:
+        raise RuntimeError("ServiceCatalog 未提供 Core Web 端口")
+    return int(port)
 
 
 def port_open(port: int, host: str = "127.0.0.1", timeout: float = 1.5) -> bool:
