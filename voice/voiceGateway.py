@@ -22,10 +22,12 @@ from kernel.transport.HttpRejection import HttpRejection
 class VoiceGateway:
     """提供回环 HTTP 语音入口和健康检查。"""
 
-    def __init__(self, host="127.0.0.1", port=8812, pipeline=None, token=None, activity=None,
+    def __init__(self, host="127.0.0.1", port=None, pipeline=None, token=None, activity=None,
                  initiative=None, proactive=None):
-        """host/port为监听地址；pipeline为流水线，token为鉴权，activity记录占用，initiative提供只读状态。"""
+        """host/port为监听地址，port必须由ServiceCatalog或隔离调用方提供；pipeline为流水线，token为鉴权，activity记录占用，initiative提供只读状态。"""
         self.host = host
+        if port is None:
+            raise ValueError("语音网关端口必须由 ServiceCatalog 或调用方提供")
         self.port = int(port)
         self.pipeline = pipeline or VoicePipeline()
         self.token = token if token is not None else os.environ.get("SYNLOVE_VOICE_GATEWAY_TOKEN", "")

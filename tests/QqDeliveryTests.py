@@ -144,7 +144,7 @@ class QqDeliveryTests(unittest.TestCase):
                 meta_seen.update(envelope.meta)
                 return {"ok": True}
 
-            gateway = GatewayService(root, senders={"qq": sender}, agent=lambda _: "测试").gateway
+            gateway = GatewayService(root, port=0, senders={"qq": sender}, agent=lambda _: "测试").gateway
             gateway.handle_inbound({"channel": "qq", "text": "测试", "meta": {
                 "officialQq": True, "allowWakeupFallback": True, "msgId": "reply-id",
             }})

@@ -26,6 +26,7 @@ from voice.voiceGateway import VoiceGateway  # noqa: E402
 from voice.primaryAgentClient import PrimaryAgentClient  # noqa: E402
 from voice.voicePipeline import VoicePipeline  # noqa: E402
 from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
+from kernel.transport.HttpJson import split_url  # noqa: E402
 from channels.InitiativeExecutor import InitiativeExecutor  # noqa: E402
 from proactive.ProactiveClient import ProactiveClient  # noqa: E402
 
@@ -65,7 +66,9 @@ def main():
     service = GatewayService(ROOT, host=endpoint["host"], port=endpoint["port"],
                              senders=senders, agent=AgentBridge(root=ROOT), notification_config=endpoint)
     initiative = InitiativeExecutor(ROOT, pipeline, service.gateway.relay, proactive=proactive)
-    voice = VoiceGateway(pipeline=pipeline, activity=active, initiative=initiative,
+    voice_endpoint = split_url(audio_router)
+    voice = VoiceGateway(host=voice_endpoint.hostname or endpoint["host"], port=voice_endpoint.port,
+                         pipeline=pipeline, activity=active, initiative=initiative,
                          proactive=proactive)
     threading.Thread(target=voice.serve_forever, daemon=True,
                      name="SynLoveVoiceInMessageService").start()

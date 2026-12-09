@@ -27,10 +27,12 @@ from channels.OfficialQqSender import OfficialQqSender
 class GatewayService:
     """HTTP 入口：/v1/inbound/{channel}、/v1/outbound、/v1/status。"""
 
-    def __init__(self, root, host="127.0.0.1", port=8805, senders=None, agent=None, notification_config=None):
-        """root为主项目Path；senders/agent为注入的发送器与推理入口。"""
+    def __init__(self, root, host="127.0.0.1", port=None, senders=None, agent=None, notification_config=None):
+        """root为主项目Path；port必须由ServiceCatalog或隔离调用方提供；senders/agent为注入的发送器与推理入口。"""
         self.root = Path(root)
         self.host = host
+        if port is None:
+            raise ValueError("消息网关端口必须由 ServiceCatalog 或调用方提供")
         self.port = int(port)
         self.gateway = MessageGateway(root, senders=senders, agent=agent)
         self.channels = ChannelRegistry(root)
