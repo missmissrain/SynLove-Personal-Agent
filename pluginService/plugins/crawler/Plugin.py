@@ -1,12 +1,13 @@
 """功能：crawler 插件唯一业务实现，提供 RSS/Atom 和网页正文。
 实现：抓取统一交给 HttpText；本插件只做动作分发、解析和正文整理。
-注册参数：root 可省略；config 可指定 rsshub（默认本机1200端口）与 timeoutSeconds（20）。
+注册参数：root 可省略；config 可指定 rsshub，未指定时读取 ServiceCatalog.rsshub；timeoutSeconds 默认20。
 """
 import re
 import socket
 import ssl
 from pathlib import Path
 from kernel.transport.HttpText import HttpText
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class Plugin:
@@ -20,7 +21,16 @@ class Plugin:
         """root 保留宿主构造契约；config 为服务端配置，不能从请求 payload 覆盖。"""
         data = config or {}
         self.root = Path(root) if root else Path(__file__).resolve().parents[3]
-        self.rsshub = str(data.get("rsshub") or "http://127.0.0.1:1200").rstrip("/")
+        if data.get("rsshub"):
+            self.rsshub = str(data["rsshub"]).rstrip("/")
+        else:
+            catalog_path = self.root / "config" / "serviceConfig.json"
+            if catalog_path.is_file():
+                catalog = ServiceCatalog(str(catalog_path))
+                self.rsshub = str(catalog.get_service("rsshub")["baseURL"]).rstrip("/")
+            else:
+                port = ServiceCatalog.DEFAULTS["rsshub"]["port"]
+                self.rsshub = f"http://127.0.0.1:{port}"
         self.http = HttpText(data.get("timeoutSeconds") or 20)
 
     def capabilities(self):
