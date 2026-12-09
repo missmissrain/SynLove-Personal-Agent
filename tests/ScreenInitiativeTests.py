@@ -3,6 +3,7 @@
 注册参数无；使用临时配置、假设备、回环管理接口和假模型。
 """
 import json
+import sys
 import tempfile
 import threading
 import time
@@ -15,6 +16,8 @@ from screenInitiative.screenModel import ScreenModel
 from screenInitiative.screenPolicy import ScreenPolicy
 from screenInitiative.screenTerminal import ScreenTerminal
 from presenceState.DeviceStateProbe import DeviceStateProbe
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "terminal-pc"))
 
 
 class ScreenInitiativeTests(unittest.TestCase):

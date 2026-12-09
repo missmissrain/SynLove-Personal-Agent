@@ -16,8 +16,9 @@ class ScreenTerminal:
 
     def __init__(self, root, config, client=None):
         """root/config定位私有管理配置，client为测试传输；不把鉴权配置交给模型。"""
+        self.root = Path(root)
         self.config = config
-        terminal = (root / config["terminalRoot"]).resolve()
+        terminal = (self.root / config["terminalRoot"]).resolve()
         sys.path.insert(0, str(terminal))
         from terminalConnection.client.TerminalApiClient import TerminalApiClient
         self.gateway = TerminalGateway(root, client=client or TerminalApiClient(terminal / config["terminalConfig"]))
