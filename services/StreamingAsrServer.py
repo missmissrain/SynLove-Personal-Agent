@@ -9,7 +9,7 @@
 注册参数（均来自 config/voiceConfig.json 或命令行）：
 - host：监听地址，默认 127.0.0.1；
 - port：监听端口，必须由配置或调用方提供；
-- modelDir：模型目录，默认 G:/SynLove-models/asrStreaming；
+- modelDir：模型目录，必须由配置或调用方提供；
 - threads：解码线程数，默认 2；
 - endpointSilence：句尾静音秒数，默认 1.2。
 
@@ -40,7 +40,9 @@ class StreamingAsrServer:
         if port is None:
             raise ValueError("流式 ASR 端口必须由 voiceConfig 或调用方提供")
         self.port = int(port)
-        self.model_dir = os.path.expandvars(str(model_dir or ""))
+        if not model_dir:
+            raise ValueError("流式 ASR 模型目录必须由 voiceConfig 或调用方提供")
+        self.model_dir = os.path.expandvars(str(model_dir))
         self.threads = int(threads)
         self.endpoint_silence = float(endpoint_silence)
         self.sample_rate = int(sample_rate)
