@@ -110,7 +110,8 @@ def main(argv):
     started = time.time()
     try:
         registry = ServiceCatalog(root=ROOT)
-        cfg = registry.get_service("tts")
+        hub = ModelHub(registry)
+        cfg = hub.service("tts")
         if args.instruction and cfg.get("dialect") != "breeze":
             raise ValueError("--instruction 为 Breeze 扩展；标准服务请在 serviceConfig.json 配置 voice")
         if args.ref_audio:
@@ -119,8 +120,8 @@ def main(argv):
             if ref.stat().st_size > 2 * 1024 * 1024:
                 raise ValueError("参考音频不能超过 2 MiB")
             options["refAudioBase64"] = base64.b64encode(ref.read_bytes()).decode("ascii")
-        ModelHub(registry).ensure_service("tts", args.idle_seconds, args.max_chars)
-        audio, fmt = ServiceClient(cfg).synthesize(args.text, **options)
+        hub.ensure_service("tts", args.idle_seconds, args.max_chars)
+        audio, fmt = hub.client("tts").synthesize(args.text, **options)
         import uuid
         out = ROOT / "runtime" / "tts"
         out.mkdir(parents=True, exist_ok=True)

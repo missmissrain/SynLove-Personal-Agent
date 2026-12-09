@@ -30,9 +30,12 @@ class ModelHub:
             raise ValueError("模型服务配置不是对象：" + name)
         return cfg
 
-    def client(self, name):
-        """name 为模型服务名；返回统一 HTTP/凭据客户端。"""
-        return self.client_factory(self.service(name))
+    def client(self, name, overrides=None):
+        """name 为模型服务名；overrides 为本次请求的非持久化参数覆盖；返回统一客户端。"""
+        config = dict(self.service(name))
+        if overrides:
+            config.update(dict(overrides))
+        return self.client_factory(config)
 
     def lifecycle(self, name):
         """name 为 tts/asr/llm；返回统一本机生命周期对象，external 不会本地拉起。"""

@@ -32,6 +32,12 @@ class ModelHubTests(unittest.TestCase):
         self.assertEqual(self.hub.client("asr").config["model"], "asr-model")
         self.assertEqual(self.registry.get_service.call_count, 3)
 
+    def test_client_override_is_request_scoped(self):
+        """本次请求的模型覆盖只进入新客户端，不修改统一目录配置。"""
+        client = self.hub.client("asr", {"model": "temporary-model"})
+        self.assertEqual(client.config["model"], "temporary-model")
+        self.assertEqual(self.hub.client("asr").config["model"], "asr-model")
+
     def test_snapshot_is_redacted_and_unknown_is_rejected(self):
         """快照不含地址/密钥，未知服务不会绕过模型目录。"""
         snapshot = self.hub.snapshot()

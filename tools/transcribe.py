@@ -40,11 +40,10 @@ def main(argv):
     started = time.time()
     try:
         registry = ServiceCatalog(root=ROOT)
-        cfg = registry.get_service("asr")
-        if args.model:
-            cfg["model"] = args.model
-        ModelHub(registry).ensure_service("asr", args.idle_seconds, model=args.model)
-        data = ServiceClient(cfg).transcribe(path, args.language)
+        hub = ModelHub(registry)
+        hub.service("asr")
+        hub.ensure_service("asr", args.idle_seconds, model=args.model)
+        data = hub.client("asr", {"model": args.model} if args.model else None).transcribe(path, args.language)
     except (TimeoutError, OSError, ValueError, RuntimeError) as error:
         print(f"转写失败：{error}（日志 {LOG}）")
         return 1
