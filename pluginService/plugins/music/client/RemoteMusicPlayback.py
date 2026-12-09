@@ -45,7 +45,7 @@ class RemoteMusicPlayback(MusicQueue):
     def _pick_terminal(self):
         """无参数；只在本机/大黄蜂等真实终端里选在线且支持 music.play 的设备，服务器本体不参与播放。"""
         try:
-            data = facts_client().devices()
+            data = facts_client(root=self.root).devices()
         except RuntimeError:
             return None
         for device in (data.get("devices") or []):

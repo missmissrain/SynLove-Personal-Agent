@@ -34,7 +34,7 @@ class TerminalProbe:
     def _devices(self):
         """无参数。读取 Facts 设备快照，失败时返回明确的未知结论。"""
         try:
-            rows = facts_client().devices()["devices"]
+            rows = facts_client(root=self.root).devices()["devices"]
             devices = {row["id"]: row for row in rows if type(row.get("online")) is bool}
         except Exception as error:
             return ProbeResult("terminal-devices", "终端设备在线", False,

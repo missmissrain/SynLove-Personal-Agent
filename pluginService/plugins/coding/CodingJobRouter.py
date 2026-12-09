@@ -43,7 +43,7 @@ class CodingJobRouter:
         device = self.settings.get("primaryDevice", "tianxuanLaptop")
         if device == "server":
             return None
-        rows = facts_client().devices()["devices"]
+        rows = facts_client(root=getattr(self, "root", None)).devices()["devices"]
         found = next((row for row in rows if row.get("id") == device), {})
         online = found.get("online")
         if type(online) is not bool:

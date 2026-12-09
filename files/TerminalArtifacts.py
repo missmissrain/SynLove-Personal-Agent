@@ -137,5 +137,5 @@ class TerminalArtifacts:
         repo = self.terminal.ensure_importable()
         from fileTransfer.DeviceFileService import DeviceFileService
         service = DeviceFileService(None, self.gateway.client(), relay_root=repo,
-                                    device_facts=lambda: facts_client().devices())
+                                    device_facts=lambda: facts_client(root=self.terminal.root).devices())
         return service.transfer_file(device, path, "local", str(target), expected_size=size, expected_sha256=digest)
