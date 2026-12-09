@@ -37,6 +37,7 @@ import { PersonaStore } from './PersonaStore.mjs'
 import { AgentReasoningStore } from './AgentReasoningStore.mjs'
 import { SelfIterationStore } from './SelfIterationStore.mjs'
 import { AvatarActionRegistry } from './avatar/AvatarActionRegistry.mjs'
+import { ServiceCatalogProjection } from './ServiceCatalogProjection.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PROJECT = resolve(HERE, '..')
@@ -49,24 +50,13 @@ const self_iteration = new SelfIterationStore(() => dashboard.endpoint('proactiv
 const avatar_actions = new AvatarActionRegistry(PROJECT)
 const BACKEND_SERVICE_CONFIG = join(CONFIG, 'backendService.json')
 const SERVICE_CATALOG_CONFIG = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
+const service_catalog = new ServiceCatalogProjection(PROJECT)
 
-/** 从 ServiceCatalog 配置投影控制台所需的少量端点，不维护第二份服务登记。 */
-function catalog_service(name) {
-  const data = read_json(SERVICE_CATALOG_CONFIG, {})
-  return data.services?.[name] ?? {}
-}
-
-/** name 为已登记服务；读取目录端点并允许隔离回归显式覆盖。 */
-function catalog_url(name, field, fallback) {
-  return process.env[`SYNLOVE_${name.toUpperCase()}_${field.toUpperCase()}`]
-    ?? catalog_service(name)[field]
-    ?? fallback
-}
-
-const core_web_url = () => catalog_url('core', 'webURL', 'http://127.0.0.1:3080')
+/** 读取 Core Harness 地址，不维护第二份固定端口登记。 */
+const core_web_url = () => service_catalog.url('core', 'webURL')
 const weixin_admin_url = () => process.env.DSH_WEIXIN_INJECT_URL
   ?? (process.env.DSH_WEIXIN_INJECT_PORT ? `http://127.0.0.1:${process.env.DSH_WEIXIN_INJECT_PORT}` : null)
-  ?? catalog_url('channels', 'weixinAdminURL', 'http://127.0.0.1:3081')
+  ?? service_catalog.url('channels', 'weixinAdminURL')
 RelayTrust.configure_trust(PROJECT)
 const service_proxy = new ServiceProxy(PROJECT)
 const DSH_HOME = process.env.DSH_HOME ?? join(RUNTIME, 'dsh')
