@@ -1,5 +1,5 @@
 """Core 的 Harness 启动装配，负责 Node 入口、附加配置与子进程环境。
-参数 root 为安装根，inject_port 为注入口，web_port 为网页端口（默认 3080），manager 可注入共享进程管理器。
+参数 root 为安装根，inject_port 为注入口，web_port 为网页端口，manager 可注入共享进程管理器。
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from remoteControl.RemoteControlRegistration import RemoteControlRegistration
 class HarnessRuntime:
     """组装并启动单个 Harness 进程。"""
 
-    def __init__(self, root, inject_port, manager=None, *, web_port=3080):
+    def __init__(self, root, inject_port, manager=None, *, web_port):
         """root 决定配置位置，inject_port 是调试端口，web_port 是网页端口，manager 管理进程句柄。"""
         self.root = root
         self.backend = root / "backend"

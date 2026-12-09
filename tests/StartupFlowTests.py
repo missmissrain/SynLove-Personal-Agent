@@ -117,7 +117,7 @@ class StartupFlowTests(unittest.TestCase):
                 f'{bridge_script} # video\r\n          - "video"\r\n'.encode(),
             )
             self.assertEqual(profile.read_bytes(), expected)
-            HarnessRuntime(root, 3081, manager=manager).start({})
+            HarnessRuntime(root, 3081, manager=manager, web_port=31980).start({})
             self.assertEqual(profile.read_bytes(), expected)
             self.assertEqual(Path(spec.cwd), root / "backend")
             self.assertEqual(spec.env["DSH_WEIXIN_INJECT_PORT"], "3081")
@@ -153,7 +153,7 @@ class StartupFlowTests(unittest.TestCase):
             entry.parent.mkdir(parents=True)
             entry.write_text("require('node:net').createServer().listen(0, '127.0.0.1', "
                              "function () { console.log(this.address().port) })", encoding="utf-8")
-            runtime = HarnessRuntime(root, 0)
+            runtime = HarnessRuntime(root, 0, web_port=0)
             with patch.dict("os.environ", {"CONSOLE_NODE": node}), \
                  patch("coreService.HarnessRuntime.RemoteControlRegistration") as registration:
                 registration.return_value.build_patch.return_value = root / "fixture.json"
