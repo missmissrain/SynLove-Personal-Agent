@@ -51,14 +51,7 @@ class RehearsalJournal:
 
     def steps(self, task_id):
         """task_id为任务；返回进度条数。"""
-        path = self.root / "runtime" / "agentTasks" / "progress" / (str(task_id) + ".jsonl")
-        if not path.is_file():
-            return 0
-        try:
-            return sum(1 for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
-                       if line.strip().startswith("{"))
-        except Exception:
-            return 0
+        return self.tasks.progress_count(task_id)
 
     def skills_since(self, since_ts):
         """since_ts为秒级时间；返回此后更新过的预演 skill 目录名。"""

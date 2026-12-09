@@ -138,16 +138,20 @@ class ServiceHost:
         """query 为已解析查询参数；Core 只读接口返回固定任务查询结果，不接受数据库路径或 SQL。"""
         from coreService.storage.TaskStoreRepository import TaskStoreRepository
         operation = query.get("operation", [""])[0]
-        if operation not in ("active_count", "find_by_origin", "recent_requests", "updated_between"):
+        if operation not in ("active_count", "find_by_origin", "recent_requests", "updated_between", "progress_count"):
             raise ValueError("未知任务查询")
         path = self.root / "runtime" / "agentTasks" / "taskStore.sqlite"
         if not path.is_file():
-            return 0 if operation == "active_count" else None if operation == "find_by_origin" else []
+            if operation in ("active_count", "progress_count"):
+                return 0
+            return None if operation == "find_by_origin" else []
         repo = TaskStoreRepository(path)
         if operation == "active_count":
             return repo.active_count()
         if operation == "find_by_origin":
             return repo.find_by_origin(query.get("delivery", [""])[0])
+        if operation == "progress_count":
+            return repo.progress_count(query.get("task_id", [""])[0])
         since = int(query.get("since", [0])[0])
         if operation == "recent_requests":
             return repo.recent_requests(since, int(query.get("limit", [400])[0]))

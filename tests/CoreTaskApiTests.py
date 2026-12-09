@@ -36,6 +36,9 @@ class CoreTaskApiTests(unittest.TestCase):
             db.executemany('INSERT INTO agentTasks VALUES(?,?,?,?,?,?,?,?,?,?)', [
                 ('old', 'succeeded', 'delivery:abc', '旧任务', 100, '', '', '', 100, ''),
                 ('new', 'running', 'delivery:abc', '新任务', 200, '结果', '', '', 200, '步骤')])
+        progress = self.path.parent / 'progress' / 'new.jsonl'
+        progress.parent.mkdir(parents=True)
+        progress.write_text('{"text":"第一步"}\n无效行\n{"text":"第二步"}\n', encoding='utf-8')
         self.before = hashlib.sha256(self.path.read_bytes()).hexdigest()
         config = self.root / 'ServiceConfig.json'
         config.write_text(json.dumps({'version': 1, 'services': {'core': {
@@ -67,7 +70,7 @@ class CoreTaskApiTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_all_queries_preserve_fields_and_limits(self):
-        """无参数；四种客户端查询经真实 HTTP 保持原字段、类型和数量上限。"""
+        """无参数；五种客户端查询经真实 HTTP 保持原字段、类型和数量上限。"""
         self.assertEqual(self.client.active_count(), 1)
         self.assertEqual(self.client.find_by_origin('abc'), ('new', 'running'))
         self.assertIsNone(self.client.find_by_origin('missing'))
@@ -75,6 +78,8 @@ class CoreTaskApiTests(unittest.TestCase):
         rows = self.client.updated_between(150, 250)
         self.assertEqual([row['id'] for row in rows], ['new'])
         self.assertEqual(rows[0]['progress'], '步骤')
+        self.assertEqual(self.client.progress_count('new'), 2)
+        self.assertEqual(self.client.progress_count('missing'), 0)
 
     def test_missing_database_is_empty_without_creation(self):
         """无参数；尚未产生任务时 Core 返回空结果，查询不新建任务库。"""
@@ -83,6 +88,7 @@ class CoreTaskApiTests(unittest.TestCase):
         self.assertIsNone(self.client.find_by_origin('abc'))
         self.assertEqual(self.client.recent_requests(0), [])
         self.assertEqual(self.client.updated_between(0, 100), [])
+        self.assertEqual(self.client.progress_count('new'), 0)
         self.assertFalse(self.path.exists())
 
     def test_wrong_auth_is_rejected(self):
@@ -117,7 +123,9 @@ class CoreTaskApiTests(unittest.TestCase):
         settings = caller / 'Settings.json'
         settings.write_text('{}', encoding='utf-8')
         self.assertTrue(NightlyMaintenance(caller, settings).busy_state())
-        self.assertEqual(RehearsalJournal(caller, {}).find_task('abc'), ('new', 'running'))
+        journal = RehearsalJournal(caller, {})
+        self.assertEqual(journal.find_task('abc'), ('new', 'running'))
+        self.assertEqual(journal.steps('new'), 2)
         rows = UsageInference(caller, {}).task_texts(10 ** 9)
         self.assertEqual([row[0] for row in rows], [200, 100])
         self.assertIn('新任务', rows[0][1])

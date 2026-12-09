@@ -55,3 +55,16 @@ class TaskStoreRepository(Repository):
             "WHERE updated >= ? AND updated < ? ORDER BY updated LIMIT ?",
             (int(since_ms), int(until_ms), limit),
         )
+
+    def progress_count(self, task_id):
+        """task_id 为 Core 任务编号；返回该任务保留的中间进度记录条数。"""
+        if not task_id:
+            return 0
+        path = self.database.path.parent / "progress" / (str(task_id) + ".jsonl")
+        if not path.is_file():
+            return 0
+        try:
+            return sum(1 for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
+                       if line.strip().startswith("{"))
+        except OSError:
+            return 0

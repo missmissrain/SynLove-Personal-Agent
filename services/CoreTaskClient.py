@@ -43,3 +43,7 @@ class CoreTaskClient:
     def updated_between(self, since_ms, until_ms, limit=1000):
         """since_ms/until_ms 为更新时间窗口，limit 为上限；返回任务摘要列表。"""
         return self._query("updated_between", since=since_ms, until=until_ms, limit=limit)
+
+    def progress_count(self, task_id):
+        """task_id 为 Core 任务编号；返回任务中间进度记录条数。"""
+        return int(self._query("progress_count", task_id=task_id))
