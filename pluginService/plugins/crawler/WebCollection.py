@@ -19,8 +19,8 @@ class WebCollection:
             raise RuntimeError("页面没有可提取正文")
         if summarize:
             from kernel.registry.ServiceCatalog import ServiceCatalog
-            from services.ServiceClient import ServiceClient
-            reply = ServiceClient(ServiceCatalog(root=self.root).get_service("llm")).chat({"messages": [
+            from services.ModelHub import ModelHub
+            reply = ModelHub(ServiceCatalog(root=self.root)).client("llm").chat({"messages": [
                 {"role": "system", "content": (Path(__file__).parent / "prompts" / "WebCollectionSummary.md").read_text(encoding="utf-8")},
                 {"role": "user", "content": "页面地址：" + url + "\n标题：" + title + "\n正文资料：\n" + text}],
                 "max_tokens": 1500})

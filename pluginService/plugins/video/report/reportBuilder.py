@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ServiceClient import ServiceClient
+from services.ModelHub import ModelHub
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -29,7 +29,7 @@ class reportBuilder:
     def __init__(self, config, out_dir, root=None):
         """config：顶层配置；out_dir：报表目录；root：视频项目根。"""
         registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()
-        self.client = ServiceClient(registry.get_service("llm"))
+        self.client = ModelHub(registry).client("llm")
         self.model = self.client.config["model"]
         self.out_dir = Path(out_dir)
 
