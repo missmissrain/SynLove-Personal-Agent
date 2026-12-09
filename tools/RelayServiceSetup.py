@@ -189,7 +189,7 @@ class RelayServiceSetup:
 
     def raise_timeouts(self, server_config):
         """server_config 为 VPS 配置；备份后增大 Hub 和本机等待，不声称修改远端节点。"""
-        client_cfg = ServiceCatalog().get_service("llm")
+        client_cfg = ServiceCatalog(root=self.root).get_service("llm")
         # Hub 重启会丢失其内存任务；先确认没有未终结任务，避免打断远端执行。
         for status in ("queued", "assigned", "running"):
             data, _ = ServiceClient(client_cfg).request("/tasks?status=" + status + "&limit=1")

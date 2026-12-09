@@ -18,7 +18,7 @@ class RunCoreService:
         """无参数；按既有服务注册表解析环境与鉴权，运行唯一core宿主。"""
         from kernel.registry.ServiceCatalog import ServiceCatalog
         from microServices.ServiceHost import ServiceHost
-        registry = ServiceCatalog()
+        registry = ServiceCatalog(root=ROOT)
         env = dict(os.environ)
         registry.apply_environment(env)
         os.environ.update(env)

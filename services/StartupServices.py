@@ -47,7 +47,7 @@ class StartupServices:
         from kernel.registry.ServiceCatalog import ServiceCatalog
         from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
         import start_stack
-        registry = ServiceCatalog()
+        registry = ServiceCatalog(root=self.root)
         manager = ServiceManager(self.root, registry)
         runtime = self.root / "runtime"
         lock = ServiceLease(runtime / "optional-startup.lock")
