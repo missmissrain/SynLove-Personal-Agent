@@ -2,7 +2,7 @@
 
 功能：读取 config/voiceConfig.json 中的流式 ASR 配置，加载模型并阻塞运行 WebSocket 服务。
 注册参数：无（全部来自配置或环境变量）。
-默认：127.0.0.1:10095，模型目录 G:/SynLove-models/asrStreaming。
+端口与模型目录必须由 config/voiceConfig.json 提供。
 """
 
 import json
@@ -32,12 +32,18 @@ def load_config(root):
 if __name__ == "__main__":
     project = Path(__file__).resolve().parents[1]
     voice = load_config(project)
+    port = voice.get("asrStreamingPort")
+    if port is None:
+        raise SystemExit("voiceConfig.json 未登记 asrStreamingPort")
+    host = voice.get("asrStreamingHost")
+    if not host:
+        raise SystemExit("voiceConfig.json 未登记 asrStreamingHost")
     relative_model = os.path.expandvars(voice.get("asrStreamingModel") or "")
     if relative_model and not os.path.isabs(relative_model):
         relative_model = str((project / relative_model).resolve())
     server = StreamingAsrServer(
-        host=voice.get("asrStreamingHost", "127.0.0.1"),
-        port=int(voice.get("asrStreamingPort", 10095)),
+        host=host,
+        port=int(port),
         model_dir=relative_model,
         threads=int(voice.get("asrStreamingThreads", 2)),
         endpoint_silence=float(voice.get("asrStreamingEndpointSilence", 1.2)),
