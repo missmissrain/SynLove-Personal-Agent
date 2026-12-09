@@ -50,6 +50,11 @@ TUNING_FILE = PROJECT_ROOT / "config" / "harnessTuning.json"
 GPU_RESOURCES = GpuResourceManager(PROJECT_ROOT)
 
 
+def service_catalog():
+    """无参数；读取启动器所属项目根的服务目录。"""
+    return ServiceCatalog(root=PROJECT_ROOT)
+
+
 def load_tuning() -> dict:
     """读协议/推理调节开关，文件缺失时返回空 dict（= 不改默认行为）。"""
     try:
@@ -259,7 +264,7 @@ def load_console_env(env: dict[str, str]) -> list[str]:
 
 def apply_environment(config: dict, env: dict[str, str]) -> None:
     """把 JSON 中的**地址**注入子进程环境；密钥走托管凭据文件，不再进环境变量。"""
-    registry = ServiceCatalog()
+    registry = service_catalog()
     registry.apply_model_config(config)
     registry.apply_environment(env)
     for provider in config.get("providers", {}).values():
@@ -487,7 +492,7 @@ def ensure_opencode_server(env: dict[str, str]) -> str:
     脱离 server 时 `opencode run -s <会话>`（含 --fork）会无限阻塞、不返回；
     经 server（--attach）后同样的续会话调用约 15 秒返回。这里开机即拉起，避免模型踩坑。
     """
-    cfg = ServiceCatalog().get_service("opencode")
+    cfg = service_catalog().get_service("opencode")
     if cfg["management"] != "managed":
         return cfg["management"]
     if opencode_modern():
@@ -532,7 +537,7 @@ def ensure_gemma_server(env: dict[str, str]) -> str:
     避免用云端模型时白白吃显存。首次加载模型要几十秒，这里最多等 180 秒。
     """
     global GEMMA_SERVER_PORT
-    registry = ServiceCatalog()
+    registry = service_catalog()
     cfg = registry.get_service("llm")
     registry.apply_environment(env)
     if cfg["management"] == "external":
@@ -696,7 +701,7 @@ def verify_harness_source() -> None:
 LOCK_FILE = Path(os.environ.get("DSH_STACK_LOCK") or (PROJECT_ROOT / "runtime" / "stack.lock.v3"))
 def catalog_port(service: str, field: str, fallback: int) -> int:
     """service/field 为服务目录字段；无环境覆盖时返回登记 URL 的端口。"""
-    value = ServiceCatalog().get_service(service).get(field)
+    value = service_catalog().get_service(service).get(field)
     parsed = split_url(str(value or ""))
     return int(parsed.port or fallback)
 
@@ -855,7 +860,7 @@ def wait_harness_ready(process, seconds: int = 120, startup=None) -> bool:
 
 def main() -> int:
     """从 JSON 加载配置、注入环境并同步 settings，然后启动后台服务。"""
-    core = ServiceCatalog().get_service("core")
+    core = service_catalog().get_service("core")
     if core["management"] == "external":
         from microServices.ServiceManager import ServiceManager
         ServiceManager(PROJECT_ROOT).ensure_service("core")
@@ -873,8 +878,8 @@ def main() -> int:
         env = os.environ.copy()
         apply_environment(config, env)
         load_console_env(env)
-        ServiceCatalog().apply_environment(env)
-        ServiceCatalog().apply_model_config(config, env)
+        service_catalog().apply_environment(env)
+        service_catalog().apply_model_config(config, env)
         startup.record_stage("ensure_services")
         pid = StartupServices(PROJECT_ROOT).detach_start(env)
         print("optional_services_pid=" + str(pid))
@@ -896,8 +901,8 @@ def main() -> int:
     remember_python_for_console()
     console_keys = load_console_env(env)
     # 控制台环境只提供密钥等补充项；端点和生命周期仍由注册表统一决定。
-    ServiceCatalog().apply_environment(env)
-    ServiceCatalog().apply_model_config(config, env)
+    service_catalog().apply_environment(env)
+    service_catalog().apply_model_config(config, env)
     if console_keys:
         print("console_env_applied=" + ",".join(console_keys))
     sync_settings(config)
@@ -912,7 +917,7 @@ def main() -> int:
     startup.record_stage("config_ready")
     # 云端对话不等待本地显存。仅当默认对话确实使用本地模型时同步准备LLM；
     # 记忆维护等低频本地推理由Harness既有按需机制处理。
-    llm = ServiceCatalog().get_service("llm")
+    llm = service_catalog().get_service("llm")
     if (llm["management"] == "managed" and
             config.get("defaultModel", {}).get("provider") == llm.get("provider", "gemma-local")):
         print("llm=" + ensure_gemma_server(env))
