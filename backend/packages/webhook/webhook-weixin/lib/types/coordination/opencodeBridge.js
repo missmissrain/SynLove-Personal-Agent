@@ -91,10 +91,12 @@ export class OpencodeBridge {
     pending = new Map();
     approvals = new Map();
     chain;
-    constructor(store, push, server_url = process.env.OPENCODE_SERVER_URL ?? 'http://127.0.0.1:4096', workspace = process.env.DSH_OPENCODE_WORKSPACE ?? DEFAULT_WORKSPACE){
+    constructor(store, push, server_url, workspace = process.env.DSH_OPENCODE_WORKSPACE ?? DEFAULT_WORKSPACE){
         this.store = store;
         this.push = push;
-        this.server_url = server_url;
+        this.server_url = server_url ?? process.env.OPENCODE_SERVER_URL ?? '';
+        if (!this.server_url)
+            throw new Error('OpenCode 服务地址未由 ServiceCatalog 注入');
         this.workspace = workspace;
         const configured = process.env.DSH_OPENCODE_MODEL_CHAIN;
         this.chain = configured !== undefined && configured.trim() !== '' ? configured.split(',').map((item)=>item.trim()).filter(Boolean) : DEFAULT_MODEL_CHAIN;

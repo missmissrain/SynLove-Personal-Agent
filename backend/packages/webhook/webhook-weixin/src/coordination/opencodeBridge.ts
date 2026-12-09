@@ -129,6 +129,7 @@ interface PendingTask {
 
 /** 微信遥控 opencode 的桥。 */
 export class OpencodeBridge {
+  private readonly server_url: string
   private readonly tasks = new Map<string, RunningTask>()
   /** 等用户确认"切火山"的挂起任务。 */
   private readonly pending = new Map<string, PendingTask>()
@@ -140,9 +141,11 @@ export class OpencodeBridge {
   constructor(
     private readonly store: any,
     private readonly push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>,
-    private readonly server_url: string = process.env.OPENCODE_SERVER_URL ?? 'http://127.0.0.1:4096',
+    server_url?: string,
     private readonly workspace: string = process.env.DSH_OPENCODE_WORKSPACE ?? DEFAULT_WORKSPACE,
   ) {
+    this.server_url = server_url ?? process.env.OPENCODE_SERVER_URL ?? ''
+    if (!this.server_url) throw new Error('OpenCode 服务地址未由 ServiceCatalog 注入')
     const configured = process.env.DSH_OPENCODE_MODEL_CHAIN
     this.chain = configured !== undefined && configured.trim() !== ''
       ? configured.split(',').map(item => item.trim()).filter(Boolean)
