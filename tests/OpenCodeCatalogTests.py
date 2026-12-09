@@ -23,7 +23,7 @@ class OpenCodeCatalogTests(unittest.TestCase):
         runner = OpenAiAdapter.OpenAiAdapter.run_cli
         with patch.object(OpenAiAdapter, "ServiceCatalog", catalog), \
              patch.object(OpenAiAdapter, "OpenAiAdapter", adapter), \
-             patch.object(sys, "argv", ["OpenAiAdapter"]):
+             patch.object(sys, "argv", ["OpenAiAdapter", "--port", "19495"]):
             runner()
         self.assertEqual(adapter.call_args.args[2], "http://127.0.0.1:19496")
         adapter.return_value.serve_forever.assert_called_once_with()
@@ -34,7 +34,7 @@ class OpenCodeCatalogTests(unittest.TestCase):
         adapter = MagicMock()
         runner = OpenAiAdapter.OpenAiAdapter.run_cli
         with patch.object(OpenAiAdapter, "OpenAiAdapter", adapter), \
-             patch.object(sys, "argv", ["OpenAiAdapter", "--upstream", "http://127.0.0.1:19497"]):
+             patch.object(sys, "argv", ["OpenAiAdapter", "--port", "19495", "--upstream", "http://127.0.0.1:19497"]):
             runner()
         self.assertEqual(adapter.call_args.args[2], "http://127.0.0.1:19497")
 

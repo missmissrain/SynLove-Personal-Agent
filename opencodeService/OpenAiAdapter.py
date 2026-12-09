@@ -2,7 +2,7 @@
 功能：把 OpenCode 会话 API 适配为 OpenAI Chat Completions 与 Responses API。
 实现：提供 /v1/models、/v1/chat/completions、/v1/responses；Responses 支持 JSON 与 SSE 文本流。
       仅接受本地/隧道请求；不把上游异常、凭据或完整内部响应泄露给调用方。
-注册参数：host 默认 127.0.0.1；port 默认 4097；upstream 必须由 CLI 或 ServiceCatalog 注入。
+注册参数：host 默认 127.0.0.1；CLI 的 port 必须显式传入；upstream 由 CLI 或 ServiceCatalog 注入。
 """
 
 import argparse
@@ -277,7 +277,7 @@ class OpenAiAdapter:
         """无参数；解析启动参数并运行适配器。"""
         parser = argparse.ArgumentParser()
         parser.add_argument("--host", default="127.0.0.1")
-        parser.add_argument("--port", type=int, default=4097)
+        parser.add_argument("--port", type=int, required=True)
         parser.add_argument("--upstream", help="显式覆盖 OpenCode 上游地址")
         args = parser.parse_args()
         upstream = args.upstream
