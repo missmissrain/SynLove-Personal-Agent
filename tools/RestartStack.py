@@ -30,9 +30,6 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "runtime"
 LOG_PATH = RUNTIME / "restart-stack.log"
 PAUSE_MARKER = RUNTIME / "guardian.pause"
-PORTS = (3080, 3081)
-
-
 def backend_ports() -> tuple[int, int]:
     """无参数；读取 Core Web 与 Channels 注入口端口，环境变量可显式覆盖。"""
     catalog = ServiceCatalog(root=ROOT)
