@@ -17,8 +17,6 @@ from kernel.transport.HttpJson import split_url
 class ServiceCatalog:
     """端口与健康信息的唯一查询入口；不启动进程、不探活。"""
 
-    STREAMING_ASR_DEFAULT_URL = "ws://127.0.0.1:10095"
-
     DEFAULTS = {
         "core": {"port": 8790, "timeoutSeconds": 240,
                  "webURL": "http://127.0.0.1:3080",
