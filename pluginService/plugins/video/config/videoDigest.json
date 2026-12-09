@@ -7,7 +7,6 @@
     "idleSeconds": 60
   },
   "whisper": {
-    "port": 8081,
     "model": "small",
     "language": "zh",
     "idleSeconds": 120

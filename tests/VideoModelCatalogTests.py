@@ -18,6 +18,7 @@ class VideoModelCatalogTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[1] / "pluginService/plugins/video/config/videoDigest.json"
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertNotIn("endpoint", data.get("gemma", {}))
+        self.assertNotIn("port", data.get("whisper", {}))
 
     def test_vision_describer_uses_model_hub_client(self):
         """验证视觉描述器从 ModelHub 获取客户端和模型。"""
