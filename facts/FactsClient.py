@@ -6,14 +6,20 @@
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import encode_json, decode_json
 from kernel.transport.ServiceTransport import ServiceTransport
+from pathlib import Path
 
 
 class FactsClient:
     """与事实服务通信的唯一入口。"""
 
-    def __init__(self, base_url=None, timeout=None):
-        """base_url为显式源站（测试或旧配置）；timeout为秒，默认只消费目录不自备地址表。"""
-        cfg = ServiceCatalog().get_service('facts') if base_url is None else {
+    def __init__(self, base_url=None, timeout=None, root=None):
+        """base_url为显式源站；timeout为秒；root为项目根，用于读取该根的ServiceCatalog。"""
+        if base_url is None:
+            config = Path(root) / "config" / "serviceConfig.json" if root else None
+            registry = ServiceCatalog(str(config)) if config and config.is_file() else ServiceCatalog()
+            cfg = registry.get_service('facts')
+        else:
+            cfg = {
             'baseURL': base_url, 'timeoutSeconds': 3.0}
         cfg = {**cfg, 'baseURL': cfg['baseURL'].rstrip('/').removesuffix('/v1')}
         if timeout is not None:
@@ -101,9 +107,9 @@ class FactsClient:
 _SHARED = {}
 
 
-def facts_client(base_url=None):
-    """base_url为可选覆盖；返回进程内共享客户端，避免每次请求都新建连接。"""
-    key = base_url or "default"
+def facts_client(base_url=None, root=None):
+    """base_url/root为可选覆盖；返回进程内共享客户端，避免每次请求都新建连接。"""
+    key = (base_url or "default") + "|" + str(root or "")
     if key not in _SHARED:
-        _SHARED[key] = FactsClient(base_url)
+        _SHARED[key] = FactsClient(base_url, root=root)
     return _SHARED[key]

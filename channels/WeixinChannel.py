@@ -12,7 +12,7 @@ class WeixinChannel:
 
     def __init__(self, root):
         """root为主项目根目录标识；只装配HTTP事实客户端，删除旧数据库路径参数。"""
-        self.facts = FactsClient()
+        self.facts = FactsClient(root=root)
 
     def snapshot(self):
         """无参数；读取 Facts 服务中的微信通道快照。"""

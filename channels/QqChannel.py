@@ -12,7 +12,7 @@ class QqChannel:
 
     def __init__(self, root):
         """root为主项目根目录标识；只装配HTTP事实客户端，不保留旧队列/租约路径参数。"""
-        self.facts = FactsClient()
+        self.facts = FactsClient(root=root)
 
     def gateway(self):
         """无参数；返回 Facts 中的 QQ 网关租约状态。"""
