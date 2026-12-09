@@ -44,7 +44,8 @@ class ProactiveDashboardTests(unittest.TestCase):
                            'console.log(JSON.stringify(await store.proactive_tasks()))')
                 result = ProcessManager(root).run(['node', '--input-type=module', '-e', script, str(root),
                     'http://127.0.0.1:%d/v1' % service.server.server_port], timeout=10, check=True)
-                rows = json.loads(result.stdout.decode('utf-8'))
+                payload = json.loads(result.stdout.decode('utf-8'))
+                rows = payload['rows']
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0]['status'], 'Disabled')
                 self.assertEqual(rows[0]['rule'], '每天 03:30')
