@@ -75,7 +75,7 @@ class videoPipeline:
             frames_list = sampler.sample(video_path, frames)
         except Exception as error:  # noqa: BLE001
             print(f"[抽帧] 失败：{type(error).__name__}: {error}", flush=True)
-        describer = VisionDescriber(self.config.get("gemma", {}))
+        describer = VisionDescriber(self.config.get("gemma", {}), root=self.root)
         sheet_builder = ContactSheetBuilder(
             self.media_dir / "sheets",
             int(self.config.get("perSheet", 4)),
@@ -103,7 +103,7 @@ class videoPipeline:
             "video": video_path,
             "sheets": sheet_notes,
         }
-        builder = reportBuilder(self.config, self.report_dir)
+        builder = reportBuilder(self.config, self.report_dir, root=self.root)
         md_path, summary = builder.build(meta, asr, described)
         print(f"[完成] 总用时 {time.time() - started:.1f}s → {md_path}", flush=True)
         return md_path, summary

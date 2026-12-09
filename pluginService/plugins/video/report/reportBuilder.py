@@ -26,9 +26,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 class reportBuilder:
     """生成 Markdown 报表。"""
 
-    def __init__(self, config, out_dir):
-        """config：顶层配置；out_dir：报表目录。"""
-        self.client = ServiceClient(ServiceCatalog().get_service("llm"))
+    def __init__(self, config, out_dir, root=None):
+        """config：顶层配置；out_dir：报表目录；root：视频项目根。"""
+        registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()
+        self.client = ServiceClient(registry.get_service("llm"))
         self.model = self.client.config["model"]
         self.out_dir = Path(out_dir)
 

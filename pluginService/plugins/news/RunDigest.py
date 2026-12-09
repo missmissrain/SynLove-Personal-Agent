@@ -111,7 +111,7 @@ def main():
 
         title = ""
         if total_fresh:
-            title = GemmaFilter(config.get("gemma")).run(
+            title = GemmaFilter(config.get("gemma"), root=ROOT).run(
                 total_fresh,
                 config.get("interest"),
                 int(config.get("maxItems", 3)),

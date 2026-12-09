@@ -11,9 +11,10 @@ from services.ModelHub import ModelHub
 class VisionDescriber:
     """对拼图逐张调用本机 Gemma，解析出每格的画面描述。"""
 
-    def __init__(self, config):
+    def __init__(self, config, root=None):
         """config：gemma 段。"""
-        self.client = ModelHub().client("llm")
+        from kernel.registry.ServiceCatalog import ServiceCatalog
+        self.client = ModelHub(ServiceCatalog(root=root) if root is not None else None).client("llm")
         self.model = self.client.config["model"]
 
     def _ask(self, prompt, image_path):

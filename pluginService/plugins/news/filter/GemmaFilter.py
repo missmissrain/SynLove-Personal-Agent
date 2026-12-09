@@ -20,12 +20,13 @@ from pathlib import Path
 class GemmaFilter:
     """用本机 Gemma 做"挑几条 + 改写成一条消息"。"""
 
-    def __init__(self, gemma_config):
-        """gemma_config：配置里的 gemma 段（endpoint/model/timeoutSeconds）。"""
+    def __init__(self, gemma_config, root=None):
+        """gemma_config：配置里的 gemma 段（endpoint/model/timeoutSeconds）；root为插件项目根。"""
         self.model = gemma_config["model"]
         from kernel.registry.ServiceCatalog import ServiceCatalog
         from services.ServiceClient import ServiceClient
-        self.client = ServiceClient(ServiceCatalog().get_service("llm"))
+        registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()
+        self.client = ServiceClient(registry.get_service("llm"))
 
     def build_prompt(self, items, interest, max_items, max_chars):
         """拼提示词：关注画像 + 标题清单 + 硬约束 + 一个范例（防止退化成"分点复述标题"）。"""
