@@ -31,6 +31,7 @@ from services.CoreTaskClient import CoreTaskClient
 from kernel.process.ProcessManager import ProcessManager
 from kernel.transport.HttpJson import JsonHttpClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from pluginService.plugins.memory.MemoryClient import MemoryClient
 
 MCP = ROOT.parent / "terminal-pc" / "terminalConnection" / "tools" / "TerminalMcp.py"
 MCP_CONFIG = ROOT / "config" / "terminalConnection.json"
@@ -90,16 +91,17 @@ def busy():
     return CoreTaskClient(ROOT).active_count() > 0
 
 
-def graph_mtime():
-    """无参数；返回知识图谱摘要的最后修改时间（秒）。"""
-    path = ROOT / "runtime" / "dsh" / "graph" / "graph.md"
-    return path.stat().st_mtime if path.is_file() else 0.0
+def graph_fingerprint():
+    """无参数；经记忆服务读取图谱摘要并返回稳定指纹，禁止旁路读图谱文件。"""
+    import hashlib
+    value = MemoryClient(root=ROOT).call("graph_snapshot", {"includeSummary": True})
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
 def profile_text():
     """无参数；读取画像摘要。"""
-    path = ROOT / "runtime" / "dsh" / "graph" / "graph.md"
-    return path.read_text(encoding="utf-8", errors="replace")[:1200] if path.is_file() else ""
+    value = MemoryClient(root=ROOT).call("graph_snapshot", {"includeSummary": True})
+    return str(value.get("summary") or "")[:1200]
 
 
 def inject(config, text):
@@ -131,7 +133,7 @@ def record(config, targets, delivery):
                       "device": item["device"], "delivery": delivery,
                       "times": int(entry.get("times") or 0) + 1})
         apps[item["name"]] = entry
-    state["lastGraphMtime"] = graph_mtime()
+    state["lastGraphFingerprint"] = graph_fingerprint()
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -140,25 +142,11 @@ def record(config, targets, delivery):
 
 def rehearsal_history(limit=10):
     """limit为条数；返回时间线里最近的预演记录。"""
-    days = ROOT / "runtime" / "dsh" / "timeline" / "days"
-    if not days.is_dir():
-        return []
     rows = []
-    for path in sorted(days.glob("*.jsonl")):
-        try:
-            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        except OSError:
-            continue
-        for line in lines:
-            line = line.strip()
-            if not line.startswith("{"):
-                continue
-            try:
-                item = json.loads(line)
-            except Exception:
-                continue
-            if item.get("role") == "rehearsal" or item.get("kind") == "rehearsal":
-                rows.append((int(item.get("ts") or 0), str(item.get("text") or "")))
+    since = (time.time() - 365 * 86400) * 1000
+    for item in MemoryClient(root=ROOT).read_entries(since):
+        if item.get("role") == "rehearsal" or item.get("kind") == "rehearsal":
+            rows.append((int(item.get("ts") or 0), str(item.get("text") or "")))
     rows.sort(key=lambda pair: pair[0])
     return ["%s %s" % (time.strftime("%m-%d %H:%M", time.localtime(ts / 1000)), text)
             for ts, text in rows[-limit:]]
@@ -256,9 +244,9 @@ def main():
                 state = json.loads(path.read_text(encoding="utf-8-sig"))
             except Exception:
                 state = {}
-        last = float(state.get("lastGraphMtime") or 0)
-        now = graph_mtime()
-        if now <= last:
+        last = str(state.get("lastGraphFingerprint") or "")
+        now = graph_fingerprint()
+        if now == last:
             print("图谱没有更新，本轮跳过")
             return
         journal.journal_pending()
