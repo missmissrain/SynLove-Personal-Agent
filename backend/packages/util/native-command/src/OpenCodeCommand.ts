@@ -18,7 +18,7 @@ export class OpenCodeCommand {
   }
   /** args为历史CLI参数；新版使用用户共享服务，显式server覆盖仍被保留。cwd由调用方传递。 */
   static adapt_args(bin: string, args: string[], configuredServer = process.env.OPENCODE_V2_SERVER_URL
-    || (process.env.OPENCODE_SERVER_URL === 'http://127.0.0.1:4096' ? undefined : process.env.OPENCODE_SERVER_URL)): string[] {
+    || process.env.OPENCODE_SERVER_URL): string[] {
     if (this.major_version(bin) < 2) return args
     const out: string[] = []
     for (let i = 0; i < args.length; i++) {

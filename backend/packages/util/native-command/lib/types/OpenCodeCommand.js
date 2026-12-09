@@ -20,7 +20,7 @@ export class OpenCodeCommand {
         });
         return major;
     }
-    static adapt_args(bin, args, configuredServer = process.env.OPENCODE_V2_SERVER_URL || (process.env.OPENCODE_SERVER_URL === 'http://127.0.0.1:4096' ? undefined : process.env.OPENCODE_SERVER_URL)) {
+    static adapt_args(bin, args, configuredServer = process.env.OPENCODE_V2_SERVER_URL || process.env.OPENCODE_SERVER_URL) {
         if (this.major_version(bin) < 2) return args;
         const out = [];
         for(let i = 0; i < args.length; i++){

@@ -17,14 +17,13 @@ const ACTIONS = [
 ];
 const DEFAULT_OPENCODE_BIN = process.env.OPENCODE_BIN?.trim() || 'opencode';
 const DEFAULT_WORKSPACE = process.env.DSH_OPENCODE_WORKSPACE?.trim() || process.cwd();
-const DEFAULT_SERVER_URL = 'http://127.0.0.1:4096';
 function resolve_bin() {
     return new SoftwareLocator().resolve_command('opencode', process.env.OPENCODE_BIN);
 }
 function resolve_server_url() {
     const configured = process.env.OPENCODE_SERVER_URL;
     if (configured !== undefined && configured.trim()) return configured.trim();
-    return DEFAULT_SERVER_URL;
+    throw new Error('OPENCODE_SERVER_URL 未由 ServiceCatalog 注入');
 }
 function strip_ansi(text) {
     return text.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '').replace(/\r\n/g, '\n').replace(/\r/g, '');

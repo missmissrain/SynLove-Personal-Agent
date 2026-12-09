@@ -52,19 +52,18 @@ const DEFAULT_OPENCODE_BIN = process.env.OPENCODE_BIN?.trim() || 'opencode'
  */
 const DEFAULT_WORKSPACE = process.env.DSH_OPENCODE_WORKSPACE?.trim() || process.cwd()
 
-/** 常驻 opencode server 地址。续用已有会话必须经 server，否则 CLI 会无限阻塞（实测 >300s）；可用 OPENCODE_SERVER_URL 覆盖。 */
-const DEFAULT_SERVER_URL = 'http://127.0.0.1:4096'
+/** 常驻 opencode server 地址由 ServiceCatalog 注入的环境变量提供。 */
 
 /** 解析 opencode 可执行文件：优先 OPENCODE_BIN，其次已知绝对路径，最后交给 PATH。 */
 function resolve_bin(): string {
   return new SoftwareLocator().resolve_command('opencode', process.env.OPENCODE_BIN)
 }
 
-/** 解析 opencode server 地址：优先 OPENCODE_SERVER_URL，其次默认本地 4096。 */
+/** 解析 opencode server 地址：必须由 ServiceCatalog 注入 OPENCODE_SERVER_URL。 */
 function resolve_server_url(): string {
   const configured = process.env.OPENCODE_SERVER_URL
   if (configured !== undefined && configured.trim()) return configured.trim()
-  return DEFAULT_SERVER_URL
+  throw new Error('OPENCODE_SERVER_URL 未由 ServiceCatalog 注入')
 }
 
 /**

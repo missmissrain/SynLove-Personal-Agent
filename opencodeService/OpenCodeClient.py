@@ -1,7 +1,7 @@
 """
 功能：调用 OpenCode serve 的会话 API，作为 OpenAI 兼容适配器的上游客户端。
 实现：每条请求创建独立会话并发送文本；不持久化请求正文，不接受任意 URL。
-注册参数：base_url 为 OpenCode serve 地址，默认 http://127.0.0.1:4096。
+注册参数：base_url 为由 ServiceCatalog 或 CLI 显式注入的 OpenCode serve 地址。
 """
 
 import json
@@ -11,8 +11,8 @@ from kernel.transport.HttpJson import JsonHttpClient, path_segment
 class OpenCodeClient:
     """OpenCode 上游 API 的最小客户端。"""
 
-    def __init__(self, base_url="http://127.0.0.1:4096"):
-        """base_url 为本机或受信任隧道中的 OpenCode serve 地址。"""
+    def __init__(self, base_url=""):
+        """base_url 为本机或受信任隧道中的 OpenCode serve 地址，缺失时请求会明确失败。"""
         self.base_url = str(base_url).rstrip("/")
         self.http = JsonHttpClient(self.base_url, timeout=180, limit=8 * 1024 * 1024,
                                    proxy=False, redirect=False)
