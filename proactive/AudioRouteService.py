@@ -86,7 +86,7 @@ class AudioRouteService:
 
     def read_presence(self, ttl=180):
         """ttl为有效秒数；读取统一在场结论，过期或缺失返回None。"""
-        value = facts_client().presence(ttl=ttl)
+        value = facts_client(root=self.root).presence(ttl=ttl)
         updated = value.get("updatedAt")
         if type(updated) in (int, float) and time.time() - updated <= ttl:
             return value

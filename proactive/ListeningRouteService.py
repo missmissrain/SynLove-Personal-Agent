@@ -24,11 +24,11 @@ class ListeningRouteService:
 
     def _read(self):
         """无参数；读取当前待命状态，损坏或不存在时返回关闭状态。"""
-        return facts_client().listening()
+        return facts_client(root=self.root).listening()
 
     def _write(self, value):
         """value为脱敏待命状态；原子写入，禁止保存录音内容。"""
-        facts_client().write_listening(value, source="listeningRouter")
+        facts_client(root=self.root).write_listening(value, source="listeningRouter")
 
     def resolve(self):
         """无参数；用最新终端状态选出唯一目标，决策交给 ListeningPolicy。"""
