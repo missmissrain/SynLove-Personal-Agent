@@ -27,10 +27,11 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 class llmClient:
     """一个主模型 + 一个降级模型。"""
 
-    def __init__(self, primary, fallback=None):
-        """primary/fallback：{baseUrl, model, apiKeyEnv, timeoutSeconds, provider}。"""
+    def __init__(self, primary, fallback=None, root=None):
+        """primary/fallback：{baseUrl, model, apiKeyEnv, timeoutSeconds, provider}；root为所属项目根。"""
         self.primary = dict(primary or {})
         self.fallback = dict(fallback or {})
+        self.root = Path(root) if root is not None else None
 
     def chat(self, messages, tools=None, use_fallback=False):
         """调一次模型；返回 {message, model, provider, fallback}。"""
@@ -51,7 +52,8 @@ class llmClient:
             # 使用统一服务配置、鉴权和可信 CA；服务迁到远端后不再回退到固定本机端口。
             from kernel.registry.ServiceCatalog import ServiceCatalog
             from services.ServiceClient import ServiceClient
-            cfg = ServiceCatalog().get_service("llm")
+            registry = ServiceCatalog(root=self.root) if self.root is not None else ServiceCatalog()
+            cfg = registry.get_service("llm")
             # Gemma路径没有注册工具；覆盖工具循环工作方式，仍沿用技能正文的校验规则。
             single = [*messages, {"role": "user", "content":
                 "当前是无工具的单轮技能提炼模式，不能调用list_skills、save_skill或finish。"

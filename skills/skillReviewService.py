@@ -124,7 +124,7 @@ def _review_once(cfg, dry_run=False, since_hours=None, notify=True):
         from skills.review.CodexReviewClient import CodexReviewClient
         llm = CodexReviewClient(ROOT, store)
     else:
-        llm = llmClient(cfg.section("model"), cfg.section("fallback"))
+        llm = llmClient(cfg.section("model"), cfg.section("fallback"), root=ROOT)
     cursor, collected, pending, fallback = since, [], [], False
     result = {}
     transcript = {}
