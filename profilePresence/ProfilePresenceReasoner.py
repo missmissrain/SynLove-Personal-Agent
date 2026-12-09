@@ -10,10 +10,10 @@ from profilePresence.GraphProfileAdapter import GraphProfileAdapter
 class ProfilePresenceReasoner:
     """统一收集低频画像先验，给实时PresenceInference提供可解释候选。"""
 
-    def __init__(self, profile=None, runner=None, graph_provider=None):
-        """profile为调度覆盖配置；runner接收证据并可调用工具，graph_provider读取graph_snapshot。"""
+    def __init__(self, profile=None, runner=None, graph_provider=None, root=None):
+        """profile为调度覆盖配置；runner接收证据并可调用工具，graph_provider读取graph_snapshot，root为所属项目根。"""
         self.profile = profile or {}
-        graph_profile = GraphProfileAdapter(graph_provider).load_profile()
+        graph_profile = GraphProfileAdapter(graph_provider, root=root).load_profile()
         if graph_profile.get("schedule"):
             # 图谱是画像事实源；配置只保留调度与安全覆盖，不覆盖作息内容。
             self.profile = {**self.profile, "schedule": graph_profile["schedule"],

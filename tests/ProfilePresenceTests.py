@@ -3,6 +3,7 @@
 注册参数无；只使用固定时间、脱敏设备和临时配置，不调用模型、定位或摄像头。
 """
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from profilePresence.ProfilePresenceReasoner import ProfilePresenceReasoner
 from profilePresence.GraphProfileAdapter import GraphProfileAdapter
@@ -15,6 +16,7 @@ class ProfilePresenceTests(unittest.TestCase):
         """无参数；构造周一工作时段和下班时段的假画像。"""
         graph = patch('profilePresence.GraphProfileAdapter.GraphProfileAdapter._default_snapshot',
                       side_effect=AssertionError('test must inject a graph snapshot'))
+        self.graph_patch = graph
         graph.start()
         self.addCleanup(graph.stop)
         self.graph = lambda: {'nodes': [], 'edges': []}
@@ -56,6 +58,15 @@ class ProfilePresenceTests(unittest.TestCase):
         graph = lambda: {'nodes': [{'name': '主人', 'notes': '上班 09:00-18:00'}], 'edges': []}
         result = ProfilePresenceReasoner(self.profile, graph_provider=graph).reason([], 1719219600)
         self.assertEqual(result['candidates'][0]['deviceId'], 'androidGateway')
+
+    def test_graph_client_receives_project_root(self):
+        """验证未注入快照时画像读取使用所属项目根。"""
+        with patch('profilePresence.GraphProfileAdapter.MemoryClient') as client:
+            client.return_value.call.return_value = {'nodes': [], 'edges': []}
+            root = Path('fixture-root')
+            self.graph_patch.stop()
+            GraphProfileAdapter(root=root).load_profile()
+            client.assert_called_once_with(root=root)
 
 
 if __name__ == "__main__":

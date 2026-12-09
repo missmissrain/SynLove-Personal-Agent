@@ -97,7 +97,7 @@ class AudioRouteService:
         if purpose not in ("reply", "initiative"):
             raise ValueError("音频路由用途无效")
         cfg, _, devices, states, preference = snapshot or self.read_snapshot()
-        return AudioRoutePolicy(cfg).choose_route(
+        return AudioRoutePolicy(cfg, root=self.root).choose_route(
             source, purpose, preference, devices, states, time.time(),
             presence=self.read_presence())
 
@@ -108,7 +108,7 @@ class AudioRouteService:
         for key, camera in preference.get("cameras", {}).items():
             if key in cfg.get("devices", []):
                 states.setdefault(key, {})["camera"] = camera
-        return AudioRoutePolicy(cfg).choose_route(source, purpose, preference, devices, states,
+        return AudioRoutePolicy(cfg, root=self.root).choose_route(source, purpose, preference, devices, states,
                                                   now, presence=self.read_presence())
 
     def handle_request(self, body):

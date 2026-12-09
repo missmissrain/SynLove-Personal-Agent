@@ -133,7 +133,7 @@ class ScreenInitiative:
         devices = [item for item in terminal.list_devices() if item["id"] in cfg["devices"]]
         states = self.read_states(terminal, devices)
         # 使用采样完成后的时间，避免串行网络查询让新采样被误认为来自未来。
-        presence = PresenceInference(cfg).infer_presence(devices, states, old, time.time())
+        presence = PresenceInference(cfg, root=self.root).infer_presence(devices, states, old, time.time())
         self.state["presence"] = presence
         self.save_state()
         self.save_presence(presence)

@@ -9,9 +9,10 @@ from screenInitiative.PresenceInference import PresenceInference
 class AudioRoutePolicy:
     """纯策略，不发消息、不合成音频，不把配对耳机等价于佩戴或实际输出。"""
 
-    def __init__(self, config):
-        """config含devices、outputs、allowSpeaker，缺失授权默认不允许主动外放。"""
+    def __init__(self, config, root=None):
+        """config含devices、outputs、allowSpeaker，root为所属项目根，缺失授权默认不允许主动外放。"""
         self.config = config
+        self.root = root
 
     def choose_route(self, source, purpose, preference, devices, states, now,
                      presence=None):
@@ -48,7 +49,7 @@ class AudioRoutePolicy:
             return result("qq", "presenceAway" if presence.get("state") == "away"
                           else "presenceTextOnly",
                           score=float(presence.get("confidence") or 0))
-        inferred = PresenceInference(self.config)
+        inferred = PresenceInference(self.config, root=self.root)
         candidates = []
         for key, dev in registry.items():
             if not playable(key) or key not in self.config.get("devices", []):

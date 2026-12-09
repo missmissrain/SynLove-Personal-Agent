@@ -34,7 +34,7 @@ class ListeningRouteService:
         """无参数；用最新终端状态选出唯一目标，决策交给 ListeningPolicy。"""
         cfg, _, devices, states, _ = self.route_service.read_snapshot()
         now = time.time()
-        inference = PresenceInference(cfg).infer_presence(devices, states, {}, now)
+        inference = PresenceInference(cfg, root=self.root).infer_presence(devices, states, {}, now)
         policy = ListeningPolicy(cfg, devices, inference)
         route = policy.resolve(agent_route=self._agent_route(
             policy.allowed, cfg, devices, states, inference, now))

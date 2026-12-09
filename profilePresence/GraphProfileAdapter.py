@@ -4,20 +4,23 @@
 只读取主人画像备注，不写图谱、不保存原始定位，不把单次设备事实升级为长期画像。
 """
 import re
+from pathlib import Path
+from pluginService.plugins.memory.MemoryClient import MemoryClient
 
 
 class GraphProfileAdapter:
     """把知识图谱节点适配为ProfilePresenceReasoner的输入格式。"""
 
-    def __init__(self, snapshot_provider=None):
-        """snapshot_provider无参数并返回nodes/edges快照；未提供时请求记忆服务。"""
+    def __init__(self, snapshot_provider=None, root=None):
+        """snapshot_provider无参数并返回nodes/edges快照；root为所属项目根；未提供时请求记忆服务。"""
         self.snapshot_provider = snapshot_provider or self._default_snapshot
+        self.root = Path(root) if root is not None else None
 
     def _default_snapshot(self):
         """无参数；调用既有graph_snapshot实现，失败时返回空快照。"""
         try:
-            from pluginService.plugins.memory.MemoryClient import MemoryClient
-            return MemoryClient().call("graph_snapshot", {})
+            client = MemoryClient(root=self.root) if self.root else MemoryClient()
+            return client.call("graph_snapshot", {})
         except Exception:
             return {"nodes": [], "edges": []}
 

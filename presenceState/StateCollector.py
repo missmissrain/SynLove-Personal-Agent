@@ -166,7 +166,7 @@ class StateCollector:
         if now - float(self.profile_cache.get("at") or 0) < 600:
             return self.profile_cache.get("value") or []
         try:
-            value = GraphProfileAdapter().load_profile().get("schedule") or []
+            value = GraphProfileAdapter(root=self.root).load_profile().get("schedule") or []
         except Exception:
             value = []
         self.profile_cache = {"at": now, "value": value}

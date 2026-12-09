@@ -10,10 +10,10 @@ from profilePresence.ProfilePresenceReasoner import ProfilePresenceReasoner
 class PresenceInference:
     """采用可解释规则评分，不把主观置信评分当作经过校准的身份概率。"""
 
-    def __init__(self, config):
-        """config提供设备白名单及先验开关和时限；不访问网络、摄像头或模型。"""
+    def __init__(self, config, root=None):
+        """config提供设备白名单及先验开关和时限；root为所属项目根；不访问网络、摄像头或模型。"""
         self.config = config
-        self.profile_reasoner = ProfilePresenceReasoner(config.get("presenceProfile", {}))
+        self.profile_reasoner = ProfilePresenceReasoner(config.get("presenceProfile", {}), root=root)
 
     def finite_number(self, value):
         """value为外部状态字段；只接受有限数值，排除布尔值、NaN与无穷。"""
