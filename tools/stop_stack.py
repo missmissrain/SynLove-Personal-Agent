@@ -42,9 +42,13 @@ def backend_ports() -> tuple[int, int]:
     web = os.environ.get("DSH_HARNESS_PORT") or ""
     inject = os.environ.get("DSH_WEIXIN_INJECT_PORT") or ""
     if not web:
-        web = split_url(str(catalog.get_service("core").get("webURL") or "")).port or 3080
+        web = split_url(str(catalog.get_service("core").get("webURL") or "")).port
+        if web is None:
+            raise RuntimeError("ServiceCatalog 未提供 Core Web 端口")
     if not inject:
-        inject = split_url(str(catalog.get_service("channels").get("weixinAdminURL") or "")).port or 3081
+        inject = split_url(str(catalog.get_service("channels").get("weixinAdminURL") or "")).port
+        if inject is None:
+            raise RuntimeError("ServiceCatalog 未提供微信注入口端口")
     return int(web), int(inject)
 
 
