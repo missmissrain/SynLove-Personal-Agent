@@ -80,7 +80,7 @@ class RehearsalJournal:
         """text为正文，ts_ms为毫秒时间；经记忆服务追加当日记录并维护索引。"""
         entry = {"id": "rehearsal:%d" % ts_ms, "ts": ts_ms, "role": self.role, "text": text,
                  "kind": "rehearsal", "user_id": "rehearsal@local", "session_id": "rehearsal"}
-        return MemoryClient().call("memory_append", {"entry": entry})["written"]
+        return MemoryClient(root=self.root).call("memory_append", {"entry": entry})["written"]
 
     def journal_pending(self):
         """无参数；把已结束但未记账的预演写进时间线，返回新增文本列表。"""

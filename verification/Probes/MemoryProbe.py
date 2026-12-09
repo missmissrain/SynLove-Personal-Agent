@@ -45,7 +45,7 @@ class MemoryProbe:
     def _graph(self):
         """无参数；经记忆接口检查画像图谱与主人节点。"""
         try:
-            nodes = MemoryClient().call("graph_snapshot", {})["nodes"]
+            nodes = MemoryClient(root=self.root).call("graph_snapshot", {})["nodes"]
         except Exception as error:
             return ProbeResult("memory-graph", "画像图谱", False, "记忆服务读取失败：" + type(error).__name__,
                                category="记忆")
@@ -58,7 +58,7 @@ class MemoryProbe:
     def _timeline(self):
         """无参数；经记忆接口检查最近的时间线日期索引。"""
         try:
-            days = MemoryClient().call("memory_days", {"limit": 100})["days"]
+            days = MemoryClient(root=self.root).call("memory_days", {"limit": 100})["days"]
         except Exception as error:
             return ProbeResult("memory-timeline", "时间线", False, "记忆服务读取失败：" + type(error).__name__,
                                category="记忆")

@@ -15,7 +15,7 @@ from pluginService.plugins.memory.MemoryClient import MemoryClient
 def timeline_transcript(root, since_ms, until_ms, max_chars=14000):
     """root为仓库根，since_ms/until_ms为毫秒窗口；返回与 transcriptBuilder 同形的字典，无素材返回 None。"""
     rows = []
-    for item in MemoryClient().read_entries(since_ms, until_ms):
+    for item in MemoryClient(root=root).read_entries(since_ms, until_ms):
         role = str(item.get("role") or "")
         text = str(item.get("text") or "").strip()
         if role in ("user", "assistant") and text:

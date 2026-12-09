@@ -9,9 +9,10 @@ from kernel.registry.ServiceCatalog import ServiceCatalog
 class MemoryClient:
     """供跨服务调用方使用的记忆接口，不接触存储。"""
 
-    def __init__(self, config=None):
-        """config 为服务端点与鉴权配置，缺省读取记忆服务登记项。"""
-        self.transport = ServiceTransport(config if config is not None else ServiceCatalog().get_service("memory"))
+    def __init__(self, config=None, root=None):
+        """config 为服务端点与鉴权配置，root 为所属项目根；缺省按 root 读取记忆服务登记项。"""
+        registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()
+        self.transport = ServiceTransport(config if config is not None else registry.get_service("memory"))
 
     def call(self, name, args):
         """name 为记忆工具名，args 为工具参数；成功返回结构化结果。"""

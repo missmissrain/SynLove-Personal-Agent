@@ -31,7 +31,7 @@ class UsageInference:
         """days为回看天数；返回 [(ts, text)]，跳过预演记录。"""
         cutoff = (time.time() - days * 86400) * 1000
         return [(int(item.get("ts") or 0), str(item.get("text") or ""))
-                for item in MemoryClient().read_entries(cutoff) if item.get("role") != "rehearsal"]
+                for item in MemoryClient(root=self.root).read_entries(cutoff) if item.get("role") != "rehearsal"]
 
     def task_texts(self, days):
         """days为回看天数；返回 [(ts, text)]，取任务原始需求与结果摘要。"""
@@ -41,7 +41,7 @@ class UsageInference:
 
     def graph_text(self):
         """无参数；读取知识图谱摘要，只作为加权参考。"""
-        return MemoryClient().call("graph_snapshot", {"includeSummary": True})["summary"]
+        return MemoryClient(root=self.root).call("graph_snapshot", {"includeSummary": True})["summary"]
 
     def installed_packages(self, packages):
         """packages为已装包名集合；返回可判断的集合（空集合表示未知，按可用处理）。"""
