@@ -779,7 +779,7 @@ def kill_orphan_harness() -> None:
 def recover_weixin_startup() -> None:
     """通过 Facts 恢复启动前遗留的微信投递和租约。"""
     try:
-        result = FactsClient().maintain_weixin("startup")
+        result = FactsClient(root=PROJECT_ROOT).maintain_weixin("startup")
         if result.get("deadPid") is not None:
             print(f"lease_cleared=pid:{result['deadPid']}")
         if result.get("released"):

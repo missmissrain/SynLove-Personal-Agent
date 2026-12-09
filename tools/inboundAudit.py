@@ -61,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        audit = FactsClient().inbound_audit(args.hours, args.probe)
+        audit = FactsClient(root=ROOT).inbound_audit(args.hours, args.probe)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"入站审计失败：{error}", file=sys.stderr)
         return 1

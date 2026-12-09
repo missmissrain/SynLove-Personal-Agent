@@ -36,7 +36,7 @@ def main(argv: list[str]) -> int:
     options = parser.parse_args(argv)
 
     try:
-        counts = FactsClient().maintain_weixin("debug", options.dry_run)
+        counts = FactsClient(root=ROOT).maintain_weixin("debug", options.dry_run)
     except (OSError, RuntimeError, ValueError) as error:
         print(f"微信调试数据清理失败：{error}", file=sys.stderr)
         return 1

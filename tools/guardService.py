@@ -171,7 +171,7 @@ def network_online(timeout: float = 3.0) -> bool:
 def check_channel_health():
     """通过 Facts HTTP 获取通道恢复依据，每轮最多触发一次整栈恢复。"""
     try:
-        state = FactsClient().channel("connections")
+        state = FactsClient(root=ROOT).channel("connections")
     except (OSError, ValueError, RuntimeError):
         return {}
     if not network_online():
@@ -325,7 +325,7 @@ def guard_once():
     if process is not None and process.poll() is None:
         return
     try:
-        ledger = FactsClient().maintain_weixin()
+        ledger = FactsClient(root=ROOT).maintain_weixin()
     except (OSError, RuntimeError, ValueError) as error:
         log(f"微信账本维护不可用：{error}")
         ledger = {}

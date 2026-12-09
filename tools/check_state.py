@@ -23,7 +23,7 @@ def main():
     """无参数；打印只读诊断。任一服务失败时返回非零退出码。"""
     try:
         registry = ServiceCatalog()
-        state = FactsClient().weixin_status()
+        state = FactsClient(root=Path(__file__).resolve().parents[1]).weixin_status()
     except Exception as error:
         print("微信状态服务不可用：" + type(error).__name__)
         return 1

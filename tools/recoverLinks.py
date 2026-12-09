@@ -175,7 +175,7 @@ class linkRecovery:
         """
         self.say("L2 清链路状态库 …")
         try:
-            counts = FactsClient().maintain_weixin("debug" if self.hard else "nonterminal", self.dry_run)
+            counts = FactsClient(root=ROOT).maintain_weixin("debug" if self.hard else "nonterminal", self.dry_run)
             if not counts:
                 self.say("    微信状态库未配置或不存在")
                 return
