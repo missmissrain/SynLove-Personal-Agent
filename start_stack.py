@@ -699,16 +699,18 @@ def verify_harness_source() -> None:
 #   1. 上一次进程被强杀后 consumer_lease 还留着它的 pid → 新实例被"已有消费者"挡回；
 #   2. 守护/手动/自启动同时拉起 → 两个实例互抢 lease 与端口，谁都起不来。
 LOCK_FILE = Path(os.environ.get("DSH_STACK_LOCK") or (PROJECT_ROOT / "runtime" / "stack.lock.v3"))
-def catalog_port(service: str, field: str, fallback: int) -> int:
-    """service/field 为服务目录字段；无环境覆盖时返回登记 URL 的端口。"""
+def catalog_port(service: str, field: str) -> int:
+    """service/field 为服务目录字段；目录缺失端口时显式失败。"""
     value = service_catalog().get_service(service).get(field)
     parsed = split_url(str(value or ""))
-    return int(parsed.port or fallback)
+    if parsed.port is None:
+        raise RuntimeError("ServiceCatalog 未提供 %s.%s 端口" % (service, field))
+    return int(parsed.port)
 
 
-HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or catalog_port("core", "webURL", 3080))
+HARNESS_PORT = int(os.environ.get("DSH_HARNESS_PORT") or catalog_port("core", "webURL"))
 HARNESS_INJECT_PORT = int(os.environ.get("DSH_WEIXIN_INJECT_PORT") or
-                           catalog_port("channels", "weixinAdminURL", 3081))
+                           catalog_port("channels", "weixinAdminURL"))
 
 
 def port_open(port: int, host: str = "127.0.0.1", timeout: float = 1.2) -> bool:
