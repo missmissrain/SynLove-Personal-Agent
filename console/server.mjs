@@ -74,7 +74,7 @@ const facts_endpoint = {
 const remote_connections = new RemoteConnectionStore({ project: PROJECT, facts: facts_endpoint })
 const remote_routes = new RemoteConnectionRoutes(remote_connections, PORT, new PairingQrRenderer(resolve_python))
 const remote_heartbeat = new RemoteConnectionHeartbeat(remote_connections)
-const serviceReadiness = new ServiceReadiness({ project: PROJECT })
+const serviceReadiness = new ServiceReadiness({ modelhub: service_catalog.url('modelhub', 'baseURL') })
 const observation_routes = new ObservationRoutes({
   /** method/path/body 为固定浏览器路由转换后的 Facts 请求。 */
   async request(method, path, body) {
