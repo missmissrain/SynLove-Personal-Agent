@@ -85,10 +85,12 @@ class RemoteMusicPlayback(MusicQueue):
             target = self.root / "runtime" / "kugou-downloads" / (
                 str(song.get("hash") or uuid.uuid4().hex) + "." + ext)
             target.parent.mkdir(parents=True, exist_ok=True)
-            request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(request, timeout=90) as response:
-                data = response.read(8 * 1024 * 1024 + 1)
-            if len(data) > 8 * 1024 * 1024:
+            try:
+                data, _ = BinaryHttpClient(url, timeout=90,
+                                           headers={"User-Agent": "Mozilla/5.0"},
+                                           proxy=True, redirect=False).request(
+                                               url, limit=8 * 1024 * 1024)
+            except ValueError:
                 return {"ok": False, "error": "音频超过8MiB；请用128码率", "song": song}
             target.write_bytes(data)
             song = {**song, "duration": self._probe_duration(target, song)}
