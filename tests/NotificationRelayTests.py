@@ -126,6 +126,7 @@ class NotificationRelayTests(unittest.TestCase):
             self.assertEqual(sender.call_count, 2)
             self.assertEqual(sender.call_args.args[0].meta["msgId"], "msg")
             self.assertEqual(gateway.status()["last"]["last"]["direction"], "outbound")
+            self.assertFalse((Path(root) / "runtime" / "channels" / "gateway.json").exists())
 
     def test_gateway_failed_outbound_never_returns_success(self):
         """无参数；失败或空正文不能记录成已发送，异常含显式原因。"""

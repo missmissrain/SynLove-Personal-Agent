@@ -6,7 +6,6 @@
 import time
 from pathlib import Path
 
-from channels.ChannelState import ChannelState
 from channels.MessageEnvelope import MessageEnvelope
 from channels.NotificationRelay import NotificationRelay
 
@@ -20,7 +19,8 @@ class MessageGateway:
         self.senders = dict(senders or {})
         self.relay = NotificationRelay(root, senders=self.senders)
         self.agent = agent
-        self.state = ChannelState(root, "gateway")
+        # 网关统计是进程级瞬时信息；持久事实由 Facts 服务维护，避免本地第二份状态真相。
+        self._last = {}
 
     def handle_inbound(self, payload):
         """payload为入站字典；交给 agent 生成回复后再按原通道分发，返回处理结果。"""
@@ -58,11 +58,11 @@ class MessageGateway:
         return {"updatedAt": time.time(),
                 "registered": sorted(self.senders.keys()),
                 "agent": self.agent is not None,
-                "last": self.state.read()}
+                "last": dict(self._last)}
 
     def _record(self, direction, envelope, size, started):
         """direction为方向；记录一条脱敏统计，不保存正文。"""
-        self.state.update(last={"direction": direction, "channel": envelope.channel,
+        self._last = {"last": {"direction": direction, "channel": envelope.channel,
                                 "size": int(size), "session": envelope.session[:32],
                                 "elapsedMs": int((time.time() - started) * 1000),
-                                "at": time.time()})
+                                "at": time.time()}}
