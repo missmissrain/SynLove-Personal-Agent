@@ -26,3 +26,13 @@ test('独立终端仓库的桥接配置决定子Agent MCP入口，无需旧远�
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('缺少终端桥接配置时拒绝旧远控回退', () => {
+  const root = mkdtempSync(join(tmpdir(), 'SynLoveWorkerBridgeMissing-'))
+  try {
+    mkdirSync(join(root, 'config'))
+    assert.throws(() => new WorkerServiceTools(root).service_specs(), /拒绝使用旧远控回退/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

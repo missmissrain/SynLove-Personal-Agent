@@ -11,18 +11,15 @@ export class WorkerServiceTools {
   /** root为所属个人实例目录；不使用模型或任务文本指定连接端点。 */
   constructor(private root: string) {}
 
-  /** 无参数；按桥接配置解析独立终端仓库入口，避免使用已从主仓库移走的旧远控文件。 */
+  /** 无参数；按桥接配置解析独立终端仓库入口，缺少配置时显式失败。 */
   service_specs(): Array<[string, string, string[], number]> {
     const bridge = join(this.root, 'config', 'terminalConnection.json')
-    let remote = join(this.root, 'remoteControl', 'RemoteCmdMcp.py')
-    let args: string[] = []
-    if (existsSync(bridge)) {
-      const config = JSON.parse(readFileSync(bridge, 'utf8').replace(/^\uFEFF/, ''))
-      if (typeof config.repositoryRoot !== 'string' || !config.repositoryRoot)
-        throw Error('终端桥接配置缺少repositoryRoot')
-      remote = resolve(this.root, config.repositoryRoot, 'terminalConnection/tools/TerminalMcp.py')
-      args = ['--config', bridge]
-    }
+    if (!existsSync(bridge)) throw Error('终端桥接配置不存在，拒绝使用旧远控回退')
+    const config = JSON.parse(readFileSync(bridge, 'utf8').replace(/^\uFEFF/, ''))
+    if (typeof config.repositoryRoot !== 'string' || !config.repositoryRoot)
+      throw Error('终端桥接配置缺少repositoryRoot')
+    const remote = resolve(this.root, config.repositoryRoot, 'terminalConnection/tools/TerminalMcp.py')
+    const args = ['--config', bridge]
     return [
       ['remote-cmd', remote, args, 360000],
       ['reminders', join(this.root, 'microServices/ServiceMcpBridge.py'), ['reminders'], 180000],

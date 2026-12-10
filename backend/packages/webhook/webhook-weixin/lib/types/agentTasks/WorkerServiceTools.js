@@ -9,17 +9,11 @@ export class WorkerServiceTools {
     }
     service_specs() {
         const bridge = join(this.root, 'config', 'terminalConnection.json');
-        let remote = join(this.root, 'remoteControl', 'RemoteCmdMcp.py');
-        let args = [];
-        if (existsSync(bridge)) {
-            const config = JSON.parse(readFileSync(bridge, 'utf8').replace(/^\uFEFF/, ''));
-            if (typeof config.repositoryRoot !== 'string' || !config.repositoryRoot) throw Error('终端桥接配置缺少repositoryRoot');
-            remote = resolve(this.root, config.repositoryRoot, 'terminalConnection/tools/TerminalMcp.py');
-            args = [
-                '--config',
-                bridge
-            ];
-        }
+        if (!existsSync(bridge)) throw Error('终端桥接配置不存在，拒绝使用旧远控回退');
+        const config = JSON.parse(readFileSync(bridge, 'utf8').replace(/^\uFEFF/, ''));
+        if (typeof config.repositoryRoot !== 'string' || !config.repositoryRoot) throw Error('终端桥接配置缺少repositoryRoot');
+        const remote = resolve(this.root, config.repositoryRoot, 'terminalConnection/tools/TerminalMcp.py');
+        const args = ['--config', bridge];
         return [
             [
                 'remote-cmd',
