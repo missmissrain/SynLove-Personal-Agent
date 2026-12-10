@@ -3,7 +3,6 @@
 其他脚本只需 `from tools.qq_notify import send_qq_text_message`。
 """
 
-import json
 import sys
 import time
 from pathlib import Path
@@ -15,18 +14,19 @@ sys.path.insert(0, str(ROOT))
 
 from channels.QqDeliveryClient import QqDeliveryClient
 from channels.NotificationRelay import NotificationRelay
+from channels.ChannelTargetConfig import ChannelTargetConfig
 
 
 def send_qq_text_message(text, dry_run=False):
     """text 为正文；dry_run 为真时仅预览；返回投递回执。"""
-    config = json.loads((ROOT / "newsDigest" / "config" / "newsDigest.json").read_text(encoding="utf-8-sig"))
-    openid = str((config.get("push") or {}).get("userOpenid") or "").strip()
+    config = ChannelTargetConfig(ROOT).read("qq")
+    openid = config.get("userOpenid", "")
     if openid == "":
-        raise RuntimeError("newsDigest.json 里没有 push.userOpenid")
+        raise RuntimeError("Channels 目标配置中没有 QQ userOpenid")
     if dry_run:
         print(f"[QQ][dry-run] {text[:80]}")
         return {"ok": True, "mode": "dry-run"}
-    pusher = QqDeliveryClient(openid, (config.get("push") or {}).get("allowWakeupFallback", True), root=ROOT)
+    pusher = QqDeliveryClient(openid, config.get("allowWakeupFallback", True), root=ROOT)
     relay = NotificationRelay(ROOT, qq_sender=lambda _target, payload: pusher.push(payload["text"]))
     now = time.time()
     return relay.send("qq", openid, text, extra={"deliveryId": "manual:" + str(int(now)),

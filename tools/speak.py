@@ -29,9 +29,9 @@ from kernel.process.ProcessManager import ProcessManager
 from kernel.transport.HttpJson import JsonHttpClient
 from services.ServiceClient import ServiceClient
 from services.ModelHub import ModelHub
+from channels.ChannelTargetConfig import ChannelTargetConfig
 LOG = ROOT / "runtime" / "tts-service.log"
 
-NEWS_CONFIG = ROOT / "newsDigest" / "config" / "newsDigest.json"
 FFMPEG = os.environ.get("FFMPEG") or "ffmpeg"
 
 VOICES = {
@@ -59,22 +59,15 @@ def wav_to_mp3(wav_path):
 
 
 def qq_owner_openid():
-    """读 QQ 收件人 openid（优先 newsDigest 配置，其次环境变量）。"""
-    try:
-        data = json.loads(NEWS_CONFIG.read_text(encoding="utf-8-sig"))
-        openid = str((data.get("push") or {}).get("userOpenid") or "").strip()
-        if openid:
-            return openid
-    except (OSError, ValueError):
-        pass
-    return os.environ.get("QQ_OWNER_OPENID", "").strip()
+    """读取 Channels 所有的 QQ 收件人，不直接访问新闻插件配置。"""
+    return ChannelTargetConfig(ROOT).read("qq").get("userOpenid", "")
 
 
 def send_qq_voice(path):
     """把本地音频作为 QQ 语音条发出去（主动消息）。返回发送结果 dict。"""
     openid = qq_owner_openid()
     if openid == "":
-        raise RuntimeError("找不到 QQ 收件人 openid（newsDigest.json 的 push.userOpenid）")
+        raise RuntimeError("Channels 目标配置中没有 QQ userOpenid")
     from channels.NotificationRelay import NotificationRelay
     from channels.QqVoiceSender import QqVoiceSender
     sender = QqVoiceSender(ROOT)

@@ -12,6 +12,7 @@ from pathlib import Path
 from kernel.process.ServiceLease import ServiceLease
 from facts.NotificationClient import NotificationClient
 from services.RuntimePaths import RuntimePaths
+from channels.ChannelTargetConfig import ChannelTargetConfig
 
 
 class NotificationPuller:
@@ -44,9 +45,7 @@ class NotificationPuller:
         except RuntimeError:
             return {"accepted": 0, "busy": True}
         try:
-            path = self.root / "newsDigest" / "config" / "newsDigest.json"
-            config = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
-            target = str(config.get("push", {}).get("userOpenid", "")).strip()
+            target = ChannelTargetConfig(self.root).read("qq").get("userOpenid", "")
             if not target:
                 return {"accepted": 0, "reason": "尚未配置本机通知接收人"}
             store = self.notifications or NotificationClient(self.root)
