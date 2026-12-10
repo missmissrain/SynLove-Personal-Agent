@@ -86,10 +86,15 @@ class BinaryHttpClient:
 
         return chunks(), response.headers, response.close
 
-    def open_response(self, path, body=None, content_type=None, headers=None, method=None):
-        """path/body/content_type/headers/method 为流式上游请求；返回由调用方关闭的受控响应对象。"""
+    def open_response(self, path, body=None, content_type=None, headers=None, method=None,
+                      accept_errors=False):
+        """path/body/content_type/headers/method 为流式上游请求；accept_errors为真时保留HTTP错误响应对象。"""
         request = self._request(path, body, content_type, headers)
         if method:
             request.method = str(method).upper()
-        return self.opener.open(request,
-                                timeout=self.timeout)
+        try:
+            return self.opener.open(request, timeout=self.timeout)
+        except urllib.error.HTTPError as error:
+            if accept_errors:
+                return error
+            raise RuntimeError(f"服务请求失败 HTTP {error.code}") from None
