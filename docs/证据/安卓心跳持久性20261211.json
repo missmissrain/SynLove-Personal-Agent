@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-11",
+  "polls": [
+    {"sample": 1, "online": true, "lastSeenUpdated": true},
+    {"sample": 2, "online": true, "lastSeenUpdated": true},
+    {"sample": 3, "online": true, "lastSeenUpdated": true}
+  ],
+  "intervalSeconds": 4,
+  "capabilitiesStable": ["gui.tree", "gui.control", "screen.capture", "shell.exec", "update.install", "file.stream"],
+  "conclusion": "连续约8秒轮询期间手机保持在线，心跳时间持续前进；未进行服务重启。"
+}
