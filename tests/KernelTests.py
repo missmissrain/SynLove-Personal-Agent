@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
+from kernel.process.ProcessLaunch import spawn_piped
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.storage.Repository import Repository
 from kernel.storage.SqlDatabase import SqlDatabase
@@ -83,6 +84,17 @@ class ProcessManagerTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             process = manager.spawn(ProcessSpec("git-init", ["git", "init", "-q", str(Path(tmp) / "async")]))
             self.assertEqual(process.wait(timeout=10), 0)
+
+    def test_spawn_piped_keeps_stderr_for_owned_player(self):
+        """无参数；受控播放器启动器保留标准错误管道且不显示控制台窗口。"""
+        process = spawn_piped([sys.executable, "-X", "utf8", "-c",
+                               "import sys;sys.stderr.write('progress\\n')"])
+        try:
+            self.assertEqual(process.wait(timeout=10), 0)
+            self.assertIn(b"progress", process.stderr.read())
+        finally:
+            if process.stderr:
+                process.stderr.close()
 
     def test_binary_input_is_forwarded_without_stdin_conflict(self):
         """无参数；显式输入字节由子进程 stdin 收到，不与默认 DEVNULL 冲突。"""

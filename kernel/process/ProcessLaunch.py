@@ -90,3 +90,10 @@ def spawn_hidden(args, **kwargs) -> subprocess.Popen:
         kwargs["env"] = dict(os.environ)
     kwargs["env"].setdefault("PYTHONUTF8", "1")
     return subprocess.Popen(args, **kwargs)
+
+
+def spawn_piped(args, **kwargs) -> subprocess.Popen:
+    """参数 args：需要保留标准错误管道的后台命令；返回受控 Popen 句柄供进度读取。"""
+    kwargs.setdefault("stdout", subprocess.DEVNULL)
+    kwargs.setdefault("stderr", subprocess.PIPE)
+    return spawn_hidden(args, **kwargs)
