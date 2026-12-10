@@ -35,7 +35,8 @@ class TerminalRuntime:
         local = json.loads((repo / "config/TerminalConfig.json").read_text(encoding="utf-8-sig"))
         self.http = ThreadingHTTPServer(("127.0.0.1", int(server.get("adminPort", 17864))), TerminalAdminHandler)
         try:
-            self.manager = TerminalManager(server)
+            from channels.NotificationPublisher import NotificationPublisher
+            self.manager = TerminalManager(server, notification_publisher=NotificationPublisher(self.root).push)
             self.local = ServerLocalDevice(self.manager, local)
             self.manager.local_device = self.local
             self.node = RelayServerNode(self.manager, server)
