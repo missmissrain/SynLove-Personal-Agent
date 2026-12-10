@@ -16,12 +16,19 @@ class InstanceLockTests(unittest.TestCase):
         """同一路径只允许一个持锁进程；释放后第二个进程能正常接管。"""
         with tempfile.TemporaryDirectory() as temp:
             lock = str(Path(temp)/"stack.lock")
+            model_dir = Path(temp) / "models" / "config"
+            model_dir.mkdir(parents=True)
+            (model_dir / "modelConfig.json").write_text("{}", encoding="utf-8")
+            (model_dir / "serviceConfig.json").write_text(
+                '{"version":1,"services":{"core":{"webURL":"http://127.0.0.1:1"},'
+                '"channels":{"weixinAdminURL":"http://127.0.0.1:2"}}}', encoding="utf-8")
             code = ("import sys;from pathlib import Path;import start_stack;"
                     "start_stack.LOCK_FILE=Path(sys.argv[1]);"
                     "ok=start_stack.acquire_lock();print('ACQUIRED='+str(ok),flush=True);"
                     "sys.stdin.readline() if ok else None;"
                     "start_stack.release_lock() if ok else None")
-            env = {**os.environ,"PYTHONUTF8":"1"}
+            env = {**os.environ,"PYTHONUTF8":"1", "SYNLOVE_MODEL_CONFIG_DIR": str(model_dir),
+                   "DSH_STACK_LOCK": lock, "GEMMA_SERVER_PORT": "1"}
             options = {"creationflags":getattr(subprocess,"CREATE_NO_WINDOW",0)}
             first = subprocess.Popen([sys.executable,"-c",code,lock],cwd=ROOT,env=env,
                                      stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,**options)
