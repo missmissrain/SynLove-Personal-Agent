@@ -3,6 +3,7 @@
 实现：启动临时 HTTP 服务并注入终端查询器，不访问真实设备库。
 注册参数：无；由 unittest 自动发现。
 """
+import os
 import sys
 import tempfile
 import threading
@@ -15,7 +16,9 @@ from urllib.error import HTTPError
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT.parent / "backend-service"))
+BACKEND_ROOT = Path(os.environ.get("SYNLOVE_BACKEND_SERVICE_ROOT") or
+                    ROOT.parent / "backend-service").resolve()
+sys.path.insert(0, str(BACKEND_ROOT))
 
 from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
