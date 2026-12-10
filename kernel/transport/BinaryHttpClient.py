@@ -85,3 +85,8 @@ class BinaryHttpClient:
                 yield data
 
         return chunks(), response.headers, response.close
+
+    def open_response(self, path, body=None, content_type=None, headers=None):
+        """path/body/content_type/headers 为流式上游请求；返回由调用方关闭的受控响应对象。"""
+        return self.opener.open(self._request(path, body, content_type, headers),
+                                timeout=self.timeout)
