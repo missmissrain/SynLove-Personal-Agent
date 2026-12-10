@@ -20,10 +20,11 @@ class QqSender:
         if base_url is None or admin_url is None:
             try:
                 channels = ServiceCatalog(root=Path(root) if root else None).get_service("channels")
-            except FileNotFoundError:
+            except (FileNotFoundError, ValueError):
                 channels = ServiceCatalog.DEFAULTS["channels"]
-            base_url = base_url or channels["terminalAdminURL"]
-            admin_url = admin_url or channels["qqAdminURL"]
+            defaults = ServiceCatalog.DEFAULTS["channels"]
+            base_url = base_url or channels.get("terminalAdminURL") or defaults["terminalAdminURL"]
+            admin_url = admin_url or channels.get("qqAdminURL") or defaults["qqAdminURL"]
         self.admin_url = str(admin_url or "").rstrip("/")
         self.client = JsonHttpClient(base=str(base_url), token=token, timeout=10)
         self.secrets_path = secrets_path
