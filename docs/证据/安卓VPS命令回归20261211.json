@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-11",
+  "vpsAdminRegression": {
+    "deviceProbe": {"commandId": "adc476f5aa9f42c181b67eb7721c4bcc", "state": "done", "ok": true},
+    "shellExec": {"commandId": "4c42784bd01f44cb9d176ebe32de1954", "state": "done", "exitCode": 0, "stdout": "synlove-gui-probe"},
+    "guiTree": {"commandId": "ab7a0d8d9658469b9a18c14ee52c5dd2", "state": "done", "ok": true, "packageName": "com.synlove.androidterminal"},
+    "screenCapture": {"commandId": "e9ff13f4f2444bf19abe6203dab26218", "state": "done", "ok": true, "width": 480, "height": 206, "format": "jpeg"},
+    "guiAction": {"commandId": "52215cbf2a314ed7ba2a19f87060189e", "state": "done", "ok": true, "action": "tap"},
+    "otaStatus": {"commandId": "80e3e0ff6b0c421a8d2b17510cd03230", "state": "done", "ok": true, "stage": "ready", "bytes": 173302531}
+  },
+  "productionMutation": false,
+  "note": "命令通过现有管理接口与 VPS 中继验证；未发起安装确认、未重启生产服务。"
+}
