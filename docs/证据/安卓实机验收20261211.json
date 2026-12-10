@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-11",
+  "device": "QV780ZGG9H",
+  "model": "XQ_BQ72",
+  "android": "13",
+  "package": "com.synlove.androidterminal",
+  "versionCode": 63,
+  "versionName": "2.2.25",
+  "apkInstall": "此前已通过 adb install -r -d 成功",
+  "checks": {
+    "mainActivity": "通过：topResumedActivity 为 MainActivity",
+    "uiTree": "通过：uiautomator dump 读到 WebView、天气卡、设置、MEDIA、应用环、监听开关",
+    "screenshot": "通过：手机主界面.png 已保存到工作区",
+    "settingsDrawer": "通过：打开欣爱设置，读到后台连接状态与权限入口",
+    "mediaPicker": "通过：选择媒体打开 DocumentsUI，显示图片、音频、视频筛选",
+    "weatherDialog": "通过：天气位置对话框、城市搜索、使用手机当前位置入口可见",
+    "audioToggle": "通过：监听状态由未监听切换为等待说出欣爱，再切回未监听",
+    "service": "通过：TerminalService 与 NotificationRelay 均在运行",
+    "network": "通过：手机 Wi-Fi 为 10-302，系统网络已验证"
+  },
+  "failedOrPending": {
+    "weatherEndToEnd": "未通过：实机天气显示更新失败；本机直连 VPS 8830 在 8 秒内超时，未修改生产服务",
+    "vpsRelayCommand": "未在本轮发起真实远控命令，待使用受控管理接口验证"
+  },
+  "artifacts": ["手机主界面.png", "手机设置界面.png"],
+  "productionChanged": false
+}
