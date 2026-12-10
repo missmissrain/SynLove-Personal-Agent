@@ -97,3 +97,19 @@ def spawn_piped(args, **kwargs) -> subprocess.Popen:
     kwargs.setdefault("stdout", subprocess.DEVNULL)
     kwargs.setdefault("stderr", subprocess.PIPE)
     return spawn_hidden(args, **kwargs)
+
+
+def spawn_merged_piped(args, **kwargs) -> subprocess.Popen:
+    """参数 args：需要把标准错误并入标准输出的命令；返回受控 Popen 句柄。"""
+    kwargs.setdefault("stdout", subprocess.PIPE)
+    kwargs.setdefault("stderr", subprocess.STDOUT)
+    return spawn_hidden(args, **kwargs)
+
+
+def wait_for(process: subprocess.Popen, timeout: float) -> bool:
+    """参数 process/timeout：等待进程结束；在超时或等待失败时返回 False。"""
+    try:
+        process.wait(timeout=timeout)
+        return True
+    except subprocess.TimeoutExpired:
+        return False
