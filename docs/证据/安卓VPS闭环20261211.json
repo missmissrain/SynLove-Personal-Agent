@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-11",
+  "deviceId": "sonyXperia5III",
+  "transport": "server-local-admin -> VPS relay -> Android",
+  "checks": {
+    "heartbeat": "通过：服务器设备清单 online=true，lastSeen 持续更新",
+    "probe": "通过：device.probe 返回 XQ-BQ72、Android 13、电量和 audio/camera/location 权限",
+    "shell": "通过：shell.exec 返回 synlove-gui-probe，exitCode=0",
+    "accessibility": "通过：ADB 开启应用声明的 AndroidAccessibilityService，下一次心跳登记 gui.tree/gui.control/screen.capture",
+    "uiTree": "通过：gui.tree 返回 com.synlove.androidterminal WebView 树，bounds 2520x1080",
+    "screenCapture": "通过：screen.capture 返回 480x206 JPEG，10443 bytes",
+    "guiAction": "通过：gui.action tap 返回 ok=true",
+    "capabilityList": "通过：服务器清单包含 gui.control、gui.tree、screen.capture、shell.exec、update.install、file.stream"
+  },
+  "notCompleted": {
+    "apkOta": "未在本轮发起安装更新命令，避免覆盖当前实机包",
+    "weather": "实机天气更新失败，VPS 8830 未监听/直连超时，待插件服务运行态验收"
+  },
+  "productionChanged": "仅使用现有管理接口投递 probe/shell/tree/capture/tap；未重启生产服务、未修改生产文件"
+}
