@@ -86,7 +86,10 @@ class BinaryHttpClient:
 
         return chunks(), response.headers, response.close
 
-    def open_response(self, path, body=None, content_type=None, headers=None):
-        """path/body/content_type/headers 为流式上游请求；返回由调用方关闭的受控响应对象。"""
-        return self.opener.open(self._request(path, body, content_type, headers),
+    def open_response(self, path, body=None, content_type=None, headers=None, method=None):
+        """path/body/content_type/headers/method 为流式上游请求；返回由调用方关闭的受控响应对象。"""
+        request = self._request(path, body, content_type, headers)
+        if method:
+            request.method = str(method).upper()
+        return self.opener.open(request,
                                 timeout=self.timeout)
