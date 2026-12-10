@@ -93,7 +93,11 @@ class HarnessMemoryOwnershipTests(unittest.TestCase):
                     home = fixture.root / 'caller'
                     (home / 'prompts').mkdir(parents=True)
                     shutil.copy2(root / 'prompts/GraphProfile.md', home / 'prompts/GraphProfile.md')
-                    env = {**os.environ, 'DSH_WEIXIN_WORKSPACE': str(home), 'DSH_TIMELINE_PERSIST_REASONING': '0'}
+                    env = {**os.environ, 'DSH_WEIXIN_WORKSPACE': str(home),
+                           'DSH_TIMELINE_PERSIST_REASONING': '0',
+                           'GEMMA_LOCAL_BASE_URL': fixture.http.base + '/v1',
+                           'DSH_GEMMA_MODEL': 'fixture-memory-model',
+                           'OPENCODE_SERVER_URL': fixture.http.base + '/v1'}
                     result = subprocess.run([shutil.which('node'), '--no-warnings', '--experimental-transform-types',
                         str(root / 'tests/HarnessMemoryOwnershipFixture.mjs'), fixture.http.base + '/v1', mode, str(home)],
                         cwd=root, env=env, capture_output=True, text=True, encoding='utf-8', timeout=90)
