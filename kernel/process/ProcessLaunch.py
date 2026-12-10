@@ -106,6 +106,20 @@ def spawn_merged_piped(args, **kwargs) -> subprocess.Popen:
     return spawn_hidden(args, **kwargs)
 
 
+def spawn_with_input(args, **kwargs) -> subprocess.Popen:
+    """参数 args：需要向标准输入写入内容的后台命令；返回带输入管道的受控句柄。"""
+    kwargs.setdefault("stdin", subprocess.PIPE)
+    return spawn_hidden(args, **kwargs)
+
+
+def spawn_quiet(args, **kwargs) -> subprocess.Popen:
+    """参数 args：无需标准输入输出的后台命令；返回静默受控句柄。"""
+    kwargs.setdefault("stdin", subprocess.DEVNULL)
+    kwargs.setdefault("stdout", subprocess.DEVNULL)
+    kwargs.setdefault("stderr", subprocess.DEVNULL)
+    return spawn_hidden(args, **kwargs)
+
+
 def wait_for(process: subprocess.Popen, timeout: float) -> bool:
     """参数 process/timeout：等待进程结束；在超时或等待失败时返回 False。"""
     try:
