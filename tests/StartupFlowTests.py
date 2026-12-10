@@ -2,15 +2,26 @@
 
 import json
 import os
+import shutil
 from contextlib import ExitStack
 import tempfile
 import unittest
 import sys
+import atexit
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+_catalog_dir = Path(tempfile.mkdtemp(prefix="synlove-startup-catalog-"))
+(_catalog_dir / "modelConfig.json").write_text("{}", encoding="utf-8")
+(_catalog_dir / "serviceConfig.json").write_text(
+    '{"version":1,"services":{"core":{"webURL":"http://127.0.0.1:1"},'
+    '"channels":{"weixinAdminURL":"http://127.0.0.1:2"},'
+    '"llm":{"baseURL":"http://127.0.0.1:3/v1","management":"external","model":"fixture","timeoutSeconds":30}}}', encoding="utf-8")
+os.environ.setdefault("SYNLOVE_MODEL_CONFIG_DIR", str(_catalog_dir))
+os.environ.setdefault("GEMMA_SERVER_PORT", "3")
+atexit.register(shutil.rmtree, _catalog_dir, True)
 import start_stack
 from services.StartupState import StartupState
 

@@ -3,6 +3,8 @@
 """
 
 import json
+import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -18,6 +20,32 @@ from kernel.transport.HttpJson import JsonHttpClient
 
 class QqDeliveryTests(unittest.TestCase):
     """验证原有召回行为、入站隔离和统一回执。"""
+
+    @classmethod
+    def setUpClass(cls):
+        """建立隔离服务目录，让临时项目根不回退读取生产配置。"""
+        cls._config_dir = Path(tempfile.mkdtemp(prefix="synlove-qq-catalog-"))
+        (cls._config_dir / "modelConfig.json").write_text("{}", encoding="utf-8")
+        (cls._config_dir / "serviceConfig.json").write_text(json.dumps({"version": 1, "services": {
+            "facts": {"baseURL": "http://127.0.0.1:18802/v1", "management": "external", "timeoutSeconds": 3},
+            "channels": {"baseURL": "http://127.0.0.1:18805/v1", "management": "external",
+                         "voiceBaseURL": "http://127.0.0.1:18812", "weixinAdminURL": "http://127.0.0.1:18801",
+                         "qqAdminURL": "http://127.0.0.1:18803", "terminalAdminURL": "http://127.0.0.1:18864"},
+            "llm": {"baseURL": "http://127.0.0.1:18800/v1", "management": "external", "model": "fixture", "timeoutSeconds": 30},
+            "tts": {"baseURL": "http://127.0.0.1:18806/v1", "management": "external", "model": "fixture", "timeoutSeconds": 30},
+            "asr": {"baseURL": "http://127.0.0.1:18807/v1", "management": "external", "model": "fixture", "timeoutSeconds": 30},
+        }}), encoding="utf-8")
+        cls._previous_catalog = os.environ.get("SYNLOVE_SERVICE_CONFIG")
+        os.environ["SYNLOVE_SERVICE_CONFIG"] = str(cls._config_dir / "serviceConfig.json")
+
+    @classmethod
+    def tearDownClass(cls):
+        """恢复外部环境并删除隔离目录。"""
+        if cls._previous_catalog is None:
+            os.environ.pop("SYNLOVE_SERVICE_CONFIG", None)
+        else:
+            os.environ["SYNLOVE_SERVICE_CONFIG"] = cls._previous_catalog
+        shutil.rmtree(cls._config_dir, ignore_errors=True)
 
     def test_http_relay_and_wakeup(self):
         """无参数；真网关接收两种策略，假 QQ 拒绝直发后按授权召回。"""
