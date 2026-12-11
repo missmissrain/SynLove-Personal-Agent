@@ -4,6 +4,7 @@
 """
 
 from kernel.transport.McpHttpClient import McpHttpClient
+from kernel.transport.HttpJson import JsonHttpClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ServiceCredential import ServiceCredential
 
@@ -15,9 +16,21 @@ class MemoryClient:
         """root 为项目根；只使用公共插件服务登记。"""
         registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()
         cfg = registry.get_service("plugins")
+        token = ServiceCredential.resolve_key(cfg)
         self.mcp = McpHttpClient(cfg["baseURL"].rstrip("/") + "/mcp",
-                                 token=ServiceCredential.resolve_key(cfg),
+                                 token=token,
                                  timeout=cfg["timeoutSeconds"])
+        self.admin_http = JsonHttpClient(cfg["baseURL"], token=token, timeout=cfg["timeoutSeconds"])
+
+    def admin(self, request_id, action, target=None):
+        """request_id 为稳定操作号；action 为 stats/clear；target 为可选仓储名。"""
+        body = {"requestId": request_id, "action": action}
+        if target is not None:
+            body["target"] = target
+        reply = self.admin_http.request_json("POST", "/v1/memory/admin", body)
+        if not isinstance(reply, dict) or reply.get("ok") is not True:
+            raise RuntimeError("记忆管理服务回执无效")
+        return reply["value"]
 
     def call(self, name, args):
         """name 为记忆工具名，args 为工具参数；成功返回结构化结果。"""

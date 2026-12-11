@@ -92,6 +92,33 @@ class MemoryAdministrationTests(unittest.TestCase):
         self.assertEqual(len(self.graph.snapshot()['nodes']), 2)
         self.assertEqual(self.graph.graph_watermark(), {})
 
+    def test_reset_tool_uses_memory_admin_and_preserves_unknown_files(self):
+        """运维清理通过真实插件 HTTP；试运行不删，重复操作号不清新记录。"""
+        from tools import reset_weixin_state
+        config = self.root / 'services.json'
+        data = json.loads(config.read_text(encoding='utf-8'))
+        data['services']['plugins']['baseURL'] = self.plugin_http.base
+        config.write_text(json.dumps(data), encoding='utf-8')
+        with patch.object(reset_weixin_state, 'ROOT', self.root), \
+             patch.object(reset_weixin_state, 'FactsClient') as facts:
+            facts.return_value.maintain_weixin.return_value = {}
+            self.assertEqual(reset_weixin_state.main(['--dry-run', '--purge-memory']), 0)
+            self.assertEqual(self.timeline.days()[0]['entries'], 1)
+            self.assertEqual(reset_weixin_state.main(['--purge-memory', '--request-id', 'fixture-reset']), 0)
+            self.assertEqual(self.timeline.days(), [])
+            self.assertTrue((self.root / 'timeline/keep.png').exists())
+            self.timeline.append_entry({'id': 'newer', 'role': 'user', 'text': '新记录', 'ts': 2000})
+            self.assertEqual(reset_weixin_state.main(['--purge-memory', '--request-id', 'fixture-reset']), 0)
+            self.assertEqual(self.timeline.days()[0]['entries'], 1)
+
+    def test_reset_tool_checks_memory_service_before_facts_cleanup(self):
+        """记忆服务不可达时拒绝开始清理事实账本，避免无预检的部分清空。"""
+        from tools import reset_weixin_state
+        with patch.object(reset_weixin_state, 'MemoryClient', side_effect=RuntimeError('offline')), \
+             patch.object(reset_weixin_state, 'FactsClient') as facts:
+            self.assertEqual(reset_weixin_state.main(['--purge-memory']), 1)
+            facts.assert_not_called()
+
     def test_management_is_not_a_model_tool_or_public_rpc_method(self):
         """MCP发现不含管理工具；公共RPC、错误令牌、跨源和错误消息形状不能清空。"""
         tools = self.plugin.mcp.handle({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'})['result']['tools']
