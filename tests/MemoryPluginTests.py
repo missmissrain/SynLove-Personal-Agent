@@ -3,6 +3,8 @@
 注册参数：无；测试通过临时项目根目录注入记忆存储位置。
 """
 import tempfile
+import json
+import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -25,4 +27,23 @@ class MemoryPluginTests(unittest.TestCase):
                 days = Plugin(root).handle("memory_days", {"limit": 1})
             ensure.assert_not_called()
             self.assertEqual(len(days["structuredContent"]["days"]), 1)
+
+    def test_registered_memory_paths_are_the_plugin_paths(self):
+        """directory 为临时配置根；插件应使用旧记忆宿主登记的自定义目录。"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "Services.json"
+            config.write_text(json.dumps({"version": 1, "services": {"memory": {
+                "baseURL": "http://127.0.0.1:8797/v1", "management": "external",
+                "timelineDir": "owned/timeline", "graphDir": "owned/graph"}}}), encoding="utf-8")
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config),
+                                      "SYNLOVE_MEMORY_TIMELINE_DIR": "",
+                                      "SYNLOVE_MEMORY_GRAPH_DIR": ""}):
+                result = Plugin(root).handle("memory_append", {"entry": {
+                    "id": "registered-memory", "role": "user", "text": "目录归属"}})
+                self.assertTrue(result["structuredContent"]["written"])
+                Plugin(root).handle("graph_ensure_center", {})
+            self.assertEqual(len(list((root / "owned/timeline/days").glob("*.jsonl"))), 1)
+            self.assertTrue((root / "owned/graph").exists())
+            self.assertFalse((root / "runtime").exists())
 

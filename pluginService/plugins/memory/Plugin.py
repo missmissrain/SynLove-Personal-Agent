@@ -1,6 +1,6 @@
 """功能：统一注册时间线与知识图谱工具。
 实现：插件服务自身持有记忆插件的唯一存储实现，Worker 与公共 HTTP 入口使用同一动作分发；不再启动或转发到第二套 memory 服务。
-注册参数：root 为项目根，默认从插件位置定位；SYNLOVE_MEMORY_TIMELINE_DIR 和 SYNLOVE_MEMORY_GRAPH_DIR 可注入存储目录。
+注册参数：root 为项目根，默认从插件位置定位；存储目录优先取显式环境注入，其次取 ServiceCatalog.memory 的路径，最后使用原默认目录。
 """
 
 import os
@@ -8,6 +8,7 @@ from pathlib import Path
 
 from pluginService.plugins.memory.GraphRepository import GraphRepository
 from pluginService.plugins.memory.TimelineRepository import TimelineRepository
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class Plugin:
@@ -16,6 +17,19 @@ class Plugin:
     def __init__(self, root=None):
         """root 为项目根；配置缺省时使用项目运行目录。"""
         self.root = Path(root or Path(__file__).resolve().parents[3])
+        try:
+            cfg = ServiceCatalog(root=self.root).get_service("memory")
+        except FileNotFoundError:
+            cfg = {}
+        self.timeline_dir = self._directory(os.environ.get("SYNLOVE_MEMORY_TIMELINE_DIR")
+                                            or cfg.get("timelineDir") or "runtime/timeline")
+        self.graph_dir = self._directory(os.environ.get("SYNLOVE_MEMORY_GRAPH_DIR")
+                                         or cfg.get("graphDir") or "runtime/graph")
+
+    def _directory(self, value):
+        """value 为显式或目录登记的存储路径；相对路径按项目根解析。"""
+        path = Path(value)
+        return (path if path.is_absolute() else self.root / path).resolve()
 
     def capabilities(self):
         """无参数；返回记忆插件能力。"""
@@ -23,8 +37,8 @@ class Plugin:
 
     def handle(self, action, payload):
         """action 为清单登记的工具，payload 为已校验参数。"""
-        timeline = TimelineRepository(os.environ.get("SYNLOVE_MEMORY_TIMELINE_DIR") or self.root / "runtime/timeline")
-        graph = GraphRepository(os.environ.get("SYNLOVE_MEMORY_GRAPH_DIR") or self.root / "runtime/graph")
+        timeline = TimelineRepository(self.timeline_dir)
+        graph = GraphRepository(self.graph_dir)
         result = self._apply(action, payload, timeline, graph)
         return {"content": [], "structuredContent": result}
 
