@@ -25,6 +25,7 @@ from channels.MessageGateway import MessageGateway
 from channels.OfficialQqSender import OfficialQqSender
 from kernel.media.QrImage import QrImage
 from channels.WeixinQrLogin import WeixinQrLogin
+from channels.ChannelProbeReader import ChannelProbeReader
 
 
 class GatewayService:
@@ -41,6 +42,7 @@ class GatewayService:
         self.channels = ChannelRegistry(root)
         self.asr = AsrSession(root)
         self.weixin_login = None
+        self.probes = ChannelProbeReader(self.root)
         self.weixin_lock = threading.Lock()
         self.notification_config = notification_config
         self.server = None
@@ -90,6 +92,13 @@ class GatewayService:
                 path = split_url(self.path).path
                 if path == "/health":
                     return self._reply(200, {"ok": True, "service": "message-gateway"})
+                if path == "/v1/probes/recent":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "通道探针仅开放本机服务"})
+                    try:
+                        return self._reply(200, service.probes.recent())
+                    except OSError:
+                        return self._reply(503, {"ok": False, "error": "通道探针不可读取"})
                 if path == "/v1/credentials/status":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "通道凭据状态仅开放本机服务"})

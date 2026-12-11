@@ -69,10 +69,38 @@ class FactsChannelTests(unittest.TestCase):
 
     def tearDown(self):
         """无参数；停止临时 HTTP 服务并删除测试数据。"""
+        if hasattr(self, "gateway") and self.gateway.server is not None:
+            self.gateway.server.shutdown()
+            self.gateway.server.server_close()
+        if hasattr(self, "catalog_patch"):
+            self.catalog_patch.stop()
         self.service.server.shutdown()
         self.service.server.server_close()
         self.thread.join(3)
         self.temp.cleanup()
+
+    def _start_gateway(self):
+        """无参数；以临时服务目录启动真实 Channels HTTP，返回探针日志路径。"""
+        cfg = self.root / "config"
+        cfg.mkdir(exist_ok=True)
+        (cfg / "modelConfig.json").write_text("{}", encoding="utf-8")
+        catalog = json.loads((ROOT / "config/serviceConfig.example.json").read_text(encoding="utf-8"))
+        service_config = cfg / "serviceConfig.json"
+        service_config.write_text(json.dumps(catalog), encoding="utf-8")
+        probe = self.root / "runtime/weixin-probe.log"
+        self.catalog_patch = patch.dict(os.environ, {
+            "SYNLOVE_MODEL_CONFIG_DIR": str(cfg), "SYNLOVE_SERVICE_CONFIG": str(service_config),
+            "DSH_WEIXIN_PROBE_LOG": str(probe)})
+        self.catalog_patch.start()
+        self.gateway = GatewayService(self.root, port=0).start()
+        deadline = time.monotonic() + 3
+        while self.gateway.server is None and time.monotonic() < deadline:
+            time.sleep(0.01)
+        self.assertIsNotNone(self.gateway.server)
+        catalog["services"]["channels"]["baseURL"] = (
+            f"http://127.0.0.1:{self.gateway.server.server_port}/v1")
+        service_config.write_text(json.dumps(catalog), encoding="utf-8")
+        return probe
 
     def test_channel_snapshots_are_read_through_facts(self):
         """无参数；QQ 与微信端点返回协议身份和原有状态字段。"""
@@ -173,7 +201,7 @@ class FactsChannelTests(unittest.TestCase):
         connections = ChannelConnections(self.root, lambda: lease, lambda pid: pid == os.getpid(),
                                          qq_lease=qq.read_lease)
         connections._credentials = lambda: {"weixin": True, "qq": True}
-        connections.probe = self.root / "runtime/weixin-probe.log"
+        probe = self._start_gateway()
         self.service.channel_facts["connections"] = connections
         http = JsonHttpClient("http://127.0.0.1:%d" % self.service.server.server_port)
         path = "/v1/facts/channels/connections"
@@ -187,7 +215,7 @@ class FactsChannelTests(unittest.TestCase):
             if expiry is not None:
                 rows.append({"event": "qq.health", "at": at,
                              "data": {"pid": os.getpid(), "expires_at": expiry}})
-            connections.probe.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            probe.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
         unknown_preset = http.request_json("GET", path)["value"]["preset"]
         self.assertIsNone(unknown_preset["preset_ok"])
@@ -227,18 +255,18 @@ class FactsChannelTests(unittest.TestCase):
         network = {"event": "poll.network_error", "scope": "ingress",
                    "at": datetime.fromtimestamp(now - 450, timezone.utc).isoformat()}
         repo.release_lease(candidate)
-        connections.probe.write_text(json.dumps(poll) + "\n", encoding="utf-8")
+        probe.write_text(json.dumps(poll) + "\n", encoding="utf-8")
         self.assertAlmostEqual(self.client.channel("connections")["weixinStalledSince"], now - 400, places=4)
-        with connections.probe.open("a", encoding="utf-8") as stream:
+        with probe.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(network) + "\n")
         self.assertIsNone(self.client.channel("connections")["weixinStalledSince"])
-        with connections.probe.open("a", encoding="utf-8") as stream:
+        with probe.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"event": "turn.begin", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
         self.assertTrue(self.client.channel("connections")["turnInFlight"])
-        with connections.probe.open("a", encoding="utf-8") as stream:
+        with probe.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"event": "turn.done", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
         self.assertFalse(self.client.channel("connections")["turnInFlight"])
-        with connections.probe.open("a", encoding="utf-8") as stream:
+        with probe.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps({"event": "preset.reload_failed", "at": datetime.now(timezone.utc).isoformat()}) + "\n")
         self.assertIs(self.client.channel("connections")["preset"]["preset_ok"], False)
         from types import SimpleNamespace
@@ -280,7 +308,22 @@ class FactsChannelTests(unittest.TestCase):
                 self.assertEqual(value, {"ok": True, "weixin": True, "qq": True})
                 self.assertNotIn("private-", json.dumps(value))
                 self.assertEqual(self.client.channel("connections")["qq"], "offline")
+                probe = self.root / "runtime/weixin-probe.log"
+                probe.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(),
+                    "scope": "ingress", "event": "poll.idle",
+                    "data": {"message": "ready", "token": "private-token"}}) + "\n" +
+                    json.dumps({"at": datetime.now(timezone.utc).isoformat(),
+                        "scope": "outbound", "event": "outbox.sent",
+                        "data": {"token": "private-token"}}) + "\n", encoding="utf-8")
+                rows = http.request_json("GET", "/v1/probes/recent")
+                self.assertTrue(rows["available"])
+                self.assertEqual(len(rows["rows"]), 1)
+                self.assertEqual(rows["rows"][0]["data"], {"message": "ready"})
+                self.assertNotIn("private-token", json.dumps(rows))
                 status, _ = http.request_response("GET", route,
+                    headers={"Origin": "https://example.test"}, accept_errors=True)
+                self.assertEqual(status, 403)
+                status, _ = http.request_response("GET", "/v1/probes/recent",
                     headers={"Origin": "https://example.test"}, accept_errors=True)
                 self.assertEqual(status, 403)
             finally:
@@ -338,7 +381,8 @@ class FactsChannelTests(unittest.TestCase):
             state._db.execute("INSERT INTO delivery(delivery_id,user_id,status,received_at) VALUES(?,?,?,?)",
                               ("audit", "fixture-user", "injected", int(now * 1000)))
         connections = ChannelConnections(self.root, lambda: None, lambda pid: False, repository=repo)
-        connections.probe.write_text("".join(
+        probe = self._start_gateway()
+        probe.write_text("".join(
             json.dumps({"event": "poll.idle", "at": datetime.fromtimestamp(stamp, timezone.utc).isoformat()}) + "\n"
             for stamp in (now - 800, now)
         ), encoding="utf-8")

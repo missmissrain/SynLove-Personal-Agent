@@ -1,6 +1,4 @@
 """读取通道连接证据。root 为项目目录，lease 和 alive 分别读取租约及检查进程。"""
-import json
-import os
 import time
 from datetime import datetime
 from pathlib import Path
@@ -26,23 +24,23 @@ class ChannelConnections:
         self.repository = repository
         self.operations = OperationRepository(self.root / "runtime/facts/weixin-operations.sqlite") if repository else None
         self.qq_lease = qq_lease or (lambda: None)
-        self.probe = Path(os.environ.get("DSH_WEIXIN_PROBE_LOG") or self.root / "runtime/weixin-probe.log")
+    def _channels(self, path, limit=262144):
+        """path 为 Channels 本机接口路径，limit 为响应上限；通过统一 HTTP 客户端读取。"""
+        base = ServiceCatalog(root=self.root).get_service("channels")["baseURL"].rstrip("/")
+        return JsonHttpClient(base.removesuffix("/v1"), timeout=2, limit=limit,
+                              proxy=False).request_json("GET", path)
 
     def _credentials(self):
         """无参数；通过 Channels HTTP 读取脱敏的微信与 QQ 配置状态。"""
-        base = ServiceCatalog(root=self.root).get_service("channels")["baseURL"].rstrip("/")
-        return JsonHttpClient(base.removesuffix("/v1"), timeout=2, proxy=False).request_json(
-            "GET", "/v1/credentials/status")
+        return self._channels("/v1/credentials/status")
 
     def _probe_rows(self):
-        """读取最近 8 MiB 完整记录，并统一解析时间。"""
-        with self.probe.open("rb") as stream:
-            start = max(0, stream.seek(0, 2) - 8 * 1024 * 1024)
-            stream.seek(start)
-            lines = stream.read(8 * 1024 * 1024).split(b"\n")
-        for line in lines[bool(start):-1]:
+        """无参数；从 Channels 获取最近探针并解析时间，不打开通道日志。"""
+        result = self._channels("/v1/probes/recent", 16 * 1024 * 1024)
+        if result.get("available") is not True:
+            raise FileNotFoundError("通道探针不存在")
+        for row in result.get("rows") or []:
             try:
-                row = json.loads(line)
                 yield datetime.fromisoformat(row["at"].replace("Z", "+00:00")).timestamp(), row
             except (ValueError, TypeError, AttributeError, KeyError):
                 continue
@@ -63,7 +61,7 @@ class ChannelConnections:
                 for channel in channels:
                     if stamp >= latest.get(channel, (0, None))[0]:
                         latest[channel] = (stamp, row)
-        except OSError:
+        except (OSError, RuntimeError, ValueError):
             pass
         return latest
 
@@ -79,8 +77,10 @@ class ChannelConnections:
 
         since 为起始秒数。返回人读的描述列表（空表示没发现异常）。
         """
-        if not self.probe.is_file():
-            return ["探针日志不存在，无法判断链路有没有停过"]
+        try:
+            rows = list(self._probe_rows())
+        except (OSError, RuntimeError, ValueError):
+            return ["通道探针不可用，无法判断链路有没有停过"]
 
         findings = []
         last_poll = 0.0
@@ -88,7 +88,7 @@ class ChannelConnections:
         abnormal = 0         # 非预期的断开（网络错误、1006 等）
         pending_recycle = False
 
-        for ts, record in self._probe_rows():
+        for ts, record in rows:
             if ts < since:
                 continue
             event = str(record.get("event") or "")
