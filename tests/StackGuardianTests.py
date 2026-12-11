@@ -11,11 +11,12 @@ import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend-service"))
 from facts.StackGuardian import StackGuardian
 from facts.FactsService import FactsService
+from facts.FactsClient import FactsClient
 
 
 class StackGuardianTests(unittest.TestCase):
@@ -65,6 +66,28 @@ class StackGuardianTests(unittest.TestCase):
         self.assertEqual(self.guardian.snapshot()["paused_reason"], "原有停机")
         self.assertEqual(self.guardian.last_start_request_at, 0)
 
+    def test_semantic_recovery_shares_pause_and_cooldown(self):
+        """无参数；语义故障与自动恢复共用冷却和暂停，重复请求不重复起栈。"""
+        first = self.guardian.control("recover", "QQ 网关掉线")
+        self.assertTrue(first["ok"])
+        self.assertFalse(self.guardian.control("recover", "QQ 网关掉线")["ok"])
+        self.assertEqual(self.manager.spawn.call_count, 1)
+        self.now += 600001
+        self.guardian.pause("手动停止", 3600000)
+        self.assertFalse(self.guardian.control("recover", "Gemma 不可用")["ok"])
+        self.guardian.resume()
+        self.assertTrue(self.guardian.control("recover", "Gemma 不可用")["ok"])
+        self.assertEqual(self.manager.spawn.call_count, 2)
+
+    def test_guard_requests_facts_recovery(self):
+        """无参数；链路巡检只向 Facts 提交恢复，不保留本地启动入口。"""
+        from tools import guardService
+        with patch.object(guardService, "FactsClient") as client, patch.object(guardService, "log"):
+            client.return_value.request_stack_recovery.return_value = {"ok": True, "note": "已提交"}
+            guardService.restart_stack("QQ 网关掉线")
+            client.assert_called_once_with(root=guardService.ROOT)
+            client.return_value.request_stack_recovery.assert_called_once_with("QQ 网关掉线")
+
     def test_facts_http_rejects_browser_origin(self):
         """无参数；真实 Facts HTTP 守护路由可读写，并拒绝浏览器跨源调用。"""
         service = FactsService(self.root, port=0)
@@ -96,6 +119,9 @@ class StackGuardianTests(unittest.TestCase):
         response.read()
         self.assertEqual(self.manager.spawn.call_count, 0)
         conn.close()
+        result = FactsClient(base_url="http://127.0.0.1:%d/v1" % port).request_stack_recovery("QQ 网关掉线")
+        self.assertTrue(result["ok"])
+        self.assertEqual(self.manager.spawn.call_count, 1)
 
 
 if __name__ == "__main__":

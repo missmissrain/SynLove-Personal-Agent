@@ -1712,7 +1712,9 @@ export const server = createServer((req, res) => {
             case '/api/avatar/action': return void dashboard.endpoint('proactive').client.request('POST', '/avatar/action', body).then(send, fail)
             case '/api/backend/config': return void send(save_backend_service_config(body))
             case '/api/backend/probe': return void probe_backend_services(body).then(send, fail)
-            case '/api/service': return void heartbeat.request('control', body).then(send, fail)
+            case '/api/service':
+              if (!['start', 'restart', 'stop'].includes(body.action)) throw new Error('未知服务操作')
+              return void heartbeat.request('control', body).then(send, fail)
             default: return json(res, 404, { error: 'unknown api' })
           }
         } catch (error) {

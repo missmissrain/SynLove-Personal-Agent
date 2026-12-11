@@ -225,9 +225,11 @@ class FactsService:
                     elif action == "check":
                         result = guardian.check_once("手动")
                     elif action == "control":
-                        if set(body) != {"action"}:
+                        if set(body) - {"action", "reason"} or "action" not in body:
                             raise ValueError("整栈操作参数无效")
-                        result = guardian.control(body["action"])
+                        if body["action"] == "recover" and not isinstance(body.get("reason"), str):
+                            raise ValueError("恢复原因无效")
+                        result = guardian.control(body["action"], body.get("reason", ""))
                     else:
                         return self._reply(404, {"ok": False, "error": "未知整栈操作"})
                 except (ValueError, TypeError) as error:

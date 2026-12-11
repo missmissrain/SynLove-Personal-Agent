@@ -30,9 +30,6 @@ sys.path.insert(0, str(ROOT))
 from skills.store.durableFile import durableFile  # noqa: E402
 from skills.store.runLock import runLock  # noqa: E402
 from tools.PowerKeepAlive import PowerKeepAlive  # noqa: E402
-from kernel.process.ProcessLaunch import console_python  # noqa: E402
-from kernel.process.ProcessManager import ProcessManager  # noqa: E402
-from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import split_url  # noqa: E402
 from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from facts.FactsClient import FactsClient
@@ -75,7 +72,6 @@ _health = {"preset_ok": None, "preset_detail": "", "preset_at": 0.0,
            "gemma_ok": None, "gemma_at": 0.0}
 
 FILE_WRITER = durableFile()
-PROCESS_MANAGER = ProcessManager(ROOT)
 
 
 def log(message):
@@ -105,30 +101,13 @@ def check_rsshub():
         log("RSSHub 巡检失败：" + type(error).__name__)
 
 
-_last_stack_restart = 0.0
-
-
 def restart_stack(reason):
-    """重启整套栈（10 分钟冷却，避免重启风暴）。
-
-    注意：如果 `runtime/guardian.pause` 存在且未过期，说明系统是**被人或自愈流程
-    主动停机的**（例如连续自救失败后选择不再空转），这时不能再拉起来，
-    否则就是「停了又被拉起」的死循环。
-    """
-    global _last_stack_restart
-    if _halt_marker_active():
-        log(f"系统处于停机状态（guardian.pause 未过期），跳过重启：{reason}")
-        return
-    if time.time() - _last_stack_restart < 600:
-        return
-    _last_stack_restart = time.time()
-    log(f"重启栈：{reason}")
+    """reason 为语义故障摘要；交给 Facts 守护统一裁决暂停、冷却和恢复。"""
     try:
-        PROCESS_MANAGER.spawn(ProcessSpec(
-            name="stack-restart", command=[console_python(), str(ROOT / "start_stack.py")],
-            cwd=ROOT, env=os.environ, log_path=ROOT / "runtime" / "stack-restart.log"))
-    except OSError as error:
-        log(f"重启栈失败：{error}")
+        result = FactsClient(root=ROOT).request_stack_recovery(reason)
+        log(f"整栈恢复请求：{result.get('note', '未知结果')}；原因={reason[:120]}")
+    except (OSError, RuntimeError, ValueError) as error:
+        log(f"整栈恢复请求失败：{type(error).__name__}")
 
 
 def _halt_marker_active():
@@ -144,7 +123,6 @@ def _halt_marker_active():
     except (OSError, json.JSONDecodeError, ValueError):
         # 标记文件坏了：当作存在处理，宁可不动手
         return PAUSE_MARKER.is_file()
-
 
 
 _NET_CACHE = {"at": 0.0, "ok": True}

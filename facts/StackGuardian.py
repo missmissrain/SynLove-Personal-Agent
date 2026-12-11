@@ -247,15 +247,24 @@ class StackGuardian:
         self.deadline = now + self.config["wait_up_ms"]
         self._log("整栈自动启动已提交")
 
-    def control(self, action):
-        """action 为 start/restart/stop；经统一进程管理器启动唯一脚本并返回提交回执。"""
+    def control(self, action, reason=""):
+        """action 为启停或语义恢复操作，reason 为故障摘要；统一裁决暂停与冷却后派发。"""
         scripts = {"start": ("start_stack.py", ["--skip-login"]),
                    "restart": ("tools/RestartStack.py", ["--detach"]),
-                   "stop": ("tools/stop_stack.py", [])}
+                   "stop": ("tools/stop_stack.py", []),
+                   "recover": ("start_stack.py", [])}
         if action not in scripts:
             raise ValueError("未知整栈操作")
         with self.lock:
             now = self.clock()
+            if action == "recover":
+                if not self.config["enabled"] or self._pause_marker() or getattr(self, "pause_until", 0) > now:
+                    return {"ok": False, "note": "整栈守护已暂停"}
+                if now - self.state["last_restart_at"] < 600000:
+                    return {"ok": False, "note": "整栈恢复仍在冷却"}
+                history = [stamp for stamp in self.state["restart_history"] if now - stamp < 3600000]
+                if len(history) >= self.config["max_restarts_per_hour"]:
+                    return {"ok": False, "note": "本小时恢复已达上限"}
             if action == "restart" and now - self.last_start_request_at < 90000:
                 return {"ok": True, "note": "启动仍在进行，已合并重启请求"}
             script, args = scripts[action]
@@ -270,7 +279,7 @@ class StackGuardian:
                     self.resume()
                 elif action == "restart":
                     self.pause("手动重启", 300000, persist=True)
-                else:
+                elif action == "stop":
                     self.pause("手动停止", 86400000, persist=True)
                 child = self.manager.spawn(ProcessSpec("stack-manual-" + action,
                     [os.sys.executable, str(target), *args], cwd=self.root,
@@ -284,7 +293,11 @@ class StackGuardian:
                 else:
                     self.pause_path.write_bytes(original)
                 raise
-            if action != "stop":
+            if action == "recover":
+                self.state["last_restart_at"] = now
+                self.state["restart_history"] = history + [now]
+                self.state["last_restart_result"] = "语义恢复已提交"
+            elif action != "stop":
                 self.last_start_request_at = now
-            self._log("整栈管理命令已提交：" + action)
+            self._log("整栈管理命令已提交：" + action + " " + str(reason)[:120])
             return {"ok": True, "note": "已提交" + action + "，等待服务健康确认", "pid": child.pid}

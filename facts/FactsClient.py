@@ -49,6 +49,11 @@ class FactsClient:
         """无参数；返回监听目标事实。"""
         return self._request("GET", "/v1/facts/listening").get("value") or {}
 
+    def request_stack_recovery(self, reason):
+        """reason 为语义故障摘要；向 Facts 提交整栈恢复，不在调用方启动进程。"""
+        return self._request("POST", "/v1/facts/stack/control",
+                             {"action": "recover", "reason": reason[:120]})
+
     def write_listening(self, value, source="unknown"):
         """value为完整监听状态；覆写并返回写入结果。"""
         reply = self._request("POST", "/v1/facts/listening",
