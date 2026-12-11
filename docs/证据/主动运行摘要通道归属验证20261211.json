@@ -1,0 +1,17 @@
+{
+  "日期": "2026-12-11",
+  "范围": "A01/C01 主动运行摘要的通道探针归属",
+  "调用方": ["maintenance/NightlyMaintenance.py", "skills/skillReviewService.py"],
+  "改动": "Channels 按时间窗口在服务内流式汇总既有通道探针；RuntimeTelemetry 经 ServiceCatalog 与统一 HTTP 层获取脱敏计数，删除直接读取 weixin-probe.log 的逻辑。",
+  "验证": {
+    "本机全量": "637 项通过，1 项既有跳过",
+    "服务边界": "24 项通过",
+    "专项": "RuntimeTelemetry 1 项、NightlyMaintenance 5 项、SkillQuality 5 项、SkillRepair 11 项通过",
+    "隔离目录": "G:\\SynLove-houtai\\repos\\personal-agent-a01-telemetry-test-20261211；最终 RuntimeTelemetry.py 同步后专项 1 项通过",
+    "HTTP边界": "真实网关读取超过 8 MiB 尾部窗口的历史事件；跨源拒绝、非法时间拒绝、响应不含测试 token",
+    "架构扫描": "0 违规",
+    "生产main": "未修改"
+  },
+  "代码行数": "Channels 汇总基础接口净增 42 行，单独记基础能力账；RuntimeTelemetry 调用迁移净增 0 行，旧通道日志读取已删除；测试单独记账。",
+  "限制": "trace_pipeline.py 仍直接读通道日志；完整七加二部署未验。A01/C01 均保持部分完成。"
+}

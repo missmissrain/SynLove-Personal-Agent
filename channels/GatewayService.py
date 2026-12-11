@@ -9,6 +9,7 @@ import ipaddress
 import json
 import logging
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from kernel.transport.HttpJson import split_url, query_values
@@ -97,6 +98,19 @@ class GatewayService:
                         return self._reply(403, {"ok": False, "error": "通道探针仅开放本机服务"})
                     try:
                         return self._reply(200, service.probes.recent())
+                    except OSError:
+                        return self._reply(503, {"ok": False, "error": "通道探针不可读取"})
+                if path == "/v1/probes/summary":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "通道探针仅开放本机服务"})
+                    try:
+                        query = query_values(split_url(self.path).query)
+                        since = float((query.get("since") or [""])[0])
+                        if not 0 <= since <= time.time() + 60:
+                            raise ValueError("起始时间无效")
+                        return self._reply(200, service.probes.summary(since))
+                    except ValueError:
+                        return self._reply(400, {"ok": False, "error": "起始时间无效"})
                     except OSError:
                         return self._reply(503, {"ok": False, "error": "通道探针不可读取"})
                 if path == "/v1/credentials/status":

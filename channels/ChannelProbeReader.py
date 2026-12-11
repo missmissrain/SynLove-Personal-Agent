@@ -4,6 +4,7 @@
 """
 import json
 import os
+from datetime import datetime
 from pathlib import Path
 
 
@@ -40,3 +41,30 @@ class ChannelProbeReader:
             except (ValueError, TypeError, UnicodeDecodeError):
                 continue
         return {"ok": True, "available": True, "rows": rows}
+
+    def summary(self, since):
+        """since 为起始 epoch 秒；在 Channels 内汇总模型切换、通知任务和代理错误。"""
+        if not self.path.is_file():
+            return {"ok": True, "available": False}
+        if self.path.stat().st_size > 400 * 1024 * 1024:
+            return {"ok": True, "available": False, "reason": "日志超过 400 MiB"}
+        switches, errors, tasks = 0, 0, set()
+        with self.path.open(encoding="utf-8", errors="replace") as stream:
+            for line in stream:
+                try:
+                    row = json.loads(line)
+                    if not isinstance(row, dict) or datetime.fromisoformat(
+                            str(row.get("at") or "").replace("Z", "+00:00")).timestamp() < since:
+                        continue
+                except (ValueError, TypeError):
+                    continue
+                scope, event = row.get("scope"), row.get("event")
+                if scope == "failover" and event == "model.switched":
+                    switches += 1
+                elif scope == "agent-task" and event in ("notice.deferred", "notice.delivery_deferred"):
+                    data = row.get("data")
+                    tasks.add(str(data.get("taskId") or "unknown") if isinstance(data, dict) else "unknown")
+                elif scope == "inbound" and event == "agent.error":
+                    errors += 1
+        return {"ok": True, "available": True, "switches": switches,
+                "noticeTasks": len(tasks), "agentErrors": errors}
