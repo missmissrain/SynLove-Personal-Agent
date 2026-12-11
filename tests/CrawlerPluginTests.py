@@ -1,6 +1,8 @@
 """功能：验证统一采集业务和通讯边界，使用假 DNS 与响应，不访问外网。
 注册参数：无；覆盖原文、正文、RSS、固定 IP、重定向与体积限制。
 """
+import os
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 from kernel.transport.HttpText import HttpText
@@ -44,6 +46,14 @@ class CrawlerPluginTests(unittest.TestCase):
             result = plugin.handle("feed", {"route": "https://example.com/rss"})
             self.assertEqual(get.call_args.kwargs["trusted_origin"], None)
             self.assertEqual(result["items"][0]["link"], "https://example.com")
+
+    def test_relative_feed_requires_registered_rsshub(self):
+        """缺少目录配置时相对订阅源明确失败，不能静默连接默认端口。"""
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {
+                "SYNLOVE_SERVICE_CONFIG": folder + "/missing.json"}):
+            plugin = Plugin(root=folder)
+            with self.assertRaisesRegex(ValueError, "RSSHub 服务地址未登记"):
+                plugin.handle("feed", {"route": "example/feed"})
 
     def test_private_mixed_dns_credentials_and_ports_rejected(self):
         """无参数；多地址中包含私网也拒绝，凭据与非标准端口不能绕过校验。"""

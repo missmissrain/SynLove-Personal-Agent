@@ -24,13 +24,11 @@ class Plugin:
         if data.get("rsshub"):
             self.rsshub = str(data["rsshub"]).rstrip("/")
         else:
-            catalog_path = self.root / "config" / "serviceConfig.json"
-            if catalog_path.is_file():
-                catalog = ServiceCatalog(str(catalog_path))
+            try:
+                catalog = ServiceCatalog(root=self.root)
                 self.rsshub = str(catalog.get_service("rsshub")["baseURL"]).rstrip("/")
-            else:
-                port = ServiceCatalog.DEFAULTS["rsshub"]["port"]
-                self.rsshub = f"http://127.0.0.1:{port}"
+            except FileNotFoundError:
+                self.rsshub = None
         self.http = HttpText(data.get("timeoutSeconds") or 20)
 
     def capabilities(self):
@@ -58,6 +56,8 @@ class Plugin:
             if not target:
                 raise ValueError("feed 需要 route")
             local = not target.startswith(("http://", "https://"))
+            if local and not self.rsshub:
+                raise ValueError("RSSHub 服务地址未登记")
             target = self.rsshub + "/" + target.lstrip("/") if local else target
             text = self.http.get(target, trusted_origin=self.rsshub if local else None)
             return {"url": target, "items": self._parse_feed(text, int(payload.get("limit") or 20))}
