@@ -39,3 +39,13 @@ class ServiceShutdownTests(unittest.TestCase):
         with patch("microServices.ServiceManager.ServiceTransport") as transport:
             self.assertFalse(manager.stop_service("session"))
             transport.assert_not_called()
+
+    def test_managed_shutdown_includes_public_plugin_service(self):
+        """无参数；统一停栈必须关闭公共插件服务，不能只停迁移期业务端点。"""
+        manager = self.make_manager()
+        names = []
+        with patch.object(manager, "stop_service", side_effect=lambda name: names.append(name) or False):
+            result = manager.stop_managed_services()
+        self.assertFalse(any(result.values()))
+        self.assertEqual(names[0], "plugins")
+        self.assertIn("plugins", result)
