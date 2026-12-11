@@ -54,7 +54,8 @@ class HarnessRuntime:
             return path
         original = path.read_bytes()
         text = original.decode("utf-8")
-        bridge = (self.root / "microServices/ServiceMcpBridge.py").as_posix()
+        # 业务插件统一经 8830 MCP 服务；桥接器只保留 stdio 协议，不再启动旧业务端口。
+        bridge = (self.root / "pluginService/service/PluginMcpBridge.py").as_posix()
         legacy = {"reminders/mcp/reminderMcp.py": "reminders", "videoDigest/mcp/videoMcp.py": "video"}
         changes = []
         document = yaml.compose(text, Loader=yaml.SafeLoader)

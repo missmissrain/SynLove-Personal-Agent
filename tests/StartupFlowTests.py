@@ -119,7 +119,7 @@ class StartupFlowTests(unittest.TestCase):
             manager = Mock()
             HarnessRuntime(root, 3081, manager=manager, web_port=31980).start({})
             spec = manager.spawn.call_args.args[0]
-            bridge_script = json.dumps((root / "microServices/ServiceMcpBridge.py").as_posix())
+            bridge_script = json.dumps((root / "pluginService/service/PluginMcpBridge.py").as_posix())
             expected = old.replace(
                 b"['G:/legacy/reminders/mcp/reminderMcp.py'] # reminder",
                 f'[{bridge_script}, "reminders"] # reminder'.encode(),
