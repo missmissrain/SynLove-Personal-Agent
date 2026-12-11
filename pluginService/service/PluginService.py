@@ -1,5 +1,5 @@
 """功能：插件服务唯一 HTTP 监听与装配。
-实现：公共 MCP 层注册插件；HTTP 处理器单独分文件，保留迁移期旧路由。
+实现：公共 MCP 层注册插件；HTTP 处理器单独分文件。
 注册参数：root为项目根；默认地址读取ServiceCatalog的plugins，host/port可显式覆盖，仅允许回环监听。
 """
 from functools import partial

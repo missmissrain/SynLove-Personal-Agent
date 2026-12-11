@@ -130,15 +130,17 @@ class PluginMcpTests(unittest.TestCase):
         app = PluginServiceApp(svc, settings={"plugins": [{
             "name": "crawl", "module": "plugins.crawl.CrawlPlugin", "class": "CrawlPlugin",
             "config": {"rsshub": "http://localhost:1201"}}]})
-        plugin = app.legacy_plugin("crawl")
+        plugin = app.plugin("crawler")
         self.assertIs(plugin, app.plugin("crawler"))
         self.assertEqual(plugin.rsshub, "http://localhost:1201")
         path = folder / "plugin.json"
         manifest = json.loads(path.read_text(encoding="utf-8"))
         path.write_text(json.dumps({**manifest, "enabled": False}), encoding="utf-8")
-        self.assertEqual(app.legacy_catalog()["plugins"], [])
-        with self.assertRaises(KeyError):
-            app.legacy_plugin("crawl")
+        tools = PluginMcp(app).handle({"jsonrpc": "2.0", "id": 1,
+                                       "method": "tools/list"})["result"]["tools"]
+        self.assertNotIn("crawler_feed", {row["name"] for row in tools})
+        with self.assertRaises(ValueError):
+            app.plugin("crawler")
 
     def test_real_manifests_share_one_tool_and_skill_catalog(self):
         """无参数；发现实际插件和技能，确认登记无重复且发现阶段不加载业务实现。"""
@@ -176,6 +178,14 @@ class PluginMcpTests(unittest.TestCase):
             self.assertEqual(send("tools/list")["result"]["tools"][0]["name"], "demo_echo")
             self.assertIn("result", send("tools/call", {"name": "demo_echo", "arguments": {"text": "http"}}))
             self.assertIn("测试用法", send("resources/read", {"uri": "skill://demo/usage"})["result"]["contents"][0]["text"])
+            conn = HTTPConnection("127.0.0.1", service.server.server_port, timeout=5)
+            try:
+                conn.request("GET", "/v1/plugins")
+                response = conn.getresponse()
+                self.assertEqual(response.status, 404)
+                response.read()
+            finally:
+                conn.close()
             conn = HTTPConnection("127.0.0.1", service.server.server_port, timeout=5)
             try:
                 conn.request("POST", "/mcp", json.dumps({

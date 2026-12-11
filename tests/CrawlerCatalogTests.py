@@ -5,9 +5,11 @@
 """
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from pluginService.plugins.crawler.Plugin import Plugin
 
@@ -26,7 +28,8 @@ class CrawlerCatalogTests(unittest.TestCase):
                 "services": {"rsshub": {"baseURL": "http://127.0.0.1:19120",
                                           "management": "external", "timeoutSeconds": 30}},
             }), encoding="utf-8")
-            self.assertEqual(Plugin(root).rsshub, "http://127.0.0.1:19120")
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config / "serviceConfig.json")}):
+                self.assertEqual(Plugin(root).rsshub, "http://127.0.0.1:19120")
 
 
 if __name__ == "__main__":

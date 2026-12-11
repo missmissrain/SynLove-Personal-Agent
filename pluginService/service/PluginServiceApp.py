@@ -6,7 +6,6 @@
 """
 
 import json
-import time
 from pathlib import Path
 from threading import RLock
 
@@ -62,23 +61,6 @@ class PluginServiceApp:
         if not manifest.enabled:
             raise ValueError("插件已禁用：" + name)
         return self._plugin(manifest)
-
-    def legacy_plugin(self, name):
-        """name 为旧 HTTP 插件别名；只开放已发布迁移路由。"""
-        if name not in (*self.LEGACY_NAMES, "crawler"):
-            raise KeyError(name)
-        manifest = self.loader.get(self.LEGACY_NAMES.get(name, name))
-        if not manifest.enabled:
-            raise KeyError(name)
-        return self._plugin(manifest)
-
-    def legacy_catalog(self):
-        """无参数；从已启用清单导出旧调用方所需的目录形状。"""
-        enabled = {entry.name: entry for entry in self.loader.enabled()}
-        items = [{"name": alias, "description": enabled[name].description,
-                  "actions": self.legacy_plugin(alias).actions()}
-                 for alias, name in self.LEGACY_NAMES.items() if name in enabled]
-        return {"updatedAt": time.time(), "plugins": items}
 
     def _plugin(self, manifest):
         """manifest 为清单；返回已实例化插件（按名称缓存）。"""

@@ -1,5 +1,5 @@
 """功能：插件服务 HTTP 协议入口，不执行插件业务。
-实现：公共 MCP 及迁移期 HTTP 路由统一委托应用层。
+实现：公共 MCP、健康检查及天气适配路由统一委托应用层。
 注册参数：service 为 PluginService，由服务器通过 partial 注入；请求上限 1MiB。
 """
 import json
@@ -36,7 +36,7 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
-        """无参数；读取健康状态或迁移期目录。"""
+        """无参数；读取健康状态或天气适配路由。"""
         path, _, query = self.path.partition("?")
         if path == "/health":
             return self._reply(200, {"ok": True, "service": "plugins",
@@ -50,14 +50,12 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
             except Exception as error:
                 return self._reply(503, {"ok": False, "service": "plugins", "plugin": name,
                                          "error": type(error).__name__})
-        if path == "/v1/plugins":
-            return self._reply(200, {"ok": True, "value": self.service.app.legacy_catalog()})
         if path in (WeatherHttp.FORECAST, WeatherHttp.SEARCH):
             return self._reply(*WeatherHttp(self.service.mcp).handle(path, query))
         return self._reply(404, {"ok": False, "error": "未找到该路由"})
 
     def do_POST(self):
-        """无参数；校验传输后交给 MCP 层或迁移期兼容路由。"""
+        """无参数；校验传输后交给 MCP 层或记忆管理接口。"""
         path = self.path.partition("?")[0]
         if self.service.token and not hmac.compare_digest(
                 self.headers.get("Authorization", ""), "Bearer " + self.service.token):
@@ -90,19 +88,4 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
                 return self._reply(400, {"ok": False, "error": str(error)[:160]})
             except Exception as error:
                 return self._reply(503, {"ok": False, "error": type(error).__name__})
-        parts = path.strip("/").split("/")
-        if len(parts) != 4 or parts[:2] != ["v1", "plugins"]:
-            return self._reply(404, {"ok": False, "error": "未找到该路由"})
-        try:
-            plugin = self.service.app.legacy_plugin(parts[2])
-        except KeyError:
-            return self._reply(404, {"ok": False, "error": "未登记插件：" + parts[2]})
-        try:
-            value = plugin.call(parts[3], body if isinstance(body, dict) else {})
-        except (KeyError, ValueError) as error:
-            return self._reply(400, {"ok": False, "error": str(error)[:160]})
-        except RuntimeError as error:
-            return self._reply(503, {"ok": False, "error": str(error)[:200]})
-        except Exception as error:
-            return self._reply(500, {"ok": False, "error": type(error).__name__ + ": " + str(error)[:160]})
-        return self._reply(200, {"ok": True, "plugin": parts[2], "action": parts[3], "value": value})
+        return self._reply(404, {"ok": False, "error": "未找到该路由"})

@@ -90,7 +90,7 @@ class ArchitectureCheckTests(unittest.TestCase):
                                         capture_output=True, text=True, encoding="utf-8")
                 self.assertEqual(result.returncode, code, result.stderr)
                 self.assertEqual(json.loads(result.stdout)["count"], code)
-            result = subprocess.run([sys.executable, str(script), "--root", str(Path(tmp) / "missing")],
+            result = subprocess.run([sys.executable, "-X", "utf8", str(script), "--root", str(Path(tmp) / "missing")],
                                     capture_output=True)
             self.assertEqual(result.returncode, 2)
 

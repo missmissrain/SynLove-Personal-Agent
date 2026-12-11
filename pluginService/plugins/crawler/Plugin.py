@@ -92,17 +92,6 @@ class Plugin:
         except Exception as error:
             raise RuntimeError("网页抓取失败：" + type(error).__name__) from None
 
-    def call(self, action, payload):
-        """action 和 payload 为旧 HTTP 宿主参数；复用同一业务分发以保留契约。"""
-        return self.handle(action, payload)
-
-    def actions(self):
-        """无参数；向 HTTP 宿主提供原有动作目录。"""
-        return [{"name": "feed", "description": "抓取 RSSHub 路由或公开 RSS 地址",
-                 "args": {"route": "路由或完整URL", "limit": "默认20"}},
-                {"name": "fetch", "description": "抓取公开网页正文",
-                 "args": {"url": "HTTP(S)地址", "maxChars": "默认20000"}}]
-
     def _parse_feed(self, text, limit):
         """text 为 RSS/Atom；limit 为条数上限，保持标题与链接的结果字段。"""
         items = []

@@ -47,13 +47,3 @@ class Plugin:
             return self.client.tools()
         return self.client.call_tool(str(payload.get("tool") or ""),
                                      payload.get("arguments") or {})
-
-    def call(self, action, payload):
-        """action/payload 为迁移期 HTTP 参数；复用同一业务入口。"""
-        return self.handle(action, payload or {})
-
-    def actions(self):
-        """无参数；返回迁移期 HTTP 动作目录，不执行桌面操作。"""
-        return [{"name": "tools", "description": "列出桌面 MCP 提供的工具", "args": {}},
-                {"name": "call", "description": "调用一个桌面工具",
-                 "args": {"tool": "工具名", "arguments": "工具参数对象"}}]

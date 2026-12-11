@@ -31,7 +31,7 @@ class CrawlerPluginTests(unittest.TestCase):
         plugin = Plugin()
         with patch.object(plugin.http, "get", return_value="<p>Hello world</p><script>bad</script>"):
             self.assertTrue(plugin.handle("raw", {"url": "https://example.com"}).startswith("<p>"))
-            value = plugin.call("fetch", {"url": "https://example.com", "maxChars": 5})
+            value = plugin.handle("fetch", {"url": "https://example.com", "maxChars": 5})
         self.assertEqual(value, {"url": "https://example.com", "chars": 11, "text": "Hello", "truncated": True})
 
     def test_feed_and_trusted_origin(self):

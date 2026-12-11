@@ -73,13 +73,11 @@ class WindowsPluginTests(unittest.TestCase):
         app = PluginServiceApp(self.root / "pluginService", settings={"plugins": [{
             "name": "windows", "module": "plugins.windows.WindowsPlugin",
             "class": "WindowsPlugin", "config": {"token": "fake"}}]})
-        plugin = app.legacy_plugin("windows")
-        self.assertIs(plugin, app.plugin("windows"))
+        plugin = app.plugin("windows")
         self.assertEqual(plugin.token, "fake")
-        self.assertEqual([row["name"] for row in plugin.actions()], ["tools", "call"])
-        with patch.object(plugin, "handle", return_value={"ok": True}) as handle:
-            self.assertEqual(plugin.call("tools", {}), {"ok": True})
-            handle.assert_called_once_with("tools", {})
+        names = [row["name"] for row in PluginMcp(app).handle({"jsonrpc": "2.0", "id": 1,
+                                          "method": "tools/list"})["result"]["tools"]]
+        self.assertEqual(names, ["windows_tools", "windows_call"])
 
     def test_public_mcp_loads_with_injected_root(self):
         """无参数；实际加载器注入临时项目根，MCP 保留原生错误和离线错误。"""

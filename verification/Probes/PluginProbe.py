@@ -6,6 +6,7 @@
 """
 
 import json
+import os
 
 from verification.ProbeResult import ProbeResult
 from kernel.registry.ServiceCatalog import ServiceCatalog
@@ -28,23 +29,34 @@ class PluginProbe:
         """无参数；读取插件服务的统一基地址并去掉结尾斜杠。"""
         return str(ServiceCatalog(root=self.root).get_service("plugins").get("baseURL") or "").rstrip("/")
 
+    def _request(self, method, params=None):
+        """method 为公共 MCP 方法；params 为工具参数，返回 HTTP 状态、协议回执与错误。"""
+        cfg = ServiceCatalog(root=self.root).get_service("plugins")
+        key = os.environ.get(cfg.get("apiKeyEnv") or "", "")
+        headers = {"Authorization": "Bearer " + key} if key else None
+        return self.http.post_json(self._base() + "/mcp", {
+            "jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}},
+            headers=headers, timeout=15)
+
     def _plugins(self):
-        """无参数；检查插件清单接口。"""
-        status, data, error = self.http.get_json(self._base() + "/v1/plugins", timeout=8)
-        items = data if isinstance(data, list) else (data or {}).get("value") or (data or {}).get("plugins")
-        ok = status == 200 and bool(items)
-        names = []
-        for item in items or []:
-            names.append(item.get("name") if isinstance(item, dict) else str(item))
+        """无参数；通过公共 MCP 检查插件工具清单。"""
+        status, data, error = self._request("tools/list")
+        items = (data or {}).get("result", {}).get("tools", []) if isinstance(data, dict) else []
+        ok = status == 200 and bool(items) and "error" not in data
+        names = [item.get("name") for item in items if isinstance(item, dict)]
         return ProbeResult("plugin-list", "插件清单", ok, "插件：%s" % names[:6],
                            {"status": status, "names": names, "error": error}, category="媒体")
 
     def _music_status(self):
-        """无参数；检查音乐插件状态与队列字段。"""
-        status, data, error = self.http.post_json(self._base() + "/v1/plugins/music/status", {}, timeout=15)
-        value = (data or {}).get("value") or {}
+        """无参数；经公共 MCP 检查音乐状态与队列字段。"""
+        status, data, error = self._request("tools/call", {"name": "music_status", "arguments": {}})
+        result = (data or {}).get("result", {}) if isinstance(data, dict) else {}
+        try:
+            value = json.loads(result["content"][0]["text"])
+        except (KeyError, IndexError, TypeError, ValueError):
+            value = {}
         keys = ("playing", "paused", "queue", "target", "position")
-        ok = status == 200 and (data or {}).get("ok") is not False and all(key in value for key in keys)
+        ok = status == 200 and not result.get("isError") and all(key in value for key in keys)
         detail = "playing=%s queue=%s target=%s position=%s" % (
             value.get("playing"), value.get("queue"), value.get("target"), value.get("position"))
         return ProbeResult("plugin-music", "音乐状态与队列", ok, detail,
