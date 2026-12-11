@@ -39,7 +39,6 @@ class HarnessRuntime:
         child.setdefault("DSH_WEIXIN_STATE_FILE", str(self.root / "runtime" / "weixin-route-state.json"))
         child.setdefault("DSH_WEIXIN_INJECT_PORT", str(self.inject_port))
         child.setdefault("DSH_WEIXIN_DEBUG_LOG", str(self.root / "runtime" / "weixin-debug.log"))
-        child.setdefault("DSH_WEIXIN_PROBE_LOG", str(self.root / "runtime" / "weixin-probe.log"))
         child.setdefault("WEIXIN_ILINK_BASE_URL", "https://ilinkai.weixin.qq.com")
         child.setdefault("WEIXIN_ILINK_CDN_BASE_URL", "https://novac2c.cdn.weixin.qq.com/c2c")
         child.setdefault("DSH_DEFAULT_PROVIDER", "volcengine")

@@ -29,6 +29,16 @@ from services.StartupState import StartupState
 class StartupFlowTests(unittest.TestCase):
     """验证暂停消费、取消竞态与云端启动不等待可选服务。"""
 
+    def test_harness_preserves_disabled_channel_probe(self):
+        """无参数；启动器关闭探针后 Harness 不得重新写入默认路径。"""
+        from coreService.HarnessRuntime import HarnessRuntime
+        with tempfile.TemporaryDirectory() as folder:
+            runtime = HarnessRuntime(Path(folder), 3081, web_port=31980)
+            self.assertNotIn("DSH_WEIXIN_PROBE_LOG", runtime._child_env({}))
+            path = str(Path(folder) / "custom-probe.log")
+            self.assertEqual(runtime._child_env({"DSH_WEIXIN_PROBE_LOG": path})[
+                "DSH_WEIXIN_PROBE_LOG"], path)
+
     def test_startup_reads_qq_credentials_without_shared_secrets_file(self):
         """独立 QQ 凭据可从正常启动的合并入口读取。"""
         from services.QqCredentials import QqCredentials

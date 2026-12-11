@@ -1,0 +1,14 @@
+{
+  "日期": "2026-12-11",
+  "范围": "C01/K01 通道探针启动默认值去重",
+  "根因": "start_stack 允许 DSH_WEIXIN_PROBE_LOG=0 关闭探针，但 HarnessRuntime._child_env 的 setdefault 会在环境变量被移除后重新启用默认日志路径。",
+  "改动": "删除 Core 子进程对通道探针路径的第二份默认值；启动器提供的显式路径仍原样传递。",
+  "验证": {
+    "本机": "StartupFlow 10 项通过，架构扫描 0 违规",
+    "隔离目录": "G:\\SynLove-houtai\\repos\\personal-agent-a01-telemetry-test-20261211；同步最终两文件后 StartupFlow 10 项通过",
+    "行为": "缺少探针环境变量时 Harness 不再补回；显式自定义路径保持不变",
+    "生产main": "未修改"
+  },
+  "代码行数": "生产代码删除 1 行；测试新增 10 行。",
+  "限制": "探针路径仍由启动器写入共享 runtime，Channels 专属存储与完整服务验收仍待 C01/V02。"
+}
