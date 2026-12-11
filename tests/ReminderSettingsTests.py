@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from microServices.LegacyReminderSettings import LegacyReminderSettings
+from pluginService.plugins.reminders.LegacyReminderSettings import LegacyReminderSettings
 from pluginService.plugins.reminders.ReminderTick import ReminderTick
 
 
@@ -20,16 +20,16 @@ class ReminderSettingsTests(unittest.TestCase):
             old = root / 'newsDigest/config/newsDigest.json'
             old.parent.mkdir(parents=True)
             old.write_text(json.dumps({'push': {'enabled': False}}), encoding='utf-8')
-            migrate = LegacyReminderSettings(root)
-            config = migrate.ensure_config()
-            before = config.read_bytes()
-            old.write_text(json.dumps({'push': {'enabled': True}}), encoding='utf-8')
-            self.assertEqual(migrate.ensure_config().read_bytes(), before)
             app = Mock()
             app.plugin.return_value.fire_due.return_value = 3
+            tick = ReminderTick(root, app=app)
+            self.assertEqual(tick.fire_due(), 0)
+            config = root / 'reminders/config/reminderConfig.json'
+            before = config.read_bytes()
+            old.write_text(json.dumps({'push': {'enabled': True}}), encoding='utf-8')
+            self.assertEqual(tick.fire_due(), 0)
+            self.assertEqual(config.read_bytes(), before)
             with patch.dict(os.environ, {'SYNLOVE_REMINDERS_CONFIG': str(config)}):
-                tick = ReminderTick(root, app=app)
-                self.assertEqual(tick.fire_due(), 0)
                 app.plugin.assert_not_called()
                 old.unlink()
                 config.write_text(json.dumps({'push': {'enabled': True}}), encoding='utf-8')

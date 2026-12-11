@@ -131,7 +131,7 @@ class LegacyServiceMigration:
             existed = (state / "schedule.sqlite").is_file()
             store = NewsSchedule(self.root, state / "schedule.sqlite")
             store.import_legacy(task, existed)
-        from microServices.LegacyReminderSettings import LegacyReminderSettings
+        from pluginService.plugins.reminders.LegacyReminderSettings import LegacyReminderSettings
         LegacyReminderSettings(self.root).ensure_config()
         self.check()
         result["backup"] = str(backup)

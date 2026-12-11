@@ -10,6 +10,7 @@ import json
 import os
 
 from channels.NotificationPublisher import NotificationPublisher
+from pluginService.plugins.reminders.LegacyReminderSettings import LegacyReminderSettings
 from pluginService.service.PluginServiceApp import PluginServiceApp
 
 
@@ -30,7 +31,8 @@ class ReminderTick:
                     self.root / 'reminders/config/reminderConfig.json')
         if not path.is_absolute():
             path = self.root / path
-        config = json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else {}
+        LegacyReminderSettings(self.root).ensure_config(path)
+        config = json.loads(path.read_text(encoding='utf-8-sig'))
         push = config.get('push') or {}
         if not isinstance(push, dict) or not isinstance(push.get('enabled', True), bool):
             raise ValueError('提醒push.enabled必须为布尔值')
