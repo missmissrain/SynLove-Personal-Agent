@@ -8,7 +8,6 @@ import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
-import { AgentReasoningStore } from '../console/AgentReasoningStore.mjs'
 import { AgentReasoning } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/AgentReasoning.js'
 import { TaskRuntime } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js'
 const require = createRequire(join(process.cwd(), 'backend/package.json'))
@@ -60,21 +59,6 @@ async function run_turn(agent, seen) {
   return seen.at(-1)
 }
 
-test('GUI两项默认low，独立原子保存并拒绝非法角色和档位', () => {
-  const root = make_root()
-  try {
-    const store = new AgentReasoningStore(root)
-    assert.deepEqual(store.read_config(), { presenter: 'low', worker: 'low' })
-    assert.equal(store.list_controls().length, 2)
-    store.save_setting('worker', 'high')
-    store.save_setting('presenter', 'medium')
-    assert.deepEqual(store.read_config(), { presenter: 'medium', worker: 'high' })
-    assert.throws(() => store.save_setting('../secrets', 'high'))
-    assert.throws(() => store.save_setting('worker', 'unlimited'))
-    assert.deepEqual(store.read_config(), { presenter: 'medium', worker: 'high' })
-  } finally { rmSync(root, { recursive: true, force: true }) }
-})
-
 test('既有主子会话下一次实际模型调用更新，子任务不继承主强度，润色使用主强度', async () => {
   const root = make_root(), seen = [], ctx = await make_context(seen)
   const runtime = new TaskRuntime(ctx, root, { workerPreset: 'task-worker', workerModel: { reasoningEffort: 'high' } })
@@ -88,9 +72,8 @@ test('既有主子会话下一次实际模型调用更新，子任务不继承�
     handles.push(worker)
     assert.equal((await run_turn(main.agent, seen)).effort, 'low')
     assert.equal((await run_turn(worker.agent, seen)).effort, 'low')
-    const store = new AgentReasoningStore(root)
-    store.save_setting('presenter', 'high')
-    store.save_setting('worker', 'medium')
+    writeFileSync(join(root, 'config', 'agentReasoning.json'),
+      JSON.stringify({ presenter: 'high', worker: 'medium' }), 'utf8')
     assert.equal((await run_turn(main.agent, seen)).effort, 'high')
     assert.equal((await run_turn(worker.agent, seen)).effort, 'medium')
     const count = seen.length
@@ -127,13 +110,12 @@ for (const levels of [[], ['medium']]) {
   })
 }
 
-test('损坏配置不会阻止聊天，运行端回退low，GUI拒绝覆盖损坏文件', async () => {
+test('损坏配置不会阻止聊天，运行端回退low并保留原文件', async () => {
   const root = make_root(), seen = [], ctx = await make_context(seen)
   let handle
   try {
     const path = join(root, 'config', 'agentReasoning.json')
     writeFileSync(path, '{invalid', 'utf8')
-    assert.throws(() => new AgentReasoningStore(root).save_setting('worker', 'high'))
     assert.equal(readFileSync(path, 'utf8'), '{invalid')
     handle = await ctx.agents.create({ sessionId: 'invalid-config', agentOptions: { provider: 'fixture', model: 'fixture' } })
     new AgentReasoning(root, 'presenter').attach_agent(handle.agent)

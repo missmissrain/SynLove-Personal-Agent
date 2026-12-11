@@ -4,13 +4,11 @@
  * 只绑 127.0.0.1，不对外网开放；零第三方依赖（Node 内置模块）。
  * 提供服务状态、模型选择、功能开关、日志、用量、调用链和质量趋势的数据。
  *
- * 所有写操作都只改"我们自己的配置文件"：
  * - 模型默认值 → config/modelConfig.json 的 defaultModel
  * - **密钥**（apiKey / 微信 token / TTS 凭据）→ config/secrets.json（与模型定义分开存放）
  * - 需要重启才生效的开关 → config/console.env（start_stack.py 会读它注入环境）
- * - 即时生效的开关（通知开关）→ Facts 状态接口
+ * - 思考强度由 Core 保存；通知开关由 Facts 保存
  * - 观测查询及评分 → Facts HTTP
- *
  * 用法：node console/server.mjs [端口]，默认 3082。
  */
 
@@ -34,7 +32,6 @@ import { TerminalConnectionRoutes as RemoteConnectionRoutes } from './remote/Ter
 import { PairingQrRenderer } from './remote/PairingQrRenderer.mjs'
 import { RelayTrust } from '../kernel/transport/RelayTrust.mjs'
 import { PersonaStore } from './PersonaStore.mjs'
-import { AgentReasoningStore } from './AgentReasoningStore.mjs'
 import { SelfIterationStore } from './SelfIterationStore.mjs'
 import { AvatarActionRegistry } from './avatar/AvatarActionRegistry.mjs'
 import { ServiceCatalogProjection } from './ServiceCatalogProjection.mjs'
@@ -45,7 +42,6 @@ const HARNESS = join(PROJECT, 'backend')
 const RUNTIME = join(PROJECT, 'runtime')
 const CONFIG = join(PROJECT, 'config')
 const personas = new PersonaStore(PROJECT, path => backup_file(path))
-const agent_reasoning = new AgentReasoningStore(PROJECT, path => backup_file(path))
 const self_iteration = new SelfIterationStore(() => dashboard.endpoint('proactive'))
 const avatar_actions = new AvatarActionRegistry(PROJECT)
 const BACKEND_SERVICE_CONFIG = join(CONFIG, 'backendService.json')
@@ -1682,7 +1678,7 @@ const api = {
       : '服务器尚未配置通知接收人；开启后的完成事件暂存于服务器'
     return {
       immediate: [
-        ...agent_reasoning.list_controls(),
+        ...(await dashboard.endpoint('core').client.request('GET', '/core/reasoning')).controls,
         ...await self_iteration.list_controls(),
         { key: 'report.codex', label: 'Codex 完成通知', kind: 'bool', value: notify.codex, help: notifyHelp },
         { key: 'report.opencode', label: 'OpenCode 完成通知', kind: 'bool', value: notify.opencode, help: notifyHelp },
@@ -1699,7 +1695,8 @@ const api = {
     const value = String(body.value ?? '').trim()
     if (key.startsWith('iteration.')) return self_iteration.save_setting(key.slice('iteration.'.length), value)
     if (key.startsWith('reasoning.'))
-      return agent_reasoning.save_setting(key.slice('reasoning.'.length), value)
+      return dashboard.endpoint('core').client.request('POST', '/core/reasoning',
+        { role: key.slice('reasoning.'.length), value })
     if (key.startsWith('report.')) {
       // 完成通知开关只写终端管理器，不再维护失效的旧观察者配置。
       const target = key.slice('report.'.length)

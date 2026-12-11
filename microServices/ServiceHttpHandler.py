@@ -82,6 +82,12 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 return self.send_json(200, status)
             if self.command == "GET" and route.path == "/v1/core/tasks" and service.name == "core":
                 return self.send_json(200, {"ok": True, "value": service.query_tasks(query)})
+            if route.path == "/v1/core/reasoning" and service.name == "core":
+                if self.command == "GET":
+                    return self.send_json(200, {"ok": True, "controls": service.agent_reasoning.list_controls()})
+                if self.command == "POST":
+                    body = json.loads(data)
+                    return self.send_json(200, service.agent_reasoning.save_setting(body["role"], body["value"]))
             if self.command == "GET" and route.path in ("/health", "/v1/health"):
                 return self.send_json(200, service.health())
             if self.command == "GET" and route.path == "/v1/tools":
