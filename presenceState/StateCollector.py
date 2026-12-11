@@ -42,9 +42,12 @@ class StateCollector:
             ident = device.get("id")
             value = states.get(ident) or {}
             caps = list(device.get("capabilities") or [])
+            online = device.get("online")
+            if not isinstance(online, bool):
+                online = None
             row = {
                 "id": ident,
-                "online": bool(device.get("online")),
+                "online": online,
                 "listen": ident in listen_devices,
                 "platform": device.get("platform") or "",
                 "capabilities": caps,
