@@ -7,6 +7,7 @@ import os
 from collections import deque
 from datetime import datetime
 from pathlib import Path
+from kernel.security.LogRedactor import LogRedactor
 
 
 class ChannelProbeReader:
@@ -107,3 +108,28 @@ class ChannelProbeReader:
             rows.append({"at": str(row.get("at") or "")[:40], "scope": row["scope"],
                          "event": row["event"], "detail": detail})
         return {"ok": True, "available": True, "target": target, "rows": rows[-100:]}
+
+    def repair_evidence(self):
+        """无参数；从最后 400 条探针生成最多 60 条脱敏自修诊断。"""
+        if not self.path.is_file():
+            return {"ok": True, "available": False, "lines": []}
+        with self.path.open(encoding="utf-8", errors="replace") as stream:
+            lines = deque(stream, maxlen=400)
+        rows, interesting = [], []
+        for line in lines:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(row, dict):
+                continue
+            data = row.get("data") if isinstance(row.get("data"), dict) else {}
+            detail = str(row.get("error") or data.get("error") or data.get("message") or "")[:300]
+            record = LogRedactor.redact_text("%s %s.%s %s" % (
+                str(row.get("at") or "")[:40], str(row.get("scope") or "")[:40],
+                str(row.get("event") or "")[:80], detail))[:300]
+            rows.append(record)
+            if any(word in line.lower() for word in
+                   ("error", "failed", "did not activate", "failed to mount", "skills", "preset")):
+                interesting.append(record)
+        return {"ok": True, "available": True, "lines": (interesting or rows)[-60:]}

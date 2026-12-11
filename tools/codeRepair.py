@@ -34,6 +34,7 @@ import sys
 import time
 from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
+from kernel.security.LogRedactor import LogRedactor
 
 try:
     from tools.ProcessProbe import ProcessProbe
@@ -302,7 +303,6 @@ class codeRepair:
 
         参数 reason：故障一句话描述；detail：补充证据（日志尾部等）。
         """
-        from LogRedactor import LogRedactor
         reason = LogRedactor.redact_text(reason)
         detail = LogRedactor.redact_text(detail)
         whitelist = "\n".join(f"{index + 1}. {path}" for index, path in enumerate(self.targets)
@@ -481,7 +481,6 @@ class codeRepair:
         if snapshot is None:
             return {"ok": False, "cli": "", "changed": [], "verify": "快照失败，未动手"}
         prompt = self._build_prompt(reason, detail)
-        from LogRedactor import LogRedactor
         self.log(f"开始自修（第 {self.state['count_today']} 次/今天）："
                  f"{LogRedactor.redact_text(reason)[:100]}")
         used = ""

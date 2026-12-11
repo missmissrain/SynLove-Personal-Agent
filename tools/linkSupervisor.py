@@ -28,6 +28,9 @@ import time
 from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import JsonHttpClient
+from kernel.security.LogRedactor import LogRedactor
 
 ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 
@@ -145,7 +148,7 @@ class linkSupervisor:
         result = self.runtime / "coderepair-result.json"
         try:
             sys.path.insert(0, str(self.root / "tools"))
-            from LogRedactor import LogRedactor  # noqa: PLC0415
+            from kernel.security.LogRedactor import LogRedactor  # noqa: PLC0415
             safe_reason = LogRedactor.redact_text(reason)
         except Exception:
             safe_reason = "脱敏失败，已隐藏故障详情"
@@ -226,27 +229,29 @@ class linkSupervisor:
         return "retrying"
 
     def _evidence(self) -> str:
-        """给编码 agent 的证据：最近两次恢复的日志尾部 + 探针日志里的报错行。
+        """无参数；从本服务日志和 Channels 脱敏接口整理给编码 agent 的证据。
 
         只取尾巴、只取含错误关键词的行，避免把几千行日志塞进提示词。
         """
         chunks = []
-        for name, keep in (("harness-run.log", 40), ("weixin-probe.log", 60),
-                           ("link-supervisor.log", 15)):
+        needles = ("error", "failed", "did not activate", "failed to mount", "skills", "preset")
+        for name, keep in (("harness-run.log", 40), ("link-supervisor.log", 15)):
             path = self.root / "runtime" / name
-            if not path.is_file():
-                continue
             try:
                 lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[-400:]
             except OSError:
                 continue
-            interesting = [line for line in lines
-                           if any(word in line for word in
-                                  ("error", "Error", "ERROR", "failed", "did not activate",
-                                   "failed to mount", "skills", "preset"))]
-            tail = interesting[-keep:] or lines[-keep:]
-            chunks.append(f"### {name}（尾部）\n" + "\n".join(line[:300] for line in tail))
-        from LogRedactor import LogRedactor
+            interesting = [line for line in lines if any(word in line.lower() for word in needles)]
+            chunks.append(f"### {name}（尾部）\n" + "\n".join(
+                line[:300] for line in (interesting[-keep:] or lines[-keep:])))
+        try:
+            base = ServiceCatalog(root=self.root).get_service("channels")["baseURL"]
+            reply = JsonHttpClient(base.removesuffix("/v1"), timeout=10, limit=24000,
+                                   proxy=False).request_json("GET", "/v1/probes/repair-evidence")
+            chunks.append("### 通道探针（尾部）\n" + "\n".join(reply.get("lines") or [])
+                          if reply.get("available") else "### 通道探针暂不可用")
+        except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+            chunks.append("### 通道探针暂不可用（%s）" % type(error).__name__)
         return LogRedactor.redact_text("\n\n".join(chunks))[:4000]
 
 

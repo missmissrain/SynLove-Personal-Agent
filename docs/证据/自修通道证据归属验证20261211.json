@@ -1,0 +1,14 @@
+{
+  "日期": "2026-12-11",
+  "范围": "C01/A01 自修证据的通道日志归属",
+  "改动": "Channels 从既有探针尾部产生最多 60 行脱敏诊断；linkSupervisor 经统一服务目录与 HTTP 获取，删除直接打开 weixin-probe.log；共享 LogRedactor 移至 kernel/security，旧文件删除并切换全部调用方。",
+  "验证": {
+    "本机": "真实 Channels HTTP 与 linkSupervisor 自修证据专项 1 项、SkillRepair 11 项、NightlyMaintenance 5 项、SkillQuality 5 项、ServiceBoundary 24 项通过",
+    "隔离目录": "G:\\SynLove-houtai\\repos\\personal-agent-a01-telemetry-test-20261211；同步最终文件后专项 1 项及架构扫描 0 违规",
+    "故障行为": "Channels 不可用时明确写入暂不可用；本地恢复日志仍进入证据",
+    "安全": "HTTP 跨源请求返回 403，测试令牌未进入自修证据",
+    "生产main": "未修改"
+  },
+  "代码行数": "Channels 自修证据接口新增；共享脱敏类原位迁移且旧文件删除；linkSupervisor 调用方净增约 5 行，codeRepair 导入去重净减 1 行，剩余调用胶水待后续同项去重。",
+  "限制": "Channels 失联期间无法读取通道探针内容，自修仅能使用本地恢复日志；完整 C01/A01/V02 验收待继续。"
+}

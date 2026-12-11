@@ -20,7 +20,7 @@ from maintenance.RepositoryWorkspace import RepositoryWorkspace
 from maintenance.SoftwareCommandResolver import SoftwareCommandResolver
 from skills.store.durableFile import durableFile
 from skills.store.runLock import runLock
-from tools.LogRedactor import LogRedactor
+from kernel.security.LogRedactor import LogRedactor
 from services.CoreTaskClient import CoreTaskClient
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec

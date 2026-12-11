@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .SessionCompression import SessionCompression
-from tools.LogRedactor import LogRedactor
+from kernel.security.LogRedactor import LogRedactor
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 

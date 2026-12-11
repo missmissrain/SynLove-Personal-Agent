@@ -127,6 +127,13 @@ class GatewayService:
                         return self._reply(400, {"ok": False, "error": "追踪参数无效"})
                     except OSError:
                         return self._reply(503, {"ok": False, "error": "通道探针不可读取"})
+                if path == "/v1/probes/repair-evidence":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "通道探针仅开放本机服务"})
+                    try:
+                        return self._reply(200, service.probes.repair_evidence())
+                    except OSError:
+                        return self._reply(503, {"ok": False, "error": "通道探针不可读取"})
                 if path == "/v1/credentials/status":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "通道凭据状态仅开放本机服务"})
