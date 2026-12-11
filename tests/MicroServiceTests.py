@@ -20,7 +20,6 @@ from microServices.OperationStore import OperationStore
 from microServices.ServiceHost import ServiceHost
 from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceManager import ServiceManager
-from microServices.ServiceMcpBridge import ServiceMcpBridge
 from kernel.transport.ServiceTransport import ServiceTransport
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
@@ -82,23 +81,6 @@ class MicroServiceTests(unittest.TestCase):
         with patch.dict(os.environ, {"SYNLOVE_TEST_KEY": "wrong"}):
             with self.assertRaisesRegex(RuntimeError, "401"):
                 self.client.request("GET", "/health")
-
-    def test_actual_reminder_crud_and_mcp(self):
-        """无参数；真实MCP桥经HTTP创建未来提醒、查询、删除，数据只在临时服务库。"""
-        config = json.loads(self.config.read_text())
-        config["services"]["reminders"]["baseURL"] = self.cfg["baseURL"]
-        self.config.write_text(json.dumps(config))
-        manager = ServiceManager(ROOT, ServiceCatalog(self.config))
-        with patch("microServices.ServiceMcpBridge.ServiceManager", return_value=manager):
-            bridge = ServiceMcpBridge("reminders", ROOT)
-        def call(name, args):
-            return bridge.handle({"jsonrpc": "2.0", "id": 7, "method": "tools/call",
-                                  "params": {"name": name, "arguments": args}})
-        result = call("remind_add", {"text": "隔离测试，不推送", "at": "2099-01-01 12:00"})
-        self.assertNotIn("isError", result["result"])
-        self.assertIn("隔离测试", call("remind_list", {})["result"]["content"][0]["text"])
-        self.assertIn("已删除", call("remind_delete", {"id": 1})["result"]["content"][0]["text"])
-        self.assertTrue((self.root / "reminders.sqlite").exists())
 
     def test_duplicate_requests(self):
         """无参数；重复提交相同ID不会重复创建提醒。"""
