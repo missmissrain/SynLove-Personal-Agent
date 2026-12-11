@@ -14,6 +14,7 @@ export class WorkerServiceTools {
         if (typeof config.repositoryRoot !== 'string' || !config.repositoryRoot) throw Error('终端桥接配置缺少repositoryRoot');
         const remote = resolve(this.root, config.repositoryRoot, 'terminalConnection/tools/TerminalMcp.py');
         const args = ['--config', bridge];
+        const pluginBridge = join(this.root, 'pluginService/service/PluginMcpBridge.py');
         return [
             [
                 'remote-cmd',
@@ -23,7 +24,7 @@ export class WorkerServiceTools {
             ],
             [
                 'reminders',
-                join(this.root, 'microServices/ServiceMcpBridge.py'),
+                pluginBridge,
                 [
                     'reminders'
                 ],
@@ -31,7 +32,7 @@ export class WorkerServiceTools {
             ],
             [
                 'digest',
-                join(this.root, 'microServices/ServiceMcpBridge.py'),
+                pluginBridge,
                 [
                     'digest'
                 ],
@@ -39,7 +40,7 @@ export class WorkerServiceTools {
             ],
             [
                 'video-digest',
-                join(this.root, 'microServices/ServiceMcpBridge.py'),
+                pluginBridge,
                 [
                     'video'
                 ],
@@ -47,7 +48,7 @@ export class WorkerServiceTools {
             ],
             [
                 'web-collection',
-                join(this.root, 'microServices/ServiceMcpBridge.py'),
+                pluginBridge,
                 [
                     'crawler'
                 ],
@@ -57,7 +58,7 @@ export class WorkerServiceTools {
     }
     async mount_tools(child) {
         const desktop = await new WorkerDesktopTools(this.root).mount_tools(child);
-        if (!existsSync(join(this.root, 'config', 'terminalConnection.json')) && !existsSync(join(this.root, 'microServices', 'ServiceMcpBridge.py'))) return desktop;
+        if (!existsSync(join(this.root, 'config', 'terminalConnection.json')) && !existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'))) return desktop;
         const python = process.env.SYNLOVE_WORKER_PYTHON || join(this.root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
         if (!existsSync(python)) throw Error('后台MCP解释器不存在，请配置SYNLOVE_WORKER_PYTHON');
         const specs = this.service_specs();

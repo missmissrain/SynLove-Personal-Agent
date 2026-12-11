@@ -1,4 +1,4 @@
-﻿# 微信 Harness profile 补丁：身份提示词 + 微信 iLink 连接器。
+# 微信 Harness profile 补丁：身份提示词 + 微信 iLink 连接器。
 # 模型 provider、默认模型、密钥与访问地址统一来自 config/modelConfig.json；
 # 启动器 start_stack.py 会注入环境变量（含 baseURL/token）并同步到 settings.yaml。
 
@@ -121,7 +121,7 @@
         transport: stdio
         serverName: digest
         command: 'python'
-        args: ['<项目根>/microServices/ServiceMcpBridge.py', 'digest']
+        args: ['<项目根>/pluginService/service/PluginMcpBridge.py', 'digest']
         env:
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
@@ -136,7 +136,7 @@
         transport: stdio
         serverName: reminders
         command: 'python'
-        args: ['<项目根>/microServices/ServiceMcpBridge.py', 'reminders']
+        args: ['<项目根>/pluginService/service/PluginMcpBridge.py', 'reminders']
         env:
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
@@ -150,7 +150,7 @@
         transport: stdio
         serverName: video-digest
         command: 'python'
-        args: ['<项目根>/microServices/ServiceMcpBridge.py', 'video']
+        args: ['<项目根>/pluginService/service/PluginMcpBridge.py', 'video']
         env:
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
