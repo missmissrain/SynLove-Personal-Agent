@@ -10,16 +10,17 @@ class QrImage:
     """微信和 QQ 扫码共用的二维码图片编码器。"""
 
     @staticmethod
-    def render(content):
-        """content 为非空二维码内容；生成 PNG data URL。"""
+    def render(content, border=2, scale=8):
+        """content 为非空二维码内容；border 为静区格数，scale 为每格像素；生成 PNG data URL。"""
         if not isinstance(content, str) or not content:
             raise ValueError("二维码内容不能为空")
+        if not 1 <= border <= 8 or not 1 <= scale <= 16:
+            raise ValueError("二维码尺寸参数无效")
         import qrcode
-        code = qrcode.QRCode(border=2, box_size=8)
+        code = qrcode.QRCode(border=border, box_size=scale)
         code.add_data(content)
         code.make(fit=True)
         matrix = code.get_matrix()
-        scale = 8
         size = len(matrix) * scale
         rows = bytearray()
         for line in matrix:

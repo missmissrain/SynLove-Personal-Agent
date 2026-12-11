@@ -27,7 +27,6 @@ import { ServiceProxy } from './ServiceProxy.mjs'
 import { TerminalConnectionStore as RemoteConnectionStore } from './remote/TerminalConnectionStore.mjs'
 import { RemoteConnectionHeartbeat } from './remote/RemoteConnectionHeartbeat.mjs'
 import { TerminalConnectionRoutes as RemoteConnectionRoutes } from './remote/TerminalConnectionRoutes.mjs'
-import { PairingQrRenderer } from './remote/PairingQrRenderer.mjs'
 import { RelayTrust } from '../kernel/transport/RelayTrust.mjs'
 import { SelfIterationStore } from './SelfIterationStore.mjs'
 import { ServiceCatalogProjection } from './ServiceCatalogProjection.mjs'
@@ -62,7 +61,7 @@ const facts_endpoint = {
   },
 }
 const remote_connections = new RemoteConnectionStore({ project: PROJECT, facts: facts_endpoint })
-const remote_routes = new RemoteConnectionRoutes(remote_connections, PORT, new PairingQrRenderer(resolve_python))
+const remote_routes = new RemoteConnectionRoutes(remote_connections, PORT)
 const remote_heartbeat = new RemoteConnectionHeartbeat(remote_connections)
 const serviceReadiness = new ServiceReadiness({ modelhub: service_catalog.url('modelhub', 'baseURL') })
 const observation_routes = new ObservationRoutes({
@@ -1459,14 +1458,6 @@ const api = {
     write_console_env(env)
     return { ok: true, note: '已保存，重启后端服务后生效' }
   },
-}
-
-/** 远程终端配对二维码仍使用的 Python；后续由终端服务接管渲染。 */
-function resolve_python() {
-  if (process.env.PYTHON && existsSync(process.env.PYTHON)) return process.env.PYTHON
-  const from_env_file = read_console_env().PYTHON
-  if (from_env_file && existsSync(from_env_file)) return from_env_file
-  return process.platform === 'win32' ? 'python' : 'python3'
 }
 
 // 整栈守护由 Facts 持有，控制台仅转发固定 HTTP 操作。

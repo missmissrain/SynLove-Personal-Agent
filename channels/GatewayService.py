@@ -22,7 +22,7 @@ from channels.AsrSession import AsrSession
 from channels.ChannelRegistry import ChannelRegistry
 from channels.MessageGateway import MessageGateway
 from channels.OfficialQqSender import OfficialQqSender
-from channels.QrImage import QrImage
+from kernel.media.QrImage import QrImage
 from channels.WeixinQrLogin import WeixinQrLogin
 
 

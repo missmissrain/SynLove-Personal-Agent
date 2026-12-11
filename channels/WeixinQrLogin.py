@@ -6,7 +6,7 @@ import os
 import threading
 import time
 
-from channels.QrImage import QrImage
+from kernel.media.QrImage import QrImage
 from services.WeixinCredentials import WeixinCredentials
 from kernel.transport.HttpJson import JsonHttpClient, decode_json, encode_json, path_segment
 
