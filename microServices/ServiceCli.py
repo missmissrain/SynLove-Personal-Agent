@@ -2,7 +2,7 @@
 
 import argparse
 
-from microServices.ServiceMcpBridge import ServiceMcpBridge
+from pluginService.service.PluginMcpBridge import PluginMcpBridge
 
 
 class ServiceCli:
@@ -26,8 +26,6 @@ class ServiceCli:
             parser.add_argument("--in", dest="seconds", type=int)
             args = parser.parse_args(argv)
             if args.loop:
-                bridge = ServiceMcpBridge(self.name, self.root)
-                bridge.manager.ensure_service(self.name)
                 print("提醒由独立API服务调度，此命令不创建第二个轮询器。")
                 return 0
             name, values = "remind_list", {}
@@ -56,7 +54,7 @@ class ServiceCli:
             values = {"pathOrUrl": args.url or args.file}
             values.update({key: val for key, val in (("frames", args.frames), ("language", args.language))
                            if val is not None})
-        result = ServiceMcpBridge(self.name, self.root).handle({
+        result = PluginMcpBridge(self.name, self.root).handle({
             "jsonrpc": "2.0", "id": 1, "method": "tools/call",
             "params": {"name": name, "arguments": values}})
         body = result.get("result", {})
