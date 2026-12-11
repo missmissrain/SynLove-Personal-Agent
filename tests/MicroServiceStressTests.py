@@ -331,12 +331,30 @@ class MicroServiceStressTests(unittest.TestCase):
         self.assertEqual(call("memory_read", {"date": day})["summary"], "新摘要")
         self.assertEqual(call("graph_ensure_center", {}), {"updated": True})
         self.assertEqual(len(call("graph_snapshot", {})["edges"]), 2)
-        with patch.object(ServiceCatalog, "get_service", return_value=client.cfg), \
-                patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path}):
-            schedule = GraphProfileAdapter().load_profile()["schedule"]
-            probe = MemoryProbe(self.root, None, {})
-            self.assertTrue(probe._graph().ok)
-            self.assertTrue(probe._timeline().ok)
+        from pluginService.service.PluginService import PluginService
+        plugins = PluginService(ROOT, port=0)
+        thread = threading.Thread(target=plugins.serve_forever, daemon=True)
+        thread.start()
+        try:
+            deadline = time.monotonic() + 5
+            while plugins.server is None and time.monotonic() < deadline:
+                time.sleep(.01)
+            self.assertIsNotNone(plugins.server)
+            plugin_cfg = {"baseURL": "http://127.0.0.1:%d" % plugins.server.server_port,
+                          "timeoutSeconds": 10, "apiKeyEnv": "SYNLOVE_PLUGINS_API_KEY"}
+            with patch.object(ServiceCatalog, "get_service", return_value=plugin_cfg), \
+                    patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path,
+                                         "SYNLOVE_MEMORY_TIMELINE_DIR": str(timeline),
+                                         "SYNLOVE_MEMORY_GRAPH_DIR": str(graph)}):
+                schedule = GraphProfileAdapter().load_profile()["schedule"]
+                probe = MemoryProbe(self.root, None, {})
+                self.assertTrue(probe._graph().ok)
+                self.assertTrue(probe._timeline().ok)
+        finally:
+            if plugins.server:
+                plugins.server.shutdown()
+                plugins.server.server_close()
+            thread.join(5)
         self.assertEqual((schedule[0]["start"], schedule[0]["end"]), ("09:00", "18:00"))
 
     def test_video_failure_returns_mcp_error(self):

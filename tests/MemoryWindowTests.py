@@ -19,6 +19,7 @@ from unittest.mock import patch
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from microServices.ServiceHost import ServiceHost
 from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.service.PluginService import PluginService
 
 
 class MemoryWindowTests(unittest.TestCase):
@@ -47,7 +48,9 @@ class MemoryWindowTests(unittest.TestCase):
                'timeoutSeconds': 10, 'apiKeyEnv': 'MEMORY_WINDOW_TEST_KEY',
                'timelineDir': str(self.days.parent), 'graphDir': str(self.graph),
                'dataDir': str(self.root / 'service')}
-        self.config.write_text(json.dumps({'version': 1, 'services': {'memory': cfg}}), encoding='utf-8')
+        plugins = {'baseURL': 'http://127.0.0.1:1', 'management': 'external',
+                   'apiKeyEnv': 'MEMORY_WINDOW_TEST_KEY', 'timeoutSeconds': 10}
+        self.config.write_text(json.dumps({'version': 1, 'services': {'memory': cfg, 'plugins': plugins}}), encoding='utf-8')
         self.env = patch.dict(os.environ, {'MEMORY_WINDOW_TEST_KEY': 'fixture',
                                           'SYNLOVE_SERVICE_CONFIG': str(self.config)})
         self.env.start()
@@ -59,7 +62,21 @@ class MemoryWindowTests(unittest.TestCase):
                 break
             time.sleep(.01)
         cfg['baseURL'] = 'http://127.0.0.1:%d/v1' % self.host.server.server_port
-        self.config.write_text(json.dumps({'version': 1, 'services': {'memory': cfg}}), encoding='utf-8')
+        source = Path(__file__).resolve().parents[1] / 'pluginService/plugins/memory'
+        folder = self.root / 'pluginService/plugins/memory'
+        folder.mkdir(parents=True)
+        for name in ('Plugin.py', 'plugin.json'):
+            (folder / name).write_bytes((source / name).read_bytes())
+        self.plugin = PluginService(self.root, port=0)
+        self.plugin_thread = threading.Thread(target=self.plugin.serve_forever, daemon=True)
+        self.plugin_thread.start()
+        for _ in range(500):
+            if self.plugin.server:
+                break
+            time.sleep(.01)
+        self.assertIsNotNone(self.plugin.server)
+        plugins['baseURL'] = 'http://127.0.0.1:%d' % self.plugin.server.server_port
+        self.config.write_text(json.dumps({'version': 1, 'services': {'memory': cfg, 'plugins': plugins}}), encoding='utf-8')
         self.client = MemoryClient(cfg)
         self.caller = self.root / 'caller'
         self.caller.mkdir()
@@ -71,6 +88,9 @@ class MemoryWindowTests(unittest.TestCase):
 
     def tearDown(self):
         """无参数；回收服务与 Worker，核对源文件未改动。"""
+        self.plugin.server.shutdown()
+        self.plugin_thread.join(5)
+        self.plugin.server.server_close()
         self.host.server.shutdown()
         self.thread.join(5)
         self.env.stop()

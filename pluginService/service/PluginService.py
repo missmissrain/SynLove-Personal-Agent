@@ -8,6 +8,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 import threading
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from services.ServiceCredential import ServiceCredential
 from pluginService.service.PluginHttpHandler import PluginHttpHandler
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
@@ -21,13 +22,19 @@ class PluginService:
         if host is not None and host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
         self.app = PluginServiceApp(Path(root) / "pluginService")
-        cfg = ServiceCatalog(root=root).get_service("plugins") if port is None else {}
+        try:
+            cfg = ServiceCatalog(root=root).get_service("plugins")
+        except FileNotFoundError:
+            if port is None:
+                raise
+            cfg = {}
         if cfg.get("management") == "disabled":
             raise RuntimeError("插件服务已禁用")
         self.host = host or cfg.get("host", "127.0.0.1")
         if self.host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
         self.port = int(cfg["port"] if port is None else port)
+        self.token = ServiceCredential.resolve_key(cfg) if cfg.get("apiKeyEnv") else ""
         self.mcp = PluginMcp(self.app)
         self.server = None
 

@@ -31,11 +31,12 @@ class FactsToolRootCallersTests(unittest.TestCase):
                 "schemaVersion": 1, "queue": [], "recent": [], "delivery": {},
                 "latestDelivery": None, "lease": None, "memory": {},
             }
-            with patch.object(check_state, "ServiceCatalog"), patch.object(check_state, "MemoryClient") as memory:
+            with patch.object(check_state, "MemoryClient") as memory:
                 memory.return_value.call.side_effect = [
                     {"days": []}, {"nodes": [], "edges": []}
                 ]
                 self.assertEqual(check_state.main(), 0)
+                memory.assert_called_once_with(root=Path(check_state.__file__).resolve().parents[1])
             state_factory.assert_called_once_with(root=Path(check_state.__file__).resolve().parents[1])
 
     def test_maintenance_tools_pass_root(self):

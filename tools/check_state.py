@@ -11,7 +11,6 @@ if __name__ == "__main__":
 
 from facts.FactsClient import FactsClient
 from pluginService.plugins.memory.MemoryClient import MemoryClient
-from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 def human_time(ms):
@@ -22,7 +21,6 @@ def human_time(ms):
 def main():
     """无参数；打印只读诊断。任一服务失败时返回非零退出码。"""
     try:
-        registry = ServiceCatalog(root=Path(__file__).resolve().parents[1])
         state = FactsClient(root=Path(__file__).resolve().parents[1]).weixin_status()
     except Exception as error:
         print("微信状态服务不可用：" + type(error).__name__)
@@ -53,7 +51,7 @@ def main():
         print("  （没有租约）")
     print("\n=== 长期记忆 ===")
     try:
-        memory = MemoryClient(registry.get_service("memory"))
+        memory = MemoryClient(root=Path(__file__).resolve().parents[1])
         days = memory.call("memory_days", {"limit": 100})["days"]
         graph = memory.call("graph_snapshot", {})
         print("  最近 %d 天 / %d 条记录（最近 %s）" %

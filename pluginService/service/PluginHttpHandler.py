@@ -4,6 +4,7 @@
 """
 import json
 import logging
+import hmac
 from http.server import BaseHTTPRequestHandler
 from pluginService.plugins.weather.WeatherHttp import WeatherHttp
 
@@ -58,6 +59,9 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         """无参数；校验传输后交给 MCP 层或迁移期兼容路由。"""
         path = self.path.partition("?")[0]
+        if self.service.token and not hmac.compare_digest(
+                self.headers.get("Authorization", ""), "Bearer " + self.service.token):
+            return self._reply(401, {"ok": False, "error": "插件服务鉴权失败"})
         if self.headers.get("Origin"):
             return self._reply(403, {"ok": False, "error": "不接受浏览器跨源插件调用"})
         if path == "/shutdown":
