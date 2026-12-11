@@ -15,7 +15,8 @@ from kernel.transport.McpHttpClient import McpHttpClient
 class PluginMcpBridge:
     """统一插件服务的固定插件 stdio 入口。"""
 
-    ALIASES = {"digest_schedule": "news_schedule", "digest_run": "news_run"}
+    ALIASES = {"digest_schedule": "news_schedule", "digest_run": "news_run",
+               "memory_recent": "self_memory_recent", "memory_search": "self_memory_search"}
 
     def __init__(self, name, root=None):
         """name 为插件名；root 为项目根目录；只允许已登记插件。"""
@@ -28,6 +29,8 @@ class PluginMcpBridge:
         self.owner = str(raw.get("name") or "")
         self.allowed = {str(item.get("name")) for item in raw.get("tools", [])
                         if isinstance(item, dict) and item.get("name")}
+        if self.name == "history":
+            self.allowed &= {"self_memory_recent", "self_memory_search"}
         if not self.owner or not self.allowed:
             raise ValueError("插件清单没有可用工具：" + self.name)
         cfg = ServiceCatalog(root=self.root).get_service("plugins")
@@ -44,7 +47,7 @@ class PluginMcpBridge:
 
     def _plugin_name(self):
         """无参数；返回旧服务名对应的规范插件名。"""
-        return "news" if self.name == "digest" else self.name
+        return {"digest": "news", "history": "memory"}.get(self.name, self.name)
 
     def handle(self, message):
         """message 为 stdio MCP 请求；返回统一 JSON-RPC 回执。"""
@@ -59,7 +62,7 @@ class PluginMcpBridge:
         if method == "tools/list":
             tools = [item for item in self.client.tools()
                      if isinstance(item, dict) and item.get("name") in self.allowed]
-            if self.name == "digest":
+            if self.name in ("digest", "history"):
                 aliases = {value: key for key, value in self.ALIASES.items()}
                 tools = [{**item, "name": aliases.get(item["name"], item["name"])} for item in tools]
             return {"jsonrpc": "2.0", "id": key, "result": {"tools": tools}}
@@ -68,7 +71,7 @@ class PluginMcpBridge:
                     "error": {"code": -32601, "message": "unsupported method"}}
         params = message.get("params") or {}
         name = params.get("name")
-        target = self.ALIASES.get(name, name)
+        target = self.ALIASES.get(name, name) if self.name in ("digest", "history") else name
         if target not in self.allowed:
             return {"jsonrpc": "2.0", "id": key,
                     "error": {"code": -32602, "message": "工具不属于当前插件"}}

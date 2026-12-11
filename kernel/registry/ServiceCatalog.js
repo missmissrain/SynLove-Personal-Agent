@@ -1,6 +1,7 @@
 // 功能：公共内核运行产物；由同名TypeScript源码生成。
 export function service_config(service, options = {}) {
     if (![
+        'plugins',
         'memory',
         'facts',
         'channels'

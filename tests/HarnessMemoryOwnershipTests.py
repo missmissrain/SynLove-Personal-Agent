@@ -99,7 +99,7 @@ class HarnessMemoryOwnershipTests(unittest.TestCase):
                            'DSH_GEMMA_MODEL': 'fixture-memory-model',
                            'OPENCODE_SERVER_URL': fixture.http.base + '/v1'}
                     result = subprocess.run([shutil.which('node'), '--no-warnings', '--experimental-transform-types',
-                        str(root / 'tests/HarnessMemoryOwnershipFixture.mjs'), fixture.http.base + '/v1', mode, str(home)],
+                        str(root / 'tests/HarnessMemoryOwnershipFixture.mjs'), fixture.plugin_http.base, mode, str(home)],
                         cwd=root, env=env, capture_output=True, text=True, encoding='utf-8', timeout=90)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     self.assertEqual(json.loads(result.stdout), {'ok': True, 'mode': mode})

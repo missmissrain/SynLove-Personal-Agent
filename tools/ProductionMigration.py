@@ -183,8 +183,9 @@ class ProductionMigration:
         (home / "shared-session.txt").write_text(shared + "\n", encoding="utf-8")
         # API 与内核必须指向同一份数据库和记忆树。
         services = json.loads((cfg / "serviceConfig.json").read_text(encoding="utf-8"))
+        services["services"].pop("memory", None)
         for name, values in {
-            "memory": {"timelineDir": "runtime/dsh/timeline", "graphDir": "runtime/dsh/graph"},
+            "plugins": {"timelineDir": "runtime/dsh/timeline", "graphDir": "runtime/dsh/graph"},
             "facts": {"weixinDatabasePath": "runtime/dsh/weixin-state.db",
                       "qqDatabasePath": "runtime/dsh/qq-state.db"},
             "session": {"rootDir": "runtime/dsh/sessions"},

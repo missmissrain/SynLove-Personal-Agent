@@ -29,12 +29,12 @@ class MemoryPluginTests(unittest.TestCase):
             self.assertEqual(len(days["structuredContent"]["days"]), 1)
 
     def test_registered_memory_paths_are_the_plugin_paths(self):
-        """directory 为临时配置根；插件应使用旧记忆宿主登记的自定义目录。"""
+        """directory 为临时配置根；插件应使用自身服务登记的自定义目录。"""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "Services.json"
-            config.write_text(json.dumps({"version": 1, "services": {"memory": {
-                "baseURL": "http://127.0.0.1:8797/v1", "management": "external",
+            config.write_text(json.dumps({"version": 1, "services": {"plugins": {
+                "baseURL": "http://127.0.0.1:8830", "management": "external",
                 "timelineDir": "owned/timeline", "graphDir": "owned/graph"}}}), encoding="utf-8")
             with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config),
                                       "SYNLOVE_MEMORY_TIMELINE_DIR": "",

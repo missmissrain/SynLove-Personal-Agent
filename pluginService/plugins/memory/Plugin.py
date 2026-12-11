@@ -1,6 +1,6 @@
 """功能：统一注册时间线与知识图谱工具。
 实现：插件服务自身持有记忆插件的唯一存储实现，Worker 与公共 HTTP 入口使用同一动作分发；不再启动或转发到第二套 memory 服务。
-注册参数：root 为项目根，默认从插件位置定位；存储目录优先取显式环境注入，其次取 ServiceCatalog.memory 的路径，最后使用原默认目录。
+注册参数：root 为项目根，默认从插件位置定位；存储目录优先取显式环境注入，其次取 ServiceCatalog.plugins。
 """
 
 import os
@@ -18,13 +18,16 @@ class Plugin:
         """root 为项目根；配置缺省时使用项目运行目录。"""
         self.root = Path(root or Path(__file__).resolve().parents[3])
         try:
-            cfg = ServiceCatalog(root=self.root).get_service("memory")
+            catalog = ServiceCatalog(root=self.root)
+            cfg = catalog.get_service("plugins")
         except FileNotFoundError:
             cfg = {}
         self.timeline_dir = self._directory(os.environ.get("SYNLOVE_MEMORY_TIMELINE_DIR")
-                                            or cfg.get("timelineDir") or "runtime/timeline")
+                                            or cfg.get("timelineDir")
+                                            or "runtime/timeline")
         self.graph_dir = self._directory(os.environ.get("SYNLOVE_MEMORY_GRAPH_DIR")
-                                         or cfg.get("graphDir") or "runtime/graph")
+                                         or cfg.get("graphDir")
+                                         or "runtime/graph")
 
     def _directory(self, value):
         """value 为显式或目录登记的存储路径；相对路径按项目根解析。"""
@@ -40,6 +43,8 @@ class Plugin:
         timeline = TimelineRepository(self.timeline_dir)
         graph = GraphRepository(self.graph_dir)
         result = self._apply(action, payload, timeline, graph)
+        if action in ("self_memory_recent", "self_memory_search"):
+            return {"content": [{"type": "text", "text": result["text"]}], "structuredContent": result}
         return {"content": [], "structuredContent": result}
 
     @staticmethod
@@ -48,6 +53,11 @@ class Plugin:
         if action == 'admin':
             from pluginService.plugins.memory.MemoryAdministration import MemoryAdministration
             return MemoryAdministration(timeline, graph).handle(args)
+        if action in ("self_memory_recent", "self_memory_search"):
+            from pluginService.plugins.memory.SelfMemoryQuery import SelfMemoryQuery
+            query = SelfMemoryQuery(timeline)
+            text = query.recent(args) if action == "self_memory_recent" else query.search(args)
+            return {"text": text}
         if action == "memory_append":
             return {"written": timeline.append_entry(args.get("entry"))}
         if action == "memory_days":

@@ -99,9 +99,9 @@ class WatchdogCatalogTests(unittest.TestCase):
         """无参数；外部服务不可重启，禁用服务不探测，托管重启受频率限制。"""
         watchdog = self.make_watchdog([
             {"name": "state", "task": "fixture-external"},
-            {"name": "memory", "task": "fixture-disabled"},
+            {"name": "plugins", "task": "fixture-disabled"},
             {"name": "session", "task": "fixture-managed"},
-        ], {"state": {"management": "external", "baseURL": "http://127.0.0.1:1/v1"}, "memory": {"management": "disabled"}})
+        ], {"state": {"management": "external", "baseURL": "http://127.0.0.1:1/v1"}, "plugins": {"management": "disabled"}})
         watchdog.process = Mock()
         watchdog.process.run.return_value = SimpleNamespace(returncode=0, stderr=b'')
         self.assertEqual([row["name"] for row in watchdog.services], ["state", "session"])

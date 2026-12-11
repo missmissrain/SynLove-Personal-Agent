@@ -80,6 +80,16 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         if path == "/mcp":
             result = self.service.mcp.handle(body)
             return self._reply(202 if result is None else 200, result)
+        if path == "/v1/memory/admin":
+            if not isinstance(body, dict):
+                return self._reply(400, {"ok": False, "error": "管理参数必须是对象"})
+            try:
+                value = self.service.admin_memory(body)
+                return self._reply(200, {"ok": True, "value": value})
+            except (KeyError, ValueError) as error:
+                return self._reply(400, {"ok": False, "error": str(error)[:160]})
+            except Exception as error:
+                return self._reply(503, {"ok": False, "error": type(error).__name__})
         parts = path.strip("/").split("/")
         if len(parts) != 4 or parts[:2] != ["v1", "plugins"]:
             return self._reply(404, {"ok": False, "error": "未找到该路由"})

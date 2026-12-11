@@ -11,6 +11,21 @@ export class ServiceRpcClient {
         this.service = service;
     }
     async call(name, args = {}) {
+        if (this.service === 'plugins') {
+            const reply = await this.request('/mcp', AbortSignal.timeout(this.timeout_ms), {
+                jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args }
+            });
+            if (reply.error) throw new Error(`插件 MCP ${name} 失败`);
+            const result = reply.result;
+            if (result?.isError === true) {
+                const content = result.content;
+                throw new Error(content?.map(item => item.text ?? '').join('\n') || `插件 ${name} 执行失败`);
+            }
+            if (result?.structuredContent === null || typeof result?.structuredContent !== 'object'
+                || Array.isArray(result.structuredContent))
+                throw new Error(`插件 ${name} 响应协议无效`);
+            return result.structuredContent;
+        }
         return this.execute('/rpc', {
             jsonrpc: '2.0',
             id: 1,
@@ -22,15 +37,14 @@ export class ServiceRpcClient {
         });
     }
     async admin(action, args = {}) {
-        return this.execute('/admin', {
-            jsonrpc: '2.0',
-            id: 1,
-            method: 'service/admin',
-            params: {
-                ...args,
-                action
-            }
+        if (this.service !== 'plugins') throw new Error('管理动作只由插件服务提供');
+        const reply = await this.request('/v1/memory/admin', AbortSignal.timeout(this.timeout_ms), {
+            ...args, action, requestId: `memory-${crypto.randomUUID()}`
         });
+        if (reply.ok !== true || reply.value === null || typeof reply.value !== 'object'
+            || Array.isArray(reply.value))
+            throw new Error('记忆管理响应协议无效');
+        return reply.value;
     }
     async execute(path, message) {
         const controller = new AbortController();

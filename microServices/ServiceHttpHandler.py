@@ -121,14 +121,6 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 if "application/json" not in self.headers.get("Content-Type", ""):
                     return self.send_json(415, {"error": "JSON required"})
                 return self.send_json(202, service.submit(json.loads(data)))
-            if self.command == 'POST' and route.path == '/v1/admin' and service.name == 'memory':
-                if 'application/json' not in self.headers.get('Content-Type', ''):
-                    return self.send_json(415, {'error': 'JSON required'})
-                payload = json.loads(data)
-                if (not isinstance(payload, dict) or not isinstance(payload.get('message'), dict)
-                        or payload['message'].get('method') != 'service/admin'):
-                    raise ValueError('记忆管理协议无效')
-                return self.send_json(202, service.submit(payload, internal=True))
             self.send_json(404, {"error": "unknown route"})
         except BlockingIOError:
             self.send_json(429, {"error": "busy"})

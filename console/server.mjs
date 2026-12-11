@@ -123,7 +123,9 @@ async function probe_model_services() {
     return [{ name: '模型服务配置', up: false, detail: 'serviceConfig.json 缺失或无效' }]
   }
   const probe = new ServiceProbe({ readiness: serviceReadiness, secret: () => read_secrets().backendService?.apiKey || '' })
-  return Promise.all(Object.entries(registry.services).map(([name, cfg]) => probe.probe_service(name, cfg)))
+  return Promise.all(Object.entries(registry.services)
+    .filter(([name]) => name !== 'memory')
+    .map(([name, cfg]) => probe.probe_service(name, cfg)))
 }
 
 // ── Codex 连接器探活 ─────────────────────────────────────────────────────────

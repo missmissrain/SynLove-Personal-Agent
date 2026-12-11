@@ -4,7 +4,7 @@ import { probe } from '../diagnostics/probe.js';
 export class MemoryRemoteClient {
     rpc;
     constructor(options = {}){
-        this.rpc = new ServiceRpcClient(service_config('memory', options), 'memory');
+        this.rpc = new ServiceRpcClient(service_config('plugins', options), 'plugins');
     }
     async memory_statistics() {
         return await this.rpc.admin('stats');

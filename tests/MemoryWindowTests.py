@@ -16,8 +16,6 @@ from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from kernel.registry.ServiceCatalog import ServiceCatalog
-from microServices.ServiceHost import ServiceHost
 from pluginService.plugins.memory.MemoryClient import MemoryClient
 from pluginService.service.PluginService import PluginService
 
@@ -44,24 +42,13 @@ class MemoryWindowTests(unittest.TestCase):
                 'invalid\n' + json.dumps(entry, ensure_ascii=False) + '\n', encoding='utf-8')
         self.before = self._hashes()
         self.config = self.root / 'Services.json'
-        cfg = {'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external',
-               'timeoutSeconds': 10, 'apiKeyEnv': 'MEMORY_WINDOW_TEST_KEY',
-               'timelineDir': str(self.days.parent), 'graphDir': str(self.graph),
-               'dataDir': str(self.root / 'service')}
         plugins = {'baseURL': 'http://127.0.0.1:1', 'management': 'external',
-                   'apiKeyEnv': 'MEMORY_WINDOW_TEST_KEY', 'timeoutSeconds': 10}
-        self.config.write_text(json.dumps({'version': 1, 'services': {'memory': cfg, 'plugins': plugins}}), encoding='utf-8')
+                   'apiKeyEnv': 'MEMORY_WINDOW_TEST_KEY', 'timeoutSeconds': 10,
+                   'timelineDir': str(self.days.parent), 'graphDir': str(self.graph)}
+        self.config.write_text(json.dumps({'version': 1, 'services': {'plugins': plugins}}), encoding='utf-8')
         self.env = patch.dict(os.environ, {'MEMORY_WINDOW_TEST_KEY': 'fixture',
                                           'SYNLOVE_SERVICE_CONFIG': str(self.config)})
         self.env.start()
-        self.host = ServiceHost('memory', ServiceCatalog(self.config))
-        self.thread = threading.Thread(target=self.host.serve, args=('127.0.0.1', 0), daemon=True)
-        self.thread.start()
-        for _ in range(500):
-            if self.host.server and hasattr(self.host.server, 'service'):
-                break
-            time.sleep(.01)
-        cfg['baseURL'] = 'http://127.0.0.1:%d/v1' % self.host.server.server_port
         source = Path(__file__).resolve().parents[1] / 'pluginService/plugins/memory'
         folder = self.root / 'pluginService/plugins/memory'
         folder.mkdir(parents=True)
@@ -76,8 +63,8 @@ class MemoryWindowTests(unittest.TestCase):
             time.sleep(.01)
         self.assertIsNotNone(self.plugin.server)
         plugins['baseURL'] = 'http://127.0.0.1:%d' % self.plugin.server.server_port
-        self.config.write_text(json.dumps({'version': 1, 'services': {'memory': cfg, 'plugins': plugins}}), encoding='utf-8')
-        self.client = MemoryClient(cfg)
+        self.config.write_text(json.dumps({'version': 1, 'services': {'plugins': plugins}}), encoding='utf-8')
+        self.client = MemoryClient(root=self.root)
         self.caller = self.root / 'caller'
         self.caller.mkdir()
 
@@ -91,8 +78,6 @@ class MemoryWindowTests(unittest.TestCase):
         self.plugin.server.shutdown()
         self.plugin_thread.join(5)
         self.plugin.server.server_close()
-        self.host.server.shutdown()
-        self.thread.join(5)
         self.env.stop()
         self.assertEqual(self._hashes(), self.before)
         self.temp.cleanup()
@@ -128,8 +113,9 @@ class MemoryWindowTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         for mode in ('source', 'built'):
             result = subprocess.run([shutil.which('node'), '--no-warnings',
-                                     str(root / 'tests/HarnessServiceRpcFixture.mjs'), 'pagination',
-                                     self.client.transport.cfg['baseURL'], 'fixture', mode], cwd=root,
+                                     str(root / 'tests/PluginMemoryClientFixture.mjs'),
+                                     'http://127.0.0.1:%d' % self.plugin.server.server_port,
+                                     mode, 'pagination'], cwd=root,
                                     capture_output=True, text=True, encoding='utf-8', timeout=30)
             self.assertEqual(result.returncode, 0, mode + ': ' + result.stdout + result.stderr)
 
@@ -141,7 +127,7 @@ class MemoryWindowTests(unittest.TestCase):
                 self.client.call('memory_read_window', args)
         with patch.dict(os.environ, {'MEMORY_WINDOW_TEST_KEY': 'wrong'}):
             with self.assertRaisesRegex(RuntimeError, '401'):
-                list(self.client.read_entries(0))
+                list(MemoryClient(root=self.root).read_entries(0))
 
     def test_real_callers_without_local_memory(self):
         """无参数；预演和技能真实调用方读取远端素材，保留评分、角色过滤与时间窗口。"""

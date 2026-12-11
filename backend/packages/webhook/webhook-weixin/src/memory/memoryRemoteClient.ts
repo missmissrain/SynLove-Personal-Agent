@@ -1,8 +1,8 @@
 /**
- * 长期记忆远程端口。参数为 memory 服务地址、鉴权环境变量和请求超时。
+ * 长期记忆远程端口。参数为统一插件服务地址、鉴权环境变量和请求超时。
  *
  * 该类只负责异步 HTTP 调用与轻量查询投影，不持有时间线或图谱副本，不访问本地记忆目录。
- * `SYNLOVE_MEMORY_BASE_URL` 可指向本机或远程服务；密钥只从 `SYNLOVE_MEMORY_API_KEY`
+ * `SYNLOVE_PLUGINS_BASE_URL` 可指向本机或远程服务；密钥只从 `SYNLOVE_PLUGINS_API_KEY`
  * 读取。网络失败直接抛错，调用方不得回退到另一份本地数据库。
  */
 import type {
@@ -35,7 +35,7 @@ export class MemoryRemoteClient {
     api_key?: string
     timeout_ms?: number
   } = {}) {
-    this.rpc = new ServiceRpcClient(service_config('memory', options), 'memory')
+    this.rpc = new ServiceRpcClient(service_config('plugins', options), 'plugins')
   }
 
   /** 无参数；统计由记忆所属服务计算，不在Harness遍历数据目录。 */

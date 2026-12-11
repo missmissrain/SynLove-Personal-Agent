@@ -68,7 +68,7 @@ class StartupServices:
                 "voice": lambda: start_stack.ensure_voice_gateway(dict(os.environ)),
             }
             # 这些是轻量 API 宿主；模型权重仍按需加载，远程端点仍只由部署方管理。
-            for name in ("history", "memory", "session", "coding", "crawler"):
+            for name in ("session", "coding", "crawler"):
                 calls[name] = lambda service=name: manager.ensure_service(service)
 
             def start_one(item):

@@ -10,8 +10,8 @@ globalThis.fetch = (url, options) => {
   if (!String(url).startsWith(base + '/')) throw new Error('fixture blocked external request')
   return real_fetch(url, options)
 }
-process.env.SYNLOVE_MEMORY_BASE_URL = base
-process.env.SYNLOVE_MEMORY_API_KEY = 'fixture'
+process.env.SYNLOVE_PLUGINS_BASE_URL = base
+process.env.SYNLOVE_PLUGINS_API_KEY = 'fixture'
 process.env.SYNLOVE_FACTS_BASE_URL = base
 process.env.DSH_HOME = home
 process.env.DSH_MEMORY_ENGINE = 'gemma'

@@ -14,19 +14,21 @@ test('源码和运行产物均消费目录注入，鉴权与目标服务一致',
     const request = JSON.parse(raw)
     calls.push({ path: req.url, token: req.headers.authorization, request })
     res.setHeader('Content-Type', 'application/json')
-    res.end(JSON.stringify({ state: 'done', result: { result: {
-      structuredContent: { days: [], cursor: '隔离游标', outbox: [] },
-    } } }))
+    res.end(JSON.stringify(req.url === '/plugins/mcp'
+      ? { jsonrpc: '2.0', id: request.id, result: { structuredContent: { days: [] } } }
+      : { state: 'done', result: { result: {
+        structuredContent: { cursor: '隔离游标', outbox: [] },
+      } } }))
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const saved = {}
   try {
-    for (const name of ['memory', 'facts']) {
+    for (const name of ['plugins', 'facts']) {
       for (const suffix of ['BASE_URL', 'API_KEY']) {
         const key = `SYNLOVE_${name.toUpperCase()}_${suffix}`
         saved[key] = process.env[key]
         process.env[key] = suffix === 'BASE_URL'
-          ? `http://127.0.0.1:${server.address().port}/${name}/v1`
+          ? `http://127.0.0.1:${server.address().port}/${name}${name === 'plugins' ? '' : '/v1'}`
           : `fixture-${name}`
       }
     }
@@ -41,8 +43,8 @@ test('源码和运行产物均消费目录注入，鉴权与目标服务一致',
     }
     assert.equal(calls.length, 6)
     for (let i = 0; i < calls.length; i++) {
-      const path = ['/memory/v1/rpc', '/facts/v1/facts/channels/weixin/rpc', '/facts/v1/facts/channels/qq/rpc'][i % 3]
-      const name = i % 3 === 0 ? 'memory' : 'facts'
+      const path = ['/plugins/mcp', '/facts/v1/facts/channels/weixin/rpc', '/facts/v1/facts/channels/qq/rpc'][i % 3]
+      const name = i % 3 === 0 ? 'plugins' : 'facts'
       assert.equal(calls[i].path, path)
       assert.equal(calls[i].token, `Bearer fixture-${name}`)
     }

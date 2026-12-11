@@ -13,12 +13,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
-from microServices.ServiceHost import ServiceHost
 from pluginService.plugins.memory.GraphRepository import GraphRepository
 from pluginService.plugins.memory.TimelineRepository import TimelineRepository
 from pluginService.plugins.memory.MemoryAdministration import MemoryAdministration
+from pluginService.service.PluginService import PluginService
 
 
 class MemoryAdministrationTests(unittest.TestCase):
@@ -30,29 +29,37 @@ class MemoryAdministrationTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         config = self.root / 'services.json'
-        cfg = {'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external', 'timeoutSeconds': 10,
-               'apiKeyEnv': 'MEMORY_ADMIN_TEST_KEY', 'timelineDir': str(self.root / 'timeline'),
-               'graphDir': str(self.root / 'graph')}
-        config.write_text(json.dumps({'version': 1, 'services': {'memory': cfg}}), encoding='utf-8')
+        plugins = {'baseURL': 'http://127.0.0.1:1', 'management': 'external',
+                   'timeoutSeconds': 10, 'apiKeyEnv': 'MEMORY_ADMIN_TEST_KEY',
+                   'timelineDir': str(self.root / 'timeline'), 'graphDir': str(self.root / 'graph')}
+        config.write_text(json.dumps({'version': 1, 'services': {'plugins': plugins}}), encoding='utf-8')
         env = patch.dict(os.environ, {'SYNLOVE_SERVICE_CONFIG': str(config), 'MEMORY_ADMIN_TEST_KEY': 'fixture'})
         env.start()
         self.addCleanup(env.stop)
-        self.host = ServiceHost('memory', ServiceCatalog(config), self.root)
-        thread = threading.Thread(target=self.host.serve, args=('127.0.0.1', 0), daemon=True)
-        thread.start()
+        folder = self.root / 'pluginService/plugins/memory'
+        folder.mkdir(parents=True)
+        source = Path(__file__).resolve().parents[1] / 'pluginService/plugins/memory'
+        for name in ('Plugin.py', 'plugin.json'):
+            (folder / name).write_bytes((source / name).read_bytes())
+        self.plugin = PluginService(self.root, port=0)
+        plugin_thread = threading.Thread(target=self.plugin.serve_forever, daemon=True)
+        plugin_thread.start()
         deadline = time.monotonic() + 5
-        while self.host.server is None and thread.is_alive() and time.monotonic() < deadline:
+        while self.plugin.server is None and plugin_thread.is_alive() and time.monotonic() < deadline:
             time.sleep(.01)
-        self.assertIsNotNone(self.host.server)
-        self.http = JsonHttpClient('http://127.0.0.1:%d' % self.host.server.server_port, token='fixture')
+        self.assertIsNotNone(self.plugin.server)
+        self.plugin_http = JsonHttpClient('http://127.0.0.1:%d' % self.plugin.server.server_port,
+                                          token='fixture')
+        self.http = self.plugin_http
 
-        def close():
-            """无参数；只关闭本测试HTTP、Worker与实例锁。"""
-            self.host.server.shutdown()
-            thread.join(5)
-            self.host.close()
+        def close_plugin():
+            """无参数；关闭测试插件服务。"""
+            self.plugin.server.shutdown()
+            self.plugin.server.server_close()
+            plugin_thread.join(5)
 
-        self.addCleanup(close)
+        self.addCleanup(close_plugin)
+
         self.timeline = TimelineRepository(self.root / 'timeline')
         self.graph = GraphRepository(self.root / 'graph')
         self.graph.ensure_center()
@@ -62,15 +69,9 @@ class MemoryAdministrationTests(unittest.TestCase):
     def request(self, key, action, target=None):
         """key为稳定请求号；action/target为管理参数，沿原操作ID轮询而不重复提交。"""
         params = {'action': action, **({} if target is None else {'target': target})}
-        body = {'requestId': key, 'message': {'jsonrpc': '2.0', 'id': 1,
-                'method': 'service/admin', 'params': params}}
-        operation = self.http.request_json('POST', '/v1/admin', body)
-        deadline = time.monotonic() + 15
-        while operation['state'] == 'running' and time.monotonic() < deadline:
-            time.sleep(.03)
-            operation = self.http.request_json('GET', '/v1/operations/' + key)
-        self.assertEqual(operation['state'], 'done', operation)
-        return operation['result']['result']['structuredContent']
+        reply = self.http.request_json('POST', '/v1/memory/admin', {'requestId': key, **params})
+        self.assertTrue(reply['ok'])
+        return reply['value']
 
     def test_stats_clear_and_repeated_id_preserve_newer_data(self):
         """真正删除所属文件，重复同ID不重新清空新记录；未知资产保留，图谱中心重建。"""
@@ -93,15 +94,14 @@ class MemoryAdministrationTests(unittest.TestCase):
 
     def test_management_is_not_a_model_tool_or_public_rpc_method(self):
         """MCP发现不含管理工具；公共RPC、错误令牌、跨源和错误消息形状不能清空。"""
-        tools = self.host.tool_catalog()['tools']
+        tools = self.plugin.mcp.handle({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/list'})['result']['tools']
         self.assertFalse(any(tool['name'] in ('admin', 'memory_admin', 'memory_clear') for tool in tools))
-        body = {'requestId': 'denied', 'message': {'method': 'service/admin', 'params': {'action': 'clear', 'target': 'timeline'}}}
+        body = {'requestId': 'denied', 'action': 'clear', 'target': 'timeline'}
         for path, data, token, headers, expected in [
-            ('/v1/rpc', body, 'fixture', {}, 400),
-            ('/v1/admin', body, 'wrong', {}, 401),
-            ('/v1/admin', body, 'fixture', {'Origin': 'http://untrusted.invalid'}, 403),
-            ('/v1/admin', {'message': []}, 'fixture', {}, 400),
-            ('/v1/admin', {'message': {'method': 'tools/call'}}, 'fixture', {}, 400)]:
+            ('/v1/memory/admin', body, 'wrong', {}, 401),
+            ('/v1/memory/admin', body, 'fixture', {'Origin': 'http://untrusted.invalid'}, 403),
+            ('/v1/memory/admin', [], 'fixture', {}, 400),
+            ('/v1/memory/admin', {'action': 'clear', 'target': 'timeline'}, 'fixture', {}, 400)]:
             status, _ = self.http.request_response('POST', path, json.dumps(data).encode(),
                 token=token, headers={'Content-Type': 'application/json', **headers}, accept_errors=True)
             self.assertEqual(status, expected)
@@ -123,7 +123,7 @@ class MemoryAdministrationTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         for mode in ('source', 'built'):
             result = subprocess.run([shutil.which('node'), '--no-warnings',
-                str(root / 'tests/MemoryAdministrationFixture.mjs'), self.http.base + '/v1', mode],
+                str(root / 'tests/MemoryAdministrationFixture.mjs'), self.plugin_http.base, mode],
                 cwd=root, capture_output=True, text=True, encoding='utf-8', timeout=30)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(json.loads(result.stdout), {'ok': True, 'mode': mode})

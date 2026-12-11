@@ -9,6 +9,37 @@
   "description": "长期记忆时间线与知识图谱。",
   "tools": [
     {
+      "name": "self_memory_recent",
+      "description": "查看最近的跨通道对话记录。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+          "days": {"type": "number", "minimum": 0},
+          "channel": {"type": "string"}
+        }
+      },
+      "action": "self_memory_recent",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "self_memory_search",
+      "description": "在最近的跨通道对话中检索原话与上下文。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query"],
+        "properties": {
+          "query": {"type": "string", "minLength": 1},
+          "days": {"type": "number", "minimum": 0},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50}
+        }
+      },
+      "action": "self_memory_search",
+      "resultMode": "mcp"
+    },
+    {
       "name": "memory_append",
       "description": "幂等追加一条用户、助手或预演记录到指定日期；预演角色保持独立。",
       "inputSchema": {

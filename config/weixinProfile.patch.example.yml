@@ -106,11 +106,10 @@
         transport: stdio
         serverName: self-memory
         command: 'python'
-        args: ['<项目根>/selfMemory/mcp/selfMemoryMcp.py']
+        args: ['<项目根>/pluginService/service/PluginMcpBridge.py', 'history']
         env:
           PYTHONUTF8: '1'
           PYTHONIOENCODING: 'utf-8'
-          MEMORY_DAYS: '30'
         failOnStartupError: false
         toolCallTimeoutMs: 120000
 

@@ -4,7 +4,9 @@
     "plugins": {
       "baseURL": "http://127.0.0.1:8830",
       "management": "external",
-      "timeoutSeconds": 120
+      "timeoutSeconds": 120,
+      "timelineDir": "runtime/timeline",
+      "graphDir": "runtime/graph"
     },
     "windows": {
       "baseURL": "http://127.0.0.1:17865",
@@ -76,14 +78,6 @@
       "management": "managed",
       "apiKeyEnv": "SYNLOVE_CRAWLER_API_KEY",
       "timeoutSeconds": 300
-    },
-    "memory": {
-      "baseURL": "http://127.0.0.1:8797/v1",
-      "management": "managed",
-      "apiKeyEnv": "SYNLOVE_MEMORY_API_KEY",
-      "timeoutSeconds": 120,
-      "timelineDir": "runtime/timeline",
-      "graphDir": "runtime/graph"
     },
     "facts": {
       "baseURL": "http://127.0.0.1:8802/v1",

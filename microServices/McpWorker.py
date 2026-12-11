@@ -1,7 +1,6 @@
 """隔离业务调用入口。参数 service 选择固定MCP模块；stdin单条JSON，stdout只输出协议结果。"""
 
 import contextlib
-import importlib.util
 import json
 import os
 import sys
@@ -14,9 +13,6 @@ sys.path.insert(0, str(ROOT))
 class McpWorker:
     """按固定服务名加载已有实现，不接受客户端指定Python模块或任意命令。"""
 
-    MODULES = {
-        "history": "selfMemory/mcp/selfMemoryMcp.py",
-    }
     NEWS_ALIASES = {"digest_schedule": "news_schedule", "digest_run": "news_run"}
 
     def __init__(self, name):
@@ -29,13 +25,10 @@ class McpWorker:
             from pluginService.plugins.reminders.ReminderTick import ReminderTick
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": {"fired": ReminderTick(ROOT).fire_due()}}
-        if self.name in ("crawler", "reminders", "coding", "news", "digest", "video", "memory"):
+        if self.name in ("crawler", "reminders", "coding", "news", "digest", "video"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
             app = PluginServiceApp(ROOT / "pluginService")
-            if self.name == 'memory' and message.get('method') in ('service/admin', 'service/snapshot'):
-                args = {'action': 'overview'} if message['method'] == 'service/snapshot' else message.get('params')
-                return {'jsonrpc': '2.0', 'id': message.get('id'), 'result': app.invoke('memory', 'admin', args)}
             if message.get("method") == "service/snapshot" and self.name in ("reminders", "digest"):
                 plugin = "news" if self.name == "digest" else self.name
                 return {"jsonrpc": "2.0", "id": message.get("id"), "result": app.invoke(plugin, "snapshot", {})}
@@ -43,12 +36,7 @@ class McpWorker:
             if self.name == "digest":
                 return self._handle_digest(mcp, message)
             return mcp.handle({"jsonrpc": "2.0", **message}, allowed_plugin=self.name)
-        spec = importlib.util.spec_from_file_location("synlove_worker_" + self.name,
-                                                     ROOT / self.MODULES[self.name])
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[spec.name] = module
-        spec.loader.exec_module(module)
-        return module.handle(message)
+        raise ValueError("未登记业务 Worker：" + self.name)
 
     def _handle_digest(self, mcp, message):
         """mcp 为插件协议层；message 为旧端点请求，沿用已发布的 digest 工具名。"""

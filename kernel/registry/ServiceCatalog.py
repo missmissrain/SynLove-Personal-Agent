@@ -26,8 +26,6 @@ class ServiceCatalog:
         "reminders": {"port": 8791, "timeoutSeconds": 60},
         "digest": {"port": 8792, "timeoutSeconds": 900},
         "video": {"port": 8793, "timeoutSeconds": 3600},
-        "history": {"port": 8794, "timeoutSeconds": 120},
-        "memory": {"port": 8797, "timeoutSeconds": 120},
         "session": {"port": 8801, "timeoutSeconds": 120},
         "facts": {"port": 8802, "timeoutSeconds": 3},
         "proactive": {"port": 8820, "timeoutSeconds": 120},
@@ -217,8 +215,6 @@ class ServiceCatalog:
             env[prefix + "_MANAGEMENT"] = service["management"]
             if name == "session":
                 env["SYNLOVE_SESSION_TIMEOUT_MS"] = str(int(service["timeoutSeconds"] * 1000))
-            if name == 'memory' and 'mode' in service:
-                raise ValueError('memory.mode已退役；记忆只由插件服务持有，数据路径使用timelineDir/graphDir')
             if name == "session":
                 mode = str(service.get("mode", "local")).strip().lower()
                 if mode not in ("local", "remote"):

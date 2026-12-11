@@ -21,12 +21,33 @@ export class ServiceRpcClient {
 
   /** name为MCP工具名，args为已构造业务参数；返回结构化结果，协议或业务失败均抛错。 */
   async call(name: string, args: Json = {}): Promise<Json> {
+    if (this.service === 'plugins') {
+      const reply = await this.request('/mcp', AbortSignal.timeout(this.timeout_ms), { jsonrpc: '2.0', id: 1,
+        method: 'tools/call', params: { name, arguments: args } })
+      if (reply.error) throw new Error(`插件 MCP ${name} 失败`)
+      const result = reply.result as Json | undefined
+      if (result?.isError === true) {
+        const content = result.content as Array<{ text?: string }> | undefined
+        throw new Error(content?.map(item => item.text ?? '').join('\n') || `插件 ${name} 执行失败`)
+      }
+      if (result?.structuredContent === null || typeof result?.structuredContent !== 'object'
+          || Array.isArray(result.structuredContent))
+        throw new Error(`插件 ${name} 响应协议无效`)
+      return result.structuredContent as Json
+    }
     return this.execute('/rpc', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } })
   }
 
   /** action与args为所属服务管理参数；通过独立管理路径，不伪装成模型工具或自动重试。 */
   async admin(action: string, args: Json = {}): Promise<Json> {
-    return this.execute('/admin', { jsonrpc: '2.0', id: 1, method: 'service/admin', params: { ...args, action } })
+    if (this.service !== 'plugins') throw new Error('管理动作只由插件服务提供')
+    const reply = await this.request('/v1/memory/admin', AbortSignal.timeout(this.timeout_ms), {
+      ...args, action, requestId: `memory-${crypto.randomUUID()}`,
+    })
+    if (reply.ok !== true || reply.value === null || typeof reply.value !== 'object'
+        || Array.isArray(reply.value))
+      throw new Error('记忆管理响应协议无效')
+    return reply.value as Json
   }
 
   /** path/message为固定提交协议；沿同一ID查询回执，保留未知结果并限制整轮时间。 */

@@ -78,8 +78,7 @@ class MicroServiceStressTests(unittest.TestCase):
 
     def test_all_actual_worker_tool_discovery(self):
         """无参数；真实 Worker 均可列出工具，无任何工具执行或模型调用。"""
-        counts = {"reminders": 3, "digest": 2, "video": 1, "history": 2, "coding": 2, "crawler": 4,
-                  "memory": 13}
+        counts = {"reminders": 3, "digest": 2, "video": 1, "coding": 2, "crawler": 4}
         for name, count in counts.items():
             with self.subTest(name=name):
                 result = McpAdapter(ROOT, name, 15, {
@@ -301,11 +300,20 @@ class MicroServiceStressTests(unittest.TestCase):
         """无参数；旧磁盘数据、写入幂等和画像读取均通过真实 HTTP 与 Worker。"""
         from profilePresence.GraphProfileAdapter import GraphProfileAdapter
         from verification.Probes.MemoryProbe import MemoryProbe
-        host, client = self.start_host("memory")
         timeline, graph = self.root / "timeline", self.root / "graph"
         (timeline / "days").mkdir(parents=True)
         graph.mkdir()
-        host.cfg.update(timelineDir=timeline, graphDir=graph)
+        config = self.root / "services.json"
+        plugins_cfg = {"baseURL": "http://127.0.0.1:1", "management": "external",
+                       "timeoutSeconds": 10}
+        config.write_text(json.dumps({"version": 1, "services": {"plugins": plugins_cfg,
+            "memory": {"baseURL": "http://127.0.0.1:1/v1", "management": "external",
+                       "timelineDir": str(timeline), "graphDir": str(graph)}}}), encoding="utf-8")
+        env = patch.dict(os.environ, {"SYNLOVE_MEMORY_TIMELINE_DIR": str(timeline),
+                                   "SYNLOVE_MEMORY_GRAPH_DIR": str(graph),
+                                   "SYNLOVE_SERVICE_CONFIG": str(config)})
+        env.start()
+        self.addCleanup(env.stop)
         day = "2026-11-30"
         entry = {"date": day, "role": "user", "id": "existing", "ts": 1, "text": "原有记忆"}
         source = json.dumps(entry, ensure_ascii=False) + "\n"
@@ -314,12 +322,35 @@ class MicroServiceStressTests(unittest.TestCase):
         (graph / "nodes.jsonl").write_text(
             '{"id":"master","name":"主人","notes":"上班 09:00-18:00"}\n', encoding="utf-8")
 
+        from pluginService.service.PluginService import PluginService
+        from kernel.transport.McpHttpClient import McpHttpClient
+        plugins = PluginService(ROOT, port=0)
+        thread = threading.Thread(target=plugins.serve_forever, daemon=True)
+        thread.start()
+        deadline = time.monotonic() + 5
+        while plugins.server is None and time.monotonic() < deadline:
+            time.sleep(.01)
+        self.assertIsNotNone(plugins.server)
+
+        def close_plugin():
+            """无参数；关闭隔离插件 HTTP。"""
+            plugins.server.shutdown()
+            plugins.server.server_close()
+            thread.join(5)
+
+        self.addCleanup(close_plugin)
+        base = "http://127.0.0.1:%d" % plugins.server.server_port
+        plugins_cfg["baseURL"] = base
+        config.write_text(json.dumps({"version": 1, "services": {"plugins": plugins_cfg,
+            "memory": {"baseURL": "http://127.0.0.1:1/v1", "management": "external",
+                       "timelineDir": str(timeline), "graphDir": str(graph)}}}), encoding="utf-8")
+        client = McpHttpClient(base + "/mcp")
+
         def call(name, args):
-            """name 为工具名，args 为参数，返回成功响应的结构化内容。"""
-            reply = client.call({"jsonrpc": "2.0", "id": name, "method": "tools/call",
-                                 "params": {"name": name, "arguments": args}})
-            self.assertFalse(reply["result"].get("isError"), reply)
-            return reply["result"]["structuredContent"]
+            """name 为工具名，args 为参数；通过真实公共 MCP 读取结构化内容。"""
+            reply = client.call_tool(name, args)
+            self.assertFalse(reply.get("isError"), reply)
+            return reply["structuredContent"]
 
         self.assertEqual(call("memory_read", {"date": day})["entries"], [entry])
         self.assertEqual(call("memory_append", {"entry": entry}), {"written": False})
@@ -331,30 +362,10 @@ class MicroServiceStressTests(unittest.TestCase):
         self.assertEqual(call("memory_read", {"date": day})["summary"], "新摘要")
         self.assertEqual(call("graph_ensure_center", {}), {"updated": True})
         self.assertEqual(len(call("graph_snapshot", {})["edges"]), 2)
-        from pluginService.service.PluginService import PluginService
-        plugins = PluginService(ROOT, port=0)
-        thread = threading.Thread(target=plugins.serve_forever, daemon=True)
-        thread.start()
-        try:
-            deadline = time.monotonic() + 5
-            while plugins.server is None and time.monotonic() < deadline:
-                time.sleep(.01)
-            self.assertIsNotNone(plugins.server)
-            plugin_cfg = {"baseURL": "http://127.0.0.1:%d" % plugins.server.server_port,
-                          "timeoutSeconds": 10, "apiKeyEnv": "SYNLOVE_PLUGINS_API_KEY"}
-            with patch.object(ServiceCatalog, "get_service", return_value=plugin_cfg), \
-                    patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": host.config_path,
-                                         "SYNLOVE_MEMORY_TIMELINE_DIR": str(timeline),
-                                         "SYNLOVE_MEMORY_GRAPH_DIR": str(graph)}):
-                schedule = GraphProfileAdapter().load_profile()["schedule"]
-                probe = MemoryProbe(self.root, None, {})
-                self.assertTrue(probe._graph().ok)
-                self.assertTrue(probe._timeline().ok)
-        finally:
-            if plugins.server:
-                plugins.server.shutdown()
-                plugins.server.server_close()
-            thread.join(5)
+        schedule = GraphProfileAdapter().load_profile()["schedule"]
+        probe = MemoryProbe(self.root, None, {})
+        self.assertTrue(probe._graph().ok, probe._graph().detail)
+        self.assertTrue(probe._timeline().ok, probe._timeline().detail)
         self.assertEqual((schedule[0]["start"], schedule[0]["end"]), ("09:00", "18:00"))
 
     def test_video_failure_returns_mcp_error(self):

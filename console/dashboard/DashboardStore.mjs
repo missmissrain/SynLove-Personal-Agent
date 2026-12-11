@@ -117,6 +117,15 @@ export class DashboardStore {
   /** name 为所属服务；失败返回 null，状态和业务快照均验证响应形状。 */
   async read_snapshot(name) {
     try {
+      if (name === 'memory') {
+        const { client, local } = this.endpoint('plugins')
+        const response = await client.request('POST', '/v1/memory/admin', {
+          requestId: `memory-overview-${crypto.randomUUID()}`, action: 'overview',
+        })
+        if (response?.ok !== true || !response.value || typeof response.value !== 'object')
+          throw Error('记忆插件快照协议无效')
+        return { data: { service: 'memory', protocol: 1, ...response.value }, local }
+      }
       const owner = name === 'state' ? 'facts' : name
       const { client, local } = this.endpoint(owner)
       const data = name === 'state'

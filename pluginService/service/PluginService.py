@@ -11,6 +11,7 @@ from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ServiceCredential import ServiceCredential
 from pluginService.service.PluginHttpHandler import PluginHttpHandler
 from pluginService.service.PluginServiceApp import PluginServiceApp
+from pluginService.plugins.memory.MemoryAdminService import MemoryAdminService
 from pluginService.service.mcp.PluginMcp import PluginMcp
 
 
@@ -35,8 +36,17 @@ class PluginService:
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
         self.port = int(cfg["port"] if port is None else port)
         self.token = ServiceCredential.resolve_key(cfg) if cfg.get("apiKeyEnv") else ""
+        self.memory_admin = None
+        self.memory_admin_lock = threading.Lock()
         self.mcp = PluginMcp(self.app)
         self.server = None
+
+    def admin_memory(self, body):
+        """body 为记忆管理请求；首次调用时才打开所属操作仓储，普通插件启动不写盘。"""
+        with self.memory_admin_lock:
+            if self.memory_admin is None:
+                self.memory_admin = MemoryAdminService(self.app, self.app.root.parent)
+        return self.memory_admin.call(body)
 
     def serve_forever(self):
         """无参数；阻塞监听，处理器只委托同一公共层。"""

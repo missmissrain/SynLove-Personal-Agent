@@ -41,5 +41,5 @@ class TerminalHostTests(unittest.TestCase):
 
     def test_other_services_do_not_start_runtime(self):
         """无参数；即使存在桥接配置，其他服务也不能重复占用设备端口。"""
-        self.assertEqual(self.check_host("history", True), (0, 0, 0))
+        self.assertEqual(self.check_host("digest", True), (0, 0, 0))
 
