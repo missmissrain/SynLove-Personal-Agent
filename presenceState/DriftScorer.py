@@ -71,7 +71,7 @@ class DriftScorer:
                 if device.get("online"):
                     add("onlineChanged", "%s 首次出现在快照中" % ident)
                 continue
-            if bool(device.get("online")) != bool(old.get("online")):
+            if device.get("online") != old.get("online"):
                 add("onlineChanged", "%s 在线 %s → %s" % (
                     ident, old.get("online"), device.get("online")))
             if self._caps(device) != self._caps(old):
