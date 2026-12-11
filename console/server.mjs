@@ -467,20 +467,6 @@ async function read_task_report_toggles() {
   return { codex: false, opencode: false, notificationsConfigured: false }
 }
 
-/** 端口是否在监听（直接连一下，避免依赖外部命令）。 */
-function port_listening(port) {
-  return new Promise(resolve_promise => {
-    import('node:net').then(({ Socket }) => {
-      const socket = new Socket()
-      socket.setTimeout(600)
-      socket.once('connect', () => { socket.destroy(); resolve_promise(true) })
-      socket.once('timeout', () => { socket.destroy(); resolve_promise(false) })
-      socket.once('error', () => { socket.destroy(); resolve_promise(false) })
-      socket.connect(port, '127.0.0.1')
-    })
-  })
-}
-
 /**
  * 大白话简介：工具名 → 一句话。
  *
@@ -1282,52 +1268,10 @@ const api = {
     }
   },
 
-  /**
-   * 读/写**压缩设置**（preset 里 compaction-basic 的两个数）。
-   *
-   * - `compressionBudget`：攒到多少 token 就开始压缩（显式值优先于按比例算）；
-   * - `retainTokens`：压缩后保留最近多少 token 的原文。
-   */
-  compaction() {
-    const text = existsSync(preset_path()) ? readFileSync(preset_path(), 'utf8') : ''
-    const read = key => {
-      const match = new RegExp(`^\\s*${key}:\\s*(\\d+)\\s*$`, 'm').exec(text)
-      return match === null ? null : Number(match[1])
-    }
-    const model = read_json(join(CONFIG, 'modelConfig.json'), { defaultModel: {} }).defaultModel ?? {}
-    return {
-      compressionBudget: read('compressionBudget'),
-      retainTokens: read('retainTokens'),
-      maxTokens: read('maxTokens'),
-      preset: PRESET_NAME,
-      model,
-    }
-  },
-
-  set_compaction(body) {
-    const path = preset_path()
-    if (!existsSync(path)) throw new Error('找不到 preset：' + path)
-    const budget = Math.floor(Number(body.compressionBudget))
-    const retain = Math.floor(Number(body.retainTokens))
-    if (!Number.isFinite(budget) || budget < 4_000 || budget > 4_000_000) {
-      throw new Error('压缩阈值需要是 4000 ~ 4000000 之间的整数')
-    }
-    if (!Number.isFinite(retain) || retain < 1_000 || retain > 200_000) {
-      throw new Error('保留量需要是 1000 ~ 200000 之间的整数')
-    }
-    const original = readFileSync(path, 'utf8')
-    const updated = original
-      .replace(/^(\s*compressionBudget:\s*)\d+\s*$/m, `$1${budget}`)
-      .replace(/^(\s*retainTokens:\s*)\d+\s*$/m, `$1${retain}`)
-    if (updated === original) throw new Error('preset 里没找到 compressionBudget / retainTokens，未做修改')
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-    backup_file(path)
-    writeFileSync(path, updated, 'utf8')
-    return {
-      ok: true, compressionBudget: budget, retainTokens: retain,
-      note: '已写入 preset（含备份）。点「重载 preset」即可对下一个新会话生效',
-    }
-  },
+  /** Core 拥有 preset 压缩设置；控制台只转发请求。 */
+  async compaction() { return dashboard.endpoint('core').client.request('GET', '/core/compaction') },
+  /** body 为压缩设置；校验与保存交 Core。 */
+  async set_compaction(body) { return dashboard.endpoint('core').client.request('POST', '/core/compaction', body) },
 
   /** 重新解析 preset（挂载工具或改压缩设置后调用），失败会自动回滚。 */
   async reload_preset() {
@@ -1895,7 +1839,7 @@ export const server = createServer((req, res) => {
         case '/api/models': return void send(api.models())
         case '/api/toggles': return void api.toggles().then(send, fail)
         case '/api/memory/stats': return void admin_call('memory-stats').then(send, fail)
-        case '/api/compaction': return void send(api.compaction())
+        case '/api/compaction': return void api.compaction().then(send, fail)
         case '/api/failover': return void api.failover().then(send, fail)
         case '/api/qq': return void api.qq_status().then(send, fail)
         case '/api/qq/qr': return void api.qq_qr().then(send, fail)
@@ -1940,7 +1884,7 @@ export const server = createServer((req, res) => {
             case '/api/persona': return void api.set_persona(body).then(send, fail)
             case '/api/tools': return void api.set_tool(body).then(send, fail)
             case '/api/models/context-window': return void send(api.set_context_window(body))
-            case '/api/compaction': return void send(api.set_compaction(body))
+            case '/api/compaction': return void api.set_compaction(body).then(send, fail)
             case '/api/preset/reload': return void api.reload_preset().then(send, fail)
             case '/api/toggles': return void api.set_toggle(body).then(send, fail)
             case '/api/heartbeat': return void send(heartbeat.set_config(body))

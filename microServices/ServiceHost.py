@@ -61,9 +61,9 @@ class ServiceHost:
         self.database_lease = None
         self.terminal_runtime = None
         if name == "core":
-            from coreService.AgentReasoningStore import AgentReasoningStore
+            from coreService.CoreSettingsStore import CoreSettingsStore
             from coreService.PersonaStore import PersonaStore
-            self.agent_reasoning = AgentReasoningStore(self.root)
+            self.settings = CoreSettingsStore(self.root)
             self.personas = PersonaStore(self.root)
             self._ensure_terminal_runtime()
         if name in ("reminders", "digest"):

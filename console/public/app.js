@@ -398,10 +398,10 @@ async function refresh_compaction() {
     $('compaction-hint').textContent = `读取失败：${error.message}`
     return
   }
-  const provider = data.model?.provider ?? ''
-  const model = data.model?.model ?? ''
-  $('ctx-model').textContent = model === '' ? '（未设置默认模型）' : `${model}（${provider}）`
   const models = await get('/api/models')
+  const provider = models.default?.provider ?? ''
+  const model = models.default?.model ?? ''
+  $('ctx-model').textContent = model === '' ? '（未设置默认模型）' : `${model}（${provider}）`
   const entry = (models.providers.find(item => item.id === provider)?.models ?? [])
     .find(item => item.id === model)
   $('ctx-window').value = entry?.contextWindow ?? 0

@@ -84,15 +84,20 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 return self.send_json(200, {"ok": True, "value": service.query_tasks(query)})
             if route.path == "/v1/core/reasoning" and service.name == "core":
                 if self.command == "GET":
-                    return self.send_json(200, {"ok": True, "controls": service.agent_reasoning.list_controls()})
+                    return self.send_json(200, {"ok": True, "controls": service.settings.list_controls()})
                 if self.command == "POST":
                     body = json.loads(data)
-                    return self.send_json(200, service.agent_reasoning.save_setting(body["role"], body["value"]))
+                    return self.send_json(200, service.settings.save_reasoning(body["role"], body["value"]))
             if route.path == "/v1/core/persona" and service.name == "core":
                 if self.command == "GET":
                     return self.send_json(200, service.personas.read_persona(query.get("role", ["presenter"])[0]))
                 if self.command == "POST":
                     return self.send_json(200, service.personas.save_persona(json.loads(data)))
+            if route.path == "/v1/core/compaction" and service.name == "core":
+                if self.command == "GET":
+                    return self.send_json(200, service.settings.read_compaction())
+                if self.command == "POST":
+                    return self.send_json(200, service.settings.save_compaction(json.loads(data)))
             if self.command == "GET" and route.path in ("/health", "/v1/health"):
                 return self.send_json(200, service.health())
             if self.command == "GET" and route.path == "/v1/tools":
