@@ -165,22 +165,22 @@ def check_channel_health():
 
 
 def check_gemma_alive():
-    """本地 Gemma 服务探活：连不上就记一次失败。
-
-    为什么单独查：模型服务是"回复"的前提。它挂了，链路看起来全通（网关在、进程在），
-    但每条消息都会失败。这里只做 GET /health（不触发加载，休眠中也能回）。
-    """
+    """无参数；先向 Models 查询默认模型，再探测本机 Gemma 的只读健康接口。"""
     global _gemma_failures
     try:
-        from kernel.registry.ServiceCatalog import ServiceCatalog
+        from services.ModelHubGateway import ModelHubGateway
         from services.ServiceClient import ServiceClient
         cfg = service_catalog().get_service("llm")
         if cfg["management"] == "external":
             _gemma_failures = 0
             return None  # 外部服务不归本机守护器管理，也不应显示假绿。
-        model_path = ROOT / "config/modelConfig.json"
-        model_cfg = json.loads(model_path.read_text(encoding="utf-8-sig"))
-        if model_cfg.get("defaultModel", {}).get("provider") != cfg.get("provider", "gemma-local"):
+        try:
+            default = ModelHubGateway(service_catalog().get_service("modelhub")).models().get("default") or {}
+        except (OSError, ValueError, RuntimeError, KeyError, AttributeError) as error:
+            log("模型配置服务暂不可用：" + type(error).__name__)
+            _gemma_failures = 0
+            return None
+        if default.get("provider") != cfg.get("provider", "gemma-local"):
             _gemma_failures = 0
             return None  # 云端对话不依赖可选本地模型，不能因此重启微信/QQ。
         url = split_url(cfg["baseURL"])

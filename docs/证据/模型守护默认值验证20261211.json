@@ -1,0 +1,17 @@
+{
+  "日期": "2026-12-11",
+  "范围": "M01 守护器默认模型判断归 ModelHub",
+  "改动": "删除守护器直接读取 modelConfig.json；配置不可用时标记未知并清除旧失败计数",
+  "本机": {
+    "RuntimePathsTests": "5 项通过",
+    "ServiceBoundaryTest": "24 项通过",
+    "Python全量": "636 项通过，1 项既有跳过",
+    "架构扫描": "0 违规",
+    "生产代码净增": 0
+  },
+  "服务器隔离目录": "G:\\SynLove-houtai\\repos\\personal-agent-m01-config-test-20261211",
+  "服务器隔离测试": "RuntimePathsTests 5 项、ServiceBoundaryTest 24 项通过；架构扫描 0 违规",
+  "源码一致性": "守护器和专项测试的 SHA-256 与本机一致",
+  "生产目录": "未修改",
+  "结论": "本批调用方迁移通过；M01/F01/V02 的完整服务归属与部署验收仍未完成"
+}

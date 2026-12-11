@@ -40,14 +40,27 @@ class RuntimePathsTests(unittest.TestCase):
     def test_cloud_chat_does_not_require_optional_gemma(self):
         """默认模型是云端时，不访问 Gemma 健康接口、不记为核心故障。"""
         from tools import guardService as guard
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "config").mkdir()
-            (root / "config/modelConfig.json").write_text(
-                json.dumps({"defaultModel": {"provider": "qwen"}}), encoding="utf-8")
-            with patch.object(guard, "ROOT", root), \
-                    patch("kernel.registry.ServiceCatalog.ServiceCatalog") as registry, \
-                    patch("services.ServiceClient.ServiceClient") as client:
-                registry.return_value.get_service.return_value = {"provider": "gemma-local", "management": "managed"}
-                self.assertIsNone(guard.check_gemma_alive())
-                client.assert_not_called()
+        with patch.object(guard, "service_catalog") as catalog, \
+                patch("services.ModelHubGateway.ModelHubGateway") as gateway, \
+                patch("services.ServiceClient.ServiceClient") as client:
+            catalog.return_value.get_service.return_value = {"provider": "gemma-local", "management": "managed",
+                                                             "baseURL": "http://127.0.0.1:8810"}
+            gateway.return_value.models.return_value = {"default": {"provider": "qwen", "model": "fixture"}}
+            self.assertIsNone(guard.check_gemma_alive())
+            client.assert_not_called()
+
+    def test_unknown_model_config_does_not_restart_stack(self):
+        """Models 暂不可用时保持未知状态，不把可选本地模型误判为整栈故障。"""
+        from tools import guardService as guard
+        with patch.object(guard, "service_catalog") as catalog, \
+                patch("services.ModelHubGateway.ModelHubGateway") as gateway, \
+                patch.object(guard, "restart_stack") as restart, patch.object(guard, "log"), \
+                patch.object(guard, "_gemma_failures", 1):
+            catalog.return_value.get_service.return_value = {"provider": "gemma-local", "management": "managed",
+                                                             "baseURL": "http://127.0.0.1:8810"}
+            gateway.return_value.models.side_effect = OSError("offline")
+            guard.check_semantic_health({})
+            guard.check_semantic_health({})
+            self.assertIsNone(guard._health["gemma_ok"])
+            self.assertEqual(guard._gemma_failures, 0)
+            restart.assert_not_called()
