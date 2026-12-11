@@ -22,6 +22,7 @@ from channels.AsrSession import AsrSession
 from channels.ChannelRegistry import ChannelRegistry
 from channels.MessageGateway import MessageGateway
 from channels.OfficialQqSender import OfficialQqSender
+from channels.QrImage import QrImage
 from channels.WeixinQrLogin import WeixinQrLogin
 
 
@@ -38,9 +39,17 @@ class GatewayService:
         self.gateway = MessageGateway(root, senders=senders, agent=agent)
         self.channels = ChannelRegistry(root)
         self.asr = AsrSession(root)
-        self.weixin_login = WeixinQrLogin(root)
+        self.weixin_login = None
+        self.weixin_lock = threading.Lock()
         self.notification_config = notification_config
         self.server = None
+
+    def qr_login(self):
+        """无参数；首次微信扫码时才读取其模型配置目录，避免影响其他通道。"""
+        with self.weixin_lock:
+            if self.weixin_login is None:
+                self.weixin_login = WeixinQrLogin(self.root)
+            return self.weixin_login
 
     def serve_forever(self):
         """无参数；阻塞运行。"""
@@ -88,13 +97,22 @@ class GatewayService:
                         return self._reply(200, bot.bot_status())
                     except (ValueError, OSError):
                         return self._reply(503, {"ok": False, "error": "QQ 凭据暂不可读取"})
+                if path == "/v1/qq/qr":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "QQ 二维码仅开放本机服务"})
+                    try:
+                        status = OfficialQqSender(service.root / "config/secrets.json", "").bot_status()
+                        content = status.get("bot", {}).get("share_url")
+                        return self._reply(200, {"png": QrImage.render(content) if content else "", **status})
+                    except (ValueError, OSError, ImportError, RuntimeError):
+                        return self._reply(503, {"ok": False, "error": "QQ 二维码暂不可生成"})
                 if path == "/v1/weixin/qr/status":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "微信扫码仅开放本机服务"})
                     query = query_values(split_url(self.path).query)
                     try:
-                        value = service.weixin_login.poll((query.get("qrcode") or [""])[0],
-                                                          (query.get("verify_code") or [None])[0])
+                        value = service.qr_login().poll((query.get("qrcode") or [""])[0],
+                                                        (query.get("verify_code") or [None])[0])
                         return self._reply(200, value)
                     except (ValueError, RuntimeError, OSError) as error:
                         return self._reply(503, {"ok": False, "error": str(error)[:160]})
@@ -132,7 +150,7 @@ class GatewayService:
                     if parsed.path == "/v1/weixin/qr":
                         if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                             return self._reply(403, {"ok": False, "error": "微信扫码仅开放本机服务"})
-                        return self._reply(200, service.weixin_login.begin())
+                        return self._reply(200, service.qr_login().begin())
                     if parsed.path == "/v1/notifications":
                         # 先有界读取请求体，避免Windows关闭未读请求时复位连接丢失401；鉴权前不访问Facts。
                         cfg = service.notification_config

@@ -3,6 +3,7 @@
 """
 
 import json
+import base64
 import os
 import shutil
 import tempfile
@@ -102,13 +103,28 @@ class QqDeliveryTests(unittest.TestCase):
                 official.return_value.request_json.side_effect = [
                     {"access_token": "token"}, {"id": "bot", "username": "测试",
                                                  "share_url": "https://example.test/bot", "secret": "hidden"},
+                    {"access_token": "token"}, {"id": "bot", "username": "测试",
+                                                 "share_url": "https://example.test/bot", "secret": "hidden"},
                 ]
                 path = "/v1/qq/bot"
                 status, _ = client.request_response("GET", path, headers={"Origin": "https://example.test"}, accept_errors=True)
                 self.assertEqual(status, 403)
                 result = client.request_json("GET", path)
                 self.assertEqual(result["bot"], {"id": "bot", "username": "测试", "share_url": "https://example.test/bot"})
-                self.assertEqual(official.return_value.request_json.call_count, 2)
+                qr_path = "/v1/qq/qr"
+                status, _ = client.request_response("GET", qr_path,
+                    headers={"Origin": "https://example.test"}, accept_errors=True)
+                self.assertEqual(status, 403)
+                qr = client.request_json("GET", qr_path)
+                self.assertEqual(qr["bot"], result["bot"])
+                self.assertTrue(base64.b64decode(qr["png"].split(",", 1)[1]).startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertNotIn("secret", json.dumps(qr))
+                self.assertEqual(official.return_value.request_json.call_count, 4)
+                with patch("channels.OfficialQqSender.OfficialQqSender.bot_status",
+                           return_value={"bot": {"share_url": "https://example.test/bot"}}), \
+                     patch("channels.GatewayService.QrImage.render", side_effect=ImportError):
+                    status, _ = client.request_response("GET", qr_path, accept_errors=True)
+                self.assertEqual(status, 503)
 
     def test_save_credentials_via_gateway_preserves_old_settings(self):
         """随机端口验证旧配置兼容、HTTP 更新和独立文件原子写入。"""

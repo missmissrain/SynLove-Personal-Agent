@@ -13,7 +13,6 @@
  */
 
 import { createServer } from 'node:http'
-import { execFileSync } from 'node:child_process'
 import {
   copyFileSync, existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs'
@@ -672,37 +671,6 @@ function read_tool_catalog() {
 }
 
 /**
- * 把二维码内容渲染成 PNG（data URL）。
- *
- * 为什么借 Python：`qrcode` 库本机已有（登录脚本本来就依赖它），而控制台刻意保持零依赖，
- * 前端也没有二维码库。用一次 python 子进程换取"不引入任何新依赖"是划算的。
- */
-function render_qr_png(content) {
-  const script = [
-    'import base64, io, sys',
-    'import qrcode',
-    'code = qrcode.QRCode(border=2, box_size=8)',
-    'code.add_data(sys.argv[1])',
-    'code.make(fit=True)',
-    'buffer = io.BytesIO()',
-    "code.make_image().save(buffer, 'PNG')",
-    "sys.stdout.write(base64.b64encode(buffer.getvalue()).decode())",
-  ].join('\n')
-  try {
-    const output = execFileSync(resolve_python(), ['-c', script, content], {
-      encoding: 'utf8', timeout: 30_000, windowsHide: true,
-      // 必须带 PYTHONUTF8=1：本机 site-packages 里可能混有非 GBK 的 .pth
-      // （别的项目 pip install -e 写的），不带的话 python 在 site 阶段就崩，二维码渲染不出来。
-      env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
-    })
-    return 'data:image/png;base64,' + output.trim()
-  } catch (error) {
-    console.error(`二维码渲染失败：${error instanceof Error ? error.message : String(error)}`)
-    return ''
-  }
-}
-
-/**
  * 密钥文件（`config/secrets.json`）：**唯一**存放 apiKey / 微信 token / TTS 凭据的地方。
  *
  * 为什么与 modelConfig.json 分开：那个文件描述"用哪些模型"，经常要被分享、比对、
@@ -1025,11 +993,9 @@ const api = {
     return dashboard.endpoint('channels').client.request('GET', '/qq/bot', undefined, 32000)
   },
 
-  /** 扫"添加机器人"的二维码：内容就是官方 share_url。 */
+  /** 扫"添加机器人"的二维码由 Channels 提供。 */
   async qq_qr() {
-    const status = await this.qq_status()
-    if (status.bot?.share_url === undefined) return { png: '', ...status }
-    return { png: render_qr_png(String(status.bot.share_url)), ...status }
+    return dashboard.endpoint('channels').client.request('GET', '/qq/qr', undefined, 32000)
   },
 
   /** body 为 QQ 机器人凭据，交由通道服务保存。 */
@@ -1495,12 +1461,7 @@ const api = {
   },
 }
 
-/**
- * 解析用哪个 Python 跑 start_stack.py。
- *
- * 顺序：环境变量 → config/console.env 里的 PYTHON（由启动器自己记录，最可靠）
- * → PATH 上的 python / py。都不写死本机绝对路径。
- */
+/** 远程终端配对二维码仍使用的 Python；后续由终端服务接管渲染。 */
 function resolve_python() {
   if (process.env.PYTHON && existsSync(process.env.PYTHON)) return process.env.PYTHON
   const from_env_file = read_console_env().PYTHON

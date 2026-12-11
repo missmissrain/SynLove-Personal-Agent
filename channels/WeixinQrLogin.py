@@ -2,13 +2,11 @@
 实现：保留客户端身份与已有令牌，隔离扫码票据的接入点，确认后保存凭据。
 注册参数：root 为工程根；凭据目录由 SYNLOVE_MODEL_CONFIG_DIR 指定，默认官方 iLink 地址。
 """
-import base64
 import os
-import struct
 import threading
 import time
-import zlib
 
+from channels.QrImage import QrImage
 from services.WeixinCredentials import WeixinCredentials
 from kernel.transport.HttpJson import JsonHttpClient, decode_json, encode_json, path_segment
 
@@ -34,31 +32,6 @@ class WeixinQrLogin:
             raise RuntimeError("iLink HTTP %s" % status)
         return decode_json(raw)
 
-    def _image(self, content):
-        """content 为二维码内容；返回 PNG data URL，供控制台显示。"""
-        import qrcode
-        code = qrcode.QRCode(border=2, box_size=8)
-        code.add_data(content)
-        code.make(fit=True)
-        matrix = code.get_matrix()
-        scale = 8
-        size = len(matrix) * scale
-        rows = bytearray()
-        for line in matrix:
-            pixels = bytes(0 if pixel else 255 for pixel in line for _ in range(scale))
-            for _ in range(scale):
-                rows.extend(b"\x00" + pixels)
-
-        def chunk(tag, payload):
-            """tag 为 PNG 块类型，payload 为块内容；编码长度与 CRC。"""
-            return (struct.pack(">I", len(payload)) + tag + payload +
-                    struct.pack(">I", zlib.crc32(tag + payload) & 0xffffffff))
-
-        png = (b"\x89PNG\r\n\x1a\n" +
-               chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 0, 0, 0, 0)) +
-               chunk(b"IDAT", zlib.compress(bytes(rows))) + chunk(b"IEND", b""))
-        return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
-
     def begin(self, with_image=True):
         """with_image 决定是否渲染 PNG；向 iLink 请求二维码并保存票据接入点。"""
         base = self.credentials.base_url()
@@ -74,7 +47,7 @@ class WeixinQrLogin:
             self.sessions[str(ticket)] = (base, now + 600)
         result = {"qrcode": str(ticket), "content": str(content), "base": base}
         if with_image:
-            result["image"] = self._image(str(content))
+            result["image"] = QrImage.render(str(content))
         return result
 
     def poll(self, ticket, verify_code=None, save=True):
