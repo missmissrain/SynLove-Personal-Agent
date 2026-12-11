@@ -152,7 +152,7 @@
 <circle cx="2972" cy="584" r="3.4" fill="#e05a8a"/>
 <text x="2986" y="589" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="16" font-weight="600" fill="#2b3852">头像动作</text>
 <text x="4506" y="589" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">终端</text>
-<text x="2986" y="609" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="13" fill="#5b6a85">AvatarCommandBus.java · AvatarView.java · AvatarActionRegistry.mjs</text>
+<text x="2986" y="609" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="13" fill="#5b6a85">AvatarCommandBus.java · AvatarView.java · AvatarActionRegistry.py</text>
 <circle cx="2972" cy="648" r="3.4" fill="#e05a8a"/>
 <text x="2986" y="653" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="16" font-weight="600" fill="#2b3852">媒体屏</text>
 <text x="4506" y="653" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">终端</text>

@@ -32,7 +32,6 @@ import { TerminalConnectionRoutes as RemoteConnectionRoutes } from './remote/Ter
 import { PairingQrRenderer } from './remote/PairingQrRenderer.mjs'
 import { RelayTrust } from '../kernel/transport/RelayTrust.mjs'
 import { SelfIterationStore } from './SelfIterationStore.mjs'
-import { AvatarActionRegistry } from './avatar/AvatarActionRegistry.mjs'
 import { ServiceCatalogProjection } from './ServiceCatalogProjection.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -41,7 +40,6 @@ const HARNESS = join(PROJECT, 'backend')
 const RUNTIME = join(PROJECT, 'runtime')
 const CONFIG = join(PROJECT, 'config')
 const self_iteration = new SelfIterationStore(() => dashboard.endpoint('proactive'))
-const avatar_actions = new AvatarActionRegistry(PROJECT)
 const BACKEND_SERVICE_CONFIG = join(CONFIG, 'backendService.json')
 const SERVICE_CATALOG_CONFIG = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
 const service_catalog = new ServiceCatalogProjection(PROJECT)
@@ -1848,7 +1846,7 @@ export const server = createServer((req, res) => {
         case '/api/persona': return void api.persona(url.searchParams.get('role') ?? 'presenter').then(send, fail)
         case '/api/tools': return void send(api.tools())
         case '/api/heartbeat': return void send(heartbeat.snapshot())
-        case '/api/avatar/actions': return void send(avatar_actions.snapshot())
+        case '/api/avatar/actions': return void dashboard.endpoint('proactive').client.request('GET', '/avatar/actions').then(send, fail)
         case '/api/backend': return void send({ ok: true, config: read_backend_service_config(), hasApiKey: Boolean(read_secrets().backendService?.apiKey),
           protocol: 'synlove-backend-v1' })
         default: return json(res, 404, { error: 'unknown api' })
@@ -1897,7 +1895,7 @@ export const server = createServer((req, res) => {
             }
             case '/api/heartbeat/ping': return void send(heartbeat.note_page_ping())
             case '/api/heartbeat/check': return void heartbeat.tick('手动').then(send, fail)
-            case '/api/avatar/action': return void send(avatar_actions.choose_action(body))
+            case '/api/avatar/action': return void dashboard.endpoint('proactive').client.request('POST', '/avatar/action', body).then(send, fail)
             case '/api/backend/config': return void send(save_backend_service_config(body))
             case '/api/backend/probe': return void probe_backend_services(body).then(send, fail)
             case '/api/service':

@@ -19,7 +19,7 @@ export class ActionVideoAvatarRenderer {
   }
 
   /** 参数manifest为动作清单；加载服务器静态资源并返回动作数量。 */
-  async load_manifest(manifest = '/Avatar/config/ActionManifest.json') {
+  async load_manifest(manifest = '/api/avatar/actions') {
     const response = await fetch(manifest, { cache: 'no-store' })
     if (!response.ok) throw new Error('动作清单读取失败')
     this.manifest = await response.json()

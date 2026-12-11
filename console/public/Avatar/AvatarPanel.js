@@ -68,7 +68,7 @@ export class AvatarPanel {
   /** 参数host为画布容器；读取本机资源，失败时保留所有控制台功能并显示原模型静态图。 */
   async initialize_view(host) {
     try {
-      await this.actionVideo.load_manifest()
+      await this.actionVideo.load_manifest().catch(() => {})
       this.avatar = new Live2dAvatarRenderer(host)
       this.info = await this.avatar.load_model()
       this.status.hidden = true
@@ -85,6 +85,7 @@ export class AvatarPanel {
     const response = await fetch('/api/avatar/actions', { cache: 'no-store' })
     if (!response.ok) return
     const data = await response.json()
+    this.actionVideo.index ??= new Map((data.actions ?? []).map(action => [action.name, action]))
     const state = data.current
     if (!state?.action || state.requestId === this.actionRequestId) return
     this.actionRequestId = state.requestId

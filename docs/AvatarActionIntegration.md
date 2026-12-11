@@ -1,8 +1,9 @@
 # 欣爱23动作接入
 
 控制台现在可以使用已验收的23个完整动作视频。动作资源放在
-`console/public/Avatar/actions`，清单和标签放在
-`console/public/Avatar/config/ActionManifest.json`。
+`console/public/Avatar/actions`，唯一动作清单和标签由主动服务保存在
+`proactive/ActionManifest.json`。控制台通过主动服务读取动作清单与当前状态。
+动作视频文件仍在 `console/public/Avatar/actions`，该目录不进 Git；部署时须从已验收的动作资源包放入 23 个对应文件。
 
 ## 选择动作
 
@@ -12,6 +13,8 @@
 GET  /api/avatar/actions
 POST /api/avatar/action
 ```
+
+控制台这两个接口转发到主动服务的 `/v1/avatar/actions` 与 `/v1/avatar/action`；动作选择和状态写盘只在主动服务执行。
 
 主模型可以明确选择注册表里的动作名：
 

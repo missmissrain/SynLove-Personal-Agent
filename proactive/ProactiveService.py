@@ -14,6 +14,7 @@ from iteration.JobRegistry import JobRegistry
 from iteration.Scheduler import Scheduler
 from proactive.PluginSchedulerService import PluginSchedulerService
 from proactive.IterationSettings import IterationSettings
+from proactive.AvatarActionRegistry import AvatarActionRegistry
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.process.ServiceLease import ServiceLease
 from kernel.transport.HttpJson import split_url
@@ -46,6 +47,8 @@ class ProactiveService:
         self.thread = None
         self.stop_event = threading.Event()
         self.tick_lock = threading.Lock()
+        self.avatar_actions = (AvatarActionRegistry(self.root)
+                               if (self.root / "proactive/ActionManifest.json").is_file() else None)
         self.last_error = None
 
     def run_once(self):
@@ -160,6 +163,11 @@ class ProactiveService:
                         return self.reply(200, {'ok': True, 'value': service.settings.controls()})
                     except (ValueError, OSError):
                         return self.reply(500, {'ok': False, 'error': '设置配置不可读取'})
+                if path == '/v1/avatar/actions':
+                    try:
+                        return self.reply(200, service.avatar_actions.snapshot())
+                    except (OSError, ValueError, KeyError, AttributeError):
+                        return self.reply(503, {'ok': False, 'error': '动作清单不可读取'})
                 if path == "/v1/jobs":
                     jobs = service.iteration.registry.list() if service.iteration is not None else []
                     return self.reply(200, {"ok": True, "jobs": jobs})
@@ -181,6 +189,16 @@ class ProactiveService:
                     return HttpRejection.send(self, self.reply, 503, {'ok': False, 'error': '主动服务正在停止'})
                 path = split_url(self.path).path
                 parts = path.strip('/').split('/')
+                if path == '/v1/avatar/action':
+                    try:
+                        size = int(self.headers.get('Content-Length') or 0)
+                        if self.headers.get('Transfer-Encoding') or not 0 < size <= 8192:
+                            raise ValueError('动作请求大小无效')
+                        return self.reply(200, service.avatar_actions.choose_action(json.loads(self.rfile.read(size))))
+                    except (ValueError, UnicodeError):
+                        return self.reply(400, {'ok': False, 'error': '动作请求无效'})
+                    except Exception as error:
+                        return self.reply(503, {'ok': False, 'errorType': type(error).__name__})
                 if path == '/v1/audio/route':
                     try:
                         size = int(self.headers.get('Content-Length') or 0)
