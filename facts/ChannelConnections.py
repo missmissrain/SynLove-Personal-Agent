@@ -5,8 +5,9 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from services.QqCredentials import QqCredentials
 from kernel.storage.OperationRepository import OperationRepository
+from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import JsonHttpClient
 
 PROBE_TYPES = {
     "qq.gateway": "qq", "qq.health": "qqHealth",
@@ -20,20 +21,18 @@ class ChannelConnections:
     """在 Facts 内合并租约、网关进程与最近探针，向界面发布连接结论。"""
 
     def __init__(self, root, lease, alive, repository=None, qq_lease=None):
-        """root 为项目路径，lease 与 qq_lease 读取微信、QQ 租约，alive 检查进程，repository 为可选微信账本。"""
+        """root 为项目路径，lease/qq_lease 为租约，alive 检查进程，repository 为可选微信账本。"""
         self.root, self.lease, self.alive = Path(root), lease, alive
         self.repository = repository
         self.operations = OperationRepository(self.root / "runtime/facts/weixin-operations.sqlite") if repository else None
         self.qq_lease = qq_lease or (lambda: None)
         self.probe = Path(os.environ.get("DSH_WEIXIN_PROBE_LOG") or self.root / "runtime/weixin-probe.log")
 
-    @staticmethod
-    def _json(path):
-        """path 为可选配置，只读取对象，不返回配置原文给客户端。"""
-        try:
-            return json.loads(path.read_text(encoding="utf-8-sig"))
-        except (OSError, ValueError):
-            return {}
+    def _credentials(self):
+        """无参数；通过 Channels HTTP 读取脱敏的微信与 QQ 配置状态。"""
+        base = ServiceCatalog(root=self.root).get_service("channels")["baseURL"].rstrip("/")
+        return JsonHttpClient(base.removesuffix("/v1"), timeout=2, proxy=False).request_json(
+            "GET", "/v1/credentials/status")
 
     def _probe_rows(self):
         """读取最近 8 MiB 完整记录，并统一解析时间。"""
@@ -208,8 +207,10 @@ class ChannelConnections:
 
     def snapshot(self):
         """返回微信鉴权与轮询结论、QQ 网关连接结论，不暴露底层记录。"""
-        secrets = self._json(self.root / "config/secrets.json")
-        config = self._json(self.root / "config/modelConfig.json")
+        try:
+            configured = self._credentials()
+        except (OSError, ValueError, RuntimeError):
+            configured = {}
         observed = self.lease()
         lease = observed or {}
         now = time.time()
@@ -218,7 +219,7 @@ class ChannelConnections:
         live = 0 <= age < 90 and self.alive(lease.get("pid"))
         evidence = self._evidence()
         wx, qq = "unknown", "unknown"
-        if not ((secrets.get("weixin") or {}).get("token") or (config.get("weixin") or {}).get("token")):
+        if configured.get("weixin") is False:
             wx = "unconfigured"
         elif observed is not None and not live:
             wx = "offline"
@@ -235,15 +236,11 @@ class ChannelConnections:
         pid = qq_lease.get("pid")
         health = evidence.get("qqHealth", (0, {}))[1].get("data") or {}
         recovery = self._qq_recovery(pid, health if isinstance(health, dict) else {}, now)
-        try:
-            configured = bool(QqCredentials(self.root).read())
-        except (OSError, ValueError):
-            configured = None
-        if configured is False:
+        if configured.get("qq") is False:
             qq = "unconfigured"
-        elif configured and not self.alive(pid):
+        elif configured.get("qq") and not self.alive(pid):
             qq = "offline"
-        elif configured and "qq" in evidence:
+        elif configured.get("qq") and "qq" in evidence:
             stamp, row = evidence["qq"]
             if (qq_lease.get("started_at") or 0) / 1000 <= stamp <= now:
                 message = str((row.get("data") or {}).get("message", ""))

@@ -15,11 +15,13 @@ import unittest
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
 from facts.ChannelConnections import ChannelConnections
+from channels.GatewayService import GatewayService
 from kernel.transport.HttpJson import JsonHttpClient
 from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
@@ -170,6 +172,7 @@ class FactsChannelTests(unittest.TestCase):
         self.assertTrue(repo.acquire_lease(candidate)["acquired"])
         connections = ChannelConnections(self.root, lambda: lease, lambda pid: pid == os.getpid(),
                                          qq_lease=qq.read_lease)
+        connections._credentials = lambda: {"weixin": True, "qq": True}
         connections.probe = self.root / "runtime/weixin-probe.log"
         self.service.channel_facts["connections"] = connections
         http = JsonHttpClient("http://127.0.0.1:%d" % self.service.server.server_port)
@@ -241,6 +244,49 @@ class FactsChannelTests(unittest.TestCase):
         from types import SimpleNamespace
         connections.repository = SimpleNamespace(latest_injected_at=lambda: time.time() * 1000)
         self.assertIs(self.client.channel("connections")["preset"]["preset_ok"], True)
+
+    def test_credentials_flow_from_channels_to_facts_without_secret_values(self):
+        """真实 Channels 与 Facts HTTP 仅传配置布尔值，凭据变更后事实结论随之更新。"""
+        cfg = self.root / "config"
+        cfg.mkdir()
+        (cfg / "modelConfig.json").write_text("{}", encoding="utf-8")
+        catalog = json.loads((ROOT / "config/serviceConfig.example.json").read_text(encoding="utf-8"))
+        service_config = cfg / "serviceConfig.json"
+        service_config.write_text(json.dumps(catalog), encoding="utf-8")
+        with patch.dict(os.environ, {"SYNLOVE_MODEL_CONFIG_DIR": str(cfg),
+                                  "SYNLOVE_SERVICE_CONFIG": str(service_config)}), \
+             patch("services.WeixinCredentials.Path.home", return_value=self.root):
+            gateway = GatewayService(self.root, port=0).start()
+            try:
+                deadline = time.monotonic() + 3
+                while gateway.server is None and time.monotonic() < deadline:
+                    time.sleep(0.01)
+                self.assertIsNotNone(gateway.server)
+                base = f"http://127.0.0.1:{gateway.server.server_port}"
+                catalog["services"]["channels"]["baseURL"] = base + "/v1"
+                service_config.write_text(json.dumps(catalog), encoding="utf-8")
+                self.service.channel_facts["connections"] = ChannelConnections(
+                    self.root, lambda: None, lambda _pid: False)
+                http = JsonHttpClient(base)
+                route = "/v1/credentials/status"
+                self.assertEqual(http.request_json("GET", route),
+                                 {"ok": True, "weixin": False, "qq": False})
+                self.assertEqual(self.client.channel("connections")["weixin"], "unconfigured")
+                self.assertEqual(self.client.channel("connections")["qq"], "unconfigured")
+                (cfg / "secrets.json").write_text(json.dumps({
+                    "weixin": {"token": "private-token"},
+                    "qq": {"appId": "fixture", "clientSecret": "private-secret"}}), encoding="utf-8")
+                value = http.request_json("GET", route)
+                self.assertEqual(value, {"ok": True, "weixin": True, "qq": True})
+                self.assertNotIn("private-", json.dumps(value))
+                self.assertEqual(self.client.channel("connections")["qq"], "offline")
+                status, _ = http.request_response("GET", route,
+                    headers={"Origin": "https://example.test"}, accept_errors=True)
+                self.assertEqual(status, 403)
+            finally:
+                if gateway.server is not None:
+                    gateway.server.shutdown()
+                    gateway.server.server_close()
 
     def test_invalid_channel_rejected_before_http(self):
         """name 为未知通道时立即拒绝，避免形成隐式事实源。"""

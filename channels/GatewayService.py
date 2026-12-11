@@ -16,6 +16,7 @@ from kernel.transport.HttpJson import split_url, query_values
 LOG = logging.getLogger("synlove.message")
 
 from services.QqCredentials import QqCredentials
+from services.WeixinCredentials import WeixinCredentials
 from services.ServiceCredential import ServiceCredential
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from channels.AsrSession import AsrSession
@@ -89,6 +90,15 @@ class GatewayService:
                 path = split_url(self.path).path
                 if path == "/health":
                     return self._reply(200, {"ok": True, "service": "message-gateway"})
+                if path == "/v1/credentials/status":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "通道凭据状态仅开放本机服务"})
+                    try:
+                        return self._reply(200, {"ok": True,
+                            "weixin": bool(WeixinCredentials(service.root).local_tokens()),
+                            "qq": bool(QqCredentials(service.root).read())})
+                    except (OSError, ValueError):
+                        return self._reply(503, {"ok": False, "error": "通道凭据状态不可读取"})
                 if path == "/v1/qq/bot":
                     if not self._local_admin_request():
                         return self._reply(403, {"ok": False, "error": "QQ 管理查询仅开放本机"})
