@@ -60,8 +60,10 @@ class FactsRuntimeCatalogTests(unittest.TestCase):
             (root / 'config').mkdir()
             (root / 'config/facts.json').write_text('{"port": 1}', encoding='utf-8')
             path = root / 'services.json'
-            path.write_text(json.dumps({'version': 1, 'services': {'facts': {
-                'baseURL': 'http://127.0.0.1:23456/v1', 'management': 'managed'}}}), encoding='utf-8')
+            path.write_text(json.dumps({'version': 1, 'services': {
+                'facts': {'baseURL': 'http://127.0.0.1:23456/v1', 'management': 'managed'},
+                'core': {'webURL': 'http://127.0.0.1:23080'},
+                'channels': {'weixinAdminURL': 'http://127.0.0.1:23081'}}}), encoding='utf-8')
             legacy_db = root / "legacy-state.db"
             with patch.dict(os.environ, {'SYNLOVE_SERVICE_CONFIG': str(path),
                                          'DSH_WEIXIN_STATE_DB': str(legacy_db)}):

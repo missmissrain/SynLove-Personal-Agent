@@ -1,0 +1,102 @@
+"""功能：验证 Facts 整栈守护的阈值、暂停、恢复和失败回滚。
+实现：使用临时项目根、假时钟与假进程管理器，不启停真实服务。
+注册参数：标准 unittest 自动发现，无外部配置。
+"""
+import tempfile
+import json
+import http.client
+import threading
+import time
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend-service"))
+from facts.StackGuardian import StackGuardian
+from facts.FactsService import FactsService
+
+
+class StackGuardianTests(unittest.TestCase):
+    """验证整栈守护只在满足条件后派发，以及管理失败后状态不变。"""
+
+    def setUp(self):
+        """无参数；准备临时脚本和受控目录、进程与探针。"""
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "tools").mkdir()
+        for name in ("start_stack.py", "tools/RestartStack.py", "tools/stop_stack.py"):
+            (self.root / name).write_text("", encoding="utf-8")
+        self.now = 1_800_000_000_000
+        catalog = Mock()
+        catalog.get_service.side_effect = lambda name: {
+            "core": {"webURL": "http://127.0.0.1:3080"},
+            "channels": {"weixinAdminURL": "http://127.0.0.1:3081"}}[name]
+        self.manager = Mock()
+        self.manager.spawn.return_value = SimpleNamespace(pid=1234)
+        self.probe = Mock(return_value=(False, "离线"))
+        self.guardian = StackGuardian(self.root, catalog=catalog, manager=self.manager,
+                                      probe=self.probe, clock=lambda: self.now)
+
+    def test_threshold_and_pause(self):
+        """无参数；连续三次失败才启动，手动停止和重启均遵守暂停标记。"""
+        self.guardian.check_once()
+        self.guardian.check_once()
+        self.assertEqual(self.manager.spawn.call_count, 0)
+        self.guardian.check_once()
+        self.assertEqual(self.manager.spawn.call_count, 1)
+        self.guardian.control("stop")
+        self.assertTrue(self.guardian.snapshot()["paused"])
+        self.assertTrue(self.guardian.pause_path.is_file())
+        self.guardian.resume()
+        self.assertFalse(self.guardian.snapshot()["paused"])
+        self.assertFalse(self.guardian.pause_path.exists())
+
+    def test_spawn_failure_restores_previous_pause(self):
+        """无参数；派发失败不得清除用户原有暂停，也不得虚报已提交。"""
+        self.guardian.pause("原有停机", 3600000)
+        original = self.guardian.pause_path.read_bytes()
+        self.manager.spawn.side_effect = OSError("无法启动")
+        with self.assertRaises(OSError):
+            self.guardian.control("start")
+        self.assertEqual(self.guardian.pause_path.read_bytes(), original)
+        self.assertEqual(self.guardian.snapshot()["paused_reason"], "原有停机")
+        self.assertEqual(self.guardian.last_start_request_at, 0)
+
+    def test_facts_http_rejects_browser_origin(self):
+        """无参数；真实 Facts HTTP 守护路由可读写，并拒绝浏览器跨源调用。"""
+        service = FactsService(self.root, port=0)
+        service.stack_guardian = self.guardian
+        thread = threading.Thread(target=service.serve_forever, daemon=True)
+        thread.start()
+        for _ in range(50):
+            if service.server is not None:
+                break
+            time.sleep(0.02)
+        self.assertIsNotNone(service.server)
+        port = service.server.server_address[1]
+        self.addCleanup(service.server.server_close)
+        self.addCleanup(service.server.shutdown)
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+        conn.request("GET", "/v1/facts/stack")
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertIn("config", json.loads(response.read()))
+        conn.request("POST", "/v1/facts/stack/config", body=json.dumps({"fail_threshold": 4}),
+                     headers={"Content-Type": "application/json"})
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(json.loads(response.read())["config"]["fail_threshold"], 4)
+        conn.request("POST", "/v1/facts/stack/control", body='{"action":"stop"}',
+                     headers={"Origin": "http://malicious.invalid"})
+        response = conn.getresponse()
+        self.assertEqual(response.status, 403)
+        response.read()
+        self.assertEqual(self.manager.spawn.call_count, 0)
+        conn.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

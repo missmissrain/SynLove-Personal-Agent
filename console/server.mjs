@@ -13,14 +13,13 @@
  */
 
 import { createServer } from 'node:http'
-import { spawn } from 'node:child_process'
 import { execFileSync } from 'node:child_process'
 import {
-  closeSync, copyFileSync, existsSync, openSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync,
+  copyFileSync, existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { Heartbeat } from './heartbeat.mjs'
+import { StackGuardianClient } from './StackGuardianClient.mjs'
 import { ObservationRoutes } from './observation/ObservationRoutes.mjs'
 import { DashboardStore } from './dashboard/DashboardStore.mjs'
 import { ServiceReadiness } from './dashboard/ServiceReadiness.mjs'
@@ -1604,110 +1603,8 @@ function resolve_python() {
   return process.platform === 'win32' ? 'python' : 'python3'
 }
 
-/**
- * 无参数；为后台启停选择"有隐藏控制台"的 Python。
- *
- * 这里刻意**不用 pythonw.exe**：pythonw 是 GUI 子系统程序，永远没有控制台，
- * 它拉起的 tasklist / powershell / MCP python 等控制台程序会各自新建一个可见窗口。
- * 改用 python.exe + windowsHide（= CREATE_NO_WINDOW）后，父进程拥有一个不可见控制台，
- * 整棵进程树继承它，启动与巡检都不会再闪黑框。
- */
-function resolve_background_python() {
-  const python = resolve_python()
-  if (process.platform !== 'win32') return python
-  if (/pythonw\.exe$/i.test(python)) {
-    const console_python = python.replace(/pythonw\.exe$/i, 'python.exe')
-    if (existsSync(console_python)) return console_python
-  }
-  return python === 'pythonw' ? 'python' : python
-}
-
-/** 启停后端服务：复用项目里已有的启动器与清理脚本。 */
-let last_start_request_at = 0
-
-function run_service(action) {
-  if (!['start', 'restart'].includes(action)) throw new Error('未知启动操作')
-  // 启动进行中不要再排一次"先停后起"：重启会写入 guardian.pause，
-  // 正在跑的启动器会把它误判成"用户要停"，于是自我取消，白等一轮（实测 11:14 那次）。
-  if (action === 'restart' && Date.now() - last_start_request_at < 90_000) {
-    return { ok: true, note: '启动仍在进行，已忽略本次重启请求；状态栏以实际连接为准' }
-  }
-  if (action === 'start') last_start_request_at = Date.now()
-  const python = resolve_background_python()
-  // 用户手动重启期间不要自动插手
-  heartbeat.pause(`你手动执行了${action}`, 5 * 60_000, { persist: action === 'restart' })
-  // **必须先停再起**：以前直接 start_stack.py，如果旧进程还活着就会
-  // EADDRINUSE(3080) + "已有另一个微信消费者" 启动失败退出，看起来"重启了但没反应"。
-  if (action === 'restart') {
-    const worker = spawn(python, [join(PROJECT, 'tools', 'RestartStack.py'), '--detach'], {
-      cwd: PROJECT, stdio: 'ignore', windowsHide: true,
-      env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
-    })
-    worker.unref()
-    return { ok: true, note: '已请求维护重启，结果以后台就绪状态为准' }
-  }
-  const log_fd = openSync(join(RUNTIME, 'startup-console.log'), 'a')
-  let start
-  try {
-  start = spawn(python, ['-u', 'start_stack.py', '--skip-login'], {
-    cwd: PROJECT,
-    stdio: ['ignore', log_fd, log_fd],
-    windowsHide: true,
-    // PYTHONUTF8=1：这台机器的 site-packages 里可能混进非 GBK 的 .pth（别的项目装的），
-    // 那会让 python 直接启动失败；UTF-8 模式能绕开。
-    env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
-  })
-  } finally { closeSync(log_fd) }
-  start.on('error', () => {
-    heartbeat.log('后台启动器无法创建，请检查Python路径和runtime/startup-console.log')
-  })
-  start.unref()
-  return { ok: true, note: `已请求 ${action}${action === 'restart' ? '（已先停掉旧进程）' : ''}（启动器会在后台完成；状态栏几秒后刷新）` }
-}
-
-function stop_service() {
-  // 用户主动停掉后端 = 明确不要它跑：守护必须让路（否则会被自动拉起，等于停不掉）
-  // persist=true 会把"暂停"写进 runtime/guardian.pause —— 控制台自己重启也照样记住。
-  heartbeat.pause('你手动停掉了后端（要恢复自动重启请点"恢复自动重启"）', 24 * 3_600_000, { persist: true })
-  // 统一走项目内的 tools/stop_stack.py（停止逻辑只保留一处，避免多处实现漂移）
-  const stop_script = join(PROJECT, 'tools', 'stop_stack.py')
-  if (existsSync(stop_script)) {
-    const child = spawn(resolve_background_python(), [stop_script],
-      { cwd: PROJECT, stdio: 'ignore', windowsHide: true })
-    child.unref()
-    return { ok: true, note: `已请求停止后端服务（${new URL(core_web_url()).port}/${new URL(weixin_admin_url()).port} 会随之关闭）` }
-  }
-  // 兜底：tools 缺失时也能停
-  const script = [
-    "$ErrorActionPreference='SilentlyContinue'",
-    "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'apps/cli/src/bin\\.ts|startHarnessBackend' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }",
-    `Get-NetTCPConnection -LocalPort ${new URL(core_web_url()).port} -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }`,
-  ].join('; ')
-  const child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-Command', script],
-    { stdio: 'ignore', windowsHide: true })
-  child.unref()
-  return { ok: true, note: `已请求停止后端服务（${new URL(core_web_url()).port}/${new URL(weixin_admin_url()).port} 会随之关闭）` }
-}
-
-// ── 后端守护心跳 ─────────────────────────────────────────────────────────────
-
-/**
- * 探活只认"真发 HTTP"的三件事：
- * - harness 3080 在（Agent 本体的 Web 服务）；
- * - 注入口 3081 在（连接器的心跳/管理口）。
- * 两个都在才算"后端在"；任一掉线都算掉线。
- */
-const heartbeat = new Heartbeat({
-  project_dir: PROJECT,
-  probes: [
-    { port: new URL(core_web_url()).port, name: 'harness', url: new URL('/', core_web_url()).toString() },
-    { port: new URL(weixin_admin_url()).port, name: '注入口', url: new URL('/', weixin_admin_url()).toString() },
-  ],
-  probe_http,
-  resolve_python: resolve_background_python,
-  log_path: join(RUNTIME, 'heartbeat.log'),
-  config_path: join(CONFIG, 'heartbeat.json'),
-})
+// 整栈守护由 Facts 持有，控制台仅转发固定 HTTP 操作。
+const heartbeat = new StackGuardianClient(() => dashboard.endpoint('facts'))
 
 // ── HTTP ────────────────────────────────────────────────────────────────────
 
@@ -1767,7 +1664,7 @@ export const server = createServer((req, res) => {
           return void api.weixin_qr_status(url.searchParams.get('qrcode') ?? '').then(send, fail)
         case '/api/persona': return void api.persona(url.searchParams.get('role') ?? 'presenter').then(send, fail)
         case '/api/tools': return void send(api.tools())
-        case '/api/heartbeat': return void send(heartbeat.snapshot())
+        case '/api/heartbeat': return void heartbeat.request('snapshot').then(send, fail)
         case '/api/avatar/actions': return void dashboard.endpoint('proactive').client.request('GET', '/avatar/actions').then(send, fail)
         case '/api/backend': return void send({ ok: true, config: read_backend_service_config(), hasApiKey: Boolean(read_secrets().backendService?.apiKey),
           protocol: 'synlove-backend-v1' })
@@ -1807,22 +1704,15 @@ export const server = createServer((req, res) => {
             case '/api/compaction': return void api.set_compaction(body).then(send, fail)
             case '/api/preset/reload': return void api.reload_preset().then(send, fail)
             case '/api/toggles': return void api.set_toggle(body).then(send, fail)
-            case '/api/heartbeat': return void send(heartbeat.set_config(body))
-            case '/api/heartbeat/resume': heartbeat.resume(); return void send(heartbeat.snapshot())
-            case '/api/heartbeat/pause': {
-              const minutes = Number(body.minutes)
-              const ms = Number.isFinite(minutes) && minutes > 0 ? minutes * 60_000 : 60 * 60_000
-              heartbeat.pause(String(body.reason ?? '外部请求暂停自动重启'), ms, { persist: body.persist !== false })
-              return void send(heartbeat.snapshot())
-            }
-            case '/api/heartbeat/ping': return void send(heartbeat.note_page_ping())
-            case '/api/heartbeat/check': return void heartbeat.tick('手动').then(send, fail)
+            case '/api/heartbeat': return void heartbeat.request('config', body).then(send, fail)
+            case '/api/heartbeat/resume': return void heartbeat.request('resume', {}).then(send, fail)
+            case '/api/heartbeat/pause': return void heartbeat.request('pause', body).then(send, fail)
+            case '/api/heartbeat/ping': return void heartbeat.request('ping', {}).then(send, fail)
+            case '/api/heartbeat/check': return void heartbeat.request('check', {}).then(send, fail)
             case '/api/avatar/action': return void dashboard.endpoint('proactive').client.request('POST', '/avatar/action', body).then(send, fail)
             case '/api/backend/config': return void send(save_backend_service_config(body))
             case '/api/backend/probe': return void probe_backend_services(body).then(send, fail)
-            case '/api/service':
-              if (body.action === 'stop') return void send(stop_service())
-              return void send(run_service(String(body.action ?? 'restart')))
+            case '/api/service': return void heartbeat.request('control', body).then(send, fail)
             default: return json(res, 404, { error: 'unknown api' })
           }
         } catch (error) {
@@ -1841,7 +1731,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   console.log(`Agent 控制台已启动: http://127.0.0.1:${PORT}`)
   console.log(`项目目录: ${PROJECT}`)
   remote_heartbeat.start_heartbeat()
-  // 后端守护：定时探活，掉线到阈值就自动重启（前端页面也会发心跳触发检查）
-  if (service_proxy.mode !== 'external') heartbeat.start()
 })
 server.on('close', () => remote_heartbeat.stop_heartbeat())

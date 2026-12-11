@@ -24,6 +24,7 @@ from facts.DeviceFactStore import DeviceFactStore  # noqa: E402
 from facts.observation.ObservationRepository import ObservationRepository
 from facts.observation.ObservationRuntime import ObservationRuntime  # noqa: E402
 from facts.ServiceWatchdog import ServiceWatchdog  # noqa: E402
+from facts.StackGuardian import StackGuardian  # noqa: E402
 from facts.qq.QqChannelFact import QqChannelFact  # noqa: E402
 from facts.qq.QqGatewayRepository import QqGatewayRepository  # noqa: E402
 from facts.qq.QqRepository import QqRepository
@@ -100,11 +101,13 @@ def main():
             stop.wait(5)
     threading.Thread(target=refresh_loop, daemon=True, name="SynLoveFactsDeviceRefresh").start()
     service.watchdog = watchdog
+    service.stack_guardian = StackGuardian(ROOT, catalog=catalog).start()
     print("facts service on %s:%d" % (service.host, service.port), flush=True)
     try:
         service.serve_forever()
     finally:
         stop.set()
+        service.stack_guardian.stop()
         observation.close()
 
 

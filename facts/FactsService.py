@@ -103,6 +103,8 @@ class FactsService:
                     if watchdog is None:
                         return self._reply(503, {"ok": False, "error": "看门狗未装配"})
                     return self._reply(200, {"ok": True, "value": watchdog.snapshot()})
+                if parsed.path == "/v1/facts/stack":
+                    return self._stack_operation("snapshot", {})
                 if parsed.path == "/v1/facts/devices":
                     if service.device_store is None:
                         return self._reply(503, {"ok": False, "error": "终端事实查询未装配"})
@@ -188,7 +190,52 @@ class FactsService:
                     if watchdog is None:
                         return self._reply(503, {"ok": False, "error": "看门狗未装配"})
                     return self._reply(200, {"ok": True, "value": watchdog.check_once()})
+                if parsed.path.startswith("/v1/facts/stack/"):
+                    return self._stack_operation(parsed.path.rsplit("/", 1)[-1], body)
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
+
+            def _stack_operation(self, action, body):
+                """action 为固定守护操作，body 为配置或启停参数；只接受本机服务调用。"""
+                host = self.headers.get("Host", "").split(":")[0].lower()
+                if (self.client_address[0] != "127.0.0.1" or host not in ("127.0.0.1", "localhost")
+                        or self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site")):
+                    return self._reply(403, {"ok": False, "error": "仅允许本机服务调用"})
+                guardian = getattr(service, "stack_guardian", None)
+                if guardian is None:
+                    return self._reply(503, {"ok": False, "error": "整栈守护未装配"})
+                try:
+                    if action == "snapshot":
+                        result = guardian.snapshot()
+                    elif action == "config":
+                        result = guardian.set_config(body)
+                    elif action == "pause":
+                        if set(body) - {"reason", "minutes", "persist"}:
+                            raise ValueError("暂停参数无效")
+                        minutes = body.get("minutes", 60)
+                        if isinstance(minutes, bool) or not isinstance(minutes, (int, float)):
+                            raise ValueError("暂停时长无效")
+                        if not isinstance(body.get("persist", True), bool):
+                            raise ValueError("暂停持久化参数无效")
+                        result = guardian.pause(str(body.get("reason") or "手动暂停"), int(minutes * 60000),
+                                                persist=body.get("persist", True))
+                    elif action == "resume":
+                        result = guardian.resume()
+                    elif action == "ping":
+                        result = guardian.note_page_ping()
+                    elif action == "check":
+                        result = guardian.check_once("手动")
+                    elif action == "control":
+                        if set(body) != {"action"}:
+                            raise ValueError("整栈操作参数无效")
+                        result = guardian.control(body["action"])
+                    else:
+                        return self._reply(404, {"ok": False, "error": "未知整栈操作"})
+                except (ValueError, TypeError) as error:
+                    return self._reply(400, {"ok": False, "error": str(error)})
+                except Exception as error:
+                    LOG.warning("整栈操作失败：%s", type(error).__name__)
+                    return self._reply(503, {"ok": False, "error": "整栈操作失败"})
+                return self._reply(200, result)
 
             def _channel_operation(self, action, args, channel="weixin"):
                 """action 为操作类型，args 为解析参数，channel 为状态协议所属通道。"""
