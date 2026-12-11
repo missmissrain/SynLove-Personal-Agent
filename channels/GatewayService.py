@@ -11,7 +11,7 @@ import logging
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from kernel.transport.HttpJson import split_url
+from kernel.transport.HttpJson import split_url, query_values
 
 LOG = logging.getLogger("synlove.message")
 
@@ -22,6 +22,7 @@ from channels.AsrSession import AsrSession
 from channels.ChannelRegistry import ChannelRegistry
 from channels.MessageGateway import MessageGateway
 from channels.OfficialQqSender import OfficialQqSender
+from channels.WeixinQrLogin import WeixinQrLogin
 
 
 class GatewayService:
@@ -37,6 +38,7 @@ class GatewayService:
         self.gateway = MessageGateway(root, senders=senders, agent=agent)
         self.channels = ChannelRegistry(root)
         self.asr = AsrSession(root)
+        self.weixin_login = WeixinQrLogin(root)
         self.notification_config = notification_config
         self.server = None
 
@@ -68,8 +70,8 @@ class GatewayService:
                 except OSError:
                     pass
 
-            def _local_qq_request(self):
-                """只接受通道管理客户端的本机请求。"""
+            def _local_admin_request(self):
+                """无参数；只接受通道管理客户端的本机请求。"""
                 host = self.headers.get("Host", "").split(":")[0].lower()
                 return host in ("localhost", "127.0.0.1") and not self.headers.get("Origin") and self.client_address[0] == "127.0.0.1"
 
@@ -79,13 +81,23 @@ class GatewayService:
                 if path == "/health":
                     return self._reply(200, {"ok": True, "service": "message-gateway"})
                 if path == "/v1/qq/bot":
-                    if not self._local_qq_request():
+                    if not self._local_admin_request():
                         return self._reply(403, {"ok": False, "error": "QQ 管理查询仅开放本机"})
                     try:
                         bot = OfficialQqSender(service.root / "config/secrets.json", "")
                         return self._reply(200, bot.bot_status())
                     except (ValueError, OSError):
                         return self._reply(503, {"ok": False, "error": "QQ 凭据暂不可读取"})
+                if path == "/v1/weixin/qr/status":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "微信扫码仅开放本机服务"})
+                    query = query_values(split_url(self.path).query)
+                    try:
+                        value = service.weixin_login.poll((query.get("qrcode") or [""])[0],
+                                                          (query.get("verify_code") or [None])[0])
+                        return self._reply(200, value)
+                    except (ValueError, RuntimeError, OSError) as error:
+                        return self._reply(503, {"ok": False, "error": str(error)[:160]})
                 if path == "/v1/activity":
                     activity = getattr(service, "activity", None)
                     busy = bool(activity is not None and activity.is_set())
@@ -114,9 +126,13 @@ class GatewayService:
                     return self._reply(400, {"ok": False, "error": "JSON 无效"})
                 try:
                     if parsed.path == "/v1/qq/bot":
-                        if not self._local_qq_request() or self.headers.get("Sec-Fetch-Site"):
+                        if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                             return self._reply(403, {"ok": False, "error": "QQ 管理写入仅开放本机服务"})
                         return self._reply(200, QqCredentials(service.root).save(body))
+                    if parsed.path == "/v1/weixin/qr":
+                        if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                            return self._reply(403, {"ok": False, "error": "微信扫码仅开放本机服务"})
+                        return self._reply(200, service.weixin_login.begin())
                     if parsed.path == "/v1/notifications":
                         # 先有界读取请求体，避免Windows关闭未读请求时复位连接丢失401；鉴权前不访问Facts。
                         cfg = service.notification_config

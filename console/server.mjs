@@ -672,18 +672,6 @@ function read_tool_catalog() {
 }
 
 /**
- * iLink 客户端身份头。**缺了这两个头，重新扫码会另发一只新 bot、作废旧 token**
- * （官方插件 @tencent-weixin/openclaw-weixin 每个请求都带，必须照抄）。
- */
-const ILINK_IDENTITY_HEADERS = {
-  'iLink-App-Id': process.env.WEIXIN_ILINK_APP_ID ?? 'bot',
-  'iLink-App-ClientVersion': process.env.WEIXIN_ILINK_APP_VERSION ?? '132105',
-}
-
-/** 扫码登录当前使用的接入点（服务端可能要求切换，如 scaned_but_redirect）。 */
-let login_base = 'https://ilinkai.weixin.qq.com'
-
-/**
  * 把二维码内容渲染成 PNG（data URL）。
  *
  * 为什么借 Python：`qrcode` 库本机已有（登录脚本本来就依赖它），而控制台刻意保持零依赖，
@@ -712,35 +700,6 @@ function render_qr_png(content) {
     console.error(`二维码渲染失败：${error instanceof Error ? error.message : String(error)}`)
     return ''
   }
-}
-
-/**
- * 把扫码得到的新 token 写回配置（备份 + 清失效标记），与 weixin_login.py 一致。
- *
- * **token 写进 config/secrets.json**（密钥的唯一存放处）；botId/botUserId/baseURL
- * 不是密钥，仍写在 modelConfig.json（它们是"这个 bot 是谁"的描述）。
- */
-function write_weixin_token(token, bot_id, user_id, base_url) {
-  write_secrets(secrets => {
-    secrets.weixin = { ...secrets.weixin, token }
-    return secrets
-  })
-  const path = join(CONFIG, 'modelConfig.json')
-  const original = readFileSync(path, 'utf8')
-  const config = JSON.parse(original)
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  writeFileSync(`${path}.bak-${stamp}`, original)
-  const weixin = config.weixin ?? (config.weixin = {})
-  if (base_url !== undefined) weixin.baseURL = base_url
-  weixin.botId = bot_id
-  weixin.botUserId = user_id
-  writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`, 'utf8')
-  // 新凭据可用：**删除**运行期留下的"失效"标记。
-  // 注意必须删掉而不是清空内容——启动器是按"文件是否存在"判断的。
-  try {
-    const flag = join(DSH_HOME, 'weixin-token-invalid.flag')
-    if (existsSync(flag)) unlinkSync(flag)
-  } catch { /* 标记删不掉不影响绑定 */ }
 }
 
 /**
@@ -1198,69 +1157,15 @@ const api = {
     return { ok: true, ...result, note: 'preset 已重新解析并验证通过（新会话生效）' }
   },
 
-  /**
-   * 微信绑定的第一步：取二维码。
-   *
-   * 关键点（照抄 weixin_login.py，踩过的坑）：
-   * - 必须带 `iLink-App-Id` / `iLink-App-ClientVersion` 两个身份头，并把**本地已有 token**
-   *   放进 `local_token_list`。否则服务端会把它当成陌生客户端，**重新扫码会另发一只新 bot**，
-   *   旧 token 立刻失效（表现为"token 老是过期、每次都要手机解绑"）。
-   * - 返回的 `qrcode_img_content` 是一个**链接**，要自己渲染成二维码图片。
-   */
+  /** 向 Channels 请求微信二维码，凭据和票据均由通道服务管理。 */
   async weixin_qr() {
-    // 用**合并视图**：token 在 secrets.json，baseURL 在 modelConfig.json，这里都拿得到
-    const config = merged_model_config()
-    const weixin = config.weixin ?? {}
-    const base = String(weixin.baseURL ?? 'https://ilinkai.weixin.qq.com').replace(/\/$/, '')
-    const local_tokens = weixin.token ? [String(weixin.token)] : []
-    const response = await fetch(`${base}/ilink/bot/get_bot_qrcode?bot_type=3`, {
-      method: 'POST',
-      headers: { ...ILINK_IDENTITY_HEADERS, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ local_token_list: local_tokens }),
-    })
-    const data = await response.json()
-    if (data.qrcode === undefined || data.qrcode_img_content === undefined) {
-      throw new Error('服务端未返回二维码：' + JSON.stringify(data).slice(0, 200))
-    }
-    login_base = base
-    return {
-      qrcode: data.qrcode,
-      content: data.qrcode_img_content,
-      image: render_qr_png(String(data.qrcode_img_content)),
-      base,
-    }
+    return dashboard.endpoint('channels').client.request('POST', '/weixin/qr', {})
   },
 
-  /**
-   * 轮询扫码状态；确认后把新 token 写回配置（含备份 + 清失效标记）。
-   *
-   * 与 weixin_login.py 的行为一致，这样"在界面上扫码"和"命令行扫码"结果相同。
-   */
+  /** qrcode 为票据；向 Channels 轮询，确认时由通道服务保存凭据。 */
   async weixin_qr_status(qrcode) {
-    const url = `${login_base}/ilink/bot/get_qrcode_status?qrcode=${encodeURIComponent(qrcode)}`
-    let data
-    try {
-      const response = await fetch(url, { headers: ILINK_IDENTITY_HEADERS, signal: AbortSignal.timeout(40_000) })
-      data = await response.json()
-    } catch {
-      // 网络抖动 / 网关超时视为 wait，继续轮询（与官方插件一致）
-      return { status: 'wait' }
-    }
-    if (data.status === 'scaned_but_redirect' && data.redirect_host) {
-      login_base = 'https://' + String(data.redirect_host)
-      return { status: 'scaned_but_redirect', base: login_base }
-    }
-    if (data.status === 'confirmed') {
-      const token = data.bot_token
-      const bot_id = data.ilink_bot_id
-      if (token === undefined || bot_id === undefined) {
-        throw new Error('服务端未返回 ilink_bot_id / bot_token')
-      }
-      write_weixin_token(String(token), String(bot_id), String(data.ilink_user_id ?? ''),
-        data.baseurl === undefined ? undefined : String(data.baseurl))
-      return { status: 'confirmed', bot_id, note: '新凭据已写入，重启后端服务后生效' }
-    }
-    return { status: data.status ?? 'wait', ...data.redirect_host === undefined ? {} : { base: data.redirect_host } }
+    return dashboard.endpoint('channels').client.request('GET',
+      `/weixin/qr/status?qrcode=${encodeURIComponent(qrcode)}`, undefined, 40000)
   },
 
   /** 读人格提示词（在宿主 patch 的 system-prompt.personaPrefix 里）。 */
