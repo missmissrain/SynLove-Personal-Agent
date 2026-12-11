@@ -4,18 +4,18 @@
  */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
-import { join } from 'node:path'
-import { tmpdir } from 'node:os'
-import { PersonaStore } from '../console/PersonaStore.mjs'
 
 const require = createRequire(import.meta.url)
 const { chromium } = require(process.argv[2] || 'playwright')
-const root = mkdtempSync(join(tmpdir(), 'synlovePersonaUi-'))
-for (const folder of ['config','prompts']) mkdirSync(join(root, folder))
-writeFileSync(join(root,'config','weixinDoubaoProfile.patch.yml'), 'system-prompt:\n    personaPrefix: |\n      初始主人格\n    personaSuffix: |\n      保留后缀\n')
-writeFileSync(join(root,'prompts','TaskExecution.md'), '初始执行人格')
-const store = new PersonaStore(root)
+const state = { presenter: '初始主人格', worker: '初始执行人格' }
+const store = {
+  read_persona(role = 'presenter') { return { role, path: 'Core 测试接口', text: state[role] } },
+  save_persona({ role = 'presenter', text }) {
+    if (!['presenter', 'worker'].includes(role) || !text?.trim()) throw Error('提示词无效')
+    state[role] = text
+    return { ok: true, role, note: '已保存' }
+  },
+}
 let browser
 try {
   browser = await chromium.launch({headless:true,executablePath:process.argv[3]})
@@ -62,5 +62,4 @@ try {
   console.log('PASS：双编辑框读取、独立保存、未保存内容保护、重新读取、空提示词拒绝；无页面脚本错误。')
 } finally {
   await browser?.close()
-  rmSync(root,{recursive:true,force:true})
 }

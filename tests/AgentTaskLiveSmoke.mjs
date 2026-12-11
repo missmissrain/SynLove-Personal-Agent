@@ -13,7 +13,7 @@ import { TaskRuntime } from '../backend/packages/webhook/webhook-weixin/lib/type
 import { TaskResultCollector } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskResultCollector.js'
 import { WorkerSessionFactory } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerSessionFactory.js'
 import { TaskReportStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportStore.js'
-import { PersonaStore } from '../console/PersonaStore.mjs'
+import { DashboardStore } from '../console/dashboard/DashboardStore.mjs'
 
 class AgentTaskLiveSmoke {
   /** 无参数；只使用现有兼容接口，不把密钥注入命令行。 */
@@ -36,13 +36,14 @@ class AgentTaskLiveSmoke {
       copyFileSync(join(process.cwd(),'prompts',name),join(root,'prompts',name))
     writeFileSync(join(root,'sample.txt'),'烟测编号：SynLoveTask-Nov02。检查项：独立上下文、工具读取、原通道结果。')
     const ctx=new Context()
+    const persona = await new DashboardStore({ project: process.cwd() }).endpoint('core').client.request('GET', '/core/persona')
     let runtime,main,requests=0, input=0,output=0,reserved=0
     const sent=[], errors=[], events=[], runtimeEvents=[]
     try {
       for(const name of ['session','session-projection','system-prompt','tools','agent','llm','agent-loop','time-context','fs-local']) {
         const plugin=require('@deepseek-ai/dsh-'+name)
         await ctx.plugin(plugin.default ?? plugin,
-          name==='system-prompt'?{personaPrefix:new PersonaStore(process.cwd()).read_persona().text,includeRuntimeContext:false}
+          name==='system-prompt'?{personaPrefix:persona.text,includeRuntimeContext:false}
             :name==='tools'?{mode:'native'}:name==='agent-loop'?{agents:[]}:undefined)
       }
       if (reportSearch) {

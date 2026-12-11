@@ -27,7 +27,7 @@ GUI 的 `GET /api/persona?role=presenter|worker` 与 `POST /api/persona` 使用�
 
 后台 `web_search` 使用现有安全HTTP传输读取公共Bing RSS，最多四条查询、八个去重来源，不依赖DeepSeek搜索密钥，也不修改聊天模型或宿主搜索配置。网络失败、非RSS响应与访问限制仍会如实报错，搜索摘要需要读取原文进一步核验。
 
-旧版提示词可使用 `node tools/SeparatePersonaPrompts.mjs` 预览迁移范围，显式加 `--apply` 才会备份并剥离旧底层操作章节。脚本保留已有性格与聊天章节，重复运行不会继续追加规则。
+Core 服务运行时，旧版提示词可使用 `node tools/SeparatePersonaPrompts.mjs` 预览迁移范围，显式加 `--apply` 才会备份并剥离旧底层操作章节。主人格经 Core API 保存，脚本保留已有性格与聊天章节，重复运行不会继续追加规则。
 
 验证：
 

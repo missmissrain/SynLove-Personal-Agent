@@ -31,7 +31,6 @@ import { RemoteConnectionHeartbeat } from './remote/RemoteConnectionHeartbeat.mj
 import { TerminalConnectionRoutes as RemoteConnectionRoutes } from './remote/TerminalConnectionRoutes.mjs'
 import { PairingQrRenderer } from './remote/PairingQrRenderer.mjs'
 import { RelayTrust } from '../kernel/transport/RelayTrust.mjs'
-import { PersonaStore } from './PersonaStore.mjs'
 import { SelfIterationStore } from './SelfIterationStore.mjs'
 import { AvatarActionRegistry } from './avatar/AvatarActionRegistry.mjs'
 import { ServiceCatalogProjection } from './ServiceCatalogProjection.mjs'
@@ -41,7 +40,6 @@ const PROJECT = resolve(HERE, '..')
 const HARNESS = join(PROJECT, 'backend')
 const RUNTIME = join(PROJECT, 'runtime')
 const CONFIG = join(PROJECT, 'config')
-const personas = new PersonaStore(PROJECT, path => backup_file(path))
 const self_iteration = new SelfIterationStore(() => dashboard.endpoint('proactive'))
 const avatar_actions = new AvatarActionRegistry(PROJECT)
 const BACKEND_SERVICE_CONFIG = join(CONFIG, 'backendService.json')
@@ -1403,13 +1401,13 @@ const api = {
   },
 
   /** 读人格提示词（在宿主 patch 的 system-prompt.personaPrefix 里）。 */
-  persona(role = 'presenter') {
-    return personas.read_persona(role)
+  async persona(role = 'presenter') {
+    return dashboard.endpoint('core').client.request('GET', `/core/persona?role=${encodeURIComponent(role)}`)
   },
 
   /** 写回人格提示词（写入前自动备份）。 */
-  set_persona(body) {
-    return personas.save_persona(body)
+  async set_persona(body) {
+    return dashboard.endpoint('core').client.request('POST', '/core/persona', body)
   },
 
   /**
@@ -1903,7 +1901,7 @@ export const server = createServer((req, res) => {
         case '/api/qq/qr': return void api.qq_qr().then(send, fail)
         case '/api/weixin/qr/status':
           return void api.weixin_qr_status(url.searchParams.get('qrcode') ?? '').then(send, fail)
-        case '/api/persona': return void send(api.persona(url.searchParams.get('role') ?? 'presenter'))
+        case '/api/persona': return void api.persona(url.searchParams.get('role') ?? 'presenter').then(send, fail)
         case '/api/tools': return void send(api.tools())
         case '/api/heartbeat': return void send(heartbeat.snapshot())
         case '/api/avatar/actions': return void send(avatar_actions.snapshot())
@@ -1939,7 +1937,7 @@ export const server = createServer((req, res) => {
             }
             case '/api/weixin/qr': return void api.weixin_qr().then(send, fail)
             case '/api/qq': return void api.save_qq(body).then(send, fail)
-            case '/api/persona': return void send(api.set_persona(body))
+            case '/api/persona': return void api.set_persona(body).then(send, fail)
             case '/api/tools': return void api.set_tool(body).then(send, fail)
             case '/api/models/context-window': return void send(api.set_context_window(body))
             case '/api/compaction': return void send(api.set_compaction(body))

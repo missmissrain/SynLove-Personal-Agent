@@ -5,7 +5,7 @@
 import { readFileSync, copyFileSync, writeFileSync, renameSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PersonaStore } from '../console/PersonaStore.mjs'
+import { DashboardStore } from '../console/dashboard/DashboardStore.mjs'
 
 export class SeparatePersonaPrompts {
   /** root 为工程根目录；只处理两份既有主人格，不改部署参数或后台提示词。 */
@@ -40,26 +40,29 @@ export class SeparatePersonaPrompts {
   }
 
   /** apply 为是否执行；原文件带时间戳备份，正文迁移不读取或打印密钥与聊天记录。 */
-  migrate_prompts(apply = false) {
+  async migrate_prompts(apply = false) {
     const backup = path => copyFileSync(path, `${path}.bak-${Date.now()}`)
-    const store = new PersonaStore(this.root, backup)
+    const client = new DashboardStore({ project: this.root }).endpoint('core').client
+    const persona = await client.request('GET', '/core/persona')
     const template = join(this.root, 'prompts', 'XinAi.md')
-    const inputs = [{ role: 'presenter', ...store.read_persona() },
+    const inputs = [{ role: 'presenter', ...persona },
       { role: 'template', path: template, text: readFileSync(template, 'utf8') }]
-    return inputs.map(input => {
+    const results = []
+    for (const input of inputs) {
       const text = this.split_text(input.text), changed = text !== input.text
       if (apply && changed) {
-        if (input.role === 'presenter') store.save_persona({ text })
+        if (input.role === 'presenter') await client.request('POST', '/core/persona', { text })
         else {
           backup(template)
           writeFileSync(`${template}.tmp`, text, 'utf8')
           renameSync(`${template}.tmp`, template)
         }
       }
-      return { role: input.role, changed, applied: apply && changed }
-    })
+      results.push({ role: input.role, changed, applied: apply && changed })
+    }
+    return results
   }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
-  console.log(JSON.stringify(new SeparatePersonaPrompts(process.cwd()).migrate_prompts(process.argv.includes('--apply'))))
+  console.log(JSON.stringify(await new SeparatePersonaPrompts(process.cwd()).migrate_prompts(process.argv.includes('--apply'))))
