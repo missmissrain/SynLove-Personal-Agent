@@ -96,6 +96,11 @@ class ServiceManager:
                 })
                 command = ["node", "tools/sessionServiceServer.mjs"]
                 cwd = harness_root
+            elif name == "plugins":
+                command = [console_python(), str(self.root / "pluginService/service/PluginService.py"),
+                           "--root", str(self.root), "--host", split_url(cfg["baseURL"]).hostname,
+                           "--port", str(cfg["port"])]
+                cwd = self.root
             else:
                 source = self.root
                 plugin_entry = None

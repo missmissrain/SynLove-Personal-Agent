@@ -3,6 +3,7 @@
 注册参数：root为项目根；默认地址读取ServiceCatalog的plugins，host/port可显式覆盖，仅允许回环监听。
 """
 from functools import partial
+import argparse
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 import threading
@@ -38,7 +39,21 @@ class PluginService:
         self.server = server
         server.serve_forever()
 
+    @staticmethod
+    def run():
+        """无参数；读取显式根目录和监听参数，启动唯一插件服务进程。"""
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--root", required=True, help="个人代理项目根目录")
+        parser.add_argument("--host", default=None)
+        parser.add_argument("--port", type=int, default=None)
+        args = parser.parse_args()
+        PluginService(args.root, args.host, args.port).serve_forever()
+
     def start(self):
         """无参数；后台启动并返回实例，生命周期由外层运行时管理。"""
         threading.Thread(target=self.serve_forever, daemon=True, name="SynLovePlugins").start()
         return self
+
+
+if __name__ == "__main__":
+    PluginService.run()

@@ -39,6 +39,7 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         path, _, query = self.path.partition("?")
         if path == "/health":
             return self._reply(200, {"ok": True, "service": "plugins",
+                                    "protocol": 1,
                                     "count": len(self.service.mcp.app.loader.enabled())})
         if path in ("/health/crawler", "/health/coding", "/health/music"):
             name = path.rsplit("/", 1)[1]
@@ -59,6 +60,12 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         path = self.path.partition("?")[0]
         if self.headers.get("Origin"):
             return self._reply(403, {"ok": False, "error": "不接受浏览器跨源插件调用"})
+        if path == "/shutdown":
+            self._reply(200, {"ok": True, "service": "plugins"})
+            if self.service.server:
+                import threading
+                threading.Thread(target=self.service.server.shutdown, daemon=True).start()
+            return
         try:
             length = int(self.headers.get("Content-Length") or 0)
             if not 0 < length <= 1048576:
