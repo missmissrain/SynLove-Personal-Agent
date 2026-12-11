@@ -7,6 +7,7 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -150,7 +151,8 @@ class NotificationIngressTests(unittest.TestCase):
         import json
         from http.server import ThreadingHTTPServer
         from FakeModelHandler import FakeModelHandler
-        from microServices.McpAdapter import McpAdapter
+        from kernel.transport.McpHttpClient import McpHttpClient
+        from pluginService.service.PluginService import PluginService
         server = ThreadingHTTPServer(('127.0.0.1', 0), FakeModelHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -161,7 +163,13 @@ class NotificationIngressTests(unittest.TestCase):
                 'channels': self.channel_config,
                 'rsshub': {'baseURL': base, 'management': 'external', 'timeoutSeconds': 10},
                 'llm': {'baseURL': base + '/v1', 'management': 'external',
-                        'timeoutSeconds': 10, 'model': 'fake-model'}}}), encoding='utf-8')
+                        'timeoutSeconds': 10, 'model': 'fake-model'},
+                'plugins': {'baseURL': 'http://127.0.0.1:8830', 'management': 'external',
+                            'timeoutSeconds': 30},
+                'digest': {'implementation': 'backend', 'backendRoot': str(self.root),
+                           'businessConfigPath': str(self.root / 'news.json'),
+                           'databasePath': str(self.root / 'news.sqlite'),
+                           'dataDir': str(self.root / 'digest')}}}), encoding='utf-8')
             business = self.root / 'news.json'
             business.write_text(json.dumps({'enabled': True, 'interest': '测试新闻',
                 'sources': [{'type': 'rsshub', 'name': 'fake', 'path': '/fake-feed', 'limit': 2}],
@@ -169,12 +177,22 @@ class NotificationIngressTests(unittest.TestCase):
             env = {'SYNLOVE_SERVICE_CONFIG': str(config), 'SYNLOVE_DIGEST_CONFIG': str(business),
                    'SYNLOVE_DIGEST_DB': str(self.root / 'news.sqlite'),
                    'SYNLOVE_DIGEST_LOG': str(self.root / 'news.log'),
-                   'SYNLOVE_OPERATION_ID': 'digest:canonical-news-one'}
-            request = {'id': 1, 'method': 'tools/call',
-                       'params': {'name': 'digest_run', 'arguments': {}}}
-            for _ in range(2):
-                result = McpAdapter(Path(__file__).resolve().parents[1], 'digest', 30, env).call(request)
-                self.assertFalse(result['result'].get('isError'), result)
+                   'SYNLOVE_OPERATION_ID': 'digest:canonical-news-one',
+                   'PYTHONPATH': str(Path(__file__).resolve().parents[1]) + os.pathsep +
+                                 os.environ.get('PYTHONPATH', '')}
+            with patch.dict(os.environ, env):
+                shutil.copytree(Path(__file__).resolve().parents[1] / 'pluginService',
+                                self.root / 'pluginService', ignore=shutil.ignore_patterns('__pycache__'))
+                plugin = PluginService(self.root, port=0)
+                self.start_service(plugin)
+                try:
+                    client = McpHttpClient('http://127.0.0.1:%d/mcp' % plugin.server.server_port)
+                    for _ in range(2):
+                        result = client.call_tool('news_run', {})
+                        self.assertFalse(result.get('isError'), result)
+                finally:
+                    plugin.server.shutdown()
+                    plugin.server.server_close()
             notices = self.client.pending()
             self.assertEqual(len(notices), 1)
             self.assertEqual(notices[0]['id'], hashlib.sha256(b'result:digest:canonical-news-one').hexdigest())

@@ -13,10 +13,25 @@ from unittest.mock import Mock, patch
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from proactive.PluginSchedulerService import PluginSchedulerService
 from pluginService.service.PluginRuntime import PluginRuntime
+from pluginService.service.PluginScheduleService import PluginScheduleService
+from pluginService.service.PluginHttpHandler import PluginHttpHandler
+from functools import partial
+from http.server import ThreadingHTTPServer
+from types import SimpleNamespace
 
 
 class PluginSchedulerServiceTests(unittest.TestCase):
     """检查跨服务触发、隔离错误及真实提醒入队。"""
+
+    def start_schedule(self, root, registry, app=None):
+        """root/registry 为临时插件数据和目录；app 可替换新闻模型，返回真实 HTTP 宿主。"""
+        schedule = PluginScheduleService(root, app or Mock(), registry)
+        service = SimpleNamespace(token="", schedule=schedule, server=None)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(PluginHttpHandler, service=service))
+        service.server = server
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        return schedule, server, thread
 
     def test_cli_uses_registered_endpoint_and_authentication(self):
         """实际命令从服务目录取得调度地址和凭据，并返回同一个接收回执。"""
@@ -29,7 +44,9 @@ class PluginSchedulerServiceTests(unittest.TestCase):
             """在回环地址校验调度请求。"""
             def do_POST(self):
                 """仅在路径和测试凭据匹配时接受调度。"""
-                ok = self.path == "/v1/schedule/tick" and self.headers.get("Authorization") == "Bearer fixture"
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                ok = (self.path == "/v1/schedule/tick" and body == {"plugin": "reminders"}
+                      and self.headers.get("Authorization") == "Bearer fixture")
                 self.send_response(200 if ok else 401)
                 self.end_headers()
                 self.wfile.write(b'{"ok":true,"key":"fixture-tick"}' if ok else b'{}')
@@ -37,8 +54,8 @@ class PluginSchedulerServiceTests(unittest.TestCase):
         with TemporaryDirectory() as folder, ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
             root = Path(folder)
             config = root / "services.json"
-            config.write_text(json.dumps({"version": 1, "services": {"reminders": {
-                "baseURL": "http://127.0.0.1:%d/v1" % server.server_port,
+            config.write_text(json.dumps({"version": 1, "services": {"plugins": {
+                "baseURL": "http://127.0.0.1:%d" % server.server_port,
                 "management": "external", "apiKeyEnv": "SYNLOVE_FIXTURE_TICK_KEY",
             }}}), encoding="utf-8")
             thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -56,19 +73,20 @@ class PluginSchedulerServiceTests(unittest.TestCase):
                 server.shutdown()
                 thread.join(timeout=5)
 
-    def test_disabled_and_failed_sources_do_not_block_other_plugin(self):
-        """关闭端点不发请求；一个端点失败时另一个仍提交，不回退本机插件。"""
+    def test_failed_source_does_not_block_other_plugin(self):
+        """一个插件请求失败时另一个仍提交，不回退本机插件。"""
         registry = Mock()
-        registry.get_service.side_effect = lambda name: {'management': 'disabled' if name == 'reminders' else 'external', 'name': name}
+        registry.get_service.side_effect = lambda name: {'management': 'external', 'name': name}
         with TemporaryDirectory() as root, patch('proactive.PluginSchedulerService.ServiceTransport') as transport:
             transport.return_value.request.return_value = b'{"ok":true,"key":"digest:fixture"}'
             service = PluginSchedulerService(root, registry)
             value = service.run_once()
-            self.assertEqual(value['reminders']['reason'], 'disabled')
+            self.assertEqual(value['reminders']['state'], 'accepted')
             self.assertEqual(value['digest']['state'], 'accepted')
-            self.assertEqual(transport.call_count, 1)
-            registry.get_service.side_effect = lambda name: {'management': 'external', 'name': name}
-            transport.side_effect = lambda cfg: Mock(request=Mock(side_effect=OSError('fixture'))) if cfg['name'] == 'reminders' else Mock(request=Mock(return_value=b'{"ok":true,"skipped":"notDue"}'))
+            self.assertEqual(transport.call_count, 2)
+            transport.return_value.request.side_effect = lambda method, path, body: (
+                (_ for _ in ()).throw(OSError('fixture')) if b'reminders' in body
+                else b'{"ok":true,"skipped":"notDue"}')
             value = service.run_once()
             self.assertFalse(value['reminders']['ok'])
             self.assertEqual(value['reminders']['errorType'], 'OSError')
@@ -86,21 +104,20 @@ class PluginSchedulerServiceTests(unittest.TestCase):
                 self.assertTrue(all(row['state'] == 'failed' for row in value.values()))
 
     def test_legacy_internal_flag_does_not_start_second_scheduler(self):
-        """旧scheduler=internal配置不能重新拉起插件内循环，只保留外部触发接口。"""
+        """旧 digest 宿主角色已退役，旧 internal 配置不能重新拉起第二个调度器。"""
         with TemporaryDirectory() as folder:
             root = Path(folder)
             path = root / 'services.json'
             path.write_text(json.dumps({'version': 1, 'services': {'digest': {
                 'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external', 'scheduler': 'internal'}}}), encoding='utf-8')
-            host = PluginRuntime.create_host('digest', ServiceCatalog(path), root)
-            with patch('microServices.ServiceHost.BoundedHttpServer'), patch('microServices.ServiceHost.threading.Thread') as threads:
-                host.serve('127.0.0.1', 0)
-                threads.assert_not_called()
+            with self.assertRaisesRegex(ValueError, '未知插件端点'):
+                PluginRuntime.create_host('digest', ServiceCatalog(path), root)
 
     def test_real_plugin_worker_to_channels_and_facts(self):
         """Proactive→插件HTTP→真实Worker→Channels→Facts，提醒库只在插件根且只投递一次。"""
         from NotificationIngressTests import NotificationIngressTests
         from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
+        from pluginService.plugins.reminders.Plugin import Plugin
         fixture = NotificationIngressTests()
         fixture.setUp()
         try:
@@ -108,73 +125,112 @@ class PluginSchedulerServiceTests(unittest.TestCase):
             root.mkdir()
             path = root / 'services.json'
             path.write_text(json.dumps({'version': 1, 'services': {
-                'reminders': {'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external'},
+                'reminders': {'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external',
+                              'databasePath': 'runtime/reminders.db'},
                 'digest': {'management': 'disabled'}, 'channels': fixture.channel_config}}), encoding='utf-8')
             repo = ReminderRepository(root / 'runtime/reminders.db')
             repo.add('isolated reminder', '2000-01-01 00:00:00', None, '2000-01-01 00:00:00')
-            host = PluginRuntime.create_host('reminders', ServiceCatalog(path), root)
-            thread = threading.Thread(target=host.serve, args=('127.0.0.1', 0), daemon=True)
-            thread.start()
+            registry = ServiceCatalog(path)
+            publisher = patch('pluginService.plugins.reminders.ReminderTick.NotificationPublisher',
+                              return_value=fixture.publisher)
+            publisher.start()
+            app = Mock()
+            app.plugin.return_value = Plugin(root, repo=repo)
+            schedule, server, thread = self.start_schedule(root, registry, app)
             try:
                 deadline = time.monotonic() + 15
-                while host.server is None and thread.is_alive() and time.monotonic() < deadline:
-                    time.sleep(.01)
-                self.assertIsNotNone(host.server)
                 remote = Mock()
-                cfg = ServiceCatalog(path).get_service('reminders')
-                cfg['baseURL'] = 'http://127.0.0.1:%d/v1' % host.server.server_port
-                remote.get_service.side_effect = lambda name: cfg if name == 'reminders' else {'management': 'disabled'}
+                remote.get_service.return_value = {'baseURL': 'http://127.0.0.1:%d' % server.server_port,
+                                                   'management': 'external', 'timeoutSeconds': 5,
+                                                   'apiKeyEnv': ''}
                 proactive = fixture.root / 'proactive'
                 client = PluginSchedulerService(proactive, remote)
-                result = client.run_once()['reminders']
+                result = client.tick('reminders')[1]
                 self.assertEqual(result['state'], 'accepted')
-                operation = host.store.get(result['key'])
+                store = schedule.stores['reminders']
+                operation = store.get(result['key'])
                 while operation['state'] == 'running' and time.monotonic() < deadline:
                     time.sleep(.05)
-                    operation = host.store.get(result['key'])
+                    operation = store.get(result['key'])
                 self.assertEqual(operation['state'], 'done', operation)
-                self.assertEqual(operation['result']['result']['fired'], 1, operation)
+                self.assertEqual(operation['result']['fired'], 1, operation)
                 self.assertEqual(len(fixture.client.pending()), 1)
                 self.assertEqual(repo.pending(), [])
-                client.run_once()
+                client.tick('reminders')
                 self.assertEqual(len(fixture.client.pending()), 1)
                 self.assertFalse((proactive / 'runtime/reminders.db').exists())
             finally:
-                host.server.shutdown()
+                server.shutdown()
                 thread.join(10)
-                host.close()
+                schedule.close()
+                server.server_close()
+                publisher.stop()
         finally:
             fixture.tearDown()
 
     def test_real_news_http_claim_is_not_repeated(self):
-        """新闻计划由所属库领取，Proactive经HTTP触发一次；MCP提交替身阻止模型与外网调用。"""
+        """新闻计划由所属库领取，Proactive 经统一插件 HTTP 触发一次；模型调用用替身隔离。"""
         from pluginService.plugins.news.NewsSchedule import NewsSchedule
         with TemporaryDirectory() as folder:
             root = Path(folder)
             path = root / 'services.json'
             path.write_text(json.dumps({'version': 1, 'services': {'digest': {
-                'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external', 'scheduler': 'internal'}}}), encoding='utf-8')
-            host = PluginRuntime.create_host('digest', ServiceCatalog(path), root)
-            NewsSchedule(root, host.state / 'schedule.sqlite').configure({'action': 'set', 'time': '00:00'}, None)
-            thread = threading.Thread(target=host.serve, args=('127.0.0.1', 0), daemon=True)
-            with patch.object(host, 'submit', return_value={'state': 'running'}) as submit:
-                thread.start()
-                try:
-                    deadline = time.monotonic() + 5
-                    while host.server is None and thread.is_alive() and time.monotonic() < deadline:
-                        time.sleep(.01)
-                    self.assertIsNotNone(host.server)
-                    cfg = ServiceCatalog(path).get_service('digest')
-                    cfg['baseURL'] = 'http://127.0.0.1:%d/v1' % host.server.server_port
-                    registry = Mock()
-                    registry.get_service.side_effect = lambda name: cfg if name == 'digest' else {'management': 'disabled'}
-                    client = PluginSchedulerService(root / 'proactive', registry)
-                    self.assertEqual(client.run_once()['digest']['state'], 'accepted')
-                    self.assertEqual(client.run_once()['digest']['reason'], 'notDue')
-                    submit.assert_called_once()
-                    self.assertTrue(submit.call_args.kwargs['internal'])
-                    self.assertEqual(submit.call_args.args[0]['message']['params']['name'], 'digest_run')
-                finally:
-                    host.server.shutdown()
-                    thread.join(5)
-                    host.close()
+                'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external'}}}), encoding='utf-8')
+            plan = NewsSchedule(root)
+            plan.configure({'action': 'set', 'time': '00:00'}, None)
+            app = Mock()
+            app.invoke.return_value = {'content': [{'type': 'text', 'text': 'fixture'}]}
+            schedule, server, thread = self.start_schedule(root, ServiceCatalog(path), app)
+            try:
+                registry = Mock()
+                registry.get_service.return_value = {'baseURL': 'http://127.0.0.1:%d' % server.server_port,
+                                                     'management': 'external', 'timeoutSeconds': 5,
+                                                     'apiKeyEnv': ''}
+                client = PluginSchedulerService(root / 'proactive', registry)
+                key = client.tick('digest')[1]['key']
+                self.assertEqual(client.tick('digest')[1]['reason'], 'notDue')
+                store = schedule.stores['news']
+                deadline = time.monotonic() + 5
+                while store.get(key)['state'] == 'running' and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertEqual(store.get(key)['state'], 'done')
+                app.invoke.assert_called_once_with('news', 'run', {})
+            finally:
+                server.shutdown()
+                thread.join(5)
+                schedule.close()
+                server.server_close()
+
+    def test_backend_data_root_is_shared_by_plugin_and_schedule(self):
+        """插件 MCP 与主动调度共用 Backend 数据根和自定义库路径，不创建开发仓库的替身库。"""
+        from pluginService.service.PluginServiceApp import PluginServiceApp
+        from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
+        from pluginService.plugins.news.NewsSchedule import NewsSchedule
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            backend = root / 'backend'
+            cfg = {'version': 1, 'services': {
+                'reminders': {'baseURL': 'http://127.0.0.1:8791/v1', 'management': 'external',
+                              'implementation': 'backend', 'backendRoot': 'backend',
+                              'databasePath': 'runtime/custom-reminders.db'},
+                'digest': {'baseURL': 'http://127.0.0.1:8792/v1', 'management': 'external',
+                           'implementation': 'backend', 'backendRoot': 'backend'}}}
+            config = root / 'services.json'
+            config.write_text(json.dumps(cfg), encoding='utf-8')
+            repo = ReminderRepository(backend / 'runtime/custom-reminders.db')
+            repo.add('owner fixture', '2036-12-01 00:00:00', None, '2000-01-01 00:00:00')
+            source = Path(__file__).resolve().parents[1] / 'pluginService'
+            app = PluginServiceApp(source, data_roots={'reminders': backend, 'news': backend},
+                                   data_configs={'reminders': cfg['services']['reminders'],
+                                                 'news': cfg['services']['digest']})
+            self.assertEqual(app.plugin('reminders').repo.snapshot()['total'], 1)
+            plan = NewsSchedule(backend)
+            plan.configure({'action': 'set', 'time': '23:59'}, None)
+            service = PluginScheduleService(root, app, ServiceCatalog(config))
+            try:
+                self.assertEqual(service.tick('news')['skipped'], 'notDue')
+                self.assertEqual(app.plugin('news').handle('snapshot', {})['schedule']['hhmm'], '23:59')
+                self.assertFalse((root / 'runtime/reminders.db').exists())
+                self.assertFalse((root / 'runtime/microServices/digest/schedule.sqlite').exists())
+            finally:
+                service.close()

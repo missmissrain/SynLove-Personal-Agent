@@ -51,9 +51,9 @@ class NewsStore:
         return Path(os.environ.get("SYNLOVE_DIGEST_DB") or root / "runtime/newsDigest.db")
 
     @classmethod
-    def push_snapshot(cls, root):
-        """root 为项目根；只读返回最多八条推送元数据，不读取正文或错误内容。"""
-        path = cls.database_path(root)
+    def push_snapshot(cls, root, path=None):
+        """root 为数据根；path 可绑定目录登记的业务库；只读返回最多八条推送元数据。"""
+        path = Path(path) if path else cls.database_path(root)
         if not path.is_file():
             return []
         repo = Repository(SqlDatabase(path, read_only=True, timeout=2))

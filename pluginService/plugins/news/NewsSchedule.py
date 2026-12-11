@@ -88,7 +88,7 @@ class NewsSchedule:
         return "digest-schedule-" + day
 
     def confirm_enqueued(self, key):
-        """key为成功登记到OperationStore的稳定ID；确认当日计划已入队。"""
+        """key 为已进入插件服务操作仓储的稳定 ID；确认当日计划已入队。"""
         day = key.removeprefix("digest-schedule-")
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
             raise ValueError("非法调度ID")

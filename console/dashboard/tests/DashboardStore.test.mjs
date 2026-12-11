@@ -40,16 +40,16 @@ function fixture(t) {
     channels: { weixin: 'connected', qq: 'connected' },
     reminders: { total: 0, rows: [], events: [] }, digest: { events: [] },
   }
-  const names = { 8791: 'reminders', 8792: 'digest' }
+  const names = { 8830: 'plugins' }
   const fetcher = async value => {
     const url = new URL(value)
-    const service = names[url.port]
-    assert.equal(url.pathname, '/v1/snapshot')
+    assert.equal(names[url.port], 'plugins')
+    const service = url.pathname.split('/').at(-1)
+    assert.ok(['reminders', 'digest'].includes(service))
     const data = snapshots[service]
     return data ? new Response(JSON.stringify({ service, protocol: 1, ...data })) : new Response('', { status: 503 })
   }
-  const env = Object.fromEntries(Object.entries(names).map(([port, name]) =>
-    [`SYNLOVE_${name.toUpperCase()}_BASE_URL`, `http://127.0.0.1:${port}/v1`]))
+  const env = { SYNLOVE_PLUGINS_BASE_URL: 'http://127.0.0.1:8830' }
   const store = new DashboardStore({ project: root, home, facts: { async request_json(method, path) {
     assert.equal(method, 'GET')
     if (path.endsWith('/devices')) return { service: 'facts', protocol: 1, value: { devices: [] } }

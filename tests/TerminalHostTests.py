@@ -23,7 +23,7 @@ class TerminalHostTests(unittest.TestCase):
             registry = SimpleNamespace(path=root / "serviceConfig.json",
                 get_service=lambda key: {"dataDir": str(root / "state")})
             with patch("terminalService.TerminalRuntime.TerminalRuntime") as runtime, \
-                    patch("microServices.ServiceHost.OperationStore"):
+                    patch("microServices.ServiceHost.OperationRepository"):
                 host = ServiceHost(name, registry, root)
                 try:
                     counts = (runtime.call_count, runtime.return_value.start_runtime.call_count)
@@ -41,5 +41,5 @@ class TerminalHostTests(unittest.TestCase):
 
     def test_other_services_do_not_start_runtime(self):
         """无参数；即使存在桥接配置，其他服务也不能重复占用设备端口。"""
-        self.assertEqual(self.check_host("digest", True), (0, 0, 0))
+        self.assertEqual(self.check_host("crawler", True), (0, 0, 0))
 

@@ -3,7 +3,7 @@
   "services": {
     "plugins": {
       "baseURL": "http://127.0.0.1:8830",
-      "management": "external",
+      "management": "managed",
       "timeoutSeconds": 120,
       "timelineDir": "runtime/timeline",
       "graphDir": "runtime/graph"
@@ -51,7 +51,7 @@
     "reminders": {
       "implementation": "backend",
       "baseURL": "http://127.0.0.1:8791/v1",
-      "management": "managed",
+      "management": "disabled",
       "apiKeyEnv": "SYNLOVE_REMINDERS_API_KEY",
       "timeoutSeconds": 60,
       "databasePath": "runtime/reminders.db"
@@ -59,7 +59,7 @@
     "digest": {
       "implementation": "backend",
       "baseURL": "http://127.0.0.1:8792/v1",
-      "management": "managed",
+      "management": "disabled",
       "apiKeyEnv": "SYNLOVE_DIGEST_API_KEY",
       "timeoutSeconds": 900,
       "databasePath": "runtime/newsDigest.db"

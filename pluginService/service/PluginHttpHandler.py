@@ -38,6 +38,18 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         """无参数；读取健康状态或天气适配路由。"""
         path, _, query = self.path.partition("?")
+        if path in ("/v1/snapshot/reminders", "/v1/snapshot/digest"):
+            if self.service.token and not hmac.compare_digest(
+                    self.headers.get("Authorization", ""), "Bearer " + self.service.token):
+                return self._reply(401, {"ok": False, "error": "插件服务鉴权失败"})
+            if self.headers.get("Origin"):
+                return self._reply(403, {"ok": False, "error": "不接受浏览器跨源插件调用"})
+            name = path.rsplit("/", 1)[1]
+            try:
+                data = self.service.app.invoke("news" if name == "digest" else name, "snapshot", {})
+                return self._reply(200, {"service": name, "protocol": 1, **data})
+            except Exception as error:
+                return self._reply(503, {"ok": False, "errorType": type(error).__name__})
         if path == "/health":
             return self._reply(200, {"ok": True, "service": "plugins",
                                     "protocol": 1,
@@ -78,6 +90,13 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         if path == "/mcp":
             result = self.service.mcp.handle(body)
             return self._reply(202 if result is None else 200, result)
+        if path == "/v1/schedule/tick":
+            if not isinstance(body, dict) or body.get("plugin") not in ("reminders", "news"):
+                return self._reply(400, {"ok": False, "error": "plugin 必须是 reminders 或 news"})
+            try:
+                return self._reply(200, self.service.schedule.tick(body["plugin"]))
+            except Exception as error:
+                return self._reply(503, {"ok": False, "errorType": type(error).__name__})
         if path == "/v1/memory/admin":
             if not isinstance(body, dict):
                 return self._reply(400, {"ok": False, "error": "管理参数必须是对象"})

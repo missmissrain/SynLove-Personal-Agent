@@ -43,6 +43,8 @@ class ServiceManager:
 
     def ensure_service(self, name):
         """name为业务服务名；托管服务独占启动，远端不可用直接报错。"""
+        if name in ("reminders", "digest"):
+            raise ValueError("提醒与新闻已归统一插件服务")
         cfg = self._service(name)
         if cfg["management"] == "disabled":
             raise RuntimeError(name + "服务已禁用")
@@ -74,9 +76,6 @@ class ServiceManager:
                     raise RuntimeError(name + "端口已有不匹配的服务；请检查身份或鉴权，不创建第二个实例")
             except OSError:
                 pass
-            if name in ("reminders", "digest"):
-                from microServices.LegacyServiceMigration import LegacyServiceMigration
-                LegacyServiceMigration(self.root, registry=self.registry).check()
             deadline = time.monotonic() + 30
             env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8",
                    "SYNLOVE_SERVICE_CONFIG": str(self.registry.path.resolve())}
@@ -104,7 +103,7 @@ class ServiceManager:
             else:
                 source = self.root
                 plugin_entry = None
-                if cfg.get("implementation") == "backend" and name in ("reminders", "digest", "video", "crawler"):
+                if cfg.get("implementation") == "backend" and name in ("video", "crawler"):
                     source = (self.root / cfg.get("backendRoot", "../backend-service/businessRuntime")).resolve()
                     backend_config = source / "config" / "serviceConfig.json"
                     if not backend_config.is_file():
@@ -180,7 +179,7 @@ class ServiceManager:
 
     def stop_managed_services(self):
         """无参数；并发关闭本机业务服务，保留远程服务和核心管理API，任一失败明确抛错。"""
-        names = ("plugins", "reminders", "digest", "video", "session", "coding", "crawler")
+        names = ("plugins", "video", "session", "coding", "crawler")
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(names)) as pool:
             results = list(pool.map(self.stop_service, names))
         return dict(zip(names, results))

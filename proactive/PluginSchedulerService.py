@@ -21,12 +21,14 @@ class PluginSchedulerService:
     def tick(self, name, timeout=None):
         """name 为插件端点，timeout 覆盖配置超时；提交一次并返回接收状态。"""
         try:
-            cfg = (self.registry or ServiceCatalog(root=self.root)).get_service(name)
+            cfg = (self.registry or ServiceCatalog(root=self.root)).get_service("plugins")
             if cfg['management'] == 'disabled':
                 return name, {'ok': True, 'state': 'skipped', 'reason': 'disabled'}
             if timeout is not None:
                 cfg = {**cfg, 'timeoutSeconds': timeout}
-            value = json.loads(ServiceTransport(cfg).request('POST', '/schedule/tick', b'{}'))
+            plugin = "news" if name == "digest" else name
+            value = json.loads(ServiceTransport(cfg).request(
+                'POST', '/v1/schedule/tick', json.dumps({'plugin': plugin}).encode('utf-8')))
             if not isinstance(value, dict) or value.get('ok') is not True:
                 raise RuntimeError('插件未接收调度')
             if isinstance(value.get('key'), str) and value['key']:

@@ -13,6 +13,7 @@ from unittest.mock import Mock, patch
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
 from pluginService.service.PluginRuntime import PluginRuntime
+from pluginService.service.PluginScheduleService import PluginScheduleService
 
 
 class PluginRuntimeTests(unittest.TestCase):
@@ -28,7 +29,7 @@ class PluginRuntimeTests(unittest.TestCase):
             (root / 'runtime').mkdir(parents=True)
             (root / 'runtime/migrationInProgress.json').write_text('{}', encoding='utf-8')
             with self.assertRaisesRegex(RuntimeError, '导入未完成'):
-                PluginRuntime.create_host('reminders', Mock(), root)
+                PluginRuntime.create_host('video', Mock(), root)
             self.assertFalse((root / 'runtime/microServices').exists())
 
     def test_failed_schedule_submission_keeps_same_day_retryable(self):
@@ -39,31 +40,33 @@ class PluginRuntimeTests(unittest.TestCase):
             config = root / 'services.json'
             config.write_text(json.dumps({'version': 1, 'services': {'digest': {
                 'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external', 'background': False}}}), encoding='utf-8')
-            host = PluginRuntime.create_host('digest', ServiceCatalog(config), root)
+            app = Mock()
+            app.invoke.return_value = {'content': [{'type': 'text', 'text': 'fixture'}]}
+            service = PluginScheduleService(root, app, ServiceCatalog(config))
             try:
-                store = NewsSchedule(root, host.state / 'schedule.sqlite')
+                store = NewsSchedule(root)
                 store.configure({'action': 'set', 'time': '00:00'}, None)
-                with patch.object(host, 'submit', side_effect=RuntimeError('fixture reject')):
-                    self.assertFalse(host.schedule_tick()['ok'])
+                with patch.object(service.pool, 'submit', side_effect=RuntimeError('fixture reject')):
+                    with self.assertRaisesRegex(RuntimeError, 'fixture reject'):
+                        service.tick('news')
                 key = store.claim_due()
                 self.assertIsNotNone(key)
-                with patch.object(host, 'submit', return_value={'state': 'running'}):
-                    value = host.schedule_tick()
+                value = service.tick('news')
                 self.assertTrue(value['ok'])
                 self.assertEqual(value['key'], key)
                 self.assertIsNone(store.claim_due())
             finally:
-                host.close()
+                service.close()
 
     def test_external_schedule_health_and_json_control_responses(self):
         """无参数；外部调度不开内部线程，大小JSON控制请求保留状态，探针失效如实返回。"""
         with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {'SYNLOVE_RUNTIME_TEST_KEY': 'fixture'}):
             root = Path(folder)
             config = root / 'services.json'
-            config.write_text(json.dumps({'version': 1, 'services': {'reminders': {
+            config.write_text(json.dumps({'version': 1, 'services': {'video': {
                 'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external', 'scheduler': 'external',
                 'apiKeyEnv': 'SYNLOVE_RUNTIME_TEST_KEY', 'background': True}}}), encoding='utf-8')
-            host = PluginRuntime.create_host('reminders', ServiceCatalog(config), root)
+            host = PluginRuntime.create_host('video', ServiceCatalog(config), root)
             thread = threading.Thread(target=host.serve, args=('127.0.0.1', 0), daemon=True)
             with patch.object(host, 'submit', return_value={'state': 'running'}) as submit:
                 thread.start()
@@ -74,16 +77,15 @@ class PluginRuntimeTests(unittest.TestCase):
                         time.sleep(.01)
                     self.assertIsNotNone(host.server)
                     client = JsonHttpClient('http://127.0.0.1:%d/v1' % host.server.server_port, token='fixture')
-                    for count in (1, 10000):
-                        for _ in range(8):
-                            self.assertTrue(client.request_json('POST', '/schedule/tick', {'padding': '欣' * count})['ok'])
-                    self.assertEqual(submit.call_count, 16)
-                    self.assertTrue(all(call.kwargs['internal'] for call in submit.call_args_list))
+                    with self.assertRaises(Exception):
+                        client.request_json('POST', '/schedule/tick', {'padding': '欣' * 10000})
+                    submit.assert_not_called()
                     with patch.object(host.readiness, 'check_ready', return_value=False):
                         value = client.request_json('GET', '/health')
                         self.assertFalse(value['ok'])
-                        self.assertEqual(value['service'], 'reminders')
-                    self.assertTrue(client.request_json('GET', '/health')['ok'])
+                    self.assertEqual(value['service'], 'video')
+                    with patch.object(host.readiness, 'check_ready', return_value=True):
+                        self.assertTrue(client.request_json('GET', '/health')['ok'])
                     self.assertTrue(client.request_json('POST', '/shutdown', {'padding': '欣' * 10000})['ok'])
                 finally:
                     if host.server:

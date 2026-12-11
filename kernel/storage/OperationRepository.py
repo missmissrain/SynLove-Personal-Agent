@@ -46,6 +46,10 @@ class OperationRepository(Repository):
         self.execute("UPDATE operations SET state=?,result=? WHERE id=?",
                      (state, json.dumps(result, ensure_ascii=False), key))
 
+    def abort_unsubmitted(self, key):
+        """key 为尚未进入执行池的请求 ID；仅在提交失败时撤销占位，以便同日重试。"""
+        self.execute("DELETE FROM operations WHERE id=? AND state='running'", (key,))
+
     def get(self, key):
         """key 为请求 ID；返回状态和结果，缺失返回 None。"""
         rows = self.query("SELECT state,result FROM operations WHERE id=?", (key,))

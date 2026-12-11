@@ -13,6 +13,7 @@ from pluginService.service.PluginHttpHandler import PluginHttpHandler
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.plugins.memory.MemoryAdminService import MemoryAdminService
 from pluginService.service.mcp.PluginMcp import PluginMcp
+from pluginService.service.PluginScheduleService import PluginScheduleService
 
 
 class PluginService:
@@ -22,15 +23,28 @@ class PluginService:
         """root 为项目根；host/port 可覆盖监听配置，0 为随机端口。"""
         if host is not None and host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
-        self.app = PluginServiceApp(Path(root) / "pluginService")
+        registry = None
         try:
-            cfg = ServiceCatalog(root=root).get_service("plugins")
+            registry = ServiceCatalog(root=root)
+            cfg = registry.get_service("plugins")
         except FileNotFoundError:
             if port is None:
                 raise
             cfg = {}
+        roots = {}
+        configs = {}
+        if registry is not None:
+            for name, old in (("reminders", "reminders"), ("news", "digest")):
+                entry = registry.get_service(old)
+                configs[name] = entry
+                if entry.get("implementation") == "backend":
+                    roots[name] = (Path(root) / entry.get("backendRoot", "../backend-service/businessRuntime")).resolve()
+        self.app = PluginServiceApp(Path(root) / "pluginService", data_roots=roots, data_configs=configs)
         if cfg.get("management") == "disabled":
             raise RuntimeError("插件服务已禁用")
+        if registry is not None and cfg.get("management") == "managed":
+            from microServices.LegacyServiceMigration import LegacyServiceMigration
+            LegacyServiceMigration(root, registry=registry).check()
         self.host = host or cfg.get("host", "127.0.0.1")
         if self.host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
@@ -39,6 +53,7 @@ class PluginService:
         self.memory_admin = None
         self.memory_admin_lock = threading.Lock()
         self.mcp = PluginMcp(self.app)
+        self.schedule = PluginScheduleService(root, self.app, registry)
         self.server = None
 
     def admin_memory(self, body):
@@ -54,7 +69,11 @@ class PluginService:
             (self.host, self.port), partial(PluginHttpHandler, service=self))
         server.daemon_threads = True
         self.server = server
-        server.serve_forever()
+        try:
+            server.serve_forever()
+        finally:
+            self.schedule.close()
+            server.server_close()
 
     @staticmethod
     def run():

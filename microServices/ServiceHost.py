@@ -16,7 +16,7 @@ from kernel.transport.HttpJson import split_url
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from microServices.ArtifactStore import ArtifactStore
 from microServices.McpAdapter import McpAdapter
-from microServices.OperationStore import OperationStore
+from kernel.storage.OperationRepository import OperationRepository
 from kernel.process.ServiceLease import ServiceLease
 from kernel.transport.ServiceTransport import ServiceTransport
 from microServices.BoundedHttpServer import BoundedHttpServer
@@ -25,7 +25,7 @@ from microServices.BoundedHttpServer import BoundedHttpServer
 class ServiceHost:
     """每进程一个业务服务，一个状态目录和一个串行执行槽；HTTP查询不等待长任务。"""
 
-    SERVICES = ("core", "reminders", "digest", "video", "coding", "crawler")
+    SERVICES = ("core", "video", "coding", "crawler")
 
     def __init__(self, name, registry, root=ROOT, worker_env=None, readiness=None, crawler_default=None):
         """name/registry为服务及配置，root为数据根；worker_env为所属路径绑定，readiness为探针，crawler_default为兼容默认模式。"""
@@ -40,7 +40,7 @@ class ServiceHost:
                       else self.root / "runtime" / "microServices" / name).resolve()
         self.lease = ServiceLease(self.state / "service.lock").acquire()
         try:
-            self.store = OperationStore(self.state / "operations.sqlite")
+            self.store = OperationRepository(self.state / "operations.sqlite")
             self.files = ArtifactStore(self.state / "files")
         except BaseException:
             self.lease.close()
@@ -55,10 +55,6 @@ class ServiceHost:
         self.key = os.environ.get(self.cfg.get("apiKeyEnv", ""), "")
         self.catalog_lock = threading.Lock()
         self.catalog = None
-        self.snapshot_lock = threading.Lock()
-        self.snapshot_at = 0
-        self.snapshot_data = None
-        self.database_lease = None
         self.terminal_runtime = None
         if name == "core":
             from coreService.CoreSettingsStore import CoreSettingsStore
@@ -66,16 +62,6 @@ class ServiceHost:
             self.settings = CoreSettingsStore(self.root)
             self.personas = PersonaStore(self.root)
             self._ensure_terminal_runtime()
-        if name in ("reminders", "digest"):
-            env = self.worker_environment()
-            key = "SYNLOVE_" + name.upper() + "_DB"
-            fallback = self.root / "runtime" / ("reminders.db" if name == "reminders" else "newsDigest.db")
-            database = Path(env.get(key) or os.environ.get(key) or fallback).resolve()
-            try:
-                self.database_lease = ServiceLease(Path(str(database) + ".api.lock")).acquire()
-            except BaseException:
-                self.close()
-                raise
 
     def _ensure_terminal_runtime(self):
         """无参数；core 可选托管设备管理。端口已被独立终端服务占用时只记录，不中断核心服务。"""
@@ -99,13 +85,6 @@ class ServiceHost:
     def worker_environment(self):
         """无参数；统一业务执行与只读API的服务端路径，避免读写落到不同数据库。"""
         env = {"SYNLOVE_SERVICE_DATA_DIR": str(self.state), "SYNLOVE_SERVICE_CONFIG": self.config_path}
-        if self.cfg.get("databasePath") and self.name in ("reminders", "digest"):
-            env["SYNLOVE_" + self.name.upper() + "_DB"] = str((self.root / self.cfg["databasePath"]).resolve())
-        if self.name == "digest":
-            env["SYNLOVE_DIGEST_LOG"] = str(self.state / "digest.log")
-        if self.cfg.get("businessConfigPath") and self.name in ("reminders", "digest"):
-            env["SYNLOVE_" + self.name.upper() + "_CONFIG"] = str(
-                (self.root / self.cfg["businessConfigPath"]).resolve())
         if self.name == "video" and self.cfg.get("workDir"):
             env["SYNLOVE_VIDEO_WORK_DIR"] = str((self.root / self.cfg["workDir"]).resolve())
         return {**env, **self.worker_env}
@@ -119,19 +98,6 @@ class ServiceHost:
             receipt = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
             value['migrationId'] = receipt.get('migrationId')
         return value
-
-    def business_snapshot(self):
-        """无参数；同一时刻仅一次只读查询，缓存2秒，不能修改日程或触发推送。"""
-        if self.name not in ("reminders", "digest"):
-            raise ValueError("该服务没有业务快照")
-        with self.snapshot_lock:
-            if self.snapshot_data is None or time.monotonic() - self.snapshot_at > 2:
-                result = McpAdapter(self.worker_root, self.name, 10, self.worker_environment()).call(
-                    {"id": 0, "method": "service/snapshot"})
-                value = result["result"]
-                self.snapshot_data = {"service": self.name, "protocol": 1, **value}
-                self.snapshot_at = time.monotonic()
-            return self.snapshot_data
 
     def query_tasks(self, query):
         """query 为已解析查询参数；Core 只读接口返回固定任务查询结果，不接受数据库路径或 SQL。"""
@@ -191,7 +157,7 @@ class ServiceHost:
         key, message = payload.get("requestId"), payload.get("message")
         if not isinstance(key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", key):
             raise ValueError("requestId格式错误")
-        allowed = ("tools/list", "tools/call", "service/tick", "service/admin") if internal else ("tools/list", "tools/call")
+        allowed = ("tools/list", "tools/call", "service/admin") if internal else ("tools/list", "tools/call")
         if not isinstance(message, dict) or message.get("method") not in allowed:
             raise ValueError("只允许tools/list和tools/call")
         params = message.get("params", {})
@@ -305,26 +271,6 @@ class ServiceHost:
         finally:
             self.close()
 
-    def schedule_tick(self):
-        """无参数；领取到期提醒或当日日报，供迁移期内部循环与外部调度者共用。"""
-        from pluginService.plugins.news.NewsSchedule import NewsSchedule
-        schedule = NewsSchedule(self.root, self.state / "schedule.sqlite") if self.name == "digest" else None
-        try:
-            if self.slot.locked():
-                return {'ok': True, 'skipped': 'busy'}
-            key = schedule.claim_due() if schedule else 'reminder-tick-' + str(int(time.time() // 30))
-            if not key:
-                return {'ok': True, 'skipped': 'notDue'}
-            message = {'jsonrpc': '2.0', 'id': key, 'method': 'tools/call' if schedule else 'service/tick'}
-            if schedule:
-                message['params'] = {'name': 'digest_run', 'arguments': {}}
-            self.submit({'requestId': key, 'message': message}, internal=True)
-            if schedule:
-                schedule.confirm_enqueued(key)
-            return {'ok': True, 'key': key}
-        except Exception as error:
-            return {'ok': False, 'error': type(error).__name__}
-
     def close(self):
         """无参数；先阻止新调度，再停止业务子进程并等待执行池退出，最后释放独占锁。"""
         self.closed.set()
@@ -336,8 +282,6 @@ class ServiceHost:
         self.pool.shutdown(wait=True, cancel_futures=True)
         if self.server:
             self.server.server_close()
-        if self.database_lease:
-            self.database_lease.close()
         self.lease.close()
 
 
@@ -350,9 +294,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     registry = ServiceCatalog(args.config)
     cfg = registry.get_service(args.service)
-    if args.service in ("reminders", "digest"):
-        from microServices.LegacyServiceMigration import LegacyServiceMigration
-        LegacyServiceMigration(ROOT, registry=registry).check()
     service = ServiceHost(args.service, registry)
     import signal
     def stop_service(signum, frame):

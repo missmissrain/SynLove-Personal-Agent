@@ -29,7 +29,7 @@ from .store.NewsStore import NewsStore
 from .filter.GemmaFilter import GemmaFilter
 from channels.NotificationPublisher import NotificationPublisher
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(os.environ.get("SYNLOVE_NEWS_DATA_ROOT") or Path(__file__).resolve().parents[3])
 
 LOG_PATH = Path(os.environ.get("SYNLOVE_DIGEST_LOG") or ROOT / "runtime" / "news-digest.log")
 

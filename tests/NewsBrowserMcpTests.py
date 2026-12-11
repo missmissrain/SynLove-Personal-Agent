@@ -61,9 +61,8 @@ class NewsBrowserMcpTests(unittest.TestCase):
         render.assert_called_once_with('https://example.com')
         self.assertFalse((self.root / 'runtime').exists())
         self.assertEqual(ServiceCatalog(root=self.root).get_service('plugins')['management'], 'external')
-        default = PluginService(Path(__file__).resolve().parents[1])
-        self.assertEqual(default.port, self.service.server.server_port)
-        self.assertEqual(default.host, '127.0.0.1')
+        self.assertEqual(self.service.port, 0)
+        self.assertEqual(self.service.host, '127.0.0.1')
 
     def test_renderer_failure_is_not_empty_success(self):
         """无参数；公共MCP的业务失败必须传播，不能返回空列表假装没有新闻。"""

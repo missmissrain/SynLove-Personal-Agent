@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from microServices.McpAdapter import McpAdapter
-from microServices.McpWorker import McpWorker
+from pluginService.service.PluginServiceApp import PluginServiceApp
+from pluginService.service.mcp.PluginMcp import PluginMcp
 from pluginService.plugins.news.NewsSchedule import NewsSchedule
 from pluginService.plugins.news.Plugin import Plugin
 from pluginService.plugins.news.store.NewsStore import NewsStore
@@ -32,9 +32,10 @@ class FakeExecutor:
         """无参数；创建调用记录。"""
         self.commands = []
 
-    def run(self, command, cwd=None, timeout=None):
-        """记录命令与超时，不创建外部进程。"""
+    def run(self, command, cwd=None, env=None, timeout=None):
+        """记录命令、数据根环境与超时，不创建外部进程。"""
         self.commands.append((command, cwd, timeout))
+        assert env["SYNLOVE_NEWS_DATA_ROOT"] == str(cwd)
         return FakeResult()
 
 
@@ -53,27 +54,27 @@ class NewsPluginTests(unittest.TestCase):
             self.assertIn("--dry-run", executor.commands[0][0])
             self.assertIn("pluginService.plugins.news.RunDigest", executor.commands[0][0])
 
-    def test_digest_alias_and_shared_mcp_use_same_schedule(self):
-        """无参数；旧名写入日程和关注配置，新名读同一份数据，错误请求不覆盖。"""
+    def test_shared_mcp_uses_one_news_schedule(self):
+        """无参数；公共 MCP 写入日程和关注配置，同一工具读回，错误请求不覆盖。"""
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "news.json"
             path.write_text('{"untouched":true}', encoding="utf-8")
             env = {"SYNLOVE_SERVICE_DATA_DIR": temp, "SYNLOVE_DIGEST_CONFIG": str(path)}
             with patch.dict(os.environ, env):
-                legacy, current = McpWorker("digest"), McpWorker("news")
+                current = PluginMcp(PluginServiceApp(Path(__file__).resolve().parents[1] / 'pluginService'))
                 request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
-                names = {tool["name"] for tool in legacy.handle(request)["result"]["tools"]}
-                self.assertEqual(names, {"digest_run", "digest_schedule"})
+                names = {tool["name"] for tool in current.handle(request, allowed_plugin='news')["result"]["tools"]}
+                self.assertEqual(names, {"news_run", "news_schedule"})
                 request["method"] = "tools/call"
-                request["params"] = {"name": "digest_schedule", "arguments": {
+                request["params"] = {"name": "news_schedule", "arguments": {
                     "action": "set", "time": "09:15", "interest": "测试关注方向"}}
-                result = legacy.handle(request)["result"]
+                result = current.handle(request, allowed_plugin='news')["result"]
                 self.assertFalse(result.get("isError", False), result)
                 request["params"] = {"name": "news_schedule", "arguments": {"action": "get"}}
-                result = json.loads(current.handle(request)["result"]["content"][0]["text"])
+                result = json.loads(current.handle(request, allowed_plugin='news')["result"]["content"][0]["text"])
                 self.assertEqual((result["time"], result["enabled"]), ("09:15", True))
                 request["params"]["arguments"] = {"action": "set", "maxItems": 9}
-                self.assertIn("error", current.handle(request))
+                self.assertIn("error", current.handle(request, allowed_plugin='news'))
                 self.assertEqual(json.loads(path.read_text(encoding="utf-8")),
                                  {"untouched": True, "interest": "测试关注方向"})
 
@@ -84,7 +85,7 @@ class NewsPluginTests(unittest.TestCase):
                 Plugin(temp, FakeExecutor()).handle("unknown", {})
 
     def test_worker_snapshot_reads_metadata_without_creating_missing_databases(self):
-        """无参数；真实 Worker 在缺库时不建库，有库时只返回有限元数据。"""
+        """无参数；统一插件快照在缺库时不建库，有库时只返回有限元数据。"""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(__file__).resolve().parents[1]
             folder = Path(temp) / "新闻 #归档"
@@ -92,10 +93,9 @@ class NewsPluginTests(unittest.TestCase):
             environment = {"SYNLOVE_SERVICE_DATA_DIR": str(folder), "SYNLOVE_DIGEST_DB": str(path)}
 
             def snapshot():
-                """无参数；从独立业务 Worker 读取内部快照。"""
-                return McpAdapter(root, "digest", 15, environment).call({
-                    "id": 1, "method": "service/snapshot",
-                })["result"]
+                """无参数；从唯一新闻插件读取同一业务根的只读快照。"""
+                with patch.dict(os.environ, environment):
+                    return Plugin(root).handle("snapshot", {})
 
             self.assertEqual(snapshot(), {"events": [], "schedule": None})
             self.assertFalse(folder.exists())

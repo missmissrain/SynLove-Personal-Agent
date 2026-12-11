@@ -60,10 +60,6 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 data = self.rfile.read(size)
                 if len(data) != size:
                     raise ValueError('请求提前断开')
-            if self.command == "POST" and route.path == "/v1/schedule/tick":
-                if service.name not in ("reminders", "digest"):
-                    return self.send_json(404, {"error": "unknown route"})
-                return self.send_json(200, service.schedule_tick())
             if self.command == "GET" and route.path == "/v1/core-status" and service.name == "core":
                 import socket
                 core = service.registry.get_service("core")
@@ -102,8 +98,6 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 return self.send_json(200, service.health())
             if self.command == "GET" and route.path == "/v1/tools":
                 return self.send_json(200, service.tool_catalog())
-            if self.command == "GET" and route.path == "/v1/snapshot":
-                return self.send_json(200, service.business_snapshot())
             if self.command == "GET" and route.path.startswith("/v1/operations/"):
                 result = service.store.get(route.path.rsplit("/", 1)[1])
                 return self.send_json(200 if result else 404, result or {"error": "not found"})

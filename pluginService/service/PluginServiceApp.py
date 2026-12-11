@@ -18,12 +18,14 @@ class PluginServiceApp:
 
     LEGACY_NAMES = {"crawl": "crawler", "windows": "windows"}
 
-    def __init__(self, root, loader=None, settings=None):
-        """root 为插件服务根；loader 和 settings 可注入，默认读取部署配置。"""
+    def __init__(self, root, loader=None, settings=None, data_roots=None, data_configs=None):
+        """root 为插件源码根；loader/settings 可注入；data_roots/data_configs 绑定业务数据。"""
         self.root = Path(root).resolve()
         self.loader = loader or PluginLoader(self.root)
         self._loaded = {}
         self._load_lock = RLock()
+        self.data_roots = {name: Path(path).resolve() for name, path in (data_roots or {}).items()}
+        self.data_configs = data_configs or {}
         path = self.root.parent / "config/plugins.json"
         if settings is None:
             settings = json.loads(path.read_text("utf-8-sig")) if path.is_file() else {}
@@ -67,6 +69,9 @@ class PluginServiceApp:
         with self._load_lock:
             if manifest.name not in self._loaded:
                 directory = self.loader.plugins_dir / manifest.name
+                config = {**self.overrides.get(manifest.name, {}),
+                          **self.data_configs.get(manifest.name, {})}
                 self._loaded[manifest.name] = PluginModule(
-                    manifest, directory, self.root.parent, self.overrides.get(manifest.name)).load()
+                    manifest, directory, self.data_roots.get(manifest.name, self.root.parent),
+                    config).load()
             return self._loaded[manifest.name]

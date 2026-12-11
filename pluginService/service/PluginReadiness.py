@@ -1,16 +1,12 @@
 """后台功能依赖探活。参数root/name/registry为部署根、功能及服务表；只探协议，不跑推理或发送消息。"""
 
 import importlib.util
-import json
-import os
 import shutil
 import time
 import threading
 from pathlib import Path
 from kernel.transport.ServiceTransport import ServiceTransport
 from kernel.transport.HttpJson import split_url
-from kernel.transport.McpHttpClient import McpHttpClient
-from services.ServiceCredential import ServiceCredential
 from pluginService.plugins.crawler.BrowserRuntime import BrowserRuntime
 
 
@@ -47,38 +43,13 @@ class PluginReadiness:
         with self.lock:
             return self.check_dependencies()
 
-    def check_browser_mcp(self, settings=None):
-        """settings为浏览器业务配置；确认配置、公共工具及浏览器可用，不抓取网页。"""
-        cfg = self.registry.get_service("plugins")
-        if cfg.get("management") == "disabled":
-            raise RuntimeError("插件服务已禁用")
-        client = McpHttpClient(cfg["baseURL"].rstrip("/") + "/mcp",
-            token=ServiceCredential.resolve_key(cfg), timeout=min(cfg["timeoutSeconds"], 5))
-        from pluginService.plugins.news.sources.BrowserSource import BrowserSource
-        BrowserSource(self.root, settings, client=client)
-        if not any(row.get("name") == "crawler_render" for row in client.tools()):
-            raise RuntimeError("插件服务未提供crawler_render")
-        self.check_endpoint("plugins", "/health/crawler", "plugins")
-
     def check_dependencies(self):
         """无参数；在探活互斥锁内刷新依赖状态，繁忙不是不可用。"""
         if self.result is not None and time.monotonic() - self.at < 15:
             return self.result
         try:
-            if self.name in ("digest", "crawler", "video"):
+            if self.name in ("crawler", "video"):
                 self.check_endpoint("llm", "/models")
-            if self.name == "digest":
-                cfg = self.registry.get_service("rsshub")
-                ServiceTransport({**cfg, "timeoutSeconds": 3}).request("GET", "/healthz", limit=65536)
-                own = self.registry.get_service("digest")
-                config = self.root / (own.get("businessConfigPath") or os.environ.get("SYNLOVE_DIGEST_CONFIG")
-                                       or "newsDigest/config/newsDigest.json")
-                if not config.is_file():
-                    raise RuntimeError("爬虫中心未配置")
-                business = json.loads(config.read_text(encoding="utf-8-sig"))
-                sources = business.get("sources", [])
-                if any(row.get("type") != "rsshub" for row in sources):
-                    self.check_browser_mcp(business.get("browser"))
             if self.name == "crawler":
                 self.check_browser()
             if self.name == "video":

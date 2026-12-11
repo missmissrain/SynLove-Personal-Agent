@@ -29,13 +29,18 @@ from microServices.McpAdapter import McpAdapter
 from pluginService.plugins.video.report.ReportBundle import ReportBundle
 from microServices.ArtifactStore import ArtifactStore
 from pluginService.plugins.news.NewsSchedule import NewsSchedule
-from microServices.OperationStore import OperationStore
+from kernel.storage.OperationRepository import OperationRepository
 from microServices.LegacyServiceMigration import LegacyServiceMigration
 from microServices.ServiceHost import ServiceHost
 from microServices.ServiceManager import ServiceManager
 from kernel.process.ServiceLease import ServiceLease
 from kernel.transport.ServiceTransport import ServiceTransport
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.transport.HttpJson import JsonHttpClient
+from pluginService.service.PluginServiceApp import PluginServiceApp
+from pluginService.service.PluginHttpHandler import PluginHttpHandler
+from pluginService.service.mcp.PluginMcp import PluginMcp
+from functools import partial
 
 
 class MicroServiceStressTests(unittest.TestCase):
@@ -76,9 +81,21 @@ class MicroServiceStressTests(unittest.TestCase):
                "baseURL": "http://127.0.0.1:" + str(host.server.server_address[1]) + "/v1"}
         return host, ServiceTransport(cfg)
 
+    def start_plugins(self, configs=None):
+        """configs 为业务数据绑定；启动真实统一插件 HTTP，并由测试清理监听。"""
+        app = PluginServiceApp(ROOT / 'pluginService', data_roots={
+            'reminders': self.root, 'news': self.root}, data_configs=configs)
+        service = types.SimpleNamespace(token='', app=app, mcp=PluginMcp(app))
+        server = ThreadingHTTPServer(('127.0.0.1', 0), partial(PluginHttpHandler, service=service))
+        service.server = server
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.hosts.append((service, thread))
+        return app, JsonHttpClient('http://127.0.0.1:' + str(server.server_port))
+
     def test_all_actual_worker_tool_discovery(self):
         """无参数；真实 Worker 均可列出工具，无任何工具执行或模型调用。"""
-        counts = {"reminders": 3, "digest": 2, "video": 1, "coding": 2, "crawler": 4}
+        counts = {"video": 1, "coding": 2, "crawler": 4}
         for name, count in counts.items():
             with self.subTest(name=name):
                 result = McpAdapter(ROOT, name, 15, {
@@ -134,20 +151,19 @@ class MicroServiceStressTests(unittest.TestCase):
             host.slot.release()
 
     def test_actual_digest_schedule_over_api(self):
-        """无参数；经真实HTTP→Worker设置/查询/停用日程，不能生成Windows计划任务。"""
-        host, client = self.start_host("digest")
+        """无参数；经统一插件 HTTP 设置、查询和停用日程，不生成 Windows 计划任务。"""
+        app, client = self.start_plugins()
         def schedule(action):
-            """action为仅修改独立服务SQLite的调度操作。"""
-            return client.call({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                                "params": {"name": "digest_schedule",
-                                           "arguments": {"action": action, "time": "09:15"}}})
+            """action 为新闻日程操作；通过真实插件 HTTP 修改所属 SQLite。"""
+            return client.request_json('POST', '/mcp', {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": "news_schedule", "arguments": {"action": action, "time": "09:15"}}})
         first = schedule("set")
         self.assertFalse(first["result"].get("isError", False))
         state = json.loads(schedule("get")["result"]["content"][0]["text"])
         self.assertEqual(state["time"], "09:15")
         self.assertTrue(state["enabled"])
         self.assertFalse(json.loads(schedule("disable")["result"]["content"][0]["text"])["enabled"])
-        self.assertTrue((host.state / "schedule.sqlite").is_file())
+        self.assertTrue((self.root / "runtime/microServices/digest/schedule.sqlite").is_file())
 
     def test_schedule_submission_failure_does_not_consume_day(self):
         """无参数；调度入队前失败可再次领取，相同日期确认后不再领取。"""
@@ -161,16 +177,22 @@ class MicroServiceStressTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "本机缺少 Node")
     def test_dashboard_reads_real_owner_snapshots(self):
-        """无参数；Node 调度页从真实 HTTP 与 Worker 取得任务，禁用所有真实调度。"""
+        """无参数；Node 调度页从统一插件 HTTP 和真实所属库取得快照，禁用真实调度。"""
         from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
-        servers = {name: self.start_host(name) for name in ("reminders", "digest")}
-        ReminderRepository(servers["reminders"][0].cfg["databasePath"]).add(
+        from pluginService.service.PluginServiceApp import PluginServiceApp
+        from pluginService.service.PluginHttpHandler import PluginHttpHandler
+        from functools import partial
+        ReminderRepository(self.root / "runtime/reminders.db").add(
             "测试提醒", "2036-12-01 12:00:00", "12:00", "2026-12-01 00:00:00")
-        digest_host = servers["digest"][0]
-        NewsSchedule(self.root, digest_host.state / "schedule.sqlite").configure(
-            {"action": "set", "time": "08:55"}, None)
+        NewsSchedule(self.root).configure({"action": "set", "time": "08:55"}, None)
+        app = PluginServiceApp(ROOT / "pluginService", data_roots={"reminders": self.root, "news": self.root})
+        service = types.SimpleNamespace(token="", app=app)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(PluginHttpHandler, service=service))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
         config = self.root / "services.json"
-        config.write_text(json.dumps({"services": {name: client.cfg for name, (_, client) in servers.items()}}),
+        config.write_text(json.dumps({"services": {"plugins": {
+            "baseURL": "http://127.0.0.1:" + str(server.server_port)}}}),
                           encoding="utf-8")
         code = """
           import { DashboardStore } from './console/dashboard/DashboardStore.mjs';
@@ -179,8 +201,13 @@ class MicroServiceStressTests(unittest.TestCase):
             env: { ...process.env, SYNLOVE_SERVICE_CONFIG: process.argv[2] } });
           console.log(JSON.stringify(await store.snapshot()));
         """
-        reply = subprocess.run([shutil.which("node"), "--input-type=module", "-e", code,
-                                str(self.root), str(config)], cwd=ROOT, capture_output=True, timeout=25)
+        try:
+            reply = subprocess.run([shutil.which("node"), "--input-type=module", "-e", code,
+                                    str(self.root), str(config)], cwd=ROOT, capture_output=True, timeout=25)
+        finally:
+            server.shutdown()
+            thread.join(5)
+            server.server_close()
         self.assertEqual(reply.returncode, 0, reply.stderr.decode("utf-8", "replace"))
         data = json.loads(reply.stdout)
         self.assertEqual(data["reminderTotal"], 1)
@@ -381,7 +408,7 @@ class MicroServiceStressTests(unittest.TestCase):
 
     def test_expired_result_keeps_idempotency_tombstone(self):
         """无参数；正文过期后仍保留写操作ID，不会重新执行历史任务。"""
-        store = OperationStore(self.root / "operations.sqlite")
+        store = OperationRepository(self.root / "operations.sqlite")
         message = {"method": "tools/call"}
         store.begin("old", message)
         store.finish("old", {"result": {"content": []}})
@@ -447,25 +474,22 @@ class MicroServiceStressTests(unittest.TestCase):
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            host, client = self.start_host("digest")
-            config = Path(host.config_path)
-            settings = json.loads(config.read_text())
+            config = self.root / 'services.json'
             base = "http://127.0.0.1:" + str(server.server_port)
-            settings["services"]["llm"] = {"baseURL": base + "/v1", "management": "external",
-                                           "model": "isolated-fake", "timeoutSeconds": 10}
-            settings["services"]["rsshub"] = {"baseURL": base, "management": "external",
-                                              "timeoutSeconds": 10}
             business = self.root / "news.json"
             business.write_text(json.dumps({"enabled": True, "interest": "隔离测试",
                 "hot": {"enabled": False}, "sources": [
                     {"type": "rsshub", "name": "fake", "path": "/fake-feed", "limit": 2}],
                 "push": {"channel": "qq", "userOpenid": "fake-never-send"}}))
             extra = {"businessConfigPath": str(business), "databasePath": str(self.root / "news.sqlite")}
-            settings["services"]["digest"].update(extra)
-            host.cfg.update(extra)
-            config.write_text(json.dumps(settings))
-            result = client.call({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                "params": {"name": "digest_run", "arguments": {"dry_run": True}}})
+            config.write_text(json.dumps({"version": 1, "services": {
+                "llm": {"baseURL": base + "/v1", "management": "external",
+                        "model": "isolated-fake", "timeoutSeconds": 10},
+                "rsshub": {"baseURL": base, "management": "external", "timeoutSeconds": 10}}}))
+            with patch.dict(os.environ, {'SYNLOVE_SERVICE_CONFIG': str(config)}):
+                _, client = self.start_plugins({'news': extra})
+                result = client.request_json('POST', '/mcp', {"jsonrpc": "2.0", "id": 1,
+                    "method": "tools/call", "params": {"name": "news_run", "arguments": {"dry_run": True}}})
             self.assertFalse(result["result"].get("isError", False), result)
             self.assertIn("--dry-run", result["result"]["content"][0]["text"])
             self.assertTrue((self.root / "news.sqlite").is_file())
@@ -531,21 +555,16 @@ class MicroServiceStressTests(unittest.TestCase):
         self.assertTrue(json.loads(client.request("GET", "/health"))["ok"])
 
     def test_same_database_cannot_have_two_service_owners(self):
-        """无参数；即便换状态目录，同一提醒数据库仍只有一个服务进程能拥有写入权。"""
-        config = self.root / "database-owner.json"
-        settings = {"version": 1, "services": {"reminders": {
-            "baseURL": "http://127.0.0.1:1/v1", "management": "external",
-            "background": False, "dataDir": str(self.root / "first"),
-            "databasePath": str(self.root / "same.sqlite")}}}
-        config.write_text(json.dumps(settings))
-        first = ServiceHost("reminders", ServiceCatalog(config))
+        """无参数；统一插件调度在同一部署根只允许一个进程拥有操作库。"""
+        from pluginService.service.PluginScheduleService import PluginScheduleService
+        first = PluginScheduleService(self.root, Mock())
         try:
-            settings["services"]["reminders"]["dataDir"] = str(self.root / "second")
-            config.write_text(json.dumps(settings))
             with self.assertRaises(RuntimeError):
-                ServiceHost("reminders", ServiceCatalog(config))
+                PluginScheduleService(self.root, Mock())
         finally:
             first.close()
+        second = PluginScheduleService(self.root, Mock())
+        second.close()
 
     @unittest.skipUnless(os.name == "nt", "旧schtasks编码迁移仅适用于Windows")
     def test_legacy_xml_codepage_is_decoded_without_corruption(self):

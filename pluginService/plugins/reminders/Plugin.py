@@ -14,11 +14,13 @@ from pluginService.plugins.reminders.ReminderScheduler import ReminderScheduler
 class Plugin:
     """提醒规则唯一实现；不在本类启动轮询或直接发送消息。"""
 
-    def __init__(self, root=None, repo=None, clock=None):
-        """root 为项目根；repo 为所属仓储；clock 返回本地时间戳，默认系统时钟。"""
+    def __init__(self, root=None, repo=None, clock=None, config=None):
+        """root 为数据根；repo/clock 可注入；config 为目录登记的所属库路径。"""
         root = Path(root) if root else Path(__file__).resolve().parents[3]
-        self.repo = repo or ReminderRepository(os.environ.get("SYNLOVE_REMINDERS_DB")
-                                              or root / "runtime" / "reminders.db")
+        path = (config or {}).get("databasePath") or os.environ.get("SYNLOVE_REMINDERS_DB") \
+            or root / "runtime" / "reminders.db"
+        path = Path(path)
+        self.repo = repo or ReminderRepository(path if path.is_absolute() else root / path)
         self.clock = clock or time.time
 
     def capabilities(self):

@@ -16,7 +16,6 @@ from pluginService.plugins.reminders.ReminderRepository import ReminderRepositor
 from pluginService.plugins.reminders.ReminderScheduler import ReminderScheduler
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
-from microServices.McpWorker import McpWorker
 from pluginService.plugins.reminders.ReminderTick import ReminderTick
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,16 +41,19 @@ class ReminderPluginTests(unittest.TestCase):
         self.temp.cleanup()
 
     def call(self, name, args):
-        """name/args 为工具名和参数；通过真实 Worker 公共 MCP 调用。"""
-        return McpWorker("reminders").handle({"id": 1, "method": "tools/call",
-                                             "params": {"name": name, "arguments": args}})
+        """name/args 为工具名和参数；通过唯一插件应用的公共 MCP 调用。"""
+        return PluginMcp(PluginServiceApp(ROOT / 'pluginService')).handle({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": name, "arguments": args}}, allowed_plugin="reminders")
 
     def test_discovery_does_not_create_database(self):
         """无参数；发现和空库快照不能创建库或暴露别的插件。"""
-        result = McpWorker("reminders").handle({"id": 1, "method": "tools/list"})
+        app = PluginServiceApp(ROOT / 'pluginService')
+        result = PluginMcp(app).handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                                       allowed_plugin="reminders")
         self.assertEqual({item["name"] for item in result["result"]["tools"]},
                          {"remind_add", "remind_list", "remind_delete"})
-        self.assertEqual(McpWorker("reminders").handle({"method": "service/snapshot"})["result"],
+        self.assertEqual(app.invoke("reminders", "snapshot", {}),
                          {"total": 0, "rows": [], "events": []})
         self.assertFalse(self.path.exists())
 
@@ -60,7 +62,7 @@ class ReminderPluginTests(unittest.TestCase):
         result = self.call("remind_add", {"text": "只在测试库", "at": "2099-01-01 12:00"})
         self.assertIn("已创建提醒 #1", result["result"]["content"][0]["text"])
         self.assertIn("只在测试库", self.call("remind_list", {})["result"]["content"][0]["text"])
-        snap = McpWorker("reminders").handle({"method": "service/snapshot"})["result"]
+        snap = PluginServiceApp(ROOT / 'pluginService').invoke("reminders", "snapshot", {})
         self.assertEqual(snap["total"], 1)
         self.assertEqual(snap["rows"][0]["id"], 1)
         self.assertIn("已删除", self.call("remind_delete", {"id": 1})["result"]["content"][0]["text"])

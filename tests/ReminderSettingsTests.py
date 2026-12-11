@@ -26,15 +26,15 @@ class ReminderSettingsTests(unittest.TestCase):
             old.write_text(json.dumps({'push': {'enabled': True}}), encoding='utf-8')
             self.assertEqual(migrate.ensure_config().read_bytes(), before)
             app = Mock()
-            app._plugin.return_value.fire_due.return_value = 3
+            app.plugin.return_value.fire_due.return_value = 3
             with patch.dict(os.environ, {'SYNLOVE_REMINDERS_CONFIG': str(config)}):
                 tick = ReminderTick(root, app=app)
                 self.assertEqual(tick.fire_due(), 0)
-                app._plugin.assert_not_called()
+                app.plugin.assert_not_called()
                 old.unlink()
                 config.write_text(json.dumps({'push': {'enabled': True}}), encoding='utf-8')
                 self.assertEqual(tick.fire_due(), 3)
-                app._plugin.assert_called_once()
+                app.plugin.assert_called_once_with('reminders')
 
     def test_custom_existing_config_is_never_overwritten(self):
         """无参数；目标配置已存在时不读旧新闻、不开数据库，也不覆盖用户设置。"""
@@ -62,4 +62,4 @@ class ReminderSettingsTests(unittest.TestCase):
             with patch.dict(os.environ, {'SYNLOVE_REMINDERS_CONFIG': str(old)}):
                 with self.assertRaisesRegex(ValueError, '布尔'):
                     ReminderTick(root, app=app).fire_due()
-            app._plugin.assert_not_called()
+            app.plugin.assert_not_called()

@@ -1,6 +1,6 @@
 """功能：迁移期四业务端点的唯一装配入口，复用公共宿主/HTTP，不复制业务或队列实现。
 实现：显式分离规范源码与数据根，注入所属路径、依赖健康和旧浏览器默认值。
-注册参数：service为reminders/digest/video/crawler，--data-root与--config必填，host默认回环。
+注册参数：service为video/crawler，--data-root与--config必填，host默认回环。
 """
 import argparse
 import importlib.util
@@ -14,14 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from microServices.ServiceHost import ServiceHost
-from microServices.LegacyReminderSettings import LegacyReminderSettings
 from pluginService.service.PluginReadiness import PluginReadiness
 
 
 class PluginRuntime:
     """只装配迁移期插件端点；不接管Core/Facts等其他服务角色。"""
 
-    SERVICES = ('reminders', 'digest', 'video', 'crawler')
+    SERVICES = ('video', 'crawler')
 
     @staticmethod
     def create_host(name, registry, root):
@@ -34,14 +33,6 @@ class PluginRuntime:
         if (root / 'runtime/migrationInProgress.json').exists():
             raise RuntimeError('数据导入未完成，拒绝启动')
         cfg, env = registry.get_service(name), {}
-        if name in ('reminders', 'digest'):
-            prefix = 'SYNLOVE_' + name.upper()
-            env[prefix + '_DB'] = str((root / (cfg.get('databasePath') or os.environ.get(prefix + '_DB')
-                or ('runtime/reminders.db' if name == 'reminders' else 'runtime/newsDigest.db'))).resolve())
-            env[prefix + '_CONFIG'] = str((root / (cfg.get('businessConfigPath') or os.environ.get(prefix + '_CONFIG')
-                or ('reminders/config/reminderConfig.json' if name == 'reminders' else 'newsDigest/config/newsDigest.json'))).resolve())
-            if name == 'reminders':
-                LegacyReminderSettings(root).ensure_config(env[prefix + '_CONFIG'])
         if name == 'video':
             env['SYNLOVE_VIDEO_DATA_ROOT'] = str(root)
             env['SYNLOVE_VIDEO_CONFIG'] = str((root / (cfg.get('businessConfigPath') or

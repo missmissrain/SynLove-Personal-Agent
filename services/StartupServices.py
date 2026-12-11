@@ -58,9 +58,8 @@ class StartupServices:
         try:
             calls = {
                 "core": lambda: manager.ensure_service("core"),
-                "reminders": lambda: manager.ensure_service("reminders"),
+                "plugins": lambda: manager.ensure_service("plugins"),
                 "proactive": lambda: self.start_proactive_service(dict(os.environ), registry),
-                "digest": lambda: manager.ensure_service("digest"),
                 "opencode": lambda: start_stack.ensure_opencode_server(dict(os.environ)),
                 "rsshub": lambda: RssHubRuntime(self.root).ensure(registry.get_service("rsshub"), dict(os.environ)),
                 "guard": lambda: start_stack.ensure_guard_service(dict(os.environ)),

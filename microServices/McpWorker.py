@@ -13,45 +13,19 @@ sys.path.insert(0, str(ROOT))
 class McpWorker:
     """按固定服务名加载已有实现，不接受客户端指定Python模块或任意命令。"""
 
-    NEWS_ALIASES = {"digest_schedule": "news_schedule", "digest_run": "news_run"}
-
     def __init__(self, name):
         """name为白名单服务名；业务实现只在实际调用时加载。"""
         self.name = name
 
     def handle(self, message):
         """message为MCP JSON-RPC请求；调用已有工具分发，保持原有工具名和参数。"""
-        if self.name == "reminders" and message.get("method") == "service/tick":
-            from pluginService.plugins.reminders.ReminderTick import ReminderTick
-            return {"jsonrpc": "2.0", "id": message.get("id"),
-                    "result": {"fired": ReminderTick(ROOT).fire_due()}}
-        if self.name in ("crawler", "reminders", "coding", "news", "digest", "video"):
+        if self.name in ("crawler", "coding", "video"):
             from pluginService.service.PluginServiceApp import PluginServiceApp
             from pluginService.service.mcp.PluginMcp import PluginMcp
             app = PluginServiceApp(ROOT / "pluginService")
-            if message.get("method") == "service/snapshot" and self.name in ("reminders", "digest"):
-                plugin = "news" if self.name == "digest" else self.name
-                return {"jsonrpc": "2.0", "id": message.get("id"), "result": app.invoke(plugin, "snapshot", {})}
             mcp = PluginMcp(app)
-            if self.name == "digest":
-                return self._handle_digest(mcp, message)
             return mcp.handle({"jsonrpc": "2.0", **message}, allowed_plugin=self.name)
         raise ValueError("未登记业务 Worker：" + self.name)
-
-    def _handle_digest(self, mcp, message):
-        """mcp 为插件协议层；message 为旧端点请求，沿用已发布的 digest 工具名。"""
-        request = {"jsonrpc": "2.0", **message}
-        params = request.get("params")
-        if request.get("method") == "tools/call" and isinstance(params, dict):
-            name = params.get("name")
-            if isinstance(name, str) and name in self.NEWS_ALIASES:
-                request["params"] = {**params, "name": self.NEWS_ALIASES[name]}
-        response = mcp.handle(request, allowed_plugin="news")
-        if request.get("method") == "tools/list" and response and "result" in response:
-            aliases = {name: alias for alias, name in self.NEWS_ALIASES.items()}
-            for tool in response["result"]["tools"]:
-                tool["name"] = aliases.get(tool["name"], tool["name"])
-        return response
 
 
 if __name__ == "__main__":

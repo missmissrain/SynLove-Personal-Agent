@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from microServices.ArtifactStore import ArtifactStore
-from microServices.OperationStore import OperationStore
+from kernel.storage.OperationRepository import OperationRepository
 from microServices.ServiceHost import ServiceHost
 from kernel.process.ServiceLease import ServiceLease
 from microServices.ServiceManager import ServiceManager
@@ -25,7 +25,7 @@ from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class MicroServiceTests(unittest.TestCase):
-    """验证网络与状态归属，真实工具测试只使用隔离提醒库。"""
+    """验证迁移期视频/抓取宿主的网络与操作状态；提醒业务由统一插件套件覆盖。"""
 
     def test_rejected_unicode_post_keeps_401_without_running_business(self):
         """无参数；大小JSON鉴权失败稳定保留401，不执行提交、不误报为传输失败。"""
@@ -43,15 +43,14 @@ class MicroServiceTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.config = self.root / "serviceConfig.json"
-        self.config.write_text(json.dumps({"version": 1, "services": {"reminders": {
+        self.config.write_text(json.dumps({"version": 1, "services": {"crawler": {
             "baseURL": "http://127.0.0.1:1/v1", "management": "external",
             "timeoutSeconds": 5, "background": False, "apiKeyEnv": "SYNLOVE_TEST_KEY",
             "dataDir": str(self.root / "state")}}}), encoding="utf-8")
-        self.env = patch.dict(os.environ, {"SYNLOVE_TEST_KEY": "isolated-test-key",
-                                         "SYNLOVE_REMINDERS_DB": str(self.root / "reminders.sqlite")})
+        self.env = patch.dict(os.environ, {"SYNLOVE_TEST_KEY": "isolated-test-key"})
         self.env.start()
         self.registry = ServiceCatalog(self.config)
-        self.host = ServiceHost("reminders", self.registry)
+        self.host = ServiceHost("crawler", self.registry)
         self.thread = threading.Thread(target=self.host.serve, args=("127.0.0.1", 0), daemon=True)
         self.thread.start()
         for _ in range(100):
@@ -59,7 +58,7 @@ class MicroServiceTests(unittest.TestCase):
                 break
             time.sleep(0.01)
         port = self.host.server.server_address[1]
-        self.cfg = {**self.registry.get_service("reminders"), "baseURL": f"http://127.0.0.1:{port}/v1"}
+        self.cfg = {**self.registry.get_service("crawler"), "baseURL": f"http://127.0.0.1:{port}/v1"}
         self.client = ServiceTransport(self.cfg)
 
     def tearDown(self):
@@ -73,7 +72,7 @@ class MicroServiceTests(unittest.TestCase):
     def test_health_identity(self):
         """无参数；健康检查验证服务名和协议版本。"""
         data = json.loads(self.client.request("GET", "/health"))
-        self.assertEqual(data["service"], "reminders")
+        self.assertEqual(data["service"], "crawler")
         self.assertEqual(data["protocol"], 1)
 
     def test_authentication(self):
@@ -83,16 +82,11 @@ class MicroServiceTests(unittest.TestCase):
                 self.client.request("GET", "/health")
 
     def test_duplicate_requests(self):
-        """无参数；重复提交相同ID不会重复创建提醒。"""
-        message = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                   "params": {"name": "remind_add", "arguments": {
-                       "text": "dedup", "at": "2099-01-01 12:00"}}}
+        """无参数；重复提交同一目录请求返回相同持久回执。"""
+        message = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
         first = self.client.call(message, "same-request")
         second = self.client.call(message, "same-request")
         self.assertEqual(first, second)
-        result = self.client.call({"id": 2, "method": "tools/call",
-                                   "params": {"name": "remind_list", "arguments": {}}})
-        self.assertEqual(result["result"]["content"][0]["text"].count("dedup"), 1)
 
     def test_reused_id_with_different_body(self):
         """无参数；同ID不同内容在空闲或忙碌时都不能复用结果。"""
@@ -125,9 +119,9 @@ class MicroServiceTests(unittest.TestCase):
     def test_unknown_after_restart(self):
         """无参数；崩溃前未确认任务重启后标未知，不重新执行写操作。"""
         path = self.root / "operations.sqlite"
-        store = OperationStore(path)
+        store = OperationRepository(path)
         store.begin("interrupted", {"method": "tools/call"})
-        self.assertEqual(OperationStore(path).get("interrupted")["state"], "unknown")
+        self.assertEqual(OperationRepository(path).get("interrupted")["state"], "unknown")
 
     def test_lease_rejects_second_instance(self):
         """无参数；同一数据目录第二个服务进程不能取得状态所有权。"""
@@ -139,50 +133,22 @@ class MicroServiceTests(unittest.TestCase):
         """无参数；外部端点失效时绝不拉起本机替代服务。"""
         with patch("subprocess.Popen") as spawn:
             with self.assertRaises(RuntimeError):
-                ServiceManager(ROOT, self.registry).ensure_service("reminders")
+                ServiceManager(ROOT, self.registry).ensure_service("crawler")
             spawn.assert_not_called()
 
     def test_managed_remote_is_invalid(self):
         """无参数；配置不能把远程服务标为本机托管。"""
         config = json.loads(self.config.read_text())
-        config["services"]["reminders"].update(baseURL="http://192.0.2.1:8791/v1", management="managed")
+        config["services"]["crawler"].update(baseURL="http://192.0.2.1:8796/v1", management="managed")
         self.config.write_text(json.dumps(config))
         with self.assertRaises(ValueError):
-            ServiceCatalog(self.config).get_service("reminders")
+            ServiceCatalog(self.config).get_service("crawler")
 
     def test_malformed_protocol(self):
         """无参数；HTTP接口拒绝任意方法和缺失ID，不能运行隐藏管理方法。"""
         with self.assertRaisesRegex(RuntimeError, "400"):
             self.client.request("POST", "/rpc", json.dumps({
                 "requestId": "unsafe", "message": {"method": "service/tick"}}).encode())
-
-    def test_snapshot_reads_service_database(self):
-        """无参数；只读API从真实业务Worker创建的隔离提醒库取数，而非GUI本机副本。"""
-        result = self.client.call({"id": 1, "method": "tools/call", "params": {
-            "name": "remind_add", "arguments": {"text": "snapshot-test", "at": "2099-01-01 12:00"}}})
-        self.assertFalse(result["result"].get("isError", False))
-        state = json.loads(self.client.request("GET", "/snapshot"))
-        self.assertEqual(state["service"], "reminders")
-        self.assertEqual(state["total"], 1)
-        self.assertEqual(state["rows"][0]["text"], "snapshot-test")
-
-    def test_invalid_reminder_fields_do_not_mutate_database(self):
-        """无参数；布尔ID、空文本和多种时间字段不能导致误删或创建无效提醒。"""
-        result = self.client.call({"id": 1, "method": "tools/call", "params": {
-            "name": "remind_add", "arguments": {"text": "protected", "at": "2099-01-01 12:00"}}})
-        self.assertFalse(result["result"].get("isError", False))
-        for name, args in (("remind_delete", {"id": True}),
-                           ("remind_add", {"text": None, "inSeconds": 60}),
-                           ("remind_add", {"text": "bad", "at": "2099-01-01 12:00", "dailyAt": "12:00"})):
-            response = self.client.call({"id": 2, "method": "tools/call", "params": {
-                "name": name, "arguments": args}})
-            if "error" in response:
-                self.assertEqual(response["error"]["code"], -32602)
-            else:
-                self.assertTrue(response["result"].get("isError", False))
-        state = json.loads(self.client.request("GET", "/snapshot"))
-        self.assertEqual(state["total"], 1)
-        self.assertEqual(state["rows"][0]["text"], "protected")
 
 
 if __name__ == "__main__":

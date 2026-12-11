@@ -126,6 +126,12 @@ export class DashboardStore {
           throw Error('记忆插件快照协议无效')
         return { data: { service: 'memory', protocol: 1, ...response.value }, local }
       }
+      if (name === 'reminders' || name === 'digest') {
+        const { client, local } = this.endpoint('plugins')
+        const data = await client.request('GET', '/v1/snapshot/' + name)
+        if (data?.service !== name || data.protocol !== 1) throw Error('插件快照身份不匹配')
+        return { data, local }
+      }
       const owner = name === 'state' ? 'facts' : name
       const { client, local } = this.endpoint(owner)
       const data = name === 'state'
