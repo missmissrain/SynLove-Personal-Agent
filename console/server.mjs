@@ -116,7 +116,7 @@ async function probe_model_services() {
   }
   const probe = new ServiceProbe({ readiness: serviceReadiness, secret: () => read_secrets().backendService?.apiKey || '' })
   return Promise.all(Object.entries(registry.services)
-    .filter(([name]) => name !== 'memory')
+    .filter(([name]) => !['memory', 'reminders', 'digest'].includes(name))
     .map(([name, cfg]) => probe.probe_service(name, cfg)))
 }
 
@@ -218,7 +218,7 @@ function read_json(path, fallback) {
 }
 
 /** 读取公共后台服务配置；只包含地址和探测参数，不保存密钥。 */
-function read_backend_service_config() {
+export function read_backend_service_config(saved = null, directory = null) {
   const fallback = {
     version: 1,
     mode: 'local',
@@ -231,8 +231,8 @@ function read_backend_service_config() {
     },
     resolved: {},
   }
-  const value = read_json(BACKEND_SERVICE_CONFIG, fallback)
-  const catalog = read_json(SERVICE_CATALOG_CONFIG, { version: 1, services: {} })
+  const value = saved ?? read_json(BACKEND_SERVICE_CONFIG, fallback)
+  const catalog = directory ?? read_json(SERVICE_CATALOG_CONFIG, { version: 1, services: {} })
   const modelServices = Object.fromEntries(['tts', 'asr', 'llm'].map(name => {
     const service = catalog.services?.[name] ?? {}
     const parsed = (() => { try { return new URL(service.baseURL ?? '') } catch { return null } })()
@@ -243,7 +243,6 @@ function read_backend_service_config() {
     }]
   }))
   const labels = {
-    reminders: ['定时任务', 'scheduler'], digest: ['爬虫中心', 'crawlerCenter'],
     video: ['视频理解', 'video'], crawler: ['网页收集', 'webCollection'],
   }
   const business = Object.fromEntries(Object.entries(labels).map(([name, [label, relayCapability]]) => {
@@ -264,9 +263,11 @@ function read_backend_service_config() {
     // 业务端口、管理方式和传输地址只从 ServiceCatalog 投影；backendService.json 只保留UI偏好。
     services: { ...fallback.services, ...modelServices, ...business, ...Object.fromEntries(
       Object.entries(value.services ?? {}).filter(([name]) =>
+        !['reminders', 'digest'].includes(name) &&
         !Object.prototype.hasOwnProperty.call(business, name) &&
         !Object.prototype.hasOwnProperty.call(modelServices, name))) },
-    resolved: { ...(value.resolved ?? {}) },
+    resolved: Object.fromEntries(Object.entries(value.resolved ?? {}).filter(([name]) =>
+      !['reminders', 'digest'].includes(name))),
   }
 }
 
@@ -305,7 +306,7 @@ function backend_response_matches(name, body) {
     return body.status === 'ok' || body.status === 'ready' ||
       (body.service === 'llm' && body.protocol === 1 && body.ok === true)
   }
-  if (['reminders', 'digest', 'video', 'crawler'].includes(name)) return body.service === name && body.protocol === 1
+  if (['video', 'crawler'].includes(name)) return body.service === name && body.protocol === 1
   return false
 }
 
@@ -317,14 +318,7 @@ function apply_backend_endpoints(mode, host, results, specs = {}, protocol = 'ht
   let changed = false
   for (const item of results) {
     if (!config.services[item.name]) continue
-    const business = ['reminders', 'digest', 'video', 'crawler'].includes(item.name)
-    // 已有日程必须走冻结/迁移/收据校验的切换工具，端口扫描不能绕过数据迁移。
-    if (business && config.services[item.name].management !== 'external' &&
-      ['reminders.db', 'newsDigest.db'].some(name => existsSync(join(RUNTIME, name)))) {
-      item.migrationRequired = true
-      item.detail = '服务可用；旧日程迁移完成后可切换'
-      continue
-    }
+    const business = ['video', 'crawler'].includes(item.name)
     if (mode === 'remote' && !item.available) continue
     const nextPort = item.available ? item.port : Number(specs[item.name]?.defaultPort)
     if (!nextPort) continue

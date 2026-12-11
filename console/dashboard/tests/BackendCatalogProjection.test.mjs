@@ -36,3 +36,23 @@ test('控制台保存配置不再写入模型服务端口副本', () => {
   const server = readFileSync(join(root, 'console/server.mjs'), 'utf8')
   assert.doesNotMatch(server, /body\.ports\?\./)
 })
+
+test('旧提醒和新闻端口不再进入后台扫描配置', async () => {
+  const original = process.env.SYNLOVE_SERVICE_CONFIG
+  process.env.SYNLOVE_SERVICE_CONFIG = join(root, 'config/serviceConfig.example.json')
+  try {
+    const { read_backend_service_config } = await import('../../server.mjs')
+    const saved = { services: {
+      reminders: { defaultPort: 8791 }, digest: { defaultPort: 8792 },
+      video: { defaultPort: 8793 },
+    }, resolved: { reminders: { port: 8791 }, digest: { port: 8792 } } }
+    const catalog = JSON.parse(readFileSync(join(root, 'config/serviceConfig.example.json'), 'utf8'))
+    const result = read_backend_service_config(saved, catalog)
+    assert.deepEqual(Object.keys(result.services).sort(), ['asr', 'crawler', 'llm', 'tts', 'video'])
+    assert.deepEqual(result.resolved, {})
+    assert.equal(result.services.video.defaultPort, 8793)
+  } finally {
+    if (original === undefined) delete process.env.SYNLOVE_SERVICE_CONFIG
+    else process.env.SYNLOVE_SERVICE_CONFIG = original
+  }
+})

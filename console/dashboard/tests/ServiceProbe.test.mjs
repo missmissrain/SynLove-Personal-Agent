@@ -109,6 +109,14 @@ test('工具按需服务未启动时保留灰灯和等待调用说明', async ()
   assert.equal(result.available, false)
 })
 
+test('统一插件服务按自身身份探活，不接受旧提醒身份', async () => {
+  let body = { ok: true, service: 'plugins', protocol: 1 }
+  const probe = new ServiceProbe({ env: {}, fetcher: async () => new Response(JSON.stringify(body)) })
+  assert.equal((await probe.probe_service('plugins', { ...cfg, baseURL: 'http://127.0.0.1:8830' })).available, true)
+  body = { ok: true, service: 'reminders', protocol: 1 }
+  assert.equal((await probe.probe_service('plugins', { ...cfg, baseURL: 'http://127.0.0.1:8830' })).available, false)
+})
+
 test('按需服务依赖齐备即亮灯，缺依赖仍是灰灯', async () => {
   const probe = new ServiceProbe({ env: {}, fetcher: refused, readiness: { assess: async name => name === 'tts' } })
   const tts = await probe.probe_service('tts', { ...cfg, baseURL: 'http://127.0.0.1:7862/v1' })
