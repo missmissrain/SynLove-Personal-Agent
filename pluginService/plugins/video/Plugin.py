@@ -1,5 +1,5 @@
 """功能：视频插件统一入口，负责参数校验并调用视频分析流水线。
-实现：公共入口提交至视频服务做输入授权与产物发布，隔离 Worker 执行所属流水线。
+实现：公共入口在插件服务内执行唯一视频流水线，输入授权与产物边界由插件自身负责。
 注册参数：root为源码根，pipeline可注入；SYNLOVE_VIDEO_CONFIG/DATA_ROOT绑定所属配置和数据根，默认本项目。
 """
 import json
@@ -25,19 +25,8 @@ class Plugin:
         target = str((payload or {}).get("pathOrUrl") or "").strip()
         if not target:
             raise ValueError("pathOrUrl 不能为空")
-        if os.environ.get("SYNLOVE_SERVICE_WORKER") != "1":
-            if not target.startswith(("artifact:", "http://", "https://")):
-                raise ValueError("视频文件必须先上传为 artifact")
-            from microServices.ServiceManager import ServiceManager
-            from kernel.transport.ServiceTransport import ServiceTransport
-            manager = ServiceManager(self.root)
-            manager.ensure_service("video")
-            response = ServiceTransport(manager.registry.get_service("video")).call({
-                "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                "params": {"name": "video_digest", "arguments": {**payload, "pathOrUrl": target}}})
-            if "error" in response:
-                raise RuntimeError(response["error"]["message"])
-            return response["result"]
+        if os.environ.get("SYNLOVE_SERVICE_WORKER") != "1" and not target.startswith(("artifact:", "http://", "https://")):
+            raise ValueError("视频文件必须先上传为 artifact")
         config = Path(os.environ.get("SYNLOVE_VIDEO_CONFIG") or
                       Path(__file__).parent / "config" / "videoDigest.json")
         from pluginService.plugins.video.steps.videoDownloader import loginRequired
