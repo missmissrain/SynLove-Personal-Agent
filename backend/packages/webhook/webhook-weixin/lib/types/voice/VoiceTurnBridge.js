@@ -167,7 +167,10 @@ export class VoiceTurnBridge {
         this.server.requestTimeout = 200000;
         await new Promise((resolve, reject)=>{
             this.server.once('error', reject);
-            this.server.listen(8813, '127.0.0.1', resolve);
+            const port = Number(process.env.SYNLOVE_PRIMARY_AGENT_PORT ?? '');
+            if (!Number.isInteger(port) || port < 1 || port > 65535)
+                throw new Error('主人格服务端口未由ServiceCatalog注入');
+            this.server.listen(port, '127.0.0.1', resolve);
         });
     }
     stop_bridge() {

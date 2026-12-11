@@ -36,6 +36,8 @@ class ChannelGatewayCatalogTests(unittest.TestCase):
             env = {}
             ServiceCatalog(config, root=root).apply_environment(env)
             self.assertEqual(env["DSH_CHANNEL_GATEWAY_URL"], "https://gateway.example")
+            self.assertEqual(env["SYNLOVE_PRIMARY_AGENT_BASE_URL"], "http://127.0.0.1:8813/v1")
+            self.assertEqual(env["SYNLOVE_PRIMARY_AGENT_PORT"], "8813")
 
 
 if __name__ == "__main__":

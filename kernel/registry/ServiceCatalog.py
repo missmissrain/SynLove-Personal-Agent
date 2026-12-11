@@ -226,6 +226,9 @@ class ServiceCatalog:
                 env["SYNLOVE_SESSION_MODE"] = mode
         channels = self.get_service("channels")
         env["DSH_CHANNEL_GATEWAY_URL"] = channels["baseURL"].removesuffix("/v1")
+        primary = self.get_service("primaryAgent")
+        env["SYNLOVE_PRIMARY_AGENT_BASE_URL"] = primary["baseURL"]
+        env["SYNLOVE_PRIMARY_AGENT_PORT"] = str(primary["port"])
         observation = self.observation_settings(env)
         env["SYNLOVE_OBSERVATION_MODE"] = observation["mode"]
         if observation["key"]:

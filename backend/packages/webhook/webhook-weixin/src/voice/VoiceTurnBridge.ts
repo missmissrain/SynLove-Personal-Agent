@@ -1,6 +1,6 @@
 /**
  * 功能：在现有主人格进程内提供语音回合入口，复用共享会话、工具与记忆。
- * 注册参数resolve为主人格解析函数，prompt为独立提示词；默认仅监听回环8813。
+ * 注册参数resolve为主人格解析函数，prompt为独立提示词；监听端口由ServiceCatalog注入。
  */
 import { createServer, type Server } from 'node:http'
 import { randomUUID } from 'node:crypto'
@@ -132,7 +132,9 @@ export class VoiceTurnBridge {
     this.server.requestTimeout = 200000
     await new Promise<void>((resolve,reject) => {
       this.server!.once('error',reject)
-      this.server!.listen(8813,'127.0.0.1',resolve)
+      const port = Number(process.env.SYNLOVE_PRIMARY_AGENT_PORT ?? '')
+      if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('主人格服务端口未由ServiceCatalog注入')
+      this.server!.listen(port,'127.0.0.1',resolve)
     })
   }
 
