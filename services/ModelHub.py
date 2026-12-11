@@ -3,12 +3,9 @@
 注册参数：registry 为 ServiceCatalog 实例，可注入测试替身；name 只允许 llm/tts/asr。
 """
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ProjectPaths import model_config
 from services.LocalServiceLifecycle import LocalServiceLifecycle
 from services.ModelHubGateway import ModelHubGateway
 from services.ServiceClient import ServiceClient
-import json
-from pathlib import Path
 
 
 class ModelHub:
@@ -70,52 +67,3 @@ class ModelHub:
         return {name: {key: value for key, value in self.service(name).items()
                        if key in ("model", "provider", "management", "dialect", "transport")}
                 for name in self.SERVICES}
-
-    def failover_configs(self, name):
-        """name 为模型服务名；返回主路由后按 modelConfig.failover 排列的脱敏配置列表。"""
-        primary = dict(self.service(name))
-        if name != "llm":
-            return [primary]
-        root = getattr(self.registry, "root", None)
-        if root is None:
-            return [primary]
-        try:
-            path = model_config(Path(root), "modelConfig.json")
-            data = json.loads(path.read_text(encoding="utf-8-sig"))
-        except (OSError, ValueError, FileNotFoundError):
-            return [primary]
-        failover = data.get("failover") or {}
-        if failover.get("enabled") is not True:
-            return [primary]
-        result, seen = [primary], {(primary.get("baseURL"), primary.get("model"))}
-        providers = data.get("providers") or {}
-        for route in failover.get("order") or []:
-            provider_id, model_id = route.get("provider"), route.get("model")
-            provider = providers.get(provider_id) or {}
-            base = provider.get("baseURL")
-            if not base or not model_id or (base, model_id) in seen:
-                continue
-            cfg = {**primary, "provider": provider_id, "model": model_id,
-                   "baseURL": base, "api": provider.get("api", primary.get("api")),
-                   "apiKeyEnv": provider.get("apiKeyEnv", primary.get("apiKeyEnv", ""))}
-            if provider.get("apiKeyRef"):
-                cfg["apiKeyRef"] = provider["apiKeyRef"]
-            result.append(cfg)
-            seen.add((base, model_id))
-        return result
-
-    def clients(self, name):
-        """name 为模型服务名；按统一 failover 顺序返回客户端列表。"""
-        return [self.client_factory(cfg) for cfg in self.failover_configs(name)]
-
-    def chat(self, payload):
-        """payload 为 LLM 请求；按登记顺序尝试路由，全部失败才抛出最后错误。"""
-        last = None
-        for client in self.clients("llm"):
-            try:
-                return client.chat(payload)
-            except Exception as error:  # noqa: BLE001
-                last = error
-        if last is not None:
-            raise last
-        raise RuntimeError("没有可用的 LLM 路由")

@@ -3,9 +3,6 @@
 注册参数：无。
 """
 import unittest
-import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
 from services.ModelHub import ModelHub
@@ -45,41 +42,6 @@ class ModelHubTests(unittest.TestCase):
         self.assertNotIn("should-not-appear", str(snapshot))
         with self.assertRaises(ValueError):
             self.hub.service("memory")
-
-    def test_llm_failover_uses_registered_order(self):
-        """主路由失败时按 modelConfig.failover 顺序尝试下一条，业务不自行读配置。"""
-        with TemporaryDirectory() as folder:
-            root = Path(folder)
-            config = root / "modelConfig.json"
-            config.write_text(json.dumps({
-                "providers": {
-                    "primary": {"baseURL": "http://primary/v1", "api": "openai-completions",
-                                 "apiKeyEnv": "PRIMARY_KEY"},
-                    "backup": {"baseURL": "http://backup/v1", "api": "openai-completions",
-                                "apiKeyEnv": "BACKUP_KEY"}},
-                "failover": {"enabled": True, "order": [{"provider": "backup", "model": "backup-model"}]},
-            }), encoding="utf-8")
-            self.registry.root = root
-            self.registry.get_service.side_effect = None
-            self.registry.get_service.return_value = {
-                "baseURL": "http://primary/v1", "model": "primary-model", "management": "external",
-                "provider": "primary", "apiKeyEnv": "PRIMARY_KEY"}
-            calls = []
-
-            class Client:
-                def __init__(self, cfg):
-                    self.config = cfg
-
-                def chat(self, _payload):
-                    calls.append(self.config["model"])
-                    if self.config["model"] == "primary-model":
-                        raise RuntimeError("primary down")
-                    return {"choices": [{"message": {"content": "backup"}}]}
-
-            with patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": str(root)}):
-                hub = ModelHub(self.registry, client_factory=Client)
-                self.assertEqual(hub.chat({"messages": []})["choices"][0]["message"]["content"], "backup")
-            self.assertEqual(calls, ["primary-model", "backup-model"])
 
     def test_external_model_uses_independent_manager(self):
         """external 模型准备必须调用 8810 管理网关，不再直接启动本机进程。"""

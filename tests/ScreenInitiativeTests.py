@@ -3,6 +3,7 @@
 注册参数无；使用临时配置、假设备、回环管理接口和假模型。
 """
 import json
+import base64
 import sys
 import tempfile
 import threading
@@ -13,6 +14,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 from screenInitiative.screenInitiative import ScreenInitiative
 from screenInitiative.screenModel import ScreenModel
+from services.ModelHubGateway import ModelHubGateway
 from screenInitiative.screenPolicy import ScreenPolicy
 from screenInitiative.screenTerminal import ScreenTerminal
 from presenceState.DeviceStateProbe import DeviceStateProbe
@@ -77,10 +79,6 @@ class ScreenInitiativeTests(unittest.TestCase):
         self.facts = facts.start().return_value
         self.addCleanup(facts.stop)
         self.facts.presence.return_value = {}
-        paths = patch("screenInitiative.screenModel.model_config",
-                      side_effect=lambda root, name: Path(root) / "config" / name)
-        paths.start()
-        self.addCleanup(paths.stop)
         graph = patch('profilePresence.GraphProfileAdapter.GraphProfileAdapter._default_snapshot',
                       return_value={'nodes': [], 'edges': []})
         graph.start()
@@ -186,36 +184,40 @@ class ScreenInitiativeTests(unittest.TestCase):
         """主模型收到真实图片类型，输出非法字段被拒绝，不允许模型提供收件人或工具。"""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "config").mkdir()
             (root / "prompts").mkdir()
             (root / "prompts/ScreenInitiative.md").write_text("测试提示词", "utf-8")
-            (root / "config/modelConfig.json").write_text(json.dumps({
-                "defaultModel": {"provider": "test", "model": "vision"},
-                "providers": {"test": {"api": "openai-responses", "baseURL": "https://example.invalid/v1"}},
-            }), "utf-8")
-            (root / "config/secrets.json").write_text(json.dumps({
-                "providers": {"test": {"apiKey": "fakeOfflineCredential"}}}), "utf-8")
-            call = Mock(return_value={"output": [{"type": "message", "content": [
-                {"type": "output_text", "text": json.dumps(self.make_decision())}]}]})
-            model = ScreenModel(root, call)
+            config = {"default": {"provider": "test", "model": "vision"},
+                      "enabled": False, "order": []}
+            payloads = []
+            failing = False
+
+            def request(_method, path, body=None, **_kwargs):
+                """path/body 为网关请求；记录真实图片编码并模拟单次模型失败。"""
+                if path == "/v1/config/failover":
+                    return config
+                payloads.append(body)
+                if failing:
+                    raise OSError("fakeFailure")
+                return {"text": json.dumps(self.make_decision())}
+
+            client = Mock()
+            client.request_json.side_effect = request
+            gateway = ModelHubGateway({"baseURL": "http://127.0.0.1:1"},
+                                      client_factory=lambda *_args, **_kwargs: client)
+            model = ScreenModel(root, gateway)
             self.assertTrue(model.decide_screen(b"jpeg", {})["speak"])
-            payload = call.call_args.args[1]
-            self.assertEqual(payload["input"][0]["content"][1]["type"], "input_image")
-            self.assertFalse(payload["store"])
-            self.assertNotIn("tools", payload)
+            self.assertEqual(base64.b64decode(payloads[0]["imageBase64"]), b"jpeg")
             with self.assertRaises(ValueError):
                 model.validate_decision({**self.make_decision(), "confidence": float("nan")})
             # 失败后的回退也受真实请求预算限制，不能在一轮内突破额度。
-            config = json.loads((root / "config/modelConfig.json").read_text("utf-8"))
-            config["failover"] = {"enabled": True, "order": [{"provider": "test", "model": "fallback"}]}
-            (root / "config/modelConfig.json").write_text(json.dumps(config), "utf-8")
-            call.reset_mock()
-            call.side_effect = OSError("fakeFailure")
+            config["enabled"], config["order"] = True, ["test/fallback"]
+            payloads.clear()
+            failing = True
             attempts = iter((True, False))
             model.before_request = lambda: next(attempts)
             with self.assertRaises(RuntimeError):
                 model.decide_screen(b"jpeg", {})
-            self.assertEqual(call.call_count, 1)
+            self.assertEqual(len(payloads), 1)
 
 
 if __name__ == "__main__":
