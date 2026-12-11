@@ -272,7 +272,7 @@ function save_backend_service_config(body) {
   return { ok: true, config: next, hasApiKey: Boolean(read_secrets().backendService?.apiKey), restartRequired: changed }
 }
 
-/** mode/host/results/specs/protocol 为健康查验结果；只经 Core HTTP 更新所属服务目录。 */
+/** mode/host/results/specs/protocol 为健康查验结果；endpoint 为 Core 地址；只经 Core HTTP 更新目录。 */
 export async function apply_backend_endpoints(mode, host, results, specs = {}, protocol = 'http', endpoint = service_proxy.url) {
   const headers = { 'Content-Type': 'application/json' }
   if (service_proxy.key) headers.Authorization = `Bearer ${service_proxy.key}`

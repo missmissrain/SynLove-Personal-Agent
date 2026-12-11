@@ -6,7 +6,7 @@
 import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
 export class ServiceProbe {
-  /** 参数 env/readiness/fetcher 为可注入依赖；请求默认最多等待2500毫秒。 */
+  /** env/readiness/fetcher/secret 为可注入依赖；timeoutMs 为健康请求超时，默认2500毫秒。 */
   constructor({ env = process.env, readiness, fetcher = fetch, secret = () => '', timeoutMs = 2500 } = {}) {
     this.env = env
     this.readiness = readiness
