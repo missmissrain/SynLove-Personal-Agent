@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 from skills.config.configLoader import skillReviewConfig  # noqa: E402
 from skills.review.llmClient import llmClient  # noqa: E402
 from skills.review.skillReviewer import skillReviewer  # noqa: E402
-from skills.review.transcriptBuilder import transcriptBuilder, find_session_root  # noqa: E402
+from services.CoreSessionClient import CoreSessionClient  # noqa: E402
 from skills.store.durableFile import durableFile  # noqa: E402
 from skills.store.runLock import runLock  # noqa: E402
 from skills.store.skillStore import skillStore  # noqa: E402
@@ -103,8 +103,6 @@ def write_heartbeat(config, dry_run):
 def _review_once(cfg, dry_run=False, since_hours=None, notify=True):
     """真正的一轮复盘（取素材 → 调模型 → 落盘 → 推水位）。"""
     log_path = cfg.get("logFile")
-    sessions_home = Path(os.environ.get("DSH_HOME") or ROOT / "runtime/dsh") / "sessions"
-    session_root = find_session_root(sessions_home, ROOT)
     state = FILE_WRITER.read_json(cfg.get("stateFile"))
     now = int(time.time() * 1000)
     if since_hours is not None:
@@ -130,16 +128,16 @@ def _review_once(cfg, dry_run=False, since_hours=None, notify=True):
     transcript = {}
     for batch in range(max(1, int(cfg.get("maxBatchesPerRun", 6)))):
         # 真实技能优先从时间线数据库沉淀（对话权威记录，已排除 role=rehearsal 的预演记录）；
-        # 时间线没有素材时退回会话文件，保持旧行为可用。
+        # 时间线没有素材时通过 Core 查询会话，保留工具调用回执。
         from skills.review.TimelineTranscript import timeline_transcript
         transcript = timeline_transcript(ROOT, cursor, now,
                                          max_chars=int(cfg.get("transcriptChars", 14000)))
         if not transcript or not transcript.get("text"):
-            if session_root is None:
-                log(log_path, "时间线与会话目录都没有可用素材，本轮结束")
-                break
-            transcript = transcriptBuilder(session_root).build(
+            transcript = CoreSessionClient(ROOT).transcript(
                 cursor, now, max_chars=int(cfg.get("transcriptChars", 14000)))
+            if not transcript or not transcript.get("text"):
+                log(log_path, "时间线与 Core 会话都没有可用素材，本轮结束")
+                break
         # 把工具/模型调度监测摘要一并作为素材，便于复盘反复失败的工具调用与切换。
         try:
             telemetry = RuntimeTelemetry(ROOT, hours=int(cfg.get("telemetryHours", 72))).build()

@@ -13,6 +13,23 @@ from maintenance.NightlyMaintenance import NightlyMaintenance
 class NightlyMaintenanceTests(unittest.TestCase):
     """验证自动维护的真实补丁生成与应用边界。"""
 
+    def test_core_session_failure_does_not_consume_maintenance_day(self):
+        """无参数；Core 会话查询失败时不写已运行日期，保留重试机会。"""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            repo = root / "repository"
+            repo.mkdir()
+            config = root / "settings.json"
+            config.write_text(json.dumps({"repositories": [{"name": "fixture", "path": str(repo),
+                "checks": [["python", "-V"]]}]}), encoding="utf-8")
+            service = NightlyMaintenance(root, config)
+            with patch.object(service, "busy_state", return_value=False), patch(
+                    "services.CoreSessionClient.CoreSessionClient.transcript",
+                    side_effect=RuntimeError("Core unavailable")):
+                with self.assertRaisesRegex(RuntimeError, "Core unavailable"):
+                    service.run_once()
+            self.assertFalse((service.home / "state.json").exists())
+
     def make_workspace(self, root):
         """root为临时目录，创建带私有配置及嵌套配置模块的源码。"""
         source = root / "production"

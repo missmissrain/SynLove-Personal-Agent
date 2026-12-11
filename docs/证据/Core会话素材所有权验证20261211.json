@@ -1,0 +1,15 @@
+{
+  "日期": "2026-12-11",
+  "范围": "K01/A01 技能复盘与夜间维护的 Core 会话素材归属",
+  "改动": "压缩会话解码和原会话素材解析从 skills/review 移至 coreService；Core 经受鉴权的固定 HTTP 窗口提供脱敏素材；技能复盘与夜间维护改用 CoreSessionClient，旧直接读会话文件实现删除。",
+  "行为": "保留同毫秒游标、工具回执、项目路径精确隔离、最多 14000 字符和损坏文件显式失败；夜间维护在素材读取成功后才写已运行日期。",
+  "验证": {
+    "本机全量": "643 项通过，1 项既有跳过；首次输出截取运行返回非零且未保留错误项，随后保留完整诊断日志的全量复验通过",
+    "本机专项": "CoreSessionApi 2 项、SkillTranscript 3 项、SkillCursor 2 项、NightlyMaintenance 6 项通过",
+    "隔离目录": "G:\\SynLove-houtai\\repos\\personal-agent-k01-session-test-20261211；从 update 分支干净克隆后应用本批补丁，CoreSessionApi 2 项、SkillTranscript 3 项、NightlyMaintenance 6 项通过，架构扫描 0 违规",
+    "HTTP边界": "真实 Core 宿主验证鉴权 401、无效窗口 400、损坏压缩会话 502、脱敏正文与技能复盘真实调用",
+    "生产main": "未修改"
+  },
+  "代码行数": "Core 固定查询与客户端基础能力新增 43 行单独记账；原会话解析代码物理迁入 Core 并删除旧文件，调用方迁移净减约 3 行；测试单独记账。",
+  "限制": "Core HTTP 默认请求上限为 30 秒；极大历史会话仍需在完整部署中测量并优化。K01/A01 及 V02 保持部分完成。"
+}

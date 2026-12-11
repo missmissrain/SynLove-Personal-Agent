@@ -219,14 +219,13 @@ class NightlyMaintenance:
                     return {"ok": True, "skipped": "interval", "nextAfterDays": interval_days - elapsed}
             if self.busy_state():
                 return {"ok": True, "skipped": "already_ran_or_busy"}
+            # 从会话与运行日志提取脱敏证据，不给Codex整个私人聊天库或配置目录。
+            from services.CoreSessionClient import CoreSessionClient
+            since = state.get("evidenceSince", int(time.time() * 1000) - 86400000)
+            material = CoreSessionClient(self.root).transcript(since, int(time.time() * 1000), 14000) or {}
             state["lastRunDay"] = today
             if not self.writer.write_text(state_path, json.dumps(state)):
                 raise RuntimeError("无法持久化本轮维护标记，停止避免重复执行")
-            # 从会话与运行日志提取脱敏证据，不给Codex整个私人聊天库或配置目录。
-            from skills.review.transcriptBuilder import transcriptBuilder, find_session_root
-            source = find_session_root(self.root / "runtime/dsh/sessions", self.root)
-            since = state.get("evidenceSince", int(time.time() * 1000) - 86400000)
-            material = transcriptBuilder(source).build(since, int(time.time() * 1000), 14000) if source else {}
             logs = []
             for name in ("skill-review.log", "coderepair.log"):
                 file = self.root / "runtime" / name

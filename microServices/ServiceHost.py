@@ -123,6 +123,20 @@ class ServiceHost:
         return repo.updated_between(since, int(query.get("until", [0])[0]),
                                     int(query.get("limit", [1000])[0]))
 
+    def query_session_transcript(self, query):
+        """query 为毫秒窗口与正文上限；只从 Core 所属会话库返回脱敏素材。"""
+        if self.name != "core":
+            raise ValueError("只有 Core 可读取会话")
+        from coreService.SessionTranscript import SessionTranscript, find_session_root
+        since = int(query.get("since", [0])[0])
+        until = int(query.get("until", [0])[0])
+        max_chars = int(query.get("max_chars", [14000])[0])
+        if since < 0 or until <= since or not 1 <= max_chars <= 14000:
+            raise ValueError("会话窗口无效")
+        home = Path(os.environ.get("DSH_HOME") or self.root / "runtime/dsh") / "sessions"
+        source = find_session_root(home, self.root)
+        return SessionTranscript(source).build(since, until, max_chars) if source else None
+
     def tool_catalog(self):
         """无参数；独立读取无副作用工具定义，长任务执行时仍能完成MCP挂载。"""
         if self.name == "core" and self.cfg.get("terminalRuntime", True):

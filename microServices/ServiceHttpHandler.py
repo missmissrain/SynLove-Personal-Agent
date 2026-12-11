@@ -78,6 +78,8 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                 return self.send_json(200, status)
             if self.command == "GET" and route.path == "/v1/core/tasks" and service.name == "core":
                 return self.send_json(200, {"ok": True, "value": service.query_tasks(query)})
+            if self.command == "GET" and route.path == "/v1/core/session-transcript" and service.name == "core":
+                return self.send_json(200, {"ok": True, "value": service.query_session_transcript(query)})
             if route.path == "/v1/core/reasoning" and service.name == "core":
                 if self.command == "GET":
                     return self.send_json(200, {"ok": True, "controls": service.settings.list_controls()})

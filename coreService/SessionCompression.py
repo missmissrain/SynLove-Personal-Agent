@@ -1,4 +1,7 @@
-"""会话压缩适配器：优先复用 Python zstandard，缺失时使用现有 Node 的 Zstandard。参数：CONSOLE_NODE 可指定 Node 24 路径。"""
+"""功能：Core 会话压缩适配器。
+实现：优先复用 Python zstandard，缺失时使用现有 Node 的 Zstandard。
+注册参数：CONSOLE_NODE 可指定 Node 24 路径，默认搜索系统 Node。
+"""
 import os
 import shutil
 from pathlib import Path
@@ -18,7 +21,7 @@ class SessionCompression:
             node = os.environ.get("CONSOLE_NODE") or shutil.which("node")
             if not node:
                 raise RuntimeError("技能复盘需要 zstandard 或支持 Zstandard 的 Node 24")
-            module = Path(__file__).resolve().parents[2] / "backend/packages/session/session-persistence-jsonl/lib/types/zstd.js"
+            module = Path(__file__).resolve().parents[1] / "backend/packages/session/session-persistence-jsonl/lib/types/zstd.js"
             script = (
                 "import {readFileSync} from 'node:fs';"
                 "import {pathToFileURL} from 'node:url';"
@@ -28,7 +31,7 @@ class SessionCompression:
                 "if(tornStart!==undefined)throw Error('incomplete session frame');"
                 "for(const f of frames)process.stdout.write(zstdDecompressSync(raw.subarray(f.start,f.end)));"
             )
-            result = ProcessManager(Path(__file__).resolve().parents[2]).run(
+            result = ProcessManager(Path(__file__).resolve().parents[1]).run(
                 [node, "--input-type=module", "-e", script, str(module)],
                 input_data=raw, timeout=30)
             if result.returncode:

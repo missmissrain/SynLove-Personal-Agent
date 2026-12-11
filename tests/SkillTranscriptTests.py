@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from skills.review.transcriptBuilder import encode_project_token, find_session_root, transcriptBuilder
+from coreService.SessionTranscript import encode_project_token, find_session_root, SessionTranscript
 from skills.config.configLoader import skillReviewConfig
 from skills.skillReviewService import run_once
 
@@ -62,7 +62,11 @@ class SkillTranscriptTests(unittest.TestCase):
                     "skills.skillReviewService.skillReviewer") as reviewer, patch(
                     "skills.review.TimelineTranscript.MemoryClient",
                     **{"return_value.read_entries.return_value": []}), patch(
-                    "skills.review.TimelineTranscript._task_rows", return_value=[]):
+                    "skills.review.TimelineTranscript._task_rows", return_value=[]), patch(
+                    "skills.skillReviewService.CoreSessionClient") as session_client:
+                session_client.return_value.transcript.side_effect = (
+                    lambda since, until, max_chars=14000: SessionTranscript(session.parent).build(
+                        since, until, max_chars))
                 reviewer.return_value.review.return_value = {"saved": [], "staged": [], "summary": "Nothing to save."}
                 result = run_once(cfg, notify=False)
                 self.assertTrue(result["ok"])
@@ -78,6 +82,6 @@ class SkillTranscriptTests(unittest.TestCase):
                 self.assertGreaterEqual(state["last_review_ts"], stamp)
             (session / "session.v3.jsonl.zstd").write_bytes(b"broken")
             with self.assertRaises(RuntimeError):
-                transcriptBuilder(session.parent).build(0, stamp + 5000)
+                SessionTranscript(session.parent).build(0, stamp + 5000)
             self.assertEqual(json.loads(Path(cfg.get("stateFile")).read_text(encoding="utf-8")),
                              state)

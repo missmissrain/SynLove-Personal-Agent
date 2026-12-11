@@ -1,6 +1,6 @@
-"""把一段时间窗口内的对话整理成复盘素材（含工具调用摘要）。
+"""功能：Core 从所属压缩会话提取受控复盘素材（含工具调用摘要）。
 
-职责：
+实现：
 - 扫描本项目会话库（main / qq-* / weixin-*），抽出 (since, until] 内的
   用户消息、欣爱回复、工具调用（名称 + 参数摘要）；
 - 渲染成紧凑文本，供技能沉淀模型阅读；
@@ -12,19 +12,16 @@
 """
 
 import json
-import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .SessionCompression import SessionCompression
 from kernel.security.LogRedactor import LogRedactor
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-
 TZ = timezone(timedelta(hours=8))
 
 
-class transcriptBuilder:
+class SessionTranscript:
     """会话 → 复盘素材。"""
 
     def __init__(self, session_root, timezone=TZ):
@@ -33,7 +30,7 @@ class transcriptBuilder:
         self.tz = timezone
 
     def build(self, since_ts, until_ts, max_chars=14000):
-        """返回 {text, start_ts, end_ts, turns, truncated}。"""
+        """since_ts/until_ts 为毫秒窗口，max_chars 为正文上限；返回脱敏复盘素材。"""
         rows = []
         for path in sorted(self.session_root.rglob("session.v3.jsonl.zstd")):
             rows.extend(self._read_session(path, since_ts, until_ts))
@@ -59,7 +56,7 @@ class transcriptBuilder:
                 "evidence": [body for body in evidence if body in text]}
 
     def _read_session(self, path, since_ts, until_ts):
-        """读一个会话文件，返回 [(ts, kind, body)]。"""
+        """path 为 Core 会话文件，since_ts/until_ts 为毫秒窗口；返回会话事件。"""
         try:
             text = SessionCompression.decompress_bytes(path.read_bytes()).decode("utf-8", "replace")
         except Exception as error:
@@ -106,7 +103,7 @@ class transcriptBuilder:
         return out
 
     def _render(self, row):
-        """渲染一行：[MM-DD HH:MM] 角色：正文。"""
+        """row 为时间、角色和正文元组；渲染单行脱敏素材。"""
         ts, kind, body = row
         stamp = datetime.fromtimestamp(ts / 1000, self.tz).strftime("%m-%d %H:%M")
         who = {"user": "用户", "assistant": "欣爱", "tool": "工具", "result": "工具回执"}.get(kind, kind)

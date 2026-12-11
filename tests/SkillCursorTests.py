@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from skills.review.transcriptBuilder import transcriptBuilder
+from coreService.SessionTranscript import SessionTranscript
 from skills.skillReviewService import append_unique
 
 
@@ -23,7 +23,7 @@ class SkillCursorTests(unittest.TestCase):
                 (2, "result", "实际工具成功回执" * 20), (3, "user", "第三条" * 30)]
         with tempfile.TemporaryDirectory() as temp:
             (Path(temp) / "session.v3.jsonl.zstd").touch()
-            builder = transcriptBuilder(temp)
+            builder = SessionTranscript(temp)
             cursor, found = 0, []
             while cursor < 5:
                 with patch.object(builder, "_read_session", side_effect=lambda p, a, b: [r for r in rows if a < r[0] <= b]):
