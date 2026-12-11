@@ -27,6 +27,15 @@ class ModelHubGateway:
         """无参数；读取显存、租约和模型目录状态。"""
         return self.client.request_json("GET", "/v1/gpu/status", limit=2 * 1024 * 1024)
 
+    def models(self):
+        """无参数；从 Models 服务读取脱敏模型目录和默认模型。"""
+        return self.client.request_json("GET", "/v1/config/models", limit=256 * 1024)
+
+    def set_default(self, provider, model):
+        """provider/model 为已登记模型标识；请求 Models 服务验证并保存默认模型。"""
+        return self.client.request_json("POST", "/v1/config/default",
+                                        {"provider": provider, "model": model}, limit=64 * 1024)
+
     def load(self, model):
         """model 为已登记模型名；请求 ModelHub 按登记表加载或确认懒加载。"""
         return self.client.request_json("POST", "/v1/gpu/load", {"model": str(model)},

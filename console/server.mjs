@@ -699,22 +699,6 @@ function write_secrets(mutate) {
 }
 
 /**
- * 模型配置的**合并视图**：modelConfig.json + secrets.json 的密钥。
- *
- * 调用方（比如扫码登录要拿本地 token 列表）不需要关心密钥放在哪个文件里。
- */
-function merged_model_config(fallback = { providers: {} }) {
-  const config = read_json(join(CONFIG, 'modelConfig.json'), fallback)
-  const secrets = read_json(SECRETS, {})
-  for (const [name, block] of Object.entries(secrets.providers ?? {})) {
-    if (config.providers?.[name] !== undefined && block?.apiKey) config.providers[name].apiKey = block.apiKey
-  }
-  if (secrets.weixin?.token) config.weixin = { ...config.weixin, token: secrets.weixin.token }
-  if (secrets.tts !== undefined) config.tts = { ...config.tts, ...secrets.tts }
-  return config
-}
-
-/**
  * 管理动作转发：清空记忆、看记忆体量。
  *
  * **必须由 harness 进程执行**，所以这里只是转发：
@@ -1037,50 +1021,35 @@ const api = {
 
   /** 故障转移状态：当前模型、候选顺序、以及哪些模型正在冷却。 */
   async failover() {
-    const cfg = read_json(join(CONFIG, 'modelConfig.json'), {})
+    const cfg = await dashboard.endpoint('modelhub').client.request('GET', '/v1/config/failover')
     let runtime = { current: null, dead: [] }
     try {
       runtime = await admin_call('failover-status', {})
     } catch { /* 后端没起来就只显示配置里的顺序 */ }
     return {
-      enabled: cfg.failover?.enabled !== false,
-      order: (cfg.failover?.order ?? []).map(item => `${item.provider}/${item.model}`),
-      current: runtime.current ?? cfg.defaultModel ?? null,
+      enabled: cfg.enabled,
+      order: cfg.order,
+      current: runtime.current ?? cfg.default ?? null,
       dead: runtime.dead ?? [],
     }
   },
 
-  models() {
-    const cfg = read_json(join(CONFIG, 'modelConfig.json'), { providers: {}, defaultModel: {} })
+  async models() {
+    const cfg = await dashboard.endpoint('modelhub').client.request('GET', '/v1/config/models')
     return {
-      default: cfg.defaultModel ?? {},
+      default: cfg.default ?? {},
       chain: (process.env.DSH_OPENCODE_MODEL_CHAIN ?? '').split(',').filter(Boolean),
-      providers: Object.entries(cfg.providers ?? {}).map(([id, value]) => ({
-        id,
-        baseURL: value.baseURL,
-        models: (value.models ?? []).map(model => ({
-          id: model.id, name: model.name ?? model.id,
-          input: model.input ?? [], pricing: model.pricing ?? null,
-          contextWindow: model.contextWindow ?? null,
-        })),
+      providers: (cfg.providers ?? []).map(value => ({
+        id: value.id, baseURL: value.baseURL,
+        models: (value.models ?? []).map(model => ({ id: model.id,
+          name: model.name ?? model.id, input: model.input ?? [],
+          pricing: model.pricing ?? null, contextWindow: model.contextWindow ?? null })),
       })),
     }
   },
 
-  set_default_model(body) {
-    const provider = String(body.provider ?? '').trim()
-    const model = String(body.model ?? '').trim()
-    const path = join(CONFIG, 'modelConfig.json')
-    const cfg = read_json(path, undefined)
-    if (cfg === undefined) throw new Error('读不到 modelConfig.json')
-    if (cfg.providers?.[provider] === undefined) throw new Error(`没有 provider：${provider}`)
-    if (!(cfg.providers[provider].models ?? []).some(item => item.id === model)) {
-      throw new Error(`provider ${provider} 下没有模型：${model}`)
-    }
-    cfg.defaultModel = { provider, model }
-    cfg.updatedAt = new Date().toISOString()
-    writeFileSync(path, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8')
-    return { ok: true, default: cfg.defaultModel, note: '已写入 modelConfig.json，重启后端服务后生效' }
+  async set_default_model(body) {
+    return dashboard.endpoint('modelhub').client.request('POST', '/v1/config/default', body)
   },
 
   /**
@@ -1090,25 +1059,8 @@ const api = {
    * 写进 modelConfig.json 的模型条目，启动器会同步进 settings.yaml 的
    * `models[].contextWindow`（provider 级还有 `defaultContextWindow` 兜底）。
    */
-  set_context_window(body) {
-    const provider = String(body.provider ?? '').trim()
-    const model = String(body.model ?? '').trim()
-    const tokens = Math.floor(Number(body.tokens))
-    if (!Number.isFinite(tokens) || tokens < 4_000 || tokens > 4_000_000) {
-      throw new Error('上下文窗口需要是 4000 ~ 4000000 之间的整数')
-    }
-    const path = join(CONFIG, 'modelConfig.json')
-    const cfg = read_json(path, undefined)
-    if (cfg === undefined) throw new Error('读不到 modelConfig.json')
-    const entry = (cfg.providers?.[provider]?.models ?? []).find(item => item.id === model)
-    if (entry === undefined) throw new Error(`provider ${provider} 下没有模型：${model}`)
-    entry.contextWindow = tokens
-    cfg.updatedAt = new Date().toISOString()
-    writeFileSync(path, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8')
-    return {
-      ok: true, provider, model, contextWindow: tokens,
-      note: `已把 ${model} 的上下文窗口设为 ${tokens.toLocaleString('zh-CN')} tokens，重启后端服务后生效`,
-    }
+  async set_context_window(body) {
+    return dashboard.endpoint('modelhub').client.request('POST', '/v1/config/context-window', body)
   },
 
   /** Core 拥有 preset 压缩设置；控制台只转发请求。 */
@@ -1149,7 +1101,8 @@ const api = {
    * 说明来自 harness 的中文工具目录（与源码同步校验过），所以界面展示的是权威简介，
    * 而不是我们另写一份容易过期的解释。
    */
-  tools() {
+  async tools() {
+    const model_config = await dashboard.endpoint('modelhub').client.request('GET', '/v1/config/models')
     const path = preset_path()
     const catalog = read_tool_catalog()
     const own = scan_own_tools()
@@ -1207,7 +1160,7 @@ const api = {
       if (names.length === 0) continue
       const id = name.replace('@deepseek-ai/dsh-', '')
       const mount = mount_plan(
-        name, installed, read_json(join(CONFIG, 'modelConfig.json'), {}).defaultModel ?? {},
+        name, installed, model_config.default ?? {},
         preset_ids(existsSync(path) ? readFileSync(path, 'utf8') : ''),
       )
       described.push({
@@ -1276,12 +1229,13 @@ const api = {
 
     // 未挂载的包：勾选即挂载
     if (body.mounted === true) {
+      const model_config = await dashboard.endpoint('modelhub').client.request('GET', '/v1/config/models')
       const name = String(body.name ?? '').trim()
       if (name === '') throw new Error('挂载新插件需要 name（包名）')
       // 行由**服务端**按同一个判定算出来（含同伴包与自动补的配置），
       // 不接受调用方塞进来的任意行——那是往 preset 里注配置的口子。
       const plan = mount_plan(
-        name, installed_packages(), read_json(join(CONFIG, 'modelConfig.json'), {}).defaultModel ?? {},
+        name, installed_packages(), model_config.default ?? {},
         preset_ids(original),
       )
       if (plan.kind !== 'ready') throw new Error(`这个包不能一键挂载：${plan.reason}`)
@@ -1328,77 +1282,9 @@ const api = {
     return { ok: true, note: `已取消挂载 ${id}（含备份），新会话生效` }
   },
 
-  /**
-   * 添加（或补充）一个模型配置。
-   *
-   * provider 已存在就往它下面加模型；不存在就连 provider 一起建。
-   * **密钥写 config/secrets.json，模型定义写 config/modelConfig.json**——两个文件分开落盘。
-   * 写入前自动留一份 `.bak-<时间戳>`，改坏了可以直接换回来。
-   */
-  add_model(body) {
-    const provider_id = String(body.provider ?? '').trim()
-    const model_id = String(body.model ?? '').trim()
-    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(provider_id)) {
-      throw new Error('provider 名只能用字母、数字、点、下划线、减号，且以字母或数字开头')
-    }
-    if (model_id === '') throw new Error('模型 id 不能为空')
-
-    const path = join(CONFIG, 'modelConfig.json')
-    const cfg = read_json(path, undefined)
-    if (cfg === undefined) throw new Error('读不到 modelConfig.json')
-
-    const existing = cfg.providers?.[provider_id]
-    const base_url = String(body.baseURL ?? '').trim().replace(/\/$/, '')
-    const api_key = String(body.apiKey ?? '').trim()
-
-    if (existing === undefined) {
-      if (!/^https?:\/\//.test(base_url)) throw new Error('新建 provider 时 baseURL 必填，且必须以 http:// 或 https:// 开头')
-      cfg.providers = cfg.providers ?? {}
-      cfg.providers[provider_id] = {
-        displayName: String(body.displayName ?? provider_id).trim() || provider_id,
-        api: String(body.api ?? 'openai-completions'),
-        baseURL: base_url,
-        // 密钥的键名：启动器按这个名字把它同步进 ~/.dsh/.credentials.yaml
-        apiKeyEnv: provider_id.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_API_KEY',
-        models: [],
-      }
-    } else {
-      // 已存在的 provider：只更新显式给出的字段，别覆盖人家原来的配置。
-      // **注意 apiKey 不写这里**（它是密钥，写 config/secrets.json，见下方 write_secrets）。
-      if (base_url !== '') existing.baseURL = base_url
-      existing.models = existing.models ?? []
-    }
-
-    const target = cfg.providers[provider_id]
-    if (target.models.some(item => item.id === model_id)) {
-      throw new Error(`provider ${provider_id} 下已经有模型 ${model_id} 了`)
-    }
-    target.models.push({
-      id: model_id,
-      name: String(body.name ?? '').trim() || model_id,
-      input: body.vision === true ? ['text', 'image'] : ['text'],
-    })
-    cfg.updatedAt = new Date().toISOString()
-
-    // 模型定义写 modelConfig.json（留备份，改坏了可以换回来）
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-    writeFileSync(`${path}.bak-${stamp}`, readFileSync(path))
-    writeFileSync(path, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8')
-    // **密钥单独写 secrets.json**：这个文件不含模型定义，只装密钥，便于单独保管/不提交/不进备份。
-    if (api_key !== '') {
-      write_secrets(secrets => {
-        secrets.providers = secrets.providers ?? {}
-        secrets.providers[provider_id] = { ...secrets.providers[provider_id], apiKey: api_key }
-        return secrets
-      })
-    }
-    return {
-      ok: true,
-      provider: provider_id,
-      model: model_id,
-      note: '模型定义已写入 modelConfig.json' + (api_key === '' ? '' : '，密钥单独写入 secrets.json')
-        + '（含备份），重启后端服务后生效',
-    }
+  /** body 为模型登记资料；由 Models 服务校验并持久化。 */
+  async add_model(body) {
+    return dashboard.endpoint('modelhub').client.request('POST', '/v1/config/models', body)
   },
 
   async toggles() {
@@ -1510,7 +1396,7 @@ export const server = createServer((req, res) => {
       switch (url.pathname) {
         case '/api/overview': return void api.overview().then(send, fail)
         case '/api/dashboard': return void dashboard.snapshot().then(send, fail)
-        case '/api/models': return void send(api.models())
+        case '/api/models': return void api.models().then(send, fail)
         case '/api/toggles': return void api.toggles().then(send, fail)
         case '/api/memory/stats': return void admin_call('memory-stats').then(send, fail)
         case '/api/compaction': return void api.compaction().then(send, fail)
@@ -1520,7 +1406,7 @@ export const server = createServer((req, res) => {
         case '/api/weixin/qr/status':
           return void api.weixin_qr_status(url.searchParams.get('qrcode') ?? '').then(send, fail)
         case '/api/persona': return void api.persona(url.searchParams.get('role') ?? 'presenter').then(send, fail)
-        case '/api/tools': return void send(api.tools())
+        case '/api/tools': return void api.tools().then(send, fail)
         case '/api/heartbeat': return void heartbeat.request('snapshot').then(send, fail)
         case '/api/avatar/actions': return void dashboard.endpoint('proactive').client.request('GET', '/avatar/actions').then(send, fail)
         case '/api/backend': return void send({ ok: true, config: read_backend_service_config(), hasApiKey: Boolean(read_secrets().backendService?.apiKey),
@@ -1536,8 +1422,8 @@ export const server = createServer((req, res) => {
         try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { /* 空体 */ }
         try {
           switch (url.pathname) {
-            case '/api/models/default': return void send(api.set_default_model(body))
-            case '/api/models/add': return void send(api.add_model(body))
+            case '/api/models/default': return void api.set_default_model(body).then(send, fail)
+            case '/api/models/add': return void api.add_model(body).then(send, fail)
             case '/api/memory/clear': {
               const target = String(body.target ?? '')
               const user_id = typeof body.user_id === 'string' && body.user_id !== '' ? body.user_id : undefined
@@ -1557,7 +1443,7 @@ export const server = createServer((req, res) => {
             case '/api/qq': return void api.save_qq(body).then(send, fail)
             case '/api/persona': return void api.set_persona(body).then(send, fail)
             case '/api/tools': return void api.set_tool(body).then(send, fail)
-            case '/api/models/context-window': return void send(api.set_context_window(body))
+            case '/api/models/context-window': return void api.set_context_window(body).then(send, fail)
             case '/api/compaction': return void api.set_compaction(body).then(send, fail)
             case '/api/preset/reload': return void api.reload_preset().then(send, fail)
             case '/api/toggles': return void api.set_toggle(body).then(send, fail)
