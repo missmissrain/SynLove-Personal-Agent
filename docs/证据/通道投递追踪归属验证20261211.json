@@ -1,0 +1,14 @@
+{
+  "日期": "2026-12-11",
+  "范围": "C01 通道投递追踪读取归属",
+  "改动": "ChannelProbeReader 在 Channels 内从既有日志末尾定位投递事件，HTTP 只返回阶段与白名单字段；旧 trace_pipeline.py 已删除，命令行改为 python -m tools.ChannelTrace。",
+  "验证": {
+    "本机跨服务": "真实 Channels HTTP 和 ChannelTrace CLI 专项 1 项通过；Facts 通道 13 项通过",
+    "隔离目录": "G:\\SynLove-houtai\\repos\\personal-agent-a01-telemetry-test-20261211；同步改动后的追踪专项 1 项通过，架构扫描 0 违规",
+    "命令行": "python -m tools.ChannelTrace --help 返回 0",
+    "安全": "跨源请求返回 403，超限行数返回 400，响应和命令行输出均不含测试 token 与私密文本",
+    "生产main": "未修改"
+  },
+  "代码行数": "Channels 追踪基础接口新增；命令行迁移删除旧 96 行脚本，改为单类入口；测试单独记账。",
+  "限制": "完整七加二服务运行和旧通道探针文件的最终迁入仍待 C01/V02 验收。"
+}

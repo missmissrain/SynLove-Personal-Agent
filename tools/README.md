@@ -16,7 +16,7 @@
 | `stop_all.py` / `stop_all.cmd` | **全部停止：先关前端（控制台/守护），再关后端（harness + 本地 Gemma）** |
 | `inject.py` | 向本机调试注入口（默认 3081）发消息，免真手机联调 |
 | `check_state.py` | 只读查看：发送队列、投递、租约、时间线/图谱规模 |
-| `trace_pipeline.py` | 追踪一条消息的完整链路（哪一步卡住一眼可见） |
+| `ChannelTrace.py` | 经 Channels 服务追踪一条消息的完整链路 |
 | `reset_weixin_state.py` | 清调试数据（**默认不动长期记忆**，要清加 `--purge-memory`） |
 | `bench_memory.py` | 时间线写入性能基准（防写入变慢拖住主链路） |
 | `make_backup.py` | 参数化版本备份（替代历史上散落的一串 `make_backup_vNN.py`） |
@@ -83,7 +83,7 @@ pythonw tools\autostart.py --delay 90      # 手动按自启方式拉起
 ```bash
 python tools/check_state.py                 # 先看链路是否健康
 python tools/inject.py "帮我查一下房租"      # 注入一条测试消息
-python tools/trace_pipeline.py              # 追踪最近一条消息
+python -m tools.ChannelTrace                # 追踪最近一条消息
 python tools/bench_memory.py                # 写入性能回归
 python tools/make_backup.py v3.6 "说明"     # 备份
 ```

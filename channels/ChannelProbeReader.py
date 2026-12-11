@@ -4,12 +4,20 @@
 """
 import json
 import os
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 
 
 class ChannelProbeReader:
     """通道探针文件的唯一对外读取入口。"""
+
+    TRACE_EVENTS = {("ingress", "poll.messages"), ("state", "delivery.received"),
+                    ("state", "delivery.status"), ("inbound", "message.inject"),
+                    ("outbound", "turn.start"), ("state", "outbox.enqueued"),
+                    ("outbound", "send.attempt"), ("outbound", "send.rejected"),
+                    ("outbound", "outbox.sent"), ("outbound", "send.gave_up"),
+                    ("outbound", "drain.paused")}
 
     def __init__(self, root):
         """root 为通道项目目录；记录探针文件位置，不在初始化时打开。"""
@@ -68,3 +76,34 @@ class ChannelProbeReader:
                     errors += 1
         return {"ok": True, "available": True, "switches": switches,
                 "noticeTasks": len(tasks), "agentErrors": errors}
+
+    def trace(self, delivery_id, limit):
+        """delivery_id 为可选投递 ID，limit 为最多扫描的末尾行数；返回脱敏链路事件。"""
+        if not self.path.is_file():
+            return {"ok": True, "available": False, "target": None, "rows": []}
+        with self.path.open(encoding="utf-8", errors="replace") as stream:
+            lines = deque(stream, maxlen=limit)
+        events = []
+        for line in lines:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and (row.get("scope"), row.get("event")) in self.TRACE_EVENTS:
+                events.append(row)
+        target = delivery_id
+        if not target:
+            for row in reversed(events):
+                if row.get("event") == "delivery.received" and isinstance(row.get("data"), dict):
+                    target = row["data"].get("delivery_id")
+                    break
+        rows = []
+        for row in events:
+            data = row.get("data")
+            if not target or not isinstance(data, dict) or target not in json.dumps(data, ensure_ascii=False):
+                continue
+            detail = {key: str(data[key])[:100] for key in
+                      ("delivery_id", "outbound_id", "kind", "status", "attempt", "ret") if key in data}
+            rows.append({"at": str(row.get("at") or "")[:40], "scope": row["scope"],
+                         "event": row["event"], "detail": detail})
+        return {"ok": True, "available": True, "target": target, "rows": rows[-100:]}

@@ -113,6 +113,20 @@ class GatewayService:
                         return self._reply(400, {"ok": False, "error": "起始时间无效"})
                     except OSError:
                         return self._reply(503, {"ok": False, "error": "通道探针不可读取"})
+                if path == "/v1/probes/trace":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "通道探针仅开放本机服务"})
+                    try:
+                        query = query_values(split_url(self.path).query)
+                        target = (query.get("delivery_id") or [""])[0]
+                        limit = int((query.get("limit") or ["4000"])[0])
+                        if len(target) > 128 or not 1 <= limit <= 10000:
+                            raise ValueError("追踪参数无效")
+                        return self._reply(200, service.probes.trace(target, limit))
+                    except ValueError:
+                        return self._reply(400, {"ok": False, "error": "追踪参数无效"})
+                    except OSError:
+                        return self._reply(503, {"ok": False, "error": "通道探针不可读取"})
                 if path == "/v1/credentials/status":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "通道凭据状态仅开放本机服务"})
