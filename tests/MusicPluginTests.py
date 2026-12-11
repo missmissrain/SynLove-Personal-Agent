@@ -2,8 +2,8 @@
 实现：注入假音乐业务对象，不访问酷狗、不播放音频、不发送终端指令。
 注册参数：无。
 """
-import io
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -19,7 +19,7 @@ from kernel.transport.HttpJson import JsonHttpClient
 from pluginService.plugins.music.Plugin import Plugin
 from pluginService.service.PluginService import PluginService
 from pluginService.service.PluginHttpHandler import PluginHttpHandler
-from plugins.music.kugou.mcp.kugouMcp import main as kugou_stdio
+from pluginService.service.PluginMcpBridge import PluginMcpBridge
 
 
 class MusicPluginTests(unittest.TestCase):
@@ -86,8 +86,8 @@ class MusicPluginTests(unittest.TestCase):
                     for thread in threads:
                         thread.join()
 
-    def test_legacy_http_and_stdio_use_same_playback_instance(self):
-        """无参数；真实回环 HTTP 验证旧 stdio、旧 HTTP 与公共 MCP 共用播放实例。"""
+    def test_common_mcp_and_bridge_use_same_playback_instance(self):
+        """无参数；真实回环 HTTP 验证公共 MCP 与插件桥共用播放实例。"""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             source = Path(__file__).resolve().parents[1] / "pluginService/plugins/music"
@@ -104,6 +104,7 @@ class MusicPluginTests(unittest.TestCase):
             song = {"name": "测试歌曲", "artist": "测试歌手"}
             api.find_playlist.return_value = {"name": "测试歌单", "gcid": "test"}
             api.playlist_page.return_value = [song]
+            api.search.return_value = [song]
             player.play.return_value = {"ok": True, "song": song}
             player.status.return_value = {"ok": True, "song": song}
             music = service.app.plugin("music").service
@@ -116,19 +117,32 @@ class MusicPluginTests(unittest.TestCase):
                     time.sleep(.01)
                 self.assertIsNotNone(service.server)
                 port = service.server.server_port
-                config.write_text(json.dumps({**doc, "port": port}), encoding="utf-8")
                 client = JsonHttpClient(f"http://127.0.0.1:{port}", token=None)
-                self.assertTrue(client.request_json("POST", "/v1/plugins/music/play_playlist",
-                                                    {"name": "测试歌单"})["value"]["ok"])
+                started = client.request_json("POST", "/mcp", {"jsonrpc": "2.0", "id": 5,
+                    "method": "tools/call", "params": {"name": "music_play",
+                                                    "arguments": {"query": "测试歌曲"}}})
+                self.assertTrue(json.loads(started["result"]["content"][0]["text"])["ok"])
                 player.set_paused.return_value = {"ok": False, "error": "播放器拒绝"}
+                service_config = root / 'services.json'
+                service_config.write_text(json.dumps({'version': 1, 'services': {
+                    'plugins': {'baseURL': f'http://127.0.0.1:{port}', 'management': 'external',
+                                'timeoutSeconds': 10}}}), encoding='utf-8')
                 request = {"jsonrpc": "2.0", "id": 7, "method": "tools/call",
                            "params": {"name": "kugou_control", "arguments": {"action": "pause"}}}
-                stream = io.StringIO()
-                with patch("sys.stdin", io.StringIO(json.dumps(request) + "\n")), patch("sys.stdout", stream):
-                    kugou_stdio(root)
-                reply = json.loads(stream.getvalue())
+                with patch.dict(os.environ, {'SYNLOVE_SERVICE_CONFIG': str(service_config)}):
+                    bridge = PluginMcpBridge('kugou', root)
+                    listed = bridge.handle({'jsonrpc': '2.0', 'id': 6, 'method': 'tools/list'})
+                    self.assertTrue(all(row['name'].startswith('kugou_') for row in listed['result']['tools']))
+                    searched = bridge.handle({'jsonrpc': '2.0', 'id': 8, 'method': 'tools/call',
+                        'params': {'name': 'kugou_search', 'arguments': {'keyword': '测试歌曲'}}})
+                    self.assertEqual(json.loads(searched['result']['content'][0]['text']), [song])
+                    playlist = bridge.handle({'jsonrpc': '2.0', 'id': 9, 'method': 'tools/call',
+                        'params': {'name': 'kugou_play_playlist',
+                                   'arguments': {'playlist': '测试歌单'}}})
+                    self.assertFalse(playlist['result'].get('isError', False), playlist)
+                    reply = bridge.handle(request)
                 self.assertTrue(reply["result"]["isError"], reply)
-                player.play.assert_called_once_with([song], 0)
+                self.assertEqual(player.play.call_count, 2)
                 player.set_paused.assert_called_once_with(True)
             finally:
                 if service.server:

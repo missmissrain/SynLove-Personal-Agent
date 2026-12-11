@@ -29,12 +29,10 @@ kugou/
 ├── config/kugou.json       # API 端口、音质、限速、缓存、冷却
 ├── config/auth.example.json# 登录凭据模板（token/userid/mid）
 ├── config/auth.json        # 真实凭据，扫码后自动生成（.gitignore 已挡）
-├── tools/kugouLogin.py     # 旧登录助手转接
-├── mcp/kugouMcp.py         # 旧 MCP stdio 转接
 └── README.md
 ```
 
-实际 API 客户端、播放队列及登录助手位于 `pluginService/plugins/music/`。
+实际 API 客户端、播放队列及登录助手位于 `pluginService/plugins/music/`。MCP 工具通过 `pluginService/service/PluginMcpBridge.py kugou` 接入。
 
 ## 安装上游 API
 
@@ -64,7 +62,7 @@ node app.js
 VIP/付费歌需要登录才能取到播放地址；音乐包账号（is_vip=0）同样可用。运行：
 
 ```bat
-python kugou\tools\kugouLogin.py --qr
+python pluginService\plugins\music\tools\KugouLogin.py --qr
 ```
 
 二维码保存到 `runtime\kugou-login-qr.png`，用酷狗 App 扫码确认后，
@@ -73,7 +71,7 @@ python kugou\tools\kugouLogin.py --qr
 也可以手动导入：
 
 ```bat
-python kugou\tools\kugouLogin.py --cookie "token=...; userid=..."
+python pluginService\plugins\music\tools\KugouLogin.py --cookie "token=...; userid=..."
 ```
 
 ## 给欣爱的工具

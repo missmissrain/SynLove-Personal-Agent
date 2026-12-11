@@ -21,23 +21,6 @@ class MusicService:
         self.api = None
         self.playback = None
 
-    def actions(self):
-        """无参数；返回动作目录。"""
-        return [
-            {"name": "search", "description": "按关键词搜歌",
-             "args": {"query": "关键词", "limit": "可选，默认 10"}},
-            {"name": "play", "description": "搜到第一首并播放",
-             "args": {"query": "关键词"}},
-            {"name": "control", "description": "播放控制",
-             "args": {"action": "next|prev|pause|resume|stop"}},
-            {"name": "status", "description": "当前播放状态", "args": {}},
-            {"name": "playlists", "description": "登录用户的歌单", "args": {}},
-            {"name": "playlist_tracks", "description": "歌单曲目",
-             "args": {"name": "歌单名或 gcid", "limit": "可选，默认 30"}},
-            {"name": "play_playlist", "description": "按歌单开始播放",
-             "args": {"name": "歌单名或 gcid"}},
-        ]
-
     def call(self, action, payload):
         """action 为动作名、payload 为参数；返回结构化结果。"""
         api, playback = self._ensure()

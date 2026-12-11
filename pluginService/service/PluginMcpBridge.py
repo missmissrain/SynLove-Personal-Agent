@@ -31,6 +31,8 @@ class PluginMcpBridge:
                         if isinstance(item, dict) and item.get("name")}
         if self.name == "history":
             self.allowed &= {"self_memory_recent", "self_memory_search"}
+        if self.name == "kugou":
+            self.allowed = {name for name in self.allowed if name.startswith("kugou_")}
         if not self.owner or not self.allowed:
             raise ValueError("插件清单没有可用工具：" + self.name)
         cfg = ServiceCatalog(root=self.root).get_service("plugins")
@@ -47,7 +49,7 @@ class PluginMcpBridge:
 
     def _plugin_name(self):
         """无参数；返回旧服务名对应的规范插件名。"""
-        return {"digest": "news", "history": "memory"}.get(self.name, self.name)
+        return {"digest": "news", "history": "memory", "kugou": "music"}.get(self.name, self.name)
 
     def handle(self, message):
         """message 为 stdio MCP 请求；返回统一 JSON-RPC 回执。"""

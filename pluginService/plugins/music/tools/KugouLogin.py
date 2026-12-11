@@ -1,9 +1,9 @@
 """酷狗登录助手（扫码 / 导入 cookie），把 token+userid 落到 kugou/config/auth.json。
 
 用法：
-    python kugou\\tools\\kugouLogin.py --qr          # 生成二维码，扫码一次
-    python kugou\\tools\\kugouLogin.py --status      # 看当前登录状态
-    python kugou\\tools\\kugouLogin.py --cookie "token=...; userid=..."   # 手动导入
+    python pluginService\\plugins\\music\\tools\\KugouLogin.py --qr
+    python pluginService\\plugins\\music\\tools\\KugouLogin.py --status
+    python pluginService\\plugins\\music\\tools\\KugouLogin.py --cookie "token=...; userid=..."
 
 说明：二维码保存到 runtime\\kugou-login-qr.png；扫码确认后自动写入凭据。
 """

@@ -17,7 +17,7 @@ from pluginService.service.PluginModule import PluginModule
 class PluginServiceApp:
     """插件动作的唯一入口；HTTP层只负责传输与JSON。"""
 
-    LEGACY_NAMES = {"crawl": "crawler", "music": "music", "windows": "windows"}
+    LEGACY_NAMES = {"crawl": "crawler", "windows": "windows"}
 
     def __init__(self, root, loader=None, settings=None):
         """root 为插件服务根；loader 和 settings 可注入，默认读取部署配置。"""
