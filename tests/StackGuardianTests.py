@@ -88,6 +88,17 @@ class StackGuardianTests(unittest.TestCase):
             client.assert_called_once_with(root=guardService.ROOT)
             client.return_value.request_stack_recovery.assert_called_once_with("QQ 网关掉线")
 
+    def test_guard_reads_facts_pause_and_fails_closed(self):
+        """无参数；链路巡检只采用 Facts 暂停结论，服务失联时停止本轮恢复。"""
+        from tools import guardService
+        with patch.object(guardService, "FactsClient") as client, patch.object(guardService, "log"):
+            client.return_value.stack_status.return_value = {"paused": False}
+            self.assertFalse(guardService._halt_marker_active())
+            client.return_value.stack_status.return_value = {"paused": True}
+            self.assertTrue(guardService._halt_marker_active())
+            client.return_value.stack_status.side_effect = RuntimeError("offline")
+            self.assertTrue(guardService._halt_marker_active())
+
     def test_facts_http_rejects_browser_origin(self):
         """无参数；真实 Facts HTTP 守护路由可读写，并拒绝浏览器跨源调用。"""
         service = FactsService(self.root, port=0)
@@ -119,7 +130,9 @@ class StackGuardianTests(unittest.TestCase):
         response.read()
         self.assertEqual(self.manager.spawn.call_count, 0)
         conn.close()
-        result = FactsClient(base_url="http://127.0.0.1:%d/v1" % port).request_stack_recovery("QQ 网关掉线")
+        client = FactsClient(base_url="http://127.0.0.1:%d/v1" % port)
+        self.assertFalse(client.stack_status()["paused"])
+        result = client.request_stack_recovery("QQ 网关掉线")
         self.assertTrue(result["ok"])
         self.assertEqual(self.manager.spawn.call_count, 1)
 

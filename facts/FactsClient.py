@@ -49,6 +49,13 @@ class FactsClient:
         """无参数；返回监听目标事实。"""
         return self._request("GET", "/v1/facts/listening").get("value") or {}
 
+    def stack_status(self):
+        """无参数；读取 Facts 发布的整栈暂停结论，格式错误时显式失败。"""
+        state = self._request("GET", "/v1/facts/stack")
+        if not isinstance(state, dict) or not isinstance(state.get("paused"), bool):
+            raise RuntimeError("整栈暂停结论无效")
+        return state
+
     def request_stack_recovery(self, reason):
         """reason 为语义故障摘要；向 Facts 提交整栈恢复，不在调用方启动进程。"""
         return self._request("POST", "/v1/facts/stack/control",

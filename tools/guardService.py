@@ -62,7 +62,6 @@ def harness_port() -> int:
 _gemma_failures = 0         # Gemma 探活连续失败次数
 _last_outbound_alert = 0.0  # 上次「推送失败」告警时间（1 小时去重）
 _seen_inbound_failures: set[str] = set()   # 已告警过的入站失败（按 delivery_id 去重）
-PAUSE_MARKER = ROOT / "runtime" / "guardian.pause"
 _SUPERVISOR = None                         # 自愈状态机（第一次用到时才建）
 _POWER = PowerKeepAlive()
 
@@ -111,18 +110,12 @@ def restart_stack(reason):
 
 
 def _halt_marker_active():
-    """`runtime/guardian.pause` 是否存在且未到期。存在=true 表示不该自动重启。"""
+    """无参数；从 Facts 读取暂停结论，服务不可用时保守停止本轮巡检。"""
     try:
-        if not PAUSE_MARKER.is_file():
-            return False
-        data = json.loads(PAUSE_MARKER.read_text(encoding="utf-8") or "{}")
-        until = float(data.get("until") or 0)
-        if until and time.time() * 1000 >= until:
-            return False
+        return FactsClient(root=ROOT).stack_status()["paused"]
+    except (OSError, RuntimeError, ValueError):
+        log("整栈暂停结论不可用，本轮跳过恢复")
         return True
-    except (OSError, json.JSONDecodeError, ValueError):
-        # 标记文件坏了：当作存在处理，宁可不动手
-        return PAUSE_MARKER.is_file()
 
 
 _NET_CACHE = {"at": 0.0, "ok": True}
