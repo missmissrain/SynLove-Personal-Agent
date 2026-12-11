@@ -20,12 +20,13 @@ export class WorkerServiceTools {
       throw Error('终端桥接配置缺少repositoryRoot')
     const remote = resolve(this.root, config.repositoryRoot, 'terminalConnection/tools/TerminalMcp.py')
     const args = ['--config', bridge]
+    const pluginBridge = join(this.root, 'pluginService/service/PluginMcpBridge.py')
     return [
       ['remote-cmd', remote, args, 360000],
-      ['reminders', join(this.root, 'microServices/ServiceMcpBridge.py'), ['reminders'], 180000],
-      ['digest', join(this.root, 'microServices/ServiceMcpBridge.py'), ['digest'], 1200000],
-      ['video-digest', join(this.root, 'microServices/ServiceMcpBridge.py'), ['video'], 3600000],
-      ['web-collection', join(this.root, 'microServices/ServiceMcpBridge.py'), ['crawler'], 1200000],
+      ['reminders', pluginBridge, ['reminders'], 180000],
+      ['digest', pluginBridge, ['digest'], 1200000],
+      ['video-digest', pluginBridge, ['video'], 3600000],
+      ['web-collection', pluginBridge, ['crawler'], 1200000],
     ]
   }
 
@@ -34,7 +35,7 @@ export class WorkerServiceTools {
     const desktop = await new WorkerDesktopTools(this.root).mount_tools(child)
     // 仅正式安装有桥接入口；隔离测试可以仅提供任务运行器，不要求整套生产目录。
     if (!existsSync(join(this.root, 'config', 'terminalConnection.json')) &&
-        !existsSync(join(this.root, 'microServices', 'ServiceMcpBridge.py'))) return desktop
+        !existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'))) return desktop
     const python = process.env.SYNLOVE_WORKER_PYTHON ||
       join(this.root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
     if (!existsSync(python)) throw Error('后台MCP解释器不存在，请配置SYNLOVE_WORKER_PYTHON')
