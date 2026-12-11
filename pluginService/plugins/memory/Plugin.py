@@ -1,5 +1,6 @@
-"""功能：统一注册时间线与知识图谱工具。实现：经记忆服务执行，原有结构化回执保留。
-注册参数：root 为项目根，默认从插件位置定位。存储路径由记忆服务配置注入。
+"""功能：统一注册时间线与知识图谱工具。
+实现：插件服务自身持有记忆插件的唯一存储实现，Worker 与公共 HTTP 入口使用同一动作分发；不再启动或转发到第二套 memory 服务。
+注册参数：root 为项目根，默认从插件位置定位；SYNLOVE_MEMORY_TIMELINE_DIR 和 SYNLOVE_MEMORY_GRAPH_DIR 可注入存储目录。
 """
 
 import os
@@ -10,7 +11,7 @@ from pluginService.plugins.memory.TimelineRepository import TimelineRepository
 
 
 class Plugin:
-    """记忆插件的应用入口，只有隔离 Worker 打开记忆文件。"""
+    """记忆插件的唯一应用入口，公共服务与 Worker 共用同一实现。"""
 
     def __init__(self, root=None):
         """root 为项目根；配置缺省时使用项目运行目录。"""
@@ -22,12 +23,6 @@ class Plugin:
 
     def handle(self, action, payload):
         """action 为清单登记的工具，payload 为已校验参数。"""
-        if os.environ.get("SYNLOVE_SERVICE_WORKER") != "1":
-            from microServices.ServiceManager import ServiceManager
-            from pluginService.plugins.memory.MemoryClient import MemoryClient
-            manager = ServiceManager(self.root)
-            manager.ensure_service("memory")
-            return MemoryClient(manager.registry.get_service("memory")).call_mcp(action, payload)
         timeline = TimelineRepository(os.environ.get("SYNLOVE_MEMORY_TIMELINE_DIR") or self.root / "runtime/timeline")
         graph = GraphRepository(os.environ.get("SYNLOVE_MEMORY_GRAPH_DIR") or self.root / "runtime/graph")
         result = self._apply(action, payload, timeline, graph)
