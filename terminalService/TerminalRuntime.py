@@ -33,6 +33,8 @@ class TerminalRuntime:
         from terminalConnection.server.ServerLocalDevice import ServerLocalDevice
         server = json.loads((repo / "config/ServerConfig.json").read_text(encoding="utf-8-sig"))
         local = json.loads((repo / "config/TerminalConfig.json").read_text(encoding="utf-8-sig"))
+        from kernel.registry.ServiceCatalog import ServiceCatalog
+        server["voiceGatewayURL"] = ServiceCatalog(root=self.root).get_service("channels")["voiceBaseURL"]
         self.http = ThreadingHTTPServer(("127.0.0.1", int(server.get("adminPort", 17864))), TerminalAdminHandler)
         try:
             from channels.NotificationPublisher import NotificationPublisher
