@@ -1,4 +1,4 @@
-"""功能：服务目录的只读合并视图——端口、超时、健康地址、守护任务。
+"""功能：服务目录的合并视图与受限端点登记——端口、超时、健康地址、守护任务。
 
 实现：直接解析服务配置、环境覆盖与生命周期参数，叠加 config/watchdog.json 的
      健康地址与计划任务名；每次查询解析当前环境覆盖，配置错误直接上报。
@@ -7,15 +7,18 @@
 
 import json
 import os
+import re
 from services.ProjectPaths import model_config
 from services.ServiceCredential import ServiceCredential
 from services.ServiceTls import ServiceTls
 from pathlib import Path
 from kernel.transport.HttpJson import split_url
+from kernel.process.ServiceLease import ServiceLease
+from kernel.storage.AtomicJson import AtomicJson
 
 
 class ServiceCatalog:
-    """端口与健康信息的唯一查询入口；不启动进程、不探活。"""
+    """端口与健康信息的唯一目录入口；受限更新仅供 Core 调用。"""
 
     DEFAULTS = {
         "core": {"port": 8790, "timeoutSeconds": 240,
@@ -135,6 +138,67 @@ class ServiceCatalog:
             return entry["health"]
         port = entry.get("port")
         return "http://127.0.0.1:%s/health" % port if port else ""
+
+    def apply_discovered_endpoints(self, payload):
+        """payload 含模式、主机、协议和探测结果；仅更新五个允许的端点并原子落盘。"""
+        mode, host, protocol = (payload.get(key) for key in ("mode", "host", "protocol"))
+        if mode not in ("local", "remote") or protocol not in ("http", "https"):
+            raise ValueError("后台模式或协议无效")
+        if not isinstance(host, str) or not re.fullmatch(r"[a-zA-Z0-9.:\[\]-]+", host):
+            raise ValueError("后台主机格式无效")
+        rows = payload.get("results")
+        if not isinstance(rows, list) or len(rows) > 5:
+            raise ValueError("后台探测结果无效")
+        if len({row.get("name") for row in rows if isinstance(row, dict)}) != len(rows):
+            raise ValueError("重复或非法探测结果")
+        lock = ServiceLease(str(self.path) + ".apply.lock").acquire()
+        try:
+            data = json.loads(self.path.read_text(encoding="utf-8-sig"))
+            if data.get("version") != 1 or not isinstance(data.get("services"), dict):
+                raise ValueError("服务目录无效")
+            changed = False
+            for row in rows:
+                if not isinstance(row, dict) or row.get("name") not in {"tts", "asr", "llm", "video", "crawler"}:
+                    raise ValueError("未知后台服务")
+                name = row["name"]
+                if name not in data["services"] or not isinstance(row.get("available"), bool):
+                    raise ValueError("后台服务未登记或探测状态无效")
+                if mode == "remote" and not row["available"]:
+                    continue
+                current = data["services"][name]
+                local = split_url(current.get("baseURL", ""))
+                port = row.get("port") if row["available"] else local.port
+                if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+                    raise ValueError("后台端口无效")
+                addr = "[" + host + "]" if ":" in host and not host.startswith("[") else host
+                endpoint = f"{protocol if mode == 'remote' else 'http'}://{addr if mode == 'remote' else '127.0.0.1'}:{port}/v1"
+                parsed = split_url(endpoint)
+                if not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+                    raise ValueError("后台地址无效")
+                next_row = dict(current)
+                next_row.update(baseURL=endpoint, management="external" if mode == "remote" else "managed")
+                if name in ("video", "crawler"):
+                    next_row["implementation"] = "backend"
+                transport = row.get("transport", "") if mode == "remote" else ""
+                if transport not in ("", "relay"):
+                    raise ValueError("后台传输类型无效")
+                capability = row.get("relayCapability") if transport == "relay" else None
+                if capability and (name not in ("video", "crawler") or capability not in ("video", "webCollection")):
+                    raise ValueError("中继能力无效")
+                for field, value in (("apiKeyRef", "backendService" if mode == "remote" else None),
+                                     ("transport", transport), ("relayCapability", capability)):
+                    if value:
+                        next_row[field] = value
+                    else:
+                        next_row.pop(field, None)
+                if next_row != current:
+                    data["services"][name] = next_row
+                    changed = True
+            if changed:
+                AtomicJson.write(self.path, data)
+            return {"ok": True, "restartRequired": changed}
+        finally:
+            lock.close()
 
     def get_service(self, name):
         """name为已登记服务名；校验并返回副本，拒绝带内嵌凭据或非法协议的地址。"""

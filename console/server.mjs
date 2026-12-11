@@ -219,53 +219,32 @@ function read_json(path, fallback) {
 
 /** 读取公共后台服务配置；只包含地址和探测参数，不保存密钥。 */
 export function read_backend_service_config(saved = null, directory = null) {
-  const fallback = {
-    version: 1,
-    mode: 'local',
-    host: '127.0.0.1',
-    scanRadius: 12,
-    services: {
-      tts: { label: 'TTS', defaultPort: 0, healthPath: '/health' },
-      asr: { label: 'ASR', defaultPort: 0, healthPath: '/health' },
-      llm: { label: 'LLM', defaultPort: 0, healthPath: '/health' },
-    },
-    resolved: {},
-  }
+  const fallback = { version: 1, mode: 'local', host: '127.0.0.1', scanRadius: 12, resolved: {} }
   const value = saved ?? read_json(BACKEND_SERVICE_CONFIG, fallback)
   const catalog = directory ?? read_json(SERVICE_CATALOG_CONFIG, { version: 1, services: {} })
-  const modelServices = Object.fromEntries(['tts', 'asr', 'llm'].map(name => {
-    const service = catalog.services?.[name] ?? {}
-    const parsed = (() => { try { return new URL(service.baseURL ?? '') } catch { return null } })()
-    return [name, {
-      label: name.toUpperCase(),
-      defaultPort: Number(service.port ?? parsed?.port ?? 0),
-      healthPath: service.healthPath ?? '/health',
-    }]
-  }))
-  const labels = {
-    video: ['视频理解', 'video'], crawler: ['网页收集', 'webCollection'],
-  }
-  const business = Object.fromEntries(Object.entries(labels).map(([name, [label, relayCapability]]) => {
+  const labels = { tts: 'TTS', asr: 'ASR', llm: 'LLM', video: '视频理解', crawler: '网页收集' }
+  const services = Object.fromEntries(Object.entries(labels).map(([name, label]) => {
     const service = catalog.services?.[name] ?? {}
     const parsed = (() => { try { return new URL(service.baseURL ?? '') } catch { return null } })()
     const defaultPort = Number(service.port ?? parsed?.port ?? 0)
-    return [name, { label, defaultPort, healthPath: service.healthPath ?? '/health', relayCapability }]
+    const relayCapability = { video: 'video', crawler: 'webCollection' }[name]
+    return [name, { label, defaultPort, healthPath: service.healthPath ?? '/health',
+      ...(relayCapability ? { relayCapability } : {}) }]
   }))
   if (value.services?.llm?.transport === 'relay') {
-    for (const spec of Object.values(business)) {
+    for (const name of ['video', 'crawler']) {
+      const spec = services[name]
       spec.transport = 'relay'
-      spec.defaultPort = modelServices.llm.defaultPort
+      spec.defaultPort = services.llm.defaultPort
     }
   }
   return {
-    ...fallback,
-    ...value,
+    ...fallback, ...value,
     // 业务端口、管理方式和传输地址只从 ServiceCatalog 投影；backendService.json 只保留UI偏好。
-    services: { ...fallback.services, ...modelServices, ...business, ...Object.fromEntries(
+    services: { ...services, ...Object.fromEntries(
       Object.entries(value.services ?? {}).filter(([name]) =>
         !['reminders', 'digest'].includes(name) &&
-        !Object.prototype.hasOwnProperty.call(business, name) &&
-        !Object.prototype.hasOwnProperty.call(modelServices, name))) },
+        !Object.prototype.hasOwnProperty.call(services, name))) },
     resolved: Object.fromEntries(Object.entries(value.resolved ?? {}).filter(([name]) =>
       !['reminders', 'digest'].includes(name))),
   }
@@ -293,66 +272,21 @@ function save_backend_service_config(body) {
   return { ok: true, config: next, hasApiKey: Boolean(read_secrets().backendService?.apiKey), restartRequired: changed }
 }
 
-/** 判断响应是否属于 SynLove 预期的后台服务，避免把普通占用端口误认成在线。 */
-function backend_response_matches(name, body) {
-  if (!body || body.ok !== true) return false
-  if (name === 'tts') return body.service === 'tts' && body.protocol === 1 &&
-    (typeof body.device === 'string' || typeof body.freeVramMb === 'number')
-  if (name === 'asr') return body.service === 'asr' && body.protocol === 1 &&
-    (typeof body.device === 'string' || typeof body.model === 'string')
-  if (name === 'llm') {
-    // 不能只接受任意服务的 {ok:true}，否则普通 HTTP 服务会被误认成 LLM。
-    // 兼容常见健康响应 status=ok/ready，以及我们自己的身份协议。
-    return body.status === 'ok' || body.status === 'ready' ||
-      (body.service === 'llm' && body.protocol === 1 && body.ok === true)
-  }
-  if (['video', 'crawler'].includes(name)) return body.service === name && body.protocol === 1
-  return false
-}
-
-/** 将远程探测到的公共服务端点写入统一注册表；本机模式不改托管生命周期。 */
-function apply_backend_endpoints(mode, host, results, specs = {}, protocol = 'http') {
-  const path = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
-  const config = read_json(path, null)
-  if (!config?.services) return false
-  let changed = false
-  for (const item of results) {
-    if (!config.services[item.name]) continue
-    const business = ['video', 'crawler'].includes(item.name)
-    if (mode === 'remote' && !item.available) continue
-    const nextPort = item.available ? item.port : Number(specs[item.name]?.defaultPort)
-    if (!nextPort) continue
-    const addr = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host
-    const next = `${mode === 'remote' ? protocol : 'http'}://${mode === 'remote' ? addr : '127.0.0.1'}:${nextPort}/v1`
-    // 本机端点必须保持 managed，才能在该服务空闲退出后由下一次调用重新拉起；
-    // 只有用户明确切到远程服务器时才改为 external，交给远程部署方管理。
-    const nextManagement = mode === 'remote' ? 'external' : 'managed'
-    if (business) config.services[item.name].implementation = 'backend'
-    if (config.services[item.name].baseURL !== next ||
-      config.services[item.name].management !== nextManagement) {
-      config.services[item.name].baseURL = next
-      config.services[item.name].management = nextManagement
-      changed = true
-    }
-    if (mode === 'remote' && config.services[item.name].apiKeyRef !== 'backendService') {
-      config.services[item.name].apiKeyRef = 'backendService'
-      changed = true
-    } else if (mode === 'local' && config.services[item.name].apiKeyRef) {
-      delete config.services[item.name].apiKeyRef
-      changed = true
-    }
-    const nextTransport = mode === 'remote' ? (specs[item.name]?.transport || '') : ''
-    if ((config.services[item.name].transport || '') !== nextTransport) {
-      if (nextTransport) config.services[item.name].transport = nextTransport
-      else delete config.services[item.name].transport
-      changed = true
-    }
-    const capability = nextTransport === 'relay' ? specs[item.name]?.relayCapability : null
-    if (capability) config.services[item.name].relayCapability = capability
-    else delete config.services[item.name].relayCapability
-  }
-  if (changed) writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`, 'utf8')
-  return changed
+/** mode/host/results/specs/protocol 为健康查验结果；只经 Core HTTP 更新所属服务目录。 */
+export async function apply_backend_endpoints(mode, host, results, specs = {}, protocol = 'http', endpoint = service_proxy.url) {
+  const headers = { 'Content-Type': 'application/json' }
+  if (service_proxy.key) headers.Authorization = `Bearer ${service_proxy.key}`
+  const response = await fetch(`${endpoint}/core/service-endpoints`, {
+    method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(5000),
+    body: JSON.stringify({ mode, host, protocol, results: results.map(row => ({
+      name: row.name, available: row.available, port: row.port,
+      transport: specs[row.name]?.transport || '', relayCapability: specs[row.name]?.relayCapability,
+    })) }),
+  })
+  if (!response.ok) throw new Error(`Core 服务目录更新失败：HTTP ${response.status}`)
+  const value = await response.json()
+  if (value.ok !== true || typeof value.restartRequired !== 'boolean') throw new Error('Core 服务目录回执无效')
+  return value.restartRequired
 }
 
 /** 按固定递推规则探测端口；每个候选端口必须通过健康协议才能认定为 SynLove 服务。 */
@@ -379,19 +313,12 @@ async function probe_backend_service(name, spec, host, radius, protocol = 'http'
     if (port < 1 || port > 65535) continue
     const addr = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host
     const endpoint = `${protocol}://${addr}:${port}`
-    try {
-      const response = await fetch(new URL(spec.healthPath || '/health', endpoint), {
-        headers: { 'X-SynLove-Probe': 'synlove-backend-v1',
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-        redirect: 'error',
-        signal: AbortSignal.timeout(900),
-      })
-      const body = await response.json().catch(() => null)
-      if (response.ok && backend_response_matches(name, body)) {
-        return { name, label: spec.label || name.toUpperCase(), port, endpoint, available: true,
-          detail: '后台身份协议验证通过' }
-      }
-    } catch { /* 当前候选端口不可用，按协议继续递推 */ }
+    const result = await new ServiceProbe({ env: {}, secret: () => apiKey, timeoutMs: 900 }).probe_service(name, {
+      baseURL: `${endpoint}/v1`, healthPath: spec.healthPath || '/health',
+      management: 'external', apiKeyRef: 'backendService',
+    })
+    if (result.available) return { name, label: spec.label || name.toUpperCase(),
+      port, endpoint, available: true, detail: '后台身份协议验证通过' }
   }
   return { name, label: spec.label || name.toUpperCase(), port: null, endpoint: null,
     available: false, detail: `默认端口及前后 ${radius} 个候选端口均未通过身份协议` }
@@ -406,11 +333,12 @@ async function probe_backend_services(body = {}) {
   if (!/^[a-zA-Z0-9.:[\]-]+$/.test(host)) throw new Error('后台服务器地址格式不正确')
   const protocol = mode === 'local' ? 'http' : (current.protocol ?? 'http')
   const apiKey = mode === 'remote' ? read_secrets().backendService?.apiKey || '' : ''
-  const results = await Promise.all(Object.entries(current.services).map(([name, spec]) =>
+  const results = await Promise.all(Object.entries(current.services)
+    .filter(([name]) => ['tts', 'asr', 'llm', 'video', 'crawler'].includes(name)).map(([name, spec]) =>
     probe_backend_service(name, spec, mode === 'local' ? '127.0.0.1' : host, Number.isFinite(radius) ? Math.floor(radius) : 12, protocol, apiKey)))
   const resolved = Object.fromEntries(results.filter(item => item.available)
     .map(item => [item.name, { port: item.port, endpoint: item.endpoint, checkedAt: new Date().toISOString() }]))
-  const restartRequired = apply_backend_endpoints(mode, host, results, current.services, protocol)
+  const restartRequired = await apply_backend_endpoints(mode, host, results, current.services, protocol)
   const next = { ...current, mode, host, scanRadius: radius, resolved }
   writeFileSync(BACKEND_SERVICE_CONFIG, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
   return { ok: true, config: next, services: results, restartRequired,

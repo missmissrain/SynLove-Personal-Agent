@@ -94,6 +94,8 @@ class ServiceHttpHandler(BaseHTTPRequestHandler):
                     return self.send_json(200, service.settings.read_compaction())
                 if self.command == "POST":
                     return self.send_json(200, service.settings.save_compaction(json.loads(data)))
+            if route.path == "/v1/core/service-endpoints" and service.name == "core" and self.command == "POST":
+                return self.send_json(200, service.registry.apply_discovered_endpoints(json.loads(data)))
             if self.command == "GET" and route.path in ("/health", "/v1/health"):
                 return self.send_json(200, service.health())
             if self.command == "GET" and route.path == "/v1/tools":

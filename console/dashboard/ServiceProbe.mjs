@@ -7,11 +7,12 @@ import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
 export class ServiceProbe {
   /** 参数 env/readiness/fetcher 为可注入依赖；请求默认最多等待2500毫秒。 */
-  constructor({ env = process.env, readiness, fetcher = fetch, secret = () => '' } = {}) {
+  constructor({ env = process.env, readiness, fetcher = fetch, secret = () => '', timeoutMs = 2500 } = {}) {
     this.env = env
     this.readiness = readiness
     this.fetcher = fetcher
     this.secret = secret
+    this.timeout_ms = timeoutMs
     this.business = new Set(['core', 'plugins', 'video', 'history', 'coding',
       'crawler', 'memory', 'state', 'observation', 'session'])
     this.optional = new Set(['memory', 'state', 'observation', 'session'])
@@ -46,7 +47,7 @@ export class ServiceProbe {
           detail: ready ? '远端功能协议检查通过' : '远端功能或依赖未就绪' }
       }
       const response = await this.fetcher(new URL(path, url.origin), {
-        headers, redirect: 'error', signal: AbortSignal.timeout(2500),
+        headers, redirect: 'error', signal: AbortSignal.timeout(this.timeout_ms),
       })
       if (!response.ok) {
         await response.body?.cancel()
@@ -86,11 +87,16 @@ export class ServiceProbe {
           readiness: ready ? 'running' : 'unavailable',
           detail: ready ? '远端节点能力已就绪' : '中转可达，但没有在线节点提供此能力' }
       }
-      if (this.business.has(name) || name === 'tts' || name === 'asr') {
+      if (this.business.has(name) || ['tts', 'asr', 'llm'].includes(name)) {
         const body = await response.json()
         const identity_ok = this.business.has(name)
           ? body.ok === true && body.service === name && body.protocol === 1
-          : body.ok === true
+          : name === 'tts' ? body.ok === true && body.service === 'tts' && body.protocol === 1 &&
+            (typeof body.device === 'string' || typeof body.freeVramMb === 'number')
+          : name === 'asr' ? body.ok === true && body.service === 'asr' && body.protocol === 1 &&
+            (typeof body.device === 'string' || typeof body.model === 'string')
+          : body.ok === true && (['ok', 'ready'].includes(body.status) ||
+            body.service === 'llm' && body.protocol === 1)
         if (!identity_ok) {
           return { ...result, readiness: 'unavailable', detail: '端点响应与服务身份不匹配' }
         }

@@ -128,13 +128,18 @@ test('按需服务依赖齐备即亮灯，缺依赖仍是灰灯', async () => {
 })
 
 test('TTS和ASR只有健康协议返回 ok=true 才亮绿灯', async () => {
-  const probe = new ServiceProbe({ env: {}, fetcher: async () =>
-    new Response(JSON.stringify({ ok: true }), { status: 200 }) })
+  const probe = new ServiceProbe({ env: {}, fetcher: async url =>
+    new Response(JSON.stringify(url.port === '7862'
+      ? { ok: true, service: 'tts', protocol: 1, device: 'cpu' }
+      : { ok: true, service: 'asr', protocol: 1, model: 'test' }), { status: 200 }) })
   assert.equal((await probe.probe_service('tts', { ...cfg, baseURL: 'http://127.0.0.1:7862/v1' })).available, true)
   assert.equal((await probe.probe_service('asr', { ...cfg, baseURL: 'http://127.0.0.1:8081/v1' })).available, true)
   const bad = new ServiceProbe({ env: {}, fetcher: async () =>
     new Response(JSON.stringify({ ok: false }), { status: 200 }) })
   assert.equal((await bad.probe_service('tts', { ...cfg, baseURL: 'http://127.0.0.1:7862/v1' })).available, false)
+  const generic = new ServiceProbe({ env: {}, fetcher: async () =>
+    new Response(JSON.stringify({ ok: true }), { status: 200 }) })
+  assert.equal((await generic.probe_service('tts', { ...cfg, baseURL: 'http://127.0.0.1:7862/v1' })).available, false)
 })
 
 test('禁用服务不发请求；远程失联不判成本机待机', async () => {
