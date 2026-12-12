@@ -181,5 +181,64 @@
     "独立设备包完整启动与网络连接；此前单条shell启动命令被自动审批以blocked by policy拒绝，未计通过",
     "一次未复现WebGL错误根因及实机稳定性",
     "清单逐项核销，本批不声明全部完成"
-  ]
+  ],
+  "本批代码推送确认": {
+    "分支": "update-20261130",
+    "各仓提交": {
+      "personal-agent": "8ea2086f7e27bca7c5c46c13c38d666a44cd43fd",
+      "terminal-pc": "91ae4f08e9431e408a64eb13f466bfab99eda9df",
+      "android": "1d80d3fb2c95c2cae6dda03a677710835d96caf7"
+    },
+    "远端SHA": "git ls-remote逐仓与本地HEAD一致"
+  },
+  "F02核销": {
+    "状态": "代码及隔离迁移验收完成，未部署生产",
+    "结果": {
+      "ok": true,
+      "productionAccess": "readonly_sqlite_backup",
+      "cutoverScope": "isolated_acceptance_directory",
+      "checks": {
+        "devices": {
+          "sourceRows": 4,
+          "targetRows": 4,
+          "sourceHash": "af97b0256258e265e2dadbffafc560b5c5d5862c6e40f2142f22cc1c1813795a",
+          "targetHash": "af97b0256258e265e2dadbffafc560b5c5d5862c6e40f2142f22cc1c1813795a",
+          "ok": true
+        },
+        "pairs": {
+          "sourceRows": 4,
+          "targetRows": 4,
+          "sourceHash": "8b15213b50ed692f7d0f2e6e5d1fe81bc3415c66f5061a87d5114488789eb57b",
+          "targetHash": "8b15213b50ed692f7d0f2e6e5d1fe81bc3415c66f5061a87d5114488789eb57b",
+          "ok": true
+        },
+        "messages": {
+          "sourceRows": 10,
+          "targetRows": 10,
+          "sourceHash": "e18a3b522903a5b157d7abcffa3a8559ac8498351f15f22e46693c6cad6a1047",
+          "targetHash": "e18a3b522903a5b157d7abcffa3a8559ac8498351f15f22e46693c6cad6a1047",
+          "ok": true
+        },
+        "nonces": {
+          "sourceRows": 99,
+          "targetRows": 99,
+          "sourceHash": "a16178caa78e665392d089033b142ff64db3b21d7ba8a804eeb38f5147b71ac8",
+          "targetHash": "a16178caa78e665392d089033b142ff64db3b21d7ba8a804eeb38f5147b71ac8",
+          "ok": true
+        },
+        "commands": {
+          "sourceRows": 438821,
+          "targetRows": 438821,
+          "sourceHash": "d1278fc7bd1e2729171aa259663b362183389753dadfdd95f838e986e1e42cf0",
+          "targetHash": "d1278fc7bd1e2729171aa259663b362183389753dadfdd95f838e986e1e42cf0",
+          "ok": true
+        }
+      },
+      "sourceSnapshotUnchanged": true,
+      "restoreVerified": true,
+      "installVerified": true,
+      "integrityVerified": true
+    },
+    "边界复核": "生产代码只有TerminalManager创建DeviceStore；Facts启动自有runtime/facts/devices.sqlite；旧backend/terminal代理无DeviceStore实现"
+  }
 }

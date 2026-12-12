@@ -36,15 +36,21 @@
 
 ## 微服务边界
 
+当前开发架构采用**7个业务服务 + 2个GUI服务**。`update-20261130`持续迁移；下面是归属约束，不表示生产已切换。最新验证与剩余任务见[重构清单](docs/重构工作清单.md)和[交接](docs/重构交接.md)。
+
 | 服务 | 端口 | 职责 | 不做什么 |
 |---|---|---|---|
-| 消息网关 | 8805 | 微信 / QQ / test 通道收发、会话与来源登记 | 不碰设备、不写事实 |
-| 语音 | 8812 | 唤醒、流式 ASR、TTS、播放路由 | 属于消息微服务，不独立占库 |
-| 事实层 | 8802 | 在场、监听、设备状态、服务探活 | 不承载通道状态 |
-| 自迭代 | 8820 | 预演、技能沉淀、维护、图谱与时间线、定时任务 | 不在请求链路上做长任务 |
-| 插件 | 8830 | 音乐、桌面、爬虫等工具能力 | 不持有主循环，不反向调用人格 |
-| 终端管理 | 17864 | 设备清单、指令队列、语音信箱、播放路由 | 不做业务判断 |
-| 控制台 | 3080 / 3081 | Harness 会话、桌面 GUI | 不直接操作终端私有状态 |
+| Core | 3080 / 3081 / 3083及目录登记的管理入口 | Harness、人格、会话轮次、提示词与工具编排 | 不直接开其他服务数据库 |
+| Plugins | 8830 | 记忆、抓取、新闻、视频、提醒、编码、音乐、天气、窗口 | 插件统一MCP，不反向调用人格或互相导入 |
+| Channels | 8805 / 8812，同进程 | 微信/QQ/语音接入投递，语音分段、声线身份和情绪提示词 | 不做在场或投递偏好决策，不持有合成模型 |
+| Terminal & Relay | 17864 / 17866 / VPS 443 | 设备清单、指令、文件、更新、shell/GUI和Hub | 不拥有在线/租约结论；设备代理留设备仓 |
+| Models | 8810及模型目录端口 | provider路由、故障转移、密钥、GPU及模型生命周期 | 业务侧不得自行加载模型或留凭据副本 |
+| Facts | 8802 | 在场、监听、设备在线/租约、通道状态与内部state | 不写设备清单，不推断画像或直接投递 |
+| Proactive | 8820 | 推断、主动投递决策、调度、预演、维护和技能沉淀 | 画像存储走memory，结论写Facts，投递走Channels |
+| Console GUI | 3082 | 服务器控制台，HTTP访问所属服务 | 不读业务库、日志或启动业务进程 |
+| Android GUI | 手机桌面 | HTTP访问设备内能力端，跨机走VPS | 不混入终端执行、天气业务或业务数据库 |
+
+HTTP只走`kernel/transport`，SQL只走`kernel/storage`与所属服务仓储，进程生命周期走`ProcessManager`，设备指令走`TerminalGateway`，端口只读`ServiceCatalog`。公共封装不授予跨服务开库权限。
 
 主人格只负责接待、回答、唤起任务和基础聊天；执行交给子人格。工具能力由 MCP 工具自身的描述与参数约束，
 不在提示词里写死调用链。
@@ -58,7 +64,7 @@
 | 天选笔记本 | Windows | ✓ | ✓ 流式 | 开发机兼终端 |
 | 大黄蜂工作机 | Windows | ✓ | ✓ 流式 | 第二台常驻 PC |
 | 服务器 | Windows | ✓ | ✓ 宿主直读 | 进程内 `ServerLocalDevice` |
-| 索尼手机 | Android 13 | ✓ | ✓ 流式 | 2.2.24，桌面 + 全能力 |
+| 索尼手机 | Android 13 | ✓ 应用权限 | ✓ 流式 | 实测安装63/2.2.25；65候选仅交付缓存，root未声明 |
 
 - 指令：幂等 ID、状态机、真实回执，不重放写操作；
 - 文件：`file.stream` 双向直连，1MiB 写窗口 / 4MiB 读窗口，SHA-256 校验，断点续传；
@@ -136,16 +142,16 @@ python -m venv .venv
 
 ```
 personal-agent/
+├── coreService/         Core应用与会话/任务仓储，Harness源码在backend/
 ├── channels/            三通道消息网关与发送器
-├── facts/               在场、监听、设备状态采集（8802）
-├── voice/ voiceRouting/ 语音回合、TTS、播放与监听路由
-├── presenceState/       设备与地点状态采集
-├── screenInitiative/    屏幕观察与主动搭话
-├── remoteControl/       终端管理运行时（17864）
-├── iteration/           自迭代调度：预演、技能、维护、记忆更新（8820）
-├── maintenance/         夜间维护、源码校验、Codex/OpenCode 调度
-├── plugins/             工具插件（音乐 / 桌面 / 爬虫，8830）
-├── microServices/       服务宿主与生命周期
+├── facts/               事实及内部state唯一服务入口（8802）
+├── terminalService/     终端管理、文件、更新与relayHub唯一服务端实现
+├── proactive/           主动宿主、在场推断、排期与投递决策（8820）
+├── maintenance/ 等      主动服务所属维护、预演、技能与研究模块
+├── pluginService/       service/mcp、service/skills及plugins/<name>源码
+├── kernel/              通讯、存储、进程、登记、终端与共享设备执行实现
+├── services/            跨服务客户端；Models宿主与GPU实现归backend-service
+├── console/             独立控制台前端与HTTP转发（3082）
 ├── tools/               ApplyIteration、PushAndroidUpdate、体检工具
 ├── verification/        全能力自检与探针
 ├── docs/                架构、能力边界、协议、评估
