@@ -53,7 +53,7 @@ class ArchitectureCheckTests(unittest.TestCase):
                              ["sqlite3", "requests"])
 
     def test_channel_imports_ignore_comments(self):
-        """无参数；只识别真实导入，识别 from kernel import storage。"""
+        """无参数；忽略注释，并允许通道使用自己凭据所需的公共原子存储。"""
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "channels"
             path.mkdir()
@@ -61,7 +61,7 @@ class ArchitectureCheckTests(unittest.TestCase):
             file.write_text('# kernel.storage\ntext = "import sqlite3"\n', encoding="utf-8")
             self.assertEqual(ArchitectureCheck(tmp).violations(), [])
             file.write_text("from kernel import storage as db\n", encoding="utf-8")
-            self.assertEqual(ArchitectureCheck(tmp).violations()[0][1], "channels->kernel.storage")
+            self.assertEqual(ArchitectureCheck(tmp).violations(), [])
 
     def test_source_error_is_failure(self):
         """无参数；语法错误不能被漏扫并报告通过。"""

@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-12",
+  "branch": "update-20261130",
+  "scope": "F02 DeviceDatabaseMigration publication and restore",
+  "changes": [
+    "Stage manifest before publishing inventory and command databases",
+    "Restore previous database files and manifest if any replacement fails",
+    "Reject source writes committed to WAL during copy using SQLite data_version"
+  ],
+  "local": {
+    "personalAgentPython": {"tests": 699, "skipped": 1, "result": "pass"},
+    "backendServicePython": {"tests": 45, "result": "pass"},
+    "migrationTests": {"tests": 5, "result": "pass"},
+    "architecture": {"violations": 0}
+  },
+  "serverIsolated": {
+    "personalAgent": "G:/SynLove-houtai/repos/personal-agent-batch-isolated-20261212",
+    "backendService": "G:/SynLove-houtai/repos/backend-service-batch-isolated-20261212",
+    "migrationTests": {"tests": 5, "result": "pass"},
+    "productionMain": "83061c1"
+  },
+  "remaining": ["Current device database cutover", "Full 7+2 isolated deployment and rollback"]
+}

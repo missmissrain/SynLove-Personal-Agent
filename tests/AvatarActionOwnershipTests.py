@@ -78,9 +78,11 @@ class AvatarActionOwnershipTests(unittest.TestCase):
           store.set_directory(JSON.parse(readFileSync(process.env.SYNLOVE_SERVICE_CONFIG, 'utf8')));
           const client = store.endpoint('proactive').client;
           const before = await client.request('GET', '/avatar/actions');
+          const realFetch = globalThis.fetch;
           globalThis.fetch = async () => ({ok:true,json:async()=>before});
           const renderer = Object.create(ActionVideoAvatarRenderer.prototype);
           await renderer.load_manifest();
+          globalThis.fetch = realFetch;
           const chosen = await client.request('POST', '/avatar/action', {action:'侧耳倾听'});
           console.log(JSON.stringify({count: renderer.index.size, chosen}));"""
         result = subprocess.run([shutil.which("node"), "--input-type=module", "-e", script, str(self.root)],

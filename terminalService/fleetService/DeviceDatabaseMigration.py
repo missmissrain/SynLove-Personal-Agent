@@ -9,6 +9,7 @@
 import hashlib
 import json
 import os
+import shutil
 import tempfile
 from pathlib import Path
 from kernel.storage.SqlDatabase import SqlDatabase
@@ -43,21 +44,46 @@ class DeviceDatabaseMigration:
             temp_dir = Path(temp)
             inv_tmp, cmd_tmp = temp_dir / inventory.name, temp_dir / commands.name
             source_hash = self._file_hash(self.source)
-            with SqlDatabase(self.source, read_only=True).snapshot() as source:
-                source.execute("BEGIN")
-                for target, tables in ((inv_tmp, self.INVENTORY_TABLES), (cmd_tmp, self.COMMAND_TABLES)):
-                    with SqlDatabase(target).session() as dest:
-                        self._copy_tables(source, dest, tables)
-                checks = self._checks(source, inv_tmp, cmd_tmp)
-            if self._file_hash(self.source) != source_hash:
-                raise RuntimeError("源库在迁移期间发生变化")
-            for target, final in ((inv_tmp, inventory), (cmd_tmp, commands)):
-                os.replace(target, final)
+            with SqlDatabase(self.source, read_only=True).snapshot() as observer:
+                version = observer.execute("PRAGMA data_version").fetchone()[0]
+                with SqlDatabase(self.source, read_only=True).snapshot() as source:
+                    source.execute("BEGIN")
+                    for target, tables in ((inv_tmp, self.INVENTORY_TABLES), (cmd_tmp, self.COMMAND_TABLES)):
+                        with SqlDatabase(target).session() as dest:
+                            self._copy_tables(source, dest, tables)
+                    checks = self._checks(source, inv_tmp, cmd_tmp)
+                if (observer.execute("PRAGMA data_version").fetchone()[0] != version
+                        or self._file_hash(self.source) != source_hash):
+                    raise RuntimeError("源库在迁移期间发生变化")
             manifest = {"source": str(self.source), "sourceSha256": source_hash,
                         "inventory": str(inventory), "commands": str(commands),
                         "checks": checks, "sourceUnchanged": True}
-            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+            staged_manifest = temp_dir / manifest_path.name
+            staged_manifest.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+            self._publish(((inv_tmp, inventory), (cmd_tmp, commands),
+                           (staged_manifest, manifest_path)), temp_dir)
             return manifest
+
+    def _publish(self, files, temp_dir):
+        """files 为待发布临时文件和目标；temp_dir 保存原版本，任一替换失败即恢复整组。"""
+        previous = {}
+        for _, final in files:
+            if final.exists():
+                backup = temp_dir / (final.name + ".previous")
+                shutil.copy2(final, backup)
+                previous[final] = backup
+        published = []
+        try:
+            for staged, final in files:
+                os.replace(staged, final)
+                published.append(final)
+        except BaseException:
+            for final in reversed(published):
+                if final in previous:
+                    os.replace(previous[final], final)
+                else:
+                    final.unlink(missing_ok=True)
+            raise
 
     def _copy_tables(self, source, dest, tables):
         """source/dest 为数据库连接，tables 为固定表名；按行复制结构和记录。"""
