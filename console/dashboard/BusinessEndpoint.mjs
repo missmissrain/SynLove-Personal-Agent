@@ -2,9 +2,12 @@
  * 业务端点查询。参数cfg为注册配置、fetcher为HTTP、key为密钥；只请求已登记的固定路径。
  * Relay模式走真实任务报文，节点在线不能替代后台协议探活。
  */
+import transport from '../../kernel/transport/NodeHttpClient.cjs'
+const { NodeHttpClient } = transport
+
 export class BusinessEndpoint {
-  /** cfg为固定端点；fetcher默认fetch；key只在请求头使用。 */
-  constructor(cfg, fetcher = fetch, key = '') {
+  /** cfg为固定端点；fetcher默认统一 NodeHttpClient；key只在请求头使用。 */
+  constructor(cfg, fetcher = NodeHttpClient.request, key = '') {
     this.cfg = cfg
     this.fetcher = fetcher
     this.headers = key ? { Authorization: `Bearer ${key}` } : {}

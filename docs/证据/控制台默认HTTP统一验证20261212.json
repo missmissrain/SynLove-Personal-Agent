@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-12",
+  "branch": "update-20261130",
+  "scope": "ConsoleStartup, ServiceReadiness, ServiceProbe, BusinessEndpoint, DashboardStore default HTTP client",
+  "change": "Five production callers use kernel/transport/NodeHttpClient by default; injected request functions remain available for tests.",
+  "checks": {
+    "node": {"tests": 192, "passed": 192, "failed": 0, "concurrency": 1, "python": "D:/py39/python.exe"},
+    "architecture": {"violations": 0},
+    "diffCheck": "passed"
+  },
+  "testNote": "BackendCatalogProjection fixture now supplies the Core bootstrap URLs required by ServiceCatalogProjection. Node command selected test files only and set SYNLOVE_TEST_PYTHON. A parallel run encountered a transient Node forbidden ephemeral port in SoftwareAndNoticeTests; the sequential full run passed.",
+  "remaining": ["Console desktop local state and diagnostics ownership", "Full 7+2 isolated deployment and rollback", "Android device verification"]
+}

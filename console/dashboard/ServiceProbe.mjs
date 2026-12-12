@@ -1,13 +1,15 @@
 /**
  * 服务只读探活：区分运行、按需待机、未启用远程存储、禁用与故障。
  * 注册参数 env：环境变量，默认 process.env；readiness：音频启动条件检查器；
- * fetcher：HTTP客户端，默认 fetch。只探活，不启动服务、不触发模型或业务。
+ * fetcher：HTTP客户端，默认统一 NodeHttpClient。只探活，不启动服务、不触发模型或业务。
  */
 import { BusinessEndpoint } from './BusinessEndpoint.mjs'
+import transport from '../../kernel/transport/NodeHttpClient.cjs'
+const { NodeHttpClient } = transport
 
 export class ServiceProbe {
   /** env/readiness/fetcher/secret 为可注入依赖；timeoutMs 为健康请求超时，默认2500毫秒。 */
-  constructor({ env = process.env, readiness, fetcher = fetch, secret = () => '', timeoutMs = 2500 } = {}) {
+  constructor({ env = process.env, readiness, fetcher = NodeHttpClient.request, secret = () => '', timeoutMs = 2500 } = {}) {
     this.env = env
     this.readiness = readiness
     this.fetcher = fetcher

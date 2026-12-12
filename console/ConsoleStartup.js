@@ -1,10 +1,12 @@
 /**
  * GUI启动协调器：完整打开程序时请求启动后台，重复请求合并，托盘恢复不触发。
- * 注册参数 url：本机控制台地址；fetcher：请求实现，默认fetch；log：只记录状态的回调。
+ * 注册参数 url：本机控制台地址；fetcher：请求实现，默认统一 NodeHttpClient；log：只记录状态的回调。
  */
+const { NodeHttpClient } = require('../kernel/transport/NodeHttpClient.cjs')
+
 class ConsoleStartup {
   /** 参数url/fetcher/log为固定控制台及依赖；不在这里管理模型或消息消费者。 */
-  constructor({ url, fetcher = fetch, log = () => {} }) {
+  constructor({ url, fetcher = NodeHttpClient.request, log = () => {} }) {
     this.url = url
     this.fetcher = fetcher
     this.log = log

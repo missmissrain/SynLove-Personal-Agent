@@ -3,9 +3,12 @@
  * 功能：通过统一 ModelHub HTTP 接口读取模型服务可用性，不读取本机文件、不启动进程。
  * 注册参数：modelhub 为 ModelHub 服务地址；fetcher 为可注入的 HTTP 客户端。
  */
+import transport from '../../kernel/transport/NodeHttpClient.cjs'
+const { NodeHttpClient } = transport
+
 export class ServiceReadiness {
   /** 参数 modelhub 为 ModelHub 根地址；fetcher 为 HTTP 请求函数。 */
-  constructor({ modelhub, fetcher = fetch } = {}) {
+  constructor({ modelhub, fetcher = NodeHttpClient.request } = {}) {
     this.modelhub = String(modelhub ?? '').replace(/\/$/, '')
     this.fetcher = fetcher
     this.cache = new Map()

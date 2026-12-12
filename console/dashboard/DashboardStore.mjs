@@ -5,10 +5,12 @@
  */
 import { ServiceRpcClient } from '../../kernel/transport/ServiceRpcClient.js'
 import { BusinessEndpoint } from './BusinessEndpoint.mjs'
+import transport from '../../kernel/transport/NodeHttpClient.cjs'
+const { NodeHttpClient } = transport
 
 export class DashboardStore {
   /** 参数 options：项目根目录、状态目录和可选依赖；初始化仅用于展示的读取游标与缓存。 */
-  constructor({ project, tasks, facts, env = process.env, fetcher = fetch } = {}) {
+  constructor({ project, tasks, facts, env = process.env, fetcher = NodeHttpClient.request } = {}) {
     this.project = project
     this.tasks = tasks ?? (() => this.proactive_tasks())
     this.facts = facts
