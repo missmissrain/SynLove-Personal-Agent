@@ -18,11 +18,9 @@
     "architectureViolations": 0,
     "passedSuites": {"GraphTickTests": 3, "TimelineSummaryTests": 4,
       "PluginServiceRuntimeTests": 3, "CodingTaskBoundaryTests": 1,
-      "ModelConfigApiTests": 6},
-    "blockedSuites": {
-      "HarnessMemoryOwnershipTests": "Archive lacks backend Node workspace dependencies.",
-      "CoreProtocolTests": "Isolated Python interpreter lacks cryptography."
-    },
+      "ModelConfigApiTests": 6, "HarnessMemoryOwnershipTests": 4,
+      "TerminalCoreProtocolTests": 22, "personalAgentNode": 135},
+    "dependencySetup": "Installed npm workspace dependencies offline and Python terminal requirements into the isolated directory.",
     "sourceMethod": "Independent committed-source ZIP archives; no production Git worktree reset."
   },
   "limitations": [
