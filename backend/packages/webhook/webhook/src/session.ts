@@ -1,4 +1,4 @@
-/** Workspace-backed Session creation for one settled webhook rule result. */
+/** 功能：将已校验的Webhook请求创建为Core工作区会话；参数来自受信规则，模型参数校验后才进入运行时。 */
 
 import type { Context } from '@deepseek-ai/cordis'
 import { randomUUID } from 'node:crypto'
@@ -39,7 +39,7 @@ function requiredString(record: Record<string, unknown>, field: string): string 
   return value
 }
 
-/** Snapshot and validate a same-process rule result before crossing awaits. */
+/** ctx为Core上下文，input为受信规则结果；跨异步步骤前校验并分离参数，保留数字类型收窄。 */
 function resolveRequest(ctx: Context, input: WebhookSessionRequest): ResolvedWebhookSessionRequest {
   const candidate: unknown = input
   if (candidate === null || typeof candidate !== 'object' || Array.isArray(candidate)) {
@@ -76,7 +76,7 @@ function resolveRequest(ctx: Context, input: WebhookSessionRequest): ResolvedWeb
     agentOptions = {
       provider,
       model: modelId,
-      ...(maxTokens === undefined ? {} : { maxTokens }),
+      ...(typeof maxTokens === 'number' ? { maxTokens } : {}),
     }
     modelSelection = { provider, model: modelId }
   }

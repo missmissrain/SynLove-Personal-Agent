@@ -12,6 +12,17 @@ import { TaskDeadlineMonitor } from './TaskDeadlineMonitor.ts'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+/** 注册实际下发的任务结果来源；form/summary沿用现有消息协议，不扩大通用来源类型。 */
+declare module '@deepseek-ai/dsh-llm' {
+  interface MessageSourceMap {
+    'synlove-task-result': {
+      readonly kind: 'synlove-task-result'
+      readonly form: 'notice'
+      readonly summary: string
+    }
+  }
+}
+
 export class PresenterEventBridge {
   busy = new Set<string>()
   active = new Map<string, any>()

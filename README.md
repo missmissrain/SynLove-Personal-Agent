@@ -169,13 +169,16 @@ personal-agent/
 
 ## 测试与自检
 
-微信连接器发布类型由`tools/BuildHarnessDeclarations.mjs`从完整源码入口生成。构建时显式传入已安装的TypeScript与真实可选依赖声明，不用空模块掩盖类型错误：
+完整TS源码检查与微信发布声明构建使用工程内锁定的TypeScript和真实依赖：
 
 ```bash
-node tools/BuildHarnessDeclarations.mjs --typescript "<typescript/lib/typescript.js>" --silk-types "<silk-wasm/lib/index.d.ts>"
+cd backend
+npm ci --ignore-scripts
+npm run typecheck
+npm run build:declarations
 ```
 
-该入口备份原声明并删除退役类型；只发布本次编译实际生成的文件，忽略构建缓存里的过期声明。当前微信入口声明生成及QQ完整入口类型检查已通过，全仓Harness类型检查的剩余错误仍见重构清单。
+`typecheck`纳入全部83份跟踪TS源码；构建入口备份原声明并只发布本次编译生成的文件。20个上游包的真实声明及许可来源记录在`config/HarnessTypePackages.json`，缺件可由`tools/RestoreHarnessTypes.py`核对归档摘要与包版本后补齐，保留本地扩展。原全仓类型错误已在本机和隔离服务器关闭；其余架构与实机待办仍见重构清单。
 
 ```bash
 python -m unittest discover -s tests -p "*Tests.py"

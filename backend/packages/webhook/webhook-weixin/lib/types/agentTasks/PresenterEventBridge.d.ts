@@ -1,6 +1,16 @@
 import { TaskResultCollector } from './TaskResultCollector.ts';
 import { TaskNoticeTracker } from './TaskNoticeTracker.ts';
 import { TaskDeadlineMonitor } from './TaskDeadlineMonitor.ts';
+/** 注册实际下发的任务结果来源；form/summary沿用现有消息协议，不扩大通用来源类型。 */
+declare module '@deepseek-ai/dsh-llm' {
+    interface MessageSourceMap {
+        'synlove-task-result': {
+            readonly kind: 'synlove-task-result';
+            readonly form: 'notice';
+            readonly summary: string;
+        };
+    }
+}
 export declare class PresenterEventBridge {
     private runtime;
     busy: Set<string>;

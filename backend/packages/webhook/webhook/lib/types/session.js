@@ -1,4 +1,4 @@
-/** Workspace-backed Session creation for one settled webhook rule result. */
+/** 功能：将已校验Webhook请求创建为Core工作区会话；模型参数校验后才进入运行时。 */
 import { randomUUID } from 'node:crypto';
 import { isAbsolute } from 'node:path';
 import { brandString } from '@deepseek-ai/dsh-brand';
@@ -49,7 +49,7 @@ function resolveRequest(ctx, input) {
         agentOptions = {
             provider,
             model: modelId,
-            ...(maxTokens === undefined ? {} : { maxTokens }),
+            ...(typeof maxTokens === 'number' ? { maxTokens } : {}),
         };
         modelSelection = { provider, model: modelId };
     }

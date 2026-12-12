@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "baseUrl": "..",
+    "paths": {
+      "@deepseek-ai/dsh-webhook": ["backend/packages/webhook/webhook/src/index.ts"],
+      "@deepseek-ai/dsh-webhook-weixin": ["backend/packages/webhook/webhook-weixin/src/index.ts"]
+    }
+  },
+  "include": ["packages/webhook/*/src/**/*.ts", "../kernel/**/*.ts"],
+  "exclude": ["**/node_modules", "**/lib", "**/dist", "**/tests"]
+}

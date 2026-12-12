@@ -1,3 +1,4 @@
+/** 功能：Webhook运行发布包，接收受信规则并创建Core会话；复用已校验模型参数，无网络配置参数。 */
 import { Service } from "@deepseek-ai/cordis";
 import { boundContextSummary, createUserMessage, errorChain } from "@deepseek-ai/dsh-llm";
 import { deepFreeze, snapshotJsonValue } from "@deepseek-ai/dsh-util-values";
@@ -43,7 +44,7 @@ function resolveRequest(ctx, input) {
 		agentOptions = {
 			provider,
 			model: modelId,
-			...maxTokens === void 0 ? {} : { maxTokens }
+			...typeof maxTokens === "number" ? { maxTokens } : {}
 		};
 		modelSelection = {
 			provider,
