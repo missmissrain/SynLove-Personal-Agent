@@ -18,6 +18,7 @@ import type { Agent } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import { brandString } from '@deepseek-ai/dsh-brand'
+import { NodeHttpClient } from '../../../../../../kernel/transport/NodeHttpClient.cjs'
 import { probe, probe_timer } from '../diagnostics/probe.ts'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { WeixinAttachmentStore, WeixinSessionHost } from '../session/weixinSessionHost.ts'
@@ -702,9 +703,7 @@ export class InboundCoordinator {
       const configured = process.env.DSH_CHANNEL_GATEWAY_URL?.trim()
       if (!configured) throw new Error('通道网关地址未由 ServiceCatalog 注入')
       const base = configured.replace(/\/$/, '')
-      const response = await (globalThis as unknown as {
-        fetch: (url: string, init: unknown) => Promise<{ ok: boolean; status: number; text: () => Promise<string> }>
-      }).fetch(base + '/v1/inbound/weixin', {
+      const response = await NodeHttpClient.request(base + '/v1/inbound/weixin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

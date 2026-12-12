@@ -248,7 +248,11 @@ export class MemoryRemoteClient {
 
   /** 找到人物节点。 */
   async find(name_or_id: string): Promise<PersonNode | undefined> {
-    const snapshot = await this.snapshot()
+    return this.find_in_snapshot(await this.snapshot(), name_or_id)
+  }
+
+  /** snapshot为单次远程快照，name_or_id为姓名/别名/ID；同一查询不重复读取可能变化的图谱。 */
+  private find_in_snapshot(snapshot: GraphSnapshot, name_or_id: string): PersonNode | undefined {
     const needle = name_or_id.trim().toLocaleLowerCase().replace(/\s+/g, '')
     return snapshot.nodes.find(node => node.id === name_or_id
       || node.name.toLocaleLowerCase().replace(/\s+/g, '') === needle
@@ -270,6 +274,40 @@ export class MemoryRemoteClient {
 
   /** 返回节点属性；年龄等派生字段由服务端存储值直接提供。 */
   async attributes(name: string): Promise<PersonNode | undefined> { return this.find(name) }
+
+  /** from_name/to_name为关系两端，max_depth限制1至8跳；按原图谱契约返回有向无环简单路径。 */
+  async paths(from_name: string, to_name: string, options: { max_depth?: number } = {}): Promise<GraphPath[]> {
+    const snapshot = await this.snapshot()
+    const start = this.find_in_snapshot(snapshot, from_name)
+    const end = this.find_in_snapshot(snapshot, to_name)
+    if (start === undefined || end === undefined) return []
+    const max_depth = Math.max(1, Math.min(8, options.max_depth ?? 4))
+    const nodes = new Map(snapshot.nodes.map(node => [node.id, node]))
+    const outgoing = new Map<string, RelationEdge[]>()
+    for (const edge of snapshot.edges) outgoing.set(edge.from, [...outgoing.get(edge.from) ?? [], edge])
+    const results: GraphPath[] = []
+    const name = (id: string): string => nodes.get(id)?.name ?? id
+    // current为当前节点，visited随本条路径去重，hops为已走关系；保留原深度限制与短路径优先。
+    const walk = (current: string, visited: Set<string>, hops: RelationEdge[]): void => {
+      if (hops.length >= max_depth) return
+      for (const edge of outgoing.get(current) ?? []) {
+        if (visited.has(edge.to)) continue
+        const next = [...hops, edge]
+        if (edge.to === end.id) {
+          const node_ids = [start.id, ...next.map(item => item.to)]
+          results.push({ node_ids, names: node_ids.map(name),
+            hops: next.map(item => ({ from: name(item.from), to: name(item.to), label: item.label })),
+            readable: next.map(item => `${name(item.from)}的${item.label}是${name(item.to)}`).join('，') })
+        } else {
+          visited.add(edge.to)
+          walk(edge.to, visited, next)
+          visited.delete(edge.to)
+        }
+      }
+    }
+    walk(start.id, new Set([start.id]), [])
+    return results.sort((left, right) => left.hops.length - right.hops.length)
+  }
 
   /** 返回某人的关系网。 */
   async neighborhood(name: string, options: { max_depth?: number } = {}): Promise<Array<{ name: string, label: string, depth: number }>> {

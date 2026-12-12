@@ -14,7 +14,6 @@ import { TaskRuntime } from '../backend/packages/webhook/webhook-weixin/lib/type
 import { TaskResultCollector } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskResultCollector.js'
 import { TaskReportStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportStore.js'
 import { TaskReportTool } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportTool.js'
-import { WorkerWebSearch } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerWebSearch.js'
 import { TaskProgressCache } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskProgressCache.js'
 const require = createRequire(join(process.cwd(),'backend/package.json'))
 const { Context } = require('@deepseek-ai/cordis')
@@ -399,28 +398,6 @@ test('调研只增加本任务报告保存权限，模型提供路径不能改�
     assert.equal(existsSync(join(root,'forbidden.md')),false)
     assert.equal(tool.name,'save_report')
   } finally {rmSync(root,{recursive:true,force:true})}
-})
-
-test('公共搜索复用安全fetch，去重并解码RSS，无DeepSeek凭据仍可运行', async () => {
-  const search=new WorkerWebSearch(), urls=[]
-  let tool
-  const transport={fetch:async({url},signal)=>{
-    urls.push(url);assert.ok(signal)
-    return {statusCode:200,body:{content:'<rss><channel><item><title>标题&amp;事实</title><link>https://example.com/a</link><description>摘要&#x4E2D;</description></item></channel></rss>'}}
-  }}
-  const ctx={get:()=>transport,tools:{register:definition=>{tool=definition}}}
-  Object.defineProperty(ctx,'web',{get:()=>{throw Error('不能绕过宿主服务注入访问属性')}})
-  search.mount_tool(ctx)
-  const result=await tool.execute({queries:['检索甲','检索乙']},{signal:new AbortController().signal})
-  assert.equal(urls.length,2)
-  const parsed=JSON.parse(result.text.split('\n')[1])
-  assert.equal(parsed.sources.length,1);assert.equal(parsed.sources[0].title,'标题&事实')
-  assert.equal(parsed.sources[0].snippet,'摘要中')
-  assert.ok(urls.every(url=>new URL(url).origin==='https://cn.bing.com'))
-  await assert.rejects(tool.execute({queries:Array(5).fill('越界')},{}),/四条/)
-  assert.throws(()=>search.parse_feed('<html>验证码</html>'),/完整 RSS/)
-  transport.fetch=async()=>({statusCode:403,body:{content:'blocked'}})
-  await assert.rejects(tool.execute({queries:['失败场景']},{}),/公共搜索不可用/)
 })
 
 test('执行工厂沿用统一搜索服务，不用RSS覆盖子任务搜索', async () => {

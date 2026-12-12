@@ -3,6 +3,31 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { MemoryRemoteClient } from '../backend/packages/webhook/webhook-weixin/lib/types/memory/memoryRemoteClient.js'
 
+test('远程图谱查询支持别名、关系方向、深度及环，单次查询使用同一快照', async () => {
+  const graph = new MemoryRemoteClient({ base_url: 'http://memory.fixture/v1', api_key: 'fixture' })
+  let snapshots = 0
+  graph['rpc'] = { call: async name => {
+    assert.equal(name, 'graph_snapshot')
+    snapshots += 1
+    return { nodes: [{ id: 'a', name: '欣爱', aliases: ['助手'] }, { id: 'b', name: '主人' },
+      { id: 'c', name: '小林' }], edges: [
+      { from: 'a', to: 'b', label: '主人' }, { from: 'b', to: 'c', label: '同事' },
+      { from: 'a', to: 'c', label: '朋友' }, { from: 'b', to: 'a', label: '助手' },
+    ] }
+  } }
+  const paths = await graph.paths(' 助手 ', '小林')
+  assert.equal(snapshots, 1)
+  assert.deepEqual(paths.map(path => path.names), [['欣爱', '小林'], ['欣爱', '主人', '小林']])
+  assert.equal(paths[1].readable, '欣爱的主人是主人，主人的同事是小林')
+  assert.deepEqual(await graph.neighborhood('助手', { max_depth: 1 }), [
+    { name: '主人', label: '主人', depth: 1 }, { name: '小林', label: '朋友', depth: 1 },
+  ])
+  assert.equal(snapshots, 2)
+  assert.equal((await graph.paths('欣爱', '小林', { max_depth: 1 })).length, 1)
+  assert.deepEqual(await graph.paths('未知的人', '小林'), [])
+  assert.deepEqual(await graph.neighborhood('未知的人'), [])
+})
+
 test('远端失败不回退本地、重复追加只提交一次语义', async () => {
   const calls = []
   const client = new MemoryRemoteClient({ base_url: 'http://memory.fixture/v1', api_key: 'fixture' })
