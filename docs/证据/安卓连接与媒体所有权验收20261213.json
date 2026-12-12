@@ -1,0 +1,139 @@
+{
+  "来源仓库": "SynLove-Android-Terminal",
+  "来源提交": "ed0c252f311b5b6eb4304b3ef46beeb257fb40b1",
+  "来源文件": "docs/连接与媒体所有权验收20261213.json",
+  "来源SHA256": "aa275683a1f88e2489bbef507fa0ec30dba2c121065c85644fe0e40f46575c19",
+  "证据": {
+    "日期": "2026-12-13",
+    "分支": "update-20261130",
+    "基线": "e27df25",
+    "方式": "集中切换连接、配对和媒体调用方，删除旧实现后统一测试；不覆盖生产main。",
+    "完成": [
+      "ConnectionState唯一读写配对、连接设置与状态；Voice/Weather/启动器/心跳调用仓储。",
+      "首页通过异步鉴权HTTP查询和操作；未知或不完整状态不猜测未配对，扫码不自动重放。",
+      "PairingImporter迁入仓储并收为包内类；原子配对确认核对原始配置，旧回执不覆盖新二维码。",
+      "暂停连接保留本机API和手动监听，拒绝迟到在线状态；文件流启停统一同步入口。",
+      "WebView媒体只经DesktopMediaClient及统一LocalTerminalTransport，不再直接打开终端缓存。",
+      "媒体文件只由终端MediaSlice流式读取，支持单段/后缀Range、416、路径边界及截断失败。",
+      "媒体HTTP最多占两条工作线程，正文关闭回收连接；删除旧嵌套LimitedStream及未引用AudioLevelMonitor。"
+    ],
+    "真实验证": [
+      "JUnit执行正式连接仓储、GUI异步适配及真实HTTP/文件媒体读取",
+      "未鉴权不得打开媒体或导入配对；字符串开关返回400",
+      "指定范围/后缀/越界416、正文长度、截断及连接关闭",
+      "坏状态不显示未配对；合并轮询；页面销毁后迟到回复不回调",
+      "旧配对确认和暂停后的在线写入均被拦截"
+    ],
+    "JUnit": {
+      "testDebugUnitTest": {
+        "counts": {
+          "tests": 32,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          "com.synlove.androidterminal.AndroidFileTransferTest",
+          "com.synlove.androidterminal.ConnectionStateTest",
+          "com.synlove.androidterminal.DesktopConnectionControllerTest",
+          "com.synlove.androidterminal.HttpBodyStreamTest",
+          "com.synlove.androidterminal.LocalTerminalApiTest",
+          "com.synlove.androidterminal.ManualListeningLifecycleTest",
+          "com.synlove.androidterminal.ManualListeningStateTest",
+          "com.synlove.androidterminal.MediaSliceTest",
+          "com.synlove.androidterminal.WeatherServiceClientTest"
+        ]
+      },
+      "testReleaseUnitTest": {
+        "counts": {
+          "tests": 32,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          "com.synlove.androidterminal.AndroidFileTransferTest",
+          "com.synlove.androidterminal.ConnectionStateTest",
+          "com.synlove.androidterminal.DesktopConnectionControllerTest",
+          "com.synlove.androidterminal.HttpBodyStreamTest",
+          "com.synlove.androidterminal.LocalTerminalApiTest",
+          "com.synlove.androidterminal.ManualListeningLifecycleTest",
+          "com.synlove.androidterminal.ManualListeningStateTest",
+          "com.synlove.androidterminal.MediaSliceTest",
+          "com.synlove.androidterminal.WeatherServiceClientTest"
+        ]
+      }
+    },
+    "页面": {
+      "result": "PASS",
+      "checks": [
+        "23动作138张无损差分",
+        "23动作GPU变形与眼嘴混合",
+        "真实清单适配",
+        "惯性滑行与衰减",
+        "中途打断",
+        "拼音搜索",
+        "启动与最近排序",
+        "拖动不误触",
+        "返回层级",
+        "长按设置",
+        "后台暂停",
+        "短视口与旋转恢复",
+        "动态电量与断网",
+        "麦克风明确开关",
+        "天气城市选择与更新",
+        "用户媒体真实解码",
+        "播放器展开与返回"
+      ],
+      "errors": []
+    },
+    "协议审计": {
+      "result": "PASS",
+      "capabilities": 5,
+      "mappings": 6
+    },
+    "编译依赖核对": {
+      "removedEdges": [
+        "AvatarView -> MediaPush",
+        "MainActivity -> PairingImporter",
+        "DesktopBridge -> WeatherServiceClient"
+      ],
+      "范围": "已检查的调用路径，不代表整个Java所有权审查完成"
+    },
+    "APK": {
+      "versionCode": 67,
+      "versionName": "2.2.29",
+      "buildTag": "synlove-ui-v20",
+      "bytes": 173336033,
+      "sha256": "f81c934d7e7ff769fd77ebc16578c85240359aa9a6b5aecacebe06626d590a39",
+      "built": true,
+      "installed": false
+    },
+    "手机只读核查": {
+      "probe": {
+        "ok": true,
+        "locked": true,
+        "interactive": false,
+        "sdk": 33
+      },
+      "链路": "测试目录统一TerminalGateway，显式读取现役桥接凭据，经VPS到手机；未修改生产配置",
+      "facts": "8802没有监听，未将手机探针冒充完整Facts或七加二运行态通过"
+    },
+    "日志SHA256": {
+      "统一Gradle.log": "e26eb1bf650db01f0328072c2df66572acfb82c508932f9ca2492376dd1645bc",
+      "统一最终回归.log": "fb1090742346a504125e203b03ea58caea1c37a3635808d617fb9f5b22b2593c",
+      "页面回归.log": "5ed98d3149eb050ffd1389c0d98311de2437a69527772959560a067bbfa65ae4",
+      "Java依赖清单.log": "94f80bff5ea1ca7b4f5dc644a15db139a8a6e22d02302ff8993d5d9d6e5bd5b8"
+    },
+    "记账": {
+      "productionJavaNetLines": 238,
+      "分类": "本机HTTP/流式传输/仓储及校验基础设施单列；不认定G02或完整服务迁移已全部完成"
+    },
+    "备份": "备份/AndroidConnectionMediav1.0",
+    "仍待": [
+      "手机候选包安装与GUI/监听/锁屏真实验收",
+      "其余Java能力及GUI边界审查",
+      "七加二完整业务、依赖、状态和版本回滚；本批未发真实通知、不启动签到预演或定时任务"
+    ]
+  }
+}
