@@ -10,6 +10,21 @@
     "architecture": {"violations": 0},
     "hubNodePluginFacts": ["tool scope", "binary upload and download", "notification idempotency", "reconnect"]
   },
+  "serverIsolated": {
+    "mainDirectory": "G:/SynLove-houtai/repos/personal-agent-batch-isolated-20261212",
+    "backendDirectory": "G:/SynLove-houtai/repos/backend-service-batch-isolated-20261212",
+    "terminalDirectory": "G:/SynLove-houtai/repos/terminal-pc-batch-isolated-20261212",
+    "sourceCommits": {"personalAgent": "2a7d32b", "backendService": "aa744b1", "terminalPc": "0d9efbb"},
+    "architectureViolations": 0,
+    "passedSuites": {"GraphTickTests": 3, "TimelineSummaryTests": 4,
+      "PluginServiceRuntimeTests": 3, "CodingTaskBoundaryTests": 1,
+      "ModelConfigApiTests": 6},
+    "blockedSuites": {
+      "HarnessMemoryOwnershipTests": "Archive lacks backend Node workspace dependencies.",
+      "CoreProtocolTests": "Isolated Python interpreter lacks cryptography."
+    },
+    "sourceMethod": "Independent committed-source ZIP archives; no production Git worktree reset."
+  },
   "limitations": [
     "Terminal test process crashed once before a successful full verbose rerun.",
     "Full 7+2 isolated service startup and rollback remain pending.",
