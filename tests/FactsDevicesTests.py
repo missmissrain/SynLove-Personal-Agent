@@ -136,6 +136,21 @@ class FactsDevicesTests(unittest.TestCase):
             clock.return_value = 105
             self.assertEqual(self.client.devices()["devices"][0]["status"], "offline")
 
+    def test_missing_lease_is_unknown_without_changing_heartbeat(self):
+        """无参数；真实HTTP保留未采集租约为未知，不把未知租约误报为过期。"""
+        for missing in (False, True):
+            value = observations(time.time(), None)
+            if missing:
+                del value["devices"][0]["leaseUntil"]
+            self.service.devices = lambda: value
+            self.service.refresh_devices()
+            row = self.client.devices()["devices"][0]
+            self.assertIsNone(row["leaseActive"])
+            self.assertTrue(row["online"])
+        self.service.devices = lambda: observations(time.time(), 0)
+        self.service.refresh_devices()
+        self.assertIs(self.client.devices()["devices"][0]["leaseActive"], False)
+
     def test_terminal_http_observations_are_projected_only_in_facts(self):
         """无参数；通过真实终端接口采集预登记设备观测，再通过 Facts HTTP 读取状态。"""
         root = Path(self.temp.name)

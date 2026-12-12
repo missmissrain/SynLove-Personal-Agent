@@ -49,6 +49,8 @@ class DeviceFactStore:
                       and seen > 0 and 0 <= now - seen < value["offlineSeconds"])
             status = ("disabled" if not enabled else "reserved" if not paired else
                       "online" if online else "offline")
+            lease = row.get("leaseUntil")
+            active = None if lease is None else bool(enabled and paired and lease > now)
             devices.append({**row, "enabled": enabled, "online": bool(online), "status": status,
-                            "leaseActive": bool(enabled and paired and (row["leaseUntil"] or 0) > now)})
+                            "leaseActive": active})
         return {"checkedAt": checked, "devices": devices}

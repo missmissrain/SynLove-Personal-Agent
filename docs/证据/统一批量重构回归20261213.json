@@ -44,7 +44,7 @@
       "versionName": "2.2.26",
       "构建": "test与assembleDebug完成；UnitTest为NO-SOURCE，不能据此认定单元测试通过",
       "页面": "真实资源浏览器夹具通过，覆盖23动作138差分、搜索、媒体解码、定位重试与监听UI",
-      "实机": "adb devices未发现设备；未安装、未验证VPS OTA",
+      "实机": "后续VPS已确认手机在线（安装63/2.2.25）；65包完成缓存交付及回读校验，未安装；详见追加证据",
       "远端同步": "已快进合并7b6fdfe及之前4个update提交，再合并本批工作树，保留天气定位重试与远端桥接断言",
       "绘制限制": "合并后一次WebGL 0x502，保留失败日志与绘制/回读诊断；之后两轮页面回归通过，尚未确定根因，不声称已修复",
       "协议审计": {
@@ -206,7 +206,69 @@
     "安卓手机实机控件树、GUI闭环、双来源监听生命周期及VPS OTA",
     "生产维护窗口中的配置和设备库正式切换；本轮仅验证隔离副本",
     "独立设备发布包的完整启动与连接验收",
-    "跨仓最终提交与update分支远端SHA核对",
     "安卓一次未复现的WebGL错误仍需实机及稳定性确认"
-  ]
+  ],
+  "前批推送确认": {
+    "personal-agent": "4e44e58473dff1cffbfe0d64139b01942ba9f810",
+    "backend-service": "260aca52272dd5e00929728c7c757163590c52c2",
+    "terminal-pc": "cc3cc39d6cac62f6738865278bffedb1dd4f4d36",
+    "relay": "2f21facdd9cefc292e96cba38a526d04f84aaf8e",
+    "android": "cafa76025c0d5eb229ee9d21a5df2a7a298a31cc"
+  },
+  "后续追加验收": "终端直连与安卓文件协议验收20261213.json",
+  "宿主含Harness补充": {
+    "ok": true,
+    "scope": "isolated_process_smoke",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      }
+    },
+    "samples": 4,
+    "observedSeconds": 37.38,
+    "terminalRelayConnected": true,
+    "stopped": {
+      "console": true,
+      "proactive": true,
+      "facts": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  }
 }

@@ -12,6 +12,7 @@ import re
 import time
 import uuid
 from pathlib import Path
+from kernel.terminal.TerminalGateway import TerminalGateway
 from terminalService.fileTransfer.FileEndpoint import FileEndpoint
 from terminalService.TerminalServerConfig import TerminalServerConfig
 
@@ -25,6 +26,7 @@ class ScreenCaptureTransfer:
         self.workers, self.timeout = workers, timeout
         self.device_facts = device_facts
         self.server_root = Path(server_root) if server_root is not None else Path(__file__).resolve().parents[2]
+        self.gateway = TerminalGateway(self.server_root, client=client)
 
     def capture_screen(self, target):
         """target为已登记在线设备ID；返回真实截图文件，失败包含阶段、错误码及原请求编号。"""
@@ -48,7 +50,7 @@ class ScreenCaptureTransfer:
                 finally:
                     client.close()
             else:
-                meta = self.client.execute_command(target, {"type": "screen_capture"},
+                meta = self.gateway.dispatch(target, "screen_capture",
                                                    wait_seconds=min(45, self.remaining_time(deadline)))
             if not meta.get("ok"):
                 return {**meta, "ok": False, "stage": phase, "errorCode": "SCREEN_CAPTURE_FAILED"}
@@ -103,8 +105,8 @@ class ScreenCaptureTransfer:
     def read_block(self, target, path, offset, size, deadline):
         """target/path指定截图；offset/size为有界偏移和总大小，deadline为整次工具期限。"""
         count = min(16384, size - offset)
-        value = self.client.execute_command(target, {"type": "file", "params": {
-            "action": "read", "path": path, "offset": offset, "size": count}},
+        value = self.gateway.dispatch(target, "file", {
+            "action": "read", "path": path, "offset": offset, "size": count}, nested=True,
             wait_seconds=min(30, self.remaining_time(deadline)))
         if not value.get("ok"):
             ident = value.get("requestId", "")

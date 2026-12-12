@@ -1,0 +1,185 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "工作方式": "批量编码、调用方迁移和删除旧实现，再统一测试；发现缺陷修复后复验",
+  "前批已推送并核对SHA": {
+    "personal-agent": "4e44e58473dff1cffbfe0d64139b01942ba9f810",
+    "backend-service": "260aca52272dd5e00929728c7c757163590c52c2",
+    "terminal-pc": "cc3cc39d6cac62f6738865278bffedb1dd4f4d36",
+    "relay": "2f21facdd9cefc292e96cba38a526d04f84aaf8e",
+    "android": "cafa76025c0d5eb229ee9d21a5df2a7a298a31cc"
+  },
+  "完成": [
+    "MCP删除ADB桥接、PIN输入和修改无障碍设置回退，16处指令统一TerminalGateway",
+    "截图工具两个指令路径统一网关，保留PC嵌套协议和期限",
+    "MCP按树、截图、触屏所需能力分别核查Facts，离线与未知不下发",
+    "MCP文件配置repositoryRoot正确参与构造，真实SDK握手覆盖",
+    "Facts租约缺测返回null，已知零为false，心跳独立推导",
+    "Android文件协议统一ENOENT、mode、entries、8MiB暂存回读、附件摘要、重复写入与原子发布；移除固定512MiB上限，修复目录前缀越界"
+  ],
+  "本机回归": {
+    "主仓Python": {
+      "模式": "*Tests.py",
+      "执行": 721,
+      "跳过": 1,
+      "结果": "通过"
+    },
+    "单列ServiceBoundaryTest": {
+      "执行": 22,
+      "结果": "通过"
+    },
+    "设备Python": {
+      "执行": 123,
+      "跳过": 1,
+      "结果": "通过"
+    },
+    "Facts专项": {
+      "执行": 8,
+      "结果": "通过"
+    },
+    "MCP": "真实SDK stdio握手、schema、ping、参数失败反馈通过",
+    "Python架构扫描违规": 0
+  },
+  "服务器隔离回归": {
+    "根": "G:/SynLove-houtai/repos/refactor-acceptance-20261213-current",
+    "设备Python": {
+      "执行": 123,
+      "跳过": 1,
+      "结果": "通过"
+    },
+    "Facts专项": {
+      "执行": 8,
+      "结果": "通过"
+    },
+    "MCP": "真实SDK握手通过",
+    "Python架构扫描违规": 0
+  },
+  "Android候选": {
+    "versionCode": 65,
+    "versionName": "2.2.27",
+    "字节": 173528053,
+    "sha256": "1fdfa193a0345f64254cd58aa06bfa01fb6cd1a833e47a4ec3e179ab46cc51ce",
+    "Debug文件JUnit": {
+      "执行": 7,
+      "失败": 0
+    },
+    "Release文件JUnit": {
+      "执行": 7,
+      "失败": 0
+    },
+    "assembleDebug": "通过",
+    "环境修复": "JDK17中文用户路径导致Gradle worker启动失败，ASCII缓存联接重跑通过，未改全局配置",
+    "页面复验": "本批未改GUI；额外页面命令未装配NODE_PATH，找不到playwright未运行；前批v64页面通过证据不能计为本批"
+  },
+  "真实VPS手机缓存交付": {
+    "ok": true,
+    "bytes": 173528053,
+    "sha256": "1fdfa193a0345f64254cd58aa06bfa01fb6cd1a833e47a4ec3e179ab46cc51ce",
+    "verified": true,
+    "transport": "vps-binary-stream",
+    "elapsedSeconds": 149.31,
+    "targetPath": "/data/user/0/com.synlove.androidterminal/cache/RefactorAcceptance-v65.apk",
+    "compatibility": "installed-v63-staging-readback",
+    "installed": false
+  },
+  "真实MCP手机只读调用": {
+    "scope": "real_mcp_gateway_vps_phone_readonly",
+    "results": [
+      {
+        "tool": "android_shell",
+        "ok": true,
+        "needUserUnlock": null,
+        "error": null,
+        "pending": null,
+        "exitCode": 0
+      },
+      {
+        "tool": "android_unlock",
+        "ok": false,
+        "needUserUnlock": true,
+        "error": null,
+        "pending": null,
+        "exitCode": null
+      },
+      {
+        "tool": "android_update_status",
+        "ok": true,
+        "needUserUnlock": null,
+        "error": "",
+        "pending": null,
+        "exitCode": null
+      }
+    ],
+    "guiTested": false,
+    "installed": false
+  },
+  "宿主含Harness补充": {
+    "ok": true,
+    "scope": "isolated_process_smoke",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      }
+    },
+    "samples": 4,
+    "observedSeconds": 37.38,
+    "terminalRelayConnected": true,
+    "stopped": {
+      "console": true,
+      "proactive": true,
+      "facts": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "生产保护": {
+    "分支": "main",
+    "HEAD": "83061c186053b12631754625884cf7dc108f249b",
+    "工作树": "复核干净",
+    "已部署": false
+  },
+  "仍待验收": [
+    "手机解锁后的控件树、截图识别、触屏及文本输入闭环",
+    "APK系统安装确认、安装后通用文件协议与监听生命周期",
+    "真实模型业务、完整7+2常驻与版本回滚",
+    "独立设备包完整启动与网络连接；此前单条shell启动命令被自动审批以blocked by policy拒绝，未计通过",
+    "一次未复现WebGL错误根因及实机稳定性",
+    "清单逐项核销，本批不声明全部完成"
+  ]
+}

@@ -31,18 +31,18 @@ class TerminalMcp:
         self.project = candidate if (candidate / "config/terminalConnection.json").is_file() else home
         bridge = self.project / "config/terminalConnection.json"
         repo = TerminalRepo(self.project)
+        self.client = TerminalApiClient(config)
         if bridge.is_file():
             component = repo.root_dir()
-        elif isinstance(config, dict) and isinstance(config.get("repositoryRoot"), str):
-            raw = Path(config["repositoryRoot"])
-            component = (raw if raw.is_absolute() else self.project / raw).resolve()
+        elif isinstance(self.client.config.get("repositoryRoot"), str):
+            raw = Path(self.client.config["repositoryRoot"])
+            component = (raw if raw.is_absolute() else candidate / raw).resolve()
             if not component.is_dir():
                 raise FileNotFoundError("终端 MCP 设备代理仓库不可用：" + str(component))
         else:
             raise FileNotFoundError("终端 MCP 缺少桥接配置：" + str(bridge))
         self.component = component
         from terminalService.fileTransfer.RemoteTargetConfig import RemoteTargetConfig
-        self.client=TerminalApiClient(config)
         # 桥接配置负责定位私有维护仓库；工具只接受预先登记的目标别名。
         root = self.client.config.get("maintenanceRoot") or self.client.config.get("repositoryRoot")
         if root:
@@ -52,8 +52,6 @@ class TerminalMcp:
             root = component
         self.files=FileTransferTools(DeviceFileService(RemoteTargetConfig(root),self.client,
                                                        device_facts=self.device_facts))
-        # adb 桥配置：Android 终端在锁屏、输入法受阻时改用 shell 身份执行，密钥只留在服务器配置里。
-        self.bridge=self.client.config.get("androidBridge") or {}
         # 自动迭代配置：定位个人实例仓库、解释器与脚本，供 system_iteration 调用。
         self.iteration=self.client.config.get("iteration") or {}
         self.iteration_root=Path(self.iteration.get("root") or root or Path.cwd()).resolve()
@@ -64,6 +62,12 @@ class TerminalMcp:
             sys.path.insert(0, str(self.project))
         from kernel.process.ProcessManager import ProcessManager
         self.processes = ProcessManager(self.project)
+
+    def dispatch_command(self, device, kind, params=None, wait_seconds=None, nested=True):
+        """device/kind/params为目标及类型化参数；nested保留PC嵌套协议，期限默认沿用35秒。"""
+        from kernel.terminal.TerminalGateway import TerminalGateway
+        return TerminalGateway(self.project, timeout=35, client=self.client).dispatch(
+            device, kind, params, wait_seconds=wait_seconds, nested=nested)
 
     def device_facts(self):
         """无参数。延迟加载主仓共享客户端，查询 Facts 的在线状态。"""
@@ -156,11 +160,11 @@ class TerminalMcp:
                  "round":{"type":"string","maxLength":32},
                  "restart":{"type":"boolean"}},"required":["action"],
                  "additionalProperties":False}},
-            {"name":"android_shell","description":"以 adb 的 shell 身份在已授权的 Android 终端执行系统命令（不要带 adb 前缀，一次只传一条命令，不支持管道和重定向）。可完成输入文字、按键、坐标点击、写安全设置、读属性等无障碍做不到的操作；微信输入优先用它。",
+            {"name":"android_shell","description":"通过VPS直连Android终端执行已授权的单条系统命令，不经过ADB或另一台电脑；默认应用权限，root=true要求设备已确认具备shell.root能力。",
              "inputSchema":{"type":"object","properties":{"target":target,"command":{"type":"string","minLength":1},
-                 "timeoutSec":{"type":"integer","minimum":1,"maximum":100}},"required":["target","command"],
+                 "timeoutSec":{"type":"integer","minimum":1,"maximum":100},"root":{"type":"boolean"}},"required":["target","command"],
                  "additionalProperties":False}},
-            {"name":"android_unlock","description":"解锁 Android 终端：先查锁屏状态，若在锁屏则唤醒屏幕、输入已配置的 PIN 并回车，再回读锁屏状态。已解锁时不会输入任何字符。",
+            {"name":"android_unlock","description":"通过Android终端核查锁屏状态；已解锁直接确认，仍锁屏则明确返回needUserUnlock，请用户在手机上解锁，不向其他电脑发送PIN。",
              "inputSchema":{"type":"object","properties":{"target":target},"required":["target"],
                  "additionalProperties":False}},
             {"name":"remote_cmd_run","description":"在明确选中的在线设备执行已授权命令；先查看设备能力，超时不重放。",
@@ -196,8 +200,10 @@ class TerminalMcp:
                 result={"tools":self.list_tools()}
             elif method=="tools/call":
                 params=message.get("params") or {}
+                if not isinstance(params, dict):
+                    raise ValueError("工具参数必须为对象")
                 args=params.get("arguments") or {}
-                if not isinstance(params,dict) or not isinstance(args,dict):
+                if not isinstance(args,dict):
                     raise ValueError("工具参数必须为对象")
                 name=params.get("name")
                 if name in ("terminal_devices","remote_cmd_list"):
@@ -212,22 +218,22 @@ class TerminalMcp:
                 elif name in {tool["name"] for tool in self.files.list_tools()}:
                     value=self.files.call_tool(name,args)
                 elif name=="remote_cmd_probe":
-                    value=self.client.execute_command(args["target"],{"type":"probe"})
+                    value=self.dispatch_command(args["target"],"probe",nested=False)
                 elif name=="remote_gui":
                     gui_args={k:v for k,v in args.items() if k not in ("target",)}
-                    value=self.client.execute_command(args["target"],{"type":"gui","params":gui_args})
+                    value=self.dispatch_command(args["target"],"gui",gui_args)
                 elif name=="android_ui_tree":
-                    self.ensure_gui(args["target"])
+                    self.ensure_gui(args["target"], "gui.tree")
                     tree_args={k:v for k,v in args.items() if k not in ("target",)}
-                    value=self.client.execute_command(args["target"],{"type":"tree","params":tree_args})
+                    value=self.dispatch_command(args["target"],"tree",tree_args)
                 elif name=="android_gui_action":
                     self.ensure_gui(args["target"])
                     action_args={k:v for k,v in args.items() if k not in ("target",)}
-                    value=self.client.execute_command(args["target"],{"type":"gui","params":action_args})
+                    value=self.dispatch_command(args["target"],"gui",action_args)
                 elif name=="android_screen_capture":
-                    self.ensure_gui(args["target"])
+                    self.ensure_gui(args["target"], "screen.capture")
                     capture_args={k:v for k,v in args.items() if k not in ("target",)}
-                    value=self.client.execute_command(args["target"],{"type":"screen_capture","params":capture_args})
+                    value=self.dispatch_command(args["target"],"screen_capture",capture_args)
                     if isinstance(value,dict) and value.get("dataBase64"):
                         meta={k:v for k,v in value.items() if k!="dataBase64"}
                         return {"jsonrpc":"2.0","id":key,"result":{"isError":False,"content":[
@@ -235,39 +241,39 @@ class TerminalMcp:
                             {"type":"text","text":json.dumps(meta,ensure_ascii=False)}]}}
                 elif name=="android_tap":
                     self.ensure_gui(args["target"])
-                    value=self.client.execute_command(args["target"],{"type":"gui","params":{
+                    value=self.dispatch_command(args["target"],"gui",{
                         "action":"tap","x":args["x"],"y":args["y"],
-                        "durationMs":args.get("durationMs",60)}})
+                        "durationMs":args.get("durationMs",60)})
                 elif name=="android_swipe":
                     self.ensure_gui(args["target"])
-                    value=self.client.execute_command(args["target"],{"type":"gui","params":{
+                    value=self.dispatch_command(args["target"],"gui",{
                         "action":"swipe","x":args["x"],"y":args["y"],"x2":args["x2"],"y2":args["y2"],
-                        "durationMs":args.get("durationMs",300)}})
+                        "durationMs":args.get("durationMs",300)})
                 elif name=="android_media_push":
-                    value=self.client.execute_command(args["target"],{"type":"media","params":{
-                        "url":args["url"],"kind":args.get("kind","")}},wait_seconds=40)
+                    value=self.dispatch_command(args["target"],"media",{
+                        "url":args["url"],"kind":args.get("kind","")},wait_seconds=40)
                 elif name=="android_notices":
-                    value=self.client.execute_command(args["target"],{"type":"notices","params":{
+                    value=self.dispatch_command(args["target"],"notices",{
                         "action":args.get("action","list"),
                         "sinceMinutes":args.get("sinceMinutes",60),
-                        "limit":args.get("limit",12)}},wait_seconds=40)
+                        "limit":args.get("limit",12)},wait_seconds=40)
                 elif name=="android_media_control":
-                    value=self.client.execute_command(args["target"],{"type":"media","params":{
-                        "action":args["action"]}},wait_seconds=40)
+                    value=self.dispatch_command(args["target"],"media",{
+                        "action":args["action"]},wait_seconds=40)
                 elif name=="android_update_status":
-                    value=self.client.execute_command(args["target"],{"type":"update","params":{"action":"status"}})
+                    value=self.dispatch_command(args["target"],"update",{"action":"status"})
                 elif name=="android_install_apk":
-                    value=self.client.execute_command(args["target"],{"type":"update","params":{
-                        "action":"install","url":args["url"],"sha256":args.get("sha256","")}},wait_seconds=40)
+                    value=self.dispatch_command(args["target"],"update",{
+                        "action":"install","url":args["url"],"sha256":args.get("sha256","")},wait_seconds=40)
                 elif name=="terminal_software_find":
-                    value=self.client.execute_command(args["target"],{"type":"software","params":{
-                        "name":args["name"]}},wait_seconds=30)
+                    value=self.dispatch_command(args["target"],"software",{
+                        "name":args["name"]},wait_seconds=30)
                 elif name=="remote_screen_capture":
                     value=ScreenCaptureTransfer(self.client, self.files.service.config.root,
                         device_facts=self.device_facts,
                         server_root=self.project).capture_screen(args["target"])
                 elif name=="android_shell":
-                    value=self.android_shell(args["target"],args["command"],args.get("timeoutSec",30))
+                    value=self.android_shell(args["target"],args["command"],args.get("timeoutSec",30),args.get("root",False))
                 elif name=="android_unlock":
                     value=self.android_unlock(args["target"])
                 elif name=="system_iteration":
@@ -278,13 +284,13 @@ class TerminalMcp:
                     timeout=args.get("timeoutSec",30)
                     if type(timeout) is not int or not 1<=timeout<=120:
                         raise ValueError("执行期限须为1至120秒整数")
-                    value=self.client.execute_command(args["target"],{"type":"cmd","params":{
-                        "command":args["command"],"timeoutSec":timeout}},wait_seconds=125)
+                    value=self.dispatch_command(args["target"],"cmd",{
+                        "command":args["command"],"timeoutSec":timeout},wait_seconds=125)
                 elif name=="terminal_media_play":
                     value=self.terminal_media_play(args["target"],args["path"],args.get("volume"),args.get("song"),
                         args.get("kind"),args.get("duration"))
                 elif name=="terminal_music":
-                    value=self.client.execute_command(args["target"],{"type":"music","params":{"action":args["action"]}})
+                    value=self.dispatch_command(args["target"],"music",{"action":args["action"]})
                 else:
                     raise ValueError("未知终端工具")
                 result={"content":[{"type":"text","text":json.dumps(value,ensure_ascii=False)}],
@@ -360,99 +366,61 @@ class TerminalMcp:
                 return committed
         finally:
             stream.close()
-        return self.client.execute_command(target,{"type":"music","params":{
+        return self.dispatch_command(target,"music",{
             "action":"play_file","path":remote,"kind":media_kind,"duration":seconds,
-            "volume":int(volume if volume is not None else 25),"song":song or {}}},wait_seconds=60)
+            "volume":int(volume if volume is not None else 25),"song":song or {}},wait_seconds=60)
 
-    def android_bridge(self,target):
-        """target为设备ID；返回该设备的 adb 路径、串口、网关别名与 PIN，未配置时报错。"""
-        devices=self.bridge.get("devices") or {}
-        item=devices.get(target) or {}
-        adb=self.bridge.get("adb"); gateway=self.bridge.get("gateway")
-        serial=item.get("serial"); pin=str(item.get("pin") or "")
-        if not (adb and gateway and serial):
-            raise ValueError("该设备未配置 adb 桥："+str(target))
-        return {"adb":adb,"gateway":gateway,"serial":serial,"pin":pin}
+    def android_capability(self, target, capability):
+        """target为手机ID，capability为所需能力；只认可Facts的在线结论和Android类型。"""
+        rows = self.device_facts().get("devices", [])
+        device = next((row for row in rows if row.get("id") == target), None)
+        if not device or device.get("kind") != "android":
+            raise ValueError("Facts未确认该目标是Android终端")
+        if device.get("online") is not True:
+            raise RuntimeError("Facts尚未确认手机在线，未执行指令")
+        if capability not in device.get("capabilities", []):
+            raise RuntimeError("手机未声明所需能力：" + capability)
+        return device
 
-    def android_shell(self,target,command,timeout_sec=30):
-        """target为设备ID，command为不带adb前缀的shell命令；返回adb执行结果字典。"""
-        profile=self.android_bridge(target)
-        try:
-            timeout=int(timeout_sec)
-        except Exception:
-            timeout=30
-        timeout=max(1,min(timeout,100))
-        final=profile["adb"]+" -s "+profile["serial"]+" shell "+self.single_command(command)
-        return self.client.execute_command(profile["gateway"],{"type":"cmd","params":{
-            "command":final,"timeoutSec":timeout}},wait_seconds=timeout+12)
+    def android_shell(self, target, command, timeout_sec=30, root=False):
+        """target为手机，command为单条命令，timeout_sec为1至100秒，root为显式超级用户请求。"""
+        if type(timeout_sec) is not int or not 1 <= timeout_sec <= 100 or type(root) is not bool:
+            raise ValueError("Android shell超时或root参数无效")
+        text = self.single_command(command)
+        self.android_capability(target, "shell.root" if root else "shell.exec")
+        return self.dispatch_command(target, "shell.exec", {
+            "command": text, "root": root, "timeoutMs": timeout_sec * 1000},
+            wait_seconds=timeout_sec + 12, nested=False)
 
     @staticmethod
     def single_command(command):
-        """command为要交给手机 sh 的单条命令；含管道或重定向时直接报错，避免被宿主 cmd 截取。"""
-        text=str(command).strip()
+        """command为手机单条命令；保留既有单条接口约定，不传给电脑上的shell。"""
+        if not isinstance(command, str):
+            raise ValueError("shell命令必须为文本")
+        text = command.strip()
         if not text:
-            raise ValueError("shell 命令不能为空")
-        for token in ("|", "&&", "||", ">", "<"):
+            raise ValueError("shell命令不能为空")
+        for token in ("|", "&&", "||", ">", "<", "\n", "\r"):
             if token in text:
-                raise ValueError("android_shell 只接受单条命令，请把 " + token + " 拆成多次调用")
+                raise ValueError("android_shell只接受单条命令")
         return text
 
-    def ensure_gui(self,target):
-        """target为设备ID；设备未上报 gui.control 时重绑无障碍服务并等待恢复，返回是否可用。"""
-        try:
-            profile=self.android_bridge(target)
-        except Exception:
-            return False
-        bridge=self.bridge
-        acc=bridge.get("accessibility") or \
-            "com.synlove.androidterminal/com.synlove.androidterminal.AndroidAccessibilityService"
-        adb=profile["adb"]+" -s "+profile["serial"]+" shell"
-        for _ in range(2):
-            try:
-                devices=self.device_facts().get("devices", [])
-            except Exception:
-                return False
-            caps=set()
-            for item in devices:
-                if item.get("id")==target:
-                    caps=set(item.get("capabilities") or [])
-            if "gui.control" in caps:
-                return True
-            steps=[adb+" settings put secure accessibility_enabled 0",
-                   adb+" settings put secure enabled_accessibility_services null",
-                   "powershell -NoProfile -Command Start-Sleep -Seconds 2",
-                   adb+" settings put secure enabled_accessibility_services "+acc,
-                   adb+" settings put secure accessibility_enabled 1"]
-            self.client.execute_command(profile["gateway"],{"type":"cmd","params":{
-                "command":" & ".join(steps),"timeoutSec":40}},wait_seconds=60)
-            time.sleep(6)
+    def ensure_gui(self, target, capability="gui.control"):
+        """target为手机ID，capability为GUI操作对应能力；由Facts确认，不修改设备设置。"""
+        self.android_capability(target, capability)
         return True
 
-    def android_unlock(self,target):
-        """target为设备ID；锁屏时唤醒并输入PIN解锁，已解锁时直接返回，不输入任何字符。"""
-        profile=self.android_bridge(target)
-        if not profile["pin"]:
-            raise ValueError("该设备未配置解锁PIN")
-        adb=profile["adb"]+" -s "+profile["serial"]+" shell"
-        probe=self.client.execute_command(profile["gateway"],{"type":"cmd","params":{
-            "command":adb+" dumpsys window | findstr isKeyguardShowing","timeoutSec":20}},
-            wait_seconds=30)
-        before=str(probe.get("stdout") or "")
-        if "isKeyguardShowing=false" in before:
-            return {"ok":True,"unlocked":True,"before":before.strip(),"after":before.strip(),
-                "note":"本来就没有锁屏"}
-        sleep="powershell -NoProfile -Command Start-Sleep -Seconds "
-        steps=["echo @@wake",adb+" input keyevent 224",sleep+"2",
-               "echo @@pin",adb+" input text "+profile["pin"],sleep+"1",
-               adb+" input keyevent 66",sleep+"2",
-               "echo @@after",adb+" dumpsys window | findstr isKeyguardShowing"]
-        value=self.client.execute_command(profile["gateway"],{"type":"cmd","params":{
-            "command":" & ".join(steps),"timeoutSec":60}},wait_seconds=75)
-        after=str(value.get("stdout") or "")
-        value["unlocked"]="isKeyguardShowing=false" in after
-        value["before"]=before.strip()
-        value["after"]=after.strip()
-        return value
+    def android_unlock(self, target):
+        """target为手机ID；直连查询锁屏，已解锁确认，锁屏时请求用户解锁，不读取或投送PIN。"""
+        self.android_capability(target, "device.probe")
+        value = self.dispatch_command(target, "probe", nested=False)
+        if value.get("ok") is not True:
+            return value
+        locked = value.get("locked")
+        if type(locked) is not bool:
+            raise ValueError("手机未明确报告锁屏状态")
+        return {"ok": not locked, "unlocked": not locked, "needUserUnlock": locked,
+                "note": "请在手机上解锁后继续" if locked else "手机已解锁"}
 
     def system_iteration(self,action,round_id=None,restart=True):
         """action为list/apply/discard，round_id为可选轮次，restart为是否重启实例；返回脚本输出。"""
