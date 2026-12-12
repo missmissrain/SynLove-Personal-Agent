@@ -4,14 +4,22 @@
  */
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { createServer } from 'node:http'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
 /** root 为临时项目目录。返回真实 HTTP 客户端和关闭方法。 */
-export async function start_facts(root) {
+export async function start_facts(root, providers = []) {
+  const models = createServer((req, res) => {
+    if (req.url !== '/v1/config/models') { res.writeHead(404); res.end(); return }
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ providers }))
+  })
+  await new Promise(resolve => models.listen(0, '127.0.0.1', resolve))
+  const modelhub = `http://127.0.0.1:${models.address().port}`
   const script = fileURLToPath(new URL('./FactsObservationFixture.py', import.meta.url))
   const child = spawn(process.env.SYNLOVE_TEST_PYTHON || 'python', ['-X', 'utf8', script, root], {
-    env: { ...process.env, SYNLOVE_SERVICE_CONFIG: '' },
+    env: { ...process.env, SYNLOVE_SERVICE_CONFIG: '', SYNLOVE_TEST_MODELHUB_URL: modelhub },
     stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true,
   })
   const exited = once(child, 'close')
@@ -19,6 +27,7 @@ export async function start_facts(root) {
   const close = async () => {
     child.stdin.end()
     const [code] = await exited
+    await new Promise(resolve => models.close(resolve))
     if (code !== 0) throw new Error('Facts 测试进程异常退出')
   }
   try {

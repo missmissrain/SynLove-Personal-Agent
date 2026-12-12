@@ -1,13 +1,14 @@
-"""功能：消息网关微服务，三个通道统一从端口收消息、统一从端口发回复。
+"""功能：消息网关微服务，统一接收消息、投递通知，并接收本机 QQ 语音音频。
 
 注册参数root、host/port、agent为推理入口、senders为通道发送器；默认关闭，需在 config/channels.json 显式开启。
-本服务只做路由与协议转换；发送与推理都委托给注入的实现，缺任何一方都直接报错。
+本服务只做路由与协议转换；QQ 语音上限 8 MiB，由 Channels 私有目标和发送器处理。
 """
 import base64
 import hmac
 import ipaddress
 import json
 import logging
+import tempfile
 import threading
 import time
 from http.server import BaseHTTPRequestHandler
@@ -19,7 +20,7 @@ LOG = logging.getLogger("synlove.message")
 
 from channels.QqCredentials import QqCredentials
 from channels.WeixinCredentials import WeixinCredentials
-from services.ServiceCredential import ServiceCredential
+from kernel.security.ServiceCredential import ServiceCredential
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from channels.AsrSession import AsrSession
 from channels.ChannelRegistry import ChannelRegistry
@@ -28,6 +29,9 @@ from channels.OfficialQqSender import OfficialQqSender
 from kernel.media.QrImage import QrImage
 from channels.WeixinQrLogin import WeixinQrLogin
 from channels.ChannelProbeReader import ChannelProbeReader
+from channels.ChannelTargetConfig import ChannelTargetConfig
+from channels.NotificationRelay import NotificationRelay
+from channels.QqVoiceSender import QqVoiceSender
 
 
 class GatewayService:
@@ -56,6 +60,17 @@ class GatewayService:
             if self.weixin_login is None:
                 self.weixin_login = WeixinQrLogin(self.root)
             return self.weixin_login
+
+    def send_qq_voice(self, audio_path):
+        """audio_path 为 Channels 私有暂存音频；从本服务目标配置读取接收人并统一发送。"""
+        target = ChannelTargetConfig(self.root).read("qq").get("userOpenid", "")
+        if not target:
+            raise RuntimeError("Channels 目标配置中没有 QQ userOpenid")
+        sender = QqVoiceSender(self.root)
+        relay = NotificationRelay(self.root, senders={
+            "qq": lambda envelope, _text: sender.push(audio_path, envelope.sender),
+        })
+        return relay.send("qq", target, "语音", kind="voice", extra={"officialQq": True})
 
     def serve_forever(self):
         """无参数；阻塞运行。"""
@@ -149,7 +164,7 @@ class GatewayService:
                     if not self._local_admin_request():
                         return self._reply(403, {"ok": False, "error": "QQ 管理查询仅开放本机"})
                     try:
-                        bot = OfficialQqSender(service.root / "config/secrets.json", "")
+                        bot = OfficialQqSender(service.root, "")
                         return self._reply(200, bot.bot_status())
                     except (ValueError, OSError):
                         return self._reply(503, {"ok": False, "error": "QQ 凭据暂不可读取"})
@@ -157,7 +172,7 @@ class GatewayService:
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "QQ 二维码仅开放本机服务"})
                     try:
-                        status = OfficialQqSender(service.root / "config/secrets.json", "").bot_status()
+                        status = OfficialQqSender(service.root, "").bot_status()
                         content = status.get("bot", {}).get("share_url")
                         return self._reply(200, {"png": QrImage.render(content) if content else "", **status})
                     except (ValueError, OSError, ImportError, RuntimeError):
@@ -192,6 +207,37 @@ class GatewayService:
                     length = int(self.headers.get("Content-Length") or 0)
                 except ValueError:
                     return self._reply(400, {"ok": False, "error": "请求体长度无效"})
+                if parsed.path == "/v1/outbound/qq-voice":
+                    if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                        return self._reply(403, {"ok": False, "error": "QQ 语音入口仅开放本机服务"})
+                    cfg = service.notification_config or ServiceCatalog(root=service.root).get_service("channels")
+                    key = ServiceCredential.resolve_key(cfg)
+                    if key and not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + key):
+                        return self._reply(401, {"ok": False, "error": "unauthorized"})
+                    if not 0 < length <= 8 * 1024 * 1024:
+                        return self._reply(413, {"ok": False, "error": "语音文件大小无效"})
+                    if self.headers.get("Content-Type", "").split(";")[0].strip() not in (
+                            "audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav"):
+                        return self._reply(415, {"ok": False, "error": "语音格式无效"})
+                    stage = service.root / "runtime/channels/outboundVoice"
+                    stage.mkdir(parents=True, exist_ok=True)
+                    try:
+                        with tempfile.TemporaryDirectory(dir=stage) as temp:
+                            audio = Path(temp) / "voice.audio"
+                            with audio.open("wb") as output:
+                                remaining = length
+                                while remaining:
+                                    part = self.rfile.read(min(65536, remaining))
+                                    if not part:
+                                        raise ValueError("语音上传未完成")
+                                    output.write(part)
+                                    remaining -= len(part)
+                            value = service.send_qq_voice(audio)
+                        return self._reply(200 if value.get("ok") else 502,
+                                           {"ok": value.get("ok") is True, "service": "channels",
+                                            "protocol": 1, "value": value})
+                    except (OSError, RuntimeError, ValueError) as error:
+                        return self._reply(503, {"ok": False, "error": str(error)[:160]})
                 if not 0 < length <= 262144:
                     return self._reply(400, {"ok": False, "error": "请求体无效"})
                 try:

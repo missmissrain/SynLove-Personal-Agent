@@ -36,11 +36,11 @@ class ScreenCaptureTransfer:
             device = next((item for item in devices if item["id"] == target), None)
             if not device or device.get("online") is not True or "screen.capture" not in device.get("capabilities", []):
                 raise ValueError("目标设备当前没有可用的截图能力")
-            config = self.server_root / "config/terminal/ServerConfig.json"
-            stream = "file.stream" in device.get("capabilities", []) and config.is_file()
+            config = TerminalServerConfig(self.server_root)
+            stream = "file.stream" in device.get("capabilities", []) and config.path.is_file()
             if stream:
                 from terminalService.fileTransfer.StreamFileClient import StreamFileClient
-                client = StreamFileClient(TerminalServerConfig(self.server_root).read(),
+                client = StreamFileClient(config.read(),
                     device_info=lambda ident: self.lookup_device_info(ident))
                 try:
                     meta = client.execute_file(target, {"action": "capture"},

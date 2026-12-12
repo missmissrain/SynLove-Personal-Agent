@@ -13,6 +13,7 @@ from proactive.ProfileRhythm import ProfileRhythm
 from proactive.ProactiveDelivery import ProactiveDelivery
 from proactive.ProactiveResearchTick import ProactiveResearchTick
 from proactive.ProactiveResearcher import ProactiveResearcher
+from proactive.ProactiveResearchGateway import ProactiveResearchGateway
 from proactive.ProactiveStateRepository import ProactiveStateRepository
 from pluginService.plugins.memory.NotebookRepository import NotebookRepository
 from pluginService.plugins.memory.GraphRepository import GraphRepository
@@ -20,6 +21,21 @@ from pluginService.plugins.memory.GraphRepository import GraphRepository
 
 class ProactiveResearchExecutionTests(unittest.TestCase):
     """主动研究真实状态机与播报边界回归。"""
+
+    def test_last_user_at_handles_empty_days_and_keeps_latest_timestamp(self):
+        """无参数；空日与仅助手记录不阻断研究，多日扫描保持最近用户时间。"""
+        catalog = Mock()
+        catalog.get_service.return_value = {"baseURL": "http://127.0.0.1:1/v1", "timeoutSeconds": 1}
+        for pages, expected in (([], None), ([[], [{"role": "assistant", "ts": 900}]], None),
+                                ([[{"role": "user", "ts": 800}], [],
+                                  [{"role": "user", "ts": 400}]], 800)):
+            with self.subTest(pages=pages):
+                memory = Mock()
+                memory.call.side_effect = [{"days": [{"date": str(i)} for i in range(len(pages))]}] + [
+                    {"entries": entries} for entries in pages]
+                gateway = ProactiveResearchGateway(".", catalog, memory=memory,
+                    crawler=Mock(), model=Mock(), channel=Mock())
+                self.assertEqual(gateway.last_user_at(), expected)
 
     def setUp(self):
         """无参数；清除生产数据根覆盖，所有状态只写当前临时项目。"""

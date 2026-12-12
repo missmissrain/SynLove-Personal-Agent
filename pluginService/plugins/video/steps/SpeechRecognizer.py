@@ -4,7 +4,7 @@
 import time
 from pathlib import Path
 from services.ModelHub import ModelHub
-from services.ServiceClient import MAX_AUDIO
+from kernel.transport.ServiceClient import MAX_AUDIO
 
 
 class SpeechRecognizer:

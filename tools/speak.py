@@ -1,9 +1,11 @@
 """
-TTS 命令行：按 config/serviceConfig.json 调用本机或远程服务，可把语音直接发到 QQ。
+功能：TTS 命令行经 Models 合成音频，可将音频交给 Channels 投送 QQ。
+实现：模型地址与凭据读统一目录；QQ 目标和发送器仅由 Channels 持有。
+注册参数：文本必填；--send 默认为空，--voice 默认 tiantian2，--max-chars 默认 120。
 
 用法：
     python tools\\speak.py "你好，我是欣爱。" --instruction "温柔自信的年轻女性" --cfg-scale 4
-    ... --send qq                 # 合成后转 mp3 并作为 QQ 语音条发送
+    ... --send qq                 # 合成后交付 Channels，作为 QQ 语音条发送
     ... --max-chars 80            # 每段更短（更快、更稳）
 
 行为：
@@ -13,7 +15,6 @@ TTS 命令行：按 config/serviceConfig.json 调用本机或远程服务，可�
 """
 
 import argparse
-import base64
 import json
 import os
 import sys
@@ -26,10 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.process.ProcessManager import ProcessManager
-from kernel.transport.HttpJson import JsonHttpClient
-from services.ServiceClient import ServiceClient
+from kernel.transport.BinaryHttpClient import BinaryHttpClient
+from kernel.security.ServiceCredential import ServiceCredential
 from services.ModelHub import ModelHub
-from channels.ChannelTargetConfig import ChannelTargetConfig
 LOG = ROOT / "runtime" / "tts-service.log"
 
 FFMPEG = os.environ.get("FFMPEG") or "ffmpeg"
@@ -58,23 +58,28 @@ def wav_to_mp3(wav_path):
     return mp3_path
 
 
-def qq_owner_openid():
-    """读取 Channels 所有的 QQ 收件人，不直接访问新闻插件配置。"""
-    return ChannelTargetConfig(ROOT).read("qq").get("userOpenid", "")
-
-
 def send_qq_voice(path):
-    """把本地音频作为 QQ 语音条发出去（主动消息）。返回发送结果 dict。"""
-    openid = qq_owner_openid()
-    if openid == "":
-        raise RuntimeError("Channels 目标配置中没有 QQ userOpenid")
-    from channels.NotificationRelay import NotificationRelay
-    from channels.QqVoiceSender import QqVoiceSender
-    sender = QqVoiceSender(ROOT)
-    relay = NotificationRelay(ROOT, senders={
-        "qq": lambda envelope, _text: sender.push(path, envelope.sender),
-    })
-    return relay.send("qq", openid, "语音", kind="voice", extra={"officialQq": True})
+    """path 为本地 mp3/wav；将音频交付 Channels，由通道服务读取目标并发送。"""
+    audio = Path(path)
+    if not audio.is_file() or not 0 < audio.stat().st_size <= 8 * 1024 * 1024:
+        raise ValueError("QQ 语音文件不存在或超过 8 MiB")
+    mime = {".mp3": "audio/mpeg", ".wav": "audio/wav"}.get(audio.suffix.lower())
+    if mime is None:
+        raise ValueError("QQ 语音仅支持 mp3 或 wav")
+    cfg = ServiceCatalog(root=ROOT).get_service("channels")
+    base = cfg["baseURL"].rstrip("/").removesuffix("/v1")
+    if not BinaryHttpClient.is_loopback(base):
+        raise RuntimeError("QQ 语音上传仅允许连接本机 Channels 服务")
+    token = ServiceCredential.resolve_key(cfg)
+    headers = {"Authorization": "Bearer " + token} if token else {}
+    response, _ = BinaryHttpClient(base, timeout=110, headers=headers).request(
+        "/v1/outbound/qq-voice", audio.read_bytes(), mime, limit=65536)
+    result = json.loads(response)
+    value = result.get("value")
+    if (result.get("ok") is not True or result.get("service") != "channels" or
+            result.get("protocol") != 1 or not isinstance(value, dict) or value.get("ok") is not True):
+        raise RuntimeError("Channels 语音发送回执无效")
+    return value
 
 
 def main(argv):
@@ -137,7 +142,8 @@ def main(argv):
             mp3 = wav_path
         try:
             result = send_qq_voice(mp3)
-            print("已发送到 QQ：" + str(result.get("id", "")))
+            print(("已发送到 QQ：" if result.get("state") == "delivered" else "Channels 已接收：")
+                  + str(result.get("id", "")))
         except Exception as error:  # noqa: BLE001
             print(f"发送到 QQ 失败：{type(error).__name__}: {error}")
             return 1

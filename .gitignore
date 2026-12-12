@@ -48,6 +48,8 @@ node_modules/
 dist/
 !backend/**/dist/
 !backend/**/dist/**
+!terminalService/relayHub/dist/
+!terminalService/relayHub/dist/**
 
 # 本机模型权重 / 服务产物（体积大或含隐私）
 models/
@@ -58,6 +60,7 @@ newsDigest/config/newsDigest.json
 /config/musicPlayback.json
 /config/terminalConnection.json
 /config/terminal/ServerConfig.json
+/config/terminal/RemoteSecrets.json
 /config/terminal/*.pem
 /config/remoteControlKnownHosts
 /remoteControl/接入验证报告.md
@@ -98,6 +101,7 @@ skills/config/skillReview.json
 /config/channels/
 /config/channelTargets.json
 /config/facts.json
+/config/facts/ObservationSecrets.json
 /config/iteration.json
 /config/plugins.json
 /config/presenceProfile.json
@@ -108,6 +112,7 @@ skills/config/skillReview.json
 # 大体积本机素材
 /gemma/model/
 /tmp_shots/
+/terminalService/relayHub/out/
 /console/public/Avatar/actions/
 /kwsTraining/data/
 # 自迭代工作区（只存代码，不随生产仓库提交）

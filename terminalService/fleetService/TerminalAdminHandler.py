@@ -7,7 +7,7 @@ import json
 import os
 import threading
 from http.server import BaseHTTPRequestHandler
-from terminalConnection.protocol.DeviceProfile import DeviceProfile
+from kernel.terminal.DeviceProfile import DeviceProfile
 from kernel.media.QrImage import QrImage
 
 
@@ -52,10 +52,12 @@ class TerminalAdminHandler(BaseHTTPRequestHandler):
                 ident=self.path.rsplit("/",1)[-1]
                 result={"ok":True,"device":manager.store.get_device_identity(ident)}
             elif self.path=="/v1/health" and method=="GET":
+                outbound=getattr(self.server,"outbound",None)
                 result={"ok":True,"protocol":"synlove-terminal-v1","pid":os.getpid(),
                         "owner":getattr(self.server,"owner","legacy"),
                         "hostDeviceId":str(manager.config.get("hostDeviceId") or "server"),
                         "relayConnected":self.server.node.connected,
+                        "outboundNodeRunning":outbound.status()["running"] if outbound else None,
                         "notificationsConfigured":manager.notification_publisher is not None,
                         "relayError":getattr(self.server.node,"last_error","")}
             elif self.path=="/v1/shutdown" and method=="POST":

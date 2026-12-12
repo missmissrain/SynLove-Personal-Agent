@@ -10,7 +10,7 @@ import io
 import wave
 
 from services.ModelHub import ModelHub
-from services.ServiceClient import ServiceClient
+from kernel.transport.ServiceClient import ServiceClient
 from voice.voiceAudioStore import VoiceAudioStore
 from voice.voicePrompt import VoicePrompt
 from voice.ttsPrompt import TtsPrompt

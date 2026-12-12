@@ -10,7 +10,7 @@
  * @module dsh-webhook-weixin/consumer-lease
  */
 
-import { execFileSync } from 'node:child_process'
+import { NodeProcessManager } from '../../../../../../kernel/process/NodeProcessManager.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { probe } from '../diagnostics/probe.ts'
@@ -190,7 +190,7 @@ function scan_openclaw_gateway_processes(): string[] {
   if (process.platform !== 'win32') return []
   const script = 'Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress'
   try {
-    const stdout = execFileSync('powershell.exe',
+    const stdout = NodeProcessManager.exec_file('powershell.exe',
       ['-NoLogo', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
       { encoding: 'utf8', timeout: 20_000, windowsHide: true })
     const parsed = JSON.parse(stdout.trim() === '' ? '[]' : stdout) as unknown

@@ -8,9 +8,9 @@
 import json
 import os
 import re
-from services.ProjectPaths import model_config
-from services.ServiceCredential import ServiceCredential
-from services.ServiceTls import ServiceTls
+from kernel.registry.ProjectPaths import model_config
+from kernel.security.ServiceCredential import ServiceCredential
+from kernel.security.ServiceTls import ServiceTls
 from pathlib import Path
 from kernel.transport.HttpJson import split_url
 from kernel.process.ServiceLease import ServiceLease

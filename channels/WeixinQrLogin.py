@@ -1,6 +1,6 @@
 """功能：通道服务统一执行微信 iLink 扫码请求和状态轮询。
 实现：保留客户端身份与已有令牌，隔离扫码票据的接入点，确认后保存凭据。
-注册参数：root 为工程根；凭据目录由 SYNLOVE_MODEL_CONFIG_DIR 指定，默认官方 iLink 地址。
+注册参数：root 为工程根；凭据由 Channels 私有目录提供，缺省接入官方 iLink 地址。
 """
 import os
 import threading

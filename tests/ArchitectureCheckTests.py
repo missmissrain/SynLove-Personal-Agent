@@ -16,6 +16,17 @@ from tools.CheckArchitecture import ArchitectureCheck
 class ArchitectureCheckTests(unittest.TestCase):
     """违规必须被发现，内核目录必须放行。"""
 
+    def test_terminal_runtime_source_is_checked_but_operational_data_is_skipped(self):
+        """无参数；公共运行时源码须检查，运行数据目录仍不作为源码扫描。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("kernel/terminal/runtime/client/Bad.py", "runtime/Bad.py"):
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text("import sqlite3\n", encoding="utf-8")
+            self.assertEqual(ArchitectureCheck(root).violations(), [
+                ("kernel/terminal/runtime/client/Bad.py", "sqlite3", ["kernel/storage"])])
+
     def test_detects_sqlite_outside_storage(self):
         """无参数；验证业务目录直接导入 sqlite3 被拒绝。"""
         with tempfile.TemporaryDirectory() as tmp:

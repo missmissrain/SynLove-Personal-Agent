@@ -10,7 +10,7 @@ from kernel.transport.HttpJson import JsonHttpClient
 from kernel.transport.McpHttpClient import McpHttpClient
 from pluginService.client.MemoryClient import MemoryClient
 from services.ModelHubGateway import ModelHubGateway
-from services.ServiceCredential import ServiceCredential
+from kernel.security.ServiceCredential import ServiceCredential
 
 
 class ProactiveResearchGateway:
@@ -56,8 +56,8 @@ class ProactiveResearchGateway:
         latest = 0
         for day in days:
             rows = self.memory.call("memory_read", {"date": day["date"]}).get("entries", [])
-            latest = max(latest, *(int(row.get("ts") or 0) for row in rows
-                                   if isinstance(row, dict) and row.get("role") == "user"))
+            latest = max(latest, max((int(row.get("ts") or 0) for row in rows
+                                      if isinstance(row, dict) and row.get("role") == "user"), default=0))
         return latest or None
 
     def search(self, query, limit=6):

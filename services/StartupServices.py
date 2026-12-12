@@ -19,7 +19,7 @@ from kernel.process.ProcessLaunch import console_python  # noqa: E402
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import JsonHttpClient  # noqa: E402
-from services.ServiceCredential import ServiceCredential  # noqa: E402
+from kernel.security.ServiceCredential import ServiceCredential  # noqa: E402
 
 
 class StartupServices:

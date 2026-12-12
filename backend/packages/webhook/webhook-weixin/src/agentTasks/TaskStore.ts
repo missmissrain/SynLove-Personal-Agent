@@ -2,17 +2,18 @@
  * 后台任务唯一状态库：保存入站来源、幂等任务、执行终态、总结与待推送正文。
  * 参数 path 为本机 SQLite 路径；默认由 TaskRuntime 指向 runtime/agentTasks/taskStore.sqlite。
  */
-import { DatabaseSync } from 'node:sqlite'
+import type { DatabaseSync } from 'node:sqlite'
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { NodeSqlDatabase } from '../../../../../../kernel/storage/NodeSqlDatabase.mjs'
 
 export class TaskStore {
   db: DatabaseSync
   /** path 为固定本机数据库；不接受模型提供的路径。 */
   constructor(path: string) {
     mkdirSync(dirname(path), { recursive: true })
-    this.db = new DatabaseSync(path)
+    this.db = NodeSqlDatabase.open(path)
     this.db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
       CREATE TABLE IF NOT EXISTS taskOrigins (id TEXT PRIMARY KEY, session TEXT NOT NULL, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS taskLease (id INTEGER PRIMARY KEY CHECK(id=1), owner TEXT NOT NULL, until INTEGER NOT NULL);

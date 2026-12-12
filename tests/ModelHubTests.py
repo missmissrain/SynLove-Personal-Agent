@@ -43,8 +43,8 @@ class ModelHubTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.hub.service("memory")
 
-    def test_external_model_uses_independent_manager(self):
-        """external 模型准备必须调用 8810 管理网关，不再直接启动本机进程。"""
+    def test_external_model_keeps_deployment_managed_lifecycle(self):
+        """external 模型由部署方持有，业务请求不触发本机或 ModelHub 加载。"""
         manager_config = {"baseURL": "http://127.0.0.1:8810", "timeoutSeconds": 30}
         self.registry.get_service.side_effect = lambda name: manager_config if name == "modelhub" else {
             "baseURL": "http://127.0.0.1:1/v1", "model": name + "-model",
@@ -54,8 +54,17 @@ class ModelHubTests(unittest.TestCase):
         hub = ModelHub(self.registry)
         with patch.object(hub, "manager", return_value=gateway):
             result = hub.ensure_service("asr")
-        self.assertTrue(result["ok"])
-        gateway.load.assert_called_once_with("asr")
+        self.assertEqual(result, {"ok": True, "state": "external"})
+        gateway.load.assert_not_called()
+        self.registry.get_service.assert_called_once_with("asr")
+
+    def test_disabled_model_rejects_prepare_without_manager(self):
+        """无参数；禁用模型显式失败且不向管理端口提交加载。"""
+        self.registry.get_service.side_effect = lambda name: {"management": "disabled"}
+        with patch.object(self.hub, "manager") as manager:
+            with self.assertRaisesRegex(RuntimeError, "禁用"):
+                self.hub.ensure_service("asr")
+        manager.assert_not_called()
 
     def test_unmanaged_embedded_config_does_not_guess_process(self):
         """只有模型参数的嵌入调用方不应猜测本机进程或 8810 地址。"""

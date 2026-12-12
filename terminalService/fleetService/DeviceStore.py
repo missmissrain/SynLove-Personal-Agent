@@ -1,6 +1,7 @@
-"""服务器设备数据库：统一维护登记、心跳、通知收件及远控指令，SQLite事务去重。
+"""功能：维护服务器设备登记、心跳、通知收件及独立库中的远控指令。
 
-注册参数path为数据库，offline_seconds默认60秒；设备类型及传输协议独立于执行能力。
+实现：清单与指令分别使用 SQLite 事务；旧混合库要求先离线切换，拒绝运行时暗中搬运。
+注册参数：path 为清单数据库路径，offline_seconds 默认 60 秒；设备类型及传输协议独立于执行能力。
 """
 import hashlib
 import json
@@ -11,11 +12,10 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from itertools import zip_longest
 from terminalService.fleetService.CapabilityTable import CapabilityTable
-from terminalConnection.protocol.DeviceProfile import DeviceProfile
-from terminalConnection.privacy.TransientResults import TransientResults
-from terminalConnection.privacy.CommandPrivacy import CommandPrivacy
+from kernel.terminal.DeviceProfile import DeviceProfile
+from kernel.terminal.TransientResults import TransientResults
+from kernel.terminal.CommandPrivacy import CommandPrivacy
 
 
 class DeviceStore:
@@ -24,6 +24,13 @@ class DeviceStore:
     def __init__(self, path, offline_seconds=60):
         """path为实例数据库；事务锁只用于短SQL，不持有网络连接或执行命令。"""
         self.path = Path(path).resolve()
+        if self.path.with_name("device-database-cutover.json").exists():
+            raise RuntimeError("设备数据库切换尚未完成；先在停服状态恢复或完成切换")
+        if self.path.is_file():
+            with SqlDatabase(self.path, read_only=True).snapshot() as existing:
+                old = existing.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='commands'").fetchone()
+                if old:
+                    raise RuntimeError("旧设备库仍含历史指令；请停服执行显式离线拆分与切换")
         self.database = SqlDatabase(self.path, timeout=5, row_factory=SqlDatabase.NAMED_ROW,
                                    check_same_thread=False)
         self.db = self.database.connect()
@@ -53,7 +60,8 @@ class DeviceStore:
                 self.db.execute("ALTER TABLE " + table + " ADD COLUMN " + name + " " + definition)
         self.db.commit()
         try:
-            self._prepare_command_store()
+            self.command_db.execute("CREATE TABLE IF NOT EXISTS commands(id TEXT PRIMARY KEY,deviceId TEXT,body TEXT,"
+                                    "state TEXT,result TEXT,created REAL,owner TEXT)")
         except BaseException:
             self.close()
             raise
@@ -62,31 +70,6 @@ class DeviceStore:
         CREATE INDEX IF NOT EXISTS commandDeviceStateCreated ON commands(deviceId,state,created);
         """)
         self.db.executescript("CREATE INDEX IF NOT EXISTS nonceExpires ON nonces(expires); CREATE INDEX IF NOT EXISTS messageDelivered ON messages(delivered);")
-
-    def _prepare_command_store(self):
-        """无参数。分批复制旧指令，逐条核对后才删除原表，允许中断后重试。"""
-        self.command_db.execute("CREATE TABLE IF NOT EXISTS commands(id TEXT PRIMARY KEY,deviceId TEXT,body TEXT,state TEXT,result TEXT,created REAL,owner TEXT)")
-        with self.db:
-            self.db.execute("BEGIN IMMEDIATE")
-            columns = {row[1] for row in self.db.execute("PRAGMA table_info(commands)")}
-            if not columns:
-                return
-            fields = "id,deviceId,body,state,result,created"
-            known = set(fields.split(","))
-            if columns not in (known, known | {"owner"}):
-                raise RuntimeError("commands 旧表字段不符合迁移约定")
-            owner = "owner" if "owner" in columns else "NULL"
-            select = f"SELECT {fields},{owner} FROM commands ORDER BY id"
-            target_select = f"SELECT {fields},owner FROM commands ORDER BY id"
-            with self.command_db:
-                self.command_db.execute("BEGIN IMMEDIATE")
-                self.command_db.executemany(
-                    f"INSERT INTO commands({fields},owner) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING",
-                    self.db.execute(select))
-                for source, target in zip_longest(self.db.execute(select), self.command_db.execute(target_select)):
-                    if source is None or target is None or tuple(source) != tuple(target):
-                        raise RuntimeError("commands 拆分校验失败，记录不一致")
-            self.db.execute("DROP TABLE commands")
 
     def close(self):
         """无参数；关闭清单库和独立指令库连接，释放文件锁。"""
@@ -123,13 +106,29 @@ class DeviceStore:
         prior = self.db.execute("SELECT publicKey FROM devices WHERE id=?", (ident,)).fetchone()
         if prior and prior["publicKey"]:
             raise ValueError("设备已登记，重新配对前必须明确移除旧身份")
-        DeviceProfile.validate_parent(self.db, device)
+        self.validate_parent(device)
         self.db.execute(
             "INSERT INTO devices(id,name,kind,platform,transport,parentId,enabled) "
             "VALUES(?,?,?,?,?,?,1) ON CONFLICT(id) DO UPDATE SET name=excluded.name,"
             "kind=excluded.kind,transport=excluded.transport,parentId=excluded.parentId",
             (ident, device["name"], device["kind"], "", device["transport"], device["parentId"]))
         self.db.execute("DELETE FROM pairs WHERE deviceId=?", (ident,))
+
+    def validate_parent(self, device):
+        """device 为规范登记字段；在本仓储事务内查询父设备并拒绝循环和过深层级。"""
+        seen = {device["id"]}
+        parent = device["parentId"]
+        for _ in range(32):
+            if not parent:
+                return
+            if parent in seen:
+                raise ValueError("父设备关系不能形成循环")
+            seen.add(parent)
+            row = self.db.execute("SELECT parentId FROM devices WHERE id=?", (parent,)).fetchone()
+            if not row:
+                raise ValueError("父设备尚未登记")
+            parent = row["parentId"] or ""
+        raise ValueError("父设备层级过深")
 
     def create_pair(self, data):
         """data为直连设备登记字段；创建十分钟接入码，预留ADB和嵌入式设备只能登记。"""

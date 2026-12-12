@@ -9,7 +9,7 @@ from pathlib import Path
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
 from kernel.transport.McpHttpClient import McpHttpClient
-from services.ServiceCredential import ServiceCredential
+from kernel.security.ServiceCredential import ServiceCredential
 
 
 class CodingTaskClient:

@@ -4,7 +4,7 @@
 """
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ModelHubGateway import ModelHubGateway
-from services.ServiceClient import ServiceClient
+from kernel.transport.ServiceClient import ServiceClient
 
 
 class ModelHub:
@@ -41,6 +41,10 @@ class ModelHub:
     def ensure_service(self, name, idle_seconds=300, max_chars=120, model=None):
         """name 为 llm/tts/asr；可选参数保留调用契约，加载只请求独立 Models 服务。"""
         service = self.service(name)
+        if service.get("management") == "disabled":
+            raise RuntimeError("模型服务已禁用：" + name)
+        if service.get("management") == "external":
+            return {"ok": True, "state": "external"}
         if not service.get("management"):
             # 嵌入式测试配置只声明参数，不允许在业务进程补拉模型。
             return {"ok": True, "state": "unmanaged"}

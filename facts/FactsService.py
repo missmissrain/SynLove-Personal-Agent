@@ -14,6 +14,7 @@ from kernel.transport.BoundedHttpServer import BoundedHttpServer
 
 from facts.ListeningFact import listening_fact
 from facts.PresenceFact import presence_fact
+from facts.DesktopOpeningState import DesktopOpeningState
 from facts.qq.QqStateRpc import handle as handle_qq_state
 from facts.weixin.StateRpc import handle as handle_weixin_state
 
@@ -32,6 +33,7 @@ class FactsService:
         self.server = None
         self.presence = presence_fact(root)
         self.listening = listening_fact(root)
+        self.desktop_opening = DesktopOpeningState(root)
         self.devices = devices
         self.device_store = device_store
         self.channel_facts = channel_facts or {}
@@ -153,6 +155,8 @@ class FactsService:
                         return self._reply(403, {"ok": False, "error": "事实服务关闭请求被拒绝"})
                     threading.Thread(target=service.server.shutdown, daemon=True).start()
                     return self._reply(200, {"ok": True, "service": "facts", "protocol": 1})
+                if parsed.path == "/v1/facts/desktop-opening":
+                    return self._desktop_opening(body)
                 if parsed.path in ("/v1/facts/channels/weixin/rpc", "/v1/facts/channels/qq/rpc"):
                     if not isinstance(body.get("message"), dict) or not isinstance(body.get("requestId"), str):
                         return self._reply(400, {"ok": False, "error": "微信 RPC 请求无效"})
@@ -195,6 +199,27 @@ class FactsService:
                 if parsed.path.startswith("/v1/facts/stack/"):
                     return self._stack_operation(parsed.path.rsplit("/", 1)[-1], body)
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
+
+            def _desktop_opening(self, body):
+                """body 为固定开屏动作与会话；只接受本机服务调用并返回 Facts 决策。"""
+                host = self.headers.get("Host", "").split(":")[0].lower()
+                if (self.client_address[0] != "127.0.0.1" or host not in ("127.0.0.1", "localhost")
+                        or self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site")):
+                    return self._reply(403, {"ok": False, "error": "仅允许本机服务调用"})
+                if set(body) != {"action", "session"}:
+                    return self._reply(400, {"ok": False, "error": "开屏状态参数无效"})
+                try:
+                    if body["action"] == "open":
+                        value = service.desktop_opening.open(body["session"])
+                    elif body["action"] == "inactive":
+                        value = service.desktop_opening.inactive(body["session"])
+                    else:
+                        raise ValueError("开屏动作无效")
+                except ValueError as error:
+                    return self._reply(400, {"ok": False, "error": str(error)})
+                except OSError:
+                    return self._reply(503, {"ok": False, "error": "开屏状态不可保存"})
+                return self._reply(200, {"ok": True, "service": "facts", "protocol": 1, "value": value})
 
             def _stack_operation(self, action, body):
                 """action 为固定守护操作，body 为配置或启停参数；只接受本机服务调用。"""

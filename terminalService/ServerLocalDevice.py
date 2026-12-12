@@ -1,20 +1,18 @@
-"""功能：在服务器主项目的管理进程内执行本机命令、文件操作与完成通知，不启动终端客户端。
+"""功能：在服务器主项目的终端服务内执行本机命令、文件操作与完成通知。
 
-注册参数manager为现有终端管理器，config为本机权限及回环配置；默认设备ID为server。
-保留原设备登记及本地通知接口，不使用自连心跳或VPS回环搬运本机文件。
+实现：复用终端服务唯一管理入口与设备仓储，不启动独立本机 HTTP 监听。
+注册参数：manager 为终端管理器，config 为本机权限配置；默认设备 ID 为 server。
 """
 import os
 import platform
 import queue
 import threading
 import uuid
-from http.server import HTTPServer
 from pathlib import Path
-from terminalConnection.client.CommandExecutor import CommandExecutor
-from terminalConnection.client.TerminalJournal import TerminalJournal
-from terminalConnection.client.TerminalLocalHandler import TerminalLocalHandler
-from terminalConnection.completion.CompletionWatcher import CompletionWatcher
-from terminalConnection.music.MusicPlayer import MusicPlayer
+from kernel.terminal.runtime.client.CommandExecutor import CommandExecutor
+from kernel.terminal.runtime.client.TerminalJournal import TerminalJournal
+from kernel.terminal.runtime.completion.CompletionWatcher import CompletionWatcher
+from kernel.terminal.runtime.music.MusicPlayer import MusicPlayer
 
 
 class ServerLocalDevice:
@@ -35,11 +33,6 @@ class ServerLocalDevice:
             self.player = None
         self.executor = CommandExecutor(self.player, config.get("shellEnabled", False),
             self.root, config.get("screenObservationEnabled", False), coding_root=config.get("codingRoot"))
-        self.http = None
-        if config.get("token"):
-            self.http = HTTPServer(("127.0.0.1", int(config.get("port", 17863))), TerminalLocalHandler)
-            self.http.player, self.http.token = self.player, config["token"]
-            self.http.agent, self.http.max_body = self, 65536
         self.journal = TerminalJournal(self.root / "terminal.sqlite")
         self.watcher = CompletionWatcher(self.journal)
         manager.store.get_device(self.ident)
@@ -62,9 +55,7 @@ class ServerLocalDevice:
         self.manager.store.refresh_local_device(self.ident, self.boot, platform.system(), caps)
 
     def start_device(self):
-        """无参数；在宿主内启动有界串行执行线程和原有本地通知监听。"""
-        if self.http:
-            threading.Thread(target=self.http.serve_forever, daemon=True).start()
+        """无参数；在终端服务内启动本机串行执行线程。"""
         threading.Thread(target=self.execute_commands, daemon=True).start()
 
     def enqueue_command(self, key):
@@ -106,7 +97,4 @@ class ServerLocalDevice:
     def close_device(self):
         """无参数；停止本机入口并如实清除在线租约，不结束正在使用的应用。"""
         self.stopped.set()
-        if self.http:
-            self.http.shutdown()
-            self.http.server_close()
         self.manager.store.release_local_device(self.ident, self.boot)

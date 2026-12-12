@@ -79,8 +79,10 @@ class CodingTaskBoundaryTests(unittest.TestCase):
                     self.assertEqual(cancelled["state"], "cancelling")
                     executor.cancel_task.assert_called_once_with({"engine": "codex"}, "a" * 32)
                     bad = JsonHttpClient(base, token="wrong")
-                    status, _ = bad.request_response("POST", "/mcp", b"{}", accept_errors=True)
-                    self.assertEqual(status, 401)
+                    for size in (2, 65536, 300000):
+                        for _ in range(4):
+                            status, _ = bad.request_response("POST", "/mcp", b"x" * size, accept_errors=True)
+                            self.assertEqual(status, 401)
                     rejected = CodingTaskClient(root).mcp.call_tool("coding_dispatch", {
                         "operation": "start", "purpose": "nightlyMaintenance", "settings": {}, "prompt": "越界",
                         "work": str(other), "timeoutSec": 90})

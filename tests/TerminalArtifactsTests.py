@@ -7,7 +7,6 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from terminalService.TerminalArtifacts import TerminalArtifacts
-from terminalService.TerminalRepo import TerminalRepo
 
 
 class TerminalArtifactsTests(unittest.TestCase):
@@ -21,8 +20,7 @@ class TerminalArtifactsTests(unittest.TestCase):
             gateway.client.return_value.request_json.return_value = {
                 "device": {"publicKey": "fixture-key", "enabled": True}}
             artifacts = TerminalArtifacts(root, gateway)
-            with patch.object(artifacts.terminal, "ensure_importable"), \
-                    patch("terminalService.fileTransfer.StreamFileClient.StreamFileClient.from_repository") as factory:
+            with patch("terminalService.fileTransfer.StreamFileClient.StreamFileClient.from_repository") as factory:
                 artifacts.open_stream()
             args = factory.call_args
             self.assertEqual(args.args, (root.resolve(),))
@@ -46,16 +44,9 @@ class TerminalArtifactsTests(unittest.TestCase):
 
     def test_read_device_artifact_uses_verified_duplex_transfer(self):
         """无参数；模拟管理接口，真实读取设备文件及验散列后返回。"""
-        repo = Path(__file__).resolve().parents[2] / "terminal-pc"
-        if not (repo / "terminalConnection/client/TerminalFiles.py").is_file():
-            self.skipTest("缺少同级终端仓库")
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            bridge = root / "config/terminalConnection.json"
-            bridge.parent.mkdir()
-            bridge.write_text(json.dumps({"repositoryRoot": str(repo)}), encoding="utf-8")
-            TerminalRepo(root).ensure_importable()
-            from terminalConnection.client.TerminalFiles import TerminalFiles
+            from kernel.terminal.runtime.client.TerminalFiles import TerminalFiles
 
             source = root / "设备产物.bin"
             data = b"download verification" * 32000
@@ -66,8 +57,6 @@ class TerminalArtifactsTests(unittest.TestCase):
             gateway = Mock()
             gateway.client.return_value = client
             artifacts = TerminalArtifacts(root, gateway)
-            artifacts.terminal = Mock()
-            artifacts.terminal.ensure_importable.return_value = root
             with patch("terminalService.TerminalArtifacts.facts_client") as facts:
                 facts.return_value.devices.return_value = {"devices": [
                     {"id": "fixture-device", "enabled": True, "online": True, "capabilities": ["file.transfer"]}]}

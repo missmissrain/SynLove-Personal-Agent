@@ -6,7 +6,7 @@
 from kernel.transport.McpHttpClient import McpHttpClient
 from kernel.transport.HttpJson import JsonHttpClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ServiceCredential import ServiceCredential
+from kernel.security.ServiceCredential import ServiceCredential
 
 
 class MemoryClient:

@@ -301,9 +301,12 @@ class FactsChannelTests(unittest.TestCase):
                                  {"ok": True, "weixin": False, "qq": False})
                 self.assertEqual(self.client.channel("connections")["weixin"], "unconfigured")
                 self.assertEqual(self.client.channel("connections")["qq"], "unconfigured")
-                (cfg / "secrets.json").write_text(json.dumps({
-                    "weixin": {"token": "private-token"},
-                    "qq": {"appId": "fixture", "clientSecret": "private-secret"}}), encoding="utf-8")
+                channel_cfg = cfg / "channels"
+                channel_cfg.mkdir()
+                (channel_cfg / "WeixinSecrets.json").write_text(
+                    json.dumps({"weixin": {"token": "private-token"}}), encoding="utf-8")
+                (channel_cfg / "QqCredentials.json").write_text(
+                    json.dumps({"appId": "fixture", "clientSecret": "private-secret"}), encoding="utf-8")
                 value = http.request_json("GET", route)
                 self.assertEqual(value, {"ok": True, "weixin": True, "qq": True})
                 self.assertNotIn("private-", json.dumps(value))

@@ -8,6 +8,7 @@ import hmac
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs
 from pluginService.service.WeatherHttp import WeatherHttp
+from kernel.transport.HttpRejection import HttpRejection
 
 
 class PluginHttpHandler(BaseHTTPRequestHandler):
@@ -95,9 +96,9 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
         path = self.path.partition("?")[0]
         if self.service.token and not hmac.compare_digest(
                 self.headers.get("Authorization", ""), "Bearer " + self.service.token):
-            return self._reply(401, {"ok": False, "error": "插件服务鉴权失败"})
+            return HttpRejection.send(self, self._reply, 401, {"ok": False, "error": "插件服务鉴权失败"})
         if self.headers.get("Origin"):
-            return self._reply(403, {"ok": False, "error": "不接受浏览器跨源插件调用"})
+            return HttpRejection.send(self, self._reply, 403, {"ok": False, "error": "不接受浏览器跨源插件调用"})
         if path == "/shutdown":
             self._reply(200, {"ok": True, "service": "plugins"})
             if self.service.server:

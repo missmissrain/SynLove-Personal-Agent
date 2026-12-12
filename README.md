@@ -102,7 +102,7 @@
 | `SynLove-Backend-Service` | ModelHub、TTS、ASR、LLM、业务运行时、relayNode、fleet | 8810 / 7862 / 8081 / 8080 / 8791 |
 | `SynLove-Terminal-PC` | PC 终端：命令、音频、KWS、文件、中继 | 17863 |
 | `SynLove-Android-Terminal` | 安卓终端（2.2.24） | — |
-| `SynLove-Relay` | VPS 中转（Hub / Node） | 443 |
+| `terminalService/relayHub` | 终端与中继服务的 VPS Hub；模型与业务 Node 分属 Models 和 Plugins | 443 |
 
 ## 快速开始
 

@@ -51,7 +51,7 @@ class llmClient:
         if target.get("provider") == "gemma":
             # 使用统一服务配置、鉴权和可信 CA；服务迁到远端后不再回退到固定本机端口。
             from kernel.registry.ServiceCatalog import ServiceCatalog
-            from services.ServiceClient import ServiceClient
+            from kernel.transport.ServiceClient import ServiceClient
             registry = ServiceCatalog(root=self.root) if self.root is not None else ServiceCatalog()
             cfg = registry.get_service("llm")
             # Gemma路径没有注册工具；覆盖工具循环工作方式，仍沿用技能正文的校验规则。

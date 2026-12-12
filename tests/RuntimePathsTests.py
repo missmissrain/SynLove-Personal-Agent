@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from services.RuntimePaths import RuntimePaths
+from kernel.registry.RuntimePaths import RuntimePaths
 
 
 class RuntimePathsTests(unittest.TestCase):
@@ -42,7 +42,7 @@ class RuntimePathsTests(unittest.TestCase):
         from tools import guardService as guard
         with patch.object(guard, "service_catalog") as catalog, \
                 patch("services.ModelHubGateway.ModelHubGateway") as gateway, \
-                patch("services.ServiceClient.ServiceClient") as client:
+                patch("kernel.transport.ServiceClient.ServiceClient") as client:
             catalog.return_value.get_service.return_value = {"provider": "gemma-local", "management": "managed",
                                                              "baseURL": "http://127.0.0.1:8810"}
             gateway.return_value.models.return_value = {"default": {"provider": "qwen", "model": "fixture"}}

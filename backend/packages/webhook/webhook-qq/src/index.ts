@@ -16,6 +16,7 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import { NodeHttpClient } from '../../../../../kernel/transport/NodeHttpClient.cjs'
 import z from '@deepseek-ai/schemastery'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -259,7 +260,7 @@ export function apply(ctx: Context, config: Config): void {
         const configured = process.env.DSH_CHANNEL_GATEWAY_URL?.trim()
         if (!configured) throw new Error('通道网关地址未由 ServiceCatalog 注入')
         const base = configured.replace(/\/$/, '')
-        const response = await fetch(base + '/v1/inbound/qq', {
+        const response = await NodeHttpClient.request(base + '/v1/inbound/qq', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

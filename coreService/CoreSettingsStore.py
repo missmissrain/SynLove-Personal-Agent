@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import time
+import uuid
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import RLock
@@ -54,7 +55,7 @@ class CoreSettingsStore:
             data[role] = value
             self.path.parent.mkdir(parents=True, exist_ok=True)
             if self.path.is_file():
-                shutil.copy2(self.path, str(self.path) + ".bak-" + str(time.time_ns()))
+                shutil.copy2(self.path, str(self.path) + ".bak-" + str(time.time_ns()) + "-" + uuid.uuid4().hex[:8])
                 for old in sorted(self.path.parent.glob(self.path.name + ".bak-*"))[:-5]:
                     old.unlink()
             AtomicJson.write(self.path, data)
@@ -87,7 +88,7 @@ class CoreSettingsStore:
                                          lambda match: match[1] + str(value) + match[2],
                                          updated, count=1, flags=re.M)
                 if count != 1: raise ValueError("preset 缺少 " + key + "，未做修改")
-            backup = Path(str(self.compaction_path) + ".bak-" + str(time.time_ns()))
+            backup = Path(str(self.compaction_path) + ".bak-" + str(time.time_ns()) + "-" + uuid.uuid4().hex[:8])
             shutil.copy2(self.compaction_path, backup)
             temp = None
             try:

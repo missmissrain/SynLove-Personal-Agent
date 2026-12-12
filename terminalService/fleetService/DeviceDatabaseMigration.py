@@ -2,8 +2,8 @@
 
 实现：只读打开旧 devices.sqlite，复制 devices/pairs/messages/nonces 到清单库，
 复制 commands 到独立指令库，逐表校验行数、主键集合和内容哈希。源库不修改，
-输出使用临时文件原子替换，并生成可审计 manifest。
-注册参数：source_path 为旧数据库；output_dir 为拆分输出目录；overwrite 默认 False。
+输出使用临时文件原子替换，并生成可审计 manifest；显式安装在终端服务锁下备份和切换。
+注册参数：source_path 为旧数据库；output_dir 为拆分输出目录；overwrite 默认 False；安装需提供服务根与运行目录。
 """
 
 import hashlib
@@ -11,7 +11,9 @@ import json
 import os
 import shutil
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
+from kernel.process.ServiceLease import ServiceLease
 from kernel.storage.SqlDatabase import SqlDatabase
 
 
@@ -64,8 +66,8 @@ class DeviceDatabaseMigration:
                            (staged_manifest, manifest_path)), temp_dir)
             return manifest
 
-    def _publish(self, files, temp_dir):
-        """files 为待发布临时文件和目标；temp_dir 保存原版本，任一替换失败即恢复整组。"""
+    def _publish(self, files, temp_dir, verify=None):
+        """files 为暂存文件和目标，temp_dir 为回滚目录，verify 为发布后校验回调；失败恢复整组。"""
         previous = {}
         for _, final in files:
             if final.exists():
@@ -77,6 +79,8 @@ class DeviceDatabaseMigration:
             for staged, final in files:
                 os.replace(staged, final)
                 published.append(final)
+            if verify is not None:
+                verify()
         except BaseException:
             for final in reversed(published):
                 if final in previous:
@@ -84,6 +88,134 @@ class DeviceDatabaseMigration:
                 else:
                     final.unlink(missing_ok=True)
             raise
+
+    def install(self, manifest_path, service_root, runtime_dir):
+        """manifest_path 为拆分清单，service_root 为终端服务根，runtime_dir 为配置的数据目录；停服锁下显式切换。"""
+        root = Path(service_root).resolve()
+        runtime = Path(runtime_dir).resolve()
+        inventory = runtime / "devices.sqlite"
+        commands = runtime / "devices-commands.sqlite"
+        marker = runtime / "device-database-cutover.json"
+        manifest_file = Path(manifest_path).resolve()
+        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        split_inventory = Path(manifest["inventory"]).resolve()
+        split_commands = Path(manifest["commands"]).resolve()
+        if (inventory != self.source or Path(manifest["source"]).resolve() != inventory
+                or split_inventory == inventory or split_commands == commands):
+            raise ValueError("拆分清单与终端运行目录不匹配")
+        with_lease = ServiceLease(root / "runtime/terminalService/service.lock").acquire()
+        try:
+            if marker.exists():
+                raise RuntimeError("已有未完成的设备数据库切换；请先恢复")
+            if any(path.exists() for path in (commands, commands.with_name(commands.name + "-wal"),
+                                               commands.with_name(commands.name + "-journal"))):
+                raise FileExistsError("运行目录已有指令库或日志，拒绝覆盖可能新增的指令")
+            if not inventory.is_file() or any(path.exists() for path in (
+                    inventory.with_name(inventory.name + "-wal"),
+                    inventory.with_name(inventory.name + "-journal"))):
+                raise RuntimeError("原清单库缺失或仍有事务日志；请停服并完成检查点")
+            self._verify_manifest(manifest, split_inventory, split_commands)
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+            backup = root / "备份" / ("DeviceDatabaseCutoverv1.0-" + stamp)
+            backup.mkdir(parents=True, exist_ok=False)
+            old = backup / inventory.name
+            with SqlDatabase(inventory, read_only=True).snapshot() as source:
+                with SqlDatabase(old).session() as dest:
+                    source.backup(dest)
+            with SqlDatabase(old, read_only=True).snapshot() as source:
+                self._check_source(source, manifest)
+            shutil.copy2(manifest_file, backup / manifest_file.name)
+            record = {"version": "1.0", "source": str(inventory), "commands": str(commands),
+                      "backup": str(old), "manifest": str(backup / manifest_file.name), "createdAt": stamp}
+            (backup / "备份记录.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+            with tempfile.TemporaryDirectory(dir=runtime) as temp:
+                staged = Path(temp)
+                inv_tmp, cmd_tmp = staged / inventory.name, staged / commands.name
+                shutil.copy2(split_inventory, inv_tmp)
+                shutil.copy2(split_commands, cmd_tmp)
+                marker_tmp = staged / marker.name
+                marker_tmp.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+                os.replace(marker_tmp, marker)
+
+                def verify():
+                    """无参数；验证运行目录中的两库与拆分清单逐表一致。"""
+                    self._verify_manifest(manifest, inventory, commands)
+
+                self._publish(((inv_tmp, inventory), (cmd_tmp, commands)), staged, verify)
+            marker.unlink()
+            return {"ok": True, "backup": str(backup), "inventory": str(inventory),
+                    "commands": str(commands), "checks": manifest["checks"]}
+        finally:
+            with_lease.close()
+
+    def recover_cutover(self, service_root, runtime_dir):
+        """service_root 为服务根，runtime_dir 为运行目录；停服锁下从切换备份恢复旧库。"""
+        root = Path(service_root).resolve()
+        runtime = Path(runtime_dir).resolve()
+        inventory = runtime / "devices.sqlite"
+        commands = runtime / "devices-commands.sqlite"
+        marker = runtime / "device-database-cutover.json"
+        lease = ServiceLease(root / "runtime/terminalService/service.lock").acquire()
+        try:
+            if any(path.exists() for path in (
+                    inventory.with_name(inventory.name + "-wal"),
+                    commands.with_name(commands.name + "-wal"),
+                    inventory.with_name(inventory.name + "-journal"),
+                    commands.with_name(commands.name + "-journal"))):
+                raise RuntimeError("运行目录仍有事务日志；拒绝覆盖未检查点的数据")
+            record = json.loads(marker.read_text(encoding="utf-8"))
+            if Path(record["source"]).resolve() != inventory or Path(record["commands"]).resolve() != commands:
+                raise ValueError("切换标记与运行目录不匹配")
+            backup = Path(record["backup"]).resolve()
+            if not backup.is_file() or root not in backup.parents:
+                raise ValueError("切换备份不存在或不属于服务根")
+            manifest = json.loads(Path(record["manifest"]).read_text(encoding="utf-8"))
+            with SqlDatabase(backup, read_only=True).snapshot() as source:
+                self._check_source(source, manifest)
+            if inventory.exists():
+                with SqlDatabase(inventory, read_only=True).snapshot() as db:
+                    tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                    if "commands" in tables:
+                        self._check_source(db, manifest)
+                    else:
+                        for table in self.INVENTORY_TABLES:
+                            count, digest = self._table_digest(db, table)
+                            expected = manifest["checks"][table]
+                            if (count, digest) != (expected["sourceRows"], expected["sourceHash"]):
+                                raise RuntimeError("清单库可能有新写入；拒绝恢复")
+            if commands.exists():
+                with SqlDatabase(commands, read_only=True).snapshot() as db:
+                    count, digest = self._table_digest(db, "commands")
+                    expected = manifest["checks"]["commands"]
+                    if (count, digest) != (expected["sourceRows"], expected["sourceHash"]):
+                        raise RuntimeError("指令库可能有新写入；拒绝恢复")
+            with tempfile.TemporaryDirectory(dir=runtime) as temp:
+                staged = Path(temp) / inventory.name
+                shutil.copy2(backup, staged)
+                os.replace(staged, inventory)
+            commands.unlink(missing_ok=True)
+            marker.unlink()
+            return {"ok": True, "inventory": str(inventory), "backup": str(backup)}
+        finally:
+            lease.close()
+
+    def _verify_manifest(self, manifest, inventory, commands):
+        """manifest 为拆分清单，inventory/commands 为两库路径；逐表核对行数和哈希。"""
+        for path, tables in ((inventory, self.INVENTORY_TABLES), (commands, self.COMMAND_TABLES)):
+            with SqlDatabase(path, read_only=True).snapshot() as db:
+                for table in tables:
+                    count, digest = self._table_digest(db, table)
+                    expected = manifest["checks"][table]
+                    if (count, digest) != (expected["sourceRows"], expected["sourceHash"]):
+                        raise ValueError("拆分产物校验失败：" + table)
+
+    def _check_source(self, source, manifest):
+        """source 为运行目录原数据库快照，manifest 为拆分清单；拒绝拆分后新写入。"""
+        for table in self.INVENTORY_TABLES + self.COMMAND_TABLES:
+            count, digest = self._table_digest(source, table)
+            expected = manifest["checks"][table]
+            if (count, digest) != (expected["sourceRows"], expected["sourceHash"]):
+                raise RuntimeError("拆分后原数据库发生变化：" + table)
 
     def _copy_tables(self, source, dest, tables):
         """source/dest 为数据库连接，tables 为固定表名；按行复制结构和记录。"""

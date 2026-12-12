@@ -1,7 +1,7 @@
 """功能：QQ 官方机器人语音文件投递适配器。
 
 实现：上传本地音频文件并发送 QQ 语音消息，返回 Channels 可归一化的结构化回执。
-注册参数：root 为项目根；secrets_path 为 QQ 凭据文件；timeout 使用固定上传/发送超时。
+注册参数：root 为项目根；凭据只从 Channels 私有文件读取；timeout 使用固定上传/发送超时。
 """
 
 import base64
@@ -15,17 +15,16 @@ from channels.QqCredentials import QqCredentials
 class QqVoiceSender:
     """QQ 语音文件消息发送器，不负责通知状态持久化。"""
 
-    def __init__(self, root, secrets_path=None):
-        """root 为项目根；secrets_path 可覆盖默认 QQ 凭据文件。"""
+    def __init__(self, root):
+        """root 为项目根，QQ 凭据由 Channels 私有仓储读取。"""
         self.root = Path(root).resolve()
-        self.secrets_path = Path(secrets_path or self.root / "config/secrets.json")
 
     def push(self, path, target, allow_wakeup=True):
         """path 为本地音频文件；target 为 QQ openid；返回 Channels 可识别回执。"""
         audio = Path(path)
         if not audio.is_file() or audio.stat().st_size == 0:
             raise ValueError("QQ 语音文件不存在或为空")
-        qq = QqCredentials(self.root, self.secrets_path).read()
+        qq = QqCredentials(self.root).read()
         token = OfficialQqSender.token_for(qq, proxy=True)
         upload = JsonHttpClient("", timeout=60, proxy=True, limit=16 * 1024 * 1024,
                                 headers={"Authorization": f"QQBot {token}"})

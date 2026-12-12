@@ -3,12 +3,14 @@
 注册参数：root 为项目根，node 默认从 PATH 解析。
 """
 import json
+import os
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Lock, Thread
 
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
+from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
 class ObservationRuntime:
@@ -17,14 +19,24 @@ class ObservationRuntime:
     NAME = "facts-observation"
     LIMIT = 8 * 1024 * 1024
 
-    def __init__(self, root, node="node", events=None):
-        """root 为数据与配置根，node 为可执行程序，events 为历史观测库路径。"""
+    def __init__(self, root, node="node", events=None, modelhub=None):
+        """root 为数据与配置根，node 为可执行程序，events 为历史库；modelhub 为隔离测试覆盖地址。"""
         self.manager = ProcessManager(root)
         script = Path(__file__).with_name("ObservationWorker.mjs")
         command = [node, str(script), str(Path(root).resolve())]
         if events is not None:
             command.append(str(events))
-        self.spec = ProcessSpec(self.NAME, command, pipe_io=True)
+        modelhub = modelhub or ServiceCatalog(root=root).get_service("modelhub")["baseURL"]
+        env = dict(os.environ, SYNLOVE_MODELHUB_BASE_URL=modelhub)
+        secret_file = Path(root) / "config" / "facts" / "ObservationSecrets.json"
+        if secret_file.is_file():
+            secrets = json.loads(secret_file.read_text(encoding="utf-8-sig"))
+            if not isinstance(secrets, dict) or any(
+                    not isinstance(name, str) or not isinstance(value, str)
+                    for name, value in secrets.items()):
+                raise ValueError("Facts 观测凭据必须是字符串映射")
+            env.update(secrets)
+        self.spec = ProcessSpec(self.NAME, command, env=env, pipe_io=True)
         self.lock = Lock()
         self.process = None
         self.closed = False

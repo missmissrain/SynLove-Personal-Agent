@@ -256,13 +256,13 @@ class linkSupervisor:
 
 
     def notify(self, text: str) -> bool:
-        """通过 QQ 推送一条消息；推送成功说明"回传通路"是通的。参数 text：内容。"""
+        """text 为消息正文；向 Channels 持久入队，成功只证明通道接收了请求。"""
         try:
             sys.path.insert(0, str(self.root / "tools"))
             from qq_notify import send_qq_text_message  # noqa: PLC0415
             result = send_qq_text_message(text)
             ok = bool(result.get("ok"))
-            self.log(f"通知{'成功' if ok else '失败'}：{result}")
+            self.log(f"通知{'已入队' if ok else '入队失败'}：{result}")
             return ok
         except Exception as error:  # noqa: BLE001
             self.log(f"通知异常：{error}")
@@ -408,8 +408,8 @@ class linkSupervisor:
             self.state["phase"] = "recovered"
             self.state["pending_failures"] = []
             self._save()
-            self.log("恢复成功且推送验证通过，已提醒主人重发" if pushed
-                     else "后台恢复验证成功，通知未送达；保留运行，不因推送失败停机")
+            self.log("后台恢复验证成功，提醒已提交 Channels 队列" if pushed
+                     else "后台恢复验证成功，提醒未入队；保留运行，不因通知失败停机")
             return "recovered"
 
         # 只有后台恢复验证本身失败才累计停机阈值。

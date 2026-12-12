@@ -32,14 +32,12 @@ class TerminalMcp:
         bridge = self.project / "config/terminalConnection.json"
         repo = TerminalRepo(self.project)
         if bridge.is_file():
-            component = repo.ensure_importable()
+            component = repo.root_dir()
         elif isinstance(config, dict) and isinstance(config.get("repositoryRoot"), str):
             raw = Path(config["repositoryRoot"])
             component = (raw if raw.is_absolute() else self.project / raw).resolve()
-            if not (component / "terminalConnection/protocol/DeviceProfile.py").is_file():
-                raise FileNotFoundError("终端 MCP 设备协议仓库不可用：" + str(component))
-            if str(component) not in sys.path:
-                sys.path.insert(0, str(component))
+            if not component.is_dir():
+                raise FileNotFoundError("终端 MCP 设备代理仓库不可用：" + str(component))
         else:
             raise FileNotFoundError("终端 MCP 缺少桥接配置：" + str(bridge))
         self.component = component

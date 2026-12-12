@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from services.ServiceClient import ServiceClient
+from kernel.transport.ServiceClient import ServiceClient
 from services.ModelHub import ModelHub
 from kernel.storage.AtomicJson import AtomicJson
 from kernel.registry.ServiceCatalog import ServiceCatalog
@@ -78,9 +78,9 @@ class RelayServiceSetup:
                 password=ssh_cfg.get("password") or None, timeout=10, banner_timeout=10,
                 auth_timeout=10, allow_agent=False, look_for_keys=False)
             with client.open_sftp() as remote:
-                with remote.open("/etc/relay/certs/ca.crt") as handle:
+                with remote.open("/etc/synlove-relay/certs/ca.crt") as handle:
                     cert = handle.read(65537).decode("ascii")
-                with remote.open("/etc/relay/relay.env") as handle:
+                with remote.open("/etc/synlove-relay/relay.env") as handle:
                     env_text = handle.read(65537).decode("utf-8")
             if len(cert) > 65536 or len(env_text) > 65536:
                 raise ValueError("服务器信任配置过大")
@@ -198,8 +198,8 @@ class RelayServiceSetup:
             if json.loads(data).get("tasks"):
                 raise RuntimeError("中转仍有未终结任务，拒绝立即重启")
         client, cfg = self.connect_ssh(server_config)
-        path = "/opt/relay/config/hub.json"
-        backup = "/opt/relay/备份"
+        path = "/opt/synlove-relay/config/hub.json"
+        backup = "/opt/synlove-relay/备份"
         version = backup + "/SynLoveTimeoutv1.0"
         try:
             with client.open_sftp() as remote:
@@ -248,7 +248,7 @@ class RelayServiceSetup:
         return {"localTimeoutSeconds": 1260, "hubTimeoutSeconds": 1200,
                 "hubResultTtlSeconds": value["resultTtlSeconds"], "hubActive": True,
                 "nodeTimeoutChanged": False,
-                "nodeTimeoutNote": "家庭节点的 worker 超时须在节点配置修改；现有 Hub API 不提供该管理接口"}
+                "nodeTimeoutNote": "模型 Node 从统一服务目录读取超时；更新目录后需重启受管 Node 才会生效"}
 
 
 if __name__ == "__main__":

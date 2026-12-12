@@ -91,7 +91,7 @@ def port_open(port):
 def check_rsshub():
     """无参数；请求插件服务管理 RSSHub，不导入插件内部运行时。"""
     try:
-        from services.ServiceCredential import ServiceCredential
+        from kernel.security.ServiceCredential import ServiceCredential
         config = service_catalog().get_service("plugins")
         client = JsonHttpClient(config["baseURL"], token=ServiceCredential.resolve_key(config), timeout=25)
         result = client.request_json("POST", "/v1/rsshub/ensure", {})
@@ -171,7 +171,7 @@ def check_gemma_alive():
     global _gemma_failures
     try:
         from services.ModelHubGateway import ModelHubGateway
-        from services.ServiceClient import ServiceClient
+        from kernel.transport.ServiceClient import ServiceClient
         cfg = service_catalog().get_service("llm")
         if cfg["management"] == "external":
             _gemma_failures = 0
@@ -271,12 +271,14 @@ def warn_owner(text):
             return
         state = {name: stamp for name, stamp in state.items()
                  if isinstance(stamp, (int, float)) and now - stamp < 86400}
-        state[key] = now
-        FILE_WRITER.write_text(state_file, json.dumps(state, ensure_ascii=False))
         sys.path.insert(0, str(ROOT / "tools"))
         from qq_notify import send_qq_text_message  # noqa: PLC0415 —— 惰性导入，避免启动时强依赖
         result = send_qq_text_message(f"【链路告警】{text}")
-        log(f"已通过 QQ 发出告警：ok={result.get('ok')} mode={result.get('mode')}")
+        if result.get("ok") is not True or result.get("state") != "queued":
+            raise RuntimeError("Channels 未确认告警入队")
+        state[key] = now
+        FILE_WRITER.write_text(state_file, json.dumps(state, ensure_ascii=False))
+        log(f"告警已提交 Channels 队列：ok={result.get('ok')} state={result.get('state')}")
     except Exception as error:  # noqa: BLE001
         log(f"QQ 告警发送失败（可能两条链路都出问题了）：{error}")
 

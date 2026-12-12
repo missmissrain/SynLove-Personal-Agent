@@ -18,7 +18,7 @@
 - 端口：`127.0.0.1:10095`
 - 入口：Models 的 `modelHub/RunStreamingAsr.py`，由 ModelHub 加载 `asr-streaming`
 - 实现：Models 的 `modelHub/StreamingAsrServer.py`
-- 客户端：`services/StreamingAsrClient.py`（服务端）、`terminalConnection/client/StreamingAsrClient.py`（终端）
+- 客户端：`services/StreamingAsrClient.py`（服务端）、`kernel/terminal/runtime/client/StreamingAsrClient.py`（终端）
 - 模型目录由 Models 部署环境的 `SYNLOVE_STREAMING_ASR_MODEL_DIR` 指定；解释器由 `SYNLOVE_STREAMING_ASR_PYTHON` 指定。
 - 旧 `SynLove-StreamingAsr` 计划任务须在测试工作区切换验收后停用，避免两个实例争用 10095。
 
@@ -43,7 +43,7 @@
 
 ## 三、端侧 KWS
 
-- 实现：`terminalConnection/client/KeywordSpotter.py`
+- 实现：`kernel/terminal/runtime/client/KeywordSpotter.py`
 - 后端：sherpa-onnx `KeywordSpotter`（CPU，单线程）
 - 模型目录：`G:/SynLove-models/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01`
 - 关键词文件：同目录 `keywords.txt`

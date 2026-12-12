@@ -1158,7 +1158,7 @@ function json(res, status, payload) {
 export const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`)
   if (remote_routes.handle_request(req, res, url)) return
-  if ((url.pathname.startsWith('/api/backend') || ['/api/qq', '/api/qq/qr', '/api/service'].includes(url.pathname))
+  if ((url.pathname.startsWith('/api/backend') || ['/api/qq', '/api/qq/qr', '/api/service', '/api/desktop-opening'].includes(url.pathname))
       && !remote_routes.check_request(req)) {
     return json(res, 403, { error: '只允许从本机控制台访问管理接口' })
   }
@@ -1245,6 +1245,8 @@ export const server = createServer((req, res) => {
             }
             case '/api/weixin/qr': return void api.weixin_qr().then(send, fail)
             case '/api/qq': return void api.save_qq(body).then(send, fail)
+            case '/api/desktop-opening': return void dashboard.endpoint('facts').client.request(
+              'POST', '/facts/desktop-opening', body).then(send, fail)
             case '/api/persona': return void api.set_persona(body).then(send, fail)
             case '/api/tools': return void api.set_tool(body).then(send, fail)
             case '/api/models/context-window': return void api.set_context_window(body).then(send, fail)

@@ -16,5 +16,16 @@ class HttpRejection:
             except ValueError:
                 size = 0
             if 0 < size <= 1024 * 1024:
-                handler.rfile.read(size)
+                timeout = handler.connection.gettimeout()
+                try:
+                    handler.connection.settimeout(min(timeout, 1) if timeout is not None else 1)
+                    while size:
+                        chunk = handler.rfile.read(min(size, 65536))
+                        if not chunk:
+                            break
+                        size -= len(chunk)
+                except OSError:
+                    handler.close_connection = True
+                finally:
+                    handler.connection.settimeout(timeout)
         return reply(code, value)

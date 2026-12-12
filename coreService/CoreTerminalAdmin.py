@@ -4,7 +4,6 @@
 """
 
 import re
-from pathlib import Path
 
 from kernel.terminal.TerminalGateway import TerminalGateway
 
@@ -19,13 +18,12 @@ class CoreTerminalAdmin:
 
     def __init__(self, root, gateway=None):
         """root 为主项目根；gateway 可注入隔离测试替身。"""
-        self.root = Path(root)
         self.gateway = gateway or TerminalGateway(root)
 
     def request(self, method, kind, body=None, key=None):
         """method/kind 指定固定操作；body 为终端参数；key 只用于已提交命令查询。"""
         if kind == "configuration" and method == "GET":
-            return {"ok": True, "configured": (self.root / "config/terminalConnection.json").is_file()}
+            return self.gateway.configuration()
         if method == "GET" and kind == "result":
             if not isinstance(key, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,96}", key):
                 raise ValueError("命令编号无效")

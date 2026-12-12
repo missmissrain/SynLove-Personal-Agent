@@ -15,10 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from terminalService.TerminalRepo import TerminalRepo
 
-COMPONENT = (TerminalRepo(ROOT).ensure_importable()
+COMPONENT = (TerminalRepo(ROOT).root_dir()
              if (ROOT / "config/terminalConnection.json").is_file() else ROOT.parent / "terminal-pc")
-if str(COMPONENT) not in sys.path:
-    sys.path.insert(0, str(COMPONENT))
 
 from terminalService.fileTransfer.FileTransferService import FileTransferService
 from terminalService.fileTransfer.FileTransferTools import FileTransferTools

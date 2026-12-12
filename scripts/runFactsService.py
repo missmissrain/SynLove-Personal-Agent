@@ -31,7 +31,7 @@ from facts.qq.QqChannelFact import QqChannelFact  # noqa: E402
 from facts.qq.QqGatewayRepository import QqGatewayRepository  # noqa: E402
 from facts.qq.QqRepository import QqRepository
 from facts.weixin.WeixinChannelFact import WeixinChannelFact  # noqa: E402
-from services.RuntimePaths import RuntimePaths
+from kernel.registry.RuntimePaths import RuntimePaths
 from kernel.terminal.TerminalApiClient import TerminalApiClient  # noqa: E402
 
 

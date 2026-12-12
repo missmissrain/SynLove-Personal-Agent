@@ -6,7 +6,7 @@ import json
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.McpHttpClient import McpHttpClient
-from services.ServiceCredential import ServiceCredential
+from kernel.security.ServiceCredential import ServiceCredential
 
 
 class BrowserSource:

@@ -243,12 +243,12 @@ test('轮次编号重复不复用 trace，旧 outbox 仍绑定旧 trace；未知
 
 test('缓存计入价格档位，币种分开估价，前后窗口退化有样本门槛', async t => {
   const f = await fixture(t, { minimumSamples: 2, minimumScores: 1 })
-  await writeFile(join(f.config, 'modelConfig.json'), JSON.stringify({
-    providers: { fake: { models: [{ id: 'fake-model', pricing: { currency: 'CNY', unit: 'per_million_tokens', tiers: [
+  f.store.catalog = { read_catalog: async () => ({ providers: {
+    fake: { models: [{ id: 'fake-model', pricing: { currency: 'CNY', unit: 'per_million_tokens', tiers: [
       { maxInputTokens: 100, input: 1, output: 2, cacheRead: 0.1 },
       { maxInputTokens: 1000, input: 3, output: 4, cacheRead: 0.3 },
-    ] } }] } },
-  }))
+    ] } }] },
+  } }) }
   const previous = new Date(Date.now() - 8 * 86_400_000).toISOString()
   await writeFile(f.log, [
     row({ spanId: '1'.repeat(16), status: 'error', usage: { inputTokens: 10, cacheReadTokens: 100, outputTokens: 5 }, durationMs: 1000 }),

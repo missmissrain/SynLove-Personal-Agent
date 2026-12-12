@@ -1,0 +1,212 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "工作方式": "集中迁移真实调用方并删除旧实现，再统一回归；运行态未验项不标完成",
+  "本机": {
+    "主仓Python": {
+      "执行": 744,
+      "跳过": 1,
+      "结果": "通过",
+      "日志": "runtime/RefactorRegression20261213/主仓最终验收.log"
+    },
+    "主仓Node": {
+      "执行": 136,
+      "结果": "通过",
+      "日志": "runtime/RefactorRegression20261213/QQ统一传输最终Node回归.log"
+    },
+    "控制台Node": {
+      "执行": 56,
+      "结果": "通过"
+    },
+    "Facts模型目录Node": {
+      "执行": 1,
+      "结果": "通过"
+    },
+    "后台Python": {
+      "执行": 58,
+      "结果": "通过"
+    },
+    "设备代理Python": {
+      "执行": 118,
+      "跳过": 1,
+      "结果": "通过",
+      "日志": "runtime/RefactorRegression20261213/终端最终118回归.log"
+    },
+    "业务Node构建": "完整TypeScript编译通过",
+    "QQ专项类型检查": "token、gateway、send三份源码通过；index仅转译及真实消费链回归，不冒称整个Harness类型检查",
+    "架构扫描": {
+      "语言": "Python",
+      "违规": 0,
+      "范围修正": "包含kernel/terminal/runtime源码，继续跳过运行数据"
+    },
+    "安卓": {
+      "versionCode": 64,
+      "versionName": "2.2.26",
+      "构建": "test与assembleDebug完成；UnitTest为NO-SOURCE，不能据此认定单元测试通过",
+      "页面": "真实资源浏览器夹具通过，覆盖23动作138差分、搜索、媒体解码、定位重试与监听UI",
+      "实机": "adb devices未发现设备；未安装、未验证VPS OTA",
+      "远端同步": "已快进合并7b6fdfe及之前4个update提交，再合并本批工作树，保留天气定位重试与远端桥接断言",
+      "绘制限制": "合并后一次WebGL 0x502，保留失败日志与绘制/回读诊断；之后两轮页面回归通过，尚未确定根因，不声称已修复",
+      "协议审计": {
+        "能力": 5,
+        "映射": 6,
+        "结果": "通过"
+      }
+    }
+  },
+  "服务器隔离": {
+    "目录": "G:/SynLove-houtai/repos/refactor-acceptance-20261213-current",
+    "源码基包SHA256": "48AEA4396D9A12F8A6D54AB5C199A3032C826D6C6A913866984DF9118B8B178B",
+    "补充同步": "主仓测试与HTTP拒绝处理、微信ESM发布产物、QQ传输13文件补丁、业务节点configLoader源码；均仅覆盖新隔离目录",
+    "主仓Python": {
+      "执行": 744,
+      "跳过": 1,
+      "结果": "通过",
+      "日志": "PersonalFinalTests.log"
+    },
+    "主仓Node": {
+      "执行": 136,
+      "结果": "通过",
+      "日志": "NodeQqFinalTests.log"
+    },
+    "控制台Node": {
+      "执行": 56,
+      "结果": "通过"
+    },
+    "后台Python": {
+      "执行": 58,
+      "结果": "通过",
+      "日志": "ModelsFinalTests.log"
+    },
+    "设备代理Python": {
+      "执行": 118,
+      "跳过": 1,
+      "结果": "通过",
+      "日志": "TerminalFinal118Tests.log"
+    },
+    "架构扫描": {
+      "语言": "Python",
+      "违规": 0
+    },
+    "真实HTTP链路": [
+      "Hub到业务Node到Plugins及Facts",
+      "附件双向传输",
+      "作用域拒绝",
+      "通知幂等",
+      "断线恢复",
+      "QQ夹具令牌及文本媒体投递"
+    ],
+    "私有配置副本迁移": {
+      "通道凭据": "通过，清理3份历史文件字段并生成备份",
+      "终端服务器配置": "通过，生成备份并删除副本中的旧配置",
+      "生产写入": false
+    },
+    "真实设备库快照": {
+      "历史指令": 438821,
+      "设备": 4,
+      "配对": 4,
+      "消息": 10,
+      "nonce": 99,
+      "验证": [
+        "只读备份现役库",
+        "拆分后逐表行数与内容摘要一致",
+        "恢复旧格式",
+        "隔离目录安装切换",
+        "三份产物完整性检查"
+      ],
+      "生产切换": false
+    },
+    "真实宿主冒烟": {
+      "ok": true,
+      "scope": "isolated_process_smoke",
+      "android": "not_tested",
+      "modelInference": "not_tested",
+      "harnessWeb": "not_started",
+      "services": {
+        "hub": {
+          "running": true
+        },
+        "modelhub": {
+          "running": true
+        },
+        "core": {
+          "running": true
+        },
+        "plugins": {
+          "running": true
+        },
+        "channels": {
+          "running": true
+        },
+        "terminal": {
+          "running": true
+        },
+        "facts": {
+          "running": true
+        },
+        "proactive": {
+          "running": true
+        },
+        "console": {
+          "running": true
+        }
+      },
+      "samples": 4,
+      "observedSeconds": 37.16,
+      "terminalRelayConnected": true,
+      "stopped": {
+        "console": true,
+        "proactive": true,
+        "facts": true,
+        "terminal": true,
+        "channels": true,
+        "plugins": true,
+        "core": true,
+        "modelhub": true,
+        "hub": true
+      },
+      "portsReleased": true,
+      "说明": "真实CLI进程，先完成一轮启动及回收，再次启动连续观察37.16秒；未启动Harness Web，未加载模型，不代替七加二完整业务验收"
+    }
+  },
+  "回归中修复": [
+    "微信TaskStore与consumerLease发布产物保持ESM格式，避免实际Harness导入失败",
+    "业务Node能力清单显式类型，完整tsc不再出现隐式any",
+    "插件401及403复用共享有界正文消费，防止Windows未读正文关闭导致连接中断",
+    "服务边界夹具使用生产BoundedHttpServer，协议用例超时10秒以容纳Windows全量进程调度，不改生产超时",
+    "端口目录测试隔离宿主已有环境变量，保留运行代码显式覆盖能力",
+    "隔离环境按项目声明安装qrcode与jsonschema等依赖，业务Node由当前源码完整构建",
+    "QQ六处HTTP调用接入共享NodeHttpClient；安卓所有HTTP建连收口到HttpTransport",
+    "软件定位捕获公共进程层ProcessTimeout，进程查询超时仍保留其他来源候选，新增失败分支回归"
+  ],
+  "独立设备包": {
+    "文件数": 84,
+    "完成观测及事务专项": {
+      "执行": 9,
+      "结果": "通过",
+      "说明": "无相邻主仓，使用包内kernel"
+    },
+    "历史失败": "初版101文件包含服务器联测，无相邻主仓时因缺terminalService失败；已修正发布清单，服务器联测留在开发树",
+    "客户端完整回归": {
+      "本机执行": 33,
+      "服务器执行": 33,
+      "结果": "均通过",
+      "说明": "两端独立临时目录，不含相邻主仓；不是完整服务器联测或真实网络上线"
+    },
+    "启动验收": "临时shell启动验收命令被自动审批以blocked by policy拒绝，未执行，不计通过"
+  },
+  "生产保护": {
+    "分支": "main",
+    "HEAD": "83061c186053b12631754625884cf7dc108f249b",
+    "工作树": "复核干净",
+    "生产部署": false
+  },
+  "未完成": [
+    "V02七加二完整常驻启动、业务运行与停栈回滚验收",
+    "安卓手机实机控件树、GUI闭环、双来源监听生命周期及VPS OTA",
+    "生产维护窗口中的配置和设备库正式切换；本轮仅验证隔离副本",
+    "独立设备发布包的完整启动与连接验收",
+    "跨仓最终提交与update分支远端SHA核对",
+    "安卓一次未复现的WebGL错误仍需实机及稳定性确认"
+  ]
+}

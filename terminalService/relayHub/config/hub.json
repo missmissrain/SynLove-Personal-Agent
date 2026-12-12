@@ -1,0 +1,18 @@
+{
+  "host": "127.0.0.1",
+  "port": 9010,
+  "token": "dev-token-change-me",
+  "heartbeatSeconds": 10,
+  "heartbeatTimeoutSeconds": 30,
+  "nodeHelloTimeoutSeconds": 10,
+  "ackTimeoutSeconds": 15,
+  "taskTimeoutSeconds": 600,
+  "maxAttempts": 2,
+  "resultTtlSeconds": 900,
+  "maxResultBytes": 67108864,
+  "maxUploadBytes": 33554432,
+  "queuePumpMs": 250,
+  "sweepSeconds": 30,
+  "logFile": "logs/hub.log",
+  "logLevel": "info"
+}

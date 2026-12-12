@@ -28,11 +28,10 @@ test('真实路由查询与评分成功，非法来源、格式、ID 和超大�
     { ...probeUsage, at: new Date().toISOString() },
     { ...probeUsage, at: '2000-01-01T00:00:00Z' },
   ].map(JSON.stringify).join('\n') + '\n')
-  await writeFile(join(root, 'config', 'modelConfig.json'), JSON.stringify({
-    providers: { test: { models: [{ id: 'fake', pricing: { input: 1, cacheRead: 0.25, output: 2 } }] } },
-  }))
   await writeFile(join(root, 'runtime', 'harness-run.log'), 'old line\n' + 'x'.repeat(600_000) + '\n第二行\n第三行')
-  const facts = await start_facts(root)
+  const facts = await start_facts(root, [
+    { id: 'test', models: [{ id: 'fake', pricing: { input: 1, cacheRead: 0.25, output: 2 } }] },
+  ])
   const routes = new ObservationRoutes(facts, 'http://127.0.0.1:3082')
   const server = createServer((req, res) => {
     if (!routes.handle(req, res, new URL(req.url, 'http://localhost'))) { res.writeHead(404); res.end() }

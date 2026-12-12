@@ -36,7 +36,9 @@ class ArchitectureCheck:
     def files(self):
         """无参数；返回需要检查的 py 文件列表。"""
         for current, dirs, names in os.walk(self.root, onerror=self._walk_error):
-            dirs[:] = sorted(name for name in dirs if name not in SKIP_DIRS and not name.startswith("."))
+            dirs[:] = sorted(name for name in dirs if not name.startswith(".") and (
+                name not in SKIP_DIRS or
+                (name == "runtime" and Path(current) == self.root / "kernel" / "terminal")))
             for name in sorted(names):
                 if name.endswith(".py"):
                     yield Path(current) / name

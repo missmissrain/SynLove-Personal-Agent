@@ -1,4 +1,7 @@
-"""酷狗登录助手（扫码 / 导入 cookie），把 token+userid 落到 kugou/config/auth.json。
+"""功能：酷狗登录助手，扫码或导入 cookie，并把 token 与 userid 写入插件配置指定的私有文件。
+
+实现：读取本插件 config/Kugou.json，使用公共 HTTP 客户端请求登录接口。
+注册参数：--qr 扫码；--status 查询；--cookie 导入现有 cookie。
 
 用法：
     python pluginService\\plugins\\music\\tools\\KugouLogin.py --qr
@@ -19,10 +22,10 @@ from kernel.transport.HttpJson import JsonHttpClient, query_path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[4]
-CONFIG = json.loads((ROOT / "plugins" / "music" / "kugou" / "config" / "kugou.json").read_text(encoding="utf-8-sig"))
+CONFIG = json.loads((ROOT / "pluginService" / "plugins" / "music" / "config" / "Kugou.json").read_text(encoding="utf-8-sig"))
 BASE = CONFIG["apiBase"].rstrip("/")
-AUTH_FILE = ROOT / CONFIG.get("authFile", "plugins/music/kugou/config/auth.json")
-STATE_FILE = ROOT / CONFIG.get("stateFile", "plugins/music/kugou/config/state.json")
+AUTH_FILE = ROOT / CONFIG["authFile"]
+STATE_FILE = ROOT / CONFIG["stateFile"]
 QR_FILE = ROOT / "runtime" / "kugou-login-qr.png"
 
 

@@ -14,6 +14,7 @@ class SqlDatabase:
     """一个库文件的唯一连接工厂；业务仓储通过它取连接，不直接 import sqlite3。"""
 
     NAMED_ROW = sqlite3.Row
+    ERROR = sqlite3.Error
 
     def __init__(self, path, read_only=False, timeout=8.0, row_factory=None, isolation_level="",
                  check_same_thread=True):

@@ -25,6 +25,8 @@ from pathlib import Path
 
 # CREATE_NO_WINDOW：创建控制台但不显示窗口；子进程会继承，不会各自弹窗。
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+# 公共进程超时类型，调用方不需要直接导入 subprocess 才能分类失败。
+ProcessTimeout = subprocess.TimeoutExpired
 
 
 def creation_flags() -> int:

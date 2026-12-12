@@ -3,7 +3,7 @@
 实现：隔离 VPS 管理凭据，仅解析已登记并启用的目标；不允许调用方传任意主机。
 
 注册参数 root 为 SynLove 根目录；配置默认 config/remoteControl.json，
-凭据默认 config/secrets.json 的 remoteControl.targets；未配置时列出空目标，不联网。
+凭据只读 config/terminal/RemoteSecrets.json 的 targets；未配置时列出空目标，不联网。
 每个目标必须显式启用并设置 SSH 指纹或 knownHostsPath；默认连接超时 10 秒。
 """
 
@@ -63,15 +63,19 @@ class RemoteTargetConfig:
         known = item.get("knownHostsPath", "")
         if not fingerprint and not known:
             raise ValueError("请配置目标电脑的 hostKeySha256 或 knownHostsPath")
-        secret_file = self.root / "config" / "secrets.json"
+        secret_file = self.root / "config" / "terminal" / "RemoteSecrets.json"
         secrets = json.loads(secret_file.read_text(encoding="utf-8-sig")) if secret_file.exists() else {}
-        secret = secrets.get("remoteControl", {}).get("targets", {}).get(name, {})
+        if not isinstance(secrets, dict) or not isinstance(secrets.get("targets", {}), dict):
+            raise ValueError("终端远程凭据的 targets 必须为对象")
+        secret = secrets.get("targets", {}).get(name, {})
+        if not isinstance(secret, dict):
+            raise ValueError("终端远程目标凭据必须为对象")
         key = secret.get("privateKeyPath", "")
         if key and not os.path.isabs(key):
             key = str((self.root / key).resolve())
         password = secret.get("password", "")
         if not key and not password:
-            raise ValueError("请在 secrets.json 的 remoteControl.targets 下配置目标凭据")
+            raise ValueError("请在 config/terminal/RemoteSecrets.json 的 targets 下配置目标凭据")
         encoding = item.get("encoding", "auto")
         if encoding not in ("auto", "utf-8", "gb18030"):
             raise ValueError("encoding 仅支持 auto、utf-8 或 gb18030")

@@ -1,44 +1,26 @@
 """功能：Channels 独占读取及保存 QQ 机器人凭据。
-实现：新写入落到 Channels 私有目录，读取时兼容历史模型配置目录与项目配置。
-注册参数：root 为项目根；legacy 为可选历史凭据文件。
+实现：只读写 Channels 私有文件；历史路径仅由显式迁移入口处理。
+注册参数：root 为项目根；私有文件默认位于 config/channels。
 """
 import json
 from pathlib import Path
 
 from kernel.storage.AtomicJson import AtomicJson
-from services.ProjectPaths import model_config_dir
 
 
 class QqCredentials:
-    """独立保存 QQ 凭据，兼容原 secrets.json 的 QQ 段。"""
+    """独立保存 QQ 凭据，不读取其他服务的密钥文件。"""
 
-    def __init__(self, root, legacy=None):
-        """root 为项目根；legacy 为历史文件；定位私有凭据及旧部署路径。"""
-        self.legacy = Path(legacy) if legacy else Path(root) / "config/secrets.json"
+    def __init__(self, root):
+        """root 为项目根；定位 Channels 私有凭据文件。"""
         self.path = Path(root) / "config/channels/QqCredentials.json"
-        try:
-            directory = model_config_dir(root)
-        except FileNotFoundError:
-            directory = self.legacy.parent
-        self.old_path = directory / "qqCredentials.json"
-        self.old_secret = directory / "secrets.json"
 
     def read(self):
-        """读取专用文件，未迁移时按既有配置路径读取。"""
+        """无参数；只读取 Channels 专用文件，缺失返回空对象，损坏显式失败。"""
         try:
             return self._fields(json.loads(self.path.read_text(encoding="utf-8-sig")))
         except FileNotFoundError:
-            pass
-        try:
-            return self._fields(json.loads(self.old_path.read_text(encoding="utf-8-sig")))
-        except FileNotFoundError:
-            pass
-        for path in dict.fromkeys((self.old_secret, self.legacy)):
-            try:
-                return self._fields(json.loads(path.read_text(encoding="utf-8-sig")).get("qq"))
-            except (OSError, ValueError, AttributeError):
-                continue
-        return {}
+            return {}
 
     @staticmethod
     def _fields(body):

@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 from coreService.CoreServiceHost import CoreServiceHost
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from kernel.terminal.TerminalGateway import TerminalGateway
 from kernel.transport.HttpJson import JsonHttpClient
 
 
@@ -44,7 +45,7 @@ class CoreTerminalAdminTests(unittest.TestCase):
             return {"ok": True, "path": path, "hostDeviceId": "serverFixture"}
 
         client = SimpleNamespace(request_json=request_json)
-        self.host.terminal_admin.gateway = SimpleNamespace(client=lambda: client)
+        self.host.terminal_admin.gateway = TerminalGateway(self.root, client=client)
         worker = threading.Thread(target=self.host.serve, args=("127.0.0.1", 0), daemon=True)
         worker.start()
         limit = time.monotonic() + 5
@@ -62,6 +63,11 @@ class CoreTerminalAdminTests(unittest.TestCase):
         bridge = self.root / "config/terminalConnection.json"
         bridge.parent.mkdir(parents=True)
         bridge.write_text("{}", encoding="utf-8")
+        status, _ = self.http.request_response("GET", "/core/terminal?kind=configuration",
+                                               accept_errors=True)
+        self.assertEqual(status, 400)
+        bridge.write_text(json.dumps({"adminURL": "http://127.0.0.1:17864",
+                                      "adminToken": "fixture"}), encoding="utf-8")
         self.assertTrue(self.http.request_json("GET", "/core/terminal?kind=configuration")["configured"])
         self.assertEqual(self.http.request_json("GET", "/core/terminal?kind=health")["hostDeviceId"],
                          "serverFixture")

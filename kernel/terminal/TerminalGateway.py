@@ -25,6 +25,14 @@ class TerminalGateway:
             self._client = TerminalApiClient(self.root / "config/terminalConnection.json")
         return self._client
 
+    def configuration(self):
+        """无参数；每次校验终端连接配置的地址与令牌，缺失时返回未配置。"""
+        try:
+            TerminalApiClient(self.root / "config/terminalConnection.json")
+        except FileNotFoundError:
+            return {"ok": True, "configured": False}
+        return {"ok": True, "configured": True}
+
     def enqueue(self, device, kind, params=None, **metadata):
         """device/kind/params 为目标与动作；metadata 为指令 ID、有效期等外层字段。"""
         command = {**metadata, "type": kind, "params": dict(params or {})}

@@ -12,6 +12,8 @@
  * @module dsh-webhook-qq/send
  */
 
+import { NodeHttpClient } from '../../../../../kernel/transport/NodeHttpClient.cjs'
+
 /** 发送目标：单聊按用户 openid，群聊按群 openid。 */
 export interface QqSendTarget {
   /** 用户 openid（单聊） */
@@ -81,7 +83,7 @@ export async function send_qq_text(
     }
     try {
       const token = await tokenProvider.get()
-      const response = await fetch(`${baseUrl}${scope}`, {
+      const response = await NodeHttpClient.request(`${baseUrl}${scope}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `QQBot ${token}` },
         body: JSON.stringify(body),
@@ -149,7 +151,7 @@ export async function send_qq_media(
 
   try {
     const token = await tokenProvider.get()
-    const upload = await fetch(`${baseUrl}${scope}/files`, {
+    const upload = await NodeHttpClient.request(`${baseUrl}${scope}/files`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `QQBot ${token}` },
       body: JSON.stringify({
@@ -172,7 +174,7 @@ export async function send_qq_media(
         body.msg_id = msgId
         body.msg_seq = 1
       }
-      const response = await fetch(`${baseUrl}${scope}/messages`, {
+      const response = await NodeHttpClient.request(`${baseUrl}${scope}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `QQBot ${token}` },
         body: JSON.stringify(body),

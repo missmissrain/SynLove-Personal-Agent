@@ -4,8 +4,8 @@ import json
 import time
 import uuid
 from kernel.transport.HttpJson import JsonHttpClient
-from services.ServiceCredential import ServiceCredential
-from services.ServiceTls import ServiceTls
+from kernel.security.ServiceCredential import ServiceCredential
+from kernel.security.ServiceTls import ServiceTls
 
 
 class RelayBusinessClient:
@@ -28,7 +28,7 @@ class RelayBusinessClient:
     def request(self, method, path, body=None, content_type="application/json", limit=8*1024*1024):
         """method/path为业务白名单接口；文件通过Hub附件传输，返回原业务响应字节。"""
         capability = self.cfg.get("relayCapability")
-        if capability not in ("crawlerCenter", "webCollection", "scheduler", "video", "facts"):
+        if capability not in ("webCollection", "video", "facts"):
             raise ValueError("没有配置合法的远端业务能力")
         if path == "/health":
             catalog = json.loads(self.request_hub("GET", "/capabilities"))

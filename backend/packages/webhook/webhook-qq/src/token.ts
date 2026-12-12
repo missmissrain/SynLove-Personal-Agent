@@ -11,6 +11,8 @@
  * @module dsh-webhook-qq/token
  */
 
+import { NodeHttpClient } from '../../../../../kernel/transport/NodeHttpClient.cjs'
+
 /** 配置：应用凭据（来自 QQ 开放平台管理端）。 */
 export interface QqTokenOptions {
   /** 机器人 AppID */
@@ -39,7 +41,7 @@ export class QqTokenProvider {
   /** 真正去换 token；失败直接抛（调用方按通道故障处理）。 */
   private async fetch_token(): Promise<string> {
     const base = this.options.baseUrl ?? 'https://api.bot.qq.com'
-    const response = await fetch(`${base}/app/getAppAccessToken`, {
+    const response = await NodeHttpClient.request(`${base}/app/getAppAccessToken`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ appId: this.options.appId, clientSecret: this.options.clientSecret }),

@@ -12,7 +12,6 @@ from pathlib import Path
 from facts.FactsClient import facts_client
 
 from kernel.terminal.TerminalGateway import TerminalGateway
-from terminalService.TerminalRepo import TerminalRepo
 
 
 class TerminalArtifacts:
@@ -21,7 +20,6 @@ class TerminalArtifacts:
     def __init__(self, root, gateway=None):
         """root 为项目根；gateway 默认使用统一终端指令出口。"""
         self.root = Path(root).resolve()
-        self.terminal = TerminalRepo(root)
         self.gateway = gateway or TerminalGateway(root)
 
     def remote_request(self, device, action):
@@ -35,7 +33,6 @@ class TerminalArtifacts:
 
     def open_stream(self):
         """无参数；解析终端流式配置，并为本次传输建立独立客户端。"""
-        self.terminal.ensure_importable()
         from terminalService.fileTransfer.StreamFileClient import StreamFileClient
         return StreamFileClient.from_repository(self.root, device_info=lambda ident:
             self.gateway.client().request_json("GET", "/v1/device-identity/" + ident).get("device") or {})
@@ -144,8 +141,8 @@ class TerminalArtifacts:
 
     def download_file(self, device, path, target, size, digest):
         """device/path 为已登记设备及绝对路径；target 为本机路径，按回执验证后发布。"""
-        repo = self.terminal.ensure_importable()
         from terminalService.fileTransfer.DeviceFileService import DeviceFileService
-        service = DeviceFileService(None, self.gateway.client(), relay_root=repo,
-                                    device_facts=lambda: facts_client(root=self.terminal.root).devices())
+        service = DeviceFileService(None, self.gateway.client(), relay_root=self.root,
+                                    server_root=self.root,
+                                    device_facts=lambda: facts_client(root=self.root).devices())
         return service.transfer_file(device, path, "local", str(target), expected_size=size, expected_sha256=digest)

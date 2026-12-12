@@ -72,15 +72,16 @@ class StartupFlowTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
             root = Path(folder)
-            store = QqCredentials(root, root / "secrets.json")
+            store = QqCredentials(root)
             store.save({"appId": "fixture-id", "clientSecret": "fixture-secret"})
             self.assertEqual(ChannelBootstrap(root).merge({})["qq"], store.read())
-            store.legacy.write_text("{", encoding="utf-8")
+            (root / "secrets.json").write_text("{", encoding="utf-8")
             self.assertEqual(ChannelBootstrap(root).merge({})["qq"], store.read())
 
-    def test_startup_preserves_project_qq_credentials_with_invalid_deployment_qq(self):
-        """部署配置的 QQ 段无效时，仍可读取历史项目配置的数字 AppID。"""
+    def test_startup_ignores_invalid_legacy_qq_after_migration(self):
+        """历史共享配置损坏时只读取已迁入的 Channels 私有 QQ 凭据。"""
         from channels.ChannelBootstrap import ChannelBootstrap
+        from channels.QqCredentials import QqCredentials
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             deployment = root / "secrets.json"
@@ -88,6 +89,7 @@ class StartupFlowTests(unittest.TestCase):
             legacy = root / "config" / "secrets.json"
             legacy.parent.mkdir()
             legacy.write_text('{"qq": {"appId": 123, "clientSecret": "fixture", "other": true}}', encoding="utf-8")
+            QqCredentials(root).save({"appId": "123", "clientSecret": "fixture"})
             with patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
                 self.assertEqual(ChannelBootstrap(root).merge({})["qq"],
                                  {"appId": "123", "clientSecret": "fixture"})
@@ -98,9 +100,12 @@ class StartupFlowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {
                 "SYNLOVE_MODEL_CONFIG_DIR": folder}):
             root = Path(folder)
-            (root / "modelConfig.json").write_text(json.dumps({"weixin": {
+            from channels.WeixinCredentials import WeixinCredentials
+            store = WeixinCredentials(root)
+            store.config_path.parent.mkdir(parents=True)
+            store.config_path.write_text(json.dumps({"weixin": {
                 "baseURLEnv": "WEIXIN_BASE_URL", "tokenEnv": "WEIXIN_TOKEN"}}), encoding="utf-8")
-            (root / "secrets.json").write_text(json.dumps({"weixin": {
+            store.secret_path.write_text(json.dumps({"weixin": {
                 "token": "fixture-token"}}), encoding="utf-8")
             value = ChannelBootstrap(root).merge({"providers": {}})
             self.assertEqual(value["weixin"]["token"], "fixture-token")
@@ -149,7 +154,9 @@ class StartupFlowTests(unittest.TestCase):
             entry.parent.mkdir(parents=True)
             entry.write_text("# isolated entry", encoding="utf-8")
             bridge = root / "config/terminalConnection.json"
-            bridge.write_text(json.dumps({"repositoryRoot": str(terminal)}), encoding="utf-8")
+            bridge.write_text(json.dumps({"repositoryRoot": str(terminal),
+                                          "adminURL": "http://127.0.0.1:17864",
+                                          "adminToken": "fixture"}), encoding="utf-8")
             from unittest.mock import Mock
             profile = root / "config/weixinDoubaoProfile.patch.yml"
             old = ("- insert:\r\n"

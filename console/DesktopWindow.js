@@ -3,8 +3,8 @@
  * 注册参数 electron：主进程 API；url：唯一受信控制台地址；preload：桥接脚本路径；icon：应用图标。
  * 默认 1280×720，小屏按比例缩放；禁用自由拉伸和原生最大化，关闭仍由原托盘逻辑处理。
  */
-const { join } = require('node:path')
-const { OpeningPlaybackState } = require('./OpeningPlaybackState.js')
+const { randomUUID } = require('node:crypto')
+const { NodeHttpClient } = require('../kernel/transport/NodeHttpClient.cjs')
 
 class DesktopWindow {
   /** 参数 electron/url/preload/icon：窗口 API 与固定资源；注册只允许主窗口使用的窄 IPC。 */
@@ -17,10 +17,57 @@ class DesktopWindow {
     this.window = null
     this.expanded = false
     this.restore = null
-    this.opening = new OpeningPlaybackState({ file: join(electron.app.getPath('userData'), 'OpeningPlaybackState.json') })
+    this.openingSession = randomUUID()
+    this.openingDecision = { requestId: 0, play: false }
+    this.openingQueue = Promise.resolve()
     this.openingConsumed = 0
-    electron.app.on('before-quit', () => this.opening.record_inactive())
+    this.openingSent = 0
+    this.quitReady = false
+    electron.app.on('before-quit', event => {
+      if (this.quitReady) return
+      event.preventDefault()
+      this.record_inactive()
+      Promise.race([this.openingQueue, new Promise(resolve => setTimeout(resolve, 3000))])
+        .finally(() => { this.quitReady = true; electron.app.quit() })
+    })
     electron.ipcMain.handle('synlove:window', (event, action) => this.handle_action(event, action))
+  }
+
+  /** action 为 open 或 inactive；经控制台固定 HTTP 路由读取 Facts 的播放决定。 */
+  async opening_request(action) {
+    const response = await NodeHttpClient.request(`${this.url}api/desktop-opening`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, session: this.openingSession }),
+      signal: AbortSignal.timeout(2500),
+    })
+    if (!response.ok) throw new Error(`开屏状态 HTTP ${response.status}`)
+    const result = await response.json()
+    if (result.ok !== true || result.service !== 'facts' || result.protocol !== 1)
+      throw new Error('开屏状态回执无效')
+    return result.value
+  }
+
+  /** 无参数；按窗口事件顺序请求 Facts，成功后通知渲染页播放决定。 */
+  record_open() {
+    this.openingQueue = this.openingQueue.then(async () => {
+      const value = await this.opening_request('open')
+      if (!Number.isInteger(value?.requestId) || typeof value?.play !== 'boolean')
+        throw new Error('开屏播放决定无效')
+      this.openingDecision = value
+      if (value.requestId > this.openingSent && this.window && !this.window.isDestroyed()) {
+        this.openingSent = value.requestId
+        this.window.webContents.send('synlove:opening', value)
+      }
+    }).catch(error => {
+      this.openingDecision = { requestId: this.openingDecision.requestId, play: false }
+      this.log('开屏状态请求失败：', error.message)
+    })
+  }
+
+  /** 无参数；按窗口事件顺序向 Facts 记录隐藏，不覆盖首次离开时间。 */
+  record_inactive() {
+    this.openingQueue = this.openingQueue.then(() => this.opening_request('inactive'))
+      .catch(error => { this.log('开屏离开状态请求失败：', error.message) })
   }
 
   /** 参数 area：屏幕工作区；limit：目标宽度，默认 1280；按 64×36 单元取整，适配 Windows 常见的 125%/150%/175% 缩放。 */
@@ -51,14 +98,10 @@ class DesktopWindow {
     // Windows 显示缩放会对初始外框取整，显式校准客户区，确保严格 16:9。
     this.window.setContentSize(bounds.width, bounds.height)
     this.window.setMenu(null)
-    const record_open = () => {
-      const state = this.opening.record_open()
-      this.window.webContents.send('synlove:opening', state)
-    }
-    this.window.on('show', record_open)
-    this.window.on('restore', record_open)
-    this.window.on('hide', () => this.opening.record_inactive())
-    this.window.on('minimize', () => this.opening.record_inactive())
+    this.window.on('show', () => this.record_open())
+    this.window.on('restore', () => this.record_open())
+    this.window.on('hide', () => this.record_inactive())
+    this.window.on('minimize', () => this.record_inactive())
     return this.window
   }
 
@@ -72,10 +115,12 @@ class DesktopWindow {
     if (!['state', 'opening', 'minimize', 'toggle-size', 'hide'].includes(action)) throw new Error('未知窗口操作')
     this.log('window ipc action:', action)
     if (action === 'opening') {
-      const state = this.opening.decision
-      const play = state.play && state.requestId > this.openingConsumed
-      this.openingConsumed = state.requestId
-      return { ...state, play }
+      return this.openingQueue.then(() => {
+        const state = this.openingDecision
+        const play = state.play && state.requestId > this.openingConsumed
+        this.openingConsumed = state.requestId
+        return { ...state, play }
+      })
     }
     if (action === 'minimize') win.minimize()
     if (action === 'hide') win.close()

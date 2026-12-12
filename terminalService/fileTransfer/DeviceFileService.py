@@ -3,17 +3,17 @@
 注册参数config为私有SSH配置、client为终端管理员API、device_facts为在线状态查询函数。
 只有真实心跳声明file.transfer的已启用设备才提供中继文件目标。
 """
-import json
 from pathlib import Path
 from terminalService.fileTransfer.FileTransferService import FileTransferService
 from terminalService.fileTransfer.RelayFileEndpoint import RelayFileEndpoint
+from terminalService.TerminalServerConfig import TerminalServerConfig
 
 
 class DeviceFileService(FileTransferService):
     """将设备列表、文件能力和传输目标对齐，保持原SSH文件工具兼容。"""
 
-    def __init__(self, config, client, *, device_facts, relay_root=None):
-        """config/client 为连接设置，device_facts 查询事实快照，relay_root 启用纯中继模式。"""
+    def __init__(self, config, client, *, device_facts, relay_root=None, server_root=None):
+        """config/client 为连接设置，device_facts 查询事实快照，relay_root 启用纯中继模式，server_root 为服务根。"""
         if config is None and relay_root is None:
             raise ValueError("缺少终端传输配置")
         super().__init__(config)
@@ -21,7 +21,7 @@ class DeviceFileService(FileTransferService):
         self.device_facts = device_facts
         self.relay_only = relay_root is not None
         self.root = relay_root if self.relay_only else getattr(config, "root", None)
-        self.server_config = Path(__file__).resolve().parents[2] / "config/terminal/ServerConfig.json"
+        self.server_config = TerminalServerConfig(server_root or Path(__file__).resolve().parents[2])
 
     def list_targets(self):
         """无参数；合并SSH与签名文件能力，离线设备如实标记，不输出认证信息。"""
@@ -41,8 +41,8 @@ class DeviceFileService(FileTransferService):
         """target为设备ID或SSH别名；禁止绕过禁用SSH配置回落到其他设备。"""
         if target == "local":
             return target
-        if not self.relay_only and self.server_config.is_file():
-            host = json.loads(self.server_config.read_text(encoding="utf-8-sig")).get("hostDeviceId")
+        if not self.relay_only and self.server_config.path.is_file():
+            host = self.server_config.read().get("hostDeviceId")
             if host and target == host:
                 return "local"
         if not self.relay_only and target in self.config.read_config().get("targets", {}):
@@ -59,13 +59,13 @@ class DeviceFileService(FileTransferService):
         """stack/target/timeout沿用复制器；仅为已解析中继目标建立逻辑文件端点。"""
         if target.startswith("relay:"):
             config = self.server_config
-            if config.is_file():
+            if config.path.is_file():
                 devices = self.device_facts().get("devices", [])
                 device = next((item for item in devices if item["id"] == target[6:]), {})
                 if "file.stream" in device.get("capabilities", []):
                     from terminalService.fileTransfer.StreamFileClient import StreamFileClient
                     from terminalService.fileTransfer.StreamFileEndpoint import StreamFileEndpoint
-                    client = StreamFileClient.from_repository(config.parent.parent.parent,
+                    client = StreamFileClient.from_repository(config.root,
                         device_info=lambda ident: self.lookup_device_info(ident))
                     stack.callback(client.close)
                     return StreamFileEndpoint(client, target[6:], timeout)
@@ -88,7 +88,7 @@ class DeviceFileService(FileTransferService):
         result["source"] = result["source"].removeprefix("relay:")
         result["target"] = result["target"].removeprefix("relay:")
         config = self.server_config
-        host = json.loads(config.read_text(encoding="utf-8-sig")).get("hostDeviceId") if config.is_file() else None
+        host = config.read().get("hostDeviceId") if config.path.is_file() else None
         if host:
             for key in ("source", "target"):
                 if result[key] == "local":

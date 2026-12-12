@@ -1,4 +1,4 @@
-"""功能：验证 Channels 投递目标配置的归属、优先级和迁移期兼容。
+"""功能：验证 Channels 投递目标只从所属配置读取。
 实现：使用临时配置文件，不访问 QQ 或网络。注册参数：无。
 """
 
@@ -29,13 +29,35 @@ class ChannelTargetConfigTests(unittest.TestCase):
             self.assertEqual(ChannelTargetConfig(root).read("qq"),
                              {"userOpenid": "new-user", "allowWakeupFallback": False})
 
-    def test_legacy_and_environment_are_only_fallbacks(self):
-        """root 为临时根；旧配置和环境变量只在独立配置缺失时兼容。"""
+    def test_legacy_and_environment_are_not_runtime_sources(self):
+        """root 为临时根；旧新闻配置和环境变量只能经显式迁移导入。"""
         with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"QQ_OWNER_OPENID": "env-user"}):
             root = Path(folder)
-            self.assertEqual(ChannelTargetConfig(root).read("qq")["userOpenid"], "env-user")
+            self.assertEqual(ChannelTargetConfig(root).read("qq"), {})
             legacy = root / "newsDigest/config/newsDigest.json"
             legacy.parent.mkdir(parents=True)
             legacy.write_text(json.dumps({"push": {"userOpenid": "old-user"}}), encoding="utf-8")
-            self.assertEqual(ChannelTargetConfig(root).read("qq")["userOpenid"], "old-user")
+            self.assertEqual(ChannelTargetConfig(root).read("qq"), {})
+
+    def test_invalid_owned_config_is_not_hidden(self):
+        """root 为临时根；Channels 文件损坏时必须显式失败。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "config").mkdir()
+            (root / "config/channelTargets.json").write_text("[1]", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "JSON 对象"):
+                ChannelTargetConfig(root).read("qq")
+
+    def test_invalid_owned_target_and_wakeup_flag_fail_explicitly(self):
+        """私有目标字段存在但损坏时拒绝按空目标或默认召回处理。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "config/channelTargets.json"
+            path.parent.mkdir()
+            path.write_text('{"qq":{"userOpenid":""}}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "目标配置无效"):
+                ChannelTargetConfig(root).read("qq")
+            path.write_text('{"qq":{"userOpenid":"owner","allowWakeupFallback":"false"}}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "布尔值"):
+                ChannelTargetConfig(root).read("qq")
 

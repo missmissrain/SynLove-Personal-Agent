@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from kernel.process.ServiceLease import ServiceLease
 from facts.NotificationClient import NotificationClient
-from services.RuntimePaths import RuntimePaths
+from kernel.registry.RuntimePaths import RuntimePaths
 from channels.ChannelTargetConfig import ChannelTargetConfig
 
 

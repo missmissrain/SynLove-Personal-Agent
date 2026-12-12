@@ -51,7 +51,7 @@ class QqDeliveryTests(unittest.TestCase):
     def test_http_relay_and_wakeup(self):
         """无参数；真网关接收两种策略，假 QQ 拒绝直发后按授权召回。"""
         with tempfile.TemporaryDirectory() as root:
-            sender = QqSender(secrets_path="unused.json")
+            sender = QqSender(root=root)
             gateway = GatewayService(root, port=0, senders={"qq": sender})
             server = ThreadingHTTPServer(("127.0.0.1", 0), None)
             base = f"http://127.0.0.1:{server.server_port}"
@@ -88,8 +88,9 @@ class QqDeliveryTests(unittest.TestCase):
             gateway = GatewayService(root, port=0)
             config = root / "config"
             config.mkdir()
-            (config / "secrets.json").write_text(json.dumps({
-                "qq": {"appId": "fixture", "clientSecret": "secret"},
+            (config / "channels").mkdir()
+            (config / "channels/QqCredentials.json").write_text(json.dumps({
+                "appId": "fixture", "clientSecret": "secret",
             }), encoding="utf-8")
             gateway.start()
             self.addCleanup(lambda: gateway.server.server_close())
@@ -133,10 +134,11 @@ class QqDeliveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
             root = Path(folder)
             store = QqCredentials(root)
-            store.legacy.parent.mkdir()
+            legacy = root / "config/secrets.json"
+            legacy.parent.mkdir()
             original = json.dumps({"qq": {"appId": "old", "clientSecret": "old"}, "weixin": {"token": "fixture"}})
-            store.legacy.write_text(original, encoding="utf-8")
-            self.assertEqual(store.read()["appId"], "old")
+            legacy.write_text(original, encoding="utf-8")
+            self.assertEqual(store.read(), {})
             gateway = GatewayService(root, port=0).start()
             deadline = time.monotonic() + 3
             while gateway.server is None and time.monotonic() < deadline:
@@ -153,7 +155,7 @@ class QqDeliveryTests(unittest.TestCase):
                 result = client.request_json("POST", path, body)
                 self.assertEqual(set(result), {"ok", "note"})
                 self.assertEqual(store.read(), {"appId": "new", "clientSecret": "fixture"})
-                self.assertEqual(store.legacy.read_text(encoding="utf-8"), original)
+                self.assertEqual(legacy.read_text(encoding="utf-8"), original)
                 with patch("kernel.storage.AtomicJson.os.replace", side_effect=PermissionError):
                     with self.assertRaises(PermissionError):
                         store.save({"appId": "second", "clientSecret": "fixture"})

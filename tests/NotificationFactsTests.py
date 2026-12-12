@@ -136,9 +136,9 @@ class NotificationFactsTests(unittest.TestCase):
         """无参数；真实Channels接收器经HTTP读取所属库，无本地通知库，先持久文件再确认。"""
         from channels.NotificationPuller import NotificationPuller
         caller = self.root / 'caller'
-        config = caller / 'newsDigest/config/newsDigest.json'
+        config = caller / 'config/channelTargets.json'
         config.parent.mkdir(parents=True)
-        config.write_text('{"push":{"userOpenid":"fixture-user"}}', encoding='utf-8')
+        config.write_text('{"qq":{"userOpenid":"fixture-user"}}', encoding='utf-8')
         home = caller / 'instance'
         ident = self.client.enqueue('真实通道接收', 'receive-1')
         original = self.client.acknowledge
@@ -160,9 +160,9 @@ class NotificationFactsTests(unittest.TestCase):
         """无参数；确认前断网保留Facts待收与本机文件，重试沿稳定ID覆盖同文件后确认。"""
         from channels.NotificationPuller import NotificationPuller
         caller = self.root / 'caller'
-        config = caller / 'newsDigest/config/newsDigest.json'
+        config = caller / 'config/channelTargets.json'
         config.parent.mkdir(parents=True)
-        config.write_text('{"push":{"userOpenid":"fixture-user"}}', encoding='utf-8')
+        config.write_text('{"qq":{"userOpenid":"fixture-user"}}', encoding='utf-8')
         home = caller / 'instance'
         ident = self.client.enqueue('确认失败待重试', 'receive-2')
         with patch.dict(os.environ, {'DSH_HOME': str(home)}):

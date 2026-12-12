@@ -18,7 +18,7 @@ class BusinessRelayTests {
   constructor() {
     this.agent = resolve(dirname(fileURLToPath(import.meta.url)), '..')
     this.backend = process.env.SYNLOVE_TEST_BACKEND_ROOT || resolve(this.agent, '../backend-service')
-    this.relay = process.env.SYNLOVE_TEST_RELAY_ROOT || resolve(this.agent, '../relay')
+    this.relay = process.env.SYNLOVE_TEST_RELAY_ROOT || resolve(this.agent, 'terminalService/relayHub')
     this.python = process.env.SYNLOVE_TEST_PYTHON || 'D:/py39/python.exe'
     this.temp = mkdtempSync(join(tmpdir(), 'SynLovePluginRelay-'))
     this.token = 'isolated-plugin-relay-key'
@@ -103,7 +103,9 @@ class BusinessRelayTests {
       return (await fetch(`http://127.0.0.1:${factsPort}/health`)).ok
     })
     const log = new logger('isolated-plugin-relay', { level: 'error' })
-    this.hub = new hubServer({ ...load_hub_config(null), host: '127.0.0.1',
+    const hubFile = join(this.temp, 'hub.json')
+    writeFileSync(hubFile, JSON.stringify({ host: '127.0.0.1', port: 1, token: this.token }))
+    this.hub = new hubServer({ ...load_hub_config(hubFile), host: '127.0.0.1',
       token: this.token, taskTimeoutSeconds: 20, maxAttempts: 1, logFile: '' }, log)
     const hubPort = (await this.hub.start(0)).port
     const baseURL = `http://127.0.0.1:${hubPort}/v1`

@@ -8,8 +8,8 @@ import ssl
 import time
 import uuid
 from pathlib import Path
-from terminalConnection.security.DeviceIdentity import DeviceIdentity
-from terminalConnection.transport.RelayHttpSession import RelayHttpSession
+from kernel.terminal.DeviceIdentity import DeviceIdentity
+from terminalService.fileTransfer.RelayHttpSession import RelayHttpSession
 from terminalService.TerminalServerConfig import TerminalServerConfig
 
 

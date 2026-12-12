@@ -128,7 +128,7 @@ class SkillRepairTests(unittest.TestCase):
         with patch("kernel.registry.ServiceCatalog.ServiceCatalog.__init__", return_value=None), \
              patch("kernel.registry.ServiceCatalog.ServiceCatalog.get_service",return_value={
                 "model":"remote-gemma","baseURL":"https://backend.example.test/v1"}), \
-             patch("services.ServiceClient.ServiceClient.chat",return_value={"choices":[{"message":{"content":SKILL}}]}) as call:
+             patch("kernel.transport.ServiceClient.ServiceClient.chat",return_value={"choices":[{"message":{"content":SKILL}}]}) as call:
             result=llmClient(target).chat([{"role":"user","content":"提炼"}])
             self.assertEqual(result["model"],"remote-gemma")
             self.assertEqual(call.call_args[0][0]["model"],"remote-gemma")

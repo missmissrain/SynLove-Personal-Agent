@@ -18,8 +18,8 @@ from facts.NotificationClient import NotificationClient
 class QqSender:
     """把文本投递到 QQ：优先被动回复，没有 msgId 时退回主动消息。"""
 
-    def __init__(self, admin_url=None, secrets_path=None, root=None, notifications=None, wakeup=None):
-        """admin_url 为 QQ 管理口；secrets_path 为通道凭据；root 为项目根；notifications/wakeup 为持久队列客户端与唤醒回调。"""
+    def __init__(self, admin_url=None, root=None, notifications=None, wakeup=None):
+        """admin_url 为 QQ 管理口；root 为项目根；notifications/wakeup 为持久队列客户端与唤醒回调。"""
         self.root = Path(root or Path(__file__).resolve().parents[1]).resolve()
         if admin_url is None:
             channels = ServiceCatalog(root=self.root).get_service("channels")
@@ -29,7 +29,6 @@ class QqSender:
         self.admin_url = str(admin_url or "").rstrip("/")
         self.notifications = notifications
         self.wakeup = wakeup
-        self.secrets_path = secrets_path
 
     def __call__(self, envelope, text):
         """envelope 为消息、text 为正文；返回 {ok, id}，失败抛 RuntimeError。"""
@@ -38,9 +37,9 @@ class QqSender:
         meta = getattr(envelope, "meta", {}) or {}
         target = str(getattr(envelope, "sender", "") or "").strip()
         if meta.get("officialQq") is True:
-            if not target or self.secrets_path is None:
+            if not target:
                 raise RuntimeError("QQ 直接投递缺少通道配置或接收人")
-            return OfficialQqSender(self.secrets_path, target, meta.get("allowWakeupFallback", True)).push(text)
+            return OfficialQqSender(self.root, target, meta.get("allowWakeupFallback", True)).push(text)
         msg_id = str(meta.get("msgId") or "").strip()
         if msg_id and self.admin_url:
             return self._reply_passive(meta, target, msg_id, text)

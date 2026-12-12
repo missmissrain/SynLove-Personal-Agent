@@ -4,9 +4,11 @@
 """
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from channels.ChannelTargetMigration import ChannelTargetMigration
 
@@ -16,7 +18,7 @@ class ChannelTargetMigrationTests(unittest.TestCase):
 
     def test_migrate_and_repeat(self):
         """无参数；检查新目标、旧策略保留、备份及重复执行。"""
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"QQ_OWNER_OPENID": ""}):
             root = Path(folder)
             old = root / "newsDigest/config/newsDigest.json"
             old.parent.mkdir(parents=True)
@@ -35,7 +37,7 @@ class ChannelTargetMigrationTests(unittest.TestCase):
 
     def test_conflict_preserves_old(self):
         """无参数；新旧接收人不同时拒绝删除旧字段。"""
-        with tempfile.TemporaryDirectory() as folder:
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"QQ_OWNER_OPENID": ""}):
             root = Path(folder)
             old = root / "newsDigest/config/newsDigest.json"
             old.parent.mkdir(parents=True)
@@ -47,6 +49,16 @@ class ChannelTargetMigrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "冲突"):
                 ChannelTargetMigration(root).migrate()
             self.assertEqual((old.read_bytes(), new.read_bytes()), before)
+
+    def test_environment_only_is_copied_into_owned_config(self):
+        """无参数；旧文件缺失但环境变量存在时迁入唯一 Channels 文件。"""
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"QQ_OWNER_OPENID": "env-owner"}):
+            root = Path(folder)
+            result = ChannelTargetMigration(root).migrate()
+            self.assertTrue(result["migrated"])
+            self.assertEqual(json.loads((root / "config/channelTargets.json").read_text(
+                encoding="utf-8"))["qq"]["userOpenid"], "env-owner")
+            self.assertFalse(ChannelTargetMigration(root).migrate()["migrated"])
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@
 注册参数：无；测试方法使用目录替身。
 """
 
+import os
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -19,7 +20,8 @@ class HarnessPortCatalogTests(unittest.TestCase):
             "core": {"webURL": "http://127.0.0.1:19880"},
             "channels": {"weixinAdminURL": "http://127.0.0.1:19881"},
         }[name]
-        with patch.object(RestartStack, "ServiceCatalog", catalog):
+        with patch.object(RestartStack, "ServiceCatalog", catalog), patch.dict(
+                os.environ, {"DSH_HARNESS_PORT": "", "DSH_WEIXIN_INJECT_PORT": ""}):
             self.assertEqual(RestartStack.backend_ports(), (19880, 19881))
 
     def test_console_watch_reads_console_identity(self):

@@ -12,19 +12,15 @@
 const electron = require('electron')
 const { app, Menu, Tray, nativeImage, shell, dialog } = electron
 const { ConsoleStartup } = require('./ConsoleStartup.js')
-const { appendFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { DesktopIdentity } = require('./DesktopIdentity.js')
 const { DesktopWindow } = require('./DesktopWindow.js')
 const { SystemShutdown } = require('./SystemShutdown.js')
 const { NodeHttpClient } = require('../kernel/transport/NodeHttpClient.cjs')
 
-/** 把启动与异常写进 console/electron.log，方便事后排查（GUI 的报错在终端里看不到）。 */
-const LOG = join(__dirname, 'electron.log')
+/** parts 为诊断内容；交给受管进程的标准错误日志，桌面壳不直接写文件。 */
 function log(...parts) {
-  try {
-    appendFileSync(LOG, `[${new Date().toISOString()}] ${parts.join(' ')}\n`, 'utf8')
-  } catch { /* 日志写不进去也不该影响启动 */ }
+  console.error(`[${new Date().toISOString()}]`, ...parts)
 }
 process.on('uncaughtException', error => log('uncaughtException:', error?.stack ?? String(error)))
 process.on('unhandledRejection', reason => log('unhandledRejection:', String(reason)))
@@ -217,11 +213,7 @@ if (!app.requestSingleInstanceLock()) {
       // 服务未就绪时记下独立宿主状态并退出；恢复由 Facts 看门狗负责。
       const reason = String(result.detail || '未知原因')
       log('控制台启动失败：', reason.slice(0, 1200))
-      try {
-        writeFileSync(join(HERE, '..', 'runtime', 'console-startup-error.log'),
-          `${new Date().toISOString()}\n${reason}\n`, 'utf8')
-      } catch { /* 写不进去也不影响退出 */ }
-      try { tray?.setToolTip('SynLove 启动失败，详情见 runtime/console-startup-error.log') } catch { /* 托盘可能还没建好 */ }
+      try { tray?.setToolTip('SynLove 启动失败，详情见 runtime/console-watch.log') } catch { /* 托盘可能还没建好 */ }
       quitting = true
       app.quit()
       return

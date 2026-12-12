@@ -69,6 +69,14 @@ class CoreReasoningApiTests(unittest.TestCase):
             self.http.request_json("POST", "/core/reasoning", {"role": "worker", "value": "high"})
         self.assertEqual(len(list(path.parent.glob(path.name + ".bak-*"))), 5)
 
+    def test_backup_names_remain_unique_when_clock_repeats(self):
+        """固定备份时间戳时仍保留五份独立历史，避免连续保存覆盖旧版本。"""
+        path = self.root / "config/agentReasoning.json"
+        with patch("coreService.CoreSettingsStore.time.time_ns", return_value=123456):
+            for value in ("low", "medium", "high", "xhigh", "max", "low", "medium"):
+                self.http.request_json("POST", "/core/reasoning", {"role": "worker", "value": value})
+        self.assertEqual(len(list(path.parent.glob(path.name + ".bak-*"))), 5)
+
     @unittest.skipUnless(shutil.which("node"), "本机缺少 Node")
     def test_console_business_endpoint_reads_and_writes_core(self):
         """控制台所用 HTTP 客户端真实读取 Core 控件并写入运行时配置。"""

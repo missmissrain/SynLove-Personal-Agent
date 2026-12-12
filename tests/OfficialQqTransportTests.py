@@ -48,11 +48,11 @@ class OfficialQqTransportTests(unittest.TestCase):
         base = 'http://127.0.0.1:%d' % server.server_port
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                secrets = Path(tmp) / 'secrets.json'
-                secrets.write_text(json.dumps({'qq': {'appId': 'test', 'clientSecret': 'test'}}), encoding='utf-8')
+                from channels.QqCredentials import QqCredentials
+                QqCredentials(tmp).save({'appId': 'test', 'clientSecret': 'test'})
                 with patch('channels.OfficialQqSender.TOKEN_URL', base + '/token'), \
                         patch('channels.OfficialQqSender.SEND_URL', base + '/users/{openid}/messages'):
-                    yield OfficialQqSender(secrets, 'user/a?中', allow_wakeup), requests
+                    yield OfficialQqSender(tmp, 'user/a?中', allow_wakeup), requests
         finally:
             server.shutdown()
             server.server_close()

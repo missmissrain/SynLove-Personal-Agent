@@ -18,7 +18,7 @@ class VoiceProbeTests(unittest.TestCase):
         http = Mock()
         http.get_json.side_effect = replies
         with patch('kernel.registry.ServiceCatalog.ServiceCatalog') as catalog, \
-                patch('services.ServiceCredential.ServiceCredential.resolve_key', return_value='fixture'):
+                patch('kernel.security.ServiceCredential.ServiceCredential.resolve_key', return_value='fixture'):
             catalog.return_value.get_service.side_effect = [
                 {'baseURL': 'http://127.0.0.1:7862/v1'},
                 {'baseURL': 'http://127.0.0.1:8081/v1'}]

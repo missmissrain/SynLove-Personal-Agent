@@ -21,9 +21,9 @@ class NotificationPullerTests(unittest.TestCase):
         ident = "b" * 64
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            config = root / "newsDigest/config/newsDigest.json"
+            config = root / "config/channelTargets.json"
             config.parent.mkdir(parents=True)
-            config.write_text('{"push":{"userOpenid":"fake-user"}}', encoding="utf-8")
+            config.write_text('{"qq":{"userOpenid":"fake-user"}}', encoding="utf-8")
             home = root / "personal"
             store = Mock()
             store.pending.side_effect = [[{"id": ident, "text": "测试"}], []]

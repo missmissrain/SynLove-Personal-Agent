@@ -67,6 +67,11 @@ class WeixinLoginTests(unittest.TestCase):
             json.dumps({"weixin": {"baseURL": self.base}, "other": 1}), encoding="utf-8")
         (self.config / "secrets.json").write_text(
             json.dumps({"weixin": {"token": "old-secret"}, "other": 2}), encoding="utf-8")
+        private = WeixinCredentials(self.root)
+        private.config_path.parent.mkdir(parents=True, exist_ok=True)
+        private.config_path.write_text(json.dumps({"weixin": {"baseURL": self.base,
+            "botId": "old-bot"}}), encoding="utf-8")
+        private.secret_path.write_text(json.dumps({"weixin": {"token": "old-secret"}}), encoding="utf-8")
         (self.config / "serviceConfig.json").write_text(
             json.dumps({"version": 1, "services": {"facts": {"baseURL": "http://127.0.0.1:18802/v1"},
                                                       "channels": {"baseURL": "http://127.0.0.1:18805/v1"}}}),
@@ -109,14 +114,14 @@ class WeixinLoginTests(unittest.TestCase):
 
     def test_no_write_does_not_change_credentials(self):
         """save=False 为 CLI 预览模式；确认后原文件字节不变。"""
-        before = [(self.config / name).read_bytes() for name in ("modelConfig.json", "secrets.json")]
+        store = WeixinCredentials(self.root)
+        before = [path.read_bytes() for path in (store.config_path, store.secret_path)]
         login = WeixinQrLogin(self.root)
         with patch.object(login.credentials, "local_tokens", return_value=["old-secret"]):
             login.begin(with_image=False)
         self.assertEqual(login.poll("ticket", save=False)["status"], "confirmed")
-        after = [(self.config / name).read_bytes() for name in ("modelConfig.json", "secrets.json")]
+        after = [path.read_bytes() for path in (store.config_path, store.secret_path)]
         self.assertEqual(before, after)
-        self.assertFalse(WeixinCredentials(self.root).config_path.exists())
 
     def test_gateway_http_does_not_expose_token(self):
         """真实 Channels HTTP 二维码与状态接口只返回可公开字段。"""
@@ -148,11 +153,11 @@ class WeixinLoginTests(unittest.TestCase):
 
     def test_second_file_failure_restores_original_credentials(self):
         """密钥写入失败时恢复配置与密钥，失效标记保持原状。"""
-        before = [(self.config / name).read_bytes() for name in ("modelConfig.json", "secrets.json")]
+        writer = WeixinCredentials(self.root)
+        before = [path.read_bytes() for path in (writer.config_path, writer.secret_path)]
         flag = self.root / "runtime" / "weixin-token-invalid.flag"
         flag.parent.mkdir()
         flag.write_text("invalid", encoding="utf-8")
-        writer = WeixinCredentials(self.root)
         from kernel.storage.AtomicJson import AtomicJson
         real_write = AtomicJson.write
 
@@ -165,10 +170,8 @@ class WeixinLoginTests(unittest.TestCase):
         with patch.object(AtomicJson, "write", side_effect=fail_secrets):
             with self.assertRaises(OSError):
                 writer.save("new-secret", "new-bot")
-        after = [(self.config / name).read_bytes() for name in ("modelConfig.json", "secrets.json")]
+        after = [path.read_bytes() for path in (writer.config_path, writer.secret_path)]
         self.assertEqual([json.loads(raw) for raw in before], [json.loads(raw) for raw in after])
-        self.assertFalse(writer.config_path.exists())
-        self.assertFalse(writer.secret_path.exists())
         self.assertTrue(flag.is_file())
 
 

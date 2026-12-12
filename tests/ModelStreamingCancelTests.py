@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest.mock import Mock
 
-from services.ServiceClient import ServiceClient
+from kernel.transport.ServiceClient import ServiceClient
 
 
 class ModelStreamingCancelTests(unittest.TestCase):

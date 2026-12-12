@@ -26,9 +26,9 @@ WAKEUP_RETRY_CODES = {40034100, 40034105, 304003, 304004}
 class OfficialQqSender:
     """QQ 官方机器人主动消息发送器。"""
 
-    def __init__(self, secrets_path, user_openid, allow_wakeup=True):
-        """secrets_path：config/secrets.json；user_openid：收件人；allow_wakeup：失败是否用召回消息重试。"""
-        self.secrets_path = Path(secrets_path)
+    def __init__(self, root, user_openid, allow_wakeup=True):
+        """root 为项目根；user_openid 为收件人；allow_wakeup 控制召回重试。"""
+        self.root = Path(root)
         self.openid = user_openid
         self.allow_wakeup = bool(allow_wakeup)
 
@@ -38,7 +38,7 @@ class OfficialQqSender:
 
     def read_credentials(self):
         """读取所属 QQ 配置，缺少文件时返回空对象。"""
-        return QqCredentials(self.secrets_path.parent.parent, self.secrets_path).read()
+        return QqCredentials(self.root).read()
 
     @staticmethod
     def token_for(qq, proxy=False):

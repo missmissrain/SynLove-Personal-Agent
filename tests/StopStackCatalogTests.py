@@ -4,6 +4,7 @@
 注册参数：无；测试方法使用目录替身。
 """
 
+import os
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -19,7 +20,8 @@ class StopStackCatalogTests(unittest.TestCase):
             "core": {"webURL": "http://127.0.0.1:19990"},
             "channels": {"weixinAdminURL": "http://127.0.0.1:19991"},
         }[name]
-        with patch.object(stop_stack, "ServiceCatalog", catalog):
+        with patch.object(stop_stack, "ServiceCatalog", catalog), patch.dict(
+                os.environ, {"DSH_HARNESS_PORT": "", "DSH_WEIXIN_INJECT_PORT": ""}):
             self.assertEqual(stop_stack.backend_ports(), (19990, 19991))
 
 

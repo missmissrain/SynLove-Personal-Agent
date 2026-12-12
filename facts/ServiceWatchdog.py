@@ -15,8 +15,8 @@ from pathlib import Path
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient, split_url
 from kernel.process.ProcessManager import ProcessManager
-from services.ServiceCredential import ServiceCredential
-from services.ServiceTls import ServiceTls
+from kernel.security.ServiceCredential import ServiceCredential
+from kernel.security.ServiceTls import ServiceTls
 
 LOG = logging.getLogger("synlove.watchdog")
 

@@ -9,6 +9,8 @@
 import json
 from pathlib import Path
 
+from kernel.terminal.TerminalGateway import TerminalGateway
+
 
 class TerminalToolRegistration:
     """为现有安装和纯净安装生成相同的远控插件注册。"""
@@ -22,7 +24,7 @@ class TerminalToolRegistration:
         """无参数；返回本地附加 patch 路径，不修改用户人格或已有 MCP 配置。"""
         bridge = self.root / "config" / "terminalConnection.json"
         args = None
-        if bridge.exists():
+        if TerminalGateway(self.root).configuration()["configured"]:
             entry = self.root / "terminalService" / "tools" / "TerminalMcp.py"
             if not entry.is_file():
                 raise FileNotFoundError("终端组件入口不存在，拒绝退回旧远控链路")

@@ -1,21 +1,19 @@
 """功能：统一读取通道投递目标，避免业务插件配置被通道调用方直接读取。
-实现：优先读取 config/channelTargets.json，迁移期兼容旧新闻配置和环境变量；不连接数据库。
-注册参数：root 为个人代理根目录；path 为可选目标配置路径；allow_legacy 默认开启用于一次性迁移。
+实现：仅读取 Channels 私有 config/channelTargets.json；旧来源只经显式离线迁移入口导入。
+注册参数：root 为个人代理根目录；目标文件固定在 Channels 私有配置目录。
 """
 
 import json
-import os
 from pathlib import Path
 
 
 class ChannelTargetConfig:
     """Channels 服务拥有的投递目标配置读取器。"""
 
-    def __init__(self, root, path=None, allow_legacy=True):
-        """root 为项目根；path 为独立目标配置；allow_legacy 控制迁移期旧配置只读回退。"""
+    def __init__(self, root):
+        """root 为项目根；定位唯一 Channels 投递目标配置。"""
         self.root = Path(root)
-        self.path = Path(path) if path else self.root / "config" / "channelTargets.json"
-        self.allow_legacy = bool(allow_legacy)
+        self.path = self.root / "config" / "channelTargets.json"
 
     def read(self, channel="qq"):
         """channel 为通道名；返回该通道的目标与投递选项，缺失时返回空字典。"""
@@ -23,25 +21,23 @@ class ChannelTargetConfig:
         if not name:
             raise ValueError("通道名不能为空")
         body = self._load(self.path)
-        if body is not None:
-            return self._fields(body.get(name))
-        if self.allow_legacy:
-            legacy = self._load(self.root / "newsDigest" / "config" / "newsDigest.json")
-            if legacy is not None:
-                return self._fields((legacy.get("push") or {}) if name == "qq" else None)
-        if name == "qq":
-            target = os.environ.get("QQ_OWNER_OPENID", "").strip()
-            return {"userOpenid": target, "allowWakeupFallback": True} if target else {}
-        return {}
+        if body is None or name not in body:
+            return {}
+        fields = self._fields(body[name])
+        if not fields:
+            raise ValueError("Channels 投递目标配置无效：" + name)
+        return fields
 
     @staticmethod
     def _load(path):
-        """path 为 JSON 配置路径；读取合法对象，文件不存在或格式错误时返回 None。"""
+        """path 为 JSON 配置路径；缺失返回 None，损坏或类型错误时显式失败。"""
         try:
             value = json.loads(Path(path).read_text(encoding="utf-8-sig"))
-        except (OSError, ValueError):
+        except FileNotFoundError:
             return None
-        return value if isinstance(value, dict) else None
+        if not isinstance(value, dict):
+            raise ValueError("Channels 投递目标配置必须为 JSON 对象")
+        return value
 
     @staticmethod
     def _fields(value):
@@ -51,7 +47,10 @@ class ChannelTargetConfig:
         target = str(value.get("userOpenid") or value.get("target") or "").strip()
         if not target:
             return {}
+        fallback = value.get("allowWakeupFallback", True)
+        if type(fallback) is not bool:
+            raise ValueError("Channels 召回选项必须为布尔值")
         return {
             "userOpenid": target,
-            "allowWakeupFallback": bool(value.get("allowWakeupFallback", True)),
+            "allowWakeupFallback": fallback,
         }

@@ -94,9 +94,7 @@ class TerminalSeparationTests(unittest.TestCase):
             root = Path(tmp)
             runtime = TerminalRuntime(root)
             host = runtime.host_config({"runtimeDir": str(root / "server"), "hostDeviceId": "host",
-                                        "hostShellEnabled": True, "adminToken": "admin"},
-                                       {"deviceId": "client", "token": "client-secret",
-                                        "port": 17863, "ffplay": "player"})
+                                        "hostShellEnabled": True, "adminToken": "admin", "ffplay": "player"})
             self.assertEqual(host["deviceId"], "host")
             self.assertTrue(host["shellEnabled"])
             self.assertEqual(host["runtimeDir"], str(root / "server"))

@@ -8,7 +8,7 @@
 - 对外提供 search / song_url / user_playlists / status。
 
 注册参数（config 段）：
-    apiBase / apiPort / apiDir / logFile / authFile / stateFile
+    apiBase / apiDir / logFile / authFile / stateFile
     quality / minIntervalSeconds / searchCacheSeconds / urlCacheSeconds
     failureCooldownSeconds / dfidTtlSeconds / maxResults
 """
@@ -36,16 +36,18 @@ class KugouApi:
         self.root = Path(root)
         self.base = str(config.get("apiBase") or "").rstrip("/")
         address = split_url(self.base)
-        if address.scheme not in ("http", "https") or not address.hostname or not address.port:
+        if (address.scheme not in ("http", "https") or not address.hostname or not address.port
+                or address.username or address.password or address.query or address.fragment):
             raise ValueError("酷狗音乐 apiBase 必须登记协议、主机和端口")
-        self.port = int(config.get("apiPort") or address.port)
-        if self.port != address.port:
-            raise ValueError("酷狗音乐 apiPort 与 apiBase 端口不一致")
-        self.host = str(config.get("apiHost") or "127.0.0.1")
-        self.api_dir = self.root / str(config.get("apiDir") or "plugins/music/kugou/KuGouMusicApi")
+        self.port = address.port
+        self.host = address.hostname
+        for key in ("apiDir", "authFile", "stateFile"):
+            if not isinstance(config.get(key), str) or not config[key].strip():
+                raise ValueError("酷狗音乐缺少部署路径：" + key)
+        self.api_dir = self.root / config["apiDir"]
         self.log_file = self.root / str(config.get("logFile") or "runtime/kugou-api.log")
-        self.auth_file = self.root / str(config.get("authFile") or "plugins/music/kugou/config/auth.json")
-        self.state_file = self.root / str(config.get("stateFile") or "plugins/music/kugou/config/state.json")
+        self.auth_file = self.root / config["authFile"]
+        self.state_file = self.root / config["stateFile"]
         self.quality = config.get("quality") or "flac"
         self.quality_fallback = config.get("qualityFallback") or ["320", "128"]
         self.min_interval = float(config.get("minIntervalSeconds") or 1.0)
@@ -72,6 +74,10 @@ class KugouApi:
         """确保本机 API 在监听；没起就后台拉一个。"""
         if self._port_open():
             return True
+        if self.host not in ("127.0.0.1", "localhost", "::1"):
+            raise RuntimeError("远程酷狗 API 不可用，禁止在本机创建替身")
+        if split_url(self.base).scheme != "http" or split_url(self.base).path not in ("", "/"):
+            raise RuntimeError("本机酷狗 API 自动启动需要直接 HTTP 回环地址")
         self.log_file.parent.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ)
         env["PORT"] = str(self.port)
@@ -336,9 +342,11 @@ class KugouApi:
 
     def _port_open(self):
         """端口是否可连。"""
-        with socket.socket() as probe:
-            probe.settimeout(1.0)
-            return probe.connect_ex((self.host, self.port)) == 0
+        try:
+            with socket.create_connection((self.host, self.port), timeout=1):
+                return True
+        except OSError:
+            return False
 
     def _node(self):
         """找 node 可执行文件。"""

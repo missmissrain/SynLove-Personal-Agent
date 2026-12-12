@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 from kernel.process.ProcessManager import ProcessManager
+from kernel.transport.HttpJson import split_url
 
 
 class MusicServiceInstaller:
@@ -21,6 +22,7 @@ class MusicServiceInstaller:
         self.root = Path(root or Path(__file__).resolve().parents[3]).resolve()
         path = self.root / "pluginService/plugins/music/config/MusicInstall.json"
         self.config = json.loads(path.read_text(encoding="utf-8-sig"))
+        self.settings = json.loads(path.with_name("Kugou.json").read_text(encoding="utf-8-sig"))
         self.process = ProcessManager(self.root)
 
     def run_command(self, args, cwd):
@@ -34,7 +36,7 @@ class MusicServiceInstaller:
     def install(self):
         """无参数；安装清单指定的 Git 版本与 npm 运行依赖。"""
         cfg = self.config
-        target = (self.root / cfg["directory"]).resolve()
+        target = (self.root / self.settings["apiDir"]).resolve()
         if not target.is_relative_to(self.root):
             raise ValueError("音乐依赖安装路径越界")
         if not (target / ".git").is_dir():
@@ -53,10 +55,15 @@ class MusicServiceInstaller:
         return target
 
     def start(self, target):
-        """target 为已安装的 API 目录；在前台运行固定端口的 Node 进程。"""
+        """target 为已安装的 API 目录；按唯一运行配置的回环地址在前台启动 Node。"""
         node = shutil.which("node")
         if not node:
             raise RuntimeError("音乐服务需要 Node.js")
-        env = {**os.environ, "PORT": str(self.config["port"]), "HOST": "127.0.0.1"}
+        address = split_url(self.settings["apiBase"])
+        if (address.scheme != "http" or address.hostname not in ("127.0.0.1", "localhost", "::1")
+                or not address.port or address.username or address.password
+                or address.query or address.fragment or address.path not in ("", "/")):
+            raise ValueError("音乐 API 本机启动需要显式配置 HTTP 回环地址与端口")
+        env = {**os.environ, "PORT": str(address.port), "HOST": address.hostname}
         done = self.process.run([node, "app.js"], cwd=target, env=env, timeout=86400)
         return done.returncode

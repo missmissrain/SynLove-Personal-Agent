@@ -6,10 +6,10 @@ import json
 import time
 from pathlib import Path
 
-from terminalConnection.security.DeviceIdentity import DeviceIdentity
+from kernel.terminal.DeviceIdentity import DeviceIdentity
 from terminalService.fleetService.DeviceStore import DeviceStore
 from terminalService.fleetService.DeviceRegistry import DeviceRegistry
-from terminalConnection.completion.NoticeText import NoticeText
+from kernel.terminal.NoticeText import NoticeText
 from terminalService.fleetService.VoiceMailbox import VoiceMailbox
 from terminalService.fleetService.VoicePlaybackRouter import VoicePlaybackRouter
 from terminalService.fleetService.AudioRouteClient import AudioRouteClient

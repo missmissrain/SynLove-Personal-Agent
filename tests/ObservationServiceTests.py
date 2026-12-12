@@ -29,14 +29,14 @@ class ObservationServiceTests(unittest.TestCase):
         self.assertFalse(store.append({"record": record})["inserted"])
         with self.assertRaises(ValueError):
             store.append({"record": {"data": "测试" * 6000}})
-        runtime = ObservationRuntime(self.temp.name, events=path)
+        runtime = ObservationRuntime(self.temp.name, events=path, modelhub="http://127.0.0.1:1")
         self.addCleanup(runtime.close)
         detail = runtime.call("detail", {"traceId": record["traceId"]})
         self.assertEqual(detail["spans"][0]["spanId"], record["spanId"])
 
     def test_node_worker_recovers_after_exit_and_closes(self):
         """无参数；终止隔离工作进程后重建，关闭后禁止重新启动。"""
-        runtime = ObservationRuntime(self.temp.name)
+        runtime = ObservationRuntime(self.temp.name, modelhub="http://127.0.0.1:1")
         self.addCleanup(runtime.close)
         runtime.start()
         self.assertEqual(runtime.call("list", {})["total"], 0)

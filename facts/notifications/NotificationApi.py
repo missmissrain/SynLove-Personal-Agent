@@ -11,7 +11,7 @@ from pathlib import Path
 
 from facts.notifications.NotificationRepository import NotificationRepository
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ServiceCredential import ServiceCredential
+from kernel.security.ServiceCredential import ServiceCredential
 
 
 class NotificationApi:

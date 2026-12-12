@@ -5,8 +5,8 @@ import time
 import uuid
 from pathlib import Path
 from kernel.transport.HttpJson import JsonHttpClient, split_url
-from services.ServiceCredential import ServiceCredential
-from services.ServiceTls import ServiceTls
+from kernel.security.ServiceCredential import ServiceCredential
+from kernel.security.ServiceTls import ServiceTls
 
 
 class ServiceTransport:

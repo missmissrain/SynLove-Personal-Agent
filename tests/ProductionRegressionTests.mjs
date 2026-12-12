@@ -68,7 +68,8 @@ test('QQ 先鉴权，READY后携带序号心跳，ACK持续时不重连，失ACK
   const gateway = new QqGateway({ token: async () => 'fixture', on_event: () => {} })
   try {
     gateway.start()
-    await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); await Promise.resolve()
+    for (let index = 0; index < 20 && sockets.length === 0; index++) await Promise.resolve()
+    assert.equal(sockets.length, 1, '令牌与公共 HTTP 完成后必须建立唯一网关连接')
     const socket = sockets[0]
     socket.emit_frame({ op: 10, d: { heartbeat_interval: 1000 } })
     await Promise.resolve()

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from services.ServiceTls import ServiceTls
+from kernel.security.ServiceTls import ServiceTls
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
@@ -28,7 +28,7 @@ class ServiceTlsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             ca = Path(folder) / "ca.pem"
             ca.write_text("isolated-fixture", encoding="ascii")
-            with patch("services.ServiceTls.ssl.create_default_context") as make:
+            with patch("kernel.security.ServiceTls.ssl.create_default_context") as make:
                 ctx = ServiceTls.create_context({"tlsCaFile": str(ca)})
                 ctx.load_verify_locations.assert_called_once_with(cafile=str(ca.resolve()))
                 make.assert_called_once_with()

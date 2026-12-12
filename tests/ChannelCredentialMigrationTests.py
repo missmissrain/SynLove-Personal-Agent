@@ -39,7 +39,11 @@ class ChannelCredentialMigrationTests(unittest.TestCase):
                 "providers": {"fixture": {"apiKey": "model-key"}}})
             self.assertEqual(migration.weixin.bootstrap()["token"], "weixin-key")
             self.assertEqual(migration.qq.read()["appId"], "qq-id")
-            self.assertEqual(len(list(Path(result["backup"]).iterdir())), 4)
+            record = json.loads((Path(result["backup"]) / "备份记录.json").read_text(encoding="utf-8"))
+            self.assertEqual({Path(item["source"]).name for item in record["files"]},
+                             {"modelConfig.json", "secrets.json", "WeixinConfig.json",
+                              "WeixinSecrets.json", "QqCredentials.json"})
+            self.assertTrue((Path(result["backup"]) / "版本说明.md").is_file())
             self.assertEqual(migration.migrate()["retiredFiles"], 0)
 
     def test_incomplete_weixin_preserves_legacy_files(self):

@@ -1,6 +1,6 @@
 """功能：酷狗音乐插件。把搜索、播放、控制、歌单能力包成统一动作。
 
-注册参数 root 为主项目 Path、config 为可选配置；默认读 kugou/config/kugou.json 与
+注册参数 root 为主项目 Path、config 为可选配置；默认读本插件 config/Kugou.json 与
 config/musicPlayback.json。API 与播放器首次调用时才创建，失败直接抛出原因。
 """
 import json
@@ -78,7 +78,7 @@ class MusicService:
 
     def _config(self):
         """无参数；读取部署配置并应用插件覆盖项。"""
-        path = self.root / "plugins/music/kugou/config/kugou.json"
+        path = self.root / "pluginService/plugins/music/config/Kugou.json"
         config = json.loads(path.read_text("utf-8-sig")) if path.is_file() else None
         return {**(config or {}), **self.overrides} if config is not None or self.overrides else None
 
@@ -93,8 +93,6 @@ class MusicService:
         url = split_url(base)
         if (url.scheme not in ("http", "https") or not url.hostname or not url.port
                 or url.username or url.password or url.query or url.fragment):
-            return False
-        if config.get("apiPort") and int(config["apiPort"]) != url.port:
             return False
         status, _ = JsonHttpClient(base, timeout=1.5).request_response("GET", "", accept_errors=True)
         return 200 <= status < 300

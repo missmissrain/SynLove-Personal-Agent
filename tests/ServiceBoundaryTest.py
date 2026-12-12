@@ -25,7 +25,8 @@ from unittest.mock import Mock, patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "services")]
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ServiceClient import ServiceClient
+from kernel.transport.ServiceClient import ServiceClient
+from kernel.transport.BoundedHttpServer import BoundedHttpServer
 
 MODEL_ROOT = Path(os.environ.get("SYNLOVE_MODEL_SERVICE_ROOT") or ROOT.parent / "backend-service").resolve()
 TTS_SERVICE = MODEL_ROOT / "synlove-tts" / "services"
@@ -87,10 +88,11 @@ def server_fixture(module, token="test-only-key"):
                 stack.enter_context(patch.dict(module._state, {"exit_after_request": False,
                                                                 "diagnostics": diagnostics}))
                 stack.enter_context(patch.object(module, "free_vram_mb", lambda: 0))
-            server = ThreadingHTTPServer(("127.0.0.1", 0), module.Handler)
+            server = BoundedHttpServer(("127.0.0.1", 0), module.Handler)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
-            cfg = {"baseURL": f"http://127.0.0.1:{server.server_port}/v1", "timeoutSeconds": 2,
+            # Windows 全量回归同时启动多个真实进程；本套件验证协议，不将调度抖动当作服务两秒延迟承诺。
+            cfg = {"baseURL": f"http://127.0.0.1:{server.server_port}/v1", "timeoutSeconds": 10,
                    "model": "fake", "apiKeyEnv": key_env, "management": "external",
                    "dialect": "whisper" if name == "asr" else "breeze",
                    "format": "wav", "host": "127.0.0.1", "port": server.server_port}

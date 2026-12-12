@@ -44,7 +44,7 @@ def main():
     receiver = NotificationPuller(ROOT)
     senders = {
         "qq": QqSender(admin_url=endpoint["qqAdminURL"],
-                       secrets_path=ROOT / "config" / "secrets.json", root=ROOT,
+                       root=ROOT,
                        wakeup=receiver.notify),
         "voice": VoiceSender(audio_router, root=ROOT),
         "weixin": WeixinSender(weixin_admin, root=ROOT),

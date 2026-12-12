@@ -3,6 +3,8 @@
  * 参数：token 取令牌，on_event 处理业务，on_health 报告活性；
  * baseUrl 默认官方地址，intents 默认群与私聊，handshake_timeout_ms 默认 30000。
  */
+import { NodeHttpClient } from '../../../../../kernel/transport/NodeHttpClient.cjs'
+
 export interface QqGatewayEvent {
   readonly t: string
   readonly d: Record<string, unknown>
@@ -101,7 +103,7 @@ export class QqGateway {
     try {
       const token = await this.options.token()
       if (!live()) return
-      const response = await fetch(`${this.options.baseUrl ?? 'https://api.bot.qq.com'}/gateway`, {
+      const response = await NodeHttpClient.request(`${this.options.baseUrl ?? 'https://api.bot.qq.com'}/gateway`, {
         headers: { Authorization: `QQBot ${token}` }, signal,
       })
       if (!response.ok) throw new Error(`GET /gateway HTTP ${response.status}`)

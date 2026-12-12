@@ -8,7 +8,7 @@ from kernel.transport.BoundedHttpServer import BoundedHttpServer
 from pathlib import Path
 import threading
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from services.ServiceCredential import ServiceCredential
+from kernel.security.ServiceCredential import ServiceCredential
 from pluginService.service.PluginHttpHandler import PluginHttpHandler
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from kernel.storage.ArtifactStore import ArtifactStore

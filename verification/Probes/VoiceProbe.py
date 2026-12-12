@@ -53,7 +53,7 @@ class VoiceProbe:
     def _clients(self):
         """无参数；从统一目录返回 TTS 与 ASR 客户端，保留环境覆盖。"""
         sys.path.insert(0, self.root)
-        from services.ServiceClient import ServiceClient
+        from kernel.transport.ServiceClient import ServiceClient
         from kernel.registry.ServiceCatalog import ServiceCatalog
         registry = ServiceCatalog(root=self.root)
         return ServiceClient(registry.get_service("tts")), ServiceClient(registry.get_service("asr"))
@@ -61,7 +61,7 @@ class VoiceProbe:
     def _services(self):
         """无参数；检查 TTS/ASR 服务根接口可达且鉴权通过（HTTP 层，不经过 /v1 前缀）。"""
         sys.path.insert(0, self.root)
-        from services.ServiceCredential import ServiceCredential
+        from kernel.security.ServiceCredential import ServiceCredential
         from kernel.registry.ServiceCatalog import ServiceCatalog
         registry = ServiceCatalog(root=self.root)
         rows = {}

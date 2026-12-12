@@ -1,6 +1,6 @@
 /**
  * 观测查询层：读取有界 JSONL 副本，保存独立人工评分，聚合调用树和趋势。
- * 注册参数 runtime/config：运行目录和配置目录；secret：按环境变量名读取凭据的回调。
+ * 注册参数 runtime/config：运行目录和配置目录；secret：按环境变量名读取凭据的回调；catalog：Models 脱敏目录客户端。
  * 默认不访问远端；SQLite 只存观测副本、游标和评分，不读取或写入消息业务状态。
  */
 import { open, readdir, mkdir } from 'node:fs/promises'
@@ -21,11 +21,12 @@ const DEFAULTS = {
 }
 
 export class ObservationStore {
-  /** 参数 runtime/config：目录；secret：服务端凭据解析器，不向浏览器返回密钥。 */
-  constructor({ runtime, config, secret = name => process.env[name], events }) {
+  /** 参数 runtime/config：目录；secret：服务端凭据解析器；catalog：模型定价客户端。 */
+  constructor({ runtime, config, secret = name => process.env[name], catalog, events }) {
     this.runtime = runtime
     this.config = config
     this.secret = secret
+    this.catalog = catalog
     this.events = events
     this.db = undefined
     this.cache = undefined
@@ -345,7 +346,7 @@ export class ObservationStore {
     const groups = new Map()
     const daily = new Map()
     let pricing = {}
-    try { pricing = JSON.parse(readFileSync(join(this.config, 'modelConfig.json'), 'utf8')).providers ?? {} } catch { /* 未配置价格时明确标注未估价。 */ }
+    try { pricing = (await this.catalog.read_catalog()).providers } catch { /* Models 不可用时明确标注未估价。 */ }
     const summarize = rows => {
       const model = rows.filter(row => row.kind === 'model')
       const tools = rows.filter(row => row.kind === 'tool')

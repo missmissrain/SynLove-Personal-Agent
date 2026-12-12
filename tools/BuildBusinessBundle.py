@@ -44,6 +44,10 @@ class BuildBusinessBundle:
                 files.append(path)
         if not (self.backend / "relayNode" / "dist" / "tools" / "startNode.js").is_file():
             raise ValueError("先构建业务出站节点，再生成部署包")
+        migration = self.backend / "tools" / "MigrateRelayNodeConfig.py"
+        if not migration.is_file():
+            raise ValueError("后台节点配置迁移工具缺失")
+        files.append(migration)
         files.append(self.backend / "README.md")
         manifest = {}
         with zipfile.ZipFile(output, "x", zipfile.ZIP_DEFLATED) as bundle:

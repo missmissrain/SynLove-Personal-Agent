@@ -2,6 +2,7 @@
 实现：临时项目根和回环端口，通过标准输入结束测试进程。
 注册参数：命令行传入临时项目根目录。
 """
+import os
 import sys
 from pathlib import Path
 from threading import Thread
@@ -18,7 +19,8 @@ from facts.observation.ObservationRuntime import ObservationRuntime
 def main(root):
     """root 为临时项目根，向测试端发布随机端口并等待退出指令。"""
     events = root / "runtime" / "observation.db"
-    observation = ObservationRuntime(root, events=events)
+    observation = ObservationRuntime(root, events=events,
+                                     modelhub=os.environ["SYNLOVE_TEST_MODELHUB_URL"])
     facts = FactsService(root, port=0, observation=observation,
                          observation_writer=ObservationRepository(events), observation_key="fixture-token")
     thread = Thread(target=facts.serve_forever, daemon=True)

@@ -7,5 +7,9 @@
   "keyPath": "config/terminal/ServerKey.pem",
   "tlsCaFile": "config/terminal/RelayCa.pem",
   "hostDeviceId": "server",
-  "fileStreamDuplex": true
+  "ffplay": "",
+  "volume": 35,
+  "fileStreamDuplex": true,
+  "outboundNodeEntry": "",
+  "outboundNodeConfig": ""
 }
