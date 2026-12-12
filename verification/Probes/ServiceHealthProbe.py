@@ -1,11 +1,12 @@
 """微服务健康探测。
 
-功能：按端口逐个确认欣爱依赖的本地微服务在监听且自报健康，鉴权型服务只确认存活。
+功能：按完整登记 URL 确认服务自报健康，鉴权型入口只确认存活，不重建主机或协议。
 注册参数：root 为仓库根目录，http 为 HttpProbe，settings 为已加载配置字典。
 默认参数：无。
 """
 
 from verification.ProbeResult import ProbeResult
+from verification.ProbeRunner import ProbeRunner
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import split_url
 
@@ -19,11 +20,11 @@ CATALOG_SERVICES = (
     ("proactive", "自迭代服务", "proactive", "baseURL", "/health", "health"),
     ("plugins", "插件服务", "plugins", "baseURL", "/health", "health"),
     ("primary-agent", "主人格服务", "primaryAgent", "baseURL", "/health", "health"),
-    ("terminal", "终端服务", "channels", "terminalAdminURL", "/", "auth"),
+    ("terminal", "终端服务", "terminal", "baseURL", "/health", "health"),
+    ("core", "内核管理服务", "core", "baseURL", "/health", "health"),
+    ("models", "模型服务", "modelhub", "baseURL", "/health", "health"),
+    ("console", "控制台服务", "console", "baseURL", "/health", "health"),
 )
-
-# 尚未有对应 ServiceCatalog 登记的遗留探针，保留至对应服务迁移完成。
-LEGACY_SERVICES = ()
 
 
 class ServiceHealthProbe:
@@ -35,33 +36,37 @@ class ServiceHealthProbe:
         self.http = http
         self.settings = settings
 
-    def run(self):
-        """无参数；返回每个端口的 ProbeResult 列表。"""
-        results = []
-        for probe_id, port, title, path, mode in self._services():
-            status, data, error = self.http.get_json("http://127.0.0.1:%d%s" % (port, path), timeout=6)
-            ok, detail = self._judge(mode, status, data, error)
-            results.append(ProbeResult("service-" + probe_id, title, ok, detail,
-                                       {"status": status, "body": str(data)[:200]},
-                                       category="微服务"))
-        return results
+    def run(self, only=""):
+        """only 为领域或案例筛选；只解析和请求选中的登记，不丢失协议、主机及代理前缀。"""
+        return ProbeRunner.run([
+            ("service-" + row[0], "微服务", lambda item=row: self._check(item))
+            for row in CATALOG_SERVICES
+        ], only)
+
+    def _check(self, row):
+        """row 为服务登记描述；使用完整地址请求，单个配置或网络故障独立失败。"""
+        ident, url, title, mode = self._endpoint(row)
+        status, data, error = self.http.get_json(url, timeout=6)
+        ok, detail = self._judge(mode, status, data, error)
+        return ProbeResult("service-" + ident, title, ok, detail,
+                           {"status": status}, category="微服务")
 
     def _services(self):
-        """无参数；合并 ServiceCatalog 服务与尚未迁移的兼容探针。"""
-        catalog = ServiceCatalog(root=self.root)
-        result = []
-        for probe_id, title, service, field, path, mode in CATALOG_SERVICES:
-            config = catalog.get_service(service)
-            raw = str(config.get(field) or "").rstrip("/")
-            if field == "baseURL" and raw.endswith("/v1"):
-                raw = raw[:-3]
-            parsed = split_url(raw)
-            if not parsed.port:
-                raise ValueError("%s 未登记可探测端口" % field)
-            result.append((probe_id, parsed.port, title, path, mode))
-        result.extend(("legacy-%d" % port, port, title, path, mode)
-                      for port, title, path, mode in LEGACY_SERVICES)
-        return result
+        """无参数；列出完整登记地址，仅供清单核对，执行使用惰性单案例入口。"""
+        return [self._endpoint(row) for row in CATALOG_SERVICES]
+
+    def _endpoint(self, row):
+        """row 为登记项；保留完整 URL，只剥离 API 根末尾的 /v1。"""
+        ident, title, service, field, path, mode = row
+        config = ServiceCatalog(root=self.root).get_service(service)
+        raw = str(config.get(field) or "").rstrip("/")
+        if field == "baseURL":
+            raw = raw.removesuffix("/v1")
+        parsed = split_url(raw)
+        if (parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username
+                or parsed.password or parsed.query or parsed.fragment):
+            raise ValueError("健康地址必须是无内嵌凭据的 HTTP(S) 根地址")
+        return ident, raw + path, title, mode
 
     @staticmethod
     def _judge(mode, status, data, error):

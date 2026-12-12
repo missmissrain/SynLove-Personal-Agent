@@ -6,6 +6,7 @@
 """
 
 from verification.ProbeResult import ProbeResult
+from verification.ProbeRunner import ProbeRunner
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
@@ -18,9 +19,15 @@ class AutomationProbe:
         self.http = http
         self.settings = settings
 
-    def run(self):
-        """无参数；返回自动化类 ProbeResult 列表。"""
-        return [self._jobs(), self._pending_round(), self._skills(), self._proactive(), self._backup()]
+    def run(self, only=""):
+        """only 为可选领域或案例筛选；只执行命中的回调。"""
+        return ProbeRunner.run([
+            ('automation-jobs', '自动化', self._jobs),
+            ('automation-round', '自动化', self._pending_round),
+            ('automation-skills', '自动化', self._skills),
+            ('automation-proactive', '自动化', self._proactive),
+            ('automation-backup', '自动化', self._backup)
+        ], only)
 
     def _base(self):
         """无参数；读取主动行动服务基地址并去掉版本路径。"""

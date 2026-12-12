@@ -33,20 +33,19 @@ class CapabilityCatalog:
             MemoryProbe(self.root, self.http, self.settings),
             PluginProbe(self.root, self.http, self.settings),
             VoiceProbe(self.root, self.http, self.settings, deep=self.deep),
-            TerminalProbe(self.root),
+            TerminalProbe(self.root, deep=self.deep),
             AutomationProbe(self.root, self.http, self.settings),
         ]
 
-    def run(self):
-        """无参数；逐个执行探测器并汇总结果（单个探测器异常不影响其它领域）。"""
+    def run(self, only=""):
+        """only 为执行前筛选；没有命中时明确失败，不以空报告宣称成功。"""
+        from verification.ProbeResult import ProbeResult
         results = []
         for probe in self.probes():
             try:
-                results.extend(probe.run())
-            except Exception as error:  # noqa: BLE001
-                from verification.ProbeResult import ProbeResult
+                results.extend(probe.run(only=only))
+            except Exception as error:
                 results.append(ProbeResult("probe-crash-" + probe.__class__.__name__,
-                                           probe.__class__.__name__ + " 执行异常", False,
-                                           "%s: %s" % (type(error).__name__, str(error)[:200]),
-                                           category="基础设施"))
-        return results
+                                           "探针登记失败", False, type(error).__name__, category="基础设施"))
+        return results or [ProbeResult("selection-empty", "筛选未命中", False,
+                                       "未找到对应领域或案例", category="基础设施")]

@@ -9,6 +9,10 @@
 
 ## 脚本清单
 
+`VerifyCapabilities.py` 默认只读服务状态与声明，不向设备派发命令。`--only` 在执行前按领域或案例标识筛选，例如 `python tools/VerifyCapabilities.py --only memory-notebook`。未知筛选返回失败。
+
+`--deep` 会提交测试通道人格任务、加载语音模型，并允许设备命令、临时文件往返、人物挥手及通知自检。需要精确验证文件链路时使用 `python tools/VerifyCapabilities.py --deep --only terminal-file`；它仅请求终端服务在天选设备临时目录生成、校验和清理独占文件，不会执行其他动作。设备离线或缺少所需能力时记录未验证，不能据此认定通过。
+
 | 脚本 | 用途 |
 |---|---|
 | `stop_stack.py` | 停止欣爱（harness）进程；被 `switch_model.py` 与控制台复用。**会先写"暂停守护"标记**（`--no-pause` 可跳过，给"重启"用） |

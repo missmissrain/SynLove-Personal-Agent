@@ -5,12 +5,11 @@
 默认参数：无。
 """
 
-import io
 import json
-import os
 import time
 
 from verification.ProbeResult import ProbeResult
+from verification.ProbeRunner import ProbeRunner
 from pluginService.client.MemoryClient import MemoryClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
@@ -24,9 +23,14 @@ class MemoryProbe:
         self.http = http
         self.settings = settings
 
-    def run(self):
-        """无参数；返回记忆类 ProbeResult 列表。"""
-        return [self._facts(), self._graph(), self._timeline(), self._notebook()]
+    def run(self, only=""):
+        """only 为可选领域或案例筛选；只执行命中的回调。"""
+        return ProbeRunner.run([
+            ('memory-facts', '记忆', self._facts),
+            ('memory-graph', '记忆', self._graph),
+            ('memory-timeline', '记忆', self._timeline),
+            ('memory-notebook', '记忆', self._notebook)
+        ], only)
 
     def _facts(self):
         """无参数；检查事实服务的能力与服务清单接口。"""
@@ -69,19 +73,10 @@ class MemoryProbe:
                            {"files": len(days), "today": hit}, category="记忆")
 
     def _notebook(self):
-        """无参数；检查记事簿最近条目。"""
-        base = os.path.join(self.root, "runtime", "dsh", "notebook")
-        if not os.path.isdir(base):
-            return ProbeResult("memory-notebook", "记事簿", False, "缺少记事簿目录", category="记忆")
-        count = 0
-        latest = ""
-        for name in os.listdir(base):
-            if not name.endswith(".jsonl"):
-                continue
-            path = os.path.join(base, name)
-            lines = [line for line in io.open(path, encoding="utf-8", errors="replace").read().splitlines() if line.strip()]
-            count += len(lines)
-            if lines:
-                latest = lines[-1][:160]
-        return ProbeResult("memory-notebook", "记事簿", count > 0, "条目 %d 条" % count,
-                           {"count": count, "latest": latest}, category="记忆")
+        """无参数；从记忆插件读取有效条目，仅输出数量，不输出记事正文。"""
+        entries = MemoryClient(root=self.root).call("notebook_call", {
+            "operation": "notebook_entries", "params": {}})["entries"]
+        if not isinstance(entries, list):
+            raise ValueError("记事簿条目格式无效")
+        return ProbeResult("memory-notebook", "记事簿", bool(entries),
+                           "条目 %d 条" % len(entries), {"count": len(entries)}, category="记忆")

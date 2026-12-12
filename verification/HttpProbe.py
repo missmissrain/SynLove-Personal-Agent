@@ -16,7 +16,7 @@ class HttpProbe:
         """timeout 为默认请求超时；服务器环境带代理变量时必须显式绕过。"""
         self.timeout = timeout
         self.client = JsonHttpClient(token=None, timeout=timeout, limit=4 * 1024 * 1024,
-                                     proxy=False, redirect=True)
+                                     proxy=False, redirect=False)
 
     def get_json(self, url, timeout=None, headers=None):
         """url 为目标地址，timeout/headers 为可选超时与请求头；返回状态、正文和错误文本。"""

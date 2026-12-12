@@ -1,7 +1,7 @@
 """能力自检命令行入口。
 
-功能：跑一遍欣爱全能力自检，打印中文表格并写出 JSON/中文 Markdown 报告；不修改任何运行状态。
-注册参数：--deep 启用需要真实模型回复的用例；--only 只跑某个领域；--out 指定报告目录。
+功能：跑一遍欣爱全能力自检，打印中文表格并写出 JSON/中文 Markdown 报告；标准模式只读；深度模式允许模型任务、临时文件与设备动作。
+注册参数：--deep 启用模型往返、临时文件及设备动作等有副作用的用例；--only 只跑某个领域；--out 指定报告目录。
 默认参数：deep=False，only 为空（全部），out=runtime/verification。
 """
 
@@ -46,16 +46,14 @@ def render_table(results):
 def main(argv=None):
     """argv 为命令行参数；无返回值，异常以退出码体现。"""
     parser = argparse.ArgumentParser(description="欣爱能力自检")
-    parser.add_argument("--deep", action="store_true", help="包含需要真实模型回复的用例")
-    parser.add_argument("--only", default="", help="只跑指定领域的用例（按类别名过滤）")
+    parser.add_argument("--deep", action="store_true", help="包含模型往返、临时文件及设备动作等有副作用的用例")
+    parser.add_argument("--only", default="", help="执行前筛选领域或案例标识；未知筛选返回失败")
     parser.add_argument("--out", default=os.path.join(ROOT, "runtime", "verification"),
                         help="报告输出目录")
     args = parser.parse_args(argv)
 
     started = time.time()
-    results = CapabilityCatalog(ROOT, deep=args.deep).run()
-    if args.only:
-        results = [item for item in results if args.only in item.category or args.only in item.case_id]
+    results = CapabilityCatalog(ROOT, deep=args.deep).run(only=args.only.strip())
 
     passed = [item for item in results if item.ok and not item.skipped]
     failed = [item for item in results if not item.ok and not item.skipped]
@@ -69,8 +67,8 @@ def main(argv=None):
                "total": len(results), "passed": len(passed), "failed": len(failed),
                "skipped": len(skipped), "results": [item.to_dict() for item in results]}
     json_path = os.path.join(args.out, "latest.json")
-    io.open(json_path, "w", encoding="utf-8", newline="\n").write(
-        json.dumps(payload, ensure_ascii=False, indent=2))
+    with io.open(json_path, "w", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(payload, ensure_ascii=False, indent=2))
 
     md = ["# 欣爱能力自检报告", "",
           "提交：%s" % (git_head or "未知"),
@@ -84,7 +82,8 @@ def main(argv=None):
             md.append("- **%s**（%s）：%s" % (item.title, item.case_id, item.detail[:300]))
         md.append("")
     md_path = os.path.join(args.out, "latest.md")
-    io.open(md_path, "w", encoding="utf-8", newline="\n").write("\n".join(md))
+    with io.open(md_path, "w", encoding="utf-8", newline="\n") as stream:
+        stream.write("\n".join(md))
 
     print(render_table(results))
     print("")

@@ -8,6 +8,7 @@
 import time
 
 from verification.ProbeResult import ProbeResult
+from verification.ProbeRunner import ProbeRunner
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
@@ -21,16 +22,13 @@ class GatewayProbe:
         self.settings = settings
         self.deep = deep
 
-    def run(self):
-        """无参数；返回网关相关 ProbeResult 列表。"""
-        results = [self._channels(), self._activity()]
-        if self.deep:
-            results.append(self._inbound_reply())
-        else:
-            results.append(ProbeResult("gateway-inbound", "测试通道消息受理", True,
-                                       "默认模式跳过真实模型回复（加 --deep 验证）",
-                                       skipped=True, category="对话"))
-        return results
+    def run(self, only=""):
+        """only 为可选领域或案例筛选；只执行命中的回调。"""
+        return ProbeRunner.run([
+            ('gateway-channels', '对话', self._channels),
+            ('gateway-activity', '对话', self._activity),
+            ('gateway-inbound', '对话', self._reply_case)
+        ], only)
 
     def _base(self):
         """无参数；读取 Channels 服务基地址并去掉版本路径。"""
@@ -66,3 +64,10 @@ class GatewayProbe:
         return ProbeResult("gateway-inbound", "测试通道人格回复", ok,
                            "%.1fs 回复=%s" % (time.time() - started, reply[:120]),
                            {"status": status, "reply": reply[:200], "error": error}, category="对话")
+
+    def _reply_case(self):
+        """无参数；标准模式不向人格派单，深度模式才调用测试通道。"""
+        if self.deep:
+            return self._inbound_reply()
+        return ProbeResult("gateway-inbound", "测试通道人格回复", False,
+                           "需 --deep 才提交模型任务", skipped=True, category="对话")

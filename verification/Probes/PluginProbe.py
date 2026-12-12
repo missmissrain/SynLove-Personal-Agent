@@ -9,6 +9,7 @@ import json
 import os
 
 from verification.ProbeResult import ProbeResult
+from verification.ProbeRunner import ProbeRunner
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
@@ -21,9 +22,12 @@ class PluginProbe:
         self.http = http
         self.settings = settings
 
-    def run(self):
-        """无参数；返回插件类 ProbeResult 列表。"""
-        return [self._plugins(), self._music_status()]
+    def run(self, only=""):
+        """only 为可选领域或案例筛选；只执行命中的回调。"""
+        return ProbeRunner.run([
+            ('plugin-list', '媒体', self._plugins),
+            ('plugin-music', '媒体', self._music_status)
+        ], only)
 
     def _base(self):
         """无参数；读取插件服务的统一基地址并去掉结尾斜杠。"""

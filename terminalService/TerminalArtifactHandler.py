@@ -9,6 +9,7 @@ import base64
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from terminalService.TerminalArtifacts import TerminalArtifacts
+from terminalService.TerminalTransferProbe import TerminalTransferProbe
 
 
 class TerminalArtifactHandler:
@@ -30,6 +31,8 @@ class TerminalArtifactHandler:
         device = body.get("device")
         if device is not None and (not isinstance(device, str) or not device):
             raise ValueError("设备标识无效")
+        if action == "probe":
+            return TerminalTransferProbe(self.root).run(device)
         if action == "upload":
             if not isinstance(body.get("source"), str) or not isinstance(body.get("target"), str):
                 raise ValueError("上传路径无效")

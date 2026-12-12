@@ -26,6 +26,11 @@ class TerminalArtifactClient:
         if reply.get("ok") is not True:
             raise RuntimeError("终端服务未确认上传")
 
+    def probe_transfer(self, device):
+        """device 为显式选定的远端 PC；请求所属服务生成、传输并清理独占测试文件。"""
+        return self.gateway.client().request_json("POST", "/v1/artifacts",
+            {"action": "probe", "device": device}, timeout=300)
+
     def read_file(self, device, path, size, digest):
         """device/path 为产物来源；size/digest 为预期字节数和 SHA-256。"""
         reply = self.gateway.client().request_json("POST", "/v1/artifacts",

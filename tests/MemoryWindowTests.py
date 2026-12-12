@@ -44,7 +44,8 @@ class MemoryWindowTests(unittest.TestCase):
         self.config = self.root / 'Services.json'
         plugins = {'baseURL': 'http://127.0.0.1:1', 'management': 'external',
                    'apiKeyEnv': 'MEMORY_WINDOW_TEST_KEY', 'timeoutSeconds': 10,
-                   'timelineDir': str(self.days.parent), 'graphDir': str(self.graph)}
+                   'timelineDir': str(self.days.parent), 'graphDir': str(self.graph),
+                   'notebookDir': str(self.root / 'notebook')}
         self.config.write_text(json.dumps({'version': 1, 'services': {'plugins': plugins}}), encoding='utf-8')
         self.env = patch.dict(os.environ, {'MEMORY_WINDOW_TEST_KEY': 'fixture',
                                           'SYNLOVE_SERVICE_CONFIG': str(self.config)})
@@ -72,6 +73,19 @@ class MemoryWindowTests(unittest.TestCase):
         """无参数；记录所属记忆文件哈希，检查所有查询均为只读。"""
         return {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
                 for folder in (self.days, self.graph) for path in folder.glob('*') if path.is_file()}
+
+    def test_probe_notebook_uses_public_mcp_without_body_in_report(self):
+        """无参数；探针跨真实插件 HTTP 读取记事簿，只输出条数，不含正文或影子文件。"""
+        from verification.Probes.MemoryProbe import MemoryProbe
+        self.client.call('notebook_call', {'operation': 'notebook_append', 'params': {
+            'title': 'fixture-private-title', 'summary': 'fixture-private-summary'}})
+        probe = MemoryProbe(self.caller, None, {})
+        records = probe.run(only='memory-notebook')
+        self.assertEqual(len(records), 1)
+        self.assertTrue(records[0].ok)
+        self.assertEqual(records[0].evidence, {'count': 1})
+        self.assertNotIn('fixture-private', json.dumps(records[0].to_dict()))
+        self.assertFalse((self.caller / 'runtime').exists())
 
     def tearDown(self):
         """无参数；回收服务与 Worker，核对源文件未改动。"""
