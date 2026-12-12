@@ -16,6 +16,7 @@ import type { Context } from '@deepseek-ai/cordis';
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { SessionId } from '@deepseek-ai/dsh-session';
 import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment';
+import { TaskRuntime } from '../agentTasks/TaskRuntime.ts';
 /** 附件保存能力（由 harness attachments 服务提供）。 */
 export interface WeixinAttachmentStore {
     saveImage(input: {
@@ -30,6 +31,7 @@ export interface WeixinAttachmentStore {
 }
 /** 宿主必须提供的能力。 */
 export interface WeixinSessionHost {
+    readonly tasks?: TaskRuntime;
     get_agent(session_id: SessionId): Agent | undefined;
     create_agent(session_id: SessionId): Promise<Agent>;
     resume_agent(session_id: SessionId): Promise<Agent>;
@@ -51,6 +53,7 @@ export interface HarnessSessionHostOptions {
 export declare class HarnessSessionHost implements WeixinSessionHost {
     private readonly ctx;
     private readonly options;
+    readonly tasks: TaskRuntime | undefined;
     private readonly handles;
     private disposed;
     private composition;
@@ -106,4 +109,3 @@ export declare class HarnessSessionHost implements WeixinSessionHost {
 /** 可选的调试日志写入器；仅在设置 DSH_WEIXIN_DEBUG_LOG 时生效。 */
 export declare function trace_to_file(line: string): Promise<void>;
 export type { FileHandle };
-//# sourceMappingURL=weixinSessionHost.d.ts.map

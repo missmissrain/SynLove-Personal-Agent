@@ -53,4 +53,3 @@ export interface GemmaGate {
  * @param options - 并发与排队上限。
  */
 export declare function create_gemma_gate(options?: GemmaGateOptions): GemmaGate;
-//# sourceMappingURL=gemmaGate.d.ts.map

@@ -1,4 +1,3 @@
-import type { MemoryRemoteClient } from './memoryRemoteClient.js';
 /**
  * 知识图谱（社交网络）的查询工具。
  *
@@ -14,11 +13,11 @@ import type { MemoryRemoteClient } from './memoryRemoteClient.js';
  * @module dsh-webhook-weixin/graph-tools
  */
 import type { Context } from '@deepseek-ai/cordis';
+import type { MemoryRemoteClient } from './memoryRemoteClient.ts';
 /**
  * 在 agent 作用域注册图谱查询工具。
  *
  * @param agent_ctx - agent 自己的 ctx。
  * @param graph - 知识图谱存储。
  */
-export declare function register_graph_tools(agent_ctx: Context, graph: MemoryRemoteClient): void;
-//# sourceMappingURL=graphTools.d.ts.map
+export declare function register_graph_tools(agent_ctx: Context, graph: MemoryRemoteClient | undefined): void;

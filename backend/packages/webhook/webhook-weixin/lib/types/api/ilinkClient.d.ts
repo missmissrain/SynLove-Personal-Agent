@@ -52,4 +52,3 @@ export declare class IlinkClient {
     private encrypt_aes_ecb;
 }
 export type { IlinkMessage };
-//# sourceMappingURL=ilinkClient.d.ts.map

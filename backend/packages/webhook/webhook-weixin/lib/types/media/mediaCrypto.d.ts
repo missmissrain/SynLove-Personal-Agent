@@ -3,4 +3,3 @@
 export declare function parse_aes_key(value: string): Buffer;
 /** 使用 AES-128-ECB 解密微信 CDN 返回的媒体字节。 */
 export declare function decrypt_aes_ecb(data: Uint8Array, key: Uint8Array): Buffer;
-//# sourceMappingURL=mediaCrypto.d.ts.map

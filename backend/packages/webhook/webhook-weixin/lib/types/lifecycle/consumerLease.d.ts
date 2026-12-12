@@ -39,11 +39,11 @@ export declare class ConsumerLease {
      * 尝试获取 lease；失败抛出（调用方必须让连接器启动失败）。
      * @throws 已有活跃消费者时抛出，错误信息包含持有者 pid/账号，便于直接定位。
      */
-    acquire(): void;
+    acquire(): Promise<void>;
     /** 是否仍持有 lease（心跳丢失后为 false）。 */
-    is_held(): boolean;
+    is_held(): Promise<boolean>;
     /** 释放 lease；幂等。 */
-    release(): void;
+    release(): Promise<void>;
     /** 停止续租定时器。 */
     private stop_heartbeat;
     /** 写人类可读标记；仅诊断用途。 */
@@ -65,4 +65,3 @@ export interface PreflightResult {
  * @param openclawConfigPath - 配置文件路径；默认 ~/.openclaw/openclaw.json。
  */
 export declare function preflight_openclaw_isolation(openclawConfigPath?: string): PreflightResult;
-//# sourceMappingURL=consumerLease.d.ts.map

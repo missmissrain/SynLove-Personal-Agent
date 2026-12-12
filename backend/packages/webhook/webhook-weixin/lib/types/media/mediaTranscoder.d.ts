@@ -5,4 +5,3 @@ export declare function transcode_silk_to_wav(data: Uint8Array, sample_rate?: nu
     mime_type: 'audio/wav' | 'audio/silk';
     transcoded: boolean;
 }>;
-//# sourceMappingURL=mediaTranscoder.d.ts.map

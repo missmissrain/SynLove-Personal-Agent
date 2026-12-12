@@ -10,7 +10,6 @@
  *
  * @module dsh-webhook-weixin/notify-settings
  */
-import type { StatePort } from '../state/statePort.ts';
 /** 可开关的通知来源。 */
 export type NotifyTarget = 'codex' | 'opencode';
 /** 通知开关。 */
@@ -21,11 +20,16 @@ export interface NotifySettings {
     set_enabled(target: NotifyTarget, enabled: boolean): void;
     /** 两个来源的当前状态。 */
     snapshot(): Record<NotifyTarget, boolean>;
+    /** 异步读取开关；远程状态端口必须使用此入口。 */
+    is_enabled_async?(target: NotifyTarget): Promise<boolean>;
+    /** 异步设置开关；远程状态端口必须使用此入口。 */
+    set_enabled_async?(target: NotifyTarget, enabled: boolean): Promise<void>;
+    /** 异步读取全部开关；远程状态端口必须使用此入口。 */
+    snapshot_async?(): Promise<Record<NotifyTarget, boolean>>;
 }
 /**
  * 基于状态库创建通知开关。
  *
  * @param store - 微信状态库（复用 meta 表，避免再引入一份配置）。
  */
-export declare function create_notify_settings(store: StatePort): NotifySettings;
-//# sourceMappingURL=notifySettings.d.ts.map
+export declare function create_notify_settings(store: any): NotifySettings;

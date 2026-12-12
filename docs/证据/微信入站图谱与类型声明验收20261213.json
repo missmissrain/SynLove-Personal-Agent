@@ -1,0 +1,54 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "完成": [
+    "微信入站源码与发布ESM统一NodeHttpClient；删除globalThis.fetch旁路，失败不标injected，拒绝跳转",
+    "修复MemoryRemoteClient缺失paths及find_in_snapshot，恢复旧图谱查询契约，单次查询只读同一远程快照",
+    "删除无生产调用的WorkerWebSearch源码、JS及两条专用测试；真实执行工厂统一搜索回归保留",
+    "新增实际使用的BuildHarnessDeclarations：从完整微信入口生成60份发布类型，清理退役声明和失效映射；第二次构建删除0件，声明一致"
+  ],
+  "本机Node": {
+    "执行": 137,
+    "通过": 137,
+    "跳过": 0,
+    "日志": "runtime/RefactorRegression20261213/入站图谱与旧搜索退役最终Node回归.log"
+  },
+  "服务器隔离Node": {
+    "执行": 137,
+    "通过": 137,
+    "跳过": 0,
+    "日志": "refactor-acceptance-20261213-current/WeixinMemoryFinalNodeRegression.log"
+  },
+  "计数变化": "前批136 + 入站2 + 图谱1 - 退役RSS覆盖专测2 = 137",
+  "类型验证": {
+    "微信完整入口声明生成": "通过，60份声明；使用真实silk-wasm 3.7.1声明，未伪造模块",
+    "QQ完整入口": "tsc noEmit通过，已能正确读取tasks与notebook等当前API",
+    "修改的入站及记忆客户端": "tsc noEmit通过",
+    "全仓跟踪TS源码": "未通过，通用Harness/Webhook还剩5个类型错误，V01保持部分完成",
+    "未解决": [
+      "webhook-github对未正确发布类型的dsh-webhook模块增强失败",
+      "通用webhook对Cordis及dsh-llm模块增强失败",
+      "WebhookRuntime.ctx类型缺失",
+      "通用webhook的model.maxTokens类型收窄仍为unknown"
+    ]
+  },
+  "边界审查": {
+    "TypeScript": "复核被Git跟踪源码中的直接fetch、进程及SQL入口；类型导入及HTTP服务监听不算客户端旁路",
+    "Java": "客户端openConnection仅在HttpTransport；设备本地ProcessBuilder仅在AndroidShellExecutor；不是完整Java静态边界验收"
+  },
+  "备份": [
+    "WeixinInboundTransportv1.0",
+    "HarnessGraphContractv1.0",
+    "UnusedWorkerSearchv1.0",
+    "HarnessDeclarationsv1.0-*"
+  ],
+  "生产部署": false,
+  "声明额外验证": {
+    "服务器QQ完整入口": "tsc noEmit通过",
+    "过期构建缓存": "在构建输出放入退役声明夹具后重建，未发布该夹具；重复构建移除0件，60份声明稳定"
+  },
+  "限制": [
+    "本批没有加载真实模型或执行真实平台投递",
+    "手机GUI/安装与完整7+2业务及回滚仍待验收"
+  ]
+}

@@ -28,4 +28,3 @@ export declare class MessageNormalizer {
     /** 解析一个消息项，保证 voice_item.text 优先于语音媒体。 */
     private normalize_item;
 }
-//# sourceMappingURL=messageNormalizer.d.ts.map

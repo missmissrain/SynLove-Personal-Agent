@@ -109,4 +109,3 @@ export interface IlinkUploadResponse {
 export interface IlinkUpdateCursor {
     get_updates_buf: string;
 }
-//# sourceMappingURL=ilinkTypes.d.ts.map

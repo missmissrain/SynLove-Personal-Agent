@@ -28,7 +28,7 @@ export interface OutboundCoordinatorOptions {
     readonly sender: OutboxSender;
     readonly classify_retryable: RetryClassifier;
     /** 把"最终回复"写进长期记忆（时间线）；不注入则完全不记录。 */
-    readonly record_entry?: (entry: TimelineEntry) => void;
+    readonly record_entry?: (entry: TimelineEntry) => void | Promise<void>;
     /** 无 context_token 的消息被拒后推迟多久再试（毫秒），默认 5 分钟。 */
     readonly no_token_defer_ms?: number;
     /**
@@ -109,23 +109,8 @@ export declare class OutboundCoordinator {
     private readonly parked_retention_ms;
     /** 绑定状态库与发送实现。 */
     constructor(options: OutboundCoordinatorOptions);
-    /** 入队一条正式回复（转级上下文由 turn 决定）。 */
-    enqueue_assistant(input: {
-        session_id: string;
-        user_id: string;
-        turn: number;
-        text: string;
-    }): Promise<void>;
-    /** 入队控制回执 / 错误 / 进度。 */
-    enqueue_notice(input: {
-        session_id: string;
-        user_id: string;
-        /** assistant 用于 Codex 远程桥的"由模型执行"的正式输出 */
-        kind: 'control_ack' | 'progress' | 'heartbeat' | 'error' | 'assistant';
-        text: string;
-        context_token?: string;
-        turn?: number;
-    }): Promise<OutboxRecord | undefined>;
+    /** session_id、user_id为入站归属；只在新凭据出现时唤醒该用户暂存的通知，不跨用户补发。 */
+    resume_parked_notices(session_id: string, user_id: string): Promise<number>;
     /**
      * 泵出所有会话的可发送消息。
      * - 不同 Session 并发；同一 Session 严格按 sequence。
@@ -156,7 +141,28 @@ export declare class OutboundCoordinator {
     end_turn(session_id: string): void;
     /** 距上次可见输出超过阈值才补发心跳。 */
     private maybe_heartbeat;
-    /** 入队一条思考摘要（进度）：它既是进度也是心跳。 */
+    /**
+     * 远程状态端口专用的异步正式回复入口。
+     *
+     * 本方法与旧同步入口语义一致，但会等待 turn context、outbox 和长期记忆写入，
+     * 用于避免远程 HTTP 状态尚未落库就开始发送。
+     */
+    enqueue_assistant(input: {
+        session_id: string;
+        user_id: string;
+        turn: number;
+        text: string;
+    }): Promise<void>;
+    /** input 为通知字段，等待队列裁剪与凭据查询后返回落库回执。 */
+    enqueue_notice(input: {
+        session_id: string;
+        user_id: string;
+        kind: 'control_ack' | 'progress' | 'heartbeat' | 'error' | 'assistant';
+        text: string;
+        context_token?: string;
+        turn?: number;
+    }): Promise<OutboxRecord | undefined>;
+    /** 远程状态端口专用的异步进度入口。 */
     enqueue_progress(session_id: string, text: string): Promise<void>;
     /** 清理某会话的进度状态。 */
     private clear_progress;
@@ -165,4 +171,3 @@ export declare class OutboundCoordinator {
     /** 启动时恢复 pending outbox（设计文档 §10.3）。 */
     recover_pending(): Promise<number>;
 }
-//# sourceMappingURL=outboundCoordinator.d.ts.map

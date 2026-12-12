@@ -100,4 +100,3 @@ export interface BatchOutcome {
     readonly committed: boolean;
     readonly reason: string;
 }
-//# sourceMappingURL=domain.d.ts.map

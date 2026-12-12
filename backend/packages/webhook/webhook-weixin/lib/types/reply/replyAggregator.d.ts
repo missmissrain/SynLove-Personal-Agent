@@ -34,4 +34,3 @@ export declare class ReplyAggregator {
     /** 按句子标点切出可发送段落。 */
     private extract;
 }
-//# sourceMappingURL=replyAggregator.d.ts.map

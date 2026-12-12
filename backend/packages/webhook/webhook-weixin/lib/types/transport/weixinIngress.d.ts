@@ -61,4 +61,3 @@ export declare class WeixinIngress {
     /** 暴露规范化器的媒体补全能力，供协调器在分片任务中使用。 */
     get media_normalizer(): MessageNormalizer;
 }
-//# sourceMappingURL=weixinIngress.d.ts.map

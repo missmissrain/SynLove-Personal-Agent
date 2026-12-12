@@ -14,11 +14,12 @@ export interface TurnContext {
     readonly user_id: string;
     readonly context_token?: string;
 }
+type ContextStorePort = Required<Pick<StatePort, 'bind_turn_context' | 'get_turn_context' | 'latest_delivery_for_session' | 'prune_turn_context'>>;
 /** Turn 上下文的读写入口。 */
 export declare class TurnContextStore {
     private readonly store;
     /** 绑定到状态库。 */
-    constructor(store: StatePort);
+    constructor(store: ContextStorePort);
     /** 绑定 `session_id + turn`；同 turn 重复绑定会覆盖为最新。 */
     bind(session_id: string, turn: number, context: TurnContext): void;
     /** 读取 turn 上下文；未绑定返回 undefined（回复层应回退到最近一条，而不是别的 turn 的 token）。 */
@@ -59,7 +60,18 @@ export declare class TurnContextStore {
      * @param max_age_ms - 允许多旧，默认 10 分钟。
      */
     latest_token_if_fresh(session_id: string, max_age_ms?: number): string | undefined;
+    /**
+     * 异步解析精确轮次上下文；本地 SQLite 会立即完成，远程端口会等待 HTTP 结果。
+     * 远程出站协调器必须使用这个入口，不能读取同步方法的 Promise。
+     */
+    resolve_async(session_id: string, turn: number): Promise<TurnContext | undefined>;
+    /** 异步读取新鲜 token，兼容本地和远程状态端口。 */
+    latest_token_if_fresh_async(session_id: string, max_age_ms?: number, user_id?: string): Promise<string | undefined>;
+    /** 异步绑定轮次上下文。 */
+    bind_async(session_id: string, turn: number, context: TurnContext): Promise<void>;
+    /** 异步清理旧轮次上下文。 */
+    prune_async(session_id: string, keep?: number): Promise<void>;
     /** 一轮结束后清理历史，避免表无限增长。 */
     prune(session_id: string, keep?: number): void;
 }
-//# sourceMappingURL=turnContextStore.d.ts.map
+export {};

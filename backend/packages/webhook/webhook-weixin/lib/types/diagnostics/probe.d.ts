@@ -20,4 +20,3 @@ export declare function probe_enabled(): boolean;
 export declare function probe(scope: string, event: string, fields?: Record<string, unknown>): void;
 /** 计时器：`const done = probe_timer('scope','event',{...}); ... done({extra})`。 */
 export declare function probe_timer(scope: string, event: string, fields?: Record<string, unknown>): (extra?: Record<string, unknown>) => void;
-//# sourceMappingURL=probe.d.ts.map

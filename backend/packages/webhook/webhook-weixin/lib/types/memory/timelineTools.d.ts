@@ -1,4 +1,3 @@
-import type { MemoryRemoteClient } from './memoryRemoteClient.js';
 /**
  * 长期记忆（时间线）的三层工具接口。
  *
@@ -20,6 +19,7 @@ import type { MemoryRemoteClient } from './memoryRemoteClient.js';
  * @module dsh-webhook-weixin/timeline-tools
  */
 import type { Context } from '@deepseek-ai/cordis';
+import type { MemoryRemoteClient } from './memoryRemoteClient.ts';
 /**
  * 在某个 agent 作用域上注册三个时间线工具。
  *
@@ -27,4 +27,3 @@ import type { Context } from '@deepseek-ai/cordis';
  * @param store - 时间线存储。
  */
 export declare function register_timeline_tools(agent_ctx: Context, store: MemoryRemoteClient): void;
-//# sourceMappingURL=timelineTools.d.ts.map

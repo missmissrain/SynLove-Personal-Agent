@@ -16,7 +16,6 @@
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { WeixinAttachmentStore, WeixinSessionHost } from '../session/weixinSessionHost.ts';
 import type { NormalizedWeixinMessage } from '../message/messageNormalizer.ts';
-import { type StatePort } from '../state/statePort.ts';
 import type { TurnContextStore } from '../state/turnContextStore.ts';
 import type { CodexCommand } from './codexBridge.ts';
 import type { OpencodeCommand } from './opencodeBridge.ts';
@@ -42,8 +41,16 @@ export type EnqueueOutbound = (input: {
 }) => void;
 /** 构造参数。 */
 export interface InboundCoordinatorOptions {
-    readonly store: StatePort;
-    readonly turn_context: TurnContextStore;
+    /**
+     * 本地 store 与远程 state client 在迁移期共存；具体调用必须 await 可能的 Promise。
+     * 连接器完成整域切换后再收紧为显式端口接口。
+     */
+    readonly store: any;
+    /**
+     * 轮次上下文存储；旧版测试和仅验证入站恢复的调用方可以省略。
+     * 真实连接器仍会注入正式实例，省略时协调器不执行依赖它的附加操作。
+     */
+    readonly turn_context?: TurnContextStore;
     readonly host: WeixinSessionHost;
     readonly attachments?: WeixinAttachmentStore;
     readonly enqueue_outbound: EnqueueOutbound;
@@ -104,7 +111,7 @@ export interface InboundCoordinatorOptions {
      * 在 delivery **首次登记**时调用（不是注入成功后）：用户确实说了这句话，
      * 而且 delivery_id 天然稳定，重放/恢复不会记重复。
      */
-    readonly record_entry?: (entry: TimelineEntry) => void;
+    readonly record_entry?: (entry: TimelineEntry) => void | Promise<void>;
 }
 /** 微信入站协调器。 */
 export declare class InboundCoordinator {
@@ -140,7 +147,7 @@ export declare class InboundCoordinator {
      *   此时故意不返回可提交，让游标保持未提交、消息不会丢。
      * @returns 是否允许提交该批次 cursor。
      */
-    handle_batch(messages: readonly NormalizedWeixinMessage[], cursor: string | undefined, options?: {
+    handle_batch(messages: readonly NormalizedWeixinMessage[], cursor?: string | undefined, options?: {
         hold?: boolean;
     }): Promise<boolean>;
     /** 把一条消息排进其所属用户的分片链；同用户严格保序，不同用户并发。 */
@@ -183,5 +190,8 @@ export declare class InboundCoordinator {
     }>;
     /** 该 delivery 是否可提交 cursor。 */
     is_committable(delivery_id: string): boolean;
+    /** 异步查询 delivery 是否可提交，供远程状态端口使用。 */
+    is_committable_async(delivery_id: string): Promise<boolean>;
+    /** agent 为目标会话，message 和 text 为入站消息及有效正文，登记本轮任务来源。 */
+    private note_task_input;
 }
-//# sourceMappingURL=inboundCoordinator.d.ts.map

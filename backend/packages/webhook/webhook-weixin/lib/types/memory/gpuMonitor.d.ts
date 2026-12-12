@@ -6,7 +6,7 @@
  * （甚至 OOM）。后台任务**不急**（摘要在空闲时才跑），所以正确做法是
  * **等显存空出来再启动**，而不是抢。
  *
- * 判定读取 Models 服务的显存状态；启动最终由 ModelHub 裁决。
+ * 判定读取 Models 服务的显存状态；无显卡数据时交给 ModelHub 的启动检查。
  *
  * @module dsh-webhook-weixin/gpu-monitor
  */
@@ -19,7 +19,7 @@ export interface GpuMemory {
 /**
  * 读一次显存占用。
  *
- * @returns 快照；Models 明确无显卡数据时返回 undefined，服务失联时抛错。
+ * @returns 快照；Models 明确报告无显卡数据时返回 undefined，服务失联时抛错。
  */
 export declare function gpu_memory(): Promise<GpuMemory | undefined>;
 /** 等待显存空闲的选项。 */
@@ -36,7 +36,6 @@ export interface WaitForVramOptions {
 /**
  * 等到显存足够空闲；超时返回 false（调用方应放弃本轮，而不是硬上）。
  *
- * Models 明确无显卡数据时返回 true，由 ModelHub 在启动时裁决。
+ * Models 明确报告没有显卡数据时返回 true，由 ModelHub 在启动时裁决。
  */
 export declare function wait_for_free_vram(options?: WaitForVramOptions): Promise<boolean>;
-//# sourceMappingURL=gpuMonitor.d.ts.map

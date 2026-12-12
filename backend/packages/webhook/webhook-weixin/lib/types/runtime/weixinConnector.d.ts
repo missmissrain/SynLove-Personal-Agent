@@ -36,7 +36,10 @@ export interface WeixinConnectorOptions extends IlinkClientOptions {
 }
 /** 微信连接器：装配 + 生命周期。 */
 export declare class WeixinConnector {
+    /** 本地 SQLite 或远程 state API；远程模式下所有调用点必须等待可能的 Promise。 */
     private readonly store;
+    /** 是否使用远程状态服务；用于选择同步兼容入口或真正等待的异步入口。 */
+    private readonly pending_outbound;
     private readonly turn_context;
     private readonly ingress;
     private readonly inbound;
@@ -96,22 +99,26 @@ export declare class WeixinConnector {
     private stopped;
     /** 本机调试注入口（仅当设置 DSH_WEIXIN_INJECT_PORT 时启用）。 */
     private inject_server;
+    private voice_bridge;
     /** 长期记忆（时间线）；DSH_TIMELINE_ENABLED=0 可整体关闭。 */
     private readonly timeline;
     /** 知识图谱（社交网络）：人物 + "谁称呼谁为什么"的有向边。 */
     private readonly graph;
+    /** 主人画像摘要：图谱更新或上下文压缩后刷新，注入系统提示。 */
+    private readonly profile_context;
     /** 会话工作目录（会话落盘路径由它推导，必须与 HarnessSessionHost 一致）。 */
     private readonly workspace_path;
     /** 通知开关：codex / opencode 的完成汇报是否推送。 */
     private readonly notify;
-    /** 摘要调度器（低频、纯本地检查；与 iLink 轮询无关）。 */
-    /** 知识图谱的空闲增量更新调度器。 */
+    /** 主动研究：静默在后台查资料，合适时再播报。 */
     /**
      * 记忆更新的模型客户端：本地 Gemma 或云端模型（由 `DSH_MEMORY_ENGINE` 决定）。
      *
      * 本地免费但要占约 5.3GB 显存；云端不占显存但花额度。用户可在控制台切换。
      */
     private readonly memory;
+    /** 云端兜底模型：主模型超时/失败时静默使用（默认千问 flash）。 */
+    private readonly memory_backup;
     /**
      * 后台任务的闸门（摘要 / 图谱 / 图片描述共用）。
      *
@@ -123,6 +130,10 @@ export declare class WeixinConnector {
     /** 宿主 ctx（故障转移要经它取 sessionController）。 */
     private readonly ctx;
     constructor(ctx: Context, options: WeixinConnectorOptions);
+    /** 入队通知；远程状态模式等待 outbox 与 token 的异步提交。 */
+    private queue_notice;
+    /** session_id 为会话，enqueue 为待持久化操作。按会话顺序执行。 */
+    private queue_outbound;
     /**
      * 启动：preflight → 装配检查 → lease → 恢复 → 开轮询。
      * 任一步失败都抛出，让上层把"微信消费者未启动"如实暴露出来（禁止假成功）。
@@ -143,6 +154,15 @@ export declare class WeixinConnector {
      * 之所以由本进程执行而不是让控制台直接删文件：时间线/图谱有内存缓存、
      * 会话上下文还被 agent 句柄持有——只有持有者才知道该怎么正确清。
      */
+    /**
+     * 外部网关投递一条主动文本：解析收件人 → 入队 → 立即排水 → 回报最终状态。
+     *
+     * 收件人：显式 user_id 优先，否则取最近一次入站用户（route 表）。
+     * 主动消息不带 turn，走通知队列；会话窗口关闭时停在可重试状态，不伪造成功。
+     */
+    private send_text;
+    /** 回报一条已入队消息的最终状态；等待超时仍 pending 就如实返回 queued。 */
+    private send_text_status;
     private admin_action;
     /**
      * 清空长期记忆。
@@ -206,17 +226,19 @@ export declare class WeixinConnector {
     /** 写一条长期记忆；失败只留痕，绝不影响消息收发。 */
     private record_timeline;
     /**
-     * 启动时间线摘要调度（低频、纯本地）。
+     * 把一条发现送到主人：优先 QQ 后台通知，没有目标时退回微信。
      *
-     * 刻意与 iLink 轮询解耦：这里只读本地文件，不发任何微信请求；
-     * 触发条件是"某日已空闲 ≥3 小时"，所以 5 分钟看一次足够，也不会给微信链路添压力。
+     * @param text - 要发送的正文。
+     * @returns 是否成功入队。
      */
     /**
-     * 确保本地 Gemma 服务在跑（运行期按需补拉）。
+     * 把一条主动通知排进 QQ 后台通知队列。
      *
-     * 启动时如果显存被占用，启动器会跳过拉起；等显存空出来之后由这里补拉，
-     * 路径/端口都从启动器注入的环境变量读取（**不在这里重新猜路径**，避免两处不一致）。
+     * 主人要求所有主动推送只走 QQ：微信通道缺少入站凭据时发不出去，不能再退回微信。
+     * @param text - 要发送的正文。
+     * @returns 是否成功入队；没有 QQ 目标时返回 false，卡片会保留到下次。
      */
+    queue_qq_notice(text: string): Promise<boolean>;
     private ensure_gemma_running;
     /** 轮询主循环：批次完成后才提交 cursor；错误按类别处理。 */
     private poll_loop;
@@ -273,16 +295,15 @@ export declare class WeixinConnector {
      * 超过 TTL 就视为"重启前的旧绑定"：turn 号会重复，但 context_token 可能已失效。
      */
     private binding_is_fresh;
+    /** 无参数；从 Models 服务读取经过登记校验的候选、冷却时间和默认模型。 */
+    private read_failover_config;
     /**
      * 自动换模型：把失活的 API 拉黑，切到下一个可用的，并把用户刚才那条消息重做一遍。
      *
      * 全过程不重启、不丢上下文（`sessionController.selectModel` 装到下一个请求上），
-     * 并同步写回 `modelConfig.json` 的默认模型——否则控制台显示的、以及下次启动器同步出去的
-     * 还是那个已经挂掉的模型，等于白换。
+     * 冷却结束后尝试回到 Models 服务登记的默认模型；候选和凭据只由 Models 服务持有。
      */
     private failover_model;
-    /** 把新的默认模型写回 modelConfig.json（含备份）。 */
-    private persist_default_model;
     /** 记住最近一条用户消息（换模型后要重做它）。 */
     private remember_user_message;
     /**
@@ -341,4 +362,3 @@ export declare class WeixinConnector {
  * 其实没起来"的假成功——此时进程还活着，但用户发消息永远没人接。
  */
 export declare function install_weixin_connector(ctx: Context, options: WeixinConnectorOptions): WeixinConnector;
-//# sourceMappingURL=weixinConnector.d.ts.map

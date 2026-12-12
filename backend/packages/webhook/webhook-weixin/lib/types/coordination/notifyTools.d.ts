@@ -17,4 +17,3 @@ import type { NotifySettings } from './notifySettings.ts';
  * @param settings - 通知开关（读写状态库 meta）。
  */
 export declare function register_notify_tools(agent_ctx: Context, settings: NotifySettings): void;
-//# sourceMappingURL=notifyTools.d.ts.map

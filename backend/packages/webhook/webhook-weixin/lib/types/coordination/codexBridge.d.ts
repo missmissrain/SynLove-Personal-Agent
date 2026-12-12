@@ -1,48 +1,41 @@
 /**
- * Codex 远程桥：让用户用微信直接遥控本机 Codex，并把 Codex 的输出主动推回微信。
- *
- * 思路沿用作者早前的 Telegram 版本桥接实践（本仓库不含那份实现）。
- * 本模块把它搬到微信链路上，并复用我们已有的 durable outbox 做推送：
- *   - 入站：以 `/codex` 开头的消息不走大模型，直接交给 Codex 执行；
- *   - 出站：Codex 的每一步事件（思考/命令/结果）都作为消息推进 outbox，按节流发出；
- *   - 会话：记住 thread_id，后续 `/codex` 默认续用同一线程（可用 `/codex new` 强制新开）；
- *   - 控制：`/codex stop` 终止当前任务、`/codex status` 查看状态。
- *
- * 用 `codex exec --json`：它按行输出结构化事件（thread.started / item.completed / turn.completed），
- * 比 app-server 的 JSON-RPC 简单得多，足够做"边跑边推"。
- * @module dsh-webhook-weixin/codex-bridge
+ * 功能：处理微信 /codex 指令和最终结果推送。
+ * 实现：使用 coding 插件持久任务 ID 查询、取消及续会话；只推最终答复，不启动本机 CLI。
+ * 注册参数：store 为会话元数据接口，push 为持久出站回调，workspace 为已登记工作区。
  */
-import type { StatePort } from '../state/statePort.ts';
-/** 推送回调：把一条消息推给用户（走 outbox）。 */
+import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.ts';
+/** 向微信持久出站通道投送文本。 */
 export type CodexPush = (text: string, kind: 'progress' | 'assistant' | 'error') => void;
-/** 解析出来的命令。 */
+/** 已解析的 Codex 命令。 */
 export interface CodexCommand {
     readonly action: 'run' | 'stop' | 'status' | 'help' | 'new';
     readonly text: string;
 }
-/** 识别 `/codex` 指令；不是则返回 undefined。 */
+/** text 为微信正文；识别 /codex 指令及动作。 */
 export declare function parse_codex_command(text: string): CodexCommand | undefined;
-/** 微信远程 Codex 桥。 */
+/** 微信 Codex 桥只持有任务引用，进程与结果属于 coding 插件。 */
 export declare class CodexBridge {
     private readonly store;
     private readonly push;
-    private coding_client;
-    private readonly workspace;
+    private coding_client?;
     private readonly tasks;
-    /** 绑定状态库与推送实现。 */
-    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>, workspace?: string, client?: any);
+    private readonly workspace;
+    /** store/push 为状态及出站依赖；workspace 为服务端登记的目录或别名。 */
+    constructor(store: any, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>, workspace?: string, client?: CodingPluginClient);
+    /** 无参数；延迟取得插件传输，测试可注入同协议客户端。 */
     private coding;
-    /** 处理一条 `/codex` 指令。 */
+    /** user_id/session_id/command 为微信任务身份与指令；context_token 保持原投递上下文。 */
     handle(user_id: string, session_id: string, command: CodexCommand, context_token?: string): Promise<void>;
-    /** 终止某用户当前任务；返回是否真的终止了。 */
+    /** user_id 为微信用户；按插件回执取消原任务。 */
     stop(user_id: string): Promise<boolean>;
-    /** 当前用户是否有任务在跑。 */
+    /** user_id 为微信用户；只反映本实例已确认的运行任务。 */
     is_running(user_id: string): boolean;
-    /** 读取该用户记住的 Codex 线程 id。 */
+    /** user_id 为微信用户；读取上次 Codex 线程 ID。 */
     thread_for(user_id: string): Promise<string | undefined>;
+    /** user_id 为微信用户；读取可跨连接器重启恢复的任务 ID。 */
     private job_for;
+    /** user_id/session_id/id 为已提交任务；向用户展示插件当前状态。 */
     private report_status;
-    /** 执行一次 Codex 任务，结束后发最终结果。 */
+    /** user_id/session_id/task 为一次请求；同一任务 ID 只提交一次并轮询到终态。 */
     private run;
 }
-//# sourceMappingURL=codexBridge.d.ts.map

@@ -117,4 +117,3 @@ export interface GraphPath {
 export interface KnowledgeGraphOptions {
     readonly dir: string;
 }
-//# sourceMappingURL=graphTypes.d.ts.map

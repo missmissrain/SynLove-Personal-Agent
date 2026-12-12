@@ -30,5 +30,8 @@ export * from './memory/timelineTypes.ts';
 export * from './memory/timelineTools.ts';
 export * from './memory/graphTypes.ts';
 export * from './memory/graphTools.ts';
+export * from './memory/memoryRemoteClient.ts';
 export * from './memory/sharedMemory.ts';
-//# sourceMappingURL=index.d.ts.map
+export * from './agentTasks/TaskRuntime.ts';
+export * from './notebook/NotebookClient.ts';
+export * from './notebook/NotebookTools.ts';

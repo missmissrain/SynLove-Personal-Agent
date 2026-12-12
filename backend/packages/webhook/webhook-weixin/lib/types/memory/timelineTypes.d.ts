@@ -102,4 +102,3 @@ export interface TimelineSearchHit {
     readonly date: string;
     readonly entry: TimelineEntry;
 }
-//# sourceMappingURL=timelineTypes.d.ts.map

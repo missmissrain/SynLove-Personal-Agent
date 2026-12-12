@@ -1,54 +1,40 @@
 /**
- * opencode 远程桥：用微信遥控本机 opencode，并把它的输出主动推回微信。
- *
- * 与 codexBridge 同构（`/opencode` 指令），但驱动的是 opencode CLI。
- * 关键工程点（都是踩过来的坑）：
- * - 必须 `--attach <server>`：脱离 server 续会话会无限阻塞；服务器由启动器保证在跑。
- * - 必须关掉 stdin：opencode 会读管道 stdin，开着就永不返回。
- * - **必须有硬超时并杀掉**：opencode 的 provider 可能长时间 stream error 重试
- *   （实测 `opencode-go` 报 stream error 时 run 会卡住十几分钟），不能让它拖死微信链路。
- * - 可用 `DSH_OPENCODE_MODEL` 覆盖模型，绕开出故障的默认 provider。
- * @module dsh-webhook-weixin/opencode-bridge
+ * 功能：处理微信 /opencode 指令、模型降级授权和最终答复。
+ * 实现：编码插件持有可取消任务；前两级连通故障才自动降级，第三模型须经用户同意。
+ * 注册参数：store 为会话状态接口，push 为持久出站回调，workspace 为已登记工作区。
  */
-import type { StatePort } from '../state/statePort.ts';
-/** `/opencode` 指令。 */
+import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.ts';
+/** 已解析的 OpenCode 指令。 */
 export interface OpencodeCommand {
     readonly action: 'run' | 'stop' | 'status' | 'help' | 'new' | 'yes' | 'no';
     readonly text: string;
 }
-/** 识别 `/opencode`（或 `/oc`）指令。 */
+/** text 为微信正文；识别 OpenCode 命令和模型确认。 */
 export declare function parse_opencode_command(text: string): OpencodeCommand | undefined;
-/** 微信遥控 opencode 的桥。 */
+/** 微信 OpenCode 桥只持有插件任务引用及模型授权状态。 */
 export declare class OpencodeBridge {
-    private readonly store;
-    private readonly push;
-    private coding_client;
-    private readonly workspace;
+    private coding_client?;
     private readonly tasks;
-    /** 等用户确认"切火山"的挂起任务。 */
     private readonly pending;
-    /** 用户已同意切火山；在 TTL 内有效。 */
     private readonly approvals;
     private readonly chain;
-    /** 绑定状态库、推送回调、server 地址与工作区。 */
-    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>, server_url?: string, workspace?: string, client?: any);
+    private readonly workspace;
+    private readonly store;
+    private readonly push;
+    /** store/push 为状态和投递接口；server_url 保留旧注入签名，服务地址由插件目录解析。 */
+    constructor(store: any, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>, server_url?: string, workspace?: string, client?: CodingPluginClient);
+    /** 无参数；延迟取得插件传输，测试可注入同协议客户端。 */
     private coding;
-    /** 当前是否在有效期内的"已同意切火山"。 */
+    /** user_id 为微信用户；确认用户的火山授权仍在有效期内。 */
     private has_volcengine_approval;
-    /** 处理一条 `/opencode` 指令。 */
+    /** user_id/session_id/command 为微信命令；context_token 为原投递上下文。 */
     handle(user_id: string, session_id: string, command: OpencodeCommand, context_token?: string): Promise<void>;
-    /**
-     * 依次用给定模型尝试任务。
-     * @returns 'ok' 表示成功；'connectivity_failed' 表示全部因连通性失败；'failed' 表示任务本身失败。
-     */
+    /** user_id/session_id/task 为待执行任务；models 只含可自动尝试的模型。 */
     private try_chain;
-    /** 终止当前任务；返回是否真的终止。 */
+    /** user_id 为微信用户；取消插件登记的原任务。 */
     stop(user_id: string): Promise<boolean>;
+    /** user_id 为微信用户；取可跨连接器重启恢复的任务 ID。 */
     private job_for;
-    /**
-     * 执行一次任务：边跑边把有意义的输出行推给用户，结束后给结论。
-     * @returns ok=成功；connectivity=连通性失败（调用方据此降级）；否则是任务本身失败。
-     */
+    /** user_id/session_id/task/model 为本次运行；返回完成与连通故障结论。 */
     private run;
 }
-//# sourceMappingURL=opencodeBridge.d.ts.map

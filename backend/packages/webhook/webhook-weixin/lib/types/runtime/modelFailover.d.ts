@@ -23,17 +23,6 @@
  */
 /** 失活原因。 */
 export type FailoverReason = 'quota' | 'rate_limit' | 'auth' | 'model_missing';
-/**
- * 找到模型配置文件的真实路径。
- *
- * 它在**工作区的 `config/` 子目录**下（`<工作区>/config/modelConfig.json`）。
- * 早先按 `<工作区>/modelConfig.json` 找过——读不到就静默变成空配置，
- * 表现是"故障转移明明配了却说没有候选模型"（2026-09-22 实测踩过）。
- *
- * @param workspace - 工作区目录（连接器里的 PROJECT_CONFIG_DIR）。
- * @returns 存在的那个路径；都不存在返回 undefined。
- */
-export declare function find_model_config(workspace: string): string | undefined;
 /** 一个候选模型。 */
 export interface ModelCandidate {
     readonly provider: string;
@@ -56,27 +45,6 @@ export interface FailoverConfig {
 export declare function classify_llm_failure(message: string): FailoverReason | undefined;
 /** 冷却时间：限流最短、额度类用配置值、鉴权/模型缺失最长。 */
 export declare function cooldown_ms(reason: FailoverReason, config: FailoverConfig): number;
-/** 从 modelConfig.json 的内容解析故障转移配置。 */
-export declare function parse_failover_config(config: {
-    providers?: Record<string, {
-        apiKey?: string;
-        models?: Array<{
-            id?: string;
-        }>;
-    }>;
-    failover?: {
-        enabled?: boolean;
-        order?: Array<{
-            provider?: string;
-            model?: string;
-        }>;
-        cooldownMs?: number;
-    };
-    defaultModel?: {
-        provider?: string;
-        model?: string;
-    };
-}): FailoverConfig;
 /** 下一个候选：从 `current` 之后顺着找，跳过失活的（不回头，避免来回横跳）。 */
 export declare function next_alive_candidate(order: readonly ModelCandidate[], current: ModelCandidate | undefined, is_dead: (candidate: ModelCandidate) => boolean): ModelCandidate | undefined;
 /** 失活记录。 */
@@ -103,4 +71,3 @@ export declare class ModelHealth {
     /** 当前失活的模型（供控制台/诊断展示）。 */
     snapshot(): Array<ModelCandidate & DeadEntry>;
 }
-//# sourceMappingURL=modelFailover.d.ts.map

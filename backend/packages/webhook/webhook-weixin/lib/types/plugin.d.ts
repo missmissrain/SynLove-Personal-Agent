@@ -33,4 +33,3 @@ export interface Config {
 export declare const Config: z<Config>;
 /** 注册微信连接器，并把长轮询与生命周期交给 Cordis effect。 */
 export declare function apply(ctx: Context, config: Config): void;
-//# sourceMappingURL=plugin.d.ts.map
