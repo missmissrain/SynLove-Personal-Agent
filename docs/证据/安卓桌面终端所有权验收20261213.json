@@ -1,0 +1,112 @@
+{
+  "来源仓库": "SynLove-Android-Terminal",
+  "来源提交": "e27df257e444f275c141cf32ce21a772abdcc92c",
+  "来源文件": "docs/桌面终端所有权验收20261213.json",
+  "来源SHA256": "b3527bb0cc34fd4c8d95f9247e00ad763586d55ea2242fd26c97e2b613a433db",
+  "证据": {
+    "日期": "2026-12-13",
+    "分支": "update-20261130",
+    "基线": "1d80d3f",
+    "工作方式": "集中迁移监听意愿和天气调用方、删除GUI旧读写与客户端实例，然后统一测试。",
+    "完成": [
+      "ManualListeningState沿用voice/monitorEnabled，终端服务唯一读写；GUI仅请求HTTP。",
+      "停止、暂挂、恢复有独立协议；明确停止清除意愿，暂挂保持意愿，远端监听来源不被桌面清除。",
+      "桌面删除天气中继实例和销毁逻辑；本机鉴权HTTP交由TerminalService唯一持有请求队列。",
+      "天气队列并发2、等待8、回执64/120秒；请求号UUID避免重启碰撞，损坏配对不静默换地址。",
+      "天气锁与监听锁独立；关闭后不接单，迟到回执不恢复状态；所有HTTP出口保持公共HttpTransport。"
+    ],
+    "JUnit": {
+      "testDebugUnitTest": {
+        "counts": {
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          "com.synlove.androidterminal.AndroidFileTransferTest",
+          "com.synlove.androidterminal.LocalTerminalApiTest",
+          "com.synlove.androidterminal.ManualListeningLifecycleTest",
+          "com.synlove.androidterminal.ManualListeningStateTest",
+          "com.synlove.androidterminal.WeatherServiceClientTest"
+        ]
+      },
+      "testReleaseUnitTest": {
+        "counts": {
+          "tests": 17,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "suites": [
+          "com.synlove.androidterminal.AndroidFileTransferTest",
+          "com.synlove.androidterminal.LocalTerminalApiTest",
+          "com.synlove.androidterminal.ManualListeningLifecycleTest",
+          "com.synlove.androidterminal.ManualListeningStateTest",
+          "com.synlove.androidterminal.WeatherServiceClientTest"
+        ]
+      }
+    },
+    "页面": {
+      "result": "PASS",
+      "checks": [
+        "23动作138张无损差分",
+        "23动作GPU变形与眼嘴混合",
+        "真实清单适配",
+        "惯性滑行与衰减",
+        "中途打断",
+        "拼音搜索",
+        "启动与最近排序",
+        "拖动不误触",
+        "返回层级",
+        "长按设置",
+        "后台暂停",
+        "短视口与旋转恢复",
+        "动态电量与断网",
+        "麦克风明确开关",
+        "天气城市选择与更新",
+        "用户媒体真实解码",
+        "播放器展开与返回"
+      ],
+      "errors": []
+    },
+    "协议审计": {
+      "capabilities": 5,
+      "mappings": 6,
+      "result": "PASS"
+    },
+    "APK": {
+      "versionCode": 66,
+      "versionName": "2.2.28",
+      "buildTag": "synlove-ui-v19",
+      "size": 173319591,
+      "sha256": "e15bdfe3a9faf7166ece677449a87092c51e997c7845c5fecd68f49af8c2f6b8",
+      "built": true,
+      "installed": false
+    },
+    "失败及修复": [
+      "Android测试编译不提供JDK HttpServer；改为标准Socket真实HTTP夹具后通过。",
+      "补充状态机用例需要final语音对象替身；固定同版本Mockito-inline为仅测试依赖后通过，未移除生产final约束。"
+    ],
+    "日志摘要": {
+      "统一Gradle.log": "b1d7a0ff2e778c246051a58422b443379985819694c6d3beacf0e42214f16fb2",
+      "统一Gradle最终.log": "38463ea9185dc330c531f9a41e5db2ea1901c914994980c84383f62e0897bf6f",
+      "状态机统一复验.log": "776f626250c61fdf85d2d505ac2f9010487940182a9b68616522b52a084677d6",
+      "页面回归.log": "5ed98d3149eb050ffd1389c0d98311de2437a69527772959560a067bbfa65ae4"
+    },
+    "备份": "备份/AndroidDesktopOwnershipv1.0",
+    "记账": {
+      "productionJavaNetLines": 143,
+      "分类": "新增本机接口、仓储及验证基础设施单列；不以此宣称整个安卓或Java服务迁移完成。"
+    },
+    "边界": [
+      "测试不使用真实手机、麦克风、位置、配对凭据或公网天气服务。",
+      "只构建候选包，不绕过锁屏、不假称root授权或手机已经升级。",
+      "未修改生产main、服务器生产目录、现役设备或WeGame/联盟。"
+    ],
+    "仍待": [
+      "候选包安装及真实GUI/锁屏/监听/VPS端到端",
+      "完整Java所有权边界、配对与启动管理及媒体资产读取路径继续审查"
+    ]
+  }
+}
