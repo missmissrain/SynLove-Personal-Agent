@@ -17,7 +17,6 @@ from tools.RuntimeTelemetry import RuntimeTelemetry
 
 from maintenance.IterationBranch import IterationBranch
 from maintenance.RepositoryWorkspace import RepositoryWorkspace
-from maintenance.SoftwareCommandResolver import SoftwareCommandResolver
 from skills.store.durableFile import durableFile
 from skills.store.runLock import runLock
 from kernel.security.LogRedactor import LogRedactor
@@ -99,11 +98,12 @@ class NightlyMaintenance:
         checks = row.get("checks", [])
         if not checks:
             raise RuntimeError("仓库没有登记验收命令，不允许自动维护")
-        from pluginService.plugins.coding.CodexExecutor import CodexExecutor
+        from pluginService.client.CodingTaskClient import CodingTaskClient
         try:
             settings = self.config.get("execution", {})
-            result = CodexExecutor(self.root).execute_task(
-                settings, prompt, work, int(settings.get("timeoutSec", row.get("timeoutSec", 900))))
+            result = CodingTaskClient(self.root).execute_task(
+                settings, prompt, work, int(settings.get("timeoutSec", row.get("timeoutSec", 900))),
+                purpose="nightlyMaintenance")
             if result.get("patch"):
                 received = folder / "received.patch"
                 received.write_bytes(result["patch"])
@@ -264,8 +264,9 @@ class NightlyMaintenance:
                                                   ensure_ascii=False))
             if self.config.get("notifyQQ", True):
                 try:
-                    from tools.qq_notify import send_qq_text_message
-                    receipt = send_qq_text_message("夜间维护：" + report["text"])
+                    from kernel.transport.NotificationPublisher import NotificationPublisher
+                    receipt = NotificationPublisher(self.root).push(
+                        "夜间维护：" + report["text"], "nightly-maintenance:" + round_id)
                     self.writer.write_text(run / "qqReceipt.json", json.dumps(receipt, ensure_ascii=False))
                 except Exception as error:
                     self.writer.write_text(self.home / "notificationError.txt", type(error).__name__)

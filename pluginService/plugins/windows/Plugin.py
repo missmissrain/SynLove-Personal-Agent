@@ -6,6 +6,7 @@ url 未显式提供时读取 ServiceCatalog.windows，token 默认空，toolCall
 
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 from kernel.transport.McpHttpClient import McpHttpClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
@@ -25,12 +26,21 @@ class Plugin:
         if data.get("url"):
             self.url = str(data["url"])
         else:
-            catalog_path = self.root / "config" / "serviceConfig.json"
-            catalog = ServiceCatalog(str(catalog_path)) if catalog_path.is_file() else ServiceCatalog(root=self.root)
-            base_url = catalog.get_service("windows")["baseURL"]
+            base_url = ServiceCatalog(root=self.root).get_service("windows")["baseURL"]
             self.url = str(base_url).rstrip("/") + "/mcp"
         self.token = str(data.get("token") or "")
-        self.timeout = float(data.get("toolCallTimeoutMs") or 120000) / 1000.0
+        endpoint = urlsplit(self.url)
+        if (endpoint.scheme not in ("http", "https") or not endpoint.hostname
+                or endpoint.username or endpoint.password or endpoint.query or endpoint.fragment):
+            raise ValueError("Windows MCP 地址无效")
+        if endpoint.scheme == "http" and endpoint.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise ValueError("远程 Windows MCP 必须使用 HTTPS")
+        if data.get("enabled") is True and len(self.token) < 32:
+            raise ValueError("Windows MCP 缺少独立访问凭据")
+        timeout = data.get("toolCallTimeoutMs", 120000)
+        if type(timeout) not in (int, float) or not 1000 <= timeout <= 360000:
+            raise ValueError("Windows MCP 超时无效")
+        self.timeout = float(timeout) / 1000.0
         self.client = None
 
     def capabilities(self):

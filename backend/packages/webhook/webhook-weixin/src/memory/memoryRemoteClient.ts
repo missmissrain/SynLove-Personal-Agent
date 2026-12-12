@@ -11,7 +11,6 @@ import type {
   TimelineEntry,
   TimelineReadFilter,
   TimelineSearchHit,
-  TimelineSummarizer,
 } from './timelineTypes.ts'
 import type {
   GraphPath,
@@ -22,7 +21,6 @@ import type {
 
 import { ServiceRpcClient } from '../../../../../../kernel/transport/ServiceRpcClient.ts'
 import { service_config } from '../../../../../../kernel/registry/ServiceCatalog.ts'
-import { probe } from '../diagnostics/probe.ts'
 
 type Json = Record<string, unknown>
 
@@ -49,6 +47,24 @@ export class MemoryRemoteClient {
   /** target为timeline或graph；仅显式管理操作调用，模型工具不注册该能力。 */
   async clear_memory(target: 'timeline' | 'graph'): Promise<{ target: string; files: number; bytes: number; dir: string }> {
     return await this.rpc.admin('clear', { target }) as unknown as { target: string; files: number; bytes: number; dir: string }
+  }
+
+  /** days 为 1 至 90 天；full_scan 表示完整重扫；请求由记忆插件持久化。 */
+  async request_graph_backfill(days = 30, full_scan = false): Promise<{ id: string; days: number; fullScan: boolean }> {
+    return await this.rpc.admin('graph-backfill-request', { days, fullScan: full_scan }) as unknown as
+      { id: string; days: number; fullScan: boolean }
+  }
+
+  /** 无参数；读取记忆插件持有的待处理回溯请求。 */
+  async graph_backfill_status(): Promise<{ id: string; days: number; fullScan: boolean } | null> {
+    const result = await this.rpc.admin('graph-backfill-status')
+    return result.request as { id: string; days: number; fullScan: boolean } | null
+  }
+
+  /** id 为已完成的回溯请求；只确认同一请求，新的请求保持待处理。 */
+  async acknowledge_graph_backfill(id: string): Promise<boolean> {
+    const result = await this.rpc.admin('graph-backfill-ack', { id })
+    return result.acknowledged === true
   }
 
   /** 追加一条时间线记录；返回是否真的写入。 */
@@ -136,38 +152,6 @@ export class MemoryRemoteClient {
   async update_summary(date: string, summary: string, meta?: Json): Promise<boolean> {
     const result = await this.rpc.call('memory_update_summary', { date, summary, ...meta === undefined ? {} : { meta } })
     return result.updated === true
-  }
-
-  /** 返回已达到空闲阈值、且尚未生成摘要的日期。 */
-  async days_needing_summary(now = Date.now()): Promise<string[]> {
-    const dates = await this.list_days()
-    const failures = (await this.rpc.admin('summary-state')).failures as Record<string, number>
-    const due: string[] = []
-    const idle_ms = Math.max(1, Number(process.env.DSH_TIMELINE_IDLE_HOURS ?? '3')) * 3_600_000
-    for (const item of dates) {
-      if ((failures[item.date] ?? 0) >= 3) continue
-      if (item.last_ts === undefined || now - item.last_ts < idle_ms) continue
-      if ((item.summary_updated_at ?? 0) < item.last_ts) due.push(item.date)
-    }
-    return due
-  }
-
-  /** 调用注入的摘要器并把结果提交给远程记忆服务。 */
-  async summarize_due(summarizer: TimelineSummarizer, now = Date.now()): Promise<string[]> {
-    const updated: string[] = []
-    for (const date of await this.days_needing_summary(now)) {
-      try {
-        const day = await this.read_day(date)
-        const result = await summarizer({ date, timezone: 'Asia/Shanghai', entries: day.entries,
-          ...day.summary === undefined ? {} : { previous_summary: day.summary } })
-        if (!result.text.trim()) throw new Error('摘要正文为空')
-        if (await this.update_summary(date, result.text, { model: result.model ?? '' })) updated.push(date)
-      } catch (error) {
-        await this.rpc.admin('summary-state', { date, failed: true })
-        probe('timeline', 'summary.failed', { date, errorType: error instanceof Error ? error.name : 'unknown' })
-      }
-    }
-    return updated
   }
 
   /** 读取时间线统计。 */

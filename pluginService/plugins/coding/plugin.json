@@ -10,19 +10,43 @@
       "name": "server_codex", "action": "codex", "resultMode": "mcp",
       "description": "在配置的服务端工作区执行Codex；路径属于服务端。",
       "inputSchema": {"type": "object", "properties": {
-        "action": {"type": "string", "enum": ["run", "start", "status", "cancel", "list_sessions", "stats"]},
+        "action": {"type": "string", "enum": ["run", "resume", "start", "status", "cancel", "list_sessions", "recent_completed", "sessions", "messages", "interactive_start", "interactive_status", "interactive_cancel"]},
         "workspace": {"type": "string"}, "prompt": {"type": "string", "maxLength": 100000},
         "jobId": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
-        "sessionId": {"type": "string"}}, "required": ["action"], "additionalProperties": false}
+        "sessionId": {"type": "string"}, "operation": {"type": "string", "enum": ["run", "resume"]},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+        "summaryLimit": {"type": "integer", "minimum": 100, "maximum": 8000},
+        "timeoutSec": {"type": "integer", "minimum": 30, "maximum": 3600}}, "required": ["action"], "additionalProperties": false}
     },
     {
       "name": "server_opencode", "action": "opencode", "resultMode": "mcp",
       "description": "在配置的服务端工作区执行OpenCode或查询会话与统计。",
       "inputSchema": {"type": "object", "properties": {
-        "action": {"type": "string", "enum": ["run", "start", "status", "cancel", "list_sessions", "stats"]},
+        "action": {"type": "string", "enum": ["run", "resume", "start", "status", "cancel", "list_sessions", "stats", "export", "recent_completed", "sessions", "messages", "interactive_start", "interactive_status", "interactive_cancel"]},
         "workspace": {"type": "string"}, "prompt": {"type": "string", "maxLength": 100000},
         "jobId": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
-        "sessionId": {"type": "string"}}, "required": ["action"], "additionalProperties": false}
+        "sessionId": {"type": "string"}, "model": {"type": "string"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100},
+        "summaryLimit": {"type": "integer", "minimum": 100, "maximum": 8000},
+        "operation": {"type": "string", "enum": ["run", "resume"]},
+        "timeoutSec": {"type": "integer", "minimum": 30, "maximum": 3600}}, "required": ["action"], "additionalProperties": false}
+    },
+    {
+      "name": "coding_dispatch", "action": "dispatch", "resultMode": "mcp",
+      "description": "由主动服务提交技能复盘或受管 fork 维护任务，并以附件领取补丁。",
+      "inputSchema": {"type": "object", "properties": {
+        "purpose": {"type": "string", "enum": ["skillReview", "nightlyMaintenance"]},
+        "operation": {"type": "string", "enum": ["start", "status", "result", "cancel"]},
+        "jobId": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+        "prompt": {"type": "string", "minLength": 1, "maxLength": 100000},
+        "settings": {"type": "object", "properties": {
+          "engine": {"type": "string", "enum": ["codex", "opencode"]},
+          "primaryDevice": {"type": "string"}, "fallbackLocal": {"type": "boolean"},
+          "timeoutSec": {"type": "integer", "minimum": 30, "maximum": 3600},
+          "primaryInbox": {"type": "string"}}, "additionalProperties": false},
+        "work": {"type": ["string", "null"]},
+        "timeoutSec": {"type": ["integer", "null"], "minimum": 30, "maximum": 3600}
+      }, "required": ["purpose", "operation", "settings"], "additionalProperties": false}
     }
   ],
   "skills": [{"name": "usage", "path": "skills/Usage.md", "description": "编码工作区、授权与失败处理"}]

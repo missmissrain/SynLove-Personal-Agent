@@ -14,6 +14,7 @@
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -212,8 +213,10 @@ def send_notification(saved, staged):
         return
     text = "技能复盘 · " + "；".join(parts)
     try:
-        from tools.qq_notify import send_qq_text_message
-        send_qq_text_message(text)
+        from kernel.transport.NotificationPublisher import NotificationPublisher
+        key = "skill-review:" + time.strftime("%Y-%m-%d") + ":" + \
+            hashlib.sha256(text.encode("utf-8")).hexdigest()
+        NotificationPublisher(ROOT).push(text, key)
     except Exception as error:  # 通知失败不影响主流程
         print(f"[skill-review] QQ 通知失败：{type(error).__name__}: {error}", flush=True)
 

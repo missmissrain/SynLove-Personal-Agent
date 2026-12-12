@@ -64,6 +64,24 @@ class ModelHubTests(unittest.TestCase):
         result = ModelHub(registry).ensure_service("asr")
         self.assertEqual(result["state"], "unmanaged")
 
+    def test_managed_model_also_uses_independent_manager(self):
+        """managed 模型也只能向独立 ModelHub 请求，不启动业务进程中的旧生命周期。"""
+        self.registry.get_service.side_effect = lambda name: (
+            {"baseURL": "http://127.0.0.1:8810"} if name == "modelhub" else
+            {"baseURL": "http://127.0.0.1:8081", "management": "managed"})
+        gateway = Mock()
+        gateway.load.return_value = {"ok": True, "model": "asr"}
+        with patch.object(self.hub, "manager", return_value=gateway):
+            self.assertTrue(self.hub.ensure_service("asr")["ok"])
+        gateway.load.assert_called_once_with("asr")
+
+    def test_missing_modelhub_registration_fails_explicitly(self):
+        """模型管理地址缺失时直接失败，不能在业务进程补拉本机模型。"""
+        self.registry.get_service.side_effect = lambda name: (
+            {} if name == "modelhub" else {"management": "managed"})
+        with self.assertRaisesRegex(RuntimeError, "modelhub.baseURL"):
+            self.hub.ensure_service("asr")
+
 
 if __name__ == "__main__":
     unittest.main()

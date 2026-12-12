@@ -11,12 +11,13 @@ import base64
 import os
 import queue
 import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 from voice.voicePipeline import VoicePipeline
 from voiceRouting.AudioRouteDelivery import AudioRouteDelivery
 from kernel.transport.HttpRejection import HttpRejection
+from kernel.transport.BoundedHttpServer import BoundedHttpServer
 
 
 class VoiceGateway:
@@ -33,6 +34,12 @@ class VoiceGateway:
         self.token = token if token is not None else os.environ.get("SYNLOVE_VOICE_GATEWAY_TOKEN", "")
         self.activity, self.initiative = activity, initiative
         self.proactive = proactive
+        self.server = None
+
+    def stop(self):
+        """无参数；关闭已启动的语音监听和请求线程，供 Channels 统一停服调用。"""
+        if self.server is not None:
+            self.server.shutdown()
 
     def serve_forever(self):
         """无参数；启动网关并持续处理 /health 与 /v1/voice/turn。"""
@@ -310,5 +317,11 @@ class VoiceGateway:
                 """关闭默认访问日志，避免把音频请求内容写入控制台。"""
                 return
 
-        server = ThreadingHTTPServer((self.host, self.port), Handler)
-        server.serve_forever()
+        server = BoundedHttpServer((self.host, self.port), Handler)
+        server.daemon_threads = True
+        self.server = server
+        try:
+            server.serve_forever()
+        finally:
+            server.server_close()
+            self.server = None

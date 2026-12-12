@@ -76,6 +76,18 @@ class TerminalMusicAdapterTests(unittest.TestCase):
         self.client.request_json.assert_not_called()
         self.assertEqual(self.client.execute_command.call_args.args[0], "registeredSpeaker")
 
+    def test_music_upload_uses_terminal_service(self):
+        """音乐插件只提交已下载文件路径，不解析终端私有配置或整文件上传。"""
+        path = Path(self.temp.name) / "runtime/kugou-downloads/fixture.mp3"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"audio")
+        self.client.request_json.return_value = {"ok": True}
+        remote = self.player._upload_only(path)
+        self.assertIn("SynLoveMedia", remote)
+        call = self.client.request_json.call_args
+        self.assertEqual(call.args[:2], ("POST", "/v1/artifacts"))
+        self.assertEqual(call.args[2]["source"], str(path.resolve()))
+
     def test_queue_navigation_and_refill_preserve_terminal_only_dispatch(self):
         """无参数；上下首和补页仍可用，队列的实际播放入口始终由终端适配器接管。"""
         with patch.object(self.player, "_play_current", side_effect=lambda: self.player.current()):

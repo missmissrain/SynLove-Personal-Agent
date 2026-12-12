@@ -22,16 +22,19 @@ class HarnessPortCatalogTests(unittest.TestCase):
         with patch.object(RestartStack, "ServiceCatalog", catalog):
             self.assertEqual(RestartStack.backend_ports(), (19880, 19881))
 
-    def test_console_watch_reads_core_and_channels(self):
-        """验证控制台看护脚本读取两个目录项。"""
+    def test_console_watch_reads_console_identity(self):
+        """验证控制台窗口看护只认可目录登记服务的身份回执。"""
         from tools import consoleWatch
         catalog = MagicMock()
-        catalog.return_value.get_service.side_effect = lambda name: {
-            "core": {"webURL": "http://127.0.0.1:19882"},
-            "channels": {"weixinAdminURL": "http://127.0.0.1:19883"},
-        }[name]
-        with patch.object(consoleWatch, "ServiceCatalog", catalog):
-            self.assertEqual(consoleWatch.backend_ports(), (19882, 19883))
+        catalog.return_value.health_url.return_value = "http://127.0.0.1:19882/health"
+        client = MagicMock()
+        client.return_value.request_json.return_value = {"ok": True, "service": "console"}
+        with patch.object(consoleWatch, "ServiceCatalog", catalog), patch.object(
+                consoleWatch, "JsonHttpClient", client):
+            self.assertTrue(consoleWatch.console_ready())
+            catalog.return_value.health_url.assert_called_once_with("console")
+            client.return_value.request_json.return_value = {"ok": True, "service": "other"}
+            self.assertFalse(consoleWatch.console_ready())
 
 
 if __name__ == "__main__":

@@ -283,7 +283,7 @@ class FactsChannelTests(unittest.TestCase):
         service_config.write_text(json.dumps(catalog), encoding="utf-8")
         with patch.dict(os.environ, {"SYNLOVE_MODEL_CONFIG_DIR": str(cfg),
                                   "SYNLOVE_SERVICE_CONFIG": str(service_config)}), \
-             patch("services.WeixinCredentials.Path.home", return_value=self.root):
+             patch("channels.WeixinCredentials.Path.home", return_value=self.root):
             gateway = GatewayService(self.root, port=0).start()
             try:
                 deadline = time.monotonic() + 3

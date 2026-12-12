@@ -4,7 +4,7 @@
  */
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { MemoryToolRegistry } from '../memory/MemoryToolRegistry.js';
-import { NotebookStore, shared_notebook } from './NotebookStore.js';
+import { NotebookClient, shared_notebook } from './NotebookClient.js';
 const MAX_CHARS = 4000;
 /** 把时间写成“10-18 19:20”。 */
 function stamp(ts) {
@@ -17,8 +17,8 @@ function stamp(ts) {
 }
 /** 把条目写成可读的一段。 */
 function render_entry(entry, now) {
-    const age = NotebookStore.age_hours(entry, now);
-    const fresh = NotebookStore.fresh(entry, now);
+    const age = NotebookClient.age_hours(entry, now);
+    const fresh = NotebookClient.fresh(entry, now);
     const freshness = fresh ? `还有效，${age} 小时前` : `已过时效，${age} 小时前`;
     const sources = entry.sources.length === 0 ? '' : `\n来源：${entry.sources.join(' ')}`;
     return `[${stamp(entry.created_at)}] ${entry.title}（${freshness}）\n${entry.summary}${sources}`;
@@ -66,10 +66,10 @@ export function register_notebook_tools(agent_ctx, notebook) {
                 const now = Date.now();
                 const limit = Math.max(1, Math.min(20, Number(args.limit ?? 6)));
                 if (typeof args.id === 'string' && args.id.trim() !== '') {
-                    const entry = store.get(args.id.trim());
+                    const entry = await store.get(args.id.trim());
                     return entry === undefined ? { ok: false, text: '记事簿里没有这一条。' } : { ok: true, text: render_entry(entry, now) };
                 }
-                const list = typeof args.query === 'string' && args.query.trim() !== '' ? store.search(args.query, now, limit) : store.recent(14, now, limit);
+                const list = typeof args.query === 'string' && args.query.trim() !== '' ? await store.search(args.query, now, limit) : await store.recent(14, now, limit);
                 if (list.length === 0) return { ok: true, text: '记事簿里最近没有相关记录。' };
                 const text = list.map((entry)=>render_entry(entry, now)).join('\n\n');
                 return { ok: true, text: text.length <= MAX_CHARS ? text : text.slice(0, MAX_CHARS) + '\n…（已截断）' };

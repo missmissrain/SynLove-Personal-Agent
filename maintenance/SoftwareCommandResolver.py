@@ -1,18 +1,19 @@
-"""维护进程的软件定位适配器，复用终端查询而非依赖服务继承的PATH。
+"""功能：通过终端服务查询服务器本机可信 CLI 候选。
 
-参数root为主仓库；config默认config/terminalConnection.json；不安装或升级软件。
+实现：只调用统一 TerminalGateway，不导入设备仓源码或自行读取终端桥接配置。
+注册参数：root 为主项目根；显式 SYNLOVE_<NAME>_BIN 环境覆盖仍可用于隔离工具。
 """
-import importlib.util
-import json
 import os
 from pathlib import Path
+
+from kernel.terminal.TerminalGateway import TerminalGateway
 
 
 class SoftwareCommandResolver:
     """为维护任务提供本机真实CLI路径。"""
 
     def __init__(self, root):
-        """root为生产根目录，用于读取终端仓库位置。"""
+        """root 为项目根；用于装配统一终端指令客户端。"""
         self.root = Path(root)
 
     def resolve_command(self, name):
@@ -20,15 +21,15 @@ class SoftwareCommandResolver:
         configured = os.environ.get("SYNLOVE_" + name.upper() + "_BIN")
         if configured and Path(configured).is_file():
             return str(Path(configured))
-        config = json.loads((self.root / "config/terminalConnection.json").read_text(encoding="utf-8-sig"))
-        repo = (self.root / (config.get("repositoryRoot") or "../terminal-pc")).resolve()
-        if not repo.is_absolute():
-            repo = self.root / repo
-        script = repo / "terminalConnection/software/SoftwareLocator.py"
-        spec = importlib.util.spec_from_file_location("maintenanceSoftwareLocator", script)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        result = module.SoftwareLocator().find_software(name)
+        gateway = TerminalGateway(self.root, timeout=35)
+        health = gateway.client().request_json("GET", "/v1/health")
+        device = health.get("hostDeviceId")
+        if (health.get("protocol") != "synlove-terminal-v1" or
+                not isinstance(device, str) or not device):
+            raise RuntimeError("服务器本机终端身份无效")
+        result = gateway.dispatch(device, "software", {"name": name}, nested=True)
+        if result.get("ok") is not True or not isinstance(result.get("candidates"), list):
+            raise RuntimeError("终端软件查询失败：" + str(result.get("error") or "回执无效"))
         for row in result.get("candidates", []):
             path = Path(row["path"])
             if path.suffix.lower() not in (".exe", ".cmd", ".bat", ""):

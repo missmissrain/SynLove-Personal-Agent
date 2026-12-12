@@ -7,6 +7,7 @@
 import concurrent.futures
 import contextlib
 import importlib
+import importlib.util
 import io
 import json
 import os
@@ -18,16 +19,35 @@ import unittest
 import wave
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "services")]
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ServiceClient import ServiceClient
-from services.LocalServiceLifecycle import LocalServiceLifecycle
 
-whisper = importlib.import_module("whisperService")
-breeze = importlib.import_module("breezeTtsService")
+MODEL_ROOT = Path(os.environ.get("SYNLOVE_MODEL_SERVICE_ROOT") or ROOT.parent / "backend-service").resolve()
+TTS_SERVICE = MODEL_ROOT / "synlove-tts" / "services"
+ASR_SERVICE = MODEL_ROOT / "synlove-asr" / "services"
+sys.path[:0] = [str(TTS_SERVICE), str(ASR_SERVICE), str(MODEL_ROOT)]
+_repo_fixture = tempfile.TemporaryDirectory()
+(Path(_repo_fixture.name) / "models").mkdir()
+
+
+def load_audio_service(name, path):
+    """name 为隔离模块名，path 为 Models 仓源码；加载真实服务端协议供假模型验证。"""
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("模型服务源码不可用：" + str(path))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+whisper = load_audio_service("synlove_asr_service", ASR_SERVICE / "whisperService.py")
+with patch.dict(os.environ, {"BREEZE_REPO": _repo_fixture.name}):
+    breeze = load_audio_service("synlove_tts_service", TTS_SERVICE / "breezeTtsService.py")
 
 
 @contextlib.contextmanager
@@ -58,8 +78,14 @@ def server_fixture(module, token="test-only-key"):
             stack.enter_context(patch.dict(os.environ, {key_env: token}))
             stack.enter_context(patch.object(module, "transcribe" if module is whisper else "speak",
                                              fake_transcribe if module is whisper else fake_speak))
+            residency = SimpleNamespace(request_slot=contextlib.nullcontext,
+                                        coordinator=SimpleNamespace(idle_seconds=600))
+            stack.enter_context(patch.object(module.Handler, "residency", residency, create=True))
             if module is breeze:
-                stack.enter_context(patch.dict(module._state, {"exit_after_request": False}))
+                diagnostics = SimpleNamespace(write_event=lambda *args, **kwargs: None,
+                                              record_request=lambda *args, **kwargs: None)
+                stack.enter_context(patch.dict(module._state, {"exit_after_request": False,
+                                                                "diagnostics": diagnostics}))
                 stack.enter_context(patch.object(module, "free_vram_mb", lambda: 0))
             server = ThreadingHTTPServer(("127.0.0.1", 0), module.Handler)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -143,31 +169,6 @@ class ServiceBoundaryTest(unittest.TestCase):
                     list(pool.map(reject_request, range(32)))
             self.assertEqual(calls, [])
             self.assertTrue(ServiceClient(cfg).synthesize("正常请求")[0])
-
-    def test_external_never_spawn(self):
-        """外部服务离线也不能补拉本机进程。"""
-        with patch("subprocess.Popen") as spawn:
-            for name in ("tts", "asr"):
-                LocalServiceLifecycle(name, {"management": "external"}).ensure_service()
-            spawn.assert_not_called()
-
-    def test_managed_custom_port_reuses_healthy_service(self):
-        """本机自定义端口已有健康服务时，不重复启动。"""
-        with server_fixture(whisper) as (cfg, _, _):
-            cfg["management"] = "managed"
-            with patch("subprocess.Popen") as spawn:
-                LocalServiceLifecycle("asr", cfg).ensure_service()
-                spawn.assert_not_called()
-
-    def test_managed_unhealthy_port_does_not_spawn_duplicate(self):
-        """端口已被无效服务占用时立即报告，不能重复拉起另一个消费者。"""
-        with server_fixture(whisper) as (cfg, _, _):
-            cfg["management"] = "managed"
-            cfg["apiKeyEnv"] = "TEST_UNHEALTHY_KEY"
-            with patch.dict(os.environ, {"TEST_UNHEALTHY_KEY": "wrong"}), patch("subprocess.Popen") as spawn:
-                with self.assertRaisesRegex(RuntimeError, "端口已监听"):
-                    LocalServiceLifecycle("asr", cfg).ensure_service()
-                spawn.assert_not_called()
 
     def test_response_size_limit(self):
         """完整响应超出调用方上限时明确失败。"""
@@ -329,15 +330,31 @@ class ServiceBoundaryTest(unittest.TestCase):
                     if safe:
                         target.unlink(missing_ok=True)
 
-    def test_launcher_external_never_spawn_or_wait_gpu(self):
-        """真实启动器函数在外部模式不探测 GPU、不补拉模型。"""
+    def test_launcher_external_never_requests_modelhub(self):
+        """外部 LLM 由部署平台管理，启动器不请求加载模型。"""
         import start_stack
         with patch.dict(os.environ, {"SYNLOVE_LLM_BASE_URL": "https://example.invalid/v1"}):
-            with patch.object(start_stack, "wait_for_gpu_free") as gpu, patch("subprocess.Popen") as spawn:
+            with patch.object(start_stack, "ModelHubGateway") as gateway:
                 env = {}
                 self.assertEqual(start_stack.ensure_gemma_server(env), "external")
-                gpu.assert_not_called()
-                spawn.assert_not_called()
+                gateway.assert_not_called()
+
+    def test_launcher_managed_loads_registered_gemma(self):
+        """托管 LLM 通过 ModelHub 加载登记模型，失败时保留具体错误。"""
+        import start_stack
+        catalog = Mock()
+        catalog.get_service.side_effect = lambda name: (
+            {"management": "managed"} if name == "llm" else
+            {"baseURL": "http://127.0.0.1:8810"})
+        gateway = Mock()
+        gateway.load.return_value = {"ok": True, "model": "llm-gemma"}
+        with patch.object(start_stack, "service_catalog", return_value=catalog), \
+                patch.object(start_stack, "ModelHubGateway", return_value=gateway):
+            self.assertEqual(start_stack.ensure_gemma_server({}), "modelhub_ready")
+            gateway.load.assert_called_once_with("llm-gemma")
+            gateway.load.return_value = {"ok": False, "error": "模型启动超时"}
+            with self.assertRaisesRegex(RuntimeError, "模型启动超时"):
+                start_stack.ensure_gemma_server({})
 
     def test_guard_does_not_restart_for_external(self):
         """外部服务由部署平台管理，本机巡检不重启整个系统。"""

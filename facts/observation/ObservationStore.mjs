@@ -6,7 +6,10 @@
 import { open, readdir, mkdir } from 'node:fs/promises'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import { NodeSqlDatabase } from '../../kernel/storage/NodeSqlDatabase.mjs'
+import transport from '../../kernel/transport/NodeHttpClient.cjs'
+
+const { NodeHttpClient } = transport
 
 const ID = /^[a-f0-9]{32}$/
 const SPAN = /^[a-f0-9]{16}$/
@@ -56,7 +59,7 @@ export class ObservationStore {
     await mkdir(this.runtime, { recursive: true })
     // mkdir await 后再次检查，避免并发首个请求重复打开连接。
     if (this.db) return this.db
-    this.db = new DatabaseSync(join(this.runtime, 'observations.sqlite'))
+    this.db = NodeSqlDatabase.open(join(this.runtime, 'observations.sqlite'))
     this.db.exec(`
       PRAGMA journal_mode=WAL;
       PRAGMA busy_timeout=1000;
@@ -117,7 +120,7 @@ export class ObservationStore {
       const cursor = db.prepare('SELECT value FROM meta WHERE key=?').get(cursorKey)?.value ?? ''
       const url = new URL(`${base.href.replace(/\/$/, '')}/observations`)
       url.searchParams.set('after', cursor)
-      const response = await fetch(url, {
+      const response = await NodeHttpClient.request(url, {
         headers: { Authorization: `Bearer ${key}` }, redirect: 'error',
         signal: AbortSignal.timeout(Math.max(500, Math.min(Number(cfg.timeoutMs) || 2500, 10_000))),
       })
@@ -230,7 +233,7 @@ export class ObservationStore {
       if (item) records.push(item)
     }
     if (this.events && existsSync(this.events)) {
-      const events = new DatabaseSync(this.events, { readOnly: true, timeout: 1000 })
+      const events = NodeSqlDatabase.open(this.events, { readOnly: true, timeout: 1000 })
       try {
         if (events.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='observation'").get()) {
           const seen = new Set(records.map(row => row.eventId).filter(Boolean))

@@ -121,7 +121,7 @@ class StackGuardian:
     def pause(self, reason, duration_ms, persist=True):
         """reason 为暂停原因、duration_ms 为时长；persist 决定是否写共享停机标记。"""
         with self.lock:
-            if not isinstance(reason, str) or not reason or not 0 < duration_ms <= 86400000:
+            if not isinstance(reason, str) or not reason or not 0 < duration_ms <= 315360000000:
                 raise ValueError("守护暂停参数无效")
             self.state["paused_reason"] = reason[:120]
             self.state["consecutive_fails"] = 0
@@ -252,6 +252,7 @@ class StackGuardian:
         scripts = {"start": ("start_stack.py", ["--skip-login"]),
                    "restart": ("tools/RestartStack.py", ["--detach"]),
                    "stop": ("tools/stop_stack.py", []),
+                   "quit": ("tools/stop_stack.py", ["--pause-seconds", "315360000", "--with-business"]),
                    "recover": ("start_stack.py", [])}
         if action not in scripts:
             raise ValueError("未知整栈操作")
@@ -281,6 +282,8 @@ class StackGuardian:
                     self.pause("手动重启", 300000, persist=True)
                 elif action == "stop":
                     self.pause("手动停止", 86400000, persist=True)
+                elif action == "quit":
+                    self.pause("用户选择完整退出 SynLove", 315360000000, persist=True)
                 child = self.manager.spawn(ProcessSpec("stack-manual-" + action,
                     [os.sys.executable, str(target), *args], cwd=self.root,
                     env={**os.environ, "PYTHONUTF8": "1"},
@@ -297,7 +300,7 @@ class StackGuardian:
                 self.state["last_restart_at"] = now
                 self.state["restart_history"] = history + [now]
                 self.state["last_restart_result"] = "语义恢复已提交"
-            elif action != "stop":
+            elif action not in ("stop", "quit"):
                 self.last_start_request_at = now
             self._log("整栈管理命令已提交：" + action + " " + str(reason)[:120])
             return {"ok": True, "note": "已提交" + action + "，等待服务健康确认", "pid": child.pid}

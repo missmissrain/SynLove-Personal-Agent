@@ -30,14 +30,15 @@ class DeviceStateProbe:
     def sample(self, device, kind, now, params=None, timeout=5.0):
         """device为设备ID、kind为命令类型；发送一次命令并等待结果，返回结果字典或空字典。"""
         try:
-            key = self.terminal.enqueue(device, kind, params, expiresAt=now + 30)
+            gateway = getattr(self.terminal, "gateway", self.terminal)
+            key = gateway.enqueue(device, kind, params, expiresAt=now + 30)
         except (AttributeError, OSError, RuntimeError, ValueError) as error:
             self.errors[(device, kind)] = {"at": now, "error": type(error).__name__}
             return {}
         deadline = now + timeout
         while time.time() < deadline:
             try:
-                item = self.terminal.command_result(key) or {}
+                item = gateway.command_result(key) or {}
             except (AttributeError, OSError, RuntimeError, ValueError) as error:
                 self.errors[(device, kind)] = {"at": now, "error": type(error).__name__}
                 return {}

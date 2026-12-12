@@ -27,7 +27,7 @@ class ScreenInitiativeTests(unittest.TestCase):
 
     def test_observation_and_probe_share_terminal_http(self):
         """无参数；通过回环 HTTP 验证两条真实调用链各派单一次，并按原 ID 获取回执。"""
-        from terminalConnection.client.TerminalApiClient import TerminalApiClient
+        from kernel.terminal.TerminalApiClient import TerminalApiClient
         posted = []
 
         class Handler(BaseHTTPRequestHandler):
@@ -56,7 +56,7 @@ class ScreenInitiativeTests(unittest.TestCase):
             try:
                 client = TerminalApiClient({"adminURL": f"http://127.0.0.1:{server.server_port}",
                                             "adminToken": "fixture"})
-                terminal = ScreenTerminal(Path(folder), {"terminalRoot": ".", "devices": ["pc"]},
+                terminal = ScreenTerminal(Path(folder), {"devices": ["pc"]},
                                           client=client)
                 with patch("screenInitiative.screenTerminal.facts_client") as facts:
                     facts.return_value.devices.return_value = {"devices": [{"id": "pc", "online": True}]}

@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from kernel.storage.ArtifactStore import ArtifactStore
 from pluginService.plugins.video.Plugin import Plugin
 
 
@@ -25,13 +26,19 @@ class VideoPluginTests(unittest.TestCase):
             good, outside = allowed / "report.md", Path(root) / "outside.md"
             outside.write_text("# 外部", encoding="utf-8")
             fake = Mock(report_dir=allowed)
-            plugin = Plugin(root, fake)
-            args = {"pathOrUrl": "input.mp4", "frames": 2}
+            files = ArtifactStore(Path(root) / "artifacts")
+            input_path = Path(root) / "input.mp4"
+            input_path.write_bytes(b"fixture-video")
+            key = files.publish(input_path, root)
+            plugin = Plugin(root, fake, {"artifactStore": files})
+            args = {"pathOrUrl": "artifact:" + key, "frames": 2}
             for path in (good, outside):
                 fake.run.return_value = (path, "摘要")
                 with self.assertRaisesRegex(RuntimeError, "报表"):
                     plugin.handle("digest", args)
             good.write_text("# 报表", encoding="utf-8")
             fake.run.return_value = (good, "摘要")
-            self.assertEqual(str(good.resolve()), plugin.handle("digest", args)["reportPath"])
-            fake.run.assert_called_with("input.mp4", frames=2, language=None)
+            result = plugin.handle("digest", args)
+            self.assertEqual(result["artifacts"][0]["name"], "report.zip")
+            self.assertTrue(files.resolve(result["artifacts"][0]["id"]).is_file())
+            fake.run.assert_called_with(str(files.resolve(key)), frames=2, language=None)

@@ -71,8 +71,8 @@
 ## 文件流的三层
 
 ```
-调度层  maintenance/CodexDispatcher.py     选设备、算摘要、重试与续传
-传输层  fileTransfer/StreamFileClient.py   WS 帧、偏移写、commit 校验
+调度层  terminalService/TerminalArtifacts.py  选设备、算摘要、重试与续传
+传输层  terminalService/fileTransfer/StreamFileClient.py  WS 帧、偏移写、commit 校验
 语义层  StreamFileExecutor / AndroidFileTransfer  路径白名单、暂存、原子替换
 ```
 

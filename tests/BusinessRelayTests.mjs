@@ -1,44 +1,50 @@
 /**
- * 真实业务HTTP、Hub、出站节点、Python客户端端到端测试。参数由环境提供现有解释器和Relay代码根。
- * 全部配置和数据库使用系统临时目录，模型与平台网络均不调用。
+ * 功能：验证 Hub、Node、统一插件 HTTP 与 Python 客户端的真实远端闭环。
+ * 实现：临时附件目录与随机回环端口；只发现工具、传文件和触发预期错误。
+ * 注册参数：SYNLOVE_TEST_BACKEND_ROOT、SYNLOVE_TEST_RELAY_ROOT、SYNLOVE_TEST_PYTHON 可覆盖测试依赖。
  */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
-import { mkdtempSync, cpSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
-import { BusinessEndpoint } from '../console/dashboard/BusinessEndpoint.mjs'
-import { ServiceProbe } from '../console/dashboard/ServiceProbe.mjs'
 
 class BusinessRelayTests {
-  /** 无参数；只解析既有仓库、依赖路径，临时目录保留供失败排查。 */
+  /** 无参数；解析仓库、临时目录和已配置解释器。 */
   constructor() {
     this.agent = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-    this.backend = process.env.SYNLOVE_TEST_BACKEND_ROOT || resolve(this.agent, '../SynLove-Backend-Service')
-    this.temp = mkdtempSync(join(tmpdir(), 'SynLoveBusiness-'))
+    this.backend = process.env.SYNLOVE_TEST_BACKEND_ROOT || resolve(this.agent, '../backend-service')
+    this.relay = process.env.SYNLOVE_TEST_RELAY_ROOT || resolve(this.agent, '../relay')
+    this.python = process.env.SYNLOVE_TEST_PYTHON || 'D:/py39/python.exe'
+    this.temp = mkdtempSync(join(tmpdir(), 'SynLovePluginRelay-'))
+    this.token = 'isolated-plugin-relay-key'
     this.children = []
-    this.token = 'isolated-test-token'
-    this.python = process.env.SYNLOVE_TEST_PYTHON || join(this.agent, '.venv/Scripts/python.exe')
   }
 
-  /** command/args/cwd为固定测试程序；异步收集有界输出，失败不会阻塞HTTP事件循环。 */
-  run_command(command, args, cwd, env = {}) {
-    return new Promise((done, reject) => {
-      const child = spawn(command, args, { cwd, windowsHide: true,
-        env: { ...process.env, ...env, PYTHONUTF8: '1' } })
-      let out = '', err = ''
-      child.stdout.on('data', data => { out = (out + data).slice(-100000) })
-      child.stderr.on('data', data => { err = (err + data).slice(-100000) })
-      child.on('error', reject)
-      child.on('exit', code => code === 0 ? done(out) : reject(Error(err + out)))
-    })
+  /** fn 为异步就绪条件，timeout 为毫秒；超时保留真实错误。 */
+  async wait_until(fn, timeout = 12000) {
+    const deadline = Date.now() + timeout
+    while (Date.now() < deadline) {
+      if (await Promise.resolve().then(fn).catch(error => { this.lastError = String(error); return false })) return
+      await delay(100)
+    }
+    throw new Error(`等待隔离服务超时：${this.lastError || '未返回错误'}`)
   }
 
-  /** 无参数；通过操作系统领取临时端口，用于真实服务子进程。 */
+  /** command/args/env 为固定子进程参数；返回进程与有界输出读取。 */
+  run_process(command, args, env = {}) {
+    const child = spawn(command, args, { cwd: this.agent, windowsHide: true,
+      env: { ...process.env, ...env, PYTHONUTF8: '1' }, stdio: ['ignore', 'pipe', 'pipe'] })
+    child.stderr.on('data', data => { this.lastError = String(data).slice(-3000) })
+    this.children.push(child)
+    return child
+  }
+
+  /** 无参数；占用并释放回环随机端口，交给 Python 插件服务。 */
   async free_port() {
     const server = createServer()
     await new Promise(done => server.listen(0, '127.0.0.1', done))
@@ -47,215 +53,124 @@ class BusinessRelayTests {
     return port
   }
 
-  /** fn为异步条件，timeout为毫秒；等待真实协议，不以启动命令成功为通过。 */
-  async wait_until(fn, timeout = 10000) {
-    const deadline = Date.now() + timeout
-    while (Date.now() < deadline) {
-      try { if (await fn()) return } catch {}
-      await delay(100)
-    }
-    throw Error('等待协议超时')
-  }
-
-  /** 无参数；验证四能力目录、鉴权、附件、幂等、通知回传和故障变灰。 */
+  /** 无参数；经真实 Hub/Node 测两项插件权限、附件、断线和关闭路由。 */
   async run_tests() {
     const require = createRequire(import.meta.url)
-    const relay = process.env.SYNLOVE_TEST_RELAY_ROOT || resolve(this.agent, '../../消息中转')
-    const { hubServer } = require(join(relay, 'dist/hub/hubServer.js'))
-    const { load_hub_config } = require(join(relay, 'dist/common/configLoader.js'))
-    const { logger } = require(join(relay, 'dist/common/logger.js'))
+    const { hubServer } = require(join(this.relay, 'dist/hub/hubServer.js'))
+    const { load_hub_config } = require(join(this.relay, 'dist/common/configLoader.js'))
+    const { logger } = require(join(this.relay, 'dist/common/logger.js'))
     const { nodeAgent } = require(join(this.backend, 'relayNode/dist/nodes/nodeAgent.js'))
     const { build_runner_from_config } = require(join(this.backend, 'relayNode/dist/nodes/localClients.js'))
-    const root = join(this.temp, 'businessRuntime')
-    cpSync(join(this.backend, 'businessRuntime'), root, { recursive: true,
-      filter: file => !file.includes('__pycache__') && !file.includes(join('businessRuntime', 'runtime')) &&
-        !file.endsWith('serviceConfig.json') && !file.endsWith('newsDigest.json') && !file.endsWith('videoDigest.json') })
-    const names = { scheduler: 'reminders', crawlerCenter: 'digest', webCollection: 'crawler', video: 'video' }
-    const services = {}
-    this.modelStub = createServer((req, res) => {
-      req.resume()
-      req.on('end', () => {
-        res.statusCode = 200
-        if (req.url === '/test-rss') {
-          res.setHeader('Content-Type', 'application/xml')
-          return res.end('<rss><channel><item><title>隔离新闻测试</title><link>https://example.invalid/news/1</link><pubDate>2026-11-02</pubDate></item></channel></rss>')
-        }
-        res.setHeader('Content-Type', 'application/json')
-        res.end(JSON.stringify(req.url === '/v1/models' ? { data: [{ id: 'fake-gemma' }] } :
-          req.url === '/healthz' ? { ok: true } :
-          { choices: [{ message: { content: '隔离新闻摘要：这是一条测试新闻。' } }] }))
-      })
-    })
-    await new Promise(done => this.modelStub.listen(0, '127.0.0.1', done))
-    const stubBase = `http://127.0.0.1:${this.modelStub.address().port}`
-    for (const name of Object.values(names)) {
-      const port = await this.free_port()
-      services[name] = { baseURL: `http://127.0.0.1:${port}/v1`, management: 'managed',
-        apiKeyEnv: 'SYNLOVE_TEST_BUSINESS_KEY', timeoutSeconds: 30, background: false }
-    }
-    const factsPort = await this.free_port()
-    const channelsPort = await this.free_port()
-    services.facts = { baseURL: `http://127.0.0.1:${factsPort}/v1`, management: 'external',
-      timeoutSeconds: 30, apiKeyEnv: 'SYNLOVE_TEST_BUSINESS_KEY',
-      notificationDatabasePath: join(root, 'runtime/notifications.sqlite') }
-    services.channels = { baseURL: `http://127.0.0.1:${channelsPort}/v1`, management: 'external',
-      timeoutSeconds: 30, apiKeyEnv: 'SYNLOVE_TEST_BUSINESS_KEY' }
-    services.llm = { baseURL: stubBase + '/v1', management: 'external', model: 'fake-gemma', timeoutSeconds: 10 }
-    services.rsshub = { baseURL: stubBase, management: 'external', timeoutSeconds: 10 }
-    mkdirSync(join(root, 'newsDigest/config'), { recursive: true })
-    writeFileSync(join(root, 'newsDigest/config/newsDigest.json'), JSON.stringify({
-      sources: [{ name: '测试RSS', type: 'rsshub', path: '/test-rss', limit: 10 }],
-      interest: '隔离测试', hot: { enabled: false }, push: { enabled: true },
-    }))
-    const cfgFile = join(root, 'config/serviceConfig.json')
-    writeFileSync(cfgFile, JSON.stringify({ version: 1, services }))
-    const env = { ...process.env, SYNLOVE_SERVICE_CONFIG: cfgFile,
-      SYNLOVE_TEST_BUSINESS_KEY: this.token, PYTHONUTF8: '1',
-      PYTHONPATH: [this.agent, process.env.PYTHONPATH].filter(Boolean).join(delimiter) }
-    const plans = JSON.parse(await this.run_command(this.python, ['-X', 'utf8', '-c',
-      'import json,sys;from BackendSupervisor import BackendSupervisor;print(json.dumps(BackendSupervisor(sys.argv[1]).commands(),default=str))', cfgFile], root, env))
-    for (const name of Object.values(names)) {
-      const [command, cwd] = plans[name]
-      const child = spawn(command[0], command.slice(1),
-        { cwd, env, windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
-      child.stderr.on('data', data => { this.lastError = String(data) })
-      this.children.push(child)
-      await this.wait_until(async () => {
-        if (child.exitCode !== null) throw Error(this.lastError)
-        return (await fetch(services[name].baseURL + '/health',
-          { headers: { Authorization: 'Bearer ' + this.token } })).ok
-      })
-    }
-    // Facts独占通知库；后台生产者经Channels HTTP写入，不直接打开此文件。
-    const facts = services.facts
-    const factsScript = 'import json,sys;from pathlib import Path;' +
-      'from facts.FactsService import FactsService;from facts.notifications.NotificationApi import NotificationApi;' +
-      'root=Path(sys.argv[1]);cfg=json.loads(sys.argv[2]);' +
-      'FactsService(root,port=int(sys.argv[3]),notifications=NotificationApi(root,cfg)).serve_forever()'
-    const factsChild = spawn(this.python, ['-c', factsScript, root, JSON.stringify(facts), String(factsPort)],
-      { cwd: this.agent, env: { ...env, PYTHONPATH: [this.backend, process.env.PYTHONPATH].filter(Boolean).join(delimiter) },
-        windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
-    factsChild.stderr.on('data', data => { this.lastError = String(data) })
-    this.children.push(factsChild)
+    const port = await this.free_port()
+    const program = [
+      'import sys',
+      'from pathlib import Path',
+      'from types import SimpleNamespace',
+      'from functools import partial',
+      'from http.server import ThreadingHTTPServer',
+      'from pluginService.service.PluginServiceApp import PluginServiceApp',
+      'from pluginService.service.PluginHttpHandler import PluginHttpHandler',
+      'from kernel.storage.ArtifactStore import ArtifactStore',
+      'from pluginService.service.mcp.PluginMcp import PluginMcp',
+      'root=Path(sys.argv[1]); data=Path(sys.argv[2]); port=int(sys.argv[3]); token=sys.argv[4]',
+      'files=ArtifactStore(data/"files")',
+      'app=PluginServiceApp(root/"pluginService", data_roots={"video":data,"crawler":data}, data_configs={"video":{"artifactStore":files}})',
+      'service=SimpleNamespace(token=token,app=app,mcp=PluginMcp(app),files=files,server=None)',
+      'server=ThreadingHTTPServer(("127.0.0.1",port),partial(PluginHttpHandler,service=service))',
+      'service.server=server;server.serve_forever()',
+    ].join('\n')
+    this.plugin = this.run_process(this.python, ['-X', 'utf8', '-c', program,
+      this.agent, this.temp, String(port), this.token],
+      { PYTHONPATH: [this.agent, process.env.PYTHONPATH].filter(Boolean).join(delimiter) })
     await this.wait_until(async () => {
-      if (factsChild.exitCode !== null) throw Error(this.lastError)
+      if (this.plugin.exitCode !== null) throw new Error(this.lastError || '插件进程退出')
+      return (await fetch(`http://127.0.0.1:${port}/health`)).ok
+    })
+    const factsPort = await this.free_port()
+    const factsProgram = [
+      'import sys',
+      'from pathlib import Path',
+      'from facts.FactsService import FactsService',
+      'from facts.notifications.NotificationApi import NotificationApi',
+      'root=Path(sys.argv[1]);port=int(sys.argv[2])',
+      'FactsService(root,port=port,notifications=NotificationApi(root,{})).serve_forever()',
+    ].join('\n')
+    this.facts = this.run_process(this.python, ['-X', 'utf8', '-c', factsProgram,
+      this.temp, String(factsPort)], { PYTHONPATH: [this.agent, this.backend,
+        process.env.PYTHONPATH].filter(Boolean).join(delimiter) })
+    await this.wait_until(async () => {
+      if (this.facts.exitCode !== null) throw new Error(this.lastError || '事实进程退出')
       return (await fetch(`http://127.0.0.1:${factsPort}/health`)).ok
     })
-    const channelScript = 'import json,sys;from pathlib import Path;from channels.GatewayService import GatewayService;' +
-      'GatewayService(Path(sys.argv[1]),port=int(sys.argv[2]),notification_config=json.loads(sys.argv[3])).serve_forever()'
-    const channelsChild = spawn(this.python, ['-c', channelScript, root, String(channelsPort), JSON.stringify(services.channels)],
-      { cwd: this.agent, env: { ...env, PYTHONPATH: [this.agent, this.backend, process.env.PYTHONPATH].filter(Boolean).join(delimiter) },
-        windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
-    channelsChild.stderr.on('data', data => { this.lastError = String(data) })
-    this.children.push(channelsChild)
-    await this.wait_until(async () => (await fetch(`http://127.0.0.1:${channelsPort}/health`)).ok)
-    const log = new logger('isolated-business', { level: 'error' })
-    this.hub = new hubServer({ ...load_hub_config(null), host: '127.0.0.1', token: this.token,
-      taskTimeoutSeconds: 20, maxAttempts: 1, logFile: '' }, log)
-    const { port } = await this.hub.start(0)
-    const baseURL = `http://127.0.0.1:${port}/v1`
-    process.env.SYNLOVE_TEST_BUSINESS_KEY = this.token
-    const nodeCfg = { nodeId: 'isolated-business', name: 'isolated', token: this.token,
-      hubUrl: `ws://127.0.0.1:${port}/ws/node`, heartbeatSeconds: 1,
+    const log = new logger('isolated-plugin-relay', { level: 'error' })
+    this.hub = new hubServer({ ...load_hub_config(null), host: '127.0.0.1',
+      token: this.token, taskTimeoutSeconds: 20, maxAttempts: 1, logFile: '' }, log)
+    const hubPort = (await this.hub.start(0)).port
+    const baseURL = `http://127.0.0.1:${hubPort}/v1`
+    const capabilities = ['video', 'webCollection', 'facts']
+    const workers = Object.fromEntries(capabilities.map(name => [name, {
+      mode: name === 'facts' ? 'synlove-business' : 'synlove-plugin',
+      baseUrl: `http://127.0.0.1:${name === 'facts' ? factsPort : port}`,
+      apiKeyEnv: 'SYNLOVE_TEST_PLUGIN_RELAY_KEY', timeoutMs: 10000,
+    }]))
+    process.env.SYNLOVE_TEST_PLUGIN_RELAY_KEY = this.token
+    const cfg = { nodeId: 'isolated-plugin-node', name: 'isolated', token: this.token,
+      hubUrl: `ws://127.0.0.1:${hubPort}/ws/node`, heartbeatSeconds: 1,
       reconnectMinMs: 100, reconnectMaxMs: 300, logFile: '',
-      capabilities: [...Object.keys(names), 'facts'].map(name => ({ name, priority: 1, concurrency: 8 })),
-      workers: { ...Object.fromEntries(Object.entries(names).map(([cap, name]) => [cap,
-        { mode: 'synlove-business', baseUrl: services[name].baseURL.replace('/v1', ''),
-          apiKeyEnv: 'SYNLOVE_TEST_BUSINESS_KEY', timeoutMs: 5000 }])),
-        facts: { mode: 'synlove-business', baseUrl: facts.baseURL.replace('/v1', ''),
-          apiKeyEnv: 'SYNLOVE_TEST_BUSINESS_KEY', timeoutMs: 5000 } } }
-    this.node = new nodeAgent(nodeCfg, build_runner_from_config(nodeCfg, log).runner, log)
+      capabilities: capabilities.map(name => ({ name, priority: 1, concurrency: 3 })), workers }
+    this.node = new nodeAgent(cfg, build_runner_from_config(cfg, log).runner, log)
     this.node.start()
-    await this.wait_until(async () => (await (await fetch(baseURL + '/capabilities',
-      { headers: { Authorization: 'Bearer ' + this.token } })).json()).capabilities.length === 5)
-    const config = { baseURL, transport: 'relay', relayCapability: 'scheduler',
-      management: 'external', timeoutSeconds: 30, apiKeyEnv: 'SYNLOVE_TEST_BUSINESS_KEY' }
-    const probe = new ServiceProbe()
-    assert.equal((await probe.probe_service('reminders', config)).available, true)
-    assert.equal((await probe.probe_service('reminders', config)).location, 'remote')
-    const remoteCfg = join(this.temp, 'client.json')
-    writeFileSync(remoteCfg, JSON.stringify(config))
+    await this.wait_until(async () => {
+      const catalog = await (await fetch(baseURL + '/capabilities',
+        { headers: { Authorization: 'Bearer ' + this.token } })).json()
+      const ready = capabilities.every(name => catalog.capabilities.some(row => row.name === name && row.nodes > 0))
+      if (!ready) this.lastError = JSON.stringify({ catalog, node: this.node.status() })
+      return ready
+    })
+    const source = join(this.temp, 'clip.mp4')
+    writeFileSync(source, Buffer.from('isolated relay media'))
+    const clientFile = join(this.temp, 'client.json')
+    writeFileSync(clientFile, JSON.stringify({ baseURL, transport: 'relay', relayCapability: 'video',
+      serviceProtocol: 'plugin', management: 'external', apiKeyEnv: 'SYNLOVE_TEST_PLUGIN_RELAY_KEY',
+      timeoutSeconds: 20 }))
     const script = [
-      'import json,sys,concurrent.futures',
+      'import json,sys',
       'from pathlib import Path',
       'from kernel.transport.ServiceTransport import ServiceTransport',
       'cfg=json.loads(Path(sys.argv[1]).read_text())',
-      't=ServiceTransport(cfg)',
-      'm={"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"remind_add","arguments":{"text":"隔离测试提醒","inSeconds":60}}}',
-      'r=t.call(m,request_id="same_request"); assert not r["result"].get("isError"),r',
-      'r=t.call(m,request_id="same_request"); assert not r["result"].get("isError"),r',
-      's=json.loads(t.request("GET","/snapshot")); assert s["total"]==1,s',
-      'p=Path(sys.argv[1]).with_suffix(".txt");p.write_bytes(b"isolated upload test")',
-      'key=t.upload(p); assert t.download(key)==p.read_bytes()',
-      'm["params"]["arguments"]["text"]="different"; failed=False',
-      'try:t.call(m,request_id="same_request")',
-      'except RuntimeError:failed=True',
-      'assert failed,"same ID different input accepted"',
-      'print(json.dumps({"idempotent":True,"upload":True,"download":True,"conflictRejected":True}))',
+      'video=ServiceTransport(cfg)',
+      'listing=video.call({"jsonrpc":"2.0","id":1,"method":"tools/list"})',
+      'assert {row["name"] for row in listing["result"]["tools"]}=={"video_digest","video_download"},listing',
+      'key=video.upload(sys.argv[2]);assert video.download(key)==Path(sys.argv[2]).read_bytes()',
+      'cross=video.call({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"crawler_fetch","arguments":{"url":"https://example.com"}}})',
+      'assert "error" in cross,cross',
+      'cfg["relayCapability"]="webCollection";crawler=ServiceTransport(cfg)',
+      'listing=crawler.call({"jsonrpc":"2.0","id":3,"method":"tools/list"})',
+      'names={row["name"] for row in listing["result"]["tools"]}',
+      'assert "crawler_fetch" in names and "video_digest" not in names,names',
+      'cfg["relayCapability"]="facts";cfg.pop("serviceProtocol")',
+      'from facts.NotificationClient import NotificationClient',
+      'facts=NotificationClient(config=cfg)',
+      'ident=facts.enqueue("隔离通知","relay-notice-one")',
+      'assert facts.enqueue("隔离通知","relay-notice-one")==ident',
+      'assert any(row["id"]==ident for row in facts.pending())',
+      'assert facts.acknowledge(ident)["acknowledged"] is True',
+      'assert not facts.pending()',
+      'print(json.dumps({"upload":True,"download":True,"scope":True,"facts":True}))',
     ].join('\n')
-    const result = await this.run_command(this.python, ['-c', script, remoteCfg], this.agent)
-    assert.equal(JSON.parse(result.trim()).upload, true)
-    const newsConfig = join(this.temp, 'newsClient.json')
-    assert.equal((await fetch(services.digest.baseURL + '/notifications',
-      { headers: { Authorization: 'Bearer ' + this.token } })).status, 404)
-    writeFileSync(newsConfig, JSON.stringify({ ...config, relayCapability: 'crawlerCenter' }))
-    const newsScript = 'import json,sys;from pathlib import Path;from kernel.transport.ServiceTransport import ServiceTransport;' +
-      't=ServiceTransport(json.loads(Path(sys.argv[1]).read_text()));' +
-      'm={"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"digest_run","arguments":{}}};' +
-      'a=t.call(m,request_id="news-one");assert not a["result"].get("isError"),a;' +
-      'b=t.call(m,request_id="news-two");assert not b["result"].get("isError"),b;' +
-      'print("news-pipeline-pass")'
-    assert((await this.run_command(this.python, ['-c', newsScript, newsConfig], this.agent)).includes('news-pipeline-pass'))
-    assert.equal((await probe.probe_service('digest', { ...config, relayCapability: 'crawlerCenter' })).available, true)
-    // 生成一条真正落库的后台通知，经Hub拉回本机，随后进入既有QQ队列（发送函数用假实现）。
-    await this.run_command(this.python, ['-c',
-      'from channels.NotificationPublisher import NotificationPublisher;' +
-      'NotificationPublisher().push("隔离后台完成结果","test-job-1")'], root, env)
-    const local = join(this.temp, 'personal')
-    mkdirSync(join(local, 'newsDigest/config'), { recursive: true })
-    writeFileSync(join(local, 'newsDigest/config/newsDigest.json'),
-      JSON.stringify({ push: { userOpenid: 'isolated-user' } }))
-    const fullConfig = join(this.temp, 'fullClient.json')
-    writeFileSync(fullConfig, JSON.stringify({ version: 1, services: {
-      reminders: config, digest: { ...config, relayCapability: 'crawlerCenter' },
-      facts: { ...config, relayCapability: 'facts' },
-    } }))
-    const home = join(local, 'runtime/dsh')
-    const pullScript = 'from pathlib import Path;from channels.NotificationPuller import NotificationPuller;' +
-      'import json,sys;print(json.dumps(NotificationPuller(Path(sys.argv[1])).pull_results()))'
-    const pulled = JSON.parse((await this.run_command(this.python, ['-c', pullScript, local], this.agent,
-      { SYNLOVE_SERVICE_CONFIG: fullConfig, DSH_HOME: home })).trim())
-    assert.equal(pulled.accepted, 2)
-    const inbox = join(home, 'backendNotifications')
-    const name = readdirSync(inbox).find(name => name.endsWith('.json'))
-    const notice = readFileSync(join(inbox, name))
-    const { BackendNotifications } = await import('../backend/packages/webhook/webhook-qq/lib/types/BackendNotifications.js')
-    const { start_qq_facts } = await import('./QqFactsFixture.mjs')
-    const fixture = await start_qq_facts(home, this.python)
-    try {
-      let sent = 0
-      const sender = async () => { sent++; return { ok: true, mode: 'active' } }
-      const queue = fixture.outbox(sender)
-      await new BackendNotifications(home, row => queue.enqueue_reply(row)).receive_results()
-      await queue.drain_queue()
-      assert.equal(sent, 2)
-      // 模拟确认前重启并重新收到同一结果，持久回执阻止重复发送。
-      writeFileSync(join(inbox, name), notice)
-      const restored = fixture.outbox(sender)
-      await new BackendNotifications(home, row => restored.enqueue_reply(row)).receive_results()
-      await restored.drain_queue()
-      assert.equal(sent, 2)
-    } finally { await fixture.close() }
-    assert.equal(JSON.parse((await this.run_command(this.python, ['-c', pullScript, local], this.agent,
-      { SYNLOVE_SERVICE_CONFIG: fullConfig, DSH_HOME: home })).trim()).accepted, 0)
-    const read = new BusinessEndpoint(config, fetch, this.token)
-    const snapshots = await Promise.all(Array.from({ length: 16 }, () => read.read_status('/snapshot')))
-    assert(snapshots.every(row => row.total === 1))
-    const healthBad = await probe.probe_service('video', { ...config, relayCapability: 'video' })
-    assert.equal(healthBad.available, false)
-    const unsafe = await fetch(baseURL + '/tasks', { method: 'POST',
-      headers: { Authorization: 'Bearer ' + this.token, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ capability: 'scheduler', input: { method: 'POST', path: '/v1/shutdown' } }) })
+    const result = await new Promise((done, reject) => {
+      const child = this.run_process(this.python, ['-X', 'utf8', '-c', script, clientFile, source],
+        { PYTHONPATH: [this.agent, process.env.PYTHONPATH].filter(Boolean).join(delimiter) })
+      let out = '', err = ''
+      child.stdout.on('data', data => { out = (out + data).slice(-10000) })
+      child.stderr.on('data', data => { err = (err + data).slice(-10000) })
+      child.on('error', reject)
+      child.on('exit', code => code === 0 ? done(out) : reject(new Error(err + out)))
+    })
+    assert.deepEqual(JSON.parse(result.trim()), { upload: true, download: true, scope: true, facts: true })
+    const unsafe = await fetch(baseURL + '/tasks', { method: 'POST', headers: {
+      Authorization: 'Bearer ' + this.token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ capability: 'video', input: { method: 'POST', path: '/shutdown' } }) })
     const task = await unsafe.json()
     await this.wait_until(async () => {
       const view = await (await fetch(baseURL + '/tasks/' + task.id,
@@ -264,24 +179,17 @@ class BusinessRelayTests {
     })
     this.node.simulate_drop()
     await this.wait_until(() => this.node.connected())
-    assert.equal((await read.read_status('/health')).ok, true)
-    this.children[0].kill()
-    await this.wait_until(() => this.children[0].exitCode !== null || this.children[0].signalCode !== null)
-    assert.equal((await probe.probe_service('reminders', config)).available, false)
     console.log(JSON.stringify({ passed: true, checks: [
-      '四业务与Facts能力注册', '远端真实健康与远程灯色', '相同请求仅一个提醒', '冲突ID拒绝',
-      'Python经Hub上传和下载字节一致', '16并发快照', '依赖缺失灰灯',
-      '拒绝远程关闭接口', '出站节点断线重连', '上游死亡灰灯',
-      '后台经Channels到Facts持久入队并经Hub拉取确认', '本机QQ队列接收与重启收据去重',
-      'RSS采集与Gemma摘要及通知流水线（假模型）', '新闻二次采集不重复通知'], temp: this.temp }))
+      '统一插件工具范围', 'Python经Hub附件上传下载', '跨插件调用拒绝',
+      'Facts持久通知入队、幂等与确认', '拒绝远程关闭', '节点断线重连' ], temp: this.temp }))
   }
 
-  /** 无参数；只关闭当前测试持有的节点、Hub与子进程，不接触生产端口。 */
+  /** 无参数；只关闭本测试持有的节点、Hub 和子进程。 */
   async close_resources() {
     this.node?.stop()
     for (const child of this.children) child.kill()
     await this.hub?.stop()
-    if (this.modelStub) await new Promise(done => this.modelStub.close(done))
+    delete process.env.SYNLOVE_TEST_PLUGIN_RELAY_KEY
   }
 }
 

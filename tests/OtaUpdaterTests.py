@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from services.OtaUpdater import OtaUpdater
+from terminalService.OtaUpdater import OtaUpdater
 
 
 class OtaUpdaterTests(unittest.TestCase):

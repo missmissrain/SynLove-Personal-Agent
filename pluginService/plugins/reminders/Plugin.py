@@ -22,6 +22,8 @@ class Plugin:
         path = Path(path)
         self.repo = repo or ReminderRepository(path if path.is_absolute() else root / path)
         self.clock = clock or time.time
+        self.config = config or {}
+        self.root = root
 
     def capabilities(self):
         """无参数；返回插件提供的能力名。"""
@@ -33,6 +35,10 @@ class Plugin:
 
     def handle(self, action, payload):
         """action 为应用动作；payload 为参数；内部迁移桥动作不注册为 MCP 工具。"""
+        if action == "tick":
+            from pluginService.plugins.reminders.ReminderTick import ReminderTick
+            return {"fired": ReminderTick(self.root, plugin=self,
+                                           config_path=self.config.get("businessConfigPath")).fire_due()}
         if action == "snapshot":
             return self.repo.snapshot()
         if action == "pending":

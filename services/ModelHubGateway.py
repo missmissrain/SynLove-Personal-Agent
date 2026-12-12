@@ -36,6 +36,10 @@ class ModelHubGateway:
         """无参数；从 Models 服务读取脱敏模型目录和默认模型。"""
         return self.client.request_json("GET", "/v1/config/models", limit=256 * 1024)
 
+    def harness_bootstrap(self):
+        """无参数；只供本机 Core 启动时读取 provider 定义及托管凭据。"""
+        return self.client.request_json("GET", "/v1/config/harness-bootstrap", limit=512 * 1024)
+
     def set_default(self, provider, model):
         """provider/model 为已登记模型标识；请求 Models 服务验证并保存默认模型。"""
         return self.client.request_json("POST", "/v1/config/default",
@@ -45,16 +49,23 @@ class ModelHubGateway:
         """无参数；读取已登记的默认候选与故障转移顺序，不返回密钥。"""
         return self.client.request_json("GET", "/v1/config/failover", limit=64 * 1024)
 
-    def infer(self, provider, model, prompt, text, raw=None):
-        """provider/model 为已登记候选；prompt/text/raw 为提示词、文本及可选 JPEG。"""
+    def infer(self, provider, model, prompt, text, raw=None, max_tokens=None):
+        """provider/model 为已登记候选；prompt/text/raw 为输入，max_tokens 为可选输出上限。"""
         body = {"provider": provider, "model": model, "prompt": prompt, "text": text}
         if raw is not None:
             body["imageBase64"] = base64.b64encode(raw).decode("ascii")
+        if max_tokens is not None:
+            if type(max_tokens) is not int or not 1 <= max_tokens <= 32768:
+                raise ValueError("模型输出预算无效")
+            body["maxTokens"] = max_tokens
         return self.client.request_json("POST", "/v1/config/infer", body,
-                                        timeout=70, limit=1024 * 1024)
+                                        timeout=300 if max_tokens is not None else 70,
+                                        limit=1024 * 1024)
 
-    def infer_candidates(self, prompt, text, raw=None, before_request=None, validate=None):
-        """prompt/text/raw 为推理输入；before_request 控制逐次预算，validate 校验结果并参与回退。"""
+    def infer_candidates(self, prompt, text, raw=None, before_request=None, validate=None, max_tokens=None):
+        """prompt/text/raw 为输入；before_request 控制预算，validate 校验输出，max_tokens 限制生成。"""
+        if max_tokens is not None and (type(max_tokens) is not int or not 1 <= max_tokens <= 32768):
+            raise ValueError("模型输出预算无效")
         config = self.failover()
         rows = [config.get("default") or {}]
         if config.get("enabled"):
@@ -71,7 +82,8 @@ class ModelHubGateway:
             if before_request is not None and not before_request():
                 break
             try:
-                value = self.infer(name, model, prompt, text, raw)["text"]
+                options = {"max_tokens": max_tokens} if max_tokens is not None else {}
+                value = self.infer(name, model, prompt, text, raw, **options)["text"]
                 if not isinstance(value, str) or not value.strip():
                     raise ValueError("模型返回空文本")
                 return {"value": validate(value) if validate else value,
@@ -86,7 +98,7 @@ class ModelHubGateway:
     def load(self, model):
         """model 为已登记模型名；请求 ModelHub 按登记表加载或确认懒加载。"""
         return self.client.request_json("POST", "/v1/gpu/load", {"model": str(model)},
-                                        timeout=30, limit=256 * 1024)
+                                        timeout=90, limit=256 * 1024)
 
     def unload(self, model):
         """model 为已登记模型名；请求安全卸载，不终止未知进程。"""

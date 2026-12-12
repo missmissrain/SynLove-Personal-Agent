@@ -60,7 +60,7 @@ class TerminalProbe:
             temp = os.path.join(tempfile.gettempdir(), "verify-transfer.txt")
             io.open(temp, "wb").write(payload)
             target = inbox.rstrip("/") + "/verify-transfer.txt"
-            from files.TerminalArtifacts import TerminalArtifacts
+            from terminalService.TerminalArtifacts import TerminalArtifacts
             TerminalArtifacts(self.root).upload_file(TIANXUAN, temp, target)
             windows_path = target.replace("/", "\\")
             reply = self._call(TIANXUAN, {"type": "cmd", "params": {

@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
-from kernel.transport.HttpJson import JsonHttpClient, query_path
+from kernel.transport.HttpJson import JsonHttpClient, query_path, split_url
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -34,8 +34,13 @@ class KugouApi:
     def __init__(self, root, config):
         """root：项目根目录；config：kugou.json 的内容。"""
         self.root = Path(root)
-        self.base = str(config.get("apiBase") or "http://127.0.0.1:3001").rstrip("/")
-        self.port = int(config.get("apiPort") or 3001)
+        self.base = str(config.get("apiBase") or "").rstrip("/")
+        address = split_url(self.base)
+        if address.scheme not in ("http", "https") or not address.hostname or not address.port:
+            raise ValueError("酷狗音乐 apiBase 必须登记协议、主机和端口")
+        self.port = int(config.get("apiPort") or address.port)
+        if self.port != address.port:
+            raise ValueError("酷狗音乐 apiPort 与 apiBase 端口不一致")
         self.host = str(config.get("apiHost") or "127.0.0.1")
         self.api_dir = self.root / str(config.get("apiDir") or "plugins/music/kugou/KuGouMusicApi")
         self.log_file = self.root / str(config.get("logFile") or "runtime/kugou-api.log")

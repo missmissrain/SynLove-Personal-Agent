@@ -7,6 +7,7 @@
 import io
 import logging
 import json
+import os
 import socket
 import threading
 import time
@@ -70,7 +71,7 @@ class ServiceWatchdog:
             for item in self.services:
                 value = dict(self.state[item["name"]])
                 value.update({"name": item["name"], "target": self._target(item),
-                              "restartable": bool(item.get("task")),
+                              "restartable": bool(item.get("task") or item.get("restart")),
                               "task": item.get("task", ""), "note": item.get("note", "")})
                 value.pop("restartHistory", None)
                 items.append(value)
@@ -126,6 +127,18 @@ class ServiceWatchdog:
         url = str(item.get("url") or "").strip()
         if url:
             try:
+                if item.get("restart") == "terminal":
+                    value = JsonHttpClient(timeout=self.timeout).request_json("GET", url)
+                    if (value.get("ok") is not True or value.get("service") != "terminal"
+                            or value.get("protocol") != 1 or value.get("owner") != "terminalService"):
+                        return False, "终端健康身份不匹配"
+                    return True, ""
+                if item.get("restart") == "console":
+                    value = JsonHttpClient(timeout=self.timeout).request_json("GET", url)
+                    if (value.get("ok") is not True or value.get("service") != "console"
+                            or value.get("protocol") != 1):
+                        return False, "控制台健康身份不匹配"
+                    return True, ""
                 JsonHttpClient(token=ServiceCredential.resolve_key(item) or None, timeout=self.timeout,
                                tls_context=ServiceTls.create_context(item)).request_bytes("GET", url, safe_errors=True)
                 return True, ""
@@ -147,7 +160,8 @@ class ServiceWatchdog:
         """item 为服务配置、now 为当前秒；按冷却与频率上限拉起计划任务，返回是否已触发。"""
         name = item["name"]
         task = str(item.get("task") or "").strip()
-        if not task:
+        restart = item.get("restart") in ("terminal", "console")
+        if not (task or restart) or (self.root / "runtime/guardian.pause").exists():
             return False
         with self._lock:
             value = self.state[name]
@@ -163,15 +177,31 @@ class ServiceWatchdog:
             value["restartHistory"] = history
             value["lastRestartAt"] = now
             value["restarts"] = int(value["restarts"]) + 1
-        done = self.process.run(["schtasks", "/run", "/tn", task], timeout=30)
-        if done.returncode != 0:
-            detail = done.stderr.decode("gbk", "replace").strip()[:80]
+        if restart:
+            try:
+                from services.StartupServices import StartupServices
+                if name == "terminal":
+                    value = StartupServices(self.root).start_terminal_service(dict(os.environ), self.catalog)
+                else:
+                    from microServices.ServiceManager import ServiceManager
+                    value = StartupServices(self.root).start_console_service(ServiceManager(self.root, self.catalog))
+                state = value.get("state", "unknown") if isinstance(value, dict) else "ready"
+                self._log("拉起 %s 状态=%s" % (name, state))
+                return True
+            except Exception as error:
+                detail = type(error).__name__
+        else:
+            done = self.process.run(["schtasks", "/run", "/tn", task], timeout=30)
+            if done.returncode == 0:
+                self._log("拉起 %s 任务=%s" % (name, task))
+                return True
+            detail = done.stderr.decode("gbk", "replace").strip()[:80] or str(done.returncode)
+        if detail:
             with self._lock:
-                self.state[name]["lastError"] = "拉起失败：%s" % (detail or done.returncode)
-            self._log("拉起失败 %s 任务=%s %s" % (name, task, detail))
+                self.state[name]["lastError"] = "拉起失败：%s" % detail
+            self._log("拉起失败 %s %s" % (name, detail))
             return False
-        self._log("拉起 %s 任务=%s" % (name, task))
-        return True
+        return False
 
     def _target(self, item):
         """item 为服务配置；返回人类可读的探测目标。"""

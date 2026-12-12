@@ -4,19 +4,16 @@
  * 只绑 127.0.0.1，不对外网开放；零第三方依赖（Node 内置模块）。
  * 提供服务状态、模型选择、功能开关、日志、用量、调用链和质量趋势的数据。
  *
- * - 模型默认值 → config/modelConfig.json 的 defaultModel
- * - **密钥**（apiKey / 微信 token / TTS 凭据）→ config/secrets.json（与模型定义分开存放）
- * - 需要重启才生效的开关 → config/console.env（start_stack.py 会读它注入环境）
+ * - 模型默认值和后台访问密钥 → Models 服务 HTTP
+ * - 需要重启才生效的开关 → Core HTTP（Core 保存，start_stack.py 启动时注入）
  * - 思考强度由 Core 保存；通知开关由 Facts 保存
  * - 观测查询及评分 → Facts HTTP
  * 用法：node console/server.mjs [端口]，默认 3082。
  */
 
 import { createServer } from 'node:http'
-import {
-  copyFileSync, existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync,
-} from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, resolve, relative, isAbsolute, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { StackGuardianClient } from './StackGuardianClient.mjs'
 import { ObservationRoutes } from './observation/ObservationRoutes.mjs'
@@ -30,15 +27,15 @@ import { TerminalConnectionRoutes as RemoteConnectionRoutes } from './remote/Ter
 import { RelayTrust } from '../kernel/transport/RelayTrust.mjs'
 import { SelfIterationStore } from './SelfIterationStore.mjs'
 import { ServiceCatalogProjection } from './ServiceCatalogProjection.mjs'
+import transport from '../kernel/transport/NodeHttpClient.cjs'
+
+const { NodeHttpClient } = transport
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const PROJECT = resolve(HERE, '..')
 const HARNESS = join(PROJECT, 'backend')
 const RUNTIME = join(PROJECT, 'runtime')
-const CONFIG = join(PROJECT, 'config')
 const self_iteration = new SelfIterationStore(() => dashboard.endpoint('proactive'))
-const BACKEND_SERVICE_CONFIG = join(CONFIG, 'backendService.json')
-const SERVICE_CATALOG_CONFIG = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
 const service_catalog = new ServiceCatalogProjection(PROJECT)
 
 /** 读取 Core Harness 地址，不维护第二份固定端口登记。 */
@@ -47,7 +44,7 @@ const weixin_admin_url = () => process.env.DSH_WEIXIN_INJECT_URL
   ?? (process.env.DSH_WEIXIN_INJECT_PORT ? `http://127.0.0.1:${process.env.DSH_WEIXIN_INJECT_PORT}` : null)
   ?? service_catalog.url('channels', 'weixinAdminURL')
 RelayTrust.configure_trust(PROJECT)
-const service_proxy = new ServiceProxy(PROJECT)
+const service_proxy = new ServiceProxy(PROJECT, process.env, service_catalog)
 const DSH_HOME = process.env.DSH_HOME ?? join(RUNTIME, 'dsh')
 const PORT = Number(process.argv[2] ?? process.env.CONSOLE_PORT ?? '3082')
 const facts_base = () => dashboard.endpoint('facts').cfg.baseURL.slice(0, -3)
@@ -55,19 +52,20 @@ const facts_endpoint = {
   /** method/path 为 Facts 只读请求；不暴露任意上游地址。 */
   async request_json(method, path) {
     if (method !== 'GET' || !['/v1/facts/devices', '/v1/facts/channels/connections'].includes(path)) throw new Error('非法 Facts 请求')
-    const response = await fetch(facts_base() + path, { method, redirect: 'error', signal: AbortSignal.timeout(2500) })
+    const response = await NodeHttpClient.request(facts_base() + path, { method, redirect: 'error', signal: AbortSignal.timeout(2500) })
     if (!response.ok) throw new Error(`Facts HTTP ${response.status}`)
     return response.json()
   },
 }
-const remote_connections = new RemoteConnectionStore({ project: PROJECT, facts: facts_endpoint })
+const remote_connections = new RemoteConnectionStore({ facts: facts_endpoint,
+  core: () => dashboard.endpoint('core') })
 const remote_routes = new RemoteConnectionRoutes(remote_connections, PORT)
 const remote_heartbeat = new RemoteConnectionHeartbeat(remote_connections)
-const serviceReadiness = new ServiceReadiness({ modelhub: service_catalog.url('modelhub', 'baseURL') })
+const serviceReadiness = new ServiceReadiness()
 const observation_routes = new ObservationRoutes({
   /** method/path/body 为固定浏览器路由转换后的 Facts 请求。 */
   async request(method, path, body) {
-    const response = await fetch(facts_base() + path, {
+    const response = await NodeHttpClient.request(facts_base() + path, {
       method, redirect: 'error', signal: AbortSignal.timeout(25000),
       ...(body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     })
@@ -79,8 +77,31 @@ const dashboard = new DashboardStore({
   facts: facts_endpoint,
 })
 
+/** 无参数；启动监听前从 Core 取得权威服务目录，失败时拒绝以旧快照继续服务。 */
+async function load_service_directory() {
+  const value = await dashboard.endpoint('core').client.request('GET', '/core/service-directory')
+  service_catalog.update(value)
+  dashboard.set_directory(value)
+  serviceReadiness.modelhub = service_catalog.url('modelhub', 'baseURL')
+  serviceReadiness.cache.clear()
+}
+
+/** 无参数；为正式启动与隔离 HTTP 夹具装配同一 Core 引导及权威目录。 */
+export async function initialize_console() {
+  dashboard.set_directory({ services: { core: service_catalog.service('core') } })
+  await load_service_directory()
+}
+
+/** 无参数；后台访问凭据只由本机 Models 服务读取，浏览器响应不得包含 apiKey。 */
+async function fetch_backend_credential() {
+  const value = await dashboard.endpoint('modelhub').client.request('GET', '/v1/config/backend-credential')
+  if (value?.ok !== true || typeof value.apiKey !== 'string' || typeof value.hasApiKey !== 'boolean')
+    throw new Error('Models 后台凭据回执无效')
+  return value
+}
+
 /** 面板里展示的端口 → 说明 + **真实探活用的 URL**。 */
-const PORTS = [
+const ports = () => [
   { name: 'harness（Agent 本体）', probe: new URL('/', core_web_url()).toString() },
   { name: '调试注入口', probe: new URL('/', weixin_admin_url()).toString() },
 ]
@@ -96,7 +117,7 @@ const PORTS = [
  */
 async function probe_http(url, timeout_ms = 2500) {
   try {
-    const response = await fetch(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(timeout_ms) })
+    const response = await NodeHttpClient.request(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(timeout_ms) })
     return { up: true, detail: `HTTP ${response.status}` }
   } catch (error) {
     const reason = error?.cause?.code ?? error?.name ?? String(error)
@@ -106,13 +127,12 @@ async function probe_http(url, timeout_ms = 2500) {
 
 /** 从统一注册表生成服务卡片；只读配置，远程探活不触发本机启动。 */
 async function probe_model_services() {
-  const file = process.env.SYNLOVE_SERVICE_CONFIG ?? join(CONFIG, 'serviceConfig.json')
-  const registry = read_json(file, null)
-  if (!registry || registry.version !== 1) {
-    return [{ name: '模型服务配置', up: false, detail: 'serviceConfig.json 缺失或无效' }]
-  }
-  const probe = new ServiceProbe({ readiness: serviceReadiness, secret: () => read_secrets().backendService?.apiKey || '' })
-  return Promise.all(Object.entries(registry.services)
+  const registry = await dashboard.endpoint('core').client.request('GET', '/core/service-directory')
+  if (registry.service !== 'core' || registry.protocol !== 1 || registry.ok !== true)
+    throw new Error('Core 服务目录协议无效')
+  const credential = await fetch_backend_credential()
+  const probe = new ServiceProbe({ readiness: serviceReadiness, secret: () => credential.apiKey })
+  return Promise.all(Object.entries(registry.services ?? {})
     .filter(([name]) => !['memory', 'reminders', 'digest'].includes(name))
     .map(([name, cfg]) => probe.probe_service(name, cfg)))
 }
@@ -139,7 +159,7 @@ async function probe_plugin(plugin, name, readyDetail, unavailableDetail, cache 
   return status
 }
 
-/** 需要重启才生效、由控制台管理的开关（写进 config/console.env）。 */
+/** 需要重启才生效的开关，仅保留浏览器展示文案；值由 Core 管理。 */
 const ENV_TOGGLES = [
   {
     key: 'DSH_TIMELINE_ENABLED', label: '长期记忆（时间线）', kind: 'bool', default: '1',
@@ -202,54 +222,43 @@ const ENV_TOGGLES = [
   },
 ]
 
-const console_env_path = join(CONFIG, 'console.env')
-
 // ── 工具 ────────────────────────────────────────────────────────────────────
-
-function read_json(path, fallback) {
-  try {
-    return JSON.parse(readFileSync(path, 'utf8'))
-  } catch {
-    return fallback
-  }
-}
 
 /** 读取公共后台服务配置；只包含地址和探测参数，不保存密钥。 */
 export function read_backend_service_config(saved = null, directory = null) {
   const fallback = { version: 1, mode: 'local', host: '127.0.0.1', scanRadius: 12, resolved: {} }
-  const value = saved ?? read_json(BACKEND_SERVICE_CONFIG, fallback)
-  const catalog = directory ?? read_json(SERVICE_CATALOG_CONFIG, { version: 1, services: {} })
-  const labels = { tts: 'TTS', asr: 'ASR', llm: 'LLM', video: '视频理解', crawler: '网页收集' }
+  const value = saved ?? fallback
+  const catalog = directory ?? { version: 1, services: {} }
+  const labels = { tts: 'TTS', asr: 'ASR', llm: 'LLM' }
   const services = Object.fromEntries(Object.entries(labels).map(([name, label]) => {
     const service = catalog.services?.[name] ?? {}
     const parsed = (() => { try { return new URL(service.baseURL ?? '') } catch { return null } })()
     const defaultPort = Number(service.port ?? parsed?.port ?? 0)
-    const relayCapability = { video: 'video', crawler: 'webCollection' }[name]
     return [name, { label, defaultPort, healthPath: service.healthPath ?? '/health',
-      ...(relayCapability ? { relayCapability } : {}) }]
+    }]
   }))
-  if (value.services?.llm?.transport === 'relay') {
-    for (const name of ['video', 'crawler']) {
-      const spec = services[name]
-      spec.transport = 'relay'
-      spec.defaultPort = services.llm.defaultPort
-    }
-  }
   return {
     ...fallback, ...value,
     // 业务端口、管理方式和传输地址只从 ServiceCatalog 投影；backendService.json 只保留UI偏好。
     services: { ...services, ...Object.fromEntries(
       Object.entries(value.services ?? {}).filter(([name]) =>
-        !['reminders', 'digest'].includes(name) &&
+        !['reminders', 'digest', 'video', 'crawler'].includes(name) &&
         !Object.prototype.hasOwnProperty.call(services, name))) },
     resolved: Object.fromEntries(Object.entries(value.resolved ?? {}).filter(([name]) =>
-      !['reminders', 'digest'].includes(name))),
+      !['reminders', 'digest', 'video', 'crawler'].includes(name))),
   }
 }
 
+/** 从 Core HTTP 读取连接偏好与公开服务目录；控制台不读配置文件。 */
+async function fetch_backend_service_config() {
+  const value = await dashboard.endpoint('core').client.request('GET', '/core/backend-preference')
+  if (value?.ok !== true || typeof value.config !== 'object') throw new Error('Core 后台连接配置回执无效')
+  return read_backend_service_config(value.config, value.directory)
+}
+
 /** 校验并保存公共后台服务配置；密钥、会话和个人数据不得进入该文件。 */
-function save_backend_service_config(body) {
-  const current = read_backend_service_config()
+async function save_backend_service_config(body) {
+  const current = await fetch_backend_service_config()
   const mode = body?.mode === 'remote' ? 'remote' : 'local'
   const host = String(body?.host ?? current.host ?? '127.0.0.1').trim()
   if (!/^[a-zA-Z0-9.:[\]-]+$/.test(host)) throw new Error('后台服务器地址格式不正确')
@@ -258,22 +267,21 @@ function save_backend_service_config(body) {
   if (!['http', 'https'].includes(protocol)) throw new Error('服务协议须为 HTTP 或 HTTPS')
   const services = { ...current.services }
   if (body.apiKey !== undefined && (typeof body.apiKey !== 'string' || body.apiKey.length > 4096 || /[\r\n]/.test(body.apiKey))) throw new Error('访问密钥格式不正确')
-  if (body.apiKey || body.clearApiKey === true) write_secrets(secrets => {
-    secrets.backendService = { ...secrets.backendService, apiKey: body.clearApiKey === true ? '' : body.apiKey }
-    return secrets
-  })
+  if (body.apiKey || body.clearApiKey === true)
+    await dashboard.endpoint('modelhub').client.request('POST', '/v1/config/backend-credential',
+      body.clearApiKey === true ? { clearApiKey: true } : { apiKey: body.apiKey })
   const changed = mode !== current.mode || host !== current.host || protocol !== (current.protocol ?? 'http')
   const next = { ...current, mode, host, protocol, services,
     resolved: changed ? {} : current.resolved, scanRadius: Number.isFinite(radius) ? Math.floor(radius) : 12 }
-  writeFileSync(BACKEND_SERVICE_CONFIG, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
-  return { ok: true, config: next, hasApiKey: Boolean(read_secrets().backendService?.apiKey), restartRequired: changed }
+  await dashboard.endpoint('core').client.request('POST', '/core/backend-preference', next)
+  return { ok: true, config: next, hasApiKey: (await fetch_backend_credential()).hasApiKey, restartRequired: changed }
 }
 
 /** mode/host/results/specs/protocol 为健康查验结果；endpoint 为 Core 地址；只经 Core HTTP 更新目录。 */
 export async function apply_backend_endpoints(mode, host, results, specs = {}, protocol = 'http', endpoint = service_proxy.url) {
   const headers = { 'Content-Type': 'application/json' }
   if (service_proxy.key) headers.Authorization = `Bearer ${service_proxy.key}`
-  const response = await fetch(`${endpoint}/core/service-endpoints`, {
+  const response = await NodeHttpClient.request(`${endpoint}/core/service-endpoints`, {
     method: 'POST', headers, redirect: 'error', signal: AbortSignal.timeout(5000),
     body: JSON.stringify({ mode, host, protocol, results: results.map(row => ({
       name: row.name, available: row.available, port: row.port,
@@ -323,46 +331,25 @@ async function probe_backend_service(name, spec, host, radius, protocol = 'http'
 
 /** 探测全部公共后台服务；成功端口写回配置，供下一次启动和服务卡片复用。 */
 async function probe_backend_services(body = {}) {
-  const current = read_backend_service_config()
+  const current = await fetch_backend_service_config()
   const mode = body.mode === 'remote' ? 'remote' : (body.mode === 'local' ? 'local' : current.mode)
   const host = String(body.host ?? current.host ?? '127.0.0.1').trim()
   const radius = Math.max(1, Math.min(64, Number(body.scanRadius ?? current.scanRadius ?? 12)))
   if (!/^[a-zA-Z0-9.:[\]-]+$/.test(host)) throw new Error('后台服务器地址格式不正确')
   const protocol = mode === 'local' ? 'http' : (current.protocol ?? 'http')
-  const apiKey = mode === 'remote' ? read_secrets().backendService?.apiKey || '' : ''
+  const credential = await fetch_backend_credential()
+  const apiKey = mode === 'remote' ? credential.apiKey : ''
   const results = await Promise.all(Object.entries(current.services)
-    .filter(([name]) => ['tts', 'asr', 'llm', 'video', 'crawler'].includes(name)).map(([name, spec]) =>
+    .filter(([name]) => ['tts', 'asr', 'llm'].includes(name)).map(([name, spec]) =>
     probe_backend_service(name, spec, mode === 'local' ? '127.0.0.1' : host, Number.isFinite(radius) ? Math.floor(radius) : 12, protocol, apiKey)))
   const resolved = Object.fromEntries(results.filter(item => item.available)
     .map(item => [item.name, { port: item.port, endpoint: item.endpoint, checkedAt: new Date().toISOString() }]))
   const restartRequired = await apply_backend_endpoints(mode, host, results, current.services, protocol)
   const next = { ...current, mode, host, scanRadius: radius, resolved }
-  writeFileSync(BACKEND_SERVICE_CONFIG, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
+  await dashboard.endpoint('core').client.request('POST', '/core/backend-preference', next)
   return { ok: true, config: next, services: results, restartRequired,
-    hasApiKey: Boolean(read_secrets().backendService?.apiKey),
+    hasApiKey: credential.hasApiKey,
     protocol: 'synlove-backend-v1' }
-}
-
-function read_console_env() {
-  const out = {}
-  if (!existsSync(console_env_path)) return out
-  for (const line of readFileSync(console_env_path, 'utf8').split('\n')) {
-    const trimmed = line.trim()
-    if (trimmed === '' || trimmed.startsWith('#')) continue
-    const at = trimmed.indexOf('=')
-    if (at > 0) out[trimmed.slice(0, at).trim()] = trimmed.slice(at + 1).trim()
-  }
-  return out
-}
-
-function write_console_env(values) {
-  const lines = [
-    '# 由控制台（console/server.mjs）写入；start_stack.py 启动时会读取并注入环境。',
-    '# 需要重启后端服务才生效。手工编辑也可以。',
-    '',
-  ]
-  for (const key of Object.keys(values).sort()) lines.push(`${key}=${values[key]}`)
-  writeFileSync(console_env_path, `${lines.join('\n')}\n`, 'utf8')
 }
 
 /**
@@ -370,13 +357,12 @@ function write_console_env(values) {
  * 由终端管理器保存；未配置独立终端时返回关闭状态，不再维护旧观察者配置。
  */
 async function read_task_report_toggles() {
-  if (existsSync(join(CONFIG, 'terminalConnection.json'))) {
-    const cfg = remote_connections.read_bridge()
+  if (await remote_connections.configuration()) {
     const [data, health] = await Promise.all([
       remote_connections.request_json('GET', '/v1/devices'),
       remote_connections.request_json('GET', '/v1/health'),
     ])
-    const row = data.devices.find(item => item.id === (cfg.serverDeviceId ?? 'server'))
+    const row = data.devices.find(item => item.id === health.hostDeviceId)
     if (!row) throw new Error('当前设备尚未登记')
     return { codex: row.settings?.codex === true, opencode: row.settings?.opencode === true,
       notificationsConfigured: health.notificationsConfigured === true }
@@ -475,17 +461,6 @@ const PLAIN_TOOLS = {
   timeline_read: '读某一天聊天记录的原文',
   timeline_search: '在长期记忆里按关键词搜索',
   notify_control: '开关（或查看）任务完成汇报是否推到微信',
-}
-
-/** profile 里实际安装的包名集合（决定"能不能挂"——没装的包再怎么配也挂不上）。 */
-function installed_packages() {
-  const root = join(DSH_HOME, 'profiles', 'node_modules', '@deepseek-ai')
-  if (!existsSync(root)) return new Set()
-  try {
-    return new Set(readdirSync(root))
-  } catch {
-    return new Set()
-  }
 }
 
 /**
@@ -619,86 +594,6 @@ const PLAIN_PACKAGES = {
 }
 
 /**
- * 读 harness 自带的**中文工具目录**，拿到"每个工具是干嘛的"。
- *
- * 为什么读文档而不是源码：源码里 description 分散在几十个包里，还要处理动态拼接；
- * 而 `docs/tool-catalog.zh.md` 是 harness 自己维护、和源码同步校验过的中文说明
- * （官方命令 `verify-tool-catalog` 会保证它不漂移），是现成的权威来源。
- *
- * @returns `{ packages: {包名: {tools: [], summary}}, tools: {工具名: 简介} }`
- */
-function read_tool_catalog() {
-  const path = join(HARNESS, 'docs', 'tool-catalog.zh.md')
-  const packages = {}
-  const tools = {}
-  if (!existsSync(path)) return { packages, tools, path }
-  const lines = readFileSync(path, 'utf8').split('\n')
-
-  // ① 工具包映射表：| `@deepseek-ai/dsh-x` | `工具A`、`工具B` | … | … | … | 中文说明 |
-  for (const line of lines) {
-    const row = /^\|\s*`(@deepseek-ai\/[A-Za-z0-9-]+)`\s*\|(.+)$/.exec(line)
-    if (row === null) continue
-    const cells = row[2].split('|').map(cell => cell.trim())
-    const names = [...(cells[0] ?? '').matchAll(/`([A-Za-z0-9_]+)`/g)].map(match => match[1])
-    // 最后一格是"附加说明"（中文）；为空或是占位符时留空
-    const summary = (cells[cells.length - 1] ?? '').trim()
-    packages[row[1]] = {
-      tools: names,
-      summary: summary === '-' || summary === '' ? '' : summary,
-    }
-  }
-
-  // ② 每个工具的独立小节：`### \`工具名\`` 后面第一段就是它的说明
-  let current
-  for (const line of lines) {
-    const heading = /^###\s+`?([A-Za-z0-9_]+)`?\s*$/.exec(line)
-    if (heading !== null) {
-      current = heading[1]
-      continue
-    }
-    if (current === undefined) continue
-    const text = line.trim()
-    if (text === '') continue
-    if (text.startsWith('#') || text.startsWith('|') || text.startsWith('```') || text.startsWith('<')) {
-      current = undefined
-      continue
-    }
-    tools[current] = text
-    current = undefined
-  }
-  return { packages, tools, path }
-}
-
-/**
- * 密钥文件（`config/secrets.json`）：**唯一**存放 apiKey / 微信 token / TTS 凭据的地方。
- *
- * 为什么与 modelConfig.json 分开：那个文件描述"用哪些模型"，经常要被分享、比对、
- * 拷进备份或贴给别人看；密钥混在里面等于随时可能泄出去。拆开之后：
- * - `modelConfig.json` 只有模型定义（可安全分享）
- * - `secrets.json` 只有密钥（不提交、不随备份走）
- */
-const SECRETS = join(CONFIG, 'secrets.json')
-
-/** 读 secrets.json（不存在就返回空骨架，方便首次填写）。 */
-function read_secrets() {
-  const data = read_json(SECRETS, {})
-  return { providers: {}, weixin: {}, tts: {}, ...data }
-}
-
-/**
- * 改 secrets.json：传一个 `mutate` 函数，返回新对象；写前自动备份。
- *
- * 用回调而不是直接传对象，是为了"读-改-写"在一个地方完成，避免调用方漏读旧值把
- * 别的密钥覆盖掉（比如只改微信 token 时把 qwen 的 key 抹了）。
- */
-function write_secrets(mutate) {
-  const next = mutate(read_secrets())
-  if (existsSync(SECRETS)) backup_file(SECRETS)
-  writeFileSync(SECRETS, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
-  return next
-}
-
-/**
  * 管理动作转发：清空记忆、看记忆体量。
  *
  * **必须由 harness 进程执行**，所以这里只是转发：
@@ -710,7 +605,7 @@ async function admin_call(action, body = {}) {
   const target = new URL(weixin_admin_url())
   let response
   try {
-    response = await fetch(new URL(`/admin/${action}`, target), {
+    response = await NodeHttpClient.request(new URL(`/admin/${action}`, target), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -722,39 +617,6 @@ async function admin_call(action, body = {}) {
   const data = await response.json().catch(() => ({}))
   if (data.ok !== true) throw new Error(data.error ?? `管理动作 ${action} 失败（HTTP ${response.status}）`)
   return data
-}
-
-/**
- * 写文件前留一份带时间戳的备份，并**只保留最近 5 份**。
- *
- * 挂载/卸载工具、改压缩设置都会备份；不清理的话 preset 目录很快就会堆满
- * `.bak-*`（实测点几次就有四五个），翻起来比配置本身还长。
- */
-function backup_file(path, keep = 5) {
-  const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-  const backup = `${path}.bak-${stamp}`
-  try {
-    copyFileSync(path, backup)
-  } catch {
-    return undefined
-  }
-  try {
-    const dir = dirname(path)
-    const base = `${basename(path)}.bak-`
-    const olds = readdirSync(dir).filter(name => name.startsWith(base)).sort()
-    for (const name of olds.slice(0, Math.max(0, olds.length - keep))) {
-      try { unlinkSync(join(dir, name)) } catch { /* 删不掉就算了 */ }
-    }
-  } catch { /* 清理失败不影响主流程 */ }
-  return backup
-}
-
-/** 当前使用的 agent preset 名（与 patch 里的 agent_preset 一致）。 */
-const PRESET_NAME = process.env.DSH_AGENT_PRESET ?? 'weixin-lite'
-
-/** preset 文件路径（在 DSH_HOME 下，不在项目里）。 */
-function preset_path() {
-  return join(DSH_HOME, '.agent-presets', PRESET_NAME, 'agent.cordis.yml')
 }
 
 /**
@@ -771,82 +633,6 @@ function eval_platform_condition(expression) {
   const equal = match[1] === '===' || match[1] === '=='
   const same = process.platform === match[2]
   return equal ? same : !same
-}
-
-/**
- * 扫描**我们自己的工具包**，提取"工具名 → 中文简介"。
- *
- * 为什么扫源码而不是维护一张映射表：新增工具时映射表必然忘记更新（然后就显示不出来）。
- * 我们的工具 `description` 本来就是中文，且规范是"第一个字符串就是一句话简介"，
- * 所以直接从源码取第一行即可——**以后加工具，GUI 自动就有简介**，零维护。
- *
- * 识别形态（本项目所有工具都是这个写法）：
- * ```
- * defineTool({
- *   name: 'timeline_search',
- *   description: [
- *     '在长期记忆里按关键词搜索…',
- *     …
- *   ].join('\n'),
- * ```
- */
-function scan_own_tools() {
-  const packages = {}
-  const tools = {}
-  const roots = [
-    join(HARNESS, 'packages', 'webhook', 'webhook-weixin', 'src'),
-    join(HARNESS, 'packages', 'webhook', 'tool-codex', 'src'),
-    join(HARNESS, 'packages', 'webhook', 'tool-opencode', 'src'),
-  ]
-  for (const root of roots) {
-    if (!existsSync(root)) continue
-    for (const file of walk_ts_files(root)) {
-      let text
-      try {
-        text = readFileSync(file, 'utf8')
-      } catch {
-        continue
-      }
-      // 文件 → 它注册了哪些工具（用于把 preset 行与工具对应起来）
-      const registered = []
-      for (const match of text.matchAll(/name:\s*'([a-z][a-z0-9_]*)',\s*\n\s*description:\s*\[?\s*\n?\s*'([^']+)'/g)) {
-        const [, name, summary] = match
-        registered.push(name)
-        if (tools[name] === undefined) tools[name] = summary.trim()
-      }
-      if (registered.length > 0) {
-        // 按**包目录**建索引（不是文件路径）——调用方拿到的是"哪个包"，不是"哪个文件"
-        const key = dirname(file).replace(HARNESS, '').replace(/\\/g, '/')
-        const bucket = packages[key] ?? { tools: [], summary: '' }
-        bucket.tools.push(...registered.filter(name => !bucket.tools.includes(name)))
-        packages[key] = bucket
-      }
-    }
-  }
-  return { packages, tools }
-}
-
-/** 递归列出目录下的 .ts 文件（跳过 node_modules / lib）。 */
-function walk_ts_files(root) {
-  const out = []
-  const stack = [root]
-  while (stack.length > 0) {
-    const dir = stack.pop()
-    let entries
-    try {
-      entries = readdirSync(dir, { withFileTypes: true })
-    } catch {
-      continue
-    }
-    for (const entry of entries) {
-      if (entry.isDirectory()) {
-        if (entry.name !== 'node_modules' && entry.name !== 'lib') stack.push(join(dir, entry.name))
-      } else if (entry.name.endsWith('.ts')) {
-        out.push(join(dir, entry.name))
-      }
-    }
-  }
-  return out
 }
 
 /**
@@ -988,7 +774,7 @@ const api = {
 
   async overview() {
     // 真实探活（并发，避免串行等待拖慢面板）
-    const services = await Promise.all(PORTS.map(async item => {
+    const services = await Promise.all(ports().map(async item => {
       const probe = await probe_http(item.probe)
       return { port: new URL(item.probe).port || null, name: item.name, up: probe.up, detail: probe.detail }
     }))
@@ -1103,10 +889,14 @@ const api = {
    */
   async tools() {
     const model_config = await dashboard.endpoint('modelhub').client.request('GET', '/v1/config/models')
-    const path = preset_path()
-    const catalog = read_tool_catalog()
-    const own = scan_own_tools()
-    const rows = existsSync(path) ? parse_preset_rows(readFileSync(path, 'utf8')) : []
+    const preset = await dashboard.endpoint('core').client.request('GET', '/core/preset-file')
+    const inventory = await dashboard.endpoint('core').client.request('GET', '/core/tool-inventory')
+    if (inventory.ok !== true || inventory.service !== 'core' || inventory.protocol !== 1)
+      throw new Error('Core 工具目录协议无效')
+    const path = preset.path
+    const catalog = inventory.catalog
+    const own = inventory.own
+    const rows = preset.exists ? parse_preset_rows(preset.text) : []
 
     // 扫描结果按"文件所在目录"记录，而工具文件会散落在子目录里（src/memory、src/coordination…），
     // 所以按**包前缀**收集，而不是精确匹配某个目录。
@@ -1153,7 +943,7 @@ const api = {
 
     // **目录里有、但 preset 没挂的工具包**：全部列出来。
     // 之前只列 preset 行，所以"能挂但没挂"的工具在界面上根本看不到。
-    const installed = installed_packages()
+    const installed = new Set(inventory.installed)
     for (const [name, entry] of Object.entries(catalog.packages)) {
       if (mounted_names.has(name)) continue
       const names = (entry.tools ?? []).concat(own_by_package[name] ?? [])
@@ -1161,7 +951,7 @@ const api = {
       const id = name.replace('@deepseek-ai/dsh-', '')
       const mount = mount_plan(
         name, installed, model_config.default ?? {},
-        preset_ids(existsSync(path) ? readFileSync(path, 'utf8') : ''),
+        preset_ids(preset.text),
       )
       described.push({
         id,
@@ -1197,7 +987,7 @@ const api = {
 
     return {
       path,
-      preset: PRESET_NAME,
+      preset: preset.preset,
       catalog_path: catalog.path,
       platform: process.platform,
       counts: {
@@ -1223,30 +1013,35 @@ const api = {
   async set_tool(body) {
     const id = String(body.id ?? '').trim()
     if (id === '') throw new Error('缺少 id')
-    const path = preset_path()
-    if (!existsSync(path)) throw new Error('找不到 preset：' + path)
-    const original = readFileSync(path, 'utf8')
+    const preset = await dashboard.endpoint('core').client.request('GET', '/core/preset-file')
+    if (!preset.exists) throw new Error('找不到 preset：' + preset.path)
+    const original = preset.text
+    /** text 为修改后的 preset；expectedSha256 防止覆盖同时进行的编辑。 */
+    const save_preset = (text, expectedSha256) => dashboard.endpoint('core').client.request(
+      'POST', '/core/preset-file', { text, expectedSha256 })
 
     // 未挂载的包：勾选即挂载
     if (body.mounted === true) {
       const model_config = await dashboard.endpoint('modelhub').client.request('GET', '/v1/config/models')
+      const inventory = await dashboard.endpoint('core').client.request('GET', '/core/tool-inventory')
+      if (inventory.ok !== true || inventory.service !== 'core' || inventory.protocol !== 1)
+        throw new Error('Core 工具目录协议无效')
       const name = String(body.name ?? '').trim()
       if (name === '') throw new Error('挂载新插件需要 name（包名）')
       // 行由**服务端**按同一个判定算出来（含同伴包与自动补的配置），
       // 不接受调用方塞进来的任意行——那是往 preset 里注配置的口子。
       const plan = mount_plan(
-        name, installed_packages(), model_config.default ?? {},
+        name, new Set(inventory.installed), model_config.default ?? {},
         preset_ids(original),
       )
       if (plan.kind !== 'ready') throw new Error(`这个包不能一键挂载：${plan.reason}`)
       const addition = plan.rows.map(row => `${row}\n`).join('')
       const updated = `${original.trimEnd()}\n${addition}`
-      backup_file(path)
-      writeFileSync(path, updated, 'utf8')
+      const saved = await save_preset(updated, preset.sha256)
       try {
         await admin_call('reload-preset', {})
       } catch (error) {
-        writeFileSync(path, original, 'utf8')          // 回滚，别让 bot 因为挂错插件而不回话
+        await save_preset(original, saved.sha256)
         throw new Error(`挂载 ${name} 失败，已回滚 preset：${error.message}`)
       }
       const extra = plan.companions.length > 0
@@ -1260,8 +1055,7 @@ const api = {
       const disabled = body.disabled === true
       const updated = set_preset_row_disabled(original, id, disabled)
       if (updated === undefined) throw new Error(`preset 里没有这一行：${id}`)
-      backup_file(path)
-      writeFileSync(path, updated, 'utf8')
+      await save_preset(updated, preset.sha256)
       return {
         ok: true,
         note: `已${disabled ? '禁用' : '启用'} ${id}（含备份），点「重载 preset」或重启后端后生效。`,
@@ -1271,12 +1065,11 @@ const api = {
     // 取消挂载：整块删掉（连同它下面缩进的 config）
     const removed = remove_preset_row(original, id)
     if (removed === undefined) throw new Error(`preset 里没有这一行：${id}`)
-    backup_file(path)
-    writeFileSync(path, removed, 'utf8')
+    const saved = await save_preset(removed, preset.sha256)
     try {
       await admin_call('reload-preset', {})
     } catch (error) {
-      writeFileSync(path, original, 'utf8')
+      await save_preset(original, saved.sha256)
       throw new Error(`卸载 ${id} 后 preset 校验失败，已回滚：${error.message}`)
     }
     return { ok: true, note: `已取消挂载 ${id}（含备份），新会话生效` }
@@ -1288,7 +1081,7 @@ const api = {
   },
 
   async toggles() {
-    const env = read_console_env()
+    const env = (await dashboard.endpoint('core').client.request('GET', '/core/env-settings')).values
     const notify = await read_task_report_toggles()
     const notifyHelp = notify.notificationsConfigured
       ? '当前设备 · 经服务器推送；其他设备在设备管理中配置'
@@ -1302,7 +1095,7 @@ const api = {
       ],
       restart: ENV_TOGGLES.map(item => ({
         ...item,
-        value: env[item.key] ?? process.env[item.key] ?? item.default,
+        value: env[item.key] ?? item.default,
       })),
     }
   },
@@ -1318,11 +1111,10 @@ const api = {
       // 完成通知开关只写终端管理器，不再维护失效的旧观察者配置。
       const target = key.slice('report.'.length)
       if (!['codex', 'opencode'].includes(target)) throw new Error('未知完成汇报开关')
-      if (existsSync(join(CONFIG, 'terminalConnection.json'))) {
-        const cfg = remote_connections.read_bridge()
+      if (await remote_connections.configuration()) {
         const health = await remote_connections.request_json('GET', '/v1/health')
         const enabled = value === '1' || value === 'true'
-        await remote_connections.save_device({ id: cfg.serverDeviceId ?? 'server',
+        await remote_connections.save_device({ id: health.hostDeviceId,
           settings: { [target]: enabled } })
         return { ok: true, note: enabled && health.notificationsConfigured !== true
           ? '设置已保存；通知接收人尚未配置，完成事件会暂存在服务器' : '设置已保存' }
@@ -1339,10 +1131,7 @@ const api = {
       return { ok: true, note: '已即时生效' }
     }
     if (!ENV_TOGGLES.some(item => item.key === key)) throw new Error(`未知开关：${key}`)
-    const env = read_console_env()
-    env[key] = value
-    write_console_env(env)
-    return { ok: true, note: '已保存，重启后端服务后生效' }
+    return dashboard.endpoint('core').client.request('POST', '/core/env-settings', { key, value })
   },
 }
 
@@ -1369,18 +1158,28 @@ function json(res, status, payload) {
 export const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`)
   if (remote_routes.handle_request(req, res, url)) return
-  if ((url.pathname.startsWith('/api/backend') || ['/api/qq', '/api/qq/qr'].includes(url.pathname))
+  if ((url.pathname.startsWith('/api/backend') || ['/api/qq', '/api/qq/qr', '/api/service'].includes(url.pathname))
       && !remote_routes.check_request(req)) {
     return json(res, 403, { error: '只允许从本机控制台访问管理接口' })
   }
   if (service_proxy.handle(req, res, url)) return
+  if (req.method === 'GET' && url.pathname === '/health')
+    return json(res, 200, { ok: true, service: 'console', protocol: 1 })
 
   // 静态页面
   if (req.method === 'GET' && !url.pathname.startsWith('/api/')) {
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1)
-    const file = join(HERE, 'public', rel)
-    if (!file.startsWith(join(HERE, 'public'))) return json(res, 403, { error: 'forbidden' })
+    const public_root = resolve(HERE, 'public')
+    const file = resolve(public_root, rel)
+    const within = relative(public_root, file)
+    if (within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within))
+      return json(res, 403, { error: 'forbidden' })
     if (!existsSync(file)) return json(res, 404, { error: 'not found' })
+    let real
+    try { real = relative(realpathSync(public_root), realpathSync(file)) }
+    catch { return json(res, 404, { error: 'not found' }) }
+    if (real === '..' || real.startsWith(`..${sep}`) || isAbsolute(real))
+      return json(res, 403, { error: 'forbidden' })
     const ext = file.slice(file.lastIndexOf('.'))
     res.writeHead(200, { 'Content-Type': MIME[ext] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
     res.end(readFileSync(file))
@@ -1409,8 +1208,9 @@ export const server = createServer((req, res) => {
         case '/api/tools': return void api.tools().then(send, fail)
         case '/api/heartbeat': return void heartbeat.request('snapshot').then(send, fail)
         case '/api/avatar/actions': return void dashboard.endpoint('proactive').client.request('GET', '/avatar/actions').then(send, fail)
-        case '/api/backend': return void send({ ok: true, config: read_backend_service_config(), hasApiKey: Boolean(read_secrets().backendService?.apiKey),
-          protocol: 'synlove-backend-v1' })
+        case '/api/backend': return void Promise.all([fetch_backend_service_config(), fetch_backend_credential()])
+          .then(([config, credential]) => send({ ok: true, config,
+            hasApiKey: credential.hasApiKey, protocol: 'synlove-backend-v1' }), fail)
         default: return json(res, 404, { error: 'unknown api' })
       }
     }
@@ -1422,6 +1222,10 @@ export const server = createServer((req, res) => {
         try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') } catch { /* 空体 */ }
         try {
           switch (url.pathname) {
+            case '/shutdown':
+              json(res, 200, { ok: true, service: 'console', stopping: true })
+              server.close(() => { process.exit(0) })
+              return
             case '/api/models/default': return void api.set_default_model(body).then(send, fail)
             case '/api/models/add': return void api.add_model(body).then(send, fail)
             case '/api/memory/clear': {
@@ -1453,10 +1257,10 @@ export const server = createServer((req, res) => {
             case '/api/heartbeat/ping': return void heartbeat.request('ping', {}).then(send, fail)
             case '/api/heartbeat/check': return void heartbeat.request('check', {}).then(send, fail)
             case '/api/avatar/action': return void dashboard.endpoint('proactive').client.request('POST', '/avatar/action', body).then(send, fail)
-            case '/api/backend/config': return void send(save_backend_service_config(body))
+            case '/api/backend/config': return void save_backend_service_config(body).then(send, fail)
             case '/api/backend/probe': return void probe_backend_services(body).then(send, fail)
             case '/api/service':
-              if (!['start', 'restart', 'stop'].includes(body.action)) throw new Error('未知服务操作')
+              if (!['start', 'restart', 'stop', 'quit'].includes(body.action)) throw new Error('未知服务操作')
               return void heartbeat.request('control', body).then(send, fail)
             default: return json(res, 404, { error: 'unknown api' })
           }
@@ -1472,9 +1276,17 @@ export const server = createServer((req, res) => {
   }
 })
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Agent 控制台已启动: http://127.0.0.1:${PORT}`)
-  console.log(`项目目录: ${PROJECT}`)
-  remote_heartbeat.start_heartbeat()
-})
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    await initialize_console()
+    server.listen(PORT, '127.0.0.1', () => {
+      console.log(`Agent 控制台已启动: http://127.0.0.1:${PORT}`)
+      console.log(`项目目录: ${PROJECT}`)
+      remote_heartbeat.start_heartbeat()
+    })
+  } catch (error) {
+    console.error('Core 服务目录不可用：', error instanceof Error ? error.message : String(error))
+    process.exitCode = 1
+  }
+}
 server.on('close', () => remote_heartbeat.stop_heartbeat())

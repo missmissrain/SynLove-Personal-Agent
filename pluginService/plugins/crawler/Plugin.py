@@ -2,6 +2,7 @@
 实现：抓取统一交给 HttpText；本插件只做动作分发、解析和正文整理。
 注册参数：root 可省略；config 可指定 rsshub，未指定时读取 ServiceCatalog.rsshub；timeoutSeconds 默认20。
 """
+import os
 import re
 import socket
 import ssl
@@ -42,6 +43,10 @@ class Plugin:
 
     def handle(self, action, payload):
         """action 为 raw/feed/fetch；payload 为动作参数，返回 HTML 或结构化结果。"""
+        if action == "ensure_rsshub":
+            from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
+            config = ServiceCatalog(root=self.root).get_service("rsshub")
+            return {"ok": True, "state": RssHubRuntime(self.root).ensure(config, os.environ)}
         if action == "render":
             limit = payload.get("limit", 200)
             if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
@@ -98,8 +103,11 @@ class Plugin:
         for block in re.findall(r"<item\b.*?</item>|<entry\b.*?</entry>", text, flags=re.S | re.I):
             title = re.search(r"<title[^>]*>(.*?)</title>", block, flags=re.S | re.I)
             link = re.search(r'<link[^>]*href="([^"]+)"|<link[^>]*>(.*?)</link>', block, flags=re.S | re.I)
+            summary = re.search(r"<(?:description|summary)[^>]*>(.*?)</(?:description|summary)>",
+                                block, flags=re.S | re.I)
             items.append({"title": self._clean(title.group(1) if title else ""),
-                          "link": self._clean((link.group(1) or link.group(2)) if link else "")})
+                          "link": self._clean((link.group(1) or link.group(2)) if link else ""),
+                          "snippet": self._clean(summary.group(1) if summary else "")[:1000]})
             if len(items) >= limit:
                 break
         return items

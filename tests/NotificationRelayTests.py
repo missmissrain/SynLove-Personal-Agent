@@ -141,12 +141,17 @@ class NotificationRelayTests(unittest.TestCase):
             sender.assert_called_once()
 
     def test_qq_active_receipt_is_queue_only(self):
-        """无参数；伪造终端入队响应，QQ 发送器只能返回排队。"""
-        sender = QqSender()
-        sender.client = Mock()
-        sender.client.request_json.return_value = {"ok": True}
-        value = sender(MessageEnvelope("qq", sender="user"), "文本")
-        self.assertEqual(value["state"], "queued")
+        """无参数；Facts 确认持久入队后，QQ 发送器只能返回排队。"""
+        with tempfile.TemporaryDirectory() as root:
+            config = Path(root) / "config/channelTargets.json"
+            config.parent.mkdir()
+            config.write_text('{"qq":{"userOpenid":"user"}}', encoding="utf-8")
+            store = Mock()
+            store.enqueue.return_value = "queued-id"
+            sender = QqSender(root=root, notifications=store)
+            value = sender(MessageEnvelope("qq", sender="user"), "文本")
+            self.assertEqual(value["state"], "queued")
+            store.enqueue.assert_called_once()
 
     def test_qq_passive_unknown_receipt_remains_pending(self):
         """无参数；管理口没有最终送达状态时保持待确认。"""

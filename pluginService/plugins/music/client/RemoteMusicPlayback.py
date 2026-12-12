@@ -5,12 +5,10 @@ mode=remote、target为登记设备ID，volume默认35；桥接配置指定独�
 远程失败明确返回失败，绝不回退到服务器扬声器；不传输酷狗账号令牌。
 """
 
-import hashlib
 import io
-import json
 import os
+import re
 import shutil
-import sys
 import threading
 import time
 import uuid
@@ -19,6 +17,7 @@ from pluginService.plugins.music.client.MusicQueue import MusicQueue
 from kernel.process.ProcessManager import ProcessManager
 from kernel.transport.BinaryHttpClient import BinaryHttpClient
 from kernel.terminal.TerminalGateway import TerminalGateway
+from kernel.terminal.TerminalArtifactClient import TerminalArtifactClient
 from facts.FactsClient import facts_client
 
 
@@ -32,6 +31,7 @@ class RemoteMusicPlayback(MusicQueue):
         self.root = root
         self.config = dict(config)
         self.gateway = TerminalGateway(root, client=client)
+        self.artifacts = TerminalArtifactClient(root, gateway=self.gateway)
         self.processes = ProcessManager(self.root)
 
     def connect_client(self):
@@ -82,8 +82,7 @@ class RemoteMusicPlayback(MusicQueue):
             if not url:
                 return {"ok": False, "error": "没有可下载的音频地址", "song": song}
             ext = str(resolved.get("ext") or "mp3").lower()
-            target = self.root / "runtime" / "kugou-downloads" / (
-                str(song.get("hash") or uuid.uuid4().hex) + "." + ext)
+            target = self._song_path(song, ext)
             target.parent.mkdir(parents=True, exist_ok=True)
             try:
                 data, _ = BinaryHttpClient(url, timeout=90,
@@ -119,42 +118,24 @@ class RemoteMusicPlayback(MusicQueue):
                 "accepted": True}
 
     def _upload_only(self, path):
-        """path为服务器音频；按 begin/write/commit 直传到终端 SynLoveMedia，返回终端路径。"""
+        """path 为插件已下载音频；请求终端服务执行唯一文件传输并返回目标路径。"""
         self.connect_client()
         target = self.config["target"]
-        cfg = json.loads((self.root / "config" / "terminalConnection.json").read_text("utf-8-sig"))
-        repo = (self.root / cfg["repositoryRoot"]).resolve()
-        if str(repo) not in sys.path:
-            sys.path.insert(0, str(repo))
-        from fileTransfer.StreamFileClient import StreamFileClient
-        server_cfg = json.loads((repo / "config" / "ServerConfig.json").read_text("utf-8-sig"))
-        for name in ("runtimeDir", "keyPath", "tlsCaFile"):
-            if server_cfg.get(name) and not os.path.isabs(server_cfg[name]):
-                server_cfg[name] = str((repo / server_cfg[name]).resolve())
-        data = path.read_bytes()
         remote = ("C:\\Users\\Public\\SynLoveMedia\\"
                   + path.stem + "-" + uuid.uuid4().hex[:8] + path.suffix)
-        stream = StreamFileClient(server_cfg)
         try:
-            begin = stream.execute_file(target, {"action": "begin", "path": remote, "overwrite": True},
-                                        timeout=60)
-            upload_id = begin.get("uploadId") if isinstance(begin, dict) else None
-            if not upload_id:
-                self._watch_log("upload begin failed %s" % (begin,))
-                return None
-            written = stream.execute_file(target, {"action": "write", "uploadId": upload_id, "offset": 0},
-                                          data, timeout=120)
-            if isinstance(written, dict) and written.get("ok") is False:
-                self._watch_log("upload write failed %s" % (written,))
-                return None
-            committed = stream.execute_file(target, {"action": "commit", "uploadId": upload_id,
-                "sha256": hashlib.sha256(data).hexdigest(), "overwrite": True}, timeout=60)
-            if isinstance(committed, dict) and committed.get("ok") is False:
-                self._watch_log("upload commit failed %s" % (committed,))
-                return None
-        finally:
-            stream.close()
+            self.artifacts.upload_file(target, path, remote)
+        except (OSError, ValueError, RuntimeError) as error:
+            self._watch_log("upload failed %s" % type(error).__name__)
+            return None
         return remote
+
+    def _song_path(self, song, ext):
+        """song/ ext 为曲目和格式；只保留安全文件名并限制在插件下载目录。"""
+        ident = str(song.get("hash") or "")
+        stem = ident if re.fullmatch(r"[A-Fa-f0-9]{1,64}", ident) else uuid.uuid4().hex
+        suffix = ext if re.fullmatch(r"[A-Za-z0-9]{1,8}", ext) else "mp3"
+        return self.root / "runtime" / "kugou-downloads" / (stem + "." + suffix)
 
     def _probe_duration(self, path, song):
         """path为已下载音频、song为曲目；优先用曲目时长，其次 ffprobe，最后按128kbps估算。"""
@@ -196,8 +177,7 @@ class RemoteMusicPlayback(MusicQueue):
         if not url:
             return None, "没有可下载的音频地址"
         ext = str(resolved.get("ext") or "mp3").lower()
-        target = self.root / "runtime" / "kugou-downloads" / (
-            str(song.get("hash") or uuid.uuid4().hex) + "." + ext)
+        target = self._song_path(song, ext)
         target.parent.mkdir(parents=True, exist_ok=True)
         data, _ = BinaryHttpClient(url, timeout=90, headers={"User-Agent": "Mozilla/5.0"},
                                    proxy=True, redirect=False).request(

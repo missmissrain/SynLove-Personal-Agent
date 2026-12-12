@@ -98,21 +98,6 @@ export interface TimelineIndex {
   readonly days: Readonly<Record<string, TimelineDayMeta>>
 }
 
-/** 交给摘要器的一天素材。 */
-export interface TimelineSummaryRequest {
-  readonly date: string
-  readonly timezone: string
-  readonly entries: readonly TimelineEntry[]
-  /** 上一版摘要（若有），供"增量更新"参考。 */
-  readonly previous_summary?: string
-}
-
-/** 摘要器：由调用方注入（本地 Gemma 或云端模型）。 */
-export type TimelineSummarizer = (request: TimelineSummaryRequest) => Promise<{
-  text: string
-  model?: string
-}>
-
 /** 读取时的过滤条件。 */
 export interface TimelineReadFilter {
   /** 只取某个用户相关的记录。 */

@@ -47,5 +47,27 @@ class ServiceShutdownTests(unittest.TestCase):
         with patch.object(manager, "stop_service", side_effect=lambda name: names.append(name) or False):
             result = manager.stop_managed_services()
         self.assertFalse(any(result.values()))
-        self.assertEqual(names[0], "plugins")
-        self.assertIn("plugins", result)
+        self.assertEqual(names[0], "proactive")
+        self.assertEqual(names[-1], "console")
+        self.assertLess(names.index("facts"), names.index("console"))
+        self.assertEqual(set(result), {"plugins", "session", "proactive", "terminal", "channels", "facts", "console"})
+
+    def test_shutdown_failure_still_attempts_remaining_services(self):
+        """无参数；主动服务与并发消费者失败后仍须尝试停止事实服务，并报告失败身份。"""
+        manager = self.make_manager()
+        names = []
+
+        def stop(name):
+            """name 为服务名；记录调用顺序并模拟两个服务关闭失败。"""
+            names.append(name)
+            if name in ("proactive", "plugins"):
+                raise RuntimeError(name + " failed")
+            return True
+
+        with patch.object(manager, "stop_service", side_effect=stop):
+            with self.assertRaisesRegex(RuntimeError, "proactive.*plugins"):
+                manager.stop_managed_services()
+        self.assertEqual(names[0], "proactive")
+        self.assertEqual(names[-1], "console")
+        self.assertLess(names.index("facts"), names.index("console"))
+        self.assertEqual(set(names), {"plugins", "session", "proactive", "terminal", "channels", "facts", "console"})

@@ -13,7 +13,7 @@ from pathlib import Path
 from kernel.storage.AtomicJson import AtomicJson
 
 from services.CoreTaskClient import CoreTaskClient
-from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.client.MemoryClient import MemoryClient
 
 
 class RehearsalJournal:

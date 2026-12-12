@@ -4,12 +4,11 @@
 terminal/proactive 可注入测试。
 投递前回问主动服务最新路由，不一致就丢弃过时语音；失败直接报错。
 """
-import json
 import time
 from pathlib import Path
 
 from proactive.ProactiveClient import ProactiveClient
-from screenInitiative.screenTerminal import ScreenTerminal
+from kernel.terminal.AudioPlaybackClient import AudioPlaybackClient
 from voiceRouting.DeliveryGuard import DeliveryGuard
 
 
@@ -21,9 +20,7 @@ class InitiativeExecutor:
         self.root = Path(root)
         self.pipeline = pipeline
         self.relay = relay
-        path = self.root / "config" / "screenInitiative.json"
-        config = json.loads(path.read_text("utf-8-sig")) if path.is_file() else {}
-        self.terminal = terminal or ScreenTerminal(self.root, config)
+        self.terminal = terminal or AudioPlaybackClient(self.root)
         self.proactive = proactive or ProactiveClient(self.root)
 
     @property

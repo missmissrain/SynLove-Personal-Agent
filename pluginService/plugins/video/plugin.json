@@ -19,6 +19,20 @@
         "language": {"type": "string"}
       }
     }
+  }, {
+    "name": "video_download",
+    "action": "download",
+    "description": "下载公开媒体，按需提取 MP3 或截取时长，返回可下载的附件 ID。",
+    "inputSchema": {
+      "type": "object",
+      "required": ["url"],
+      "properties": {
+        "url": {"type": "string", "minLength": 1},
+        "audioOnly": {"type": "boolean"},
+        "maxSeconds": {"type": "integer", "minimum": 0, "maximum": 86400}
+      },
+      "additionalProperties": false
+    }
   }],
   "skills": []
 }

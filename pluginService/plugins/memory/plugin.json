@@ -9,6 +9,24 @@
   "description": "长期记忆时间线与知识图谱。",
   "tools": [
     {
+      "name": "notebook_call",
+      "description": "由记忆插件唯一读写主动研究记事簿与提醒水位。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["operation"],
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": ["notebook_entries", "notebook_append", "notebook_get", "notebook_recent", "notebook_search", "notebook_unread", "notebook_mark_mentioned", "notebook_state", "notebook_set_state"]
+          },
+          "params": {"type": "object"}
+        }
+      },
+      "action": "notebook_call",
+      "resultMode": "mcp"
+    },
+    {
       "name": "self_memory_recent",
       "description": "查看最近的跨通道对话记录。",
       "inputSchema": {
@@ -272,6 +290,21 @@
         }
       },
       "action": "graph_upsert_person",
+      "resultMode": "mcp"
+    },
+    {
+      "name": "graph_mark_inference_researched",
+      "description": "在最新主人画像备注中原子标记指定推断已调研。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "date"],
+        "properties": {
+          "key": {"type": "string", "minLength": 1, "maxLength": 200},
+          "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+        }
+      },
+      "action": "graph_mark_inference_researched",
       "resultMode": "mcp"
     },
     {

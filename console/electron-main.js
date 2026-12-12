@@ -6,19 +6,18 @@
  * - **右击托盘图标 → 菜单里有"退出"**，那才是真正关闭；
  * - 左击托盘图标 → 重新显示窗口。
  *
- * 本地服务（server.mjs）由本进程按需拉起：它只用 Node 内置模块，
- * 所以桌面壳里不需要任何额外依赖，也不会和外部服务抢端口。
+ * 控制台 HTTP 服务由统一服务启动器持有，桌面壳只连接其健康接口。
  */
 
 const electron = require('electron')
 const { app, Menu, Tray, nativeImage, shell, dialog } = electron
 const { ConsoleStartup } = require('./ConsoleStartup.js')
-const { spawn, spawnSync } = require('node:child_process')
-const { appendFileSync, existsSync, readFileSync, writeFileSync } = require('node:fs')
+const { appendFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { DesktopIdentity } = require('./DesktopIdentity.js')
 const { DesktopWindow } = require('./DesktopWindow.js')
 const { SystemShutdown } = require('./SystemShutdown.js')
+const { NodeHttpClient } = require('../kernel/transport/NodeHttpClient.cjs')
 
 /** 把启动与异常写进 console/electron.log，方便事后排查（GUI 的报错在终端里看不到）。 */
 const LOG = join(__dirname, 'electron.log')
@@ -35,7 +34,7 @@ const URL = `http://127.0.0.1:${PORT}`
 const startup = new ConsoleStartup({ url: URL, log })
 const HERE = __dirname
 const identity = new DesktopIdentity({ app, shell, root: HERE, log })
-const shutdown = new SystemShutdown(join(HERE, '..'), log)
+const shutdown = new SystemShutdown(URL, log)
 /**
  * 开机自启用 `--hidden` 启动：只驻留托盘，不弹窗口。
  * 手动双击 start-console-gui.cmd 时不带这个参数，会正常显示窗口。
@@ -46,109 +45,19 @@ const START_HIDDEN = process.argv.includes('--hidden')
 let quitting = false
 let mainWindow = null
 let tray = null
-let serverProcess = null
 
 // 用户提供的原创图标同时用于窗口和托盘；运行时只读取导出的轻量 PNG。
 const icon = nativeImage.createFromPath(join(HERE, 'public', 'assets', 'BrandIcon.png'))
 if (icon.isEmpty()) log('品牌图标加载失败：public/assets/BrandIcon.png')
 const desktop = new DesktopWindow({ electron, url: URL, preload: join(HERE, 'DesktopPreload.js'), icon, log })
 
-// ── 本地服务 ───────────────────────────────────────────────────────────────
+// ── 控制台 HTTP 服务 ──────────────────────────────────────────────────────
 
-/** 端口是否已经在监听（已经手动起过服务时就不重复拉）。 */
-async function server_alive() {
-  return new Promise(resolve => {
-    const net = require('node:net')
-    const socket = new net.Socket()
-    socket.setTimeout(600)
-    socket.once('connect', () => { socket.destroy(); resolve(true) })
-    socket.once('timeout', () => { socket.destroy(); resolve(false) })
-    socket.once('error', () => { socket.destroy(); resolve(false) })
-    socket.connect(PORT, '127.0.0.1')
-  })
-}
-
-/**
- * 找一个**真正的 Node** 来跑本地服务。
- *
- * 为什么不能用 Electron 自己（`process.execPath` + `ELECTRON_RUN_AS_NODE`）：
- * 本地服务用了 `node:sqlite`（Node 22.5 才有），而 Electron 33 内置的是 Node 20
- * —— 拿它当 Node 跑，`import 'node:sqlite'` 直接抛错、服务秒退、端口永远起不来。
- * 这正是"开机自启报『控制台服务启动失败』"的根因（而手动用真 node 起过服务时，
- * 它只是检测到端口已占用就显示成功，所以看起来时好时坏）。
- *
- * 顺序：环境变量 → 启动器写在 console.env 里的 NODE= → PATH 里的 node。
- */
-function resolve_node() {
-  const from_env = process.env.CONSOLE_NODE
-  if (from_env && existsSync(from_env)) return from_env
-  try {
-    const env_file = join(HERE, '..', 'config', 'console.env')
-    if (existsSync(env_file)) {
-      for (const line of readFileSync(env_file, 'utf8').split('\n')) {
-        const match = /^\s*CONSOLE_NODE\s*=\s*(.+?)\s*$/.exec(line)
-        if (match && existsSync(match[1])) return match[1]
-      }
-    }
-  } catch { /* 读不到就继续往下找 */ }
-  try {
-    const found = spawnSync('where', ['node'], { encoding: 'utf8', windowsHide: true })
-    const first = String(found.stdout ?? '').split('\n').map(line => line.trim()).filter(Boolean)[0]
-    if (first && existsSync(first)) return first
-  } catch { /* 忽略 */ }
-  return undefined
-}
-
-/** 确保本地服务在跑；返回 `{ok, detail}`（detail 带原因，便于报错时直接给用户看）。 */
+/** 无参数；只核查独立控制台服务的健康身份，不在 GUI 中启动进程。 */
 async function ensure_server() {
-  if (await server_alive()) return { ok: true, detail: '端口已在监听（复用已有服务）' }
-  const server = join(HERE, 'server.mjs')
-  if (!existsSync(server)) return { ok: false, detail: `找不到服务脚本：${server}` }
-
-  const node = resolve_node()
-  // 找不到真 node 时退回 Electron 自带 Node（可能在 node:sqlite 处失败，但至少留下原因）
-  const command = node ?? process.execPath
-  const env = node === undefined ? { ...process.env, ELECTRON_RUN_AS_NODE: '1' } : { ...process.env }
-  log('starting server with', node === undefined ? 'electron-as-node（未找到真 node）' : node)
-
-  // 启动前先做一次语法检查：脚本有语法错时**绝对不要弹模态框**——
-  // 模态框会一直等用户点"确定"，而外部看护每 5 分钟又拉起一个新实例，
-  // 用户看到的就是"GUI 总是崩溃、反复弹同一个错误"。这里只把原因写进
-  // electron.log + runtime/console-startup-error.log，然后正常退出，让看护/用户排查。
-  try {
-    const check = spawnSync(command, ['--check', server], { encoding: 'utf8', timeout: 120_000, windowsHide: true })
-    if (check.status !== 0) {
-      const detail = String(check.stderr || check.stdout || check.error || '语法检查未通过').slice(0, 1500)
-      return { ok: false, detail: `server.mjs 语法检查失败：${detail}` }
-    }
-  } catch (error) {
-    log('server 语法检查异常：', String(error))
-  }
-
-  let stderr = ''
-  serverProcess = spawn(command, [server, String(PORT)], {
-    cwd: HERE,
-    windowsHide: true,
-    // **必须捕获**：以前用 stdio:'ignore'，子进程的错误被丢掉，
-    // 日志里只剩“server ready = false”，根本查不出为什么（这次就吃了这个亏）。
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env,
-  })
-  const collect = chunk => {
-    stderr = (stderr + String(chunk)).slice(-4000)
-  }
-  serverProcess.stdout?.on('data', collect)
-  serverProcess.stderr?.on('data', collect)
-  serverProcess.on('error', error => { stderr = `${stderr}\nspawn 失败：${error.message}` })
-  serverProcess.unref()
-
-  for (let i = 0; i < 60; i += 1) {          // 最多等 18 秒（机器忙时也别急着报错）
-    await new Promise(resolve => setTimeout(resolve, 300))
-    if (await server_alive()) return { ok: true, detail: `已启动（${command}）` }
-    if (serverProcess.exitCode !== null) break   // 进程已退出，不用再等
-  }
-  if (stderr.trim() !== '') log('server stderr:', stderr.trim().slice(0, 1500))
-  return { ok: false, detail: stderr.trim() === '' ? '服务没有在端口上监听起来' : stderr.trim() }
+  return await console_api_alive()
+    ? { ok: true, detail: '独立控制台服务已就绪' }
+    : { ok: false, detail: '独立控制台服务未就绪；请检查服务启动器和 Facts 状态' }
 }
 
 // ── 窗口 ───────────────────────────────────────────────────────────────────
@@ -232,9 +141,9 @@ function create_tray() {
       label: '重启后端服务（harness）',
       click: async () => {
         const ok = await ensure_server()
-        if (!ok) return
+        if (!ok.ok) return
         try {
-          await fetch(`${URL}/api/service`, {
+          await NodeHttpClient.request(`${URL}/api/service`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'restart' }),
@@ -258,14 +167,13 @@ function create_tray() {
         try {
           await shutdown.stop_system()
           quitting = true
-          if (serverProcess) serverProcess.kill()
           app.quit()
         } catch (error) {
           log('完整退出失败：', String(error))
           item.enabled = true
           item.label = '停止系统并退出'
-          tray?.setToolTip('SynLove 停止未完成，守护已暂停')
-          dialog.showErrorBox('SynLove 停止未完成', `${String(error)}\n后台守护已暂停。请查看 console/electron.log 中的停栈结果。`)
+          tray?.setToolTip('SynLove 完整退出未确认')
+          dialog.showErrorBox('SynLove 完整退出未确认', `${String(error)}\n请检查 Facts 服务和 console/electron.log。`)
         }
       },
     },
@@ -274,71 +182,18 @@ function create_tray() {
   tray.on('click', show_window)
 }
 
-// ── 前端自愈（控制台服务守护） ──────────────────────────────────────────────
+// ── 控制台服务观测 ────────────────────────────────────────────────────────
 
-let superviseTimer = null
-let superviseFails = 0
-let superviseRestarts = []
-
-/**
- * 探一下控制台服务是否**真的能响应**（不是"端口在监听"）。
- * 用 /api/heartbeat 探：它既是健康检查，也顺带证明后端守护那一套在跑。
- */
+/** 无参数；以身份健康接口判断独立控制台 HTTP 服务是否可用。 */
 async function console_api_alive() {
   try {
-    const response = await fetch(`http://127.0.0.1:${PORT}/api/heartbeat`, {
-      signal: AbortSignal.timeout(3000),
-      cache: 'no-store',
+    const response = await NodeHttpClient.request(`${URL}/health`, {
+      signal: AbortSignal.timeout(3000), cache: 'no-store',
     })
-    return response.ok
-  } catch {
-    return false
-  }
-}
-
-/**
- * 前端自愈：服务进程意外退出/卡死 → 自动重拉。
- *
- * 为什么放在 Electron 这边：后端守护住在**控制台服务进程**里，服务一死守护就没了，
- * 于是"后端掉线能自动复活"这条链也会一起失效。这里让外壳（Electron 托盘常驻）
- * 负责把服务拉回来 —— 窗口最小化到托盘、甚至窗口关掉都照样生效。
- * 带退避与次数上限：10 分钟内最多 6 次，超过就只记日志不再折腾。
- */
-async function supervise_console() {
-  if (quitting) return
-  if (await console_api_alive()) {
-    superviseFails = 0
-    return
-  }
-  superviseFails += 1
-  if (superviseFails < 2) return            // 连续两次无响应才动手，避免偶发抖动
-  const now = Date.now()
-  superviseRestarts = superviseRestarts.filter(stamp => now - stamp < 600_000)
-  if (superviseRestarts.length >= 6) {
-    if (superviseRestarts.length === 6) log('控制台服务反复无响应，已暂停自愈（10 分钟窗口内 6 次）')
-    superviseRestarts.push(now)
-    return
-  }
-  superviseRestarts.push(now)
-  superviseFails = 0
-  log('控制台服务无响应，正在自动重启（第', superviseRestarts.length, '次）')
-  try {
-    if (serverProcess && serverProcess.exitCode === null) {
-      try { serverProcess.kill() } catch { /* 已经退出了 */ }   // 卡死的旧进程先清掉，免得占着端口
-      await new Promise(resolve => setTimeout(resolve, 800))
-    }
-    const result = await ensure_server()
-    log('控制台服务自愈结果 =', result.ok, '|', String(result.detail).slice(0, 200))
-  } catch (error) {
-    log('控制台服务自愈异常：', String(error))
-  }
-}
-
-/** 启动前端自愈定时器（每 20 秒探一次）。 */
-function start_supervise_console() {
-  if (superviseTimer !== null) return
-  superviseTimer = setInterval(() => { void supervise_console() }, 20_000)
-  log('控制台自愈已启用（每 20 秒探活 /api/heartbeat）')
+    if (!response.ok) return false
+    const value = await response.json()
+    return value.ok === true && value.service === 'console' && value.protocol === 1
+  } catch { return false }
 }
 
 // ── 生命周期 ───────────────────────────────────────────────────────────────
@@ -359,8 +214,7 @@ if (!app.requestSingleInstanceLock()) {
     const result = await ensure_server()
     log('server ready =', result.ok, '|', result.detail.slice(0, 200))
     if (!result.ok) {
-      // 不弹模态框：模态框会一直等"确定"，而外部看护每 5 分钟又拉起新实例，
-      // 用户看到的就是"GUI 总是崩溃、反复弹同一个错误"。只写日志 + 托盘提示后退出。
+      // 服务未就绪时记下独立宿主状态并退出；恢复由 Facts 看门狗负责。
       const reason = String(result.detail || '未知原因')
       log('控制台启动失败：', reason.slice(0, 1200))
       try {
@@ -373,7 +227,6 @@ if (!app.requestSingleInstanceLock()) {
       return
     }
     create_window()
-    start_supervise_console()
     void startup.request_start()
     if (START_HIDDEN) {
       // 开机自启：静默驻留托盘（用户点托盘图标即可唤出）

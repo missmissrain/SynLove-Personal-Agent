@@ -1,21 +1,30 @@
-"""功能：验证统一插件服务的实际 HTTP 进程入口、健康协议和 MCP 目录。
-实现：使用随机回环端口启动真实 PluginService，不调用外部模型、通知或设备。
-注册参数：无；测试结束会通过统一 shutdown 请求关闭本实例。
+"""功能：验证统一插件服务的数据根、视频配置和外部调度失败语义。
+实现：临时业务目录和注入式插件应用，不启动旧视频与抓取宿主。
+注册参数：无；所有业务状态位于临时目录。
 """
+
+import json
+import tempfile
 import threading
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
+from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
+from pluginService.plugins.news.NewsSchedule import NewsSchedule
+from pluginService.plugins.video.Plugin import Plugin as VideoPlugin
+from kernel.storage.ArtifactStore import ArtifactStore
+from pluginService.service.PluginScheduleService import PluginScheduleService
 from pluginService.service.PluginService import PluginService
 
 
 class PluginServiceRuntimeTests(unittest.TestCase):
-    """统一服务壳必须能被健康探针和 MCP 客户端识别。"""
+    """统一插件服务保留原业务数据路径与投递可重试性。"""
 
     def test_real_http_health_mcp_and_shutdown(self):
-        """无参数；验证健康协议、工具发现和受控停止均通过同一个服务实例。"""
+        """无参数；真实插件服务同一实例提供健康、工具目录与受控停止。"""
         root = Path(__file__).resolve().parents[1]
         service = PluginService(root, port=0)
         thread = threading.Thread(target=service.serve_forever, daemon=True)
@@ -41,6 +50,52 @@ class PluginServiceRuntimeTests(unittest.TestCase):
                 service.server.server_close()
             thread.join(5)
 
+    def test_video_data_root_and_config_are_explicit(self):
+        """无参数；视频插件只使用注入的数据根、配置和附件库。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = ArtifactStore(root / "files")
+            plugin = VideoPlugin(root, config={"artifactStore": files,
+                                               "businessConfigPath": "videoDigest/config/videoDigest.json"})
+            self.assertEqual(plugin.root, root)
+            self.assertIs(plugin.files, files)
+            self.assertEqual(plugin.config_path, "videoDigest/config/videoDigest.json")
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_failed_schedule_submission_keeps_day_retryable(self):
+        """无参数；新闻领取提交失败后仍可重试，成功后当日只消费一次。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            config = root / "services.json"
+            config.write_text(json.dumps({"version": 1, "services": {"plugins": {
+                "baseURL": "http://127.0.0.1:8830", "management": "external",
+                "pluginData": {"reminders": {}, "news": {}}}}}), encoding="utf-8")
+            app = Mock()
+            schedule = NewsSchedule(root)
+            def invoke(name, action, payload):
+                """name/action/payload 为新闻计划动作；只有执行正文用模型替身。"""
+                if action == "claim_due":
+                    return {"key": schedule.claim_due()}
+                if action == "confirm_enqueued":
+                    schedule.confirm_enqueued(payload["key"])
+                    return {"ok": True}
+                return {"content": [{"type": "text", "text": "fixture"}]}
+            app.invoke.side_effect = invoke
+            service = PluginScheduleService(root, app)
+            try:
+                store = NewsSchedule(root)
+                store.configure({"action": "set", "time": "00:00"}, None)
+                with patch.object(service.pool, "submit", side_effect=RuntimeError("fixture reject")):
+                    with self.assertRaisesRegex(RuntimeError, "fixture reject"):
+                        service.tick("news")
+                key = store.claim_due()
+                self.assertIsNotNone(key)
+                value = service.tick("news")
+                self.assertTrue(value["ok"])
+                self.assertEqual(value["key"], key)
+                for _ in range(100):
+                    if store.claim_due() is None:
+                        break
+                    time.sleep(0.01)
+                self.assertIsNone(store.claim_due())
+            finally:
+                service.close()

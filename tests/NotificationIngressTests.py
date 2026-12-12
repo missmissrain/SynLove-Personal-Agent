@@ -20,7 +20,7 @@ sys.path.append(os.environ.get('SYNLOVE_TEST_BACKEND_ROOT',
                 str(Path(__file__).resolve().parents[2] / 'backend-service')))
 
 from channels.GatewayService import GatewayService
-from channels.NotificationPublisher import NotificationPublisher
+from kernel.transport.NotificationPublisher import NotificationPublisher
 from facts.FactsService import FactsService
 from facts.NotificationClient import NotificationClient
 from facts.notifications.NotificationApi import NotificationApi
@@ -165,11 +165,10 @@ class NotificationIngressTests(unittest.TestCase):
                 'llm': {'baseURL': base + '/v1', 'management': 'external',
                         'timeoutSeconds': 10, 'model': 'fake-model'},
                 'plugins': {'baseURL': 'http://127.0.0.1:8830', 'management': 'external',
-                            'timeoutSeconds': 30},
-                'digest': {'implementation': 'backend', 'backendRoot': str(self.root),
-                           'businessConfigPath': str(self.root / 'news.json'),
-                           'databasePath': str(self.root / 'news.sqlite'),
-                           'dataDir': str(self.root / 'digest')}}}), encoding='utf-8')
+                            'timeoutSeconds': 30, 'pluginData': {'news': {
+                                'businessConfigPath': str(self.root / 'news.json'),
+                                'databasePath': str(self.root / 'news.sqlite'),
+                                'dataDir': str(self.root / 'digest')}}}}}), encoding='utf-8')
             business = self.root / 'news.json'
             business.write_text(json.dumps({'enabled': True, 'interest': '测试新闻',
                 'sources': [{'type': 'rsshub', 'name': 'fake', 'path': '/fake-feed', 'limit': 2}],

@@ -14,7 +14,7 @@
 import json
 from pathlib import Path
 
-from services.QqCredentials import QqCredentials
+from channels.QqCredentials import QqCredentials
 from kernel.transport.HttpJson import JsonHttpClient, encode_json, path_segment
 
 TOKEN_URL = "https://api.bot.qq.com/app/getAppAccessToken"

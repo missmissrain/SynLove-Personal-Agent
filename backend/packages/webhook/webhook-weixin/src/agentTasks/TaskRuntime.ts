@@ -153,10 +153,9 @@ export class TaskRuntime {
         throw new Error('统一执行预设缺少文件、命令行或编码连接器工具')
       if (!['job_list','job_output','job_kill'].every(name => names.includes(name)))
         throw new Error('统一执行预设缺少后台命令管理工具')
-      const desktopPath = join(this.root, 'config', 'windowsMcpConfig.json')
-      if (existsSync(desktopPath) && JSON.parse(readFileSync(desktopPath, 'utf8')).enabled
-        && !['Snapshot','Click','Type','Scroll','Shortcut'].every(name => names.includes(`mcp__windows-mcp__${name}`)))
-        throw new Error('Windows桌面服务已启用，但执行者没有挂载完整基础GUI能力')
+      if (names.some(name => name.startsWith('mcp__windows__')) &&
+          !['windows_tools', 'windows_call'].every(name => names.includes(`mcp__windows__${name}`)))
+        throw new Error('Windows桌面插件挂载不完整')
       if (existsSync(join(this.root, 'config', 'terminalConnection.json')) &&
           !['terminal_devices', 'remote_file_list', 'remote_file_transfer']
             .every(name => names.includes(`mcp__remote-cmd__${name}`)))
@@ -212,7 +211,7 @@ export class TaskRuntime {
         text: readFileSync(join(this.root, 'prompts', 'PresenterProtocol.md'), 'utf8'),
       })
       agent.ctx.effect(() => () => this.mcp.revoke_owner(token))
-      new AgentReasoning(this.root, 'presenter').attach_agent(agent)
+      new AgentReasoning('presenter').attach_agent(agent)
       this.log_event('presenter.ready', { tools: allow.length })
     } catch (error) { this.attached.delete(agent); this.mcp.revoke_owner(token); throw error }
   }
@@ -229,6 +228,8 @@ export class TaskRuntime {
       // 它们不是真实用户输入，没有 taskOriginId，必须跳过（否则任务工具永远被拒）。
       if (source?.kind === 'plugin' && source.form === 'snapshot'
         && ['time-context','system-prompt'].includes(source.plugin)) continue
+      if (source?.kind === 'plugin' && source.form === 'notice'
+        && source.plugin === 'model-switch') continue
       const key = source?.taskOriginId
       if (!key) throw new Error('没有可信通道来源')
       const origin = this.store.get_origin(key, owner.session)

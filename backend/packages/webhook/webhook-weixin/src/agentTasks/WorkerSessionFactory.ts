@@ -23,7 +23,7 @@ export class WorkerSessionFactory {
       meta: { cwd: task.origin.workspace, agentPreset: preset.id },
       agentOptions: { ...options, ...this.config.workerModel },
       setup: async (child: any, agent: any) => {
-        new AgentReasoning(this.root, 'worker').attach_agent(agent)
+        new AgentReasoning('worker').attach_agent(agent)
         await presets.mount(child, preset.id)
         await new WorkerServiceTools(this.root).mount_tools(child)
         child.tools.presentAs('native')

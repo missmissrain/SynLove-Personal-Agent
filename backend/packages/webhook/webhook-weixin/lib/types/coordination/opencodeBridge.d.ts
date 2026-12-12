@@ -22,7 +22,7 @@ export declare function parse_opencode_command(text: string): OpencodeCommand | 
 export declare class OpencodeBridge {
     private readonly store;
     private readonly push;
-    private readonly server_url;
+    private coding_client;
     private readonly workspace;
     private readonly tasks;
     /** 等用户确认"切火山"的挂起任务。 */
@@ -31,7 +31,8 @@ export declare class OpencodeBridge {
     private readonly approvals;
     private readonly chain;
     /** 绑定状态库、推送回调、server 地址与工作区。 */
-    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void, server_url?: string, workspace?: string);
+    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>, server_url?: string, workspace?: string, client?: any);
+    private coding;
     /** 当前是否在有效期内的"已同意切火山"。 */
     private has_volcengine_approval;
     /** 处理一条 `/opencode` 指令。 */
@@ -42,7 +43,8 @@ export declare class OpencodeBridge {
      */
     private try_chain;
     /** 终止当前任务；返回是否真的终止。 */
-    stop(user_id: string): boolean;
+    stop(user_id: string): Promise<boolean>;
+    private job_for;
     /**
      * 执行一次任务：边跑边把有意义的输出行推给用户，结束后给结论。
      * @returns ok=成功；connectivity=连通性失败（调用方据此降级）；否则是任务本身失败。

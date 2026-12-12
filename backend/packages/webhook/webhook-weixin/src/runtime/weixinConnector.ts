@@ -11,11 +11,9 @@
  * @module dsh-webhook-weixin/connector
  */
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash, randomBytes } from 'node:crypto'
-import { spawn } from 'node:child_process'
-import { createConnection } from 'node:net'
 import type { Server } from 'node:http'
 import type { Context } from '@deepseek-ai/cordis'
 import type { Agent, AssistantStreamFrame } from '@deepseek-ai/dsh-agent'
@@ -45,37 +43,25 @@ import { VoiceTurnBridge } from '../voice/VoiceTurnBridge.ts'
 import { MemoryRemoteClient } from '../memory/memoryRemoteClient.ts'
 import { register_timeline_tools } from '../memory/timelineTools.ts'
 import { register_graph_tools } from '../memory/graphTools.ts'
-import { start_graph_scheduler, type GraphScheduler } from '../memory/graphScheduler.ts'
-import { ProfileRhythm } from '../proactive/ProfileRhythm.ts'
-import { ProactiveStore } from '../proactive/ProactiveStore.ts'
-import { ProactiveResearcher, type ProactiveWebLike } from '../proactive/ProactiveResearcher.ts'
-import { ProactiveDelivery } from '../proactive/ProactiveDelivery.ts'
-import { ProactiveScheduler } from '../proactive/ProactiveScheduler.ts'
-import { NotebookNudge } from '../notebook/NotebookNudge.ts'
 import { register_notebook_tools } from '../notebook/NotebookTools.ts'
 import { ProfileContext } from '../memory/ProfileContext.ts'
-import { ProfileInferenceStore } from '../profile/ProfileInference.ts'
-import { shared_notebook } from '../notebook/NotebookStore.ts'
 import { create_gemma_gate, type GemmaGate } from '../memory/gemmaGate.ts'
 import { create_notify_settings, type NotifySettings } from '../coordination/notifySettings.ts'
 import { register_notify_tools } from '../coordination/notifyTools.ts'
 import { register_bridge_result_tools } from '../memory/bridgeResultTools.ts'
 import { register_bridge_session_tools } from '../coordination/bridgeSessionTools.ts'
-import { kill_external_runs } from '../coordination/externalRuns.ts'
 import {
   ModelHealth,
   classify_llm_failure,
   cooldown_ms,
-  find_model_config,
   next_alive_candidate,
-  parse_failover_config,
+  type FailoverConfig,
   type FailoverReason,
   type ModelCandidate,
 } from './modelFailover.ts'
-import { create_gemma_summarizer } from '../memory/gemmaSummarizer.ts'
 import { create_memory_model, type MemoryEngine, type MemoryModel } from '../memory/memoryModel.ts'
-import { GraphModel } from '../memory/GraphModel.ts'
-import { start_timeline_scheduler, type TimelineScheduler } from '../memory/timelineScheduler.ts'
+import { ServiceRpcClient } from '../../../../../../kernel/transport/ServiceRpcClient.ts'
+import { service_config } from '../../../../../../kernel/registry/ServiceCatalog.ts'
 import { set_shared_memory } from '../memory/sharedMemory.ts'
 import type { TimelineAttachment, TimelineEntry } from '../memory/timelineTypes.ts'
 import type { NormalizedMedia, NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
@@ -105,21 +91,6 @@ export interface WeixinConnectorOptions extends IlinkClientOptions {
   readonly state_file?: string
   /** `/codex` 远程任务的工作目录；默认 SynLove。 */
   readonly codex_workspace?: string
-}
-
-/** 项目目录（启动器注入）；用它定位 `config/modelConfig.json` 等配置文件。 */
-const PROJECT_CONFIG_DIR = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd()
-
-/** 探测某个本地端口是否在监听（用于判断 Gemma 服务是否就绪）。 */
-function port_open(port: number): Promise<boolean> {
-  return new Promise(resolve => {
-    const socket = createConnection({ port, host: '127.0.0.1' })
-    const finish = (value: boolean): void => { socket.destroy(); resolve(value) }
-    socket.setTimeout(1_500)
-    socket.once('connect', () => finish(true))
-    socket.once('timeout', () => finish(false))
-    socket.once('error', () => finish(false))
-  })
 }
 
 /** 退避序列（毫秒）。 */
@@ -178,17 +149,6 @@ function account_fingerprint(token: string | undefined): string {
   if (token === undefined || token === '') return 'unknown'
   return 'acct-' + createHash('sha256').update(token).digest('hex').slice(0, 12)
 }
-
-/** 读一个 JSON 文件；读不到或坏了返回空对象（调用方都按"缺省"处理）。 */
-function read_json_file(path: string): Record<string, unknown> {
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>
-  } catch {
-    return {}
-  }
-}
-
-
 
 /** 微信连接器：装配 + 生命周期。 */
 export class WeixinConnector {
@@ -270,12 +230,7 @@ export class WeixinConnector {
   private readonly workspace_path: string = process.cwd()
   /** 通知开关：codex / opencode 的完成汇报是否推送。 */
   private readonly notify: NotifySettings
-  /** 摘要调度器（低频、纯本地检查；与 iLink 轮询无关）。 */
-  private timeline_scheduler: TimelineScheduler | undefined
-  /** 知识图谱的空闲增量更新调度器。 */
-  private graph_scheduler: GraphScheduler | undefined
   /** 主动研究：静默在后台查资料，合适时再播报。 */
-  private proactive_scheduler: ProactiveScheduler | undefined
   /**
    * 记忆更新的模型客户端：本地 Gemma 或云端模型（由 `DSH_MEMORY_ENGINE` 决定）。
    *
@@ -284,8 +239,6 @@ export class WeixinConnector {
   private readonly memory: MemoryModel
   /** 云端兜底模型：主模型超时/失败时静默使用（默认千问 flash）。 */
   private readonly memory_backup: MemoryModel | undefined
-  /** 图谱与画像使用当前主模型，独立于时间线摘要引擎。 */
-  private readonly graph_model: GraphModel
   /**
    * 后台任务的闸门（摘要 / 图谱 / 图片描述共用）。
    *
@@ -342,15 +295,12 @@ export class WeixinConnector {
       ...process.env.DSH_MEMORY_CLOUD_MODEL === undefined
         ? {}
         : { cloud_model: process.env.DSH_MEMORY_CLOUD_MODEL },
-      // 同一个"路径要带 config/ 子目录"的坑：找不到就交给记忆模型自己回退到本地引擎
-      config_path: find_model_config(PROJECT_CONFIG_DIR) ?? join(PROJECT_CONFIG_DIR, 'config', 'modelConfig.json'),
     })
     const backup_model = process.env.DSH_MEMORY_CLOUD_FALLBACK?.trim()
     this.memory_backup = engine === 'cloud' && backup_model
       ? create_memory_model({
           engine: 'cloud',
           cloud_model: backup_model,
-          config_path: find_model_config(PROJECT_CONFIG_DIR) ?? join(PROJECT_CONFIG_DIR, 'config', 'modelConfig.json'),
         })
       : undefined
     this.gemma = create_gemma_gate({
@@ -370,12 +320,6 @@ export class WeixinConnector {
       provider: options.provider ?? '',
       model: options.model ?? '',
     }
-    this.graph_model = new GraphModel(() => this.ctx.get('llm'), () => {
-      const raw = (process.env.DSH_GRAPH_MODEL ?? '').trim()
-      const cut = raw.indexOf('/')
-      return cut > 0 ? { provider: raw.slice(0, cut), model: raw.slice(cut + 1) } : this.current_model
-    })
-    probe('graph', 'model.configured', { engine: 'main', ...this.current_model })
     this.host = new HarnessSessionHost(ctx, {
       ...options.agent_preset === undefined ? {} : { agent_preset: options.agent_preset },
       workspace_path: options.workspace_path ?? process.cwd(),
@@ -489,7 +433,7 @@ export class WeixinConnector {
           probe('opencode-watch', 'notify.suppressed')
           return
         }
-        this.queue_qq_notice(text)
+        await this.queue_qq_notice(text)
       },
     })
     // Codex 完成监视器：轮询 ~/.codex 的会话状态，任务结束就通过 outbox 主动推微信。
@@ -503,7 +447,7 @@ export class WeixinConnector {
           probe('codex-watch', 'notify.suppressed')
           return
         }
-        this.queue_qq_notice(text)
+        await this.queue_qq_notice(text)
       },
     })
     this.inbound = new InboundCoordinator({
@@ -535,11 +479,13 @@ export class WeixinConnector {
       // 用户说"停止"：除了取消模型那一轮，还要**真的把外部任务杀掉**
       // （桥里的任务 + 模型用工具起的 opencode/codex 进程）。
       on_cancel: async user_id => {
-        this.opencode_bridge.stop(user_id)
-        this.codex_bridge.stop(user_id)
-        const result = kill_external_runs()
-        probe('inbound', 'cancel.external_runs', { user_id, killed: result.killed, pids: [...result.pids] })
-        return { killed: result.killed, pids: result.pids }
+        const cancelled = await Promise.allSettled([
+          this.opencode_bridge.stop(user_id), this.codex_bridge.stop(user_id),
+        ])
+        for (const item of cancelled) if (item.status === 'rejected')
+          probe('inbound', 'cancel.bridge_failed', { user_id, error: String(item.reason).slice(0, 160) })
+        probe('inbound', 'cancel.plugin_jobs', { user_id })
+        return { killed: 0, pids: [] }
       },
       // 取消后的收尾（abort 路径不会触发 agent/turn-stopping，必须在这里补：
       // 停心跳、清 inflight 标记、清聚合器，避免"还在处理中"和"取消的任务被复活"）。
@@ -655,7 +601,6 @@ export class WeixinConnector {
       await this.voice_bridge.start_bridge()
     }
     // 4.7 长期记忆摘要调度（低频、纯本地，与 iLink 轮询解耦）。
-    this.start_timeline_scheduler_if_enabled()
     // 5. 通知上线并开始轮询。
     try {
       await this.ingress.notify_start(this.controller.signal)
@@ -728,23 +673,6 @@ export class WeixinConnector {
     return { outbound_id, user_id, session_id, status: row?.status ?? 'queued', error: row?.last_error }
   }
 
-  /**
-   * 自迭代服务驱动的记忆更新：各跑一轮摘要与图谱。
-   * 只执行一次检查，调度权在 8820 自迭代服务，本进程不自建定时器。
-   */
-  private async memory_tick(): Promise<unknown> {
-    const graph = this.graph_scheduler === undefined ? null : await this.graph_scheduler.run_once()
-    const dates = this.timeline_scheduler === undefined ? [] : await this.timeline_scheduler.run_once()
-    return { graph: graph ?? null, timeline: dates, at: Date.now() }
-  }
-
-  /** 自迭代服务驱动的主动研究：同步画像、查一轮资料、按作息决定是否播报。 */
-  private async proactive_tick(): Promise<unknown> {
-    const scheduler = this.proactive_scheduler
-    if (scheduler === undefined) throw new Error('主动研究调度器未装配（画像或记忆后端不可用）')
-    return await scheduler.run_once()
-  }
-
   private async admin_action(action: string, body: Record<string, unknown>): Promise<unknown> {
     const user_id = typeof body.user_id === 'string' && body.user_id !== '' ? body.user_id : undefined
     switch (action) {
@@ -759,20 +687,15 @@ export class WeixinConnector {
       }
       case 'memory-stats':
         return await this.memory_stats()
-      case 'memory-tick':
-        return await this.memory_tick()
-      case 'proactive-tick':
-        return await this.proactive_tick()
       case 'send-text':
         return await this.send_text(body)
       case 'clear-queue':
         return { removed: await this.store.clear_queue() }
       case 'failover-status': {
-        const path = find_model_config(PROJECT_CONFIG_DIR)
-        const config = path === undefined ? {} : read_json_file(path)
+        const config = await this.read_failover_config()
         return {
           current: this.current_model,
-          order: parse_failover_config(config).order,
+          order: config.order,
           dead: this.model_health.snapshot(),
         }
       }
@@ -912,15 +835,14 @@ export class WeixinConnector {
         register_notebook_tools(agent.ctx)
       }
       this.bind_agent_stream(agent)
-      this.bind_agent_stream(agent)
       if (this.host.tasks) {
         const tools = agent.ctx.tools.schemas(agent)
         const allowed = this.host.tasks.presenter_tool_names()
         const missing = allowed.filter(name => !tools.some(tool => tool.name === name))
         if (missing.length > 0)
           throw new Error('主人格任务与记忆查询工具检查失败：缺少 ' + missing.join(',') + '；实际 ' + tools.map(tool => tool.name).join(','))
-        if (extras.length > 0) probe('agent-task', 'presenter.extra_tools', { extras })
         const extras = tools.map(tool => tool.name).filter(name => !allowed.includes(name))
+        if (extras.length > 0) probe('agent-task', 'presenter.extra_tools', { extras })
         const worker_tools = await this.host.tasks.check_worker(this.current_model, this.workspace_path)
         probe('agent-task', 'roles.checked', { presenter_tools:tools.length, worker_tools })
       }
@@ -1062,126 +984,6 @@ export class WeixinConnector {
   }
 
   /**
-   * 启动时间线摘要调度（低频、纯本地）。
-   *
-   * 刻意与 iLink 轮询解耦：这里只通过记忆接口取数，不发任何微信请求；
-   * 触发条件是"某日已空闲 ≥3 小时"，所以 5 分钟看一次足够，也不会给微信链路添压力。
-   */
-  private start_timeline_scheduler_if_enabled(): void {
-    if (this.timeline === undefined) return
-    // 三条后台链路（摘要 / 图谱 / 图片描述）共用**同一个闸门**：
-    // 用本地 Gemma 时只有一份显存，并发只会互相拖慢、还可能重复冷启动。
-    // 用云端模型时不占显存，闸门也不再等显存（但保留并发上限，避免把额度打爆）。
-    const summarize = create_gemma_summarizer({
-      complete: (prompt, max_tokens) => this.memory.complete(prompt, max_tokens),
-    })
-    this.timeline_scheduler = start_timeline_scheduler({
-      store: this.timeline,
-      summarizer: request => this.gemma.run('timeline-summary', () => summarize(request)),
-      on_update: dates => probe('timeline', 'summary.updated_days', { dates }),
-      auto_start: process.env.DSH_MEMORY_SCHEDULER !== 'external',
-    })
-    // 知识图谱：同“空闲 N 小时”触发，读时间线做增量更新。
-    this.graph_scheduler = start_graph_scheduler({
-      graph: this.graph,
-      timeline: this.timeline,
-      complete: prompt => this.graph_model.complete(prompt),
-      on_update: result => {
-        probe('graph', 'updated', { ...result })
-        void this.profile_context.refresh()
-      },
-      auto_start: process.env.DSH_MEMORY_SCHEDULER !== 'external',
-    })
-    if ((process.env.DSH_PROACTIVE_ENABLED ?? '1') !== '0') this.start_proactive_scheduler()
-  }
-
-  /**
-   * 确保本地 Gemma 服务在跑（运行期按需补拉）。
-   *
-   * 启动时如果显存被占用，启动器会跳过拉起；等显存空出来之后由这里补拉，
-   * 路径/端口都从启动器注入的环境变量读取（**不在这里重新猜路径**，避免两处不一致）。
-   */
-  /**
-   * 启动主动研究：静默查资料，按画像作息挑时机播报。
-   * 参数：无。
-   */
-  /** 启动主动研究：静默查资料，结果记进记事簿，隔几天再轻提一句。 */
-  private start_proactive_scheduler(): void {
-    try {
-      const home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh')
-      const dir = join(home, 'proactive')
-      const store = new ProactiveStore(dir)
-      const rhythm = new ProfileRhythm()
-      const notebook = shared_notebook()
-      const profile = new ProfileInferenceStore(this.graph)
-      const workspace = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd()
-      const plan_prompt_path = join(workspace, 'prompts', 'InferenceResearch.md')
-      const summary_prompt_path = join(workspace, 'prompts', 'InferenceDigest.md')
-      const nudge_prompt = join(workspace, 'prompts', 'NotebookNudge.md')
-      const config_path = find_model_config(PROJECT_CONFIG_DIR)
-        ?? join(PROJECT_CONFIG_DIR, 'config', 'modelConfig.json')
-      // 主动研究模型链：主模型 → 一级回退 → 二级回退，逗号分隔；全失败才抛错。
-      const proactive_models = (process.env.DSH_PROACTIVE_MODEL ?? 'qwen/qwen3.8-flash')
-        .split(',').map(item => item.trim()).filter(item => item !== '')
-        .map(cloud_model => create_memory_model({ engine: 'cloud', cloud_model, config_path }))
-      const complete_chain = async (prompt: string, max_tokens?: number): Promise<string> => {
-        let last: unknown
-        for (const candidate of proactive_models) {
-          try {
-            return await candidate.complete(prompt, max_tokens)
-          } catch (error) {
-            last = error
-          }
-        }
-        throw last instanceof Error ? last : new Error('主动研究没有可用模型')
-      }
-      const researcher = new ProactiveResearcher({
-        store,
-        notebook,
-        profile,
-        web: make_bing_web(this.ctx.get('web')) as ProactiveWebLike | undefined,
-        complete: (prompt, max_tokens) =>
-          this.gemma.run('proactive', () => complete_chain(prompt, max_tokens)),
-        plan_prompt_path,
-        summary_prompt_path,
-        on_profile_changed: () => this.profile_context.refresh(),
-                search_timeout_ms: Math.max(30, Number(process.env.DSH_PROACTIVE_SEARCH_TIMEOUT_SEC ?? '240')) * 1000,
-max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
-        min_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MIN ?? '48')) * 3_600_000,
-        max_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MAX ?? '72')) * 3_600_000,
-      })
-      const card_delivery = new ProactiveDelivery({
-                store,
-                rhythm,
-                send: (text: string) => this.send_proactive_text(text),
-            })
-            const nudge = new NotebookNudge({
-        store: notebook,
-        rhythm,
-        complete: (prompt, max_tokens) =>
-          this.gemma.run('notebook-nudge', () => complete_chain(prompt, max_tokens)),
-        prompt_path: nudge_prompt,
-        send: text => this.send_proactive_text(text),
-        min_gap_ms: 48 * 3_600_000,
-        max_gap_ms: 72 * 3_600_000,
-      })
-      this.proactive_scheduler = new ProactiveScheduler({
-        store,
-        researcher,
-        delivery,
-        rhythm,
-        graph: this.graph,
-        timeline: this.timeline,
-        tick_ms: Math.max(15, Number(process.env.DSH_PROACTIVE_TICK_SECONDS ?? '60')) * 1000,
-        auto_start: process.env.DSH_PROACTIVE_SCHEDULER !== 'external',
-      })
-      this.proactive_scheduler.start()
-    } catch (error) {
-      probe('proactive', 'scheduler.failed', { error: String(error).slice(0, 180) })
-    }
-  }
-
-  /**
    * 把一条发现送到主人：优先 QQ 后台通知，没有目标时退回微信。
    *
    * @param text - 要发送的正文。
@@ -1194,20 +996,14 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
    * @param text - 要发送的正文。
    * @returns 是否成功入队；没有 QQ 目标时返回 false，卡片会保留到下次。
    */
-  queue_qq_notice(text) {
-    const home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh')
-    const openid = read_news_push_openid()
-    if (openid === undefined) {
-      probe('push', 'qq_target_missing', { chars: text.length })
-      return false
-    }
+  async queue_qq_notice(text: string): Promise<boolean> {
     try {
-      const id = createHash('sha256').update(text).digest('hex')
-      const dir = join(home, 'backendNotifications')
-      mkdirSync(dir, { recursive: true })
-      writeFileSync(join(dir, id + '.json'), JSON.stringify({
-        id, text, target: { userOpenid: openid },
-      }), 'utf8')
+      const key = createHash('sha256').update(text).digest('hex')
+      const rpc = new ServiceRpcClient(service_config('channels'), 'channels')
+      const reply = await rpc.post_json('/v1/notifications', { text, key })
+      if (reply.ok !== true || (reply.value as { state?: string } | undefined)?.state !== 'queued') {
+        throw new Error('Channels 通知未入队')
+      }
       probe('push', 'qq_queued', { chars: text.length })
       return true
     } catch (error) {
@@ -1216,46 +1012,13 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
     }
   }
 
-    private async send_proactive_text(text: string): Promise<boolean> {
-    // 主人要求：主动推送只走 QQ。
-    return this.queue_qq_notice(text)
-  }
-
   private async ensure_gemma_running(): Promise<void> {
-    // 外部服务的生命周期由部署方负责，不探测或补拉本机进程。
+    // 外部服务由部署方管理；本地模型的启动与健康结论统一交给 Models。
     if (process.env.SYNLOVE_LLM_MANAGEMENT === 'external') return
-    const port_text = process.env.GEMMA_SERVER_PORT?.trim()
-    if (port_text === undefined || port_text === '') {
-      throw new Error('Gemma 服务端口未由 ServiceCatalog 注入')
-    }
-    const port = Number(port_text)
-    if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      throw new Error('Gemma 服务端口无效')
-    }
-    if (await port_open(port)) return
-    const binary = process.env.GEMMA_SERVER_BIN
-    const model = process.env.GEMMA_MODEL_PATH
-    if (binary === undefined || model === undefined) {
-      throw new Error('不知道 Gemma 怎么启动（缺 GEMMA_SERVER_BIN/GEMMA_MODEL_PATH），请重启一次链路。')
-    }
-    const args = [
-      '-m', model, '--host', '127.0.0.1', '--port', String(port),
-      '-c', process.env.GEMMA_CONTEXT ?? '32768', '-ngl', '99', '--jinja', '--reasoning', 'off',
-      '-np', '1', '-fa', 'on', '--alias', process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M',
-      '--sleep-idle-seconds', process.env.DSH_GEMMA_SLEEP_IDLE_SECONDS ?? '120',
-    ]
-    if (process.env.GEMMA_MMPROJ_PATH !== undefined && process.env.GEMMA_MMPROJ_PATH !== '') {
-      args.push('--mmproj', process.env.GEMMA_MMPROJ_PATH)
-    }
-    probe('gemma', 'server.start_on_demand', { binary, model })
-    const child = spawn(binary, args, { windowsHide: true, stdio: 'ignore', detached: true })
-    child.unref()
-    // 等它就绪（冷启动读 5GB 权重，给足时间）
-    for (let attempt = 0; attempt < 120; attempt += 1) {
-      if (await port_open(port)) return
-      await new Promise(resolve => setTimeout(resolve, 2_000))
-    }
-    throw new Error('Gemma 服务启动后一直没就绪')
+    const rpc = new ServiceRpcClient({ ...service_config('modelhub'), timeout_ms: 90_000 }, 'modelhub')
+    const result = await rpc.post_json('/v1/gpu/load', { model: 'llm-gemma' })
+    if (result.ok !== true || result.model !== 'llm-gemma')
+      throw new Error(`Models 无法准备 Gemma：${String(result.error ?? '加载回执无效')}`)
   }
 
   /** 轮询主循环：批次完成后才提交 cursor；错误按类别处理。 */
@@ -1619,22 +1382,31 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
     return Date.now() - record.received_at < BINDING_TTL_MS
   }
 
+  /** 无参数；从 Models 服务读取经过登记校验的候选、冷却时间和默认模型。 */
+  private async read_failover_config(): Promise<FailoverConfig & { default?: ModelCandidate }> {
+    const rpc = new ServiceRpcClient(service_config('modelhub'), 'modelhub')
+    const value = await rpc.get_json('/v1/config/failover')
+    if (typeof value.enabled !== 'boolean' || !Array.isArray(value.candidates)
+        || !value.candidates.every(item => typeof item?.provider === 'string' && typeof item?.model === 'string')) {
+      throw new Error('Models 故障转移响应协议无效')
+    }
+    const raw = Number(value.cooldownMs)
+    const default_model = value.default as ModelCandidate | undefined
+    return { enabled: value.enabled, order: value.candidates as ModelCandidate[],
+             cooldown_ms: Number.isFinite(raw) && raw > 0 ? raw : 3600000,
+             ...(default_model?.provider && default_model.model ? { default: default_model } : {}) }
+  }
+
   /**
    * 自动换模型：把失活的 API 拉黑，切到下一个可用的，并把用户刚才那条消息重做一遍。
    *
    * 全过程不重启、不丢上下文（`sessionController.selectModel` 装到下一个请求上），
-   * 并同步写回 `modelConfig.json` 的默认模型——否则控制台显示的、以及下次启动器同步出去的
-   * 还是那个已经挂掉的模型，等于白换。
+   * 冷却结束后尝试回到 Models 服务登记的默认模型；候选和凭据只由 Models 服务持有。
    */
   private async failover_model(session_id: string, detail: string, reason: FailoverReason): Promise<void> {
     try {
-      const config_path = find_model_config(PROJECT_CONFIG_DIR)
-      if (config_path === undefined) {
-        probe('failover', 'config_missing', { workspace: PROJECT_CONFIG_DIR })
-        return
-      }
-      const config = read_json_file(config_path)
-      const failover = parse_failover_config(config)
+      const config = await this.read_failover_config()
+      const failover = config
       if (!failover.enabled) return
 
       const current = this.current_model
@@ -1674,9 +1446,8 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
       })
       this.current_model = { provider: next.provider, model: next.model }
 
-      // ② 写回默认模型（控制台显示 + 下次启动器同步都跟着变）
-      // 冷却结束后自动回到配置里的默认模型：一次上游过载不该把默认模型永久换掉。
-      const preferred = config.defaultModel as { provider?: string, model?: string } | undefined
+      // ② 冷却结束后回到 Models 登记的默认模型，不更改持久配置。
+      const preferred = config.default
       if (preferred?.provider && preferred.model && preferred.model !== next.model) {
         const wait = cooldown_ms(reason, failover) + 3000
         setTimeout(() => {
@@ -1702,23 +1473,6 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
       if (retry_user_id !== undefined) await this.retry_last_message(session_id, retry_user_id)
     } catch (error) {
       probe('failover', 'failed', { error: String(error).slice(0, 200) })
-    }
-  }
-
-  /** 把新的默认模型写回 modelConfig.json（含备份）。 */
-  private persist_default_model(
-    config_path: string,
-    config: { defaultModel?: unknown },
-    next: ModelCandidate,
-  ): void {
-    try {
-      const parsed = config as { defaultModel?: unknown, updatedAt?: string }
-      parsed.defaultModel = { provider: next.provider, model: next.model }
-      parsed.updatedAt = new Date().toISOString()
-      copyFileSync(config_path, `${config_path}.bak-failover`)
-      writeFileSync(config_path, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8')
-    } catch (error) {
-      probe('failover', 'persist_failed', { error: String(error).slice(0, 160) })
     }
   }
 
@@ -1940,10 +1694,6 @@ max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
       this.inject_server.close()
       this.inject_server = undefined
     }
-    this.timeline_scheduler?.stop()
-    this.timeline_scheduler = undefined
-    this.graph_scheduler?.stop()
-    this.graph_scheduler = undefined
     for (const dispose of this.stream_disposers.values()) dispose()
     this.stream_disposers.clear()
     this.stream_agents.clear()
@@ -1999,70 +1749,4 @@ export function install_weixin_connector(ctx: Context, options: WeixinConnectorO
     return () => connector.stop()
   }, 'webhook-weixin.lifecycle()')
   return connector
-}
-
-/**
- * 读 QQ 推送目标：newsDigest 的本机配置里有 userOpenid，不进仓库。
- *
- * @returns QQ 用户 openid；没配置返回 undefined。
- */
-function read_news_push_openid(): string | undefined {
-  const base = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd()
-  for (const rel of [['newsDigest', 'config', 'newsDigest.json'], ['config', 'newsDigest.json']]) {
-    const path = join(base, ...rel)
-    try {
-      // 优先用 QQ 入站记下的主用户；没有再用新闻推送配置里的 openid。
-      const home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh')
-      const owner_path = join(home, 'qq-owner.json')
-      try {
-        if (existsSync(owner_path)) {
-          const owner = JSON.parse(readFileSync(owner_path, 'utf8')) as { userOpenid?: string }
-          const id = String(owner.userOpenid ?? '').trim()
-          if (id !== '') return id
-        }
-      } catch {
-        // 读不到就继续用新闻推送的 openid。
-      }
-      if (!existsSync(path)) continue
-      const data = JSON.parse(readFileSync(path, 'utf8')) as { push?: { userOpenid?: string } }
-      const id = String(data.push?.userOpenid ?? '').trim()
-      if (id !== '') return id
-    } catch {
-      // 配置缺失或损坏就换下一个候选。
-    }
-  }
-  return undefined
-}
-
-/** 用 Bing RSS 实现 web.search，避开 Responses 搜索的固定 120 秒上限。 */
-function make_bing_web(service) {
-  if (service === undefined) return undefined
-  return {
-    search: async (request, signal) => {
-      const query = String(request?.query ?? '').trim()
-      if (!query) throw Error('搜索词为空')
-      const url = new URL('https://cn.bing.com/search')
-      url.searchParams.set('q', query)
-      url.searchParams.set('format', 'rss')
-      url.searchParams.set('count', String(Math.min(8, Number(request?.maxResults ?? 6))))
-      const result = await service.fetch({ url: url.href }, signal)
-      if (result.statusCode !== 200 || result.truncated) throw Error('公共搜索不可用：HTTP ' + result.statusCode)
-      const xml = result.body?.content ?? ''
-      const sources = []
-      for (const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)) {
-        const get = tag => {
-          const hit = match[1].match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + tag + '>', 'i'))
-          return (hit?.[1] ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]*>/g, '').trim()
-        }
-        const link = get('link')
-        try {
-          const item = new URL(link)
-          if (!['http:', 'https:'].includes(item.protocol)) continue
-        } catch { continue }
-        sources.push({ url: link, title: get('title'), snippet: get('description') })
-      }
-      const content = sources.map(item => item.title + '\n' + (item.snippet ?? '')).join('\n\n').slice(0, 6000)
-      return { content, sources: sources.slice(0, 8) }
-    },
-  }
 }

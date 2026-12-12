@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT))
 from skills.store.durableFile import durableFile  # noqa: E402
 from skills.store.runLock import runLock  # noqa: E402
 from tools.PowerKeepAlive import PowerKeepAlive  # noqa: E402
-from kernel.transport.HttpJson import split_url  # noqa: E402
+from kernel.transport.HttpJson import JsonHttpClient, split_url  # noqa: E402
 from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from facts.FactsClient import FactsClient
 
@@ -89,14 +89,16 @@ def port_open(port):
 
 
 def check_rsshub():
-    """无参数；复用抓取插件管理的 RSSHub 启动入口。"""
-    from pluginService.plugins.crawler.operations.RssHubRuntime import RssHubRuntime
-    from kernel.registry.ServiceCatalog import ServiceCatalog
+    """无参数；请求插件服务管理 RSSHub，不导入插件内部运行时。"""
     try:
-        state = RssHubRuntime(ROOT).ensure(service_catalog().get_service("rsshub"), os.environ)
+        from services.ServiceCredential import ServiceCredential
+        config = service_catalog().get_service("plugins")
+        client = JsonHttpClient(config["baseURL"], token=ServiceCredential.resolve_key(config), timeout=25)
+        result = client.request_json("POST", "/v1/rsshub/ensure", {})
+        state = result["state"]
         if state in ("started", "start_failed", "port_unhealthy"):
             log("RSSHub：" + state)
-    except (OSError, ValueError, RuntimeError) as error:
+    except (OSError, ValueError, RuntimeError, KeyError) as error:
         log("RSSHub 巡检失败：" + type(error).__name__)
 
 

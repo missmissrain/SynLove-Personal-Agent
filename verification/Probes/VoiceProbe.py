@@ -51,11 +51,11 @@ class VoiceProbe:
         self._env_loaded = True
 
     def _clients(self):
-        """无参数；返回 (tts 客户端, asr 客户端)；配置统一来自 serviceConfig.json。"""
+        """无参数；从统一目录返回 TTS 与 ASR 客户端，保留环境覆盖。"""
         sys.path.insert(0, self.root)
         from services.ServiceClient import ServiceClient
         from kernel.registry.ServiceCatalog import ServiceCatalog
-        registry = ServiceCatalog(os.path.join(self.root, "config", "serviceConfig.json"))
+        registry = ServiceCatalog(root=self.root)
         return ServiceClient(registry.get_service("tts")), ServiceClient(registry.get_service("asr"))
 
     def _services(self):
@@ -63,7 +63,7 @@ class VoiceProbe:
         sys.path.insert(0, self.root)
         from services.ServiceCredential import ServiceCredential
         from kernel.registry.ServiceCatalog import ServiceCatalog
-        registry = ServiceCatalog(os.path.join(self.root, "config", "serviceConfig.json"))
+        registry = ServiceCatalog(root=self.root)
         rows = {}
         statuses = {}
         for name, path in (("tts", "/health"), ("asr", "/v1/models")):

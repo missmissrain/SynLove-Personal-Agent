@@ -1,47 +1,37 @@
 /**
  * 终端管理桥接：从终端服务取清单与管理信息，从 Facts 取设备状态。
- * 参数 project 为主项目根目录，facts 为设备事实客户端；管理凭据来自私有配置。
- * 管理地址默认读取 ServiceCatalog.channels.terminalAdminURL，请求期限8秒，拒绝重定向和非回环地址。
+ * 参数 facts 为设备事实客户端，core 为固定 Core HTTP 端点工厂。
+ * Core 经统一终端网关转发管理动作，GUI 不接触管理令牌和私有配置。
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { ServiceCatalogProjection } from '../ServiceCatalogProjection.mjs'
 
 export class TerminalConnectionStore {
-  /** project 为主项目目录，facts 为只读状态接口。 */
-  constructor({ project, facts }) { this.project = project; this.facts = facts }
+  /** facts 为只读状态接口；core 为返回 Core 客户端的工厂。 */
+  constructor({ facts, core }) { this.facts = facts; this.core = core }
 
-  /** 无参数；读取私有桥接配置，校验管理端点，不向浏览器返回令牌。 */
-  read_bridge() {
-    const data = JSON.parse(readFileSync(join(this.project, 'config', 'terminalConnection.json'), 'utf8').replace(/^\uFEFF/, ''))
-    const configured = data.adminURL
-      ?? new ServiceCatalogProjection(this.project).url('channels', 'terminalAdminURL')
-    const url = new URL(configured)
-    if (url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) ||
-      url.username || url.password || url.search || url.hash || !['', '/'].includes(url.pathname) ||
-      typeof data.adminToken !== 'string' || !data.adminToken) throw new Error('终端管理配置无效')
-    return { ...data, adminURL: url.origin }
-  }
-
-  /** method/path/data为固定管理请求；不重试写操作，读取限制为1MiB。 */
+  /** method/path/data 为固定管理动作；终端鉴权与响应限制由 Core 和统一传输层执行。 */
   async request_json(method, path, data) {
-    const cfg = this.read_bridge()
-    const response = await fetch(`${cfg.adminURL}${path}`, {
-      method, redirect: 'error', signal: AbortSignal.timeout(8000),
-      headers: { Authorization: `Bearer ${cfg.adminToken}`, 'Content-Type': 'application/json' },
-      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
-    })
-    if (!response.ok) throw new Error(`终端管理请求失败（${response.status}）`)
-    let size = 0
-    const chunks = []
-    for await (const chunk of response.body) {
-      size += chunk.length
-      if (size > 1048576) throw new Error('终端管理响应过大')
-      chunks.push(chunk)
+    const kinds = { '/v1/devices': 'devices', '/v1/health': 'health',
+      '/v1/deviceTypes': 'types', '/v1/device': 'device', '/v1/pair': 'pair',
+      '/v1/device/reserve': 'reserve', '/v1/commands': 'command' }
+    let kind = kinds[path]
+    let id = ''
+    if (!kind && method === 'GET' && path.startsWith('/v1/commands/')) {
+      kind = 'result'
+      id = path.slice('/v1/commands/'.length)
+      if (!/^[A-Za-z0-9_-]{1,96}$/.test(id)) throw new Error('命令编号无效')
     }
-    const result = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    if (!kind || !this.core) throw new Error('终端管理动作未登记')
+    const query = `?kind=${kind}${id ? `&id=${encodeURIComponent(id)}` : ''}`
+    const result = await this.core().client.request(method, '/core/terminal' + query, data, 35000)
     if (result.ok !== true) throw new Error('终端管理器未确认请求')
     return result
+  }
+
+  /** 无参数；只查询 Core 终端管理装配状态，不读取本地配置。 */
+  async configuration() {
+    const result = await this.core().client.request('GET', '/core/terminal?kind=configuration')
+    if (result.ok !== true || typeof result.configured !== 'boolean') throw new Error('终端配置回执无效')
+    return result.configured
   }
 
   /** 无参数；合并终端清单与设备事实，事实不可用时保留登记操作。 */

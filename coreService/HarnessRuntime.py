@@ -15,7 +15,7 @@ from yaml.nodes import MappingNode, ScalarNode, SequenceNode
 from kernel.process.ProcessLaunch import console_python
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
-from remoteControl.RemoteControlRegistration import RemoteControlRegistration
+from coreService.TerminalToolRegistration import TerminalToolRegistration
 
 
 class HarnessRuntime:
@@ -41,8 +41,8 @@ class HarnessRuntime:
         child.setdefault("DSH_WEIXIN_DEBUG_LOG", str(self.root / "runtime" / "weixin-debug.log"))
         child.setdefault("WEIXIN_ILINK_BASE_URL", "https://ilinkai.weixin.qq.com")
         child.setdefault("WEIXIN_ILINK_CDN_BASE_URL", "https://novac2c.cdn.weixin.qq.com/c2c")
-        child.setdefault("DSH_DEFAULT_PROVIDER", "volcengine")
-        child.setdefault("DSH_DEFAULT_MODEL", "doubao-seed-2-1-pro-260628")
+        if not child.get("DSH_DEFAULT_PROVIDER") or not child.get("DSH_DEFAULT_MODEL"):
+            raise ValueError("Harness 缺少 Models 服务提供的默认模型标识")
         child.setdefault("DSH_WIRE_ZH", "0")
         return child
 
@@ -107,7 +107,7 @@ class HarnessRuntime:
         """参数 env：已合并的完整环境；启动 DeepSeek Harness（静默无窗口，日志进 runtime/harness-run.log）。"""
         node = os.environ.get("CONSOLE_NODE") or shutil.which("node") or "node"
         entry = self.backend / "apps" / "cli" / "lib" / "bin.js"
-        remote_patch = RemoteControlRegistration(self.root, console_python(sys.executable)).build_patch()
+        remote_patch = TerminalToolRegistration(self.root, console_python(sys.executable)).build_patch()
         command = [
             node, str(entry),
             "--patch", str(self._profile_patch()),

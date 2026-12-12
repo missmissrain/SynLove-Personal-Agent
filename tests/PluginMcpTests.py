@@ -14,7 +14,6 @@ from kernel.transport.HttpJson import JsonHttpClient
 from pluginService.service.PluginService import PluginService
 from pluginService.service.PluginServiceApp import PluginServiceApp
 from pluginService.service.mcp.PluginMcp import PluginMcp
-from microServices.McpWorker import McpWorker
 
 
 class PluginMcpTests(unittest.TestCase):
@@ -93,18 +92,23 @@ class PluginMcpTests(unittest.TestCase):
         self.assertIsNone(self.mcp.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}))
         self.assertEqual(self.app._loaded, {})
 
-    def test_legacy_crawler_worker_uses_shared_mcp(self):
-        """无参数；真实 Worker 保留旧工具名、HTML 和调用 id，禁止跨插件。"""
+    def test_crawler_scope_uses_shared_mcp(self):
+        """无参数；规范插件保留抓取工具名和调用 id，禁止跨插件。"""
+        app = PluginServiceApp(Path(__file__).resolve().parents[1] / "pluginService")
+        mcp = PluginMcp(app)
+        def call(key, method, params):
+            """key 为请求 id，method/params 为 MCP 方法及参数；限定 crawler 插件。"""
+            return mcp.handle({"jsonrpc": "2.0", "id": key, "method": method,
+                               "params": params}, allowed_plugin="crawler")
         with patch("kernel.transport.HttpText.HttpText.get", return_value="<p>原文</p>"):
-            reply = McpWorker("crawler").handle({"id": 5, "method": "tools/call", "params": {
-                "name": "crawler_fetch", "arguments": {"url": "https://example.com"}}})
+            reply = call(5, "tools/call", {"name": "crawler_fetch",
+                                           "arguments": {"url": "https://example.com"}})
         self.assertEqual(reply["id"], 5)
         self.assertEqual(reply["result"]["content"][0]["text"], "<p>原文</p>")
-        reply = McpWorker("crawler").handle({"id": 6, "method": "tools/call", "params": {
-            "name": "windows_call", "arguments": {"tool": "anything"}}})
+        reply = call(6, "tools/call", {"name": "windows_call",
+                                         "arguments": {"tool": "anything"}})
         self.assertIn("error", reply)
-        reply = McpWorker("crawler").handle({"id": 7, "method": "resources/read",
-                                            "params": {"uri": "skill://windows/usage"}})
+        reply = call(7, "resources/read", {"uri": "skill://windows/usage"})
         self.assertIn("error", reply)
 
     def test_native_result_and_invalid_manifest(self):

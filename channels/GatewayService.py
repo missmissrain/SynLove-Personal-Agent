@@ -10,14 +10,15 @@ import json
 import logging
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
+from kernel.transport.BoundedHttpServer import BoundedHttpServer
 from pathlib import Path
 from kernel.transport.HttpJson import split_url, query_values
 
 LOG = logging.getLogger("synlove.message")
 
-from services.QqCredentials import QqCredentials
-from services.WeixinCredentials import WeixinCredentials
+from channels.QqCredentials import QqCredentials
+from channels.WeixinCredentials import WeixinCredentials
 from services.ServiceCredential import ServiceCredential
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from channels.AsrSession import AsrSession
@@ -46,6 +47,7 @@ class GatewayService:
         self.probes = ChannelProbeReader(self.root)
         self.weixin_lock = threading.Lock()
         self.notification_config = notification_config
+        self.notification_puller = None
         self.server = None
 
     def qr_login(self):
@@ -91,8 +93,8 @@ class GatewayService:
             def do_GET(self):
                 """无参数；健康检查与状态。"""
                 path = split_url(self.path).path
-                if path == "/health":
-                    return self._reply(200, {"ok": True, "service": "message-gateway"})
+                if path in ("/health", "/v1/health"):
+                    return self._reply(200, {"ok": True, "service": "channels", "protocol": 1})
                 if path == "/v1/probes/recent":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "通道探针仅开放本机服务"})
@@ -197,6 +199,11 @@ class GatewayService:
                 except ValueError:
                     return self._reply(400, {"ok": False, "error": "JSON 无效"})
                 try:
+                    if parsed.path == "/v1/shutdown":
+                        if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site") or body:
+                            return self._reply(403, {"ok": False, "error": "通道关闭请求被拒绝"})
+                        threading.Thread(target=service.server.shutdown, daemon=True).start()
+                        return self._reply(200, {"ok": True, "service": "channels", "protocol": 1})
                     if parsed.path == "/v1/qq/bot":
                         if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                             return self._reply(403, {"ok": False, "error": "QQ 管理写入仅开放本机服务"})
@@ -218,6 +225,8 @@ class GatewayService:
                         if not isinstance(body, dict) or set(body) != {"text", "key"}:
                             raise ValueError("通知入队参数无效")
                         value = service.gateway.relay.enqueue(body["text"], body["key"])
+                        if service.notification_puller is not None:
+                            service.notification_puller.notify()
                         return self._reply(200, {"ok": True, "service": "channels", "protocol": 1, "value": value})
                     if parsed.path == "/v1/inbound/voice":
                         inbound = getattr(service.gateway, "voice_inbound", None)
@@ -268,10 +277,13 @@ class GatewayService:
                 except Exception as error:
                     return self._reply(500, {"ok": False, "error": type(error).__name__})
 
-        server = ThreadingHTTPServer((self.host, self.port), Handler)
+        server = BoundedHttpServer((self.host, self.port), Handler)
         self.server = server
         server.daemon_threads = True
-        server.serve_forever()
+        try:
+            server.serve_forever()
+        finally:
+            server.server_close()
 
     def start(self):
         """无参数；后台线程启动。"""

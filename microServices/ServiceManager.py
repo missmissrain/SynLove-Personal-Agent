@@ -37,14 +37,17 @@ class ServiceManager:
         try:
             timeout = 30 if cfg.get("transport") == "relay" else 1
             data = json.loads(ServiceTransport({**cfg, "timeoutSeconds": timeout}).request("GET", "/health"))
-            return data.get("ok") is True and data.get("service") == name and data.get("protocol") == 1
+            return (data.get("ok") is True and data.get("service") == name and data.get("protocol") == 1
+                    and (name != "terminal" or data.get("owner") == "terminalService"))
         except Exception:
             return False
 
     def ensure_service(self, name):
         """name为业务服务名；托管服务独占启动，远端不可用直接报错。"""
-        if name in ("reminders", "digest"):
-            raise ValueError("提醒与新闻已归统一插件服务")
+        if name in ("reminders", "digest", "video", "crawler", "coding"):
+            raise ValueError("该能力已归统一插件服务")
+        if name not in ("core", "session", "plugins", "console", "modelhub"):
+            raise ValueError("该服务不由本启动器管理")
         cfg = self._service(name)
         if cfg["management"] == "disabled":
             raise RuntimeError(name + "服务已禁用")
@@ -100,21 +103,32 @@ class ServiceManager:
                            "--root", str(self.root), "--host", split_url(cfg["baseURL"]).hostname,
                            "--port", str(cfg["port"])]
                 cwd = self.root
+            elif name == "console":
+                core = self.registry.get_service("core")
+                env["SYNLOVE_CORE_BASE_URL"] = core["baseURL"]
+                env["SYNLOVE_CORE_WEBURL"] = core["webURL"]
+                env["SYNLOVE_CORE_MANAGEMENT"] = core["management"]
+                env["SYNLOVE_CORE_TIMEOUT_SECONDS"] = str(core["timeoutSeconds"])
+                env["SYNLOVE_CORE_API_KEY_ENV"] = core.get("apiKeyEnv", "SYNLOVE_CORE_API_KEY")
+                command = [os.environ.get("CONSOLE_NODE") or "node",
+                           str(self.root / "console/server.mjs"), str(cfg["port"])]
+                cwd = self.root
+            elif name == "modelhub":
+                source = cfg.get("root")
+                if not isinstance(source, str) or not source.strip():
+                    raise ValueError("托管 ModelHub 必须显式登记 modelhub.root")
+                backend = (self.root / source).resolve()
+                if not (backend / "modelHub/runModelHub.py").is_file():
+                    raise FileNotFoundError("Models 服务入口不存在：" + str(backend))
+                env["SYNLOVE_AGENT_ROOT"] = str(self.root.resolve())
+                command = [console_python(), "-u", "-m", "modelHub.runModelHub",
+                           "--root", str(backend), "--host", cfg["host"],
+                           "--port", str(cfg["port"])]
+                cwd = backend
             else:
-                source = self.root
-                plugin_entry = None
-                if cfg.get("implementation") == "backend" and name in ("video", "crawler"):
-                    source = (self.root / cfg.get("backendRoot", "../backend-service/businessRuntime")).resolve()
-                    backend_config = source / "config" / "serviceConfig.json"
-                    if not backend_config.is_file():
-                        raise RuntimeError("请先初始化配套Backend仓库，不会回退执行旧业务实现")
-                    env["SYNLOVE_SERVICE_CONFIG"] = str(backend_config)
-                    plugin_entry = Path(__file__).resolve().parents[1] / 'pluginService/service/PluginRuntime.py'
-                command = [console_python(), str(plugin_entry or source / "microServices" / "ServiceHost.py"), name,
+                command = [console_python(), str(self.root / "coreService" / "CoreServiceHost.py"), name,
                            "--host", split_url(cfg["baseURL"]).hostname, "--port", str(cfg["port"])]
-                if plugin_entry:
-                    command += ['--data-root', str(source), '--config', str(backend_config)]
-                cwd = source
+                cwd = self.root
             child = self.processes.spawn(ProcessSpec(
                 name="service-" + name, command=command, cwd=cwd, env=env,
                 log_path=state / "service.log"))
@@ -163,7 +177,12 @@ class ServiceManager:
                 raise RuntimeError(name + "端口仍被占用且身份探活失败，拒绝报告已停止")
             return False
         try:
-            ServiceTransport(cfg).request("POST", "/shutdown", b"{}")
+            if name == "terminal":
+                from kernel.terminal.TerminalApiClient import TerminalApiClient
+                TerminalApiClient(self.root / "config/terminalConnection.json").request_json(
+                    "POST", "/v1/shutdown", {}, timeout=8)
+            else:
+                ServiceTransport(cfg).request("POST", "/shutdown", b"{}")
         except Exception:
             # Windows 服务可能在送完响应前主动关闭 socket；连接异常不等于
             # 停止失败，必须以端口最终是否释放作为判断依据。
@@ -178,8 +197,25 @@ class ServiceManager:
         raise TimeoutError(name + "服务关闭尚未确认")
 
     def stop_managed_services(self):
-        """无参数；并发关闭本机业务服务，保留远程服务和核心管理API，任一失败明确抛错。"""
-        names = ("plugins", "video", "session", "coding", "crawler")
+        """无参数；先停主动派单，再并发停消费者，最后停事实服务；Core 由停栈入口关闭。"""
+        results = {}
+        errors = {}
+
+        def stop_one(name):
+            """name为服务名；记录停服结果或错误，确保其他服务仍能回收。"""
+            try:
+                results[name] = self.stop_service(name)
+            except Exception as error:
+                errors[name] = error
+
+        stop_one("proactive")
+        names = ("channels", "plugins", "session", "terminal")
         with concurrent.futures.ThreadPoolExecutor(max_workers=len(names)) as pool:
-            results = list(pool.map(self.stop_service, names))
-        return dict(zip(names, results))
+            list(pool.map(stop_one, names))
+        stop_one("facts")
+        stop_one("console")
+        if errors:
+            detail = ", ".join(name + ": " + str(errors[name]) for name in ("proactive", *names, "facts", "console")
+                               if name in errors)
+            raise RuntimeError("受管服务关闭未全部确认：" + detail)
+        return results

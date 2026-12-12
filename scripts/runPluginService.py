@@ -1,12 +1,14 @@
-"""启动插件微服务。参数：无。由计划任务 SynLove-PluginService 调用。"""
+"""启动插件微服务。
+
+功能：仅装配本仓插件源码和公共内核；不向进程导入终端及后台业务仓库。
+注册参数：无；计划任务 SynLove-PluginService 使用本入口。
+"""
 import io
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
-sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
 from services.LogBus import bind, capture_stdio, install_excepthook  # noqa: E402
 from pluginService.service.PluginService import PluginService  # noqa: E402

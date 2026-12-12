@@ -2,15 +2,10 @@
 
 职责：
 - 用**硬约束提示词**（必须写主体/地点/数字、禁止空泛评价、限字数）让 7.5B 的 Gemma 也能稳定产出；
-- 调用由 ServiceCatalog 注入的 OpenAI 兼容模型服务，失败重试一次；
+- 调用 ModelHub 的唯一模型客户端，失败重试一次；
 - 输出超字数时按句号截断（不硬切半句），并打印提示便于调参。
 
-注册参数（来自配置 gemma 段）：
-    endpoint        由 ServiceCatalog 的 llm.baseURL 运行时注入
-    model           由 ServiceCatalog 的 llm.model 运行时注入
-    timeoutSeconds  默认 240（冷启动要等模型从休眠状态重载，约 30 秒）
-    maxChars        消息字数上限（由调用方传入，默认 300）
-    maxItems        一条消息最多写几条（由调用方传入，默认 5）
+注册参数：root 为服务根目录；模型地址和模型名由 ModelHub 登记。
 """
 
 import time
@@ -20,8 +15,8 @@ from pathlib import Path
 class GemmaFilter:
     """用本机 Gemma 做"挑几条 + 改写成一条消息"。"""
 
-    def __init__(self, gemma_config, root=None):
-        """gemma_config：配置里的 gemma 段（endpoint/model/timeoutSeconds）；root为插件项目根。"""
+    def __init__(self, root=None):
+        """root 为插件项目根；从 ServiceCatalog 创建唯一模型客户端。"""
         from kernel.registry.ServiceCatalog import ServiceCatalog
         from services.ModelHub import ModelHub
         registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()
@@ -59,7 +54,7 @@ class GemmaFilter:
         raise RuntimeError(f"Gemma 调用失败：{last_error}")
 
     def _request(self, prompt):
-        """POST 到 llama-server，返回 choices[0].message.content。"""
+        """prompt 为新闻筛选提示词；经 ModelHub 客户端请求并返回模型正文。"""
         payload = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],

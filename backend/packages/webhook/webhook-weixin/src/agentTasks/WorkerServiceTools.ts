@@ -2,45 +2,49 @@
  * 后台业务工具装配：为全部执行任务挂载固定远控与业务MCP，不按任务类别裁剪。
  * 参数root为生产根目录；解释器默认本项目.venv，SYNLOVE_WORKER_PYTHON可显式覆盖。
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import * as McpClient from '@deepseek-ai/dsh-mcp-client'
-import { WorkerDesktopTools } from './WorkerDesktopTools.ts'
 
 export class WorkerServiceTools {
   /** root为所属个人实例目录；不使用模型或任务文本指定连接端点。 */
   constructor(private root: string) {}
 
-  /** 无参数；按桥接配置解析独立终端仓库入口，缺少配置时显式失败。 */
+  /** 无参数；插件统一通过公共 MCP 桥装配，桌面配置由 windows 插件持有。 */
+  plugin_specs(): Array<[string, string, string[], number]> {
+    const bridge = join(this.root, 'pluginService/service/PluginMcpBridge.py')
+    return [
+      ['windows', bridge, ['windows'], 360000],
+      ['reminders', bridge, ['reminders'], 180000],
+      ['digest', bridge, ['digest'], 1200000],
+      ['video-digest', bridge, ['video'], 3600000],
+      ['web-collection', bridge, ['crawler'], 1200000],
+    ]
+  }
+
+  /** 无参数；只传递终端私有配置路径，解析和验证由终端 MCP 自己执行。 */
   service_specs(): Array<[string, string, string[], number]> {
     const bridge = join(this.root, 'config', 'terminalConnection.json')
     if (!existsSync(bridge)) throw Error('终端桥接配置不存在，拒绝使用旧远控回退')
-    const config = JSON.parse(readFileSync(bridge, 'utf8').replace(/^\uFEFF/, ''))
-    if (typeof config.repositoryRoot !== 'string' || !config.repositoryRoot)
-      throw Error('终端桥接配置缺少repositoryRoot')
-    const remote = resolve(this.root, config.repositoryRoot, 'terminalConnection/tools/TerminalMcp.py')
+    const remote = resolve(this.root, 'terminalService/tools/TerminalMcp.py')
     const args = ['--config', bridge]
-    const pluginBridge = join(this.root, 'pluginService/service/PluginMcpBridge.py')
     return [
       ['remote-cmd', remote, args, 360000],
-      ['reminders', pluginBridge, ['reminders'], 180000],
-      ['digest', pluginBridge, ['digest'], 1200000],
-      ['video-digest', pluginBridge, ['video'], 3600000],
-      ['web-collection', pluginBridge, ['crawler'], 1200000],
+      ...this.plugin_specs(),
     ]
   }
 
   /** child为独立执行上下文；返回本轮成功挂载的MCP数量，服务离线仍如实说明。 */
   async mount_tools(child: any): Promise<number> {
-    const desktop = await new WorkerDesktopTools(this.root).mount_tools(child)
     // 仅正式安装有桥接入口；隔离测试可以仅提供任务运行器，不要求整套生产目录。
-    if (!existsSync(join(this.root, 'config', 'terminalConnection.json')) &&
-        !existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'))) return desktop
+    const terminal = existsSync(join(this.root, 'config', 'terminalConnection.json'))
+    const plugins = existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'))
+    if (!terminal && !plugins) return 0
     const python = process.env.SYNLOVE_WORKER_PYTHON ||
       join(this.root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
     if (!existsSync(python)) throw Error('后台MCP解释器不存在，请配置SYNLOVE_WORKER_PYTHON')
-    const specs = this.service_specs()
-    let count = desktop
+    const specs = terminal ? this.service_specs() : this.plugin_specs()
+    let count = 0
     const unavailable: string[] = []
     for (const [name, file, args, timeout] of specs) {
       try {
@@ -53,6 +57,10 @@ export class WorkerServiceTools {
           registerResources: false, failOnStartupError: true, toolCallTimeoutMs: timeout,
         } as any)
         count++
+        if (name === 'windows') child.systemPrompt.section({
+          name: 'synlove:desktop-target', order: 91,
+          text: '若本轮已挂载windows_tools和windows_call，先列出当前桌面能力，再操作本实例所在电脑的已登录Windows桌面；先查看界面，操作后复查。缺少这两个工具时如实报告不可用。其他设备使用明确授权的终端工具。',
+        })
       } catch {
         // 单个可选业务离线不能阻止独立远控；明确告知执行者缺失能力，不回退其他设备。
         unavailable.push(name)

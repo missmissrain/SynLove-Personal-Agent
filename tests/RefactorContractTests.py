@@ -1,4 +1,4 @@
-"""功能：重构契约测试——设备目录、预演在线判断、核心服务终端运行时让位。
+"""功能：重构契约测试——设备目录、预演在线判断、Core 与终端进程隔离。
 
 注册参数：无；使用临时目录与 mock，不访问网络、不依赖生产配置。
 """
@@ -54,47 +54,55 @@ class UsageInferenceOnlineTests(unittest.TestCase):
             self.assertFalse(rows[0]["ready"])
 
 
-class TerminalRuntimeGuardTests(unittest.TestCase):
-    """核心服务与独立终端服务争用端口时，核心只记录不崩溃。"""
+class TerminalSeparationTests(unittest.TestCase):
+    """Core 构造不启动设备端口，终端编排仅在明确配置后运行。"""
 
-    def _host(self, root, terminal_runtime=True):
-        """root 为临时根；返回未执行 __init__ 的 ServiceHost 实例。"""
-        from microServices.ServiceHost import ServiceHost
-        host = ServiceHost.__new__(ServiceHost)
-        host.root = Path(root)
-        host.cfg = {"terminalRuntime": terminal_runtime}
-        host.terminal_runtime = None
-        return host
-
-    def test_port_conflict_keeps_core_alive(self):
+    def test_core_does_not_start_terminal_runtime(self):
+        """有旧终端桥接配置时，Core 创建仍不触碰终端进程或管理端口。"""
+        from kernel.registry.ServiceCatalog import ServiceCatalog
+        from coreService.CoreServiceHost import CoreServiceHost
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _bridge(root)
-            host = self._host(root)
-            with patch("terminalService.TerminalRuntime.TerminalRuntime.start_runtime",
-                       side_effect=OSError("端口被占用")):
-                host._ensure_terminal_runtime()
-            self.assertIsNone(host.terminal_runtime)
-            log = root / "runtime" / "terminal-runtime.log"
-            self.assertTrue(log.is_file())
-            self.assertIn("终端运行时未启用", log.read_text(encoding="utf-8"))
+            config = root / "config/serviceConfig.json"
+            config.write_text(json.dumps({"version": 1, "services": {
+                "core": {"baseURL": "http://127.0.0.1:8790/v1", "management": "managed",
+                         "timeoutSeconds": 5}}}), encoding="utf-8")
+            with patch("terminalService.TerminalRuntime.TerminalRuntime.start_runtime") as starter:
+                host = CoreServiceHost("core", ServiceCatalog(path=config, root=root), root=root)
+                try:
+                    starter.assert_not_called()
+                finally:
+                    host.close()
 
-    def test_disabled_switch_does_nothing(self):
+    def test_terminal_startup_requires_bridge(self):
+        """终端配置缺失时编排器跳过，独立入口显式报错且不抢占服务锁。"""
+        from services.StartupServices import StartupServices
+        from terminalService.RunTerminalService import RunTerminalService
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            _bridge(root)
-            host = self._host(root, terminal_runtime=False)
-            with patch("terminalService.TerminalRuntime.TerminalRuntime.start_runtime") as starter:
-                host._ensure_terminal_runtime()
-            starter.assert_not_called()
-            self.assertIsNone(host.terminal_runtime)
+            self.assertEqual(StartupServices(root).start_terminal_service({}, None),
+                             {"state": "not_configured"})
+            with self.assertRaises(FileNotFoundError):
+                RunTerminalService(root).run()
+            self.assertFalse((root / "runtime/terminalService/service.lock").exists())
 
-    def test_missing_bridge_is_ignored(self):
+    def test_server_host_does_not_claim_client_listener(self):
+        """无参数；服务器本机设备继承服务端身份和权限，设备客户端令牌与端口不流入宿主。"""
+        from terminalService.TerminalRuntime import TerminalRuntime
         with tempfile.TemporaryDirectory() as tmp:
-            host = self._host(Path(tmp))
-            with patch("terminalService.TerminalRuntime.TerminalRuntime.start_runtime") as starter:
-                host._ensure_terminal_runtime()
-            starter.assert_not_called()
+            root = Path(tmp)
+            runtime = TerminalRuntime(root)
+            host = runtime.host_config({"runtimeDir": str(root / "server"), "hostDeviceId": "host",
+                                        "hostShellEnabled": True, "adminToken": "admin"},
+                                       {"deviceId": "client", "token": "client-secret",
+                                        "port": 17863, "ffplay": "player"})
+            self.assertEqual(host["deviceId"], "host")
+            self.assertTrue(host["shellEnabled"])
+            self.assertEqual(host["runtimeDir"], str(root / "server"))
+            self.assertEqual(host["ffplay"], "player")
+            self.assertNotIn("token", host)
+            self.assertNotIn("port", host)
 
 
 if __name__ == "__main__":

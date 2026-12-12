@@ -1,4 +1,4 @@
-"""记忆与主动研究发版门槛：运行 Node 回归，失败即阻塞发布。参数：无。"""
+"""记忆与主动研究发版门槛：运行 Node 记忆与 Python 主动服务回归，失败即阻塞发布。参数：无。"""
 
 import glob
 import os
@@ -8,10 +8,8 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 from kernel.process.ProcessManager import ProcessManager
-TESTS = [
-    os.path.join("tests", "MemoryRemoteProtocolTests.mjs"),
-    os.path.join("tests", "ProactiveResearchTests.mjs"),
-]
+NODE_TESTS = [os.path.join("tests", "MemoryRemoteProtocolTests.mjs")]
+PYTHON_TESTS = ["ProactiveResearchExecutionTests.py"]
 
 
 def find_node():
@@ -46,7 +44,7 @@ def annotate(message):
 
 
 def main() -> int:
-    """跑记忆、图谱和主动研究回归；返回 Node 的退出码。"""
+    """跑记忆、图谱和主动研究回归；任一失败返回对应进程退出码。"""
     # Windows 控制台默认是 GBK/cp1252，Node 的 TAP 输出带 ✔/✖，不转 UTF-8 会直接抛 UnicodeEncodeError。
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -55,25 +53,30 @@ def main() -> int:
         annotate("找不到 node，无法执行发版门槛")
         print("GATE_FAIL 找不到 node，无法执行发版门槛")
         return 2
-    missing = [name for name in TESTS if not os.path.isfile(os.path.join(REPO, name))]
+    missing = [name for name in NODE_TESTS if not os.path.isfile(os.path.join(REPO, name))]
+    missing += [name for name in PYTHON_TESTS
+                if not os.path.isfile(os.path.join(REPO, "tests", name))]
     if missing:
         annotate("缺少测试文件：" + "、".join(missing))
         print("GATE_FAIL 缺少测试文件：" + "、".join(missing))
         return 2
-    command = [node, "--test", *TESTS]
-    print("RUN", " ".join(command), flush=True)
-    result = ProcessManager(REPO).run(command)
-    stdout = (result.stdout or b"").decode("utf-8", "replace")
-    stderr = (result.stderr or b"").decode("utf-8", "replace")
-    print(stdout, flush=True)
-    if stderr:
-        print(stderr, flush=True)
-    if result.returncode == 0:
-        print("GATE_PASS 记忆与主动研究回归通过")
-        return 0
-    annotate("回归失败（exit " + str(result.returncode) + "）：" + summarize(stdout + "\n" + stderr))
-    print("GATE_FAIL 记忆或主动研究回归失败，禁止发布")
-    return result.returncode
+    commands = ([node, "--test", *NODE_TESTS],
+                [sys.executable, "-X", "utf8", "-m", "unittest", "discover",
+                 "-s", "tests", "-p", PYTHON_TESTS[0]])
+    for command in commands:
+        print("RUN", " ".join(command), flush=True)
+        result = ProcessManager(REPO).run(command)
+        stdout = (result.stdout or b"").decode("utf-8", "replace")
+        stderr = (result.stderr or b"").decode("utf-8", "replace")
+        print(stdout, flush=True)
+        if stderr:
+            print(stderr, flush=True)
+        if result.returncode:
+            annotate("回归失败（exit " + str(result.returncode) + "）：" + summarize(stdout + "\n" + stderr))
+            print("GATE_FAIL 记忆或主动研究回归失败，禁止发布")
+            return result.returncode
+    print("GATE_PASS 记忆与主动研究回归通过")
+    return 0
 
 
 if __name__ == "__main__":

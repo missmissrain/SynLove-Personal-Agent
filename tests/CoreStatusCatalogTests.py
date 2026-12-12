@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from microServices.ServiceHost import ServiceHost
+from coreService.CoreServiceHost import CoreServiceHost
 from kernel.transport.HttpJson import JsonHttpClient
 
 
@@ -60,7 +60,7 @@ class CoreStatusCatalogTests(unittest.TestCase):
                     "core": {"baseURL": "http://127.0.0.1:18790/v1",
                              "webURL": f"http://127.0.0.1:{harness.getsockname()[1]}",
                              "upstreamURL": "http://127.0.0.1:13082",
-                             "management": "managed", "terminalRuntime": False,
+                             "management": "managed",
                              "timeoutSeconds": 30},
                     "channels": {"baseURL": "http://127.0.0.1:18005/v1",
                                  "weixinAdminURL": f"http://127.0.0.1:{inject.getsockname()[1]}",
@@ -68,7 +68,7 @@ class CoreStatusCatalogTests(unittest.TestCase):
                 },
             }), encoding="utf-8")
             catalog = ServiceCatalog(config, root=root)
-            host = ServiceHost("core", catalog, root=root)
+            host = CoreServiceHost("core", catalog, root=root)
             thread = threading.Thread(target=host.serve, args=("127.0.0.1", 0), daemon=True)
             thread.start()
             try:

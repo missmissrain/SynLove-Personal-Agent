@@ -1,10 +1,13 @@
 // 功能：公共内核运行产物；由同名TypeScript源码生成。
 export function service_config(service, options = {}) {
     if (![
+        'core',
         'plugins',
         'memory',
         'facts',
-        'channels'
+        'channels',
+        'modelhub',
+        'proactive'
     ].includes(service)) throw new Error(`未知服务登记：${service}`);
     const prefix = `SYNLOVE_${service.toUpperCase()}`;
     const base_url = options.base_url ?? process.env[`${prefix}_BASE_URL`];

@@ -1,6 +1,9 @@
-"""启动三通道消息网关微服务。参数：无。由计划任务 SynLove-MessageGateway 调用。"""
+"""启动三通道消息网关微服务。
 
-import json
+功能：只装配通道代码与本仓公共内核；不导入终端设备仓库。
+注册参数：无；计划任务 SynLove-MessageGateway 调用。
+"""
+
 import threading
 import sys
 from pathlib import Path
@@ -12,8 +15,6 @@ LOG = bind("message", ROOT)
 capture_stdio("message", ROOT)
 install_excepthook(LOG)
 LOG.info("服务启动 runGatewayService.py")
-sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
-
 from channels.AgentBridge import AgentBridge  # noqa: E402
 from channels.GatewayService import GatewayService  # noqa: E402
 from channels.NotificationPuller import NotificationPuller  # noqa: E402
@@ -30,31 +31,21 @@ from kernel.transport.HttpJson import split_url  # noqa: E402
 from channels.InitiativeExecutor import InitiativeExecutor  # noqa: E402
 from proactive.ProactiveClient import ProactiveClient  # noqa: E402
 
-CHANNEL_DEFAULTS = ServiceCatalog.DEFAULTS["channels"]
-
-
-def load(name):
-    """name为配置文件名；返回字典，缺失返回空。"""
-    path = ROOT / "config" / name
-    if not path.is_file():
-        return {}
-    return json.loads(path.read_text("utf-8-sig"))
-
-
 def main():
     """无参数；按配置装配发送器与入站适配器后常驻。"""
-    config = load("channels.json")
     catalog = ServiceCatalog(voice_path=ROOT / "config" / "voiceConfig.json")
     endpoint = catalog.get_service("channels")
-    terminal = load("terminalConnection.json")
-    audio_router = endpoint.get("voiceBaseURL", CHANNEL_DEFAULTS["voiceBaseURL"])
-    weixin_admin = endpoint.get("weixinAdminURL", CHANNEL_DEFAULTS["weixinAdminURL"])
+    required = ("voiceBaseURL", "weixinAdminURL", "qqAdminURL")
+    missing = [key for key in required if not endpoint.get(key)]
+    if missing:
+        raise ValueError("Channels 服务目录缺少端点：" + ", ".join(missing))
+    audio_router = endpoint["voiceBaseURL"]
+    weixin_admin = endpoint["weixinAdminURL"]
+    receiver = NotificationPuller(ROOT)
     senders = {
-        "qq": QqSender(terminal.get("adminURL") or
-                       endpoint.get("terminalAdminURL", CHANNEL_DEFAULTS["terminalAdminURL"]),
-                       terminal.get("adminToken", ""),
-                       endpoint.get("qqAdminURL", CHANNEL_DEFAULTS["qqAdminURL"]),
-                       ROOT / "config" / "secrets.json", root=ROOT),
+        "qq": QqSender(admin_url=endpoint["qqAdminURL"],
+                       secrets_path=ROOT / "config" / "secrets.json", root=ROOT,
+                       wakeup=receiver.notify),
         "voice": VoiceSender(audio_router, root=ROOT),
         "weixin": WeixinSender(weixin_admin, root=ROOT),
         "test": TestSender(str(ROOT)),
@@ -67,23 +58,30 @@ def main():
                              senders=senders, agent=AgentBridge(root=ROOT), notification_config=endpoint)
     initiative = InitiativeExecutor(ROOT, pipeline, service.gateway.relay, proactive=proactive)
     voice_endpoint = split_url(audio_router)
-    voice = VoiceGateway(host=voice_endpoint.hostname or endpoint["host"], port=voice_endpoint.port,
+    if (voice_endpoint.scheme != "http" or voice_endpoint.hostname not in ("127.0.0.1", "localhost")
+            or voice_endpoint.port is None):
+        raise ValueError("Channels voiceBaseURL 必须显式登记本机回环端口")
+    voice = VoiceGateway(host=voice_endpoint.hostname, port=voice_endpoint.port,
                          pipeline=pipeline, activity=active, initiative=initiative,
                          proactive=proactive)
-    threading.Thread(target=voice.serve_forever, daemon=True,
-                     name="SynLoveVoiceInMessageService").start()
+    voice_thread = threading.Thread(target=voice.serve_forever, daemon=True,
+                                    name="SynLoveVoiceInMessageService")
+    voice_thread.start()
     service.gateway.voice_inbound = VoiceInbound(audio_router, root=ROOT)
     service.initiative = initiative
     service.activity = active
     print("message gateway on %s:%d" % (service.host, service.port), flush=True)
     closed = threading.Event()
-    receiver = NotificationPuller(ROOT)
+    service.notification_puller = receiver
     threading.Thread(target=receiver.run_background, args=(closed,), daemon=True,
                      name="SynLoveBackendNotifications").start()
     try:
         service.serve_forever()
     finally:
         closed.set()
+        receiver.notify()
+        voice.stop()
+        voice_thread.join(timeout=5)
 
 
 if __name__ == "__main__":

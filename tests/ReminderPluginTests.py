@@ -147,7 +147,7 @@ class ReminderPluginTests(unittest.TestCase):
             client.return_value.push.side_effect = [
                 RuntimeError("Channels拒绝"),
                 {"ok": True, "state": "queued", "id": "fixture-id"}]
-            service = ReminderTick(root=ROOT)
+            service = ReminderTick(root=ROOT, plugin=self.plugin)
             self.assertEqual(service.fire_due(), 0)
             self.assertEqual(self.repo.pending()[0][0], key)
             self.assertEqual(service.fire_due(), 1)

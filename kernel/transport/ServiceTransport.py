@@ -34,6 +34,11 @@ class ServiceTransport:
 
     def call(self, message, request_id=None):
         """message为MCP请求，request_id可用于查询已提交任务；返回MCP响应。"""
+        if self.cfg.get("serviceProtocol") == "plugin":
+            if request_id is not None:
+                raise ValueError("插件直调不接受旧操作ID；调用方须使用MCP自身请求ID")
+            body = json.dumps(message, ensure_ascii=False).encode()
+            return json.loads(self.request("POST", "/mcp", body))
         if message.get("method") == "tools/list" and request_id is None:
             return {"jsonrpc": "2.0", "id": message.get("id"),
                     "result": json.loads(self.request("GET", "/tools"))}
@@ -60,9 +65,11 @@ class ServiceTransport:
         path = Path(path)
         if not path.is_file() or not 0 < path.stat().st_size <= 256 * 1024 * 1024:
             raise ValueError("上传文件不存在或超过256MiB")
-        return json.loads(self.request("POST", "/files?suffix=" + path.suffix,
+        prefix = "/files" if self.cfg.get("transport") == "relay" or self.cfg.get("serviceProtocol") != "plugin" else "/v1/files"
+        return json.loads(self.request("POST", prefix + "?suffix=" + path.suffix,
                                        path.read_bytes(), "application/octet-stream"))["id"]
 
     def download(self, key):
         """key为服务端返回的文件ID；返回文件字节，最多256MiB。"""
-        return self.request("GET", "/files/" + key, limit=256 * 1024 * 1024)
+        prefix = "/files/" if self.cfg.get("transport") == "relay" or self.cfg.get("serviceProtocol") != "plugin" else "/v1/files/"
+        return self.request("GET", prefix + key, limit=256 * 1024 * 1024)

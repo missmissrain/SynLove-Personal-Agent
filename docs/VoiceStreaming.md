@@ -16,11 +16,11 @@
 ## 二、流式 ASR 服务
 
 - 端口：`127.0.0.1:10095`
-- 入口：`scripts/runStreamingAsr.py`
-- 实现：`services/StreamingAsrServer.py`
+- 入口：Models 的 `modelHub/RunStreamingAsr.py`，由 ModelHub 加载 `asr-streaming`
+- 实现：Models 的 `modelHub/StreamingAsrServer.py`
 - 客户端：`services/StreamingAsrClient.py`（服务端）、`terminalConnection/client/StreamingAsrClient.py`（终端）
-- 模型：`G:/SynLove-models/asrStreaming`（流式 zipformer zh 14M，int8）
-- 计划任务：`SynLove-StreamingAsr`（SYSTEM，开机启动）
+- 模型目录由 Models 部署环境的 `SYNLOVE_STREAMING_ASR_MODEL_DIR` 指定；解释器由 `SYNLOVE_STREAMING_ASR_PYTHON` 指定。
+- 旧 `SynLove-StreamingAsr` 计划任务须在测试工作区切换验收后停用，避免两个实例争用 10095。
 
 协议：
 
@@ -35,11 +35,6 @@
 {
   "asrStreamingEnabled": true,
   "asrStreamingURL": "ws://127.0.0.1:10095",
-  "asrStreamingModel": "G:/SynLove-models/asrStreaming",
-  "asrStreamingHost": "127.0.0.1",
-  "asrStreamingPort": 10095,
-  "asrStreamingThreads": 2,
-  "asrStreamingEndpointSilence": 1.2,
   "asrStreamingTimeoutSeconds": 60
 }
 ```
@@ -88,7 +83,7 @@ x iǎo ài @小爱
 
 ```text
 1. 10095 监听：netstat -ano | findstr 10095
-2. 流式自检：python scripts/runStreamingAsr.py（另开窗口）后用测试 wav 调 StreamingAsrClient
+2. 流式自检：请求 ModelHub 加载 `asr-streaming`，核对 `/health` 的身份，再用测试 wav 调 StreamingAsrClient
 3. 终端状态：listening_status 应返回 kwsAvailable=true、kwsBackend=sherpa
 4. 语音回合：timings.asrStreaming=true 表示走了流式
 ```

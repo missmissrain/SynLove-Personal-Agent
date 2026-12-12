@@ -6,7 +6,7 @@
 
 Option Explicit
 
-Dim shell, fso, here, electron, args
+Dim shell, fso, here, electron, code
 Set shell = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")
 
@@ -16,9 +16,11 @@ If Not fso.FileExists(electron) Then
     WScript.Quit 1
 End If
 
-args = """" & here & """"
 shell.CurrentDirectory = here
-shell.Run """" & electron & """ " & args, 0, False
+code = shell.Run("""" & fso.BuildPath(here, "start-console.cmd") & """ --desktop", 0, True)
+If code <> 0 Then
+    WScript.Quit code
+End If
 
 Set fso = Nothing
 Set shell = Nothing

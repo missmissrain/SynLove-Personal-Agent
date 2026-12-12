@@ -40,6 +40,18 @@ class WindowsPluginTests(unittest.TestCase):
         self.assertEqual(plugin.url, "http://127.0.0.1:19999/mcp")
         self.assertEqual((plugin.token, plugin.timeout, plugin.client), ("fake", 9, None))
 
+    def test_plugin_owns_desktop_address_and_credential_validation(self):
+        """无参数；桌面私有地址与凭据只由 windows 插件验证。"""
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            Plugin(self.root, {"url": "http://example.com/mcp"})
+        with self.assertRaisesRegex(ValueError, "凭据"):
+            Plugin(self.root, {"enabled": True, "token": "short"})
+        with self.assertRaisesRegex(ValueError, "超时"):
+            Plugin(self.root, {"toolCallTimeoutMs": 0})
+        valid = Plugin(self.root, {"enabled": True, "token": "x" * 40,
+                                   "url": "https://example.com/mcp"})
+        self.assertEqual(valid.url, "https://example.com/mcp")
+
     def test_discover_and_call_keep_payload_and_result(self):
         """无参数；只透传已选工具参数，保留原生内容与错误标记。"""
         plugin = Plugin(self.root, {"token": "fake"})
@@ -119,3 +131,13 @@ class WindowsPluginTests(unittest.TestCase):
             spec = manager.return_value.spawn.call_args.args[0]
             self.assertEqual(spec.name, "windows-mcp")
             self.assertEqual(spec.command[-4:-2], ["--host", "127.0.0.1"])
+
+    def test_desktop_runtime_requires_explicit_port(self):
+        """无参数；桌面服务缺少端口时不得回退到内置监听端口。"""
+        folder = self.root / "config"
+        folder.mkdir(exist_ok=True)
+        (folder / "windowsMcpConfig.json").write_text(json.dumps({
+            "enabled": True, "url": "http://127.0.0.1/mcp", "token": "x" * 32,
+            "python": str(self.root / "python.exe")}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "回环HTTP"):
+            WindowsDesktopService(self.root).run_service()

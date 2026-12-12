@@ -4,16 +4,18 @@
 """
 from functools import partial
 import argparse
-from http.server import ThreadingHTTPServer
+from kernel.transport.BoundedHttpServer import BoundedHttpServer
 from pathlib import Path
 import threading
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.ServiceCredential import ServiceCredential
 from pluginService.service.PluginHttpHandler import PluginHttpHandler
 from pluginService.service.PluginServiceApp import PluginServiceApp
-from pluginService.plugins.memory.MemoryAdminService import MemoryAdminService
+from kernel.storage.ArtifactStore import ArtifactStore
 from pluginService.service.mcp.PluginMcp import PluginMcp
 from pluginService.service.PluginScheduleService import PluginScheduleService
+from pluginService.service.PluginDataConfig import PluginDataConfig
+from pluginService.service.CodingTaskService import CodingTaskService
 
 
 class PluginService:
@@ -31,15 +33,18 @@ class PluginService:
             if port is None:
                 raise
             cfg = {}
-        roots = {}
-        configs = {}
+        self.files = ArtifactStore(Path(root) / "runtime" / "pluginService" / "files")
         if registry is not None:
-            for name, old in (("reminders", "reminders"), ("news", "digest")):
-                entry = registry.get_service(old)
-                configs[name] = entry
-                if entry.get("implementation") == "backend":
-                    roots[name] = (Path(root) / entry.get("backendRoot", "../backend-service/businessRuntime")).resolve()
+            binding = PluginDataConfig(root, registry)
+            roots = binding.roots
+            configs = {name: binding.config_for(name) for name in binding.configs}
+            configs["video"]["artifactStore"] = self.files
+        else:
+            roots = {}
+            configs = {"video": {"artifactStore": self.files}}
         self.app = PluginServiceApp(Path(root) / "pluginService", data_roots=roots, data_configs=configs)
+        self.coding_tasks = CodingTaskService(root, self.app, self.files)
+        self.app.data_configs.setdefault("coding", {})["taskService"] = self.coding_tasks
         if cfg.get("management") == "disabled":
             raise RuntimeError("插件服务已禁用")
         if registry is not None and cfg.get("management") == "managed":
@@ -50,30 +55,30 @@ class PluginService:
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
         self.port = int(cfg["port"] if port is None else port)
         self.token = ServiceCredential.resolve_key(cfg) if cfg.get("apiKeyEnv") else ""
-        self.memory_admin = None
-        self.memory_admin_lock = threading.Lock()
         self.mcp = PluginMcp(self.app)
-        self.schedule = PluginScheduleService(root, self.app, registry)
+        self.schedule = PluginScheduleService(root, self.app)
         self.server = None
 
     def admin_memory(self, body):
-        """body 为记忆管理请求；首次调用时才打开所属操作仓储，普通插件启动不写盘。"""
-        with self.memory_admin_lock:
-            if self.memory_admin is None:
-                self.memory_admin = MemoryAdminService(self.app, self.app.root.parent)
-        return self.memory_admin.call(body)
+        """body 为记忆管理请求；经唯一插件入口交给记忆插件持久执行。"""
+        return self.app.invoke("memory", "admin_request", body)["structuredContent"]
 
     def serve_forever(self):
         """无参数；阻塞监听，处理器只委托同一公共层。"""
-        server = ThreadingHTTPServer(
+        server = BoundedHttpServer(
             (self.host, self.port), partial(PluginHttpHandler, service=self))
         server.daemon_threads = True
         self.server = server
         try:
             server.serve_forever()
         finally:
-            self.schedule.close()
-            server.server_close()
+            try:
+                self.schedule.close()
+            finally:
+                try:
+                    self.app.close()
+                finally:
+                    server.server_close()
 
     @staticmethod
     def run():

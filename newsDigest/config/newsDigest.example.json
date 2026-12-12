@@ -12,7 +12,6 @@
   },
   "push": {
     "channel": "disabled",
-    "userOpenid": "",
-    "allowWakeupFallback": false
+    "enabled": false
   }
 }

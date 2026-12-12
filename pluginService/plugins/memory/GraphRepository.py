@@ -83,6 +83,32 @@ class GraphRepository:
             JsonLines.write(self.directory / "nodes.jsonl", nodes)
             return found
 
+    def mark_inference_researched(self, key, date):
+        """key 为推断主题，date 为调研日期；在最新主人节点备注中原子标记该推断。"""
+        if not isinstance(key, str) or not 1 <= len(key) <= 200:
+            raise ValueError("推断主题无效")
+        if not isinstance(date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            raise ValueError("调研日期无效")
+        pattern = re.compile(
+            r"(推断-" + re.escape(key) +
+            r"[：:]\s*[^（(]+[（(]\s*(?:高|中|低)\s*[，,]\s*\d{4}-\d{2}\s*[，,]\s*)"
+            r"(未调研|已调研(?:\s*\d{4}-\d{2}-\d{2})?)(\s*[）)])")
+        with self.lock:
+            nodes = JsonLines.read(self.directory / "nodes.jsonl")
+            person = self._find(nodes, "主人")
+            if person is None:
+                return {"updated": False, "reason": "person_missing"}
+            notes = str(person.get("notes") or "")
+            changed, count = pattern.subn(lambda found: found.group(1) + "已调研 " + date + found.group(3),
+                                          notes, count=1)
+            if not count or changed == notes:
+                return {"updated": False, "reason": "inference_missing"}
+            person["notes"] = changed
+            self._evidence(person, {"date": date, "note": "推断研究"})
+            person["updated_at"] = int(time.time() * 1000)
+            JsonLines.write(self.directory / "nodes.jsonl", nodes)
+            return {"updated": True}
+
     def upsert_edge(self, edge):
         """edge 为关系字段；按双方节点和标签幂等写入，缺节点时返回空。"""
         if not isinstance(edge, dict):
@@ -132,7 +158,7 @@ class GraphRepository:
         if not cls._normal(name):
             return None
         return next((row for row in nodes if row.get('id') == name or any(
-            cls._normal(value) == cls._normal(name) for value in [row.get('name'), *row.get('aliases', [])])), None)
+            cls._normal(value) == cls._normal(name) for value in [row.get('name'), *(row.get('aliases') or [])])), None)
 
     @staticmethod
     def _merge_list(old, added):

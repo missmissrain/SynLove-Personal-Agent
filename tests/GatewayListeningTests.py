@@ -34,7 +34,7 @@ class GatewayListeningTests(unittest.TestCase):
             return server
 
         gateway = VoiceGateway(port=0, token='fixture', pipeline=Mock(), proactive=self.fixture.client)
-        with patch('voice.voiceGateway.ThreadingHTTPServer', side_effect=create):
+        with patch('voice.voiceGateway.BoundedHttpServer', side_effect=create):
             thread = threading.Thread(target=gateway.serve_forever, daemon=True)
             thread.start()
             deadline = time.monotonic() + 5
@@ -112,7 +112,10 @@ class GatewayListeningTests(unittest.TestCase):
             try:
                 for name, context in zip(names, contexts):
                     values[name] = context.start()
-                endpoint = {"host": "127.0.0.1", "port": 18805}
+                endpoint = {"host": "127.0.0.1", "port": 18805,
+                            "voiceBaseURL": "http://127.0.0.1:18812",
+                            "weixinAdminURL": "http://127.0.0.1:13081",
+                            "qqAdminURL": "http://127.0.0.1:13083"}
                 values["ServiceCatalog"].return_value.get_service.return_value = endpoint
                 with patch.object(module.threading, 'Thread'):
                     module.main()

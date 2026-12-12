@@ -18,7 +18,7 @@ class CreateAgentTaskBackup {
       'backend/packages/webhook/webhook-qq/src', 'backend/packages/webhook/webhook-qq/lib',
       'config/agentPresets', 'config/agentTaskConfig.json', 'config/weixinDoubaoProfile.patch.yml',
       'config/disabledTools.patch.yml', 'config/taskReport.json', 'prompts', 'installer/BootstrapManager.py',
-      'remoteControl/RemoteControlRegistration.py', 'taskReport', 'start_stack.py',
+      'coreService/TerminalToolRegistration.py', 'taskReport', 'start_stack.py',
       'runtime/dsh/.agent-presets', 'runtime/remoteControl/remoteControl.patch.yml',
     ]
     mkdirSync(target, { recursive: true })

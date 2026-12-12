@@ -18,7 +18,10 @@ const root = process.env.SYNLOVE_SESSION_ROOT
   ?? join(process.env.DSH_HOME ?? join(homedir(), '.dsh'), 'sessions')
 const compression = process.env.SYNLOVE_SESSION_COMPRESSION ?? 'zstd'
 const apiKey = process.env.SYNLOVE_SESSION_API_KEY ?? ''
-const port = Number(process.env.SYNLOVE_SESSION_PORT ?? '8801')
+const port = Number(process.env.SYNLOVE_SESSION_PORT)
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('Session 监听端口必须由 ServiceCatalog 注入')
+}
 const host = process.env.SYNLOVE_SESSION_HOST ?? '127.0.0.1'
 if (!['127.0.0.1', 'localhost', '::1'].includes(host) && !apiKey) {
   throw new Error('非回环 Session API 必须配置独立密钥')

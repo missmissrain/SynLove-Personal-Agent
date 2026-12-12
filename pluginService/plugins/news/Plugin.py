@@ -41,6 +41,11 @@ class Plugin:
         if action == "schedule":
             return NewsSchedule(self.root, self.state / "schedule.sqlite").configure(
                 payload, NewsConfig(self.root, self.business))
+        if action == "claim_due":
+            return {"key": NewsSchedule(self.root, self.state / "schedule.sqlite").claim_due()}
+        if action == "confirm_enqueued":
+            NewsSchedule(self.root, self.state / "schedule.sqlite").confirm_enqueued(payload["key"])
+            return {"ok": True}
         if action == "run":
             return self._run(payload)
         raise ValueError("未知新闻动作：" + str(action))
@@ -59,9 +64,6 @@ class Plugin:
                "SYNLOVE_DIGEST_LOG": str(self.state / "digest.log"),
                "SYNLOVE_SERVICE_DATA_DIR": str(self.state),
                "PYTHONPATH": str(code) + os.pathsep + os.environ.get("PYTHONPATH", "")}
-        catalog = self.root / "config/serviceConfig.json"
-        if catalog.is_file():
-            env["SYNLOVE_SERVICE_CONFIG"] = str(catalog)
         result = (self.executor or ProcessManager(self.root)).run(command, cwd=self.root, env=env, timeout=900)
         output = ((result.stdout or b"") + (result.stderr or b"")).decode("utf-8", "replace")
         if result.returncode:

@@ -10,19 +10,32 @@ export class ServiceRpcClient {
   private readonly api_key: string
   private readonly timeout_ms: number
   private readonly service: string
+  private readonly fetch_impl: typeof fetch
 
-  /** options为所属服务端点与鉴权配置；service为调用来源，超时限制为1至120秒。 */
-  constructor(options: { base_url: string; api_key: string; timeout_ms?: number }, service: string) {
+  /** options为所属服务端点与鉴权配置；service为调用来源，模型最长300秒、其余最长120秒。 */
+  constructor(options: { base_url: string; api_key: string; timeout_ms?: number; fetch_impl?: typeof fetch }, service: string) {
     this.base_url = options.base_url.replace(/\/+$/, '')
     this.api_key = options.api_key
-    this.timeout_ms = Math.max(1_000, Math.min(120_000, options.timeout_ms ?? 30_000))
+    this.timeout_ms = Math.max(1_000, Math.min(service === 'plugins' ? 1_800_000 : service === 'modelhub' ? 300_000 : 120_000,
+                                               options.timeout_ms ?? 30_000))
     this.service = service
+    this.fetch_impl = options.fetch_impl ?? fetch
   }
 
-  /** name为MCP工具名，args为已构造业务参数；返回结构化结果，协议或业务失败均抛错。 */
-  async call(name: string, args: Json = {}): Promise<Json> {
+  /** path为所属服务只读路径；返回JSON对象，网络与协议失败直接抛错。 */
+  async get_json(path: string): Promise<Json> {
+    return await this.request(path, AbortSignal.timeout(this.timeout_ms))
+  }
+
+  /** path/body为所属服务提交路径与参数；只提交一次并返回JSON对象。 */
+  async post_json(path: string, body: Json): Promise<Json> {
+    return await this.request(path, AbortSignal.timeout(this.timeout_ms), body)
+  }
+
+  /** name为MCP工具名，args为业务参数，signal可取消插件调用；返回结构化结果，失败抛错。 */
+  async call(name: string, args: Json = {}, signal?: AbortSignal): Promise<Json> {
     if (this.service === 'plugins') {
-      const reply = await this.request('/mcp', AbortSignal.timeout(this.timeout_ms), { jsonrpc: '2.0', id: 1,
+      const reply = await this.request('/mcp', signal ?? AbortSignal.timeout(this.timeout_ms), { jsonrpc: '2.0', id: 1,
         method: 'tools/call', params: { name, arguments: args } })
       if (reply.error) throw new Error(`插件 MCP ${name} 失败`)
       const result = reply.result as Json | undefined
@@ -83,7 +96,7 @@ export class ServiceRpcClient {
 
   /** path为固定协议路径，signal为整次调用取消信号，body存在时提交POST，否则只读GET。 */
   private async request(path: string, signal: AbortSignal, body?: Json): Promise<Json> {
-    const response = await fetch(this.base_url + path, {
+    const response = await this.fetch_impl(this.base_url + path, {
       method: body === undefined ? 'GET' : 'POST', signal, redirect: 'error',
       headers: { 'Content-Type': 'application/json',
         ...this.api_key === '' ? {} : { Authorization: `Bearer ${this.api_key}` } },

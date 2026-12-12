@@ -61,7 +61,7 @@ class QqDeliveryTests(unittest.TestCase):
                 server.RequestHandlerClass = handler
                 return server
 
-            with patch("channels.GatewayService.ThreadingHTTPServer", side_effect=use_test_server), \
+            with patch("channels.GatewayService.BoundedHttpServer", side_effect=use_test_server), \
                  patch("channels.OfficialQqSender.OfficialQqSender._token", return_value="fake"), \
                  patch("channels.OfficialQqSender.OfficialQqSender._send", side_effect=[
                      (False, "权限", {"code": 40034100}), (True, "已发送", {"id": "fake-id"}),
@@ -128,7 +128,7 @@ class QqDeliveryTests(unittest.TestCase):
 
     def test_save_credentials_via_gateway_preserves_old_settings(self):
         """随机端口验证旧配置兼容、HTTP 更新和独立文件原子写入。"""
-        from services.QqCredentials import QqCredentials
+        from channels.QqCredentials import QqCredentials
         import time
         with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
             root = Path(folder)

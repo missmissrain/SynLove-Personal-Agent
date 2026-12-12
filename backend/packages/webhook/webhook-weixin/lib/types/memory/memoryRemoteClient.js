@@ -1,6 +1,5 @@
 import { ServiceRpcClient } from '../../../../../../../kernel/transport/ServiceRpcClient.js';
 import { service_config } from '../../../../../../../kernel/registry/ServiceCatalog.js';
-import { probe } from '../diagnostics/probe.js';
 export class MemoryRemoteClient {
     rpc;
     constructor(options = {}){
@@ -13,6 +12,20 @@ export class MemoryRemoteClient {
         return await this.rpc.admin('clear', {
             target
         });
+    }
+    async request_graph_backfill(days = 30, full_scan = false) {
+        return await this.rpc.admin('graph-backfill-request', {
+            days,
+            fullScan: full_scan
+        });
+    }
+    async graph_backfill_status() {
+        const result = await this.rpc.admin('graph-backfill-status');
+        return result.request;
+    }
+    async acknowledge_graph_backfill(id) {
+        const result = await this.rpc.admin('graph-backfill-ack', { id });
+        return result.acknowledged === true;
     }
     async append(entry) {
         const result = await this.rpc.call('memory_append', {
@@ -108,48 +121,6 @@ export class MemoryRemoteClient {
             }
         });
         return result.updated === true;
-    }
-    async days_needing_summary(now = Date.now()) {
-        const dates = await this.list_days();
-        const failures = (await this.rpc.admin('summary-state')).failures;
-        const due = [];
-        const idle_ms = Math.max(1, Number(process.env.DSH_TIMELINE_IDLE_HOURS ?? '3')) * 3_600_000;
-        for (const item of dates){
-            if ((failures[item.date] ?? 0) >= 3) continue;
-            if (item.last_ts === undefined || now - item.last_ts < idle_ms) continue;
-            if ((item.summary_updated_at ?? 0) < item.last_ts) due.push(item.date);
-        }
-        return due;
-    }
-    async summarize_due(summarizer, now = Date.now()) {
-        const updated = [];
-        for (const date of (await this.days_needing_summary(now))){
-            try {
-                const day = await this.read_day(date);
-                const result = await summarizer({
-                    date,
-                    timezone: 'Asia/Shanghai',
-                    entries: day.entries,
-                    ...day.summary === undefined ? {} : {
-                        previous_summary: day.summary
-                    }
-                });
-                if (!result.text.trim()) throw new Error('摘要正文为空');
-                if (await this.update_summary(date, result.text, {
-                    model: result.model ?? ''
-                })) updated.push(date);
-            } catch (error) {
-                await this.rpc.admin('summary-state', {
-                    date,
-                    failed: true
-                });
-                probe('timeline', 'summary.failed', {
-                    date,
-                    errorType: error instanceof Error ? error.name : 'unknown'
-                });
-            }
-        }
-        return updated;
     }
     async stats() {
         const days = await this.list_days();

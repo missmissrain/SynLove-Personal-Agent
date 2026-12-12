@@ -25,10 +25,12 @@ RSSHub和公开API源不需要浏览器。配置列表页源时，news通过插�
 
 | 场景 | 命令 |
 |---|---|
-| 手动跑一次 | `newsDigest\runDigest.cmd`（前台，能看到每一步） |
+| 手动跑一次 | `newsDigest\runDigest.cmd`（前台显示插件服务回执） |
 | 只生成不推送 | `newsDigest\runDigest.cmd --dry-run` |
 | 临时多抓一些 | `newsDigest\runDigest.cmd --limit=80` |
 | 每日计划 | 通过 `digest_schedule` 或 `news_schedule` 查询、设置，由新闻服务调度 |
+
+两个命令脚本现在都调用 `microServices.ServiceCli digest`，由公共插件 MCP 转给新闻插件执行。旧计划任务需先经过 `tools/ServiceControl.py migrate --apply` 迁移并停用，再启用主动服务每日调度。
 
 ## 配置
 

@@ -57,6 +57,8 @@ newsDigest/config/newsDigest.json
 /config/remoteControl.json
 /config/musicPlayback.json
 /config/terminalConnection.json
+/config/terminal/ServerConfig.json
+/config/terminal/*.pem
 /config/remoteControlKnownHosts
 /remoteControl/接入验证报告.md
 /runtime/downloads/
@@ -93,6 +95,8 @@ skills/config/skillReview.json
 /config/windowsMcpConfig.json
 /config/audioRouting.json
 /config/channels.json
+/config/channels/
+/config/channelTargets.json
 /config/facts.json
 /config/iteration.json
 /config/plugins.json

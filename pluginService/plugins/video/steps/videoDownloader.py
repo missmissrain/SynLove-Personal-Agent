@@ -1,6 +1,7 @@
 """视频下载步骤。参数config/out_dir/login_config指定上限和服务器Cookie；不创建额外下载守护进程。"""
 
 from pathlib import Path
+from pluginService.plugins.video.VideoDownload import VideoDownload
 from pluginService.plugins.video.steps.LoginRequired import LoginRequired
 
 loginRequired = LoginRequired
@@ -20,12 +21,11 @@ class videoDownloader:
         path = Path(target)
         if path.is_file():
             return str(path.resolve())
-        from kernel.transport.HttpText import HttpText
-        url, _ = HttpText().validate_url(target)
+        from urllib.parse import urlsplit
         import yt_dlp
         self.out.mkdir(parents=True, exist_ok=True)
         cookie = None
-        host = url.hostname or ""
+        host = urlsplit(target).hostname or ""
         for domain in self.login.get("sites", []):
             if host == domain or host.endswith("." + domain):
                 candidate = self.root / "runtime" / "cookies" / (domain + ".txt")
@@ -45,11 +45,7 @@ class videoDownloader:
                    "retries": 1, "cookiefile": cookie, "match_filter": filter_duration,
                    "quiet": True, "no_warnings": True}
         try:
-            with yt_dlp.YoutubeDL(options) as loader:
-                info = loader.extract_info(target, download=True)
-                if not info:
-                    raise RuntimeError("下载被限制或未获得视频")
-                filename = loader.prepare_filename(info)
+            filename = VideoDownload.extract(target, options)
         except yt_dlp.utils.DownloadError as error:
             if any(word in str(error).lower() for word in ("login", "sign in", "cookies", "登录")):
                 raise LoginRequired("站点要求服务器登录凭据，请配置服务器Cookie后重试") from None

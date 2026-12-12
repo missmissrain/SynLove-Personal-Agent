@@ -10,7 +10,8 @@ import json
 import time
 import uuid
 from pathlib import Path
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
+from kernel.transport.BoundedHttpServer import BoundedHttpServer
 from kernel.transport.HttpJson import split_url
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
@@ -270,9 +271,13 @@ class OpenAiAdapter:
 
     def serve_forever(self):
         """无参数；启动 HTTP listener，直到进程被正常停止。"""
-        self.server = ThreadingHTTPServer((self.host, self.port), self._handler_class())
+        self.server = BoundedHttpServer((self.host, self.port), self._handler_class())
         print("OpenAI adapter listening on %s:%s" % (self.host, self.port), flush=True)
-        self.server.serve_forever()
+        try:
+            self.server.serve_forever()
+        finally:
+            self.server.server_close()
+            self.server = None
 
     @staticmethod
     def run_cli():

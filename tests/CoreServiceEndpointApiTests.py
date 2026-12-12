@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
-from microServices.ServiceHost import ServiceHost
+from coreService.CoreServiceHost import CoreServiceHost
 
 
 class CoreServiceEndpointApiTests(unittest.TestCase):
@@ -29,14 +29,13 @@ class CoreServiceEndpointApiTests(unittest.TestCase):
         self.config = self.root / "serviceConfig.json"
         source = Path(__file__).resolve().parents[1] / "config/serviceConfig.example.json"
         data = json.loads(source.read_text(encoding="utf-8-sig"))
-        data["services"]["core"]["terminalRuntime"] = False
         data["services"]["core"]["apiKeyEnv"] = "CORE_ENDPOINT_TEST_KEY"
         self.config.write_text(json.dumps(data), encoding="utf-8")
         env = patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(self.config),
                                    "CORE_ENDPOINT_TEST_KEY": "fixture"})
         env.start()
         self.addCleanup(env.stop)
-        self.host = ServiceHost("core", ServiceCatalog(self.config), root=self.root)
+        self.host = CoreServiceHost("core", ServiceCatalog(self.config), root=self.root)
         thread = threading.Thread(target=self.host.serve, args=("127.0.0.1", 0), daemon=True)
         thread.start()
         limit = time.monotonic() + 5
@@ -46,6 +45,9 @@ class CoreServiceEndpointApiTests(unittest.TestCase):
         self.addCleanup(lambda: (self.host.server.shutdown(), thread.join(5)))
         self.http = JsonHttpClient("http://127.0.0.1:%d/v1" % self.host.server.server_port,
                                    token="fixture")
+        os.environ["SYNLOVE_CORE_BASE_URL"] = self.http.base
+        os.environ["SYNLOVE_CORE_WEBURL"] = self.http.base.removesuffix("/v1")
+        os.environ["SYNLOVE_CORE_API_KEY"] = "fixture"
         data["services"]["core"]["baseURL"] = self.http.base
         self.config.write_text(json.dumps(data), encoding="utf-8")
 
@@ -55,17 +57,28 @@ class CoreServiceEndpointApiTests(unittest.TestCase):
         value = self.http.request_json("POST", "/core/service-endpoints", {
             "mode": "remote", "host": "example.org", "protocol": "https", "results": [
                 {"name": "tts", "available": True, "port": 7865},
-                {"name": "video", "available": False, "port": None}]})
+                {"name": "asr", "available": False, "port": None}]})
         self.assertEqual(value, {"ok": True, "restartRequired": True})
         after = json.loads(self.config.read_text(encoding="utf-8"))
         self.assertEqual(after["services"]["tts"]["baseURL"], "https://example.org:7865/v1")
         self.assertEqual(after["services"]["tts"]["management"], "external")
         self.assertEqual(after["services"]["tts"]["apiKeyRef"], "backendService")
-        self.assertEqual(after["services"]["video"], before["services"]["video"])
+        self.assertEqual(after["services"]["asr"], before["services"]["asr"])
         self.assertEqual(after["services"]["core"], before["services"]["core"])
         self.assertFalse(self.http.request_json("POST", "/core/service-endpoints", {
             "mode": "remote", "host": "example.org", "protocol": "https", "results": [
                 {"name": "tts", "available": True, "port": 7865}]})["restartRequired"])
+
+    def test_console_directory_projection_contains_bootstrap_fields(self):
+        """无参数；Core 发布控制台所需端点字段，且不泄露实际密钥。"""
+        value = self.http.request_json("GET", "/core/service-directory")
+        self.assertEqual(value["service"], "core")
+        self.assertEqual(value["protocol"], 1)
+        self.assertEqual(value["services"]["core"]["webURL"],
+                         self.host.registry.get_service("core")["webURL"])
+        self.assertEqual(value["services"]["channels"]["weixinAdminURL"],
+                         self.host.registry.get_service("channels")["weixinAdminURL"])
+        self.assertNotIn("fixture", json.dumps(value))
 
     def test_invalid_batch_and_cross_origin_leave_file_intact(self):
         """无参数；越权服务、无效端口与跨源请求均不改配置。"""

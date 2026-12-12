@@ -97,6 +97,7 @@ class HarnessMemoryOwnershipTests(unittest.TestCase):
                            'DSH_TIMELINE_PERSIST_REASONING': '0',
                            'GEMMA_LOCAL_BASE_URL': fixture.http.base + '/v1',
                            'DSH_GEMMA_MODEL': 'fixture-memory-model',
+                           'SYNLOVE_MODELHUB_BASE_URL': fixture.http.base,
                            'OPENCODE_SERVER_URL': fixture.http.base + '/v1'}
                     result = subprocess.run([shutil.which('node'), '--no-warnings', '--experimental-transform-types',
                         str(root / 'tests/HarnessMemoryOwnershipFixture.mjs'), fixture.plugin_http.base, mode, str(home)],

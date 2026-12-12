@@ -1,13 +1,13 @@
 """功能：向终端下发指令的唯一出口。
 
-实现：解析终端库路径（TerminalRepo）、构造 TerminalApiClient、统一超时与错误语义；
+实现：从项目桥接配置构造共享 TerminalApiClient，统一超时与错误语义；
      业务模块只描述"给哪台设备发什么指令"，不再自行拼配置路径或处理确认逻辑。
 注册参数：root 为仓库根；timeout 默认45秒；client 可指定已装配的终端传输。
 """
 
 from pathlib import Path
 
-from services.TerminalRepo import TerminalRepo
+from kernel.terminal.TerminalApiClient import TerminalApiClient
 
 
 class TerminalGateway:
@@ -20,12 +20,9 @@ class TerminalGateway:
         self._client = client
 
     def client(self):
-        """无参数；懒加载 TerminalApiClient（先确保终端库可导入）。"""
+        """无参数；懒加载共享终端 HTTP 客户端，不导入设备仓源码。"""
         if self._client is None:
-            repo = TerminalRepo(self.root)
-            repo.ensure_importable()
-            from terminalConnection.client.TerminalApiClient import TerminalApiClient
-            self._client = TerminalApiClient(str(repo.bridge_path))
+            self._client = TerminalApiClient(self.root / "config/terminalConnection.json")
         return self._client
 
     def enqueue(self, device, kind, params=None, **metadata):

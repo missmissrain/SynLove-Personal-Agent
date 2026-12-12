@@ -3,8 +3,6 @@
  * 构造参数 project：链路根目录；tasks：主动任务查询器。
  * 默认每 60 秒缓存主动服务任务；不创建连接器、不修改业务库。
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { ServiceRpcClient } from '../../kernel/transport/ServiceRpcClient.js'
 import { BusinessEndpoint } from './BusinessEndpoint.mjs'
 
@@ -16,14 +14,17 @@ export class DashboardStore {
     this.facts = facts
     this.env = env
     this.fetcher = fetcher
+    this.directory = null
     this.taskCache = null
     this.taskAt = 0
     this.taskPending = null
   }
 
-  /** 参数 file/fallback：JSON 文件及失败默认值；读取配置时不向界面暴露整个原文。 */
-  read_json(file, fallback = {}) {
-    try { return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')) } catch { return fallback }
+  /** value 为 Core 服务目录投影；启动后服务端点只从该投影和显式环境覆盖解析。 */
+  set_directory(value) {
+    if (!value?.services || typeof value.services !== 'object' || Array.isArray(value.services))
+      throw Error('Core 服务目录协议无效')
+    this.directory = value.services
   }
 
   /** 通过 Facts 获取通道状态，界面仅映射展示文字。 */
@@ -97,8 +98,7 @@ export class DashboardStore {
 
   /** name 为业务服务名；按登记解析端点与进程环境覆盖。 */
   endpoint(name) {
-    const cfgFile = this.env.SYNLOVE_SERVICE_CONFIG || join(this.project, 'config', 'serviceConfig.json')
-    const cfg = this.read_json(cfgFile, {}).services?.[name]
+    const cfg = this.directory?.[name]
     const prefix = `SYNLOVE_${name.toUpperCase()}`
     const override = this.env[`${prefix}_BASE_URL`]
     const registered = override || cfg?.baseURL
@@ -108,8 +108,8 @@ export class DashboardStore {
       : registered
     const mode = this.env[`${prefix}_MANAGEMENT`] || (override ? 'external' : cfg?.management)
     if (!baseURL || mode === 'disabled') throw Error('业务服务未启用')
-    const secrets = this.read_json(join(this.project, 'config', 'secrets.json'), {})
-    const key = this.env[cfg?.apiKeyEnv || `${prefix}_API_KEY`] || (cfg?.apiKeyRef === 'backendService' ? secrets.backendService?.apiKey : '')
+    if (cfg?.apiKeyRef === 'backendService') throw Error(`${name} 的模型凭据须经 Models 服务请求`)
+    const key = this.env[cfg?.apiKeyEnv || `${prefix}_API_KEY`] || ''
     const local = cfg?.transport !== 'relay' && ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(baseURL).hostname)
     return { client: new BusinessEndpoint({ ...cfg, baseURL }, this.fetcher, key), local, cfg: { ...cfg, baseURL }, key }
   }

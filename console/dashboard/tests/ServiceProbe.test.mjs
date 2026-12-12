@@ -104,7 +104,7 @@ test('本地存储接口未监听时不冒充故障或可用', async () => {
 
 test('工具按需服务未启动时保留灰灯和等待调用说明', async () => {
   const probe = new ServiceProbe({ env: {}, fetcher: refused })
-  const result = await probe.probe_service('video', cfg)
+  const result = await probe.probe_service('plugins', { ...cfg, baseURL: 'http://127.0.0.1:8830' })
   assert.equal(result.readiness, 'pending')
   assert.equal(result.available, false)
 })
@@ -145,9 +145,9 @@ test('TTS和ASR只有健康协议返回 ok=true 才亮绿灯', async () => {
 test('禁用服务不发请求；远程失联不判成本机待机', async () => {
   let calls = 0
   const probe = new ServiceProbe({ env: {}, fetcher: async () => { calls++; return refused() } })
-  assert.equal((await probe.probe_service('video', { ...cfg, management: 'disabled' })).readiness, 'disabled')
+  assert.equal((await probe.probe_service('plugins', { ...cfg, management: 'disabled' })).readiness, 'disabled')
   assert.equal(calls, 0)
-  assert.equal((await probe.probe_service('video', { ...cfg, management: 'external' })).readiness, 'unavailable')
+  assert.equal((await probe.probe_service('plugins', { ...cfg, management: 'external' })).readiness, 'unavailable')
 })
 
 test('鉴权失败与身份错误不能伪装成正常服务', async () => {
@@ -169,6 +169,6 @@ test('RSSHub和OpenCode使用各自健康接口，不使用通用health', async 
 })
 
 test('覆盖远程地址默认退出托管，不能显示本机待机', async () => {
-  const probe = new ServiceProbe({ env: { SYNLOVE_VIDEO_BASE_URL: 'http://example.invalid/v1' }, fetcher: refused })
-  assert.equal((await probe.probe_service('video', cfg)).readiness, 'unavailable')
+  const probe = new ServiceProbe({ env: { SYNLOVE_PLUGINS_BASE_URL: 'http://example.invalid' }, fetcher: refused })
+  assert.equal((await probe.probe_service('plugins', cfg)).readiness, 'unavailable')
 })

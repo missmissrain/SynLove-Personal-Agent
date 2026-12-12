@@ -6,12 +6,13 @@
  * （甚至 OOM）。后台任务**不急**（摘要在空闲时才跑），所以正确做法是
  * **等显存空出来再启动**，而不是抢。
  *
- * 判定用 `nvidia-smi`；查不到就直接放行（不能因为探测失败就永远不跑模型）。
+ * 判定读取 Models 服务的显存状态；无显卡数据时交给 ModelHub 的启动检查。
  *
  * @module dsh-webhook-weixin/gpu-monitor
  */
 
-import { execFileSync } from 'node:child_process'
+import { ServiceRpcClient } from '../../../../../../kernel/transport/ServiceRpcClient.ts'
+import { service_config } from '../../../../../../kernel/registry/ServiceCatalog.ts'
 import { probe } from '../diagnostics/probe.ts'
 
 /** 显存快照。 */
@@ -24,22 +25,20 @@ export interface GpuMemory {
 /**
  * 读一次显存占用。
  *
- * @returns 快照；没有 nvidia-smi 或查询失败时返回 undefined（调用方应据此放行）。
+ * @returns 快照；Models 明确报告无显卡数据时返回 undefined，服务失联时抛错。
  */
-export function gpu_memory(): GpuMemory | undefined {
+export async function gpu_memory(): Promise<GpuMemory | undefined> {
   try {
-    const output = execFileSync('nvidia-smi',
-      ['--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'],
-      { encoding: 'utf8', timeout: 15_000, windowsHide: true })
-    const first = output.trim().split('\n')[0] ?? ''
-    const parts = first.split(',').map(item => Number(item.trim()))
-    const used = parts[0]
-    const total = parts[1]
-    if (used === undefined || total === undefined) return undefined
-    if (!Number.isFinite(used) || !Number.isFinite(total)) return undefined
-    return { used_mb: used, total_mb: total, free_mb: total - used }
-  } catch {
-    return undefined
+    const rpc = new ServiceRpcClient({ ...service_config('modelhub'), timeout_ms: 15_000 }, 'modelhub')
+    const response = await rpc.get_json('/v1/gpu/status')
+    const gpu = response.gpu as { ok?: boolean; devices?: Array<{ usedMiB?: number; freeMiB?: number; totalMiB?: number }> } | undefined
+    if (gpu?.ok !== true || !Array.isArray(gpu.devices)) return undefined
+    const first = gpu.devices[0]
+    if (!first || !Number.isFinite(first.usedMiB) || !Number.isFinite(first.freeMiB) || !Number.isFinite(first.totalMiB))
+      return undefined
+    return { used_mb: first.usedMiB!, free_mb: first.freeMiB!, total_mb: first.totalMiB! }
+  } catch (error) {
+    throw new Error(`Models 显存状态不可用：${String(error)}`)
   }
 }
 
@@ -58,7 +57,7 @@ export interface WaitForVramOptions {
 /**
  * 等到显存足够空闲；超时返回 false（调用方应放弃本轮，而不是硬上）。
  *
- * 探测不到显存信息时返回 true（放行）。
+ * Models 明确报告没有显卡数据时返回 true，由 ModelHub 在启动时裁决。
  */
 export async function wait_for_free_vram(options?: WaitForVramOptions): Promise<boolean> {
   const min_free_mb = options?.min_free_mb ?? 5_200
@@ -71,10 +70,10 @@ export async function wait_for_free_vram(options?: WaitForVramOptions): Promise<
   let waited = false
 
   for (;;) {
-    const memory = gpu_memory()
+    const memory = await gpu_memory()
     if (memory === undefined) {
-      // 没有可用的显存信息（非 N 卡/无驱动）：不能因此永远不跑模型，直接放行。
-      if (waited) probe('gpu', 'vram.wait_skipped', { label, reason: 'no_nvidia_smi' })
+      // 模型服务没有显卡数据时，由它的启动检查最终裁决。
+      if (waited) probe('gpu', 'vram.wait_skipped', { label, reason: 'models_no_gpu_data' })
       return true
     }
     if (memory.free_mb >= min_free_mb) {

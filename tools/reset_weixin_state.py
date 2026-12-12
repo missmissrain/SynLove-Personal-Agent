@@ -9,7 +9,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from facts.FactsClient import FactsClient  # noqa: E402
-from pluginService.plugins.memory.MemoryClient import MemoryClient  # noqa: E402
+from pluginService.client.MemoryClient import MemoryClient  # noqa: E402
 
 
 def main(argv: list[str]) -> int:

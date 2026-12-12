@@ -1,96 +1,26 @@
-﻿/**
- * opencode 远程桥：用微信遥控本机 opencode，并把它的输出主动推回微信。
- *
- * 与 codexBridge 同构（`/opencode` 指令），但驱动的是 opencode CLI。
- * 关键工程点（都是踩过来的坑）：
- * - 必须 `--attach <server>`：脱离 server 续会话会无限阻塞；服务器由启动器保证在跑。
- * - 必须关掉 stdin：opencode 会读管道 stdin，开着就永不返回。
- * - **必须有硬超时并杀掉**：opencode 的 provider 可能长时间 stream error 重试
- *   （实测 `opencode-go` 报 stream error 时 run 会卡住十几分钟），不能让它拖死微信链路。
- * - 可用 `DSH_OPENCODE_MODEL` 覆盖模型，绕开出故障的默认 provider。
- * @module dsh-webhook-weixin/opencode-bridge
+/**
+ * 功能：处理微信 /opencode 指令、模型降级授权和最终答复。
+ * 实现：编码插件持有可取消任务；前两级连通故障才自动降级，第三模型须经用户同意。
+ * 注册参数：store 为会话状态接口，push 为持久出站回调，workspace 为已登记工作区。
  */
-
-import { spawn, type ChildProcess } from 'node:child_process'
-import { OpenCodeCommand } from '@deepseek-ai/dsh-native-command/openCodeCommand'
-import { existsSync } from 'node:fs'
+import { CodingPluginClient } from '../../../../../../kernel/transport/CodingPluginClient.ts'
 import { probe } from '../diagnostics/probe.ts'
-import { SoftwareLocator } from '@deepseek-ai/dsh-native-command/softwareLocator'
 
-/** 默认工作区（欣爱的专属工作区）。 */
-/** opencode 远程任务的默认工作目录：环境变量优先，否则当前工作目录（不写死本机路径）。 */
-const DEFAULT_WORKSPACE = process.env.DSH_OPENCODE_WORKSPACE?.trim() || process.cwd()
-
-/** 单次任务硬超时（毫秒）；默认 10 分钟。 */
-/**
- * 单次 opencode 任务的硬超时。
- *
- * 默认 30 分钟（与 codex 对齐）。原来给 10 分钟，实测"排查整条消息链路并修复"
- * 这类任务会连续两次超时被终止——超时后任务其实没完成，用户还得重来一遍，
- * 反而更浪费。宁可给足时间；真要中断用户可以发 `/opencode stop`。
- * 可用 DSH_OPENCODE_TIMEOUT_MS 调整。
- */
-const RUN_TIMEOUT_MS = Number(process.env.DSH_OPENCODE_TIMEOUT_MS ?? String(30 * 60_000))
-
-/** 推送时的最小间隔（毫秒），避免把一堆行刷成很多条微信。 */
-
-/**
- * 终止进程树。
- *
- * Windows 上 opencode 会拉起子进程（server / 工具进程），只 kill 父进程会留孤儿，
- * 所以统一用 `taskkill /T /F`；非 Windows 回退到普通 kill。
- */
-function kill_tree(child: ChildProcess): void {
-  const pid = child.pid
-  if (pid === undefined) {
-    child.kill()
-    return
-  }
-  if (process.platform === 'win32') {
-    spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true })
-    return
-  }
-  child.kill('SIGKILL')
-}
-
-/** 解析 opencode 可执行文件。 */
-function resolve_bin(): string {
-  return new SoftwareLocator().resolve_command('opencode', process.env.OPENCODE_BIN)
-}
-
-/** 去掉 ANSI 控制序列。 */
-function strip_ansi(text: string): string {
-  // eslint-disable-next-line no-control-regex -- 这里就是要匹配 ESC 控制序列
-  return text.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '').replace(/\r\n/g, '\n').replace(/\r/g, '')
-}
-
-/**
- * 模型优先级链：opencode-go → 大黄蜂 → 火山。
- *
- * 降级规则（用户明确要求）：
- * - 前两级可以**自动**降级（都在允许范围内）；
- * - 到第三级（火山）**不能自动跳**，必须先向用户报告并征得同意；
- *   用户回复 `/opencode no` 就停下，什么都不做。
- */
 const DEFAULT_MODEL_CHAIN = [
   'opencode-go/deepseek-v4.1-flash',
   'dahuangfen/gpt-5.6-sol',
   'volcengine/deepseek-v4-flash-ga-260731',
 ]
-
-/** 连通性故障的特征（决定是否降级；任务本身的失败不降级）。 */
 const CONNECTIVITY_FAILURE = /Cannot connect|ProviderHeaderTimeoutError|AI_APICallError|not supported by any configured account|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|fetch failed|connect timeout|socket hang up|socket connection unexpectedly closed|stream error|ProviderError/i
+const APPROVAL_TTL_MS = Number(process.env.DSH_OPENCODE_APPROVAL_TTL_MS ?? 1_800_000)
 
-/** 用户同意切换到火山的有效期（毫秒）。 */
-const APPROVAL_TTL_MS = Number(process.env.DSH_OPENCODE_APPROVAL_TTL_MS ?? String(30 * 60_000))
-
-/** `/opencode` 指令。 */
+/** 已解析的 OpenCode 指令。 */
 export interface OpencodeCommand {
   readonly action: 'run' | 'stop' | 'status' | 'help' | 'new' | 'yes' | 'no'
   readonly text: string
 }
 
-/** 识别 `/opencode`（或 `/oc`）指令。 */
+/** text 为微信正文；识别 OpenCode 命令和模型确认。 */
 export function parse_opencode_command(text: string): OpencodeCommand | undefined {
   const trimmed = text.trim()
   const lower = trimmed.toLowerCase()
@@ -99,123 +29,114 @@ export function parse_opencode_command(text: string): OpencodeCommand | undefine
   else if (lower.startsWith('/oc ')) rest = trimmed.slice(3).trim()
   else if (lower === '/oc') rest = ''
   if (rest === undefined) return undefined
-  if (rest === '') return { action: 'help', text: '' }
+  if (!rest) return { action: 'help', text: '' }
   const [head, ...tail] = rest.split(/\s+/)
-  const keyword = (head ?? '').toLowerCase()
+  const key = (head ?? '').toLowerCase()
   const body = tail.join(' ').trim()
-  if (keyword === 'stop' || keyword === '停止') return { action: 'stop', text: body }
-  if (keyword === 'status' || keyword === '状态') return { action: 'status', text: body }
-  if (keyword === 'new' || keyword === '新开') return { action: 'new', text: body }
-  if (keyword === 'help' || keyword === '帮助') return { action: 'help', text: body }
-  // 火山降级的确认/拒绝（见模型优先级链说明）。
-  if (keyword === 'yes' || keyword === '同意' || keyword === 'ok') return { action: 'yes', text: body }
-  if (keyword === 'no' || keyword === '不同意' || keyword === '不用' || keyword === '取消') return { action: 'no', text: body }
+  if (key === 'stop' || key === '停止') return { action: 'stop', text: body }
+  if (key === 'status' || key === '状态') return { action: 'status', text: body }
+  if (key === 'new' || key === '新开') return { action: 'new', text: body }
+  if (key === 'help' || key === '帮助') return { action: 'help', text: body }
+  if (key === 'yes' || key === '同意' || key === 'ok') return { action: 'yes', text: body }
+  if (key === 'no' || key === '不同意' || key === '不用' || key === '取消') return { action: 'no', text: body }
   return { action: 'run', text: rest }
 }
 
-/** 运行中的任务。 */
-interface RunningTask {
-  child: ChildProcess
-  started_at: number
-  model: string
-}
+/** 用户授权前保留的任务正文与出站上下文。 */
+interface PendingTask { text: string; context_token?: string; asked_at: number }
 
-/** 等待用户确认"是否切到火山"的挂起任务。 */
-interface PendingTask {
-  text: string
-  context_token?: string
-  asked_at: number
-}
-
-/** 微信遥控 opencode 的桥。 */
+/** 微信 OpenCode 桥只持有插件任务引用及模型授权状态。 */
 export class OpencodeBridge {
-  private readonly server_url: string
-  private readonly tasks = new Map<string, RunningTask>()
-  /** 等用户确认"切火山"的挂起任务。 */
+  private coding_client?: CodingPluginClient
+  private readonly tasks = new Map<string, string>()
   private readonly pending = new Map<string, PendingTask>()
-  /** 用户已同意切火山；在 TTL 内有效。 */
   private readonly approvals = new Map<string, number>()
   private readonly chain: string[]
+  private readonly workspace: string
+  private readonly store: any
+  private readonly push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>
 
-  /** 绑定状态库、推送回调、server 地址与工作区。 */
+  /** store/push 为状态和投递接口；server_url 保留旧注入签名，服务地址由插件目录解析。 */
   constructor(
-    private readonly store: any,
-    private readonly push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>,
+    store: any,
+    push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>,
     server_url?: string,
-    private readonly workspace: string = process.env.DSH_OPENCODE_WORKSPACE ?? DEFAULT_WORKSPACE,
+    workspace?: string,
+    client?: CodingPluginClient,
   ) {
-    this.server_url = server_url ?? process.env.OPENCODE_SERVER_URL ?? ''
-    if (!this.server_url) throw new Error('OpenCode 服务地址未由 ServiceCatalog 注入')
+    this.store = store
+    this.push = push
+    void server_url
+    this.workspace = workspace ?? process.env.DSH_OPENCODE_WORKSPACE?.trim() ?? process.cwd()
     const configured = process.env.DSH_OPENCODE_MODEL_CHAIN
-    this.chain = configured !== undefined && configured.trim() !== ''
-      ? configured.split(',').map(item => item.trim()).filter(Boolean)
-      : DEFAULT_MODEL_CHAIN
+    this.chain = configured?.trim() ? configured.split(',').map(item => item.trim()).filter(Boolean) : DEFAULT_MODEL_CHAIN
+    this.coding_client = client
   }
 
-  /** 当前是否在有效期内的"已同意切火山"。 */
+  /** 无参数；延迟取得插件传输，测试可注入同协议客户端。 */
+  private coding(): CodingPluginClient {
+    return this.coding_client ??= new CodingPluginClient()
+  }
+
+  /** user_id 为微信用户；确认用户的火山授权仍在有效期内。 */
   private has_volcengine_approval(user_id: string): boolean {
     const at = this.approvals.get(user_id)
     if (at === undefined) return false
-    if (Date.now() - at > APPROVAL_TTL_MS) {
-      this.approvals.delete(user_id)
-      return false
-    }
+    if (Date.now() - at > APPROVAL_TTL_MS) { this.approvals.delete(user_id); return false }
     return true
   }
 
-  /** 处理一条 `/opencode` 指令。 */
+  /** user_id/session_id/command 为微信命令；context_token 为原投递上下文。 */
   async handle(user_id: string, session_id: string, command: OpencodeCommand, context_token?: string): Promise<void> {
     if (command.action === 'help') {
       await this.push(user_id, session_id, [
-        '这里是 opencode 远程控制，用法：',
-        '- /opencode <任务>     交给 opencode 执行',
-        '- /opencode status     查看状态',
-        '- /opencode stop       终止当前任务',
-        '- /opencode yes|no     确认/拒绝"切到火山模型"',
-        `默认工作区：${this.workspace}`,
-        `模型优先级：${this.chain.join(' → ')}`,
+        'OpenCode：/opencode <任务>；/opencode status；/opencode stop。',
+        '前两个模型连接失败后，/opencode yes|no 决定是否切到火山。',
+        `工作区：${this.workspace}`, `模型顺序：${this.chain.join(' → ')}`,
       ].join('\n'), 'assistant', context_token)
       return
     }
-    if (command.action === 'yes') {
+    if (command.action === 'yes' || command.action === 'no') {
       const waiting = this.pending.get(user_id)
-      if (waiting === undefined) {
-        await this.push(user_id, session_id, '（当前没有待确认的切换请求）', 'error', context_token)
+      if (!waiting || Date.now() - waiting.asked_at > APPROVAL_TTL_MS) {
+        this.pending.delete(user_id)
+        await this.push(user_id, session_id, '（当前没有有效的模型切换请求）', 'error', context_token)
         return
       }
       this.pending.delete(user_id)
+      if (command.action === 'no') {
+        this.approvals.delete(user_id)
+        await this.push(user_id, session_id, '（好，停止切换火山模型）', 'assistant', context_token)
+        return
+      }
       this.approvals.set(user_id, Date.now())
-      const volcanic = this.chain[2] ?? this.chain[this.chain.length - 1]!
-      await this.push(user_id, session_id, `（好，这次用火山模型 ${volcanic} 继续）`, 'progress', context_token)
-      await this.run(user_id, session_id, waiting.text, context_token, volcanic)
-      return
-    }
-    if (command.action === 'no') {
-      const waiting = this.pending.get(user_id)
-      if (waiting === undefined) {
-        await this.push(user_id, session_id, '（当前没有待确认的切换请求）', 'error', context_token)
-        return
-      }
-      this.pending.delete(user_id)
-      this.approvals.delete(user_id)
-      await this.push(user_id, session_id, '（好，那我停下了；opencode 和大黄蜂都不通，等你处理网络或用别的办法）', 'assistant', context_token)
+      const volcanic = this.chain[2]
+      if (!volcanic) throw new Error('没有配置第三模型')
+      await this.push(user_id, session_id, `（用火山模型 ${volcanic} 继续）`, 'progress', context_token)
+      await this.run(user_id, session_id, waiting.text, waiting.context_token ?? context_token, volcanic)
       return
     }
     if (command.action === 'status') {
-      const task = this.tasks.get(user_id)
-      await this.push(user_id, session_id, task === undefined
-        ? '（当前没有正在运行的 opencode 任务）'
-        : `（opencode 正在运行：已 ${Math.round((Date.now() - task.started_at) / 1000)} 秒）`,
-        'assistant', context_token)
+      const id = await this.job_for(user_id)
+      if (!id) await this.push(user_id, session_id, '（当前没有正在运行的 OpenCode 任务）', 'assistant', context_token)
+      else {
+        const value = await this.coding().call('opencode', { action: 'interactive_status', jobId: id })
+        if (value.state === 'done' || value.state === 'failed' || value.state === 'cancelled') {
+          this.tasks.delete(user_id)
+          await this.store.set_meta('oc_job:' + user_id, '')
+        }
+        const detail = value.state === 'done' ? value.text : String(value.error ?? '')
+        await this.push(user_id, session_id, `（OpenCode 任务 ${id.slice(0, 8)}：${String(value.state)}）${detail ? '\n' + detail : ''}`, 'assistant', context_token)
+      }
       return
     }
     if (command.action === 'stop') {
-      const stopped = this.stop(user_id)
-      await this.push(user_id, session_id, stopped ? '（已终止当前的 opencode 任务）' : '（当前没有正在运行的 opencode 任务）', 'assistant', context_token)
+      const stopped = await this.stop(user_id)
+      await this.push(user_id, session_id, stopped ? '（已终止当前的 OpenCode 任务）' : '（当前没有正在运行的 OpenCode 任务）', 'assistant', context_token)
       return
     }
-    if (this.tasks.has(user_id)) {
-      await this.push(user_id, session_id, '（已经有一个 opencode 任务在跑，等它结束或先发 /opencode stop）', 'error', context_token)
+    if (await this.job_for(user_id)) {
+      await this.push(user_id, session_id, '（已有 OpenCode 任务，先等待结束或发 /opencode stop）', 'error', context_token)
       return
     }
     if (!command.text.trim()) {
@@ -223,44 +144,28 @@ export class OpencodeBridge {
       return
     }
     const task = command.text.trim()
-    // 已同意过切火山（TTL 内）→ 直接用第三级。
-    if (this.has_volcengine_approval(user_id) && this.chain.length >= 3) {
-      await this.run(user_id, session_id, task, context_token, this.chain[2]!)
+    if (this.has_volcengine_approval(user_id) && this.chain[2]) {
+      await this.run(user_id, session_id, task, context_token, this.chain[2])
       return
     }
-    // 否则按链自动尝试前两级；都因连通性失败才把第三级拿出来问用户。
     const outcome = await this.try_chain(user_id, session_id, task, context_token, this.chain.slice(0, 2))
     if (outcome === 'connectivity_failed') {
       const volcanic = this.chain[2]
-      if (volcanic === undefined) {
-        await this.push(user_id, session_id, '（opencode 和大黄蜂都连不上，且没有配置第三级模型）', 'error', context_token)
+      if (!volcanic) {
+        await this.push(user_id, session_id, '（前两个模型无法连接，且没有配置第三模型）', 'error', context_token)
         return
       }
-      this.pending.set(user_id, {
-        text: task,
-        ...context_token === undefined ? {} : { context_token },
-        asked_at: Date.now(),
-      })
+      this.pending.set(user_id, { text: task, context_token, asked_at: Date.now() })
       await this.push(user_id, session_id, [
-        'opencode（首选）和大黄蜂（次选）都连不通。',
-        `现在只剩火山可用：${volcanic}`,
-        '要我切到火山继续做这个任务吗？',
-        '回复 `/opencode yes` 同意，或 `/opencode no` 取消（我就停在这里，不会自己跳过去）。',
+        '前两个模型均因连接问题失败。', `只剩火山模型：${volcanic}。`,
+        '回复 /opencode yes 同意，或 /opencode no 取消；我不会自行切换。',
       ].join('\n'), 'assistant', context_token)
     }
   }
 
-  /**
-   * 依次用给定模型尝试任务。
-   * @returns 'ok' 表示成功；'connectivity_failed' 表示全部因连通性失败；'failed' 表示任务本身失败。
-   */
-  private async try_chain(
-    user_id: string,
-    session_id: string,
-    task: string,
-    context_token: string | undefined,
-    models: readonly string[],
-  ): Promise<'ok' | 'connectivity_failed' | 'failed'> {
+  /** user_id/session_id/task 为待执行任务；models 只含可自动尝试的模型。 */
+  private async try_chain(user_id: string, session_id: string, task: string,
+    context_token: string | undefined, models: readonly string[]): Promise<'ok' | 'connectivity_failed' | 'failed'> {
     for (const model of models) {
       const result = await this.run(user_id, session_id, task, context_token, model)
       if (result.ok) return 'ok'
@@ -270,112 +175,68 @@ export class OpencodeBridge {
     return 'connectivity_failed'
   }
 
-  /** 终止当前任务；返回是否真的终止。 */
-  stop(user_id: string): boolean {
-    const task = this.tasks.get(user_id)
-    if (task === undefined) return false
-    probe('opencode-bridge', 'stop', { user_id, pid: task.child.pid })
-    kill_tree(task.child)
+  /** user_id 为微信用户；取消插件登记的原任务。 */
+  async stop(user_id: string): Promise<boolean> {
+    const id = await this.job_for(user_id)
+    if (!id) return false
+    const value = await this.coding().call('opencode', { action: 'interactive_cancel', jobId: id })
+    if (value.state !== 'cancelled') return false
     this.tasks.delete(user_id)
+    await this.store.set_meta('oc_job:' + user_id, '')
     return true
   }
 
-  /**
-   * 执行一次任务：边跑边把有意义的输出行推给用户，结束后给结论。
-   * @returns ok=成功；connectivity=连通性失败（调用方据此降级）；否则是任务本身失败。
-   */
-  private async run(
-    user_id: string,
-    session_id: string,
-    task_text: string,
-    context_token?: string,
-    model_override?: string,
-  ): Promise<{ ok: boolean; connectivity: boolean }> {
-    const bin = resolve_bin()
-    const model = model_override ?? process.env.DSH_OPENCODE_MODEL?.trim()
-    const args = OpenCodeCommand.adapt_args(bin, [
-      'run', '--auto',
-      '--attach', this.server_url,
-      '--dir', this.workspace,
-      ...model === undefined || model === '' ? [] : ['-m', model],
-      task_text,
-    ])
-    probe('opencode-bridge', 'run.start', {
-      user_id, workspace: this.workspace, model: model ?? '(default)', attach: this.server_url, task_len: task_text.length,
-    })
-    // 记录运行窗口：OpencodeWatcher 据此跳过"微信发起的任务"，避免同一任务被报两次。
-    // 结束时把 end 补上（保留 start），窗口即为 [start, end]。
-    const window_start = Date.now()
-    await this.store.set_meta('oc_bridge_window', JSON.stringify({ start: window_start, end: 0 }))
-    await this.push(user_id, session_id, `（好呀，我让 opencode 开始做了～${model === undefined ? '' : '模型 ' + model}）`, 'progress', context_token)
+  /** user_id 为微信用户；取可跨连接器重启恢复的任务 ID。 */
+  private async job_for(user_id: string): Promise<string | undefined> {
+    const cached = this.tasks.get(user_id)
+    if (cached) return cached
+    const value = await this.store.get_meta('oc_job:' + user_id)
+    return typeof value === 'string' && value ? value : undefined
+  }
 
-    const child = spawn(bin, args, { cwd: this.workspace, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-    this.tasks.set(user_id, { child, started_at: Date.now(), model: model ?? '(default)' })
-    const timer = setTimeout(() => {
-      probe('opencode-bridge', 'run.timeout', { user_id, timeout_ms: RUN_TIMEOUT_MS })
-      kill_tree(child)
-    }, RUN_TIMEOUT_MS)
-
-    let stderr = ''
-    let buffer = ''
-    // **不推中间过程**：只把输出尾部攒起来，结束时一次性推"最终总结"。
-    // 原因：用户明确要求过程不推（只推结论），而且少发消息能显著减轻平台限流压力
-    //（中间过程往往是几十条短消息，正是触发限流的形态）。
-    const tail: string[] = []
-    const pushed = 0
-    const handle_lines = (raw: string): void => {
-      buffer += raw
-      const lines = buffer.split(/\r?\n/)
-      buffer = lines.pop() ?? ''
-      for (const raw_line of lines) {
-        const line = strip_ansi(raw_line).trim()
-        if (line === '' || line.length < 2) continue
-        tail.push(line)
-        if (tail.length > 40) tail.shift()
-      }
-    }
-    child.stdout?.on('data', data => handle_lines(String(data)))
-    child.stderr?.on('data', data => { stderr += String(data) })
-
-    return await new Promise<{ ok: boolean; connectivity: boolean }>(resolve => {
-      let settled = false
-      const finish = (result: { ok: boolean; connectivity: boolean }): void => {
-        if (settled) return
-        settled = true
-        clearTimeout(timer)
+  /** user_id/session_id/task/model 为本次运行；返回完成与连通故障结论。 */
+  private async run(user_id: string, session_id: string, task: string,
+    context_token?: string, model?: string): Promise<{ ok: boolean; connectivity: boolean }> {
+    const id = crypto.randomUUID().replace(/-/g, '')
+    const start = Date.now()
+    this.tasks.set(user_id, id)
+    await this.store.set_meta('oc_job:' + user_id, id)
+    await this.store.set_meta('oc_bridge_window', JSON.stringify({ start, end: 0 }))
+    await this.push(user_id, session_id, `（好呀，我让 OpenCode 开始做了～${model ? '模型 ' + model : ''}）`, 'progress', context_token)
+    try {
+      const started = await this.coding().call('opencode', { action: 'interactive_start', jobId: id,
+        workspace: this.workspace, prompt: task, ...model ? { model } : {},
+        timeoutSec: Math.max(30, Math.min(3600, Math.round(Number(process.env.DSH_OPENCODE_TIMEOUT_MS ?? 1_800_000) / 1000))),
+      })
+      if (!started.ok) {
         this.tasks.delete(user_id)
-        resolve(result)
+        await this.store.set_meta('oc_job:' + user_id, '')
+        await this.store.set_meta('oc_bridge_window', JSON.stringify({ start, end: Date.now() }))
+        await this.push(user_id, session_id, `（OpenCode 任务未启动：${started.text}）`, 'error', context_token)
+        return { ok: false, connectivity: false }
       }
-      child.on('close', async code => {
-        handle_lines(buffer)
-        // 关闭运行窗口（保留 start）：窗口内的会话被认为由微信发起，监视器不再重复汇报。
-        await this.store.set_meta('oc_bridge_window', JSON.stringify({ start: window_start, end: Date.now() }))
-        const detail = strip_ansi(stderr).split('\n').filter(Boolean).slice(-3).join(' ').slice(0, 300)
+      for (;;) {
+        await new Promise(resolve => setTimeout(resolve, 1500))
+        const value = await this.coding().call('opencode', { action: 'interactive_status', jobId: id })
+        if (value.state === 'starting' || value.state === 'running') continue
+        await this.store.set_meta('oc_bridge_window', JSON.stringify({ start, end: Date.now() }))
+        this.tasks.delete(user_id)
+        await this.store.set_meta('oc_job:' + user_id, '')
+        if (value.state === 'cancelled') return { ok: false, connectivity: false }
+        if (value.state === 'done') {
+          await this.push(user_id, session_id, value.text || '（OpenCode 任务完成，没有输出内容）', 'assistant', context_token)
+          return { ok: true, connectivity: false }
+        }
+        const detail = String(value.error ?? value.text ?? '').slice(-500)
         const connectivity = CONNECTIVITY_FAILURE.test(detail)
-        probe('opencode-bridge', 'run.close', { user_id, code, model, pushed_lines: pushed, connectivity })
-        // 只推这一条：最终结果（输出尾部）。
-        const summary = tail.slice(-15).join('\n').trim()
-        if (code === 0) {
-          await this.push(user_id, session_id,
-            summary === '' ? '（opencode 任务完成，没有输出内容）' : summary,
-            'assistant', context_token)
-          finish({ ok: true, connectivity: false })
-          return
-        }
-        // 连通性故障先不打扰用户：由调用方决定自动降级还是来问用户。
-        if (!connectivity) {
-          await this.push(user_id, session_id,
-            `（opencode 退出码 ${code}${detail ? '：' + detail : ''}）`
-              + (summary === '' ? '' : `\n最近输出：\n${summary}`),
-            'error', context_token)
-        }
-        finish({ ok: false, connectivity })
-      })
-      child.on('error', async error => {
-        probe('opencode-bridge', 'run.error', { user_id, error: error.message })
-        await this.push(user_id, session_id, `（opencode 进程启动失败：${error.message}）`, 'error', context_token)
-        finish({ ok: false, connectivity: false })
-      })
-    })
+        if (!connectivity) await this.push(user_id, session_id,
+          `（OpenCode ${String(value.state)}${detail ? '：' + detail : ''}）`, 'error', context_token)
+        return { ok: false, connectivity }
+      }
+    } catch (error) {
+      probe('opencode-bridge', 'run.unknown', { user_id, job_id: id, error: String(error).slice(0, 160) })
+      await this.push(user_id, session_id, `（OpenCode 状态暂时无法确认，保留任务 ${id.slice(0, 8)}；可发 /opencode status 查询）`, 'error', context_token)
+      return { ok: false, connectivity: false }
+    }
   }
 }

@@ -19,12 +19,13 @@ ROOT = Path(__file__).resolve().parents[1]
 BACKEND_ROOT = Path(os.environ.get("SYNLOVE_BACKEND_SERVICE_ROOT") or
                     ROOT.parent / "backend-service").resolve()
 sys.path.insert(0, str(BACKEND_ROOT))
+sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
 
 from facts.FactsClient import FactsClient
 from facts.FactsService import FactsService
 from facts.DeviceFactStore import DeviceFactStore
-from fleetService.TerminalAdminHandler import TerminalAdminHandler
-from fleetService.TerminalManager import TerminalManager
+from terminalService.fleetService.TerminalAdminHandler import TerminalAdminHandler
+from terminalService.fleetService.TerminalManager import TerminalManager
 from kernel.transport.HttpJson import JsonHttpClient
 
 
@@ -138,7 +139,8 @@ class FactsDevicesTests(unittest.TestCase):
     def test_terminal_http_observations_are_projected_only_in_facts(self):
         """无参数；通过真实终端接口采集预登记设备观测，再通过 Facts HTTP 读取状态。"""
         root = Path(self.temp.name)
-        manager = TerminalManager({"runtimeDir": root / "terminal", "keyPath": root / "server.pem"})
+        manager = TerminalManager({"runtimeDir": root / "terminal", "keyPath": root / "server.pem",
+                                   "voiceGatewayURL": "http://127.0.0.1:8812"})
         self.addCleanup(manager.close)
         manager.store.reserve_device({"deviceId": "board", "kind": "embedded"})
         with HTTPServer(("127.0.0.1", 0), TerminalAdminHandler) as terminal:

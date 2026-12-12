@@ -1,14 +1,9 @@
 """自动化能力探测：自迭代、技能沉淀、主动探索与备份。
 
-功能：只读现有运行状态文件与调度接口，确认每类自动化真的在跑且产物可复核，不新建任何状态。
+功能：只通过主动行动服务状态接口确认调度、维护、技能与观察状态；备份目录只读核查。
 注册参数：root 为仓库根，http 为 HttpProbe，settings 为配置。
 默认参数：无。
 """
-
-import io
-import json
-import os
-import time
 
 from verification.ProbeResult import ProbeResult
 from kernel.registry.ServiceCatalog import ServiceCatalog
@@ -46,80 +41,67 @@ class AutomationProbe:
                            {"jobs": sorted(index)[:10]}, category="自动化")
 
     def _pending_round(self):
-        """无参数；检查待确认轮次记录与补丁文件是否完整。"""
-        home = os.path.join(self.root, "runtime", "nightlyMaintenance")
-        pending_path = os.path.join(home, "pending.json")
-        if not os.path.isfile(pending_path):
+        """无参数；从主动服务获取待确认轮次及补丁档案的所属状态。"""
+        status, data, error = self.http.get_json(self._base() + "/v1/maintenance/round", timeout=12)
+        value = ((data or {}).get("value") or {}) if isinstance(data, dict) else {}
+        if status != 200 or not isinstance(value.get("pending"), bool):
+            return ProbeResult("automation-round", "自迭代待确认轮次", False,
+                               "主动服务轮次查询失败：%s" % (error or status), category="自动化")
+        if not value["pending"]:
             return ProbeResult("automation-round", "自迭代待确认轮次", True, "当前没有待确认轮次",
                                skipped=True, category="自动化")
-        try:
-            pending = json.loads(io.open(pending_path, encoding="utf-8").read())
-        except Exception as error:
+        if value.get("errorType"):
             return ProbeResult("automation-round", "自迭代待确认轮次", False,
-                               "pending.json 损坏：%s" % error, category="自动化")
-        round_id = pending.get("round") or ""
-        patch = os.path.join(home, round_id, "personalAgent", "changes.patch")
-        record = os.path.join(home, "rounds", round_id + ".json")
-        ok = bool(round_id) and os.path.isfile(patch) and os.path.getsize(patch) > 0 and os.path.isfile(record)
+                               "维护轮次记录异常：%s" % value["errorType"], category="自动化")
+        round_id = value.get("round") or ""
+        size = value.get("patchBytes") or 0
+        ok = bool(round_id) and size > 0 and value.get("recordExists") is True
         detail = "轮次=%s；补丁=%s 字节；档案=%s" % (
-            round_id, os.path.getsize(patch) if os.path.isfile(patch) else 0,
-            "有" if os.path.isfile(record) else "无")
+            round_id, size, "有" if value.get("recordExists") else "无")
         return ProbeResult("automation-round", "自迭代待确认轮次", ok, detail,
                            {"round": round_id}, category="自动化")
 
     def _skills(self):
-        """无参数；检查技能库数量与最近一次复盘结果。"""
-        skills = os.path.join(self.root, "runtime", "dsh", "skills")
-        count = len([name for name in os.listdir(skills)
-                     if not name.startswith(".")]) if os.path.isdir(skills) else 0
-        log = os.path.join(self.root, "runtime", "skill-review.log")
-        last = ""
-        if os.path.isfile(log):
-            lines = [line for line in io.open(log, encoding="utf-8", errors="replace").read().splitlines() if "完成" in line]
-            last = lines[-1] if lines else ""
+        """无参数；经主动服务技能活动快照检查技能数量和最近复盘。"""
+        status, data, error = self.http.get_json(self._base() + "/v1/status", timeout=12)
+        value = ((data or {}).get("value") or {}) if isinstance(data, dict) else {}
+        rows = value.get("activities") if isinstance(value.get("activities"), list) else []
+        count = sum(1 for row in rows if isinstance(row, dict)
+                    and str(row.get("id", "")).startswith("skill-") and row.get("id") != "skill-review")
+        last = next((row.get("text", "") for row in rows if isinstance(row, dict)
+                     and row.get("id") == "skill-review"), "")
+        if status != 200:
+            return ProbeResult("automation-skills", "技能沉淀", False,
+                               "主动服务技能查询失败：%s" % (error or status), category="自动化")
         ok = count > 0 and bool(last)
         return ProbeResult("automation-skills", "技能沉淀", ok, "技能 %d 个；最近=%s" % (count, last[:120]),
                            {"count": count, "last": last[:200]}, category="自动化")
 
     def _proactive(self):
-        """无参数；检查主动研究调度水位与卡片文件。"""
-        base = os.path.join(self.root, "runtime", "dsh", "proactive")
-        state_path = os.path.join(base, "state.json")
-        cards_path = os.path.join(base, "cards.jsonl")
-        state = {}
-        if os.path.isfile(state_path):
-            try:
-                state = json.loads(io.open(state_path, encoding="utf-8").read())
-            except Exception:
-                state = {}
-        cards = []
-        if os.path.isfile(cards_path):
-            for line in io.open(cards_path, encoding="utf-8", errors="replace").read().splitlines():
-                if line.strip():
-                    try:
-                        cards.append(json.loads(line))
-                    except Exception:
-                        continue
-        next_at = state.get("next_research_at")
-        pending = [card for card in cards if card.get("status") == "pending"]
-        ok = isinstance(next_at, (int, float)) and bool(cards)
-        detail = "下次研究=%s；卡片 %d 张（待播 %d）" % (
-            time.strftime("%m-%d %H:%M", time.localtime(next_at / 1000)) if isinstance(next_at, (int, float)) else "未排期",
-            len(cards), len(pending))
+        """无参数；从主动服务读取研究调度水位与卡片状态。"""
+        status, data, error = self.http.get_json(self._base() + "/v1/research/status", timeout=12)
+        value = ((data or {}).get("value") or {}) if isinstance(data, dict) else {}
+        next_at = value.get("nextAt")
+        count = value.get("cards", 0)
+        pending = value.get("pending", 0)
+        ok = status == 200 and not value.get("errorType") and isinstance(next_at, (int, float)) and count > 0
+        detail = "下次研究=%s；卡片 %s 张（待播 %s）" % (next_at or "未排期", count, pending)
+        if status != 200:
+            detail = "主动服务研究查询失败：%s" % (error or status)
+        elif value.get("errorType"):
+            detail = "主动研究状态异常：%s" % value["errorType"]
         return ProbeResult("automation-proactive", "主动探索调度与卡片", ok, detail,
-                           {"next_at": next_at, "cards": len(cards), "pending": len(pending)},
+                           {"next_at": next_at, "cards": count, "pending": pending},
                            category="自动化")
 
     def _backup(self):
-        """无参数；检查备份目录里的最新版本说明与压缩包。"""
-        base = os.path.join(os.path.dirname(os.path.dirname(self.root)), "备份")
-        if not os.path.isdir(base):
-            return ProbeResult("automation-backup", "版本备份", False, "缺少备份目录：" + base,
-                               category="自动化")
-        zips = sorted([name for name in os.listdir(base) if name.lower().endswith(".zip")])
-        docs = [name for name in os.listdir(base) if name.lower().endswith(".md")]
-        ok = bool(zips) and bool(docs)
-        latest = zips[-1] if zips else ""
-        detail = "最新备份=%s；说明文档=%d 份" % (latest, len(docs))
+        """无参数；从主动服务读取维护备份的可核查摘要。"""
+        status, data, error = self.http.get_json(self._base() + "/v1/maintenance/backups", timeout=12)
+        value = ((data or {}).get("value") or {}) if isinstance(data, dict) else {}
+        ok = status == 200 and value.get("available") is True
+        latest = value.get("latest") or ""
+        docs = value.get("docs") if isinstance(value.get("docs"), list) else []
+        detail = "最新备份=%s；说明文档=%d 份" % (latest, len(docs)) if status == 200 else \
+                 "主动服务备份查询失败：%s" % (error or status)
         return ProbeResult("automation-backup", "版本备份", ok, detail,
-                           {"zip": latest, "docs": docs[-2:]}, category="自动化")
+                           {"zip": latest, "docs": docs}, category="自动化")

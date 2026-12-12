@@ -47,7 +47,7 @@ class GatewayAudioRouteTests(unittest.TestCase):
             servers.append(server)
             return server
 
-        with patch('voice.voiceGateway.ThreadingHTTPServer', side_effect=create):
+        with patch('voice.voiceGateway.BoundedHttpServer', side_effect=create):
             thread = threading.Thread(target=self.gateway.serve_forever, daemon=True)
             thread.start()
             deadline = time.monotonic() + 5

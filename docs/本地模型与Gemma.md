@@ -11,7 +11,7 @@
 | 页面 | https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF |
 | 国内镜像 | https://hf-mirror.com/unsloth/gemma-4-E4B-it-GGUF |
 
-下载文件（`gemma/downloadGemmaModel.py` 会从镜像按 HTTP Range 分块并行下载并校验 SHA-256）：
+下载文件（`backend-service/synlove-gemma/downloadGemmaModel.py` 会从镜像按 HTTP Range 分块并行下载并校验 SHA-256）：
 
 > 这一套（下载脚本 + `serve.py` 启动器）也有独立仓库：**[synlove-gemma](https://github.com/missmissrain/synlove-gemma)**，
 > 不依赖本项目的其它部分，单独 clone 下来就能下权重、起服务。

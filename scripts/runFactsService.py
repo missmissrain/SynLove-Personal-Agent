@@ -1,4 +1,8 @@
-"""启动事实层微服务。参数：无。由计划任务 SynLove-FactsService 调用。"""
+"""启动事实层微服务。
+
+功能：只装配事实服务及终端协议客户端；不导入后台业务实现。
+注册参数：无；计划任务 SynLove-FactsService 调用。
+"""
 
 import os
 import sys
@@ -12,8 +16,6 @@ LOG = bind("facts", ROOT)
 capture_stdio("facts", ROOT)
 install_excepthook(LOG)
 LOG.info("服务启动 runFactsService.py")
-sys.path.insert(0, str(ROOT.parent / "terminal-pc"))
-sys.path.insert(0, str(ROOT.parent / "backend-service"))
 
 from tools.ProcessProbe import ProcessProbe  # noqa: E402
 from facts.ChannelConnections import ChannelConnections  # noqa: E402
@@ -30,7 +32,7 @@ from facts.qq.QqGatewayRepository import QqGatewayRepository  # noqa: E402
 from facts.qq.QqRepository import QqRepository
 from facts.weixin.WeixinChannelFact import WeixinChannelFact  # noqa: E402
 from services.RuntimePaths import RuntimePaths
-from terminalConnection.client.TerminalApiClient import TerminalApiClient  # noqa: E402
+from kernel.terminal.TerminalApiClient import TerminalApiClient  # noqa: E402
 
 
 def main():

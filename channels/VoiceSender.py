@@ -14,10 +14,9 @@ class VoiceSender:
     def __init__(self, base_url=None, timeout=90.0, root=None):
         """base_url为可选语音网关地址；root为目录配置根；timeout为整段合成与播放的等待秒数。"""
         if base_url is None:
-            try:
-                base_url = ServiceCatalog(root=Path(root) if root else None).get_service("channels")["voiceBaseURL"]
-            except (FileNotFoundError, KeyError):
-                base_url = ServiceCatalog.DEFAULTS["channels"]["voiceBaseURL"]
+            base_url = ServiceCatalog(root=Path(root) if root else None).get_service("channels").get("voiceBaseURL")
+            if not base_url:
+                raise ValueError("Channels 服务目录缺少 voiceBaseURL")
         self.base_url = base_url.rstrip("/")
         self.client = JsonHttpClient(base=self.base_url, timeout=timeout)
 

@@ -123,13 +123,11 @@ class LegacyServiceMigration:
                 raise RuntimeError("旧提醒调度停止失败，新服务不得启动")
         if task:
             from pluginService.plugins.news.NewsSchedule import NewsSchedule
-            from kernel.registry.ServiceCatalog import ServiceCatalog
-            cfg = (self.registry or ServiceCatalog(root=self.root)).get_service("digest")
-            state = Path(cfg.get("dataDir") or self.root / "runtime" / "microServices" / "digest")
-            if not state.is_absolute():
-                state = self.root / state
-            existed = (state / "schedule.sqlite").is_file()
-            store = NewsSchedule(self.root, state / "schedule.sqlite")
+            from pluginService.service.PluginDataConfig import PluginDataConfig
+            binding = PluginDataConfig(self.root, self.registry)
+            path = binding.schedule_for("news")
+            existed = path.is_file()
+            store = NewsSchedule(binding.root_for("news"), path)
             store.import_legacy(task, existed)
         from pluginService.plugins.reminders.LegacyReminderSettings import LegacyReminderSettings
         LegacyReminderSettings(self.root).ensure_config()

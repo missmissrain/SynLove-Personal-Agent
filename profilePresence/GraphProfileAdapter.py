@@ -5,7 +5,7 @@
 """
 import re
 from pathlib import Path
-from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.client.MemoryClient import MemoryClient
 
 
 class GraphProfileAdapter:

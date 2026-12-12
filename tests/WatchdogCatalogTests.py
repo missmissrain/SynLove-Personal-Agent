@@ -27,7 +27,8 @@ class WatchdogCatalogTests(unittest.TestCase):
     def make_watchdog(self, rows, services):
         """rows 为守护选择，services 为权威服务配置；返回正式守护器。"""
         path = self.root / "ServiceConfig.json"
-        path.write_text(json.dumps({"version": 1, "services": services}), encoding="utf-8")
+        scoped = {**services, "console": {"management": "disabled"}}
+        path.write_text(json.dumps({"version": 1, "services": scoped}), encoding="utf-8")
         catalog = ServiceCatalog(root=self.root, registry=ServiceCatalog(path), watchdog={
             "failThreshold": 2, "restartCooldownSeconds": 30, "maxRestartsPerHour": 1,
             "services": rows})
@@ -114,3 +115,33 @@ class WatchdogCatalogTests(unittest.TestCase):
         managed = watchdog.services[1]
         self.assertFalse(watchdog._restart(managed, watchdog.checked_at + 31))
         self.assertIn("一小时", watchdog.state["session"]["lastError"])
+
+    def test_terminal_identity_and_recovery_use_managed_entry(self):
+        """无参数；桥接存在时自动登记终端，拒绝旧实例并通过独立启动器恢复。"""
+        config = self.root / "config"
+        config.mkdir()
+        (config / "terminalConnection.json").write_text("{}", encoding="utf-8")
+        watchdog = self.make_watchdog([], {"terminal": {
+            "baseURL": "http://127.0.0.1:17864", "management": "managed"}})
+        self.assertEqual([row["name"] for row in watchdog.services], ["terminal"])
+        self.assertTrue(watchdog.snapshot()["services"][0]["restartable"])
+        with patch("facts.ServiceWatchdog.JsonHttpClient") as client, \
+                patch("services.StartupServices.StartupServices.start_terminal_service",
+                      return_value={"state": "started"}) as start:
+            client.return_value.request_json.return_value = {
+                "ok": True, "service": "terminal", "protocol": 1, "owner": "legacy"}
+            watchdog.check_once()
+            self.assertEqual(watchdog.check_once()["count"]["offline"], 1)
+            start.assert_called_once()
+            client.return_value.request_json.return_value["owner"] = "terminalService"
+            self.assertEqual(watchdog.check_once()["count"]["online"], 1)
+
+    def test_terminal_explicit_watchdog_disable(self):
+        """无参数；终端健康守护被明确关闭时不自动补回。"""
+        config = self.root / "config"
+        config.mkdir()
+        (config / "terminalConnection.json").write_text("{}", encoding="utf-8")
+        watchdog = self.make_watchdog([], {"terminal": {
+            "baseURL": "http://127.0.0.1:17864", "management": "managed",
+            "watchdog": {"enabled": False}}})
+        self.assertEqual(watchdog.services, [])

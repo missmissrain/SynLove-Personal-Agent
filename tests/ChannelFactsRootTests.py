@@ -5,9 +5,11 @@
 """
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from channels.QqChannel import QqChannel
 from channels.WeixinChannel import WeixinChannel
@@ -27,10 +29,12 @@ class ChannelFactsRootTests(unittest.TestCase):
                 "services": {"facts": {"baseURL": "http://127.0.0.1:19082/v1",
                                          "management": "external", "timeoutSeconds": 3}},
             }), encoding="utf-8")
-            self.assertEqual(WeixinChannel(root).facts.transport.cfg["baseURL"],
-                             "http://127.0.0.1:19082")
-            self.assertEqual(QqChannel(root).facts.transport.cfg["baseURL"],
-                             "http://127.0.0.1:19082")
+            with patch.dict(os.environ, {"SYNLOVE_FACTS_BASE_URL": "",
+                                              "SYNLOVE_SERVICE_CONFIG": str(config / "serviceConfig.json")}):
+                self.assertEqual(WeixinChannel(root).facts.transport.cfg["baseURL"],
+                                 "http://127.0.0.1:19082")
+                self.assertEqual(QqChannel(root).facts.transport.cfg["baseURL"],
+                                 "http://127.0.0.1:19082")
 
 
 if __name__ == "__main__":

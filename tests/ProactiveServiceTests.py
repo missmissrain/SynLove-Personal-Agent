@@ -121,6 +121,33 @@ class ProactiveServiceTests(unittest.TestCase):
                 service.stop()
                 thread.join(3)
 
+    def test_research_state_http_uses_owned_repository(self):
+        """HTTP 状态动作确实读写主动服务仓储并保持卡片与预算协议。"""
+        with TemporaryDirectory() as root, patch.dict("os.environ", {"DSH_HOME": root}):
+            service = ProactiveService(root, "127.0.0.1", 0, plugins=Mock(run_once=Mock(return_value={})),
+                                       presence=Mock(), activation=Mock())
+            service.research = Mock()
+            thread = threading.Thread(target=service.serve_forever, daemon=True)
+            thread.start()
+            try:
+                deadline = time.monotonic() + 3
+                while service.server is None and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertIsNotNone(service.server)
+                client = JsonHttpClient("http://127.0.0.1:%d" % service.server.server_port)
+                saved = client.request_json("POST", "/v1/research/state", {
+                    "operation": "set_state", "params": {"patch": {"next_research_at": 123456}}
+                })
+                read = client.request_json("POST", "/v1/research/state", {
+                    "operation": "state", "params": {}
+                })
+                self.assertTrue(saved["ok"])
+                self.assertEqual(read["value"]["next_research_at"], 123456)
+                self.assertEqual(service.research_state.state()["next_research_at"], 123456)
+            finally:
+                service.stop()
+                thread.join(3)
+
     def test_catalog_controls_endpoint_and_invalid_config_is_not_hidden(self):
         """显式覆盖与目录默认均生效，损坏目录不回落到另一端口。"""
         registry = Mock()
@@ -239,7 +266,7 @@ class ProactiveServiceTests(unittest.TestCase):
             health.side_effect = OSError("offline")
             startup.start_proactive_service({}, registry)
             spec = spawn.call_args.args[0]
-            self.assertTrue(spec.command[2].endswith("runSelfIteration.py"))
+            self.assertEqual(spec.command[2:4], ["-m", "proactive.ProactiveService"])
 
     def test_owner_starts_moved_activation_with_catalog_channel(self):
         """统一宿主实际装配迁移后的运行时，通道地址消费目录，不启动观察或模型。"""
@@ -254,7 +281,8 @@ class ProactiveServiceTests(unittest.TestCase):
                 self.assertIs(service.activation.routes, service.presence.routes)
                 self.assertIs(service.activation.initiative.audio_router, service.presence.routes)
                 worker.assert_called_once_with()
-                registry.get_service.assert_called_once_with("channels")
+                self.assertEqual([call.args[0] for call in registry.get_service.call_args_list],
+                                 ["channels", "plugins"])
             finally:
                 service.stop()
                 service.thread.join(3)

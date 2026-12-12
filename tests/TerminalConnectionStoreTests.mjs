@@ -1,29 +1,43 @@
 /**
- * GUI终端桥接隔离测试：验证权威设备读取、单次派单及管理端点限制。
- * 无注册参数；仅使用随机回环端口和临时配置，不启动SynLove、不使用真实凭据。
+ * GUI终端桥接隔离测试：验证权威设备读取、单次派单及 Core 固定路由。
+ * 无注册参数；仅使用随机回环端口，不启动 SynLove、不使用真实凭据。
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { TerminalConnectionStore } from '../console/remote/TerminalConnectionStore.mjs'
 import { TerminalConnectionRoutes } from '../console/remote/TerminalConnectionRoutes.mjs'
 
-/** handler为测试HTTP逻辑，run为测试主体；使用临时配置并确保测试监听器被关闭。 */
+/** handler 为测试终端回执，run 为测试主体；Core 替身只接受固定终端路由。 */
 async function with_manager(handler, run, facts) {
   const root = mkdtempSync(join(tmpdir(), 'synloveGuiTest'))
   const server = createServer((req, res) => {
     assert.equal(req.headers.authorization, 'Bearer isolatedTest')
+    const url = new URL(req.url, 'http://127.0.0.1')
+    assert.equal(url.pathname, '/v1/core/terminal')
+    const paths = { devices: '/v1/devices', health: '/v1/health', types: '/v1/deviceTypes',
+      device: '/v1/device', pair: '/v1/pair', reserve: '/v1/device/reserve',
+      command: '/v1/commands', result: '/v1/commands/' + url.searchParams.get('id') }
+    if (url.searchParams.get('kind') === 'configuration') {
+      res.end('{"ok":true,"configured":true}')
+      return
+    }
+    req.url = paths[url.searchParams.get('kind')]
+    assert.ok(req.url)
     handler(req, res)
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  mkdirSync(join(root, 'config'))
-  writeFileSync(join(root, 'config/terminalConnection.json'), JSON.stringify({
-    adminURL: `http://127.0.0.1:${server.address().port}`, adminToken: 'isolatedTest',
-  }))
-  try { await run(new TerminalConnectionStore({ project: root, facts }), root) }
+  const core = () => ({ client: { async request(method, path, data) {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/v1${path}`, {
+      method, headers: { Authorization: 'Bearer isolatedTest', 'Content-Type': 'application/json' },
+      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+    })
+    return response.json()
+  } } })
+  try { await run(new TerminalConnectionStore({ facts, core }), root) }
   finally {
     server.closeAllConnections()
     await new Promise(resolve => server.close(resolve))
@@ -55,17 +69,10 @@ test('设备清单取管理器字段，在线状态使用 Facts', async () => {
   } })
 })
 
-test('缺少私有管理地址时读取 ServiceCatalog 端点', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'synloveGuiCatalog'))
-  mkdirSync(join(root, 'config'))
-  writeFileSync(join(root, 'config/serviceConfig.json'), JSON.stringify({ version: 1, services: {
-    channels: { terminalAdminURL: 'http://127.0.0.1:19064' },
-  }}))
-  writeFileSync(join(root, 'config/terminalConnection.json'), JSON.stringify({ adminToken: 'isolatedTest' }))
-  try {
-    const store = new TerminalConnectionStore({ project: root, facts: {} })
-    assert.equal(store.read_bridge().adminURL, 'http://127.0.0.1:19064')
-  } finally { rmSync(root, { recursive: true, force: true }) }
+test('GUI 仅向 Core 查询终端配置状态', async () => {
+  await with_manager(() => { throw Error('不应请求终端私有配置') }, async store => {
+    assert.equal(await store.configuration(), true)
+  })
 })
 
 test('Facts 不可用时旧管理在线标记不进入页面，编辑信息仍可读', async () => {
@@ -123,13 +130,10 @@ test('预登记仅转发登记字段，不能声明在线或注入公钥', async
   })
 })
 
-test('管理端点拒绝非回环地址与内嵌认证参数', async () => {
-  await with_manager((_req, res) => res.end('{"ok":true}'), async (store, root) => {
-    for (const url of ['http://example.com', 'http://user:pass@127.0.0.1',
-      'http://127.0.0.1/?token=untrusted', 'https://127.0.0.1']) {
-      writeFileSync(join(root, 'config/terminalConnection.json'),
-        JSON.stringify({ adminURL: url, adminToken: 'isolatedTest' }))
-      assert.throws(() => store.read_bridge())
+test('GUI 不开放任意管理路径或外部 URL', async () => {
+  await with_manager((_req, res) => res.end('{"ok":true}'), async store => {
+    for (const path of ['http://example.com', '/v1/instance/release', '/v1/commands/../health']) {
+      await assert.rejects(store.request_json('GET', path), /未登记|命令编号无效/)
     }
   })
 })

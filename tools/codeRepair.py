@@ -367,12 +367,12 @@ class codeRepair:
         return result.returncode == 0, output
 
     def _codex(self, prompt: str) -> tuple[bool, str]:
-        """参数prompt为修复提示词；统一交CodexExecutor，保留快照/验证/回滚外壳。"""
+        """prompt 为修复提示词；离线应急时复用编码执行器并保留快照、验证与回滚。"""
         from pluginService.plugins.coding.CodexExecutor import CodexExecutor
         return CodexExecutor(self.root).execute_repair('codex', prompt, self.root, self.codex_timeout)
 
     def _opencode(self, prompt: str) -> tuple[bool, str]:
-        """参数prompt为修复提示词；统一交CodexExecutor，保留自修验证与回滚。"""
+        """prompt 为修复提示词；离线应急时复用编码执行器并保留自修验证与回滚。"""
         from pluginService.plugins.coding.CodexExecutor import CodexExecutor
         return CodexExecutor(self.root).execute_repair('opencode', prompt, self.root, self.timeout)
 

@@ -9,7 +9,7 @@
 import time
 
 from services.CoreTaskClient import CoreTaskClient
-from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.client.MemoryClient import MemoryClient
 
 
 def timeline_transcript(root, since_ms, until_ms, max_chars=14000):

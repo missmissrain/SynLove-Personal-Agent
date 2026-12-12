@@ -1,11 +1,10 @@
 """功能：适配已登记终端的状态、内存截图及既有QQ和音频通道，不增加公网端口。
 
-注册参数config含terminalRoot及terminalConfig，root为生产根，client可注入测试。
+注册参数config含设备白名单，root为生产根，client可注入测试；管理地址由 TerminalGateway 登记。
 默认只操作明确白名单设备，图像最多2MiB；下载完成后释放终端帧，不保存截图。
 """
 import base64
 import hashlib
-import sys
 from pathlib import Path
 from facts.FactsClient import facts_client
 from kernel.terminal.TerminalGateway import TerminalGateway
@@ -15,14 +14,10 @@ class ScreenTerminal:
     """把屏幕观察与终端中继协议隔离，未来可替换安卓适配器。"""
 
     def __init__(self, root, config, client=None):
-        """root/config定位私有管理配置，client为测试传输；不把鉴权配置交给模型。"""
+        """root/config定位白名单，client为测试传输；管理地址交唯一终端网关解析。"""
         self.root = Path(root)
         self.config = config
-        terminal = (self.root / config["terminalRoot"]).resolve()
-        sys.path.insert(0, str(terminal))
-        from terminalConnection.client.TerminalApiClient import TerminalApiClient
-        self.gateway = TerminalGateway(root, client=client or TerminalApiClient(terminal / config["terminalConfig"]))
-        self.enqueue, self.command_result = self.gateway.enqueue, self.gateway.command_result
+        self.gateway = TerminalGateway(root, client=client)
 
     def list_devices(self):
         """无参数；从 Facts 读取设备结论，由上层白名单和能力二次筛选。"""
@@ -69,14 +64,3 @@ class ScreenTerminal:
                 self.observe_device(device, {"action": "release", "frameId": meta["frameId"]})
             except (OSError, RuntimeError, ValueError):
                 pass
-
-    def play_audio(self, target, ident, raw, expires, guard, require_active=True):
-        """target为策略选定设备，guard在真正播放前复核状态；失败或过期不补播。"""
-        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend-service"))
-        from fleetService.VoicePlaybackRouter import VoicePlaybackRouter
-        return VoicePlaybackRouter(self, Path("unused")).route_to(
-            target, ident, raw, not_after=expires, guard=guard, require_active=require_active)
-
-    def queue_command(self, target, body):
-        """target/body 为播放路由器的目标和固定幂等指令；交统一网关入队。"""
-        return self.enqueue(target, body["type"], body["params"], id=body["id"])

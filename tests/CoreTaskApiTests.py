@@ -1,6 +1,6 @@
 """功能：验证 Core 所属任务库的只读 HTTP 查询与鉴权。
 
-实现：真实 ServiceHost、回环端口和临时任务数据库，客户端不持有数据库路径。
+实现：真实 CoreServiceHost、回环端口和临时任务数据库，客户端不持有数据库路径。
 注册参数：无，不启动 Harness 或外部模型。
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from microServices.ServiceHost import ServiceHost
+from coreService.CoreServiceHost import CoreServiceHost
 from kernel.transport.ServiceTransport import ServiceTransport
 from services.CoreTaskClient import CoreTaskClient
 
@@ -43,12 +43,12 @@ class CoreTaskApiTests(unittest.TestCase):
         config = self.root / 'ServiceConfig.json'
         config.write_text(json.dumps({'version': 1, 'services': {'core': {
             'baseURL': 'http://127.0.0.1:1/v1', 'management': 'external', 'timeoutSeconds': 5,
-            'apiKeyEnv': 'CORE_TASK_TEST_KEY', 'terminalRuntime': False}}}), encoding='utf-8')
+            'apiKeyEnv': 'CORE_TASK_TEST_KEY'}}}), encoding='utf-8')
         self.env = patch.dict(os.environ, {'CORE_TASK_TEST_KEY': 'fixture',
                                           'SYNLOVE_SERVICE_CONFIG': str(config)})
         self.env.start()
         registry = ServiceCatalog(config)
-        self.host = ServiceHost('core', registry, root=self.root)
+        self.host = CoreServiceHost('core', registry, root=self.root)
         self.thread = threading.Thread(target=self.host.serve, args=('127.0.0.1', 0), daemon=True)
         self.thread.start()
         for _ in range(100):

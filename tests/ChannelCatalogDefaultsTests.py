@@ -30,7 +30,21 @@ class ChannelCatalogDefaultsTests(unittest.TestCase):
                 self.assertEqual(VoiceInbound().base_url, "http://127.0.0.1:18812")
                 sender = QqSender()
                 self.assertEqual(sender.admin_url, "http://127.0.0.1:18803")
-                self.assertEqual(sender.client.base, "http://127.0.0.1:18864")
+                self.assertIsNone(sender.notifications)
+
+    def test_missing_channel_endpoints_fail_explicitly(self):
+        """无参数；服务目录缺少管理端点时拒绝悄悄使用内置端口。"""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "serviceConfig.json"
+            path.write_text(json.dumps({"version": 1, "services": {"channels": {
+                "voiceBaseURL": "", "qqAdminURL": ""}}}), encoding="utf-8")
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(path)}):
+                with self.assertRaisesRegex(ValueError, "voiceBaseURL"):
+                    VoiceSender()
+                with self.assertRaisesRegex(ValueError, "voiceBaseURL"):
+                    VoiceInbound()
+                with self.assertRaisesRegex(ValueError, "qqAdminURL"):
+                    QqSender()
 
 
 if __name__ == "__main__":

@@ -100,7 +100,7 @@
 <circle cx="102" cy="1644" r="3.4" fill="#7c5cff"/>
 <text x="116" y="1649" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="16" font-weight="600" fill="#2b3852">图谱调度与摘要</text>
 <text x="1636" y="1649" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">内部</text>
-<text x="116" y="1669" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="13" fill="#5b6a85">memory/graphScheduler.ts · gemmaSummarizer.ts · gemmaGate.ts</text>
+<text x="116" y="1669" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="13" fill="#5b6a85">proactive/GraphTickService.py · GraphUpdater.py · TimelineSummaryService.py</text>
 <circle cx="102" cy="1708" r="3.4" fill="#7c5cff"/>
 <text x="116" y="1713" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="16" font-weight="600" fill="#2b3852">会话状态</text>
 <text x="1636" y="1713" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">8798</text>
@@ -132,7 +132,7 @@
 <circle cx="2972" cy="264" r="3.4" fill="#e05a8a"/>
 <text x="2986" y="269" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="16" font-weight="600" fill="#2b3852">语音合成</text>
 <text x="4506" y="269" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">7862</text>
-<text x="2986" y="289" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="13" fill="#5b6a85">services/breezeTtsService.py · Backend-Service/synlove-tts</text>
+<text x="2986" y="289" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="13" fill="#5b6a85">backend-service/synlove-tts/services/breezeTtsService.py</text>
 <circle cx="2972" cy="328" r="3.4" fill="#e05a8a"/>
 <text x="2986" y="333" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="16" font-weight="600" fill="#2b3852">唤醒应答</text>
 <text x="4506" y="333" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">8812</text>
@@ -251,7 +251,7 @@
 <circle cx="1810" cy="1026" r="3.4" fill="#4a6fa5"/>
 <text x="1824" y="1031" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#2b3852">工具编排 / MCP 桥</text>
 <text x="2798" y="1031" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11" fill="#8b98ad" text-anchor="end">MCP</text>
-<text x="1824" y="1049" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">webhook/src/agentTasks/TaskMcpServer.ts · microServices/McpAdapter.py</text>
+<text x="1824" y="1049" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">webhook/src/agentTasks/TaskMcpServer.ts · plugins/coding/Plugin.py</text>
 <circle cx="1810" cy="1090" r="3.4" fill="#4a6fa5"/>
 <text x="1824" y="1095" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#2b3852">微信接入与回复</text>
 <text x="2798" y="1095" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11" fill="#8b98ad" text-anchor="end">ilink</text>
@@ -284,11 +284,11 @@
 <rect x="100" y="2188" width="1420" height="104" rx="12" fill="#f2f6fc" stroke="#dbe6f5"/>
 <text x="116" y="2214" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#2b3852">服务框架</text>
 <text x="1504" y="2214" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">8790-8801</text>
-<text x="116" y="2238" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">microServices/ServiceHost.py · ServiceManager.py · ServiceLease.py</text>
+<text x="116" y="2238" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">coreService/CoreServiceHost.py · ServiceManager.py · ServiceLease.py</text>
 <rect x="1550" y="2188" width="1420" height="104" rx="12" fill="#f2f6fc" stroke="#dbe6f5"/>
 <text x="1566" y="2214" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#2b3852">服务安装与启动</text>
 <text x="2954" y="2214" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">计划任务</text>
-<text x="1566" y="2238" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">services/ServiceInstaller.py · StartupServices.py · LocalServiceLifecycle.py</text>
+<text x="1566" y="2238" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">Models/ModelServiceInstaller.py · Plugins/music/MusicServiceInstaller.py</text>
 <rect x="3000" y="2188" width="1420" height="104" rx="12" fill="#f2f6fc" stroke="#dbe6f5"/>
 <text x="3016" y="2214" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#2b3852">中转与穿透</text>
 <text x="4404" y="2214" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">9010</text>
@@ -296,7 +296,7 @@
 <rect x="100" y="2308" width="1420" height="104" rx="12" fill="#f2f6fc" stroke="#dbe6f5"/>
 <text x="116" y="2334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#2b3852">模型运行时</text>
 <text x="1504" y="2334" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">8080-10095</text>
-<text x="116" y="2358" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">whisperService.py(8081) · gemma/serve.py(8080) · StreamingAsrServer.py(10095)</text>
+<text x="116" y="2358" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="12" fill="#5b6a85">backend-service/synlove-asr(8081) · synlove-gemma(8080) · StreamingAsrServer(10095)</text>
 <rect x="1550" y="2308" width="1420" height="104" rx="12" fill="#f2f6fc" stroke="#dbe6f5"/>
 <text x="1566" y="2334" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="15" font-weight="600" fill="#2b3852">配置与凭据</text>
 <text x="2954" y="2334" font-family="'Cascadia Mono','Consolas','Microsoft YaHei',monospace" font-size="11.5" fill="#8b98ad" text-anchor="end">文件</text>

@@ -19,8 +19,13 @@ class MemoryPluginTests(unittest.TestCase):
         """root 为临时项目根；公共入口应直接写入并读取本地插件存储。"""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            config = root / "Services.json"
+            config.write_text(json.dumps({"version": 1, "services": {"plugins": {
+                "baseURL": "http://127.0.0.1:8830", "management": "external",
+                "timelineDir": "timeline", "graphDir": "graph"}}}), encoding="utf-8")
             entry = {"id": "memory-plugin-test", "role": "user", "text": "插件入口"}
-            with patch("microServices.ServiceManager.ServiceManager.ensure_service",
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config)}), \
+                 patch("microServices.ServiceManager.ServiceManager.ensure_service",
                        side_effect=AssertionError("不应启动旧 memory 服务")) as ensure:
                 result = Plugin(root).handle("memory_append", {"entry": entry})
                 self.assertTrue(result["structuredContent"]["written"])
@@ -45,5 +50,19 @@ class MemoryPluginTests(unittest.TestCase):
                 Plugin(root).handle("graph_ensure_center", {})
             self.assertEqual(len(list((root / "owned/timeline/days").glob("*.jsonl"))), 1)
             self.assertTrue((root / "owned/graph").exists())
+            self.assertFalse((root / "runtime").exists())
+
+    def test_missing_storage_registration_fails(self):
+        """root 为临时项目根；缺失存储目录时拒绝生成隐式运行库。"""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "Services.json"
+            config.write_text(json.dumps({"version": 1, "services": {"plugins": {
+                "baseURL": "http://127.0.0.1:8830", "management": "external"}}}), encoding="utf-8")
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config),
+                                      "SYNLOVE_MEMORY_TIMELINE_DIR": "",
+                                      "SYNLOVE_MEMORY_GRAPH_DIR": ""}):
+                with self.assertRaisesRegex(ValueError, "timelineDir 和 graphDir"):
+                    Plugin(root)
             self.assertFalse((root / "runtime").exists())
 

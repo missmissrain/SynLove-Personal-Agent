@@ -20,18 +20,20 @@ class InitiativeDeliveryTests(unittest.TestCase):
     def test_qq_reuses_original_id_and_expiry(self):
         """无参数；共享发送器须沿用动作 ID 和期限，拒绝回执不能报成已排队。"""
         with tempfile.TemporaryDirectory() as root:
-            sender = QqSender()
-            sender.client = Mock()
-            sender.client.request_json.side_effect = [{"ok": True}, {"ok": False}]
+            config = Path(root) / "config/channelTargets.json"
+            config.parent.mkdir()
+            config.write_text('{"qq":{"userOpenid":"owner"}}', encoding="utf-8")
+            notifications = Mock()
+            notifications.enqueue.side_effect = ["queued-id", RuntimeError("拒绝入队")]
+            sender = QqSender(root=root, notifications=notifications)
             relay = NotificationRelay(root, senders={"qq": sender})
             executor = InitiativeExecutor(root, Mock(), relay, terminal=Mock(), proactive=Mock())
             expires = time.time() + 15
             ident = "a" * 32
             request = {"mode": "qq", "text": "测试通知", "ident": ident, "expiresAt": expires}
             self.assertEqual(executor.deliver(request), {"state": "textQueued", "channel": "qq"})
-            sender.client.request_json.assert_called_once_with(
-                "POST", "/v1/initiative/text", {"text": "测试通知", "id": ident, "expiresAt": expires})
-            with self.assertRaisesRegex(RuntimeError, "投递被拒绝"):
+            notifications.enqueue.assert_called_once_with("测试通知", "screenInitiative:" + ident)
+            with self.assertRaisesRegex(RuntimeError, "RuntimeError"):
                 executor.deliver(request)
 
     def test_voice_requires_playback_confirmation(self):

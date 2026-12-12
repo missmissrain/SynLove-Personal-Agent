@@ -26,22 +26,23 @@ export declare function parse_codex_command(text: string): CodexCommand | undefi
 export declare class CodexBridge {
     private readonly store;
     private readonly push;
+    private coding_client;
     private readonly workspace;
     private readonly tasks;
-    private readonly seq;
     /** 绑定状态库与推送实现。 */
-    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void, workspace?: string);
+    constructor(store: StatePort, push: (user_id: string, session_id: string, text: string, kind: 'progress' | 'assistant' | 'error', context_token?: string) => void | Promise<void>, workspace?: string, client?: any);
+    private coding;
     /** 处理一条 `/codex` 指令。 */
     handle(user_id: string, session_id: string, command: CodexCommand, context_token?: string): Promise<void>;
     /** 终止某用户当前任务；返回是否真的终止了。 */
-    stop(user_id: string): boolean;
+    stop(user_id: string): Promise<boolean>;
     /** 当前用户是否有任务在跑。 */
     is_running(user_id: string): boolean;
     /** 读取该用户记住的 Codex 线程 id。 */
-    thread_for(user_id: string): string | undefined;
-    /** 执行一次 Codex 任务，边跑边把事件推给用户，结束后发最终结果。 */
+    thread_for(user_id: string): Promise<string | undefined>;
+    private job_for;
+    private report_status;
+    /** 执行一次 Codex 任务，结束后发最终结果。 */
     private run;
-    /** 解析单个 Codex JSON 事件并（必要时）推送给用户。 */
-    private consume_event;
 }
 //# sourceMappingURL=codexBridge.d.ts.map

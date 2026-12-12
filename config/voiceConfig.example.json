@@ -33,10 +33,5 @@
       "X-Audio-Name: input.wav"
     ]
   },
-  "asrStreamingModel": "G:/SynLove-models/asrStreaming",
-  "asrStreamingHost": "127.0.0.1",
-  "asrStreamingPort": 10095,
-  "asrStreamingThreads": 2,
-  "asrStreamingEndpointSilence": 1.2,
   "asrStreamingTimeoutSeconds": 60
 }

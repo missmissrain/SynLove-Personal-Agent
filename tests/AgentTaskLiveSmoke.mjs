@@ -14,6 +14,7 @@ import { TaskResultCollector } from '../backend/packages/webhook/webhook-weixin/
 import { WorkerSessionFactory } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerSessionFactory.js'
 import { TaskReportStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportStore.js'
 import { DashboardStore } from '../console/dashboard/DashboardStore.mjs'
+import { ServiceCatalogProjection } from '../console/ServiceCatalogProjection.mjs'
 
 class AgentTaskLiveSmoke {
   /** 无参数；只使用现有兼容接口，不把密钥注入命令行。 */
@@ -36,7 +37,13 @@ class AgentTaskLiveSmoke {
       copyFileSync(join(process.cwd(),'prompts',name),join(root,'prompts',name))
     writeFileSync(join(root,'sample.txt'),'烟测编号：SynLoveTask-Nov02。检查项：独立上下文、工具读取、原通道结果。')
     const ctx=new Context()
-    const persona = await new DashboardStore({ project: process.cwd() }).endpoint('core').client.request('GET', '/core/persona')
+    const store = new DashboardStore({ project: process.cwd() })
+    const service = JSON.parse(readFileSync('config/serviceConfig.json', 'utf8')).services.core
+    store.set_directory({ services: { core: new ServiceCatalogProjection(process.cwd(), {
+      SYNLOVE_CORE_BASE_URL: process.env.SYNLOVE_CORE_BASE_URL || service.baseURL,
+      SYNLOVE_CORE_WEBURL: process.env.SYNLOVE_CORE_WEBURL || service.webURL,
+    }).service('core') } })
+    const persona = await store.endpoint('core').client.request('GET', '/core/persona')
     let runtime,main,requests=0, input=0,output=0,reserved=0
     const sent=[], errors=[], events=[], runtimeEvents=[]
     try {

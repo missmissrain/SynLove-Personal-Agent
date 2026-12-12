@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 from services.CoreTaskClient import CoreTaskClient
-from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.client.MemoryClient import MemoryClient
 from facts.FactsClient import facts_client
 
 

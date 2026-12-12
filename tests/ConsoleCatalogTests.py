@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from microServices.ServiceHost import ServiceHost
+from coreService.CoreServiceHost import CoreServiceHost
 
 
 class ConsoleCatalogTests(unittest.TestCase):
@@ -43,16 +43,16 @@ class ConsoleCatalogTests(unittest.TestCase):
                 }},
             }), encoding="utf-8")
             catalog = ServiceCatalog(config, root=root)
-            host = object.__new__(ServiceHost)
+            host = object.__new__(CoreServiceHost)
             host.name = "core"
             host.cfg = catalog.get_service("core")
-            with patch("microServices.ServiceHost.ServiceTransport") as transport:
+            with patch("coreService.CoreServiceHost.ServiceTransport") as transport:
                 host.core_request("GET", "/api/health")
                 self.assertEqual(transport.call_args.args[0]["baseURL"], "http://127.0.0.1:19382")
 
     def test_core_request_rejects_missing_registration(self):
         """验证缺失目录登记时显式失败，避免回退到隐藏端口。"""
-        host = object.__new__(ServiceHost)
+        host = object.__new__(CoreServiceHost)
         host.name = "core"
         host.cfg = {"baseURL": "http://127.0.0.1:8790/v1"}
         with self.assertRaisesRegex(ValueError, "upstreamURL"):

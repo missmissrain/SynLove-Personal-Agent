@@ -1,24 +1,20 @@
 """功能：在统一插件宿主领取提醒与新闻计划并保存异步回执。
-实现：稳定请求 ID 写插件操作库，每类任务独占；注册参数：root 为项目根，app 为插件应用，registry 默认为根目录服务配置。"""
+实现：稳定请求 ID 写插件操作库，每类任务独占；注册参数：root 为项目根，app 为插件应用。"""
 import concurrent.futures
 import threading
 import time
 from pathlib import Path
 
-from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.process.ServiceLease import ServiceLease
 from kernel.storage.OperationRepository import OperationRepository
-from pluginService.plugins.news.NewsSchedule import NewsSchedule
-from pluginService.plugins.reminders.ReminderTick import ReminderTick
 
 
 class PluginScheduleService:
     """统一插件进程内的计划领取和操作状态。"""
 
-    def __init__(self, root, app, registry=None):
-        """root 为项目根；app 为共享插件应用；registry 可注入隔离目录。"""
+    def __init__(self, root, app):
+        """root 为项目根；app 为共享插件应用，日程数据仅由所属插件读取。"""
         self.root, self.app = Path(root), app
-        self.registry = registry
         self.lease = ServiceLease(self.root / "runtime/plugins/schedule/service.lock").acquire()
         self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=2)
         self.locks = {name: threading.Lock() for name in ("reminders", "news")}
@@ -33,48 +29,48 @@ class PluginScheduleService:
         if not lock.acquire(False):
             return {"ok": True, "skipped": "busy"}
         try:
-            old = "digest" if name == "news" else name
-            cfg = (self.registry or ServiceCatalog(root=self.root)).get_service(old)
-            data_root = (self.root / cfg.get("backendRoot", "../backend-service/businessRuntime")).resolve() \
-                if cfg.get("implementation") == "backend" else self.root
-            state = data_root / (cfg.get("dataDir") or "runtime/microServices/" + old)
             if name not in self.stores:
                 self.stores[name] = OperationRepository(
                     self.root / "runtime/plugins/schedule" / name / "operations.sqlite")
             store = self.stores[name]
-            plan = NewsSchedule(data_root, state / "schedule.sqlite") if name == "news" else None
-            key = plan.claim_due() if plan else "reminder-tick-" + str(int(time.time() // 30))
+            key = (self.app.invoke("news", "claim_due", {})["key"] if name == "news" else
+                   "reminder-tick-" + str(int(time.time() // 30)))
             if not key:
                 return {"ok": True, "skipped": "notDue"}
-            message = {"plugin": name, "action": "run" if plan else "tick"}
+            message = {"plugin": name, "action": "run" if name == "news" else "tick"}
             prior = store.begin(key, message)
             if prior and prior["state"] == "unknown":
                 return {"ok": False, "errorType": "UnknownOutcome", "key": key}
+            if prior and prior["state"] == "done" and name == "news":
+                self.app.invoke("news", "confirm_enqueued", {"key": key})
             if prior is None:
                 try:
-                    self.pool.submit(self._execute, name, key, store, cfg, data_root, lock)
+                    self.pool.submit(self._execute, name, key, store, lock)
                 except BaseException:
                     store.abort_unsubmitted(key)
                     raise
                 lock = None
-            if plan:
-                plan.confirm_enqueued(key)
             return {"ok": True, "key": key}
         finally:
             if lock is not None:
                 lock.release()
 
-    def _execute(self, name, key, store, cfg, data_root, lock):
-        """name/key 标识操作；store 保存回执；cfg/data_root 给出业务数据绑定；lock 结束后释放。"""
+    def _execute(self, name, key, store, lock):
+        """name/key 标识操作；store 保存回执；lock 结束后释放。"""
         try:
-            if name == "reminders":
-                result = {"fired": ReminderTick(data_root, app=self.app,
-                                                  config_path=cfg.get("businessConfigPath")).fire_due()}
-            else:
-                result = self.app.invoke("news", "run", {})
+            result = self.app.invoke(name, "tick" if name == "reminders" else "run", {})
+            if isinstance(result, dict) and (result.get("ok") is False or result.get("isError") is True):
+                raise RuntimeError("插件计划执行返回失败回执")
             store.finish(key, result)
         except Exception as error:
             store.finish(key, {"errorType": type(error).__name__}, "unknown")
+        else:
+            if name == "news":
+                try:
+                    self.app.invoke("news", "confirm_enqueued", {"key": key})
+                except Exception:
+                    # 执行结果已持久化为 done；下一次 tick 沿原 key 重试确认，不能重跑新闻。
+                    pass
         finally:
             lock.release()
 

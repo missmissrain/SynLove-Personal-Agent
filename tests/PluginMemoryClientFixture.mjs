@@ -36,6 +36,7 @@ assert.equal((await client.memory_statistics()).timeline.entries, mode === 'sour
 if (project) {
   const { DashboardStore } = await import('../console/dashboard/DashboardStore.mjs')
   const dashboard = new DashboardStore({ project })
+  dashboard.set_directory({ services: { plugins: { baseURL: base, management: 'external' } } })
   assert.equal((await dashboard.read_snapshot('memory')).data.timeline_days, 102)
 }
 assert.equal((await client.search('插件记忆闭环')).length, mode === 'source' ? 1 : 2)

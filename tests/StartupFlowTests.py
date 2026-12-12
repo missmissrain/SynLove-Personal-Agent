@@ -29,31 +29,58 @@ from services.StartupState import StartupState
 class StartupFlowTests(unittest.TestCase):
     """验证暂停消费、取消竞态与云端启动不等待可选服务。"""
 
+    def test_model_bootstrap_reads_models_gateway(self):
+        """无参数；启动器仅向 Models 查询 provider 配置并合并通道凭据。"""
+        catalog = SimpleNamespace(get_service=lambda name: {
+            "baseURL": "http://127.0.0.1:8810"})
+        config = {"providers": {"fixture": {"models": [{"id": "alpha"}]}},
+                  "defaultModel": {"provider": "fixture", "model": "alpha"}}
+        with patch.object(start_stack, "service_catalog", return_value=catalog), \
+                patch.object(start_stack, "ModelHubGateway") as gateway, \
+                patch.object(start_stack, "ChannelBootstrap") as channels:
+            gateway.return_value.harness_bootstrap.return_value = config
+            channels.return_value.merge.side_effect = lambda value: value
+            self.assertEqual(start_stack.load_model_config(), config)
+            gateway.return_value.harness_bootstrap.assert_called_once_with()
+
+    @staticmethod
+    def _model_env():
+        """无参数；提供 Models 已登记模型的隔离启动标识。"""
+        return {"DSH_DEFAULT_PROVIDER": "fixture-provider", "DSH_DEFAULT_MODEL": "fixture-model"}
+
     def test_harness_preserves_disabled_channel_probe(self):
         """无参数；启动器关闭探针后 Harness 不得重新写入默认路径。"""
         from coreService.HarnessRuntime import HarnessRuntime
         with tempfile.TemporaryDirectory() as folder:
             runtime = HarnessRuntime(Path(folder), 3081, web_port=31980)
-            self.assertNotIn("DSH_WEIXIN_PROBE_LOG", runtime._child_env({}))
+            self.assertNotIn("DSH_WEIXIN_PROBE_LOG", runtime._child_env(self._model_env()))
             path = str(Path(folder) / "custom-probe.log")
-            self.assertEqual(runtime._child_env({"DSH_WEIXIN_PROBE_LOG": path})[
+            self.assertEqual(runtime._child_env({**self._model_env(), "DSH_WEIXIN_PROBE_LOG": path})[
                 "DSH_WEIXIN_PROBE_LOG"], path)
+
+    def test_harness_rejects_missing_model_identity(self):
+        """Models 未提供默认模型时，Core 不注入静态模型副本。"""
+        from coreService.HarnessRuntime import HarnessRuntime
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, "Models 服务"):
+                HarnessRuntime(Path(folder), 3081, web_port=31980)._child_env({})
 
     def test_startup_reads_qq_credentials_without_shared_secrets_file(self):
         """独立 QQ 凭据可从正常启动的合并入口读取。"""
-        from services.QqCredentials import QqCredentials
+        from channels.QqCredentials import QqCredentials
+        from channels.ChannelBootstrap import ChannelBootstrap
 
         with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
             root = Path(folder)
             store = QqCredentials(root, root / "secrets.json")
             store.save({"appId": "fixture-id", "clientSecret": "fixture-secret"})
-            with patch.object(start_stack, "PROJECT_ROOT", root), patch.object(start_stack, "SECRETS_JSON", store.legacy):
-                self.assertEqual(start_stack.merge_secrets({})["qq"], store.read())
-                store.legacy.write_text("{", encoding="utf-8")
-                self.assertEqual(start_stack.merge_secrets({})["qq"], store.read())
+            self.assertEqual(ChannelBootstrap(root).merge({})["qq"], store.read())
+            store.legacy.write_text("{", encoding="utf-8")
+            self.assertEqual(ChannelBootstrap(root).merge({})["qq"], store.read())
 
     def test_startup_preserves_project_qq_credentials_with_invalid_deployment_qq(self):
         """部署配置的 QQ 段无效时，仍可读取历史项目配置的数字 AppID。"""
+        from channels.ChannelBootstrap import ChannelBootstrap
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             deployment = root / "secrets.json"
@@ -61,10 +88,23 @@ class StartupFlowTests(unittest.TestCase):
             legacy = root / "config" / "secrets.json"
             legacy.parent.mkdir()
             legacy.write_text('{"qq": {"appId": 123, "clientSecret": "fixture", "other": true}}', encoding="utf-8")
-            with patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}), \
-                 patch.object(start_stack, "PROJECT_ROOT", root), patch.object(start_stack, "SECRETS_JSON", deployment):
-                self.assertEqual(start_stack.merge_secrets({})["qq"],
+            with patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
+                self.assertEqual(ChannelBootstrap(root).merge({})["qq"],
                                  {"appId": "123", "clientSecret": "fixture"})
+
+    def test_channel_bootstrap_reads_weixin_without_models_gateway(self):
+        """微信启动字段和 token 由 Channels 仓储提供，不进入 Models 返回值。"""
+        from channels.ChannelBootstrap import ChannelBootstrap
+        with tempfile.TemporaryDirectory() as folder, patch.dict("os.environ", {
+                "SYNLOVE_MODEL_CONFIG_DIR": folder}):
+            root = Path(folder)
+            (root / "modelConfig.json").write_text(json.dumps({"weixin": {
+                "baseURLEnv": "WEIXIN_BASE_URL", "tokenEnv": "WEIXIN_TOKEN"}}), encoding="utf-8")
+            (root / "secrets.json").write_text(json.dumps({"weixin": {
+                "token": "fixture-token"}}), encoding="utf-8")
+            value = ChannelBootstrap(root).merge({"providers": {}})
+            self.assertEqual(value["weixin"]["token"], "fixture-token")
+            self.assertEqual(value["weixin"]["tokenEnv"], "WEIXIN_TOKEN")
 
     def test_old_stop_is_consumed_only_on_success(self):
         """无参数；旧暂停仅在显式确认启动成功时清理。"""
@@ -105,7 +145,7 @@ class StartupFlowTests(unittest.TestCase):
             root = Path(folder)
             (root / "config").mkdir()
             terminal = root / "terminalComponent"
-            entry = terminal / "terminalConnection/tools/TerminalMcp.py"
+            entry = root / "terminalService/tools/TerminalMcp.py"
             entry.parent.mkdir(parents=True)
             entry.write_text("# isolated entry", encoding="utf-8")
             bridge = root / "config/terminalConnection.json"
@@ -127,7 +167,7 @@ class StartupFlowTests(unittest.TestCase):
                    "      args: ['G:/legacy/reminders/mcp/reminderMcp.py']\r\n").encode("utf-8")
             profile.write_bytes(old)
             manager = Mock()
-            HarnessRuntime(root, 3081, manager=manager, web_port=31980).start({})
+            HarnessRuntime(root, 3081, manager=manager, web_port=31980).start(self._model_env())
             spec = manager.spawn.call_args.args[0]
             bridge_script = json.dumps((root / "pluginService/service/PluginMcpBridge.py").as_posix())
             expected = old.replace(
@@ -138,7 +178,7 @@ class StartupFlowTests(unittest.TestCase):
                 f'{bridge_script} # video\r\n          - "video"\r\n'.encode(),
             )
             self.assertEqual(profile.read_bytes(), expected)
-            HarnessRuntime(root, 3081, manager=manager, web_port=31980).start({})
+            HarnessRuntime(root, 3081, manager=manager, web_port=31980).start(self._model_env())
             self.assertEqual(profile.read_bytes(), expected)
             self.assertEqual(Path(spec.cwd), root / "backend")
             self.assertEqual(spec.env["DSH_WEIXIN_INJECT_PORT"], "3081")
@@ -176,9 +216,9 @@ class StartupFlowTests(unittest.TestCase):
                              "function () { console.log(this.address().port) })", encoding="utf-8")
             runtime = HarnessRuntime(root, 0, web_port=0)
             with patch.dict("os.environ", {"CONSOLE_NODE": node}), \
-                 patch("coreService.HarnessRuntime.RemoteControlRegistration") as registration:
+                 patch("coreService.HarnessRuntime.TerminalToolRegistration") as registration:
                 registration.return_value.build_patch.return_value = root / "fixture.json"
-                child = runtime.start(os.environ.copy())
+                child = runtime.start({**os.environ, **self._model_env()})
             try:
                 import time
                 deadline = time.monotonic() + 5
@@ -217,6 +257,8 @@ class StartupFlowTests(unittest.TestCase):
                                     ("load_model_config", {"defaultModel": {"provider": "cloud"}}),
                                     ("load_console_env", []), ("sync_credentials", (0, []))):
                     stack.enter_context(patch.object(start_stack, name, return_value=value))
+                model_service = stack.enter_context(patch(
+                    "microServices.ServiceManager.ServiceManager.ensure_service"))
                 calls = {}
                 for name in ("kill_orphan_harness", "recover_weixin_startup",
                              "verify_harness_source", "apply_environment", "remember_python_for_console",
@@ -229,6 +271,7 @@ class StartupFlowTests(unittest.TestCase):
                                                 side_effect=lambda env: order.append("optional") or 2))
                 self.assertEqual(start_stack.main(), 0)
                 self.assertEqual(order, ["core", "ready", "optional"])
+                model_service.assert_called_with("modelhub")
                 order.clear()
                 with patch.object(sys, "argv", ["start_stack.py", "--core-only"]):
                     self.assertEqual(start_stack.main(), 0)

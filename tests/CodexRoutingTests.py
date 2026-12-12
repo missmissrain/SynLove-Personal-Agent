@@ -33,7 +33,7 @@ class CodexRoutingTests(unittest.TestCase):
     def test_offline_fallback(self):
         """确认天选离线后才使用服务器。"""
         service = self.make_dispatcher([{"id": "tianxuanLaptop", "online": False}])
-        self.assertIsNone(service.select_device())
+        self.assertEqual(service.select_device(), "server")
         service.settings["fallbackLocal"] = False
         with self.assertRaises(RuntimeError):
             service.select_device()
@@ -62,8 +62,8 @@ class CodexRoutingTests(unittest.TestCase):
                 {"id": "tianxuanLaptop", "online": True, "capabilities": ["coding.opencode"]},
             ]}
             service.gateway.dispatch.return_value = {"pending": True, "requestId": "unknown"}
-            with self.assertRaisesRegex(RuntimeError, "尚未确认"):
-                service.execute_task("测试任务")
+            started = service.start_task("测试任务")
+            self.assertEqual(started["state"], "running")
             first = service.gateway.dispatch.call_args
             service.settings = {"engine": "codex", "primaryDevice": "server"}
             data = "测试完成".encode("utf-8")
@@ -72,7 +72,9 @@ class CodexRoutingTests(unittest.TestCase):
             service.files.read_file.return_value = data
             service.gateway.dispatch.return_value = {"ok": True, "state": "done", "resultPath": "done.txt",
                                                       "resultBytes": len(data), "resultSha256": digest}
-            result = service.execute_task("测试任务")
+            resumed = service.start_task("测试任务")
+            self.assertEqual(resumed["state"], "done")
+            result = service.result_task(started["jobId"])
             self.facts.devices.assert_called_once_with()
             self.assertEqual(result["text"], "测试完成")
             calls = service.gateway.dispatch.call_args_list
@@ -89,18 +91,21 @@ class CodexRoutingTests(unittest.TestCase):
             output = path / "result.txt"
             output.write_bytes(data)
             service = CodingJobRouter(path, {"engine": "opencode", "primaryDevice": "server"})
-            service.local_job = Mock()
-            service.local_job.return_value.run_request.return_value = {
-                "state": "done", "resultPath": str(output), "resultBytes": len(data),
+            service.gateway = Mock()
+            service.files = Mock()
+            service.files.read_file.return_value = data
+            service.gateway.dispatch.return_value = {
+                "ok": True, "state": "done", "resultPath": str(output), "resultBytes": len(data),
                 "resultSha256": hashlib.sha256(data).hexdigest()}
-            self.assertEqual(service.execute_task("本机任务")["text"], "sealed")
-            service.local_job.assert_called_once_with("opencode")
+            started = service.start_task("本机任务")
+            self.assertEqual(service.result_task(started["jobId"])["text"], "sealed")
+            self.assertEqual(service.gateway.dispatch.call_args.args[:2], ("server", "opencode_job"))
 
     def test_cancel_remote_keeps_receipt_route_and_rejects_failures(self):
         """取消沿用持久设备和引擎；失败、未确认及伪造 ID 不得改写回执或切到本机。"""
         with tempfile.TemporaryDirectory() as root:
             service = CodingJobRouter(Path(root), {"engine": "codex", "primaryDevice": "server"})
-            service.gateway, service.local_job = Mock(), Mock()
+            service.gateway = Mock()
             key = "b" * 32
             path = service.home / (key + ".json")
             record = {"device": "fixture-device", "engine": "opencode", "jobId": key, "state": "running"}
@@ -123,7 +128,6 @@ class CodexRoutingTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 service.cancel_task("c" * 32)
             service.gateway.dispatch.assert_not_called()
-            service.local_job.assert_not_called()
             self.assertEqual(path.read_bytes(), before)
 
     def test_remote_archive_upload_and_result_use_same_receipt_route(self):
@@ -141,18 +145,21 @@ class CodexRoutingTests(unittest.TestCase):
             result = '完成'.encode('utf-8')
             digest = hashlib.sha256(result).hexdigest()
             router.files.read_file.return_value = result
-            router.remote_request = Mock(side_effect=[
-                {'ok': True, 'state': 'done', 'resultPath': 'result.txt',
-                 'resultBytes': len(result), 'resultSha256': digest,
-                 'patchPath': 'patch.diff', 'patchBytes': 0, 'patchSha256': hashlib.sha256(b'').hexdigest()}])
-            reply = router.execute_task('远端测试', work=work, timeout=30)
+            router.gateway = Mock()
+            router.gateway.dispatch.return_value = {
+                'ok': True, 'state': 'done', 'resultPath': 'result.txt',
+                'resultBytes': len(result), 'resultSha256': digest,
+                'patchPath': 'patch.diff', 'patchBytes': 0,
+                'patchSha256': hashlib.sha256(b'').hexdigest()}
+            router.files.read_file.side_effect = [result, b'']
+            started = router.start_task('远端测试', work=work, timeout=30)
+            reply = router.result_task(started['jobId'], with_patch=True)
             self.assertEqual(reply['text'], '完成')
             router.files.upload_file.assert_called_once()
             upload = router.files.upload_file.call_args.args
             self.assertEqual(upload[0], 'fixture-device')
             self.assertTrue(upload[2].endswith('.zip'))
-            router.remote_request.assert_called_once()
-            command = router.remote_request.call_args.args
+            command = router.gateway.dispatch.call_args_list[0].args
             self.assertEqual(command[0], 'fixture-device')
             self.assertEqual(command[1], 'codex_job')
             self.assertEqual(command[2]['action'], 'start')

@@ -1,7 +1,7 @@
 """功能：验证编码插件公开 start/status 复用 CodingJobRouter 持久回执。
 
-实现：使用本机路由替身验证提交立即返回、重启后状态查询和 MCP 参数映射。
-注册参数：无；测试方法使用临时目录与假终端作业。
+实现：使用终端管理指令替身验证提交立即返回、重启后状态查询和 MCP 参数映射。
+注册参数：无；测试方法使用临时目录与假终端网关。
 """
 
 import json
@@ -19,8 +19,8 @@ class CodingAsyncLifecycleTests(unittest.TestCase):
         from pluginService.plugins.coding.CodingJobRouter import CodingJobRouter
         with tempfile.TemporaryDirectory() as root:
             router = CodingJobRouter(Path(root), {"engine": "codex", "primaryDevice": "server"})
-            router.local_job = Mock()
-            router.local_job.return_value.run_request.side_effect = [
+            router.gateway = Mock()
+            router.gateway.dispatch.side_effect = [
                 {"ok": True, "state": "queued"},
                 {"ok": True, "state": "done", "resultPath": "result.txt",
                  "resultBytes": 0, "resultSha256": ""},
@@ -30,9 +30,10 @@ class CodingAsyncLifecycleTests(unittest.TestCase):
             self.assertEqual(len(started["jobId"]), 32)
             status = router.status_task(started["jobId"])
             self.assertEqual(status["state"], "done")
-            requests = router.local_job.return_value.run_request.call_args_list
-            self.assertEqual(requests[0].args[0]["action"], "start")
-            self.assertEqual(requests[1].args[0], {"action": "status", "jobId": started["jobId"]})
+            requests = router.gateway.dispatch.call_args_list
+            self.assertEqual(requests[0].args[:2], ("server", "codex_job"))
+            self.assertEqual(requests[0].args[2]["action"], "start")
+            self.assertEqual(requests[1].args[2], {"action": "status", "jobId": started["jobId"]})
 
     def test_executor_maps_start_and_status_to_router(self):
         """验证插件执行器的 start/status 不走第二套进程状态机。"""

@@ -1,42 +1,37 @@
-/** 功能：验证控制台端点投影只读取 ServiceCatalog 登记。
- * 实现：临时 serviceConfig.json 覆盖端口，检查环境覆盖与缺失登记失败。
- * 注册参数：无。测试不启动控制台或业务服务。
+/** 功能：验证控制台引导地址只由启动器注入，并在 Core 就绪后使用 HTTP 目录。
+ * 实现：使用隔离环境对象和 Core 目录回执，不访问项目配置文件。
+ * 注册参数：无；测试不启动真实服务。
  */
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtemp, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { ServiceCatalogProjection } from '../console/ServiceCatalogProjection.mjs'
 
-test('控制台端点读取目录登记', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'synlove-catalog-'))
-  const config = join(root, 'serviceConfig.json')
-  await writeFile(config, JSON.stringify({ version: 1, services: {
-    core: { webURL: 'http://127.0.0.1:19080' },
-    channels: { weixinAdminURL: 'http://127.0.0.1:19081' },
-  } }), 'utf8')
-  const catalog = new ServiceCatalogProjection(root, { SYNLOVE_SERVICE_CONFIG: config })
-  assert.equal(catalog.url('core', 'webURL'), 'http://127.0.0.1:19080')
-  assert.equal(catalog.url('channels', 'weixinAdminURL'), 'http://127.0.0.1:19081')
-})
-
-test('控制台端点允许显式环境覆盖', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'synlove-catalog-'))
-  const config = join(root, 'serviceConfig.json')
-  await writeFile(config, JSON.stringify({ version: 1, services: {
-    core: { webURL: 'http://127.0.0.1:19080' },
-  } }), 'utf8')
-  const catalog = new ServiceCatalogProjection(root, {
-    SYNLOVE_SERVICE_CONFIG: config, SYNLOVE_CORE_WEBURL: 'http://127.0.0.1:19090',
+test('控制台仅接受显式注入的 Core 引导地址', () => {
+  const catalog = new ServiceCatalogProjection('unavailable-project', {
+    SYNLOVE_CORE_BASE_URL: 'http://127.0.0.1:19080/v1',
+    SYNLOVE_CORE_WEBURL: 'http://127.0.0.1:19081',
   })
-  assert.equal(catalog.url('core', 'webURL'), 'http://127.0.0.1:19090')
+  assert.equal(catalog.url('core', 'baseURL'), 'http://127.0.0.1:19080/v1')
+  assert.equal(catalog.url('core', 'webURL'), 'http://127.0.0.1:19081')
+  assert.throws(() => catalog.url('channels', 'weixinAdminURL'), /未在 ServiceCatalog 登记/)
 })
 
-test('控制台端点拒绝缺失目录登记', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'synlove-catalog-'))
-  const config = join(root, 'serviceConfig.json')
-  await writeFile(config, JSON.stringify({ version: 1, services: {} }), 'utf8')
-  const catalog = new ServiceCatalogProjection(root, { SYNLOVE_SERVICE_CONFIG: config })
-  assert.throws(() => catalog.url('core', 'webURL'), /core\.webURL/)
+test('控制台拒绝缺失引导地址', () => {
+  assert.throws(() => new ServiceCatalogProjection('unavailable-project', {}),
+    /Core 引导地址未由启动器注入/)
+})
+
+test('Core HTTP 目录覆盖引导快照且拒绝错误身份', () => {
+  const catalog = new ServiceCatalogProjection('unavailable-project', {
+    SYNLOVE_CORE_BASE_URL: 'http://127.0.0.1:19080/v1',
+    SYNLOVE_CORE_WEBURL: 'http://127.0.0.1:19081',
+  })
+  catalog.update({ ok: true, service: 'core', protocol: 1, services: {
+    core: { baseURL: 'http://127.0.0.1:19090/v1', webURL: 'http://127.0.0.1:19091' },
+    channels: { weixinAdminURL: 'http://127.0.0.1:19092' },
+  } })
+  assert.equal(catalog.url('core', 'webURL'), 'http://127.0.0.1:19091')
+  assert.equal(catalog.url('channels', 'weixinAdminURL'), 'http://127.0.0.1:19092')
+  assert.throws(() => catalog.update({ ok: true, service: 'facts', protocol: 1, services: {} }), /协议无效/)
+  assert.equal(catalog.url('core', 'webURL'), 'http://127.0.0.1:19091')
 })

@@ -105,9 +105,7 @@ export declare class WeixinConnector {
     /** 通知开关：codex / opencode 的完成汇报是否推送。 */
     private readonly notify;
     /** 摘要调度器（低频、纯本地检查；与 iLink 轮询无关）。 */
-    private timeline_scheduler;
     /** 知识图谱的空闲增量更新调度器。 */
-    private graph_scheduler;
     /**
      * 记忆更新的模型客户端：本地 Gemma 或云端模型（由 `DSH_MEMORY_ENGINE` 决定）。
      *
@@ -213,7 +211,6 @@ export declare class WeixinConnector {
      * 刻意与 iLink 轮询解耦：这里只读本地文件，不发任何微信请求；
      * 触发条件是"某日已空闲 ≥3 小时"，所以 5 分钟看一次足够，也不会给微信链路添压力。
      */
-    private start_timeline_scheduler_if_enabled;
     /**
      * 确保本地 Gemma 服务在跑（运行期按需补拉）。
      *

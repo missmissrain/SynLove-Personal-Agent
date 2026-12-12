@@ -48,7 +48,7 @@ class FactsRuntimeCatalogTests(unittest.TestCase):
         probe = MemoryProbe(fixture.fixture.root, HttpProbe(), {})
         result = probe._facts()
         self.assertTrue(result.ok, result.to_dict())
-        self.assertEqual(set(result.evidence), {'capabilities', 'services', 'presence'})
+        self.assertEqual(set(result.evidence), {'listening', 'services', 'presence'})
         self.assertTrue(all(row['status'] == 200 for row in result.evidence.values()))
 
     def test_actual_entrypoint_ignores_legacy_facts_json(self):

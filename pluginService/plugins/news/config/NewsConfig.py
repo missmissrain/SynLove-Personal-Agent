@@ -23,11 +23,7 @@ DEFAULT = {
     "interest": "关心 AI 与科技新品、消费与价格、健康和居家安全、本地民生政策；不关心体育赛事、娱乐八卦、明星绯闻。",
     "maxItems": 3,
     "maxChars": 120,
-    "gemma": {
-        "model": "gemma-4-E4B-it-Q4_K_M",
-        "timeoutSeconds": 240,
-    },
-    "push": {"channel": "qq", "userOpenid": "", "allowWakeupFallback": True},
+    "push": {"channel": "qq", "enabled": True},
     "browser": {
         "timeoutSeconds": 120,
     },
@@ -58,7 +54,6 @@ class NewsConfig:
         """读配置并与默认值做浅合并-深合并，返回规范化后的 dict。"""
         raw = self.read_config()
         registry = ServiceCatalog(root=self.root)
-        service = registry.get_service("llm")
         rsshub = registry.get_service("rsshub")
         merged = json.loads(json.dumps(DEFAULT))
         for key, value in raw.items():
@@ -66,14 +61,12 @@ class NewsConfig:
                 merged[key].update(value)
             else:
                 merged[key] = value
+        if not isinstance(merged.get("push"), dict):
+            raise ValueError("新闻推送配置必须为对象")
+        # 历史文件可保留通道收件人供迁移读取，插件运行态不携带这些字段。
+        merged["push"].pop("userOpenid", None)
+        merged["push"].pop("allowWakeupFallback", None)
         merged["rsshubBase"] = rsshub["baseURL"]
-        # 统一服务注册表拥有地址和模型；新闻配置保留业务生成参数。
-        merged["gemma"].update({
-            "endpoint": service["baseURL"] + "/chat/completions",
-            "model": service["model"],
-            "timeoutSeconds": service["timeoutSeconds"],
-            "apiKeyEnv": service.get("apiKeyEnv", ""),
-        })
         if not merged["interest"].strip():
             raise ValueError("interest 不能为空：没有关注画像就没法筛选")
         return merged

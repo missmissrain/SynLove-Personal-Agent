@@ -7,6 +7,7 @@ import json
 import os
 import logging
 import re
+import threading
 import time
 from pathlib import Path
 from kernel.process.ServiceLease import ServiceLease
@@ -22,18 +23,24 @@ class NotificationPuller:
         """root为个人实例根，notifications为可注入Facts客户端；私人目标只从本机配置读取。"""
         self.root = Path(root)
         self.notifications = notifications
+        self.wakeup = threading.Event()
+
+    def notify(self):
+        """无参数；通知接收线程立即检查新入队结果，周期轮询仍负责离线补偿。"""
+        self.wakeup.set()
 
     def run_background(self, closed, interval=30):
         """closed 为停止事件，interval 为轮询间隔；同一时刻只接收一批。"""
         log = logging.getLogger("synlove.message")
         while not closed.is_set():
+            self.wakeup.clear()
             try:
                 result = self.pull_results(closed)
                 if result.get("errors"):
                     log.warning("后台通知接收失败：%s", ", ".join(result["errors"]))
             except Exception:
                 log.exception("后台通知接收失败")
-            closed.wait(interval)
+            self.wakeup.wait(interval)
 
     def pull_results(self, closed=None):
         """closed 可选停止事件；最多接收40条，先持久落盘再提交远端确认。"""

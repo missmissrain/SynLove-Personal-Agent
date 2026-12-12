@@ -11,7 +11,7 @@ from pathlib import Path
 from facts.FactsClient import facts_client
 from proactive.AudioRouteStore import AudioRouteStore
 from proactive.AudioRoutePolicy import AudioRoutePolicy
-from channels.NotificationPublisher import NotificationPublisher
+from kernel.transport.NotificationPublisher import NotificationPublisher
 
 
 class AudioRouteService:
@@ -27,7 +27,7 @@ class AudioRouteService:
         """无参数；兼容既有观察白名单、扬声器授权，再合并独立路由配置。"""
         path = self.root / "config/screenInitiative.json"
         base = json.loads(path.read_text("utf-8-sig")) if path.exists() else {}
-        cfg = {k: base[k] for k in ("devices", "allowSpeaker", "terminalRoot", "terminalConfig")
+        cfg = {k: base[k] for k in ("devices", "allowSpeaker")
                if k in base}
         cfg["outputs"] = base.get("voiceOutputs", {})
         path = self.root / "config/audioRouting.json"

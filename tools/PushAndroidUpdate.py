@@ -1,6 +1,6 @@
 """功能：把安卓安装包经中继推送到手机并触发缓存安装（命令行入口）。
 
-实现：只解析参数，真实逻辑在 services.OtaUpdater；默认目标设备 sonyXperia5III，
+实现：只解析参数，真实逻辑在 terminalService.OtaUpdater；默认目标设备 sonyXperia5III，
      默认安装包为部署根 data/apk/app-debug.apk。
 注册参数：--device 设备 ID；--apk 包路径；--no-install 只推送不安装。
 """
@@ -13,7 +13,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from services.OtaUpdater import OtaUpdater  # noqa: E402
+from terminalService.OtaUpdater import OtaUpdater  # noqa: E402
 
 
 def main():

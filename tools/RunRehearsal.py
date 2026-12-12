@@ -31,9 +31,9 @@ from services.CoreTaskClient import CoreTaskClient
 from kernel.process.ProcessManager import ProcessManager
 from kernel.transport.HttpJson import JsonHttpClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.client.MemoryClient import MemoryClient
 
-MCP = ROOT.parent / "terminal-pc" / "terminalConnection" / "tools" / "TerminalMcp.py"
+MCP = ROOT / "terminalService" / "tools" / "TerminalMcp.py"
 MCP_CONFIG = ROOT / "config" / "terminalConnection.json"
 CONFIG = ROOT / "config" / "rehearsal.json"
 

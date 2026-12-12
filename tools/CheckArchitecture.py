@@ -1,8 +1,9 @@
 """功能：架构约束检查——基础设施只能从内核层调用，防止耦合回潮。
 
 实现：扫描 Python 源码，按规则统计违规：sqlite3 只允许 kernel/storage；
-     subprocess 只允许 kernel/process；urllib/requests 只允许 kernel/transport；
-     channels不得引用kernel.storage，监听控制实现只允许proactive装配。只检查真实Python导入。
+     subprocess 只允许 kernel/process；HTTP 客户端只允许 kernel/transport；
+     urllib.parse 与 urllib.error 是解析器和异常类型，允许业务层引用。
+     共享原子存储可由所属服务仓储使用；监听控制实现只允许proactive装配。
 注册参数：root 为仓库根，命令行默认本仓库；发现违规返回 1，路径错误返回 2。
 """
 
@@ -15,7 +16,8 @@ from pathlib import Path
 RULES = [
     ("sqlite3", {"kernel/storage"}),
     ("subprocess", {"kernel/process"}),
-    ("urllib", {"kernel/transport"}),
+    ("urllib.request", {"kernel/transport"}),
+    ("urllib3", {"kernel/transport"}),
     ("requests", {"kernel/transport"}),
 ]
 SKIP_DIRS = {".venv", ".venv-tts", ".venv-asr", "node_modules", "runtime", "备份", "vendor",
@@ -63,9 +65,6 @@ class ArchitectureCheck:
                 if not any(rel.startswith(prefix + "/") for prefix in allowed) and any(
                         name == label or name.startswith(label + ".") for name in modules):
                     found.append((rel, label, sorted(allowed)))
-            if rel.startswith("channels/") and any(
-                    name == "kernel.storage" or name.startswith("kernel.storage.") for name in modules):
-                found.append((rel, "channels->kernel.storage", ["kernel/transport"]))
             if not rel.startswith('proactive/') and any(
                     name == 'proactive.ListeningRouteService' or name.startswith(
                         'proactive.ListeningRouteService.') for name in modules):
@@ -74,7 +73,7 @@ class ArchitectureCheck:
                     name in {'proactive.AudioRouteService', 'proactive.AudioRouteStore', 'proactive.AudioRoutePolicy'}
                     for name in modules):
                 found.append((rel, 'cross-service->audio.decision', ['proactive/ProactiveClient']))
-            if not rel.startswith("coreService/") and rel != "microServices/ServiceHost.py" and any(
+            if not rel.startswith("coreService/") and any(
                     name == "coreService.storage" or name.startswith("coreService.storage.") for name in modules):
                 found.append((rel, "cross-service->core.storage", ["services/CoreTaskClient"]))
         return found

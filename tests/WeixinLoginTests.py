@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 from channels.WeixinQrLogin import WeixinQrLogin
 from channels.GatewayService import GatewayService
-from services.WeixinCredentials import WeixinCredentials
+from channels.WeixinCredentials import WeixinCredentials
 
 
 class WeixinLoginTests(unittest.TestCase):
@@ -98,13 +98,14 @@ class WeixinLoginTests(unittest.TestCase):
         self.assertEqual(result["status"], "confirmed")
         self.assertNotIn("new-secret", json.dumps(result))
         self.assertIn("verify_code=1%262", self.calls[1][1])
-        config = json.loads((self.config / "modelConfig.json").read_text(encoding="utf-8"))
-        secrets = json.loads((self.config / "secrets.json").read_text(encoding="utf-8"))
+        store = WeixinCredentials(self.root)
+        config = json.loads(store.config_path.read_text(encoding="utf-8"))
+        secrets = json.loads(store.secret_path.read_text(encoding="utf-8"))
         self.assertEqual(config["weixin"]["botId"], "new-bot")
         self.assertNotIn("token", config["weixin"])
-        self.assertEqual(config["other"], 1)
+        self.assertEqual(json.loads((self.config / "modelConfig.json").read_text(encoding="utf-8"))["other"], 1)
         self.assertEqual(secrets["weixin"]["token"], "new-secret")
-        self.assertEqual(secrets["other"], 2)
+        self.assertEqual(json.loads((self.config / "secrets.json").read_text(encoding="utf-8"))["other"], 2)
 
     def test_no_write_does_not_change_credentials(self):
         """save=False 为 CLI 预览模式；确认后原文件字节不变。"""
@@ -115,6 +116,7 @@ class WeixinLoginTests(unittest.TestCase):
         self.assertEqual(login.poll("ticket", save=False)["status"], "confirmed")
         after = [(self.config / name).read_bytes() for name in ("modelConfig.json", "secrets.json")]
         self.assertEqual(before, after)
+        self.assertFalse(WeixinCredentials(self.root).config_path.exists())
 
     def test_gateway_http_does_not_expose_token(self):
         """真实 Channels HTTP 二维码与状态接口只返回可公开字段。"""
@@ -156,7 +158,7 @@ class WeixinLoginTests(unittest.TestCase):
 
         def fail_secrets(path, value):
             """path/value 为写入参数；只拒绝密钥文件的第一次写入。"""
-            if Path(path).name == "secrets.json":
+            if Path(path).name == "WeixinSecrets.json":
                 raise OSError("fixture write failure")
             return real_write(path, value)
 
@@ -165,6 +167,8 @@ class WeixinLoginTests(unittest.TestCase):
                 writer.save("new-secret", "new-bot")
         after = [(self.config / name).read_bytes() for name in ("modelConfig.json", "secrets.json")]
         self.assertEqual([json.loads(raw) for raw in before], [json.loads(raw) for raw in after])
+        self.assertFalse(writer.config_path.exists())
+        self.assertFalse(writer.secret_path.exists())
         self.assertTrue(flag.is_file())
 
 

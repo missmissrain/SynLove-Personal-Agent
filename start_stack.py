@@ -1,7 +1,8 @@
-"""微信 Harness 统一启动器：从 config/modelConfig.json 加载模型、密钥与访问地址，拉起后台服务。
+"""功能：装配微信 Harness 配置并启动 Core 与配套服务。
 
-运行参数：无。
-- 模型/密钥/地址的唯一来源是 config/modelConfig.json（明文，便于后续脱敏；迁移时只改这一个文件）。
+实现：从部署配置生成 Harness 设置；托管 Gemma 经 Models 服务加载，不在启动器操作权重或显存。
+注册参数：--core-only 仅启动 Core；--ensure-services 仅补启动可选服务。
+- 模型定义与 provider 凭据来自 Models 的本机启动接口，通道字段由 Channels 装配。
 - 密钥写入 Harness 托管凭据文件 $DSH_HOME/.credentials.yaml（refs 段），**不再依赖环境变量**：
   harness 的解析优先级是「进程环境变量 > 托管凭据文件」，所以只要进程环境里没有同名变量，
   就以本文件为准；每次启动会检测并提示会被环境变量遮蔽的项。
@@ -11,8 +12,7 @@
 """
 
 from __future__ import annotations
-from services.QqCredentials import QqCredentials
-from services.ProjectPaths import model_config, model_config_dir
+from channels.ChannelBootstrap import ChannelBootstrap
 
 import json
 import os
@@ -26,7 +26,7 @@ import yaml
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.StartupState import StartupState
 from services.StartupServices import StartupServices
-from services.GpuResourceManager import GpuResourceManager
+from services.ModelHubGateway import ModelHubGateway
 from kernel.process.ProcessLaunch import console_python, creation_flags, run_hidden, spawn_hidden
 from facts.FactsClient import FactsClient
 from kernel.transport.HttpJson import JsonHttpClient
@@ -36,9 +36,6 @@ from coreService.HarnessRuntime import HarnessRuntime
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 HARNESS_ROOT = PROJECT_ROOT / "backend"
-CONFIG_JSON = model_config(PROJECT_ROOT, "modelConfig.json")
-# 密钥单独存放（apiKey / 微信 token / TTS 凭据），启动时合并进内存配置；见 merge_secrets()。
-SECRETS_JSON = model_config_dir(PROJECT_ROOT) / "secrets.json"
 DSH_HOME = Path(os.environ.get("DSH_HOME") or (PROJECT_ROOT / "runtime" / "dsh"))
 os.environ.setdefault("DSH_HOME", str(DSH_HOME))
 SETTINGS_FILE = DSH_HOME / "settings.yaml"
@@ -47,7 +44,6 @@ CREDENTIALS_FILE = DSH_HOME / ".credentials.yaml"
 TOKEN_INVALID_FLAG = DSH_HOME / "weixin-token-invalid.flag"
 # 协议/推理调节：wireZh=中文短协议；reasoningOff=关闭思考链（更快、更省）。
 TUNING_FILE = PROJECT_ROOT / "config" / "harnessTuning.json"
-GPU_RESOURCES = GpuResourceManager(PROJECT_ROOT)
 
 
 def service_catalog():
@@ -96,84 +92,15 @@ def opencode_modern() -> bool:
 OPENCODE_BIN = resolve_opencode_cli()
 OPENCODE_SERVER_PORT = int(os.environ.get("OPENCODE_SERVER_PORT") or "4096")
 OPENCODE_SERVER_URL = os.environ.get("OPENCODE_SERVER_URL") or ("http://127.0.0.1:%d" % OPENCODE_SERVER_PORT)
-def _resolve_gemma_root() -> Path:
-    """无参数；解析本地大模型目录：环境变量 > 发布目录同级/上两级 Gemma4 > 项目内 gemma。
-
-    发布包放在 .../智能秘书/发布/SynLove-Personal-Agent，模型实际在 .../智能秘书/Gemma4；
-    只认项目内 gemma/ 会让"本地大模型"永远找不到 llama-server，显示成不可用。
-    """
-    configured = os.environ.get("GEMMA_ROOT")
-    if configured:
-        return Path(configured)
-    sibling = PROJECT_ROOT.parent / "Gemma4"
-    if sibling.is_dir():
-        return sibling
-    release_parent = PROJECT_ROOT.parent.parent / "Gemma4"
-    if release_parent.is_dir():
-        return release_parent
-    return PROJECT_ROOT / "gemma"
-
-
-# 本地 Gemma 默认放在**本项目的同级目录**（.../智能秘书/Gemma4），不再写死盘符。
-GEMMA_ROOT = _resolve_gemma_root()
-
-
-def llm_server_port() -> int:
-    """无参数；读取统一服务目录中的 LLM 端口，缺失时显式失败。"""
-    port = service_catalog().get_service("llm").get("port")
-    if port is None:
-        raise RuntimeError("ServiceCatalog 未提供 LLM 端口")
-    return int(port)
-
-
-GEMMA_SERVER_PORT = int(os.environ["GEMMA_SERVER_PORT"]) if os.environ.get("GEMMA_SERVER_PORT") else llm_server_port()
-
-
-def merge_secrets(config: dict) -> dict:
-    """把 config/secrets.json 里的密钥**合并回**配置对象。
-
-    拆分的理由：modelConfig.json 既要描述"用哪些模型"，又要装密钥，一旦要分享/备份
-    /排查模型列表就有泄密风险。现在密钥单独放 secrets.json，这里合并成一份内存对象 ——
-    下游（注入环境变量、同步凭据、渲染 settings、取微信 token）**一行都不用改**。
-
-    secrets.json 不存在也不报错（只是没有密钥），方便别人拿到代码后自己填。
-    """
-    try:
-        secrets = json.loads(SECRETS_JSON.read_text(encoding="utf-8-sig"))
-    except FileNotFoundError:
-        secrets = {}
-    except (OSError, ValueError) as error:
-        print("WARNING: secrets.json 解析失败，本次不注入通用密钥：" + type(error).__name__)
-        secrets = {}
-
-    for name, block in (secrets.get("providers") or {}).items():
-        provider = (config.get("providers") or {}).get(name)
-        if provider is not None and block.get("apiKey"):
-            provider["apiKey"] = block["apiKey"]
-    weixin_secret = secrets.get("weixin") or {}
-    if weixin_secret.get("token"):
-        config.setdefault("weixin", {})["token"] = weixin_secret["token"]
-    tts_secret = secrets.get("tts") or {}
-    for field in ("httpApiKey", "accessToken", "appId"):
-        if tts_secret.get(field):
-            config.setdefault("tts", {})[field] = tts_secret[field]
-    # QQ 凭据来自通道保存的专用文件，旧配置仍可读取。
-    qq_secret = QqCredentials(PROJECT_ROOT).read()
-    if qq_secret:
-        config["qq"] = qq_secret
-    return config
-
-
 def load_model_config() -> dict:
-    """读取模型定义（config/modelConfig.json），并把 config/secrets.json 的密钥合并进来。
-
-    对下游来说这仍是"模型/密钥/地址的唯一来源"（一份内存对象），只是磁盘上分了两个文件：
-    模型定义可分享，密钥单独存放。
-    """
-    if not CONFIG_JSON.is_file():
-        raise FileNotFoundError("模型配置不存在: " + str(CONFIG_JSON))
-    config = json.loads(CONFIG_JSON.read_text(encoding="utf-8"))
-    return merge_secrets(config)
+    """无参数；从 Models 获取模型配置，由 Channels 补齐通道启动字段。"""
+    hub = service_catalog().get_service("modelhub")
+    if not hub.get("baseURL"):
+        raise RuntimeError("ModelHub 地址未登记")
+    config = ModelHubGateway(hub).harness_bootstrap()
+    if not isinstance(config.get("providers"), dict) or not config.get("defaultModel"):
+        raise ValueError("Models 返回的 Harness 启动配置无效")
+    return ChannelBootstrap(PROJECT_ROOT).merge(config)
 
 
 def collect_secrets(config: dict) -> dict[str, str]:
@@ -237,8 +164,7 @@ def remember_python_for_console() -> None:
         if "PYTHON=" not in existing:
             additions.append("# 由 start_stack.py 记录：能跑通本项目的解释器\nPYTHON=%s" % sys.executable)
         if "CONSOLE_NODE=" not in existing:
-            # 控制台的本地服务用了 node:sqlite（Node 22.5+），**Electron 自带的 Node 20 跑不了**，
-            # 所以这里把真 node 的位置也记下来，供桌面壳直接复用（详见 electron-main.js 的 resolve_node）。
+            # 控制台独立 HTTP 服务需要真 Node；把路径交给统一服务启动器。
             # 名字带 CONSOLE_ 前缀，免得和 Node 自己的环境变量（NODE_OPTIONS 等）混在一起。
             node = shutil.which("node")
             if node:
@@ -523,93 +449,20 @@ def ensure_opencode_server(env: dict[str, str]) -> str:
     return "started_unverified"
 
 
-def gemma_local_reachable() -> bool:
-    """探测本地 Gemma4 llama-server 是否已就绪。"""
-    with socket.socket() as probe:
-        probe.settimeout(1.5)
-        return probe.connect_ex(("127.0.0.1", GEMMA_SERVER_PORT)) == 0
-
-
-def gpu_free_mb() -> int | None:
-    """兼容旧启动器调用；真实显存读取归 GpuResourceManager。"""
-    return GPU_RESOURCES.free_mb()
-
-
-def wait_for_gpu_free(min_free_mb: int, timeout_s: int, poll_s: int = 20) -> bool:
-    """兼容旧启动器调用；显存等待策略唯一实现位于 GpuResourceManager。"""
-    return GPU_RESOURCES.wait_for_free(min_free_mb, timeout_s, poll_s)
-
-
 def ensure_gemma_server(env: dict[str, str]) -> str:
-    """确保本地 Gemma4 llama-server 在跑。
-
-    只有当默认模型（或任一 provider）指向 127.0.0.1:GEMMA_SERVER_PORT 时才拉起，
-    避免用云端模型时白白吃显存。首次加载模型要几十秒，这里最多等 180 秒。
-    """
-    global GEMMA_SERVER_PORT
+    """env 为子进程环境；本地默认模型只通过 Models 服务请求加载。"""
     registry = service_catalog()
     cfg = registry.get_service("llm")
     registry.apply_environment(env)
-    if cfg["management"] == "external":
-        return "external"
-    GEMMA_SERVER_PORT = cfg["port"]
-    config = load_model_config()
-    registry.apply_model_config(config)
-    local_needed = cfg.get("provider", "gemma-local") in config.get("providers", {})
-    if not local_needed:
-        return "not_needed"
-    binary = GEMMA_ROOT / "llama.cpp" / "build-ninja" / "bin" / "llama-server.exe"
-    model = GEMMA_ROOT / "gemma4E4B" / "model" / "gemma-4-E4B-it-Q4_K_M.gguf"
-    mmproj = GEMMA_ROOT / "gemma4E4B" / "model" / "mmproj-BF16.gguf"
-    # 把解析好的路径注入 harness 环境：运行期需要"按需补拉"时直接用，
-    # 免得它在那边再猜一遍路径（两处各猜一次必然漂移）。
-    env["GEMMA_SERVER_BIN"] = str(binary)
-    env["GEMMA_MODEL_PATH"] = str(model)
-    env["GEMMA_MMPROJ_PATH"] = str(mmproj) if mmproj.is_file() else ""
-    env["GEMMA_SERVER_PORT"] = str(GEMMA_SERVER_PORT)
-    env["GEMMA_ROOT"] = str(GEMMA_ROOT)
-
-    if gemma_local_reachable():
-        return "already_running"
-    # 拉起来之前先确认显存够（等不到就先不起；运行期还会再等一次并自动补拉）。
-    min_free = int(os.environ.get("DSH_GEMMA_MIN_FREE_VRAM_MB") or "5200")
-    wait_s = int(os.environ.get("DSH_GEMMA_VRAM_WAIT_S") or "300")
-    if not wait_for_gpu_free(min_free, wait_s):
-        return "skipped_gpu_busy"
-    if not binary.is_file() or not model.is_file():
-        return "skipped_missing_files"
-    # -c 32768：harness 的系统提示 + 工具目录本身就要 1.4 万 token，8192 会直接报
-    # CONTEXT_WINDOW_EXCEEDED；32K 在 8GB 显存上约用 4.2GB（含模型 3.8GB）。
-    # -fa on 开 flash attention 压低 KV cache 占用；显存不够就调小 -c。
-    # --sleep-idle-seconds：空闲这么久后自动休眠释放显存，下次请求自动唤醒。
-    # 实测：常驻占 4.4GB；空闲 90s 后降到 0.8GB（释放约 3.6GB）；唤醒约 17.6s。
-    # 时间线摘要是"几小时一次"的低频任务，所以让它平时不占显存是划算的。
-    # 值要大于单次摘要的耗时（含分块 map-reduce 的多次请求间隔），默认 120s。
-    sleep_idle = os.environ.get("DSH_GEMMA_SLEEP_IDLE_SECONDS") or "120"
-    args = [str(binary), "-m", str(model), "--host", "127.0.0.1", "--port", str(GEMMA_SERVER_PORT),
-            "-c", "32768", "-ngl", "99", "--jinja", "--reasoning", "off", "-np", "1", "-fa", "on",
-            "--alias", str(cfg["model"]), "--sleep-idle-seconds", str(sleep_idle)]
-    # 视觉投影器：加载后 Gemma 才能看图，用于"图片一句话描述"（写进时间线）。
-    # 不加载它就只能处理纯文本。代价：+946MB 显存，且休眠时同样会被释放。
-    if mmproj.is_file():
-        args += ["--mmproj", str(mmproj)]
-    # 统一用 CREATE_NO_WINDOW（不可见控制台）：llama-server 及其潜在子进程
-    # 都挂在这个隐藏控制台上，不会出现"父进程无控制台 → 子进程各自弹黑框"。
-    # 给 llama-server **自己的日志文件**：以前它的输出直接继承父进程句柄，
-    # 结果"Gemma 到底有没有正常起来"只能靠端口探测猜（这次查昨晚状态时就吃了这个亏）。
-    gemma_log = PROJECT_ROOT / "runtime" / "gemma-server.log"
-    gemma_log.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        handle = gemma_log.open("ab")
-        spawn_hidden(args, cwd=str(binary.parent), env=env, stdout=handle, stderr=handle)
-    except OSError:
-        # 日志文件打不开也不能挡住启动本身
-        spawn_hidden(args, cwd=str(binary.parent), env=env)
-    for _ in range(180):
-        if gemma_local_reachable():
-            return "started"
-        time.sleep(1)
-    return "started_unverified"
+    if cfg["management"] != "managed":
+        return cfg["management"]
+    hub = registry.get_service("modelhub")
+    if not hub.get("baseURL"):
+        raise RuntimeError("ModelHub 地址未登记")
+    result = ModelHubGateway(hub).load("llm-gemma")
+    if result.get("ok") is not True or result.get("model") != "llm-gemma":
+        raise RuntimeError("ModelHub 加载 llm-gemma 失败：" + str(result.get("error") or result))
+    return "modelhub_ready"
 
 
 def check_weixin_token(config: dict) -> tuple[str, str]:
@@ -846,8 +699,11 @@ def ensure_task_report(env: dict[str, str]) -> str:
 
 
 def ensure_voice_gateway(env: dict[str, str]) -> str:
-    """确保 8812 在监听；语音已并入消息微服务，因此只拉起消息网关任务。"""
-    port = int(os.environ.get("SYNLOVE_VOICE_GATEWAY_PORT") or "8812")
+    """env 为启动环境；从通道服务目录确定语音端口并拉起统一消息网关。"""
+    voice = service_catalog().get_service("channels")["voiceBaseURL"]
+    port = int(env.get("SYNLOVE_VOICE_GATEWAY_PORT") or split_url(voice).port or 0)
+    if not 1 <= port <= 65535:
+        raise ValueError("Channels 语音监听端口未登记")
     if port_open(port):
         return "already_running"
     done = run_hidden(["schtasks", "/run", "/tn", "SynLove-MessageGateway"],
@@ -894,6 +750,8 @@ def main() -> int:
     core_only = "--core-only" in sys.argv
     startup = StartupState(PROJECT_ROOT)
     startup.record_stage("requested")
+    from microServices.ServiceManager import ServiceManager
+    ServiceManager(PROJECT_ROOT, service_catalog()).ensure_service("modelhub")
     # 开机延时任务入口：只补拉起可选服务（微服务、语音网关、守护等），不重复启动 harness。
     if "--ensure-services" in sys.argv:
         config = load_model_config()
@@ -950,7 +808,7 @@ def main() -> int:
     runtime = HarnessRuntime(PROJECT_ROOT, HARNESS_INJECT_PORT, web_port=HARNESS_PORT)
     harness = runtime.start(env)
     startup.record_stage("harness_spawned")
-    print("config=" + str(CONFIG_JSON))
+    print("model_config_source=ModelHub")
     print("settings_synced=" + str(SETTINGS_FILE))
     print("dsh_harness_pid=" + str(harness.pid))
     print("harness service started (silent, log=runtime/harness-run.log)")

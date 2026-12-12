@@ -2,10 +2,6 @@
   "frames": 20,
   "frameWidth": 640,
   "maxSeconds": 600,
-  "ytdlp": {
-    "port": 8088,
-    "idleSeconds": 60
-  },
   "whisper": {
     "model": "small",
     "language": "zh",

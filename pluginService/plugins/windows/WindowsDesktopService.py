@@ -1,7 +1,7 @@
 """Windows交互桌面服务入口：在登录用户计划任务中运行Windows MCP并记录日志。
 
 注册参数来自config/windowsMcpConfig.json，python为已安装Windows MCP的解释器；
-默认仅绑定本机回环17865，鉴权密钥仅经环境传递，工具使用服务完整集合。
+只绑定配置中显式指定端口的本机回环地址，鉴权密钥仅经环境传递，工具使用服务完整集合。
 """
 import json
 import os
@@ -24,7 +24,8 @@ class WindowsDesktopService:
         if not config.get("enabled"):
             return 0
         url = split_url(config["url"])
-        if url.scheme != "http" or url.hostname not in ("127.0.0.1", "localhost") or url.path != "/mcp":
+        if (url.scheme != "http" or url.hostname not in ("127.0.0.1", "localhost")
+                or url.path != "/mcp" or url.port is None):
             raise ValueError("本机桌面服务必须绑定回环HTTP及/mcp路径")
         token = config.get("token", "")
         if not isinstance(token, str) or len(token) < 32:
@@ -42,7 +43,7 @@ class WindowsDesktopService:
         process = manager.spawn(ProcessSpec(
             name="windows-mcp", command=[str(python), "-m", "windows_mcp", "serve",
             "--transport", "streamable-http", "--host", url.hostname,
-            "--port", str(url.port or 17865)], cwd=self.root, env=env, log_path=path))
+            "--port", str(url.port)], cwd=self.root, env=env, log_path=path))
         return process.wait()
 
 

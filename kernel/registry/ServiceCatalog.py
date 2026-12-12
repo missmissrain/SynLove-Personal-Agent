@@ -25,13 +25,11 @@ class ServiceCatalog:
                  "webURL": "http://127.0.0.1:3080",
                  "upstreamURL": "http://127.0.0.1:3082"},
         "console": {"port": 3082, "timeoutSeconds": 30,
-                     "management": "external"},
-        "reminders": {"port": 8791, "timeoutSeconds": 60},
-        "digest": {"port": 8792, "timeoutSeconds": 900},
-        "video": {"port": 8793, "timeoutSeconds": 3600},
+                     "management": "managed"},
         "session": {"port": 8801, "timeoutSeconds": 120},
         "facts": {"port": 8802, "timeoutSeconds": 3},
         "proactive": {"port": 8820, "timeoutSeconds": 120},
+        "terminal": {"port": 17864, "timeoutSeconds": 30},
         "channels": {"port": 8805, "timeoutSeconds": 30,
                       "voiceBaseURL": "http://127.0.0.1:8812",
                       "weixinAdminURL": "http://127.0.0.1:3081",
@@ -41,8 +39,6 @@ class ServiceCatalog:
         "windows": {"port": 17865, "timeoutSeconds": 120, "management": "external"},
         "modelhub": {"port": 8810, "timeoutSeconds": 30, "management": "external"},
         "primaryAgent": {"port": 8813, "timeoutSeconds": 180, "management": "external"},
-        "coding": {"port": 8795, "timeoutSeconds": 1800},
-        "crawler": {"port": 8796, "timeoutSeconds": 300},
         "rsshub": {"port": 1200, "timeoutSeconds": 30},
         "opencode": {"port": 4096, "timeoutSeconds": 60},
     }
@@ -93,12 +89,24 @@ class ServiceCatalog:
     def watched_services(self):
         """无参数；解析守护目标，禁用条目跳过，外部服务清除本机重启任务。"""
         result = []
-        for name, row in self._watchdog_entries().items():
+        entries = self._watchdog_entries()
+        terminal_policy = getattr(self.registry, "data", {}).get("services", {}).get("terminal", {}).get("watchdog", {})
+        if ("terminal" not in entries and (self.root / "config/terminalConnection.json").is_file()
+                and self.registry.get_service("terminal")["management"] == "managed"
+                and terminal_policy.get("enabled", True) is not False):
+            entries["terminal"] = {"name": "terminal", "note": "终端与中继服务"}
+        console_policy = getattr(self.registry, "data", {}).get("services", {}).get("console", {}).get("watchdog", {})
+        if ("console" not in entries and self.registry.get_service("console")["management"] == "managed"
+                and console_policy.get("enabled", True) is not False):
+            entries["console"] = {"name": "console", "note": "服务器控制台 HTTP 服务"}
+        for name, row in entries.items():
             entry = self.get(name)
             if entry.get("management") == "disabled":
                 continue
             task = "" if entry.get("management") == "external" else entry.get("task", "")
-            result.append({**row, **entry, "name": name, "url": entry.get("health", ""), "task": task})
+            restart = name in ("terminal", "console") and entry.get("management") == "managed"
+            result.append({**row, **entry, "name": name, "url": entry.get("health", ""),
+                           "task": task, "restart": name if restart else ""})
         return result
 
     def services(self):
@@ -158,7 +166,7 @@ class ServiceCatalog:
                 raise ValueError("服务目录无效")
             changed = False
             for row in rows:
-                if not isinstance(row, dict) or row.get("name") not in {"tts", "asr", "llm", "video", "crawler"}:
+                if not isinstance(row, dict) or row.get("name") not in {"tts", "asr", "llm"}:
                     raise ValueError("未知后台服务")
                 name = row["name"]
                 if name not in data["services"] or not isinstance(row.get("available"), bool):
@@ -177,13 +185,11 @@ class ServiceCatalog:
                     raise ValueError("后台地址无效")
                 next_row = dict(current)
                 next_row.update(baseURL=endpoint, management="external" if mode == "remote" else "managed")
-                if name in ("video", "crawler"):
-                    next_row["implementation"] = "backend"
                 transport = row.get("transport", "") if mode == "remote" else ""
                 if transport not in ("", "relay"):
                     raise ValueError("后台传输类型无效")
                 capability = row.get("relayCapability") if transport == "relay" else None
-                if capability and (name not in ("video", "crawler") or capability not in ("video", "webCollection")):
+                if capability:
                     raise ValueError("中继能力无效")
                 for field, value in (("apiKeyRef", "backendService" if mode == "remote" else None),
                                      ("transport", transport), ("relayCapability", capability)):
@@ -202,13 +208,20 @@ class ServiceCatalog:
 
     def get_service(self, name):
         """name为已登记服务名；校验并返回副本，拒绝带内嵌凭据或非法协议的地址。"""
+        if name in ("reminders", "digest", "video", "crawler", "coding"):
+            raise ValueError("该能力已归统一插件服务：" + name)
         defaults = self.DEFAULTS.get(name)
         cfg = ({"baseURL": f"http://127.0.0.1:{defaults['port']}/v1",
                 "management": defaults.get("management", "managed"), "timeoutSeconds": defaults["timeoutSeconds"],
                 "apiKeyEnv": "SYNLOVE_" + name.upper() + "_API_KEY",
-                "healthPath": "/health"} if defaults else {})
-        if name in ("rsshub", "opencode", "plugins", "windows", "modelhub", "console"):
+                "healthPath": "/health",
+                **{key: value for key, value in defaults.items()
+                   if key not in ("port", "management", "timeoutSeconds")}} if defaults else {})
+        if name in ("rsshub", "opencode", "plugins", "windows", "modelhub", "console", "terminal"):
             cfg["baseURL"] = cfg["baseURL"].removesuffix("/v1")
+        if name == "plugins":
+            cfg["notebookDir"] = (str(Path(os.environ["DSH_HOME"]) / "notebook")
+                                  if os.environ.get("DSH_HOME") else "runtime/dsh/notebook")
         cfg.update(self.data["services"].get(name, {}))
         if not cfg:
             raise ValueError(f"未知服务 {name}")
@@ -229,7 +242,8 @@ class ServiceCatalog:
             raise ValueError(f"{name}.management 只允许 managed、external 或 disabled")
         if cfg["management"] == "managed" and url.hostname not in ("127.0.0.1", "localhost"):
             raise ValueError(f"{name} 托管服务必须使用回环地址；远程服务请设 external")
-        expected_path = "" if name in ("rsshub", "opencode", "plugins") else "/v1"
+        expected_path = "" if name in ("rsshub", "opencode", "plugins", "windows",
+                                         "modelhub", "console", "terminal") else "/v1"
         if cfg["management"] == "managed" and (url.scheme != "http" or url.path.rstrip("/") != expected_path):
             raise ValueError(f"{name} 本机托管服务使用 http://回环地址:端口/v1；代理地址请设 external")
         cfg["timeoutSeconds"] = float(cfg.get("timeoutSeconds", 240))

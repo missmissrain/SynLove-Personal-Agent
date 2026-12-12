@@ -1,6 +1,8 @@
 """业务CLI兼容入口。ServiceCli(name,root) 把旧命令行参数转换为API调用，不直接访问业务库。"""
 
 import argparse
+import sys
+from pathlib import Path
 
 from pluginService.service.PluginMcpBridge import PluginMcpBridge
 
@@ -62,3 +64,9 @@ class ServiceCli:
             if block.get("type") == "text":
                 print(block.get("text", ""))
         return 1 if "error" in result or body.get("isError") else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1] not in ("reminders", "digest", "video"):
+        raise SystemExit("用法：python -m microServices.ServiceCli {reminders|digest|video} [参数]")
+    sys.exit(ServiceCli(sys.argv[1], Path(__file__).resolve().parents[1]).run(sys.argv[2:]))

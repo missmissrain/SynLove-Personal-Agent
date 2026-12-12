@@ -10,7 +10,7 @@ type ServiceConfig = { base_url: string; api_key: string; timeout_ms: number }
 export function service_config(service: string, options: {
   base_url?: string; api_key?: string; timeout_ms?: number
 } = {}): ServiceConfig {
-  if (!['plugins', 'memory', 'facts', 'channels'].includes(service)) throw new Error(`未知服务登记：${service}`)
+  if (!['core', 'plugins', 'memory', 'facts', 'channels', 'modelhub', 'proactive'].includes(service)) throw new Error(`未知服务登记：${service}`)
   const prefix = `SYNLOVE_${service.toUpperCase()}`
   const base_url = options.base_url ?? process.env[`${prefix}_BASE_URL`]
   if (!base_url) throw new Error(`${service} 缺少服务目录注入地址`)

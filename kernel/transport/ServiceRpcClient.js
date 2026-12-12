@@ -4,15 +4,23 @@ export class ServiceRpcClient {
     api_key;
     timeout_ms;
     service;
+    fetch_impl;
     constructor(options, service){
         this.base_url = options.base_url.replace(/\/+$/, '');
         this.api_key = options.api_key;
-        this.timeout_ms = Math.max(1_000, Math.min(120_000, options.timeout_ms ?? 30_000));
+        this.timeout_ms = Math.max(1_000, Math.min(service === 'plugins' ? 1_800_000 : service === 'modelhub' ? 300_000 : 120_000, options.timeout_ms ?? 30_000));
         this.service = service;
+        this.fetch_impl = options.fetch_impl ?? fetch;
     }
-    async call(name, args = {}) {
+    async get_json(path) {
+        return await this.request(path, AbortSignal.timeout(this.timeout_ms));
+    }
+    async post_json(path, body) {
+        return await this.request(path, AbortSignal.timeout(this.timeout_ms), body);
+    }
+    async call(name, args = {}, signal) {
         if (this.service === 'plugins') {
-            const reply = await this.request('/mcp', AbortSignal.timeout(this.timeout_ms), {
+            const reply = await this.request('/mcp', signal ?? AbortSignal.timeout(this.timeout_ms), {
                 jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args }
             });
             if (reply.error) throw new Error(`插件 MCP ${name} 失败`);
@@ -76,7 +84,7 @@ export class ServiceRpcClient {
         }
     }
     async request(path, signal, body) {
-        const response = await fetch(this.base_url + path, {
+        const response = await this.fetch_impl(this.base_url + path, {
             method: body === undefined ? 'GET' : 'POST',
             signal,
             redirect: 'error',

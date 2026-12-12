@@ -92,6 +92,47 @@ class MemoryAdministrationTests(unittest.TestCase):
         self.assertEqual(len(self.graph.snapshot()['nodes']), 2)
         self.assertEqual(self.graph.graph_watermark(), {})
 
+    def test_graph_backfill_request_is_owned_and_ack_is_versioned(self):
+        """回溯请求只由记忆插件持久化；旧执行回执不得清除后来提交的新请求。"""
+        first = self.http.request_json('POST', '/v1/memory/admin',
+            {'requestId': 'backfill-first', 'action': 'graph-backfill-request', 'days': 14})['value']
+        self.assertEqual(first['days'], 14)
+        self.assertFalse(first['fullScan'])
+        self.assertEqual(self.request('backfill-status', 'graph-backfill-status')['request'], first)
+        second = self.http.request_json('POST', '/v1/memory/admin',
+            {'requestId': 'backfill-second', 'action': 'graph-backfill-request',
+             'days': 30, 'fullScan': True})['value']
+        self.assertNotEqual(first['id'], second['id'])
+        stale = self.http.request_json('POST', '/v1/memory/admin',
+            {'requestId': 'backfill-stale-ack', 'action': 'graph-backfill-ack', 'id': first['id']})['value']
+        self.assertFalse(stale['acknowledged'])
+        self.assertEqual(self.request('backfill-status-2', 'graph-backfill-status')['request'], second)
+        done = self.http.request_json('POST', '/v1/memory/admin',
+            {'requestId': 'backfill-final-ack', 'action': 'graph-backfill-ack', 'id': second['id']})['value']
+        self.assertTrue(done['acknowledged'])
+        self.assertIsNone(self.request('backfill-status-3', 'graph-backfill-status')['request'])
+
+    def test_legacy_backfill_marker_migrates_through_memory_http(self):
+        """显式旧文件先校验再经真实 HTTP 迁移，成功后归档，运行期不再读取旧目录。"""
+        from tools.MigrateGraphBackfill import MigrateGraphBackfill
+
+        config = self.root / 'services.json'
+        data = json.loads(config.read_text(encoding='utf-8'))
+        data['services']['plugins']['baseURL'] = self.plugin_http.base
+        config.write_text(json.dumps(data), encoding='utf-8')
+        marker = self.root / 'graph-backfill.request'
+        marker.write_text('{"days": 21, "full_scan": true}', encoding='utf-8')
+        migration = MigrateGraphBackfill(self.root)
+        self.assertFalse(migration.run(marker, dry_run=True)['migrated'])
+        self.assertTrue(marker.exists())
+        result = migration.run(marker)
+        self.assertTrue(result['migrated'])
+        self.assertFalse(marker.exists())
+        self.assertTrue(Path(result['archive']).is_file())
+        pending = self.request('legacy-status', 'graph-backfill-status')['request']
+        self.assertEqual((pending['days'], pending['fullScan'], pending['id']),
+                         (21, True, result['requestId']))
+
     def test_reset_tool_uses_memory_admin_and_preserves_unknown_files(self):
         """运维清理通过真实插件 HTTP；试运行不删，重复操作号不清新记录。"""
         from tools import reset_weixin_state

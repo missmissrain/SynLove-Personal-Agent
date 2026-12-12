@@ -13,8 +13,8 @@ export class ServiceProbe {
     this.fetcher = fetcher
     this.secret = secret
     this.timeout_ms = timeoutMs
-    this.business = new Set(['core', 'plugins', 'video', 'history', 'coding',
-      'crawler', 'memory', 'state', 'observation', 'session'])
+    this.business = new Set(['core', 'plugins', 'history', 'coding',
+      'memory', 'state', 'observation', 'session'])
     this.optional = new Set(['memory', 'state', 'observation', 'session'])
   }
 
@@ -122,7 +122,7 @@ export class ServiceProbe {
         if (this.optional.has(name) && (this.env[`${prefix}_MODE`] || cfg.mode || 'local') === 'local') {
           return { ...result, readiness: 'inactive', detail: '当前使用本地存储，独立远程接口未启用' }
         }
-        if (['plugins', 'video', 'history', 'coding', 'crawler'].includes(name)) {
+        if (['plugins', 'history', 'coding'].includes(name)) {
           return { ...result, readiness: 'pending', detail: '尚未启动，工具调用时由服务管理器尝试启动' }
         }
         return { ...result, readiness: 'unavailable', detail: name === 'core'

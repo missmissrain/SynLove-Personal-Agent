@@ -35,7 +35,10 @@ class RelayBusinessClient:
             if not any(row["name"] == capability and row.get("nodes", 0) > 0 and
                        row.get("capacity", 0) > 0 for row in catalog.get("capabilities", [])):
                 raise RuntimeError("家庭节点尚未注册此后台能力")
-        args = {"method": method, "path": "/v1" + path if path != "/health" else path}
+        plugin = self.cfg.get("serviceProtocol") == "plugin"
+        if plugin and capability not in ("video", "webCollection"):
+            raise ValueError("插件协议只能使用已登记的插件能力")
+        args = {"method": method, "path": (path if path in ("/health", "/mcp") else "/v1" + path)}
         timeout = max(1000, min(3600000, int(float(self.cfg["timeoutSeconds"]) * 1000)))
         payload = {"capability": capability, "input": args, "timeoutMs": timeout}
         kind = "application/json"

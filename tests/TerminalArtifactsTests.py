@@ -6,12 +6,30 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from files.TerminalArtifacts import TerminalArtifacts
-from services.TerminalRepo import TerminalRepo
+from terminalService.TerminalArtifacts import TerminalArtifacts
+from terminalService.TerminalRepo import TerminalRepo
 
 
 class TerminalArtifactsTests(unittest.TestCase):
     """覆盖主项目到终端传输实现的实际接线。"""
+
+    def test_stream_uses_terminal_identity_from_owner_api(self):
+        """无参数；流式上传需要从终端管理接口取得设备公钥与启用状态。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            gateway = Mock()
+            gateway.client.return_value.request_json.return_value = {
+                "device": {"publicKey": "fixture-key", "enabled": True}}
+            artifacts = TerminalArtifacts(root, gateway)
+            with patch.object(artifacts.terminal, "ensure_importable"), \
+                    patch("terminalService.fileTransfer.StreamFileClient.StreamFileClient.from_repository") as factory:
+                artifacts.open_stream()
+            args = factory.call_args
+            self.assertEqual(args.args, (root.resolve(),))
+            self.assertEqual(args.kwargs["device_info"]("phone"),
+                             {"publicKey": "fixture-key", "enabled": True})
+            gateway.client.return_value.request_json.assert_called_once_with(
+                "GET", "/v1/device-identity/phone")
 
     def test_local_artifact_requires_matching_receipt(self):
         """无参数；临时文件只在字节数与散列均匹配时交付。"""
@@ -50,7 +68,7 @@ class TerminalArtifactsTests(unittest.TestCase):
             artifacts = TerminalArtifacts(root, gateway)
             artifacts.terminal = Mock()
             artifacts.terminal.ensure_importable.return_value = root
-            with patch("files.TerminalArtifacts.facts_client") as facts:
+            with patch("terminalService.TerminalArtifacts.facts_client") as facts:
                 facts.return_value.devices.return_value = {"devices": [
                     {"id": "fixture-device", "enabled": True, "online": True, "capabilities": ["file.transfer"]}]}
                 result = artifacts.read_file("fixture-device", str(source), len(data), hashlib.sha256(data).hexdigest())
@@ -58,3 +76,30 @@ class TerminalArtifactsTests(unittest.TestCase):
             self.assertEqual(result, data)
             self.assertTrue(any(call.args[1]["params"]["action"] == "read"
                                 for call in client.execute_command.call_args_list))
+
+    def test_upload_resumes_by_chunks_without_loading_whole_file(self):
+        """无参数；断点上传只读取未确认的源文件区间，并以完整源摘要提交。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "large.bin"
+            data = b"a" * (1024 * 1024) + b"b" * (1024 * 1024) + b"c" * 17
+            source.write_bytes(data)
+            sent = []
+            stream = Mock()
+
+            def execute(device, action, piece=None, timeout=None):
+                """device/action/piece/timeout 为流式请求；记录恢复位置、数据和提交摘要。"""
+                if action["action"] == "begin":
+                    return {"uploadId": action["uploadId"], "staged": 1024 * 1024}
+                sent.append((action, piece))
+                return {"ok": True}
+
+            stream.execute_file.side_effect = execute
+            artifacts = TerminalArtifacts(root)
+            with patch.object(artifacts, "open_stream", return_value=stream), \
+                    patch.object(Path, "read_bytes", side_effect=AssertionError("禁止整文件读入内存")):
+                artifacts.upload_file("phone", source, "/cache/large.bin")
+            writes = [(action, part) for action, part in sent if action["action"] == "write"]
+            self.assertEqual(b"".join(part for _, part in writes), data[1024 * 1024:])
+            self.assertEqual([action["offset"] for action, _ in writes], [1024 * 1024, 2 * 1024 * 1024])
+            self.assertEqual(sent[-1][0]["sha256"], hashlib.sha256(data).hexdigest())

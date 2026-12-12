@@ -2,25 +2,25 @@
 
 实现：只通过提醒插件的 fire_due 扫描所属仓储，投递统一交给 Channels 持久入队接口；
 旧入口可注入 sender 做兼容测试，不直接访问 SQL 或具体 QQ 协议。
-注册参数：root 为项目根；app、relay、sender 可注入；clock 由插件实例管理。
+注册参数：root 为项目根；plugin 为唯一插件实例，app 为注入的测试应用；relay、sender 可注入。
 """
 
 from pathlib import Path
 import json
 import os
 
-from channels.NotificationPublisher import NotificationPublisher
+from kernel.transport.NotificationPublisher import NotificationPublisher
 from pluginService.plugins.reminders.LegacyReminderSettings import LegacyReminderSettings
-from pluginService.service.PluginServiceApp import PluginServiceApp
 
 
 class ReminderTick:
     """提醒到期执行的服务适配器；业务规则归 reminders 插件，出站归 Channels。"""
 
-    def __init__(self, root=None, app=None, relay=None, sender=None, config_path=None):
-        """root 为数据根；app 为插件应用；relay/sender 为通知出口；config_path 为提醒设置路径。"""
+    def __init__(self, root=None, app=None, relay=None, sender=None, config_path=None, plugin=None):
+        """root 为数据根；plugin 为所属插件、app 为可注入应用；relay/sender 为通知出口。"""
         self.root = Path(root) if root else Path(__file__).resolve().parents[3]
-        self.app = app or PluginServiceApp(self.root / "pluginService")
+        self.app = app
+        self.plugin = plugin
         self.relay = relay
         self.sender = sender
         self.config_path = config_path
@@ -38,7 +38,9 @@ class ReminderTick:
             raise ValueError('提醒push.enabled必须为布尔值')
         if not push.get('enabled', True):
             return 0
-        plugin = self.app.plugin("reminders")
+        plugin = self.plugin or (self.app.plugin("reminders") if self.app is not None else None)
+        if plugin is None:
+            raise RuntimeError("提醒到期扫描缺少所属插件实例")
         return plugin.fire_due(self._deliver)
 
     def _deliver(self, text, key, expires):

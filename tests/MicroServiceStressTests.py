@@ -1,6 +1,5 @@
 """业务微服务压力与故障回归。随机端口、临时目录、假任务；禁止模型计费与平台推送。"""
 
-import concurrent.futures
 import importlib.util
 import io
 import json
@@ -25,15 +24,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from kernel.transport.HttpText import HttpText
 from pluginService.plugins.crawler.Plugin import Plugin as CrawlerPlugin
-from microServices.McpAdapter import McpAdapter
 from pluginService.plugins.video.report.ReportBundle import ReportBundle
-from microServices.ArtifactStore import ArtifactStore
+from kernel.storage.ArtifactStore import ArtifactStore
 from pluginService.plugins.news.NewsSchedule import NewsSchedule
 from kernel.storage.OperationRepository import OperationRepository
 from microServices.LegacyServiceMigration import LegacyServiceMigration
-from microServices.ServiceHost import ServiceHost
-from microServices.ServiceManager import ServiceManager
-from kernel.process.ServiceLease import ServiceLease
+from coreService.CoreServiceHost import CoreServiceHost
 from kernel.transport.ServiceTransport import ServiceTransport
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
@@ -44,7 +40,7 @@ from functools import partial
 
 
 class MicroServiceStressTests(unittest.TestCase):
-    """测量重复投递、并发拒绝、输出上界、服务隔离与实际Worker工具发现。"""
+    """测量插件业务接口、Core HTTP 容量和跨服务数据隔离。"""
 
     def setUp(self):
         """无参数；所有测试状态都落在临时目录。"""
@@ -53,7 +49,7 @@ class MicroServiceStressTests(unittest.TestCase):
         self.hosts = []
 
     def tearDown(self):
-        """无参数；回收所有测试HTTP服务、业务Worker和临时状态。"""
+        """无参数；回收测试 HTTP 服务和临时状态。"""
         for host, thread in self.hosts:
             host.server.shutdown()
             thread.join(20)
@@ -69,7 +65,7 @@ class MicroServiceStressTests(unittest.TestCase):
             "dataDir": str(self.root / name),
             "databasePath": str(self.root / (name + ".sqlite"))}}}), encoding="utf-8")
         registry = ServiceCatalog(config)
-        host = ServiceHost(name, registry)
+        host = CoreServiceHost(name, registry)
         thread = threading.Thread(target=host.serve, args=("127.0.0.1", 0), daemon=True)
         thread.start()
         deadline = time.monotonic() + 5
@@ -84,8 +80,9 @@ class MicroServiceStressTests(unittest.TestCase):
     def start_plugins(self, configs=None):
         """configs 为业务数据绑定；启动真实统一插件 HTTP，并由测试清理监听。"""
         app = PluginServiceApp(ROOT / 'pluginService', data_roots={
-            'reminders': self.root, 'news': self.root}, data_configs=configs)
-        service = types.SimpleNamespace(token='', app=app, mcp=PluginMcp(app))
+            'reminders': self.root, 'news': self.root, 'video': self.root}, data_configs=configs)
+        service = types.SimpleNamespace(token='', app=app, mcp=PluginMcp(app),
+                                        files=ArtifactStore(self.root / 'pluginFiles'))
         server = ThreadingHTTPServer(('127.0.0.1', 0), partial(PluginHttpHandler, service=service))
         service.server = server
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -94,61 +91,12 @@ class MicroServiceStressTests(unittest.TestCase):
         return app, JsonHttpClient('http://127.0.0.1:' + str(server.server_port))
 
     def test_all_actual_worker_tool_discovery(self):
-        """无参数；真实 Worker 均可列出工具，无任何工具执行或模型调用。"""
-        counts = {"video": 1, "coding": 2, "crawler": 4}
-        for name, count in counts.items():
-            with self.subTest(name=name):
-                result = McpAdapter(ROOT, name, 15, {
-                    "SYNLOVE_SERVICE_DATA_DIR": str(self.root / name)}).call({
-                        "jsonrpc": "2.0", "id": 1, "method": "tools/list"})
-                self.assertEqual(len(result["result"]["tools"]), count)
-                if name == "crawler":
-                    self.assertEqual({tool["name"] for tool in result["result"]["tools"]},
-                                     {"crawler_fetch", "crawler_text", "crawler_feed", "crawler_render"})
-
-    def test_parallel_same_request_runs_once(self):
-        """无参数；60次并发提交同一写请求，业务只执行一次，服务之后仍能响应。"""
-        host, client = self.start_host("crawler")
-        calls = []
-        def fake_call(adapter, message):
-            """adapter/message为假任务参数；记录执行次数并制造可控延迟。"""
-            self.assertEqual(adapter.env.get("SYNLOVE_OPERATION_ID"), "crawler:same-write")
-            calls.append(message)
-            time.sleep(0.3)
-            return {"jsonrpc": "2.0", "id": 1, "result": {"content": []}}
-        body = json.dumps({"requestId": "same-write", "message": {
-            "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
-                "name": "crawler_fetch", "arguments": {"url": "https://example.com"}}}}).encode()
-        with patch.object(McpAdapter, "call", fake_call):
-            with concurrent.futures.ThreadPoolExecutor(max_workers=20) as pool:
-                results = list(pool.map(lambda _: json.loads(client.request("POST", "/rpc", body)), range(60)))
-            deadline = time.monotonic() + 3
-            while host.slot.locked() and time.monotonic() < deadline:
-                time.sleep(0.01)
-        self.assertEqual(len(calls), 1)
-        self.assertTrue(all(row["id"] == "same-write" for row in results))
-        self.assertTrue(json.loads(client.request("GET", "/health"))["ok"])
-
-    def test_busy_rejects_new_request_without_losing_health(self):
-        """无参数；执行槽繁忙时40个不同请求均被拒绝，健康查询仍可用。"""
-        host, client = self.start_host("crawler")
-        host.slot.acquire()
-        def submit(index):
-            """index为唯一任务编号；返回HTTP错误而非执行假任务。"""
-            try:
-                client.request("POST", "/rpc", json.dumps({
-                    "requestId": "busy-" + str(index), "message": {"method": "tools/list"}}).encode())
-                return False
-            except RuntimeError as error:
-                return "429" in str(error)
-        try:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-                self.assertTrue(all(pool.map(submit, range(40))))
-            self.assertTrue(json.loads(client.request("GET", "/health"))["ok"])
-            listing = client.call({"jsonrpc": "2.0", "id": 99, "method": "tools/list"})
-            self.assertEqual(listing["result"]["tools"][0]["name"], "crawler_fetch")
-        finally:
-            host.slot.release()
+        """无参数；插件服务直接列出编码、视频与抓取工具，不启动旧 Worker。"""
+        app = PluginServiceApp(ROOT / 'pluginService')
+        for name, count in (("coding", 3), ("video", 2), ("crawler", 4)):
+            listing = PluginMcp(app).handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                                            allowed_plugin=name)
+            self.assertEqual(len(listing["result"]["tools"]), count)
 
     def test_actual_digest_schedule_over_api(self):
         """无参数；经统一插件 HTTP 设置、查询和停用日程，不生成 Windows 计划任务。"""
@@ -199,6 +147,8 @@ class MicroServiceStressTests(unittest.TestCase):
           const store = new DashboardStore({ project: process.argv[1], home: process.argv[1],
             credentials: () => ({ weixin: true }), tasks: async () => [],
             env: { ...process.env, SYNLOVE_SERVICE_CONFIG: process.argv[2] } });
+          const { readFileSync } = await import('node:fs');
+          store.set_directory(JSON.parse(readFileSync(process.argv[2], 'utf8')));
           console.log(JSON.stringify(await store.snapshot()));
         """
         try:
@@ -253,37 +203,17 @@ class MicroServiceStressTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ReportBundle(self.root / "runtime").publish(report, files)
 
-    def test_worker_timeout_kills_process(self):
-        """无参数；超时Worker确实退出，随后可创建新的独立Worker。"""
-        folder = self.root / "microServices"
-        folder.mkdir()
-        shutil.copyfile(ROOT / "tests" / "fixtures" / "SlowWorker.py", folder / "McpWorker.py")
-        adapter = McpAdapter(self.root, "fake", 0.2)
-        with self.assertRaises(TimeoutError):
-            adapter.call({"id": 1})
-        self.assertIsNotNone(adapter.child.poll())
-
-    def test_worker_output_is_bounded(self):
-        """无参数；超过8MiB输出被主动中止，不把无限输出累积在内存。"""
-        folder = self.root / "microServices"
-        folder.mkdir()
-        shutil.copyfile(ROOT / "tests" / "fixtures" / "FloodWorker.py", folder / "McpWorker.py")
-        adapter = McpAdapter(self.root, "fake", 10)
-        with self.assertRaisesRegex(RuntimeError, "8MiB"):
-            adapter.call({"id": 1})
-        self.assertIsNotNone(adapter.child.poll())
-
     def test_invalid_payload_is_400(self):
-        """无参数；数组请求和错误参数类型返回400，不能使HTTP线程崩溃。"""
-        host, client = self.start_host("crawler")
-        for data in ([], {"requestId": "bad", "message": {"method": "tools/call", "params": []}}):
+        """无参数；Core 配置拒绝数组和非法字段，健康查询仍可用。"""
+        host, client = self.start_host("core")
+        for data in ([], {"mode": "invalid"}):
             with self.assertRaisesRegex(RuntimeError, "400"):
-                client.request("POST", "/rpc", json.dumps(data).encode())
+                client.request("POST", "/core/backend-preference", json.dumps(data).encode())
         self.assertTrue(json.loads(client.request("GET", "/health"))["ok"])
 
     def test_slow_connections_are_bounded_and_recover(self):
         """无参数；32个慢请求占满容量后第33个收到503，关闭后恢复健康查询。"""
-        host, client = self.start_host("crawler")
+        host, client = self.start_host("core")
         address = host.server.server_address
         peers = []
         try:
@@ -397,12 +327,13 @@ class MicroServiceStressTests(unittest.TestCase):
 
     def test_video_failure_returns_mcp_error(self):
         """无参数；视频执行失败必须携带isError，不能伪装成成功文本。"""
-        from microServices.McpWorker import McpWorker
         from pluginService.plugins.video.pipeline.videoPipeline import videoPipeline
-        with patch.dict(os.environ, {"SYNLOVE_SERVICE_WORKER": "1"}), patch.object(
+        app = PluginServiceApp(ROOT / "pluginService")
+        with patch.object(HttpText, "validate_url"), patch.object(
                 videoPipeline, "run", side_effect=RuntimeError("isolated pipeline failure")):
-            result = McpWorker("video").handle({"id": 1, "method": "tools/call", "params": {
-                "name": "video_digest", "arguments": {"pathOrUrl": "https://example.com/video"}}})
+            result = PluginMcp(app).handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                "name": "video_digest", "arguments": {"pathOrUrl": "https://www.youtube.com/watch?v=fixture"}}},
+                allowed_plugin="video")
         self.assertTrue(result["result"]["isError"])
         self.assertIn("isolated pipeline failure", result["result"]["content"][0]["text"])
 
@@ -429,27 +360,36 @@ class MicroServiceStressTests(unittest.TestCase):
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            host, client = self.start_host("video")
-            config = Path(host.config_path)
-            settings = json.loads(config.read_text())
+            config = self.root / "videoServices.json"
+            settings = {"version": 1, "services": {}}
             base = "http://127.0.0.1:" + str(server.server_port) + "/v1"
             for name in ("llm", "asr"):
                 settings["services"][name] = {"baseURL": base, "management": "external",
                                                "model": "isolated-fake", "timeoutSeconds": 10}
-            settings["services"]["video"].update(workDir=str(self.root / "videoWork"), timeoutSeconds=60)
             config.write_text(json.dumps(settings))
-            host.cfg.update(workDir=str(self.root / "videoWork"), timeoutSeconds=60)
-            client.cfg["timeoutSeconds"] = 60
+            files = ArtifactStore(self.root / "pluginFiles")
+            model_env = patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config)})
+            model_env.start()
+            self.addCleanup(model_env.stop)
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config)}):
+                _, http = self.start_plugins({"video": {"artifactStore": files,
+                    "businessConfigPath": str(ROOT / "pluginService/plugins/video/config/videoDigest.json"),
+                    "workDir": str(self.root / "videoWork")}})
+                client = ServiceTransport({"baseURL": http.base, "management": "external",
+                    "timeoutSeconds": 60, "serviceProtocol": "plugin"})
             video = self.root / "sample.mp4"
             created = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
                 "-i", "color=c=blue:s=160x120:d=1", "-f", "lavfi", "-i",
                 "sine=frequency=440:duration=1", "-shortest", "-c:v", "mpeg4",
                 "-c:a", "aac", str(video)], capture_output=True, timeout=20)
             self.assertEqual(created.returncode, 0, created.stderr.decode(errors="replace"))
-            file_id = client.upload(video)
-            result = client.call({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
-                "params": {"name": "video_digest", "arguments": {
-                    "pathOrUrl": "artifact:" + file_id, "frames": 2}}})
+            from pluginService.plugins.video.steps.SpeechRecognizer import SpeechRecognizer
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config)}), \
+                    patch.object(SpeechRecognizer, "_ensure", return_value={"ok": True}):
+                file_id = client.upload(video)
+                result = client.call({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
+                    "params": {"name": "video_digest", "arguments": {
+                        "pathOrUrl": "artifact:" + file_id, "frames": 2}}})
             self.assertFalse(result["result"].get("isError", False), result)
             self.assertNotIn("reportPath", result["result"])
             artifacts = result["result"]["artifacts"]
@@ -499,51 +439,9 @@ class MicroServiceStressTests(unittest.TestCase):
             thread.join(5)
             server.server_close()
 
-    def test_managed_service_process_start_and_stop(self):
-        """无参数；启动真实独立爬虫服务进程，身份探活后经API停止并验证独占锁释放。"""
-        with socket.socket() as probe:
-            probe.bind(("127.0.0.1", 0))
-            port = probe.getsockname()[1]
-        config = self.root / "managed.json"
-        data = self.root / "managedState"
-        config.write_text(json.dumps({"version": 1, "services": {"crawler": {
-            "baseURL": f"http://127.0.0.1:{port}/v1", "management": "managed",
-            "timeoutSeconds": 10, "dataDir": str(data), "apiKeyEnv": ""}}}))
-        manager = ServiceManager(ROOT, ServiceCatalog(config))
-        try:
-            manager.ensure_service("crawler")
-            self.assertTrue(manager.is_ready("crawler"))
-            self.assertTrue((data / "service.pid").is_file())
-        finally:
-            if manager.is_ready("crawler"):
-                self.assertTrue(manager.stop_service("crawler"))
-        self.assertFalse(manager.is_ready("crawler"))
-        deadline = time.monotonic() + 5
-        while True:
-            try:
-                lease = ServiceLease(data / "service.lock").acquire()
-                lease.close()
-                break
-            except RuntimeError:
-                if time.monotonic() >= deadline:
-                    raise
-                time.sleep(0.05)
-
-    def test_worker_failure_is_unknown_and_never_replayed(self):
-        """无参数；业务进程超时可能已产生副作用，记录unknown，同ID不能重做。"""
-        host, client = self.start_host("crawler")
-        message = {"id": 1, "method": "tools/call", "params": {
-            "name": "crawler_fetch", "arguments": {"url": "https://example.com"}}}
-        with patch.object(McpAdapter, "call", side_effect=TimeoutError("isolated timeout")) as run:
-            for _ in range(2):
-                with self.assertRaisesRegex(RuntimeError, "结果未知"):
-                    client.call(message, "uncertain")
-            self.assertEqual(run.call_count, 1)
-        self.assertEqual(host.store.get("uncertain")["state"], "unknown")
-
     def test_cross_origin_cannot_shutdown_local_service(self):
         """无参数；恶意网页的跨站简单POST不能关闭无鉴权回环服务。"""
-        host, client = self.start_host("crawler")
+        host, client = self.start_host("core")
         headers = {"Origin": "https://attacker.example"}
         if host.key:
             headers["Authorization"] = "Bearer " + host.key
@@ -557,6 +455,11 @@ class MicroServiceStressTests(unittest.TestCase):
     def test_same_database_cannot_have_two_service_owners(self):
         """无参数；统一插件调度在同一部署根只允许一个进程拥有操作库。"""
         from pluginService.service.PluginScheduleService import PluginScheduleService
+        config = self.root / "plugins.json"
+        config.write_text(json.dumps({"version": 1, "services": {"plugins": {
+            "baseURL": "http://127.0.0.1:8830", "management": "external",
+            "pluginData": {"reminders": {}, "news": {}}}}}), encoding="utf-8")
+        registry = ServiceCatalog(config)
         first = PluginScheduleService(self.root, Mock())
         try:
             with self.assertRaises(RuntimeError):

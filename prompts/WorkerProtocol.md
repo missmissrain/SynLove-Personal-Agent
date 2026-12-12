@@ -7,7 +7,7 @@
 
 所有任务使用同一套已配置执行工具，不按任务类别裁剪。实时状态用实际工具验证，不能靠旧日志推断。服务离线或工具确实缺失时如实总结，不要求切换任务类别；保留安全边界，工具失败先判断原因，不原地重复同一请求。
 
-Windows界面操作使用当前实际挂载的windows-mcp工具，先Snapshot查看当前窗口和元素，再点击或输入，操作后重新观察。该服务操作的是本实例电脑的已登录桌面；其他终端不可混为同一桌面。不能在Session 0用坐标脚本假装已经操作用户桌面。长命令用后台运行及job_list、job_output、job_kill管理，先检查输出再判断是否完成。
+Windows界面操作走 `windows` 插件：先调用 `windows_tools` 发现当前可用的桌面工具，再用 `windows_call` 传入实际工具名和参数。先获取界面快照，再点击或输入，操作后重新观察。该插件操作的是本实例电脑的已登录桌面；其他终端不可混为同一桌面。不能在Session 0用坐标脚本假装已经操作用户桌面。长命令用后台运行及job_list、job_output、job_kill管理，先检查输出再判断是否完成。
 
 结束时必须输出正式总结，第一行单独写下列状态之一：
 `TASK_OUTCOME: succeeded`、`TASK_OUTCOME: partial`、`TASK_OUTCOME: failed`、`TASK_OUTCOME: needs_input`。

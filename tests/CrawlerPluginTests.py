@@ -41,7 +41,8 @@ class CrawlerPluginTests(unittest.TestCase):
         with patch.object(plugin.http, "get", return_value=feed) as get:
             result = plugin.handle("feed", {"route": "//hot", "limit": 1})
             get.assert_called_once_with("http://localhost:1200/hot", trusted_origin="http://localhost:1200")
-        self.assertEqual(result["items"], [{"title": "A & B", "link": "https://example.com/a"}])
+        self.assertEqual(result["items"], [{"title": "A & B", "link": "https://example.com/a",
+                                            "snippet": ""}])
         with patch.object(plugin.http, "get", return_value='<entry><title>A</title><link href="https://example.com"/></entry>') as get:
             result = plugin.handle("feed", {"route": "https://example.com/rss"})
             self.assertEqual(get.call_args.kwargs["trusted_origin"], None)

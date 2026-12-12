@@ -12,10 +12,9 @@ from contextlib import closing
 from pathlib import Path
 
 from facts.FactsClient import facts_client
-from files.TerminalArtifacts import TerminalArtifacts
+from kernel.terminal.TerminalArtifactClient import TerminalArtifactClient
 from kernel.process.ServiceLease import ServiceLease
 from kernel.terminal.TerminalGateway import TerminalGateway
-from services.TerminalRepo import TerminalRepo
 
 
 class CodingJobRouter:
@@ -34,7 +33,7 @@ class CodingJobRouter:
                 raise RuntimeError("primaryInbox 未解析为绝对路径：" + inbox)
             self.settings["primaryInbox"] = inbox
         self.gateway = TerminalGateway(self.root)
-        self.files = TerminalArtifacts(self.root, self.gateway)
+        self.files = TerminalArtifactClient(self.root, self.gateway)
         self.home = self.root / "runtime/codexDispatch"
         self.home.mkdir(parents=True, exist_ok=True)
 
@@ -42,7 +41,7 @@ class CodingJobRouter:
         """无参数。根据 Facts 选择设备，仅在明确离线时允许本机兜底。"""
         device = self.settings.get("primaryDevice", "tianxuanLaptop")
         if device == "server":
-            return None
+            return "server"
         rows = facts_client(root=getattr(self, "root", None)).devices()["devices"]
         found = next((row for row in rows if row.get("id") == device), {})
         online = found.get("online")
@@ -54,7 +53,7 @@ class CodingJobRouter:
                 raise RuntimeError("首选终端在线但未更新编码能力，不能误判为离线")
             return device
         if self.settings.get("fallbackLocal", True):
-            return None
+            return "server"
         raise RuntimeError("首选终端离线，且本机兜底已关闭")
 
     def remote_request(self, device, kind, args):
@@ -66,21 +65,14 @@ class CodingJobRouter:
             raise RuntimeError("终端执行失败：" + str(value.get("error", "unknown")))
         return value
 
-    def status_request(self, device, kind, args, local=None):
+    def status_request(self, device, kind, args):
         """device/kind 为已绑定路由；args 为查询请求；允许终端返回 pending 供轮询继续。"""
-        value = (local.run_request(args) if local is not None else
-                 self.gateway.dispatch(device, kind, args, nested=True))
+        value = self.gateway.dispatch(device or "server", kind, args, nested=True)
         if value.get("pending"):
             return {"state": "running", "pending": True}
         if not value.get("ok", True):
             raise RuntimeError("终端状态查询失败：" + str(value.get("error", "unknown")))
         return value
-
-    def local_job(self, engine):
-        """engine 为持久化回执绑定的引擎；按需使用本机终端作业执行器。"""
-        TerminalRepo(self.root).ensure_importable()
-        from terminalConnection.client.CodingJob import CodingJob
-        return CodingJob(self.root / "runtime/maintenanceExecutor", engine)
 
     @staticmethod
     def save_receipt(path, value):
@@ -89,36 +81,38 @@ class CodingJobRouter:
         tmp.write_text(json.dumps(value), encoding="utf-8")
         tmp.replace(path)
 
-    def execute_task(self, prompt, work=None, timeout=None):
-        """prompt为脱敏任务，work为可选隔离源码；返回独立Codex结果及可选补丁。"""
-        timeout = min(3600, max(30, int(timeout or self.settings.get("timeoutSec", 900))))
-        archive, ident = self._prepare_task(prompt, work)
-        with closing(ServiceLease(self.home / (ident + ".lock")).acquire()):
-            return self.run_locked(ident, prompt, archive, timeout)
-
     def _prepare_task(self, prompt, work=None):
         """prompt/work 为任务正文和可选工作区；返回源码包路径与稳定任务 ID。"""
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("编码提示词不能为空")
         archive = None
+        # 同一内容沿既有回执查询；设置变化不能让未知状态的任务再次启动。
         digest = hashlib.sha256(prompt.encode("utf-8"))
         if work is not None:
             archive = self.home / ("source-" + str(time.time_ns()) + ".zip")
-            with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as writer:
-                skip = {"node_modules", ".venv", "__pycache__", "dist", "build", "coverage",
-                        "runtime", "fork", ".pytest_cache", "target"}
-                allow = {".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".json", ".md", ".yml",
-                         ".yaml", ".toml", ".txt", ".css", ".html", ".sql", ".sh", ".cmd",
-                         ".ps1", ".bat", ".gradle", ".xml", ".properties", ".kt", ".java",
-                         ".gitignore", ".env.example", ".editorconfig", ".lock"}
-                for file in sorted(Path(work).rglob("*")):
-                    rel = file.relative_to(work)
-                    if any(part in skip for part in rel.parts):
-                        continue
-                    if file.is_file() and file.suffix.lower() in allow and ".git" not in rel.parts:
-                        writer.write(file, rel.as_posix())
-                        digest.update(rel.as_posix().encode())
-                        digest.update(file.read_bytes())
+            try:
+                with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as writer:
+                    skip = {"node_modules", ".venv", "__pycache__", "dist", "build", "coverage",
+                            "runtime", "fork", ".pytest_cache", "target"}
+                    allow = {".ts", ".tsx", ".js", ".mjs", ".cjs", ".py", ".json", ".md", ".yml",
+                             ".yaml", ".toml", ".txt", ".css", ".html", ".sql", ".sh", ".cmd",
+                             ".ps1", ".bat", ".gradle", ".xml", ".properties", ".kt", ".java",
+                             ".gitignore", ".env.example", ".editorconfig", ".lock"}
+                    for file in sorted(Path(work).rglob("*")):
+                        rel = file.relative_to(work)
+                        if any(part in skip for part in rel.parts):
+                            continue
+                        if file.is_symlink():
+                            raise ValueError("源码工作区包含链接文件")
+                        if file.is_file() and file.suffix.lower() in allow and ".git" not in rel.parts:
+                            digest.update(rel.as_posix().encode())
+                            with file.open("rb") as source, writer.open(rel.as_posix(), "w") as output:
+                                while chunk := source.read(1024 * 1024):
+                                    output.write(chunk)
+                                    digest.update(chunk)
+            except BaseException:
+                archive.unlink(missing_ok=True)
+                raise
         return archive, digest.hexdigest()[:32]
 
     def start_task(self, prompt, work=None, timeout=None):
@@ -126,7 +120,7 @@ class CodingJobRouter:
         timeout = min(3600, max(30, int(timeout or self.settings.get("timeoutSec", 900))))
         archive, ident = self._prepare_task(prompt, work)
         with closing(ServiceLease(self.home / (ident + ".lock")).acquire()):
-            value = self.run_locked(ident, prompt, archive, timeout, wait=False)
+            value = self.run_locked(ident, prompt, archive, timeout)
         return {"ok": True, "jobId": ident, "state": value.get("state", "running"),
                 "device": value.get("device", "server"), "engine": value.get("engine")}
 
@@ -143,8 +137,7 @@ class CodingJobRouter:
             raise ValueError("未知编码引擎")
         device = record.get("device")
         request = {"action": "status", "jobId": job_id}
-        value = self.status_request(device, self.PROTOCOLS[engine][0], request,
-                                    self.local_job(engine) if device is None else None)
+        value = self.status_request(device, self.PROTOCOLS[engine][0], request)
         state = value.get("state", record.get("state", "unknown"))
         self.save_receipt(receipt, {**record, "state": state,
                                     **{key: value.get(key) for key in
@@ -152,6 +145,19 @@ class CodingJobRouter:
                                        if key in value}})
         return {"ok": True, "jobId": job_id, "state": state, "device": device or "server",
                 "engine": engine, "error": value.get("error")}
+
+    def result_task(self, job_id, with_patch=False):
+        """job_id 为已完成任务；with_patch 为源码维护任务开关，沿持久回执领取原设备产物。"""
+        state = self.status_task(job_id)
+        if state["state"] != "done":
+            raise RuntimeError("编码任务尚未完成：" + state["state"])
+        receipt = json.loads((self.home / (job_id + ".json")).read_text(encoding="utf-8"))
+        device = receipt.get("device") or "server"
+        output = self.files.read_file(device, receipt["resultPath"], receipt["resultBytes"],
+                                      receipt["resultSha256"]).decode("utf-8")
+        patch = (self.files.read_file(device, receipt["patchPath"], receipt["patchBytes"],
+                                      receipt["patchSha256"]) if with_patch else None)
+        return {"text": output, "patch": patch, "device": device, "jobId": job_id}
 
     def cancel_task(self, job_id, engine=None):
         """job_id 为已提交任务标识；engine 可指定编码引擎，按持久回执取消原设备任务。"""
@@ -168,15 +174,14 @@ class CodingJobRouter:
             raise ValueError("任务引擎与取消入口不一致")
         device = record.get("device")
         request = {"action": "cancel", "jobId": job_id}
-        value = (self.local_job(target_engine).run_request(request) if device is None
-                 else self.remote_request(device, self.PROTOCOLS[target_engine][0], request))
+        value = self.remote_request(device or "server", self.PROTOCOLS[target_engine][0], request)
         if value.get("ok") is not True:
             raise RuntimeError("编码任务取消被拒绝")
         # 不覆写路由回执；执行线程可能同时完成，取消响应不能覆盖终态。
         return {"ok": True, "jobId": job_id, "device": device or "server",
                 "engine": target_engine, "state": value.get("state", "cancelling")}
 
-    def run_locked(self, ident, prompt, archive, timeout, wait=True):
+    def run_locked(self, ident, prompt, archive, timeout):
         """ident 为已加锁任务；prompt/archive/timeout 用于同一路由的启动与查询。"""
         receipt = self.home / (ident + ".json")
         engine = self.settings.get("engine") or "codex"
@@ -188,19 +193,21 @@ class CodingJobRouter:
             device = record["device"]
             engine = record.get("engine") or engine
             submitted = record.get("submitted", False)
+            if submitted and archive is not None:
+                archive.unlink(missing_ok=True)
         else:
             device, submitted = self.select_device(), False
         kind, _ = self.PROTOCOLS[engine]
-        local = self.local_job(engine) if device is None else None
+        device = device or "server"
         if resumed and submitted:
             # 已有提交回执时只查状态；网络重试不得再次发送 start 或重复上传源码包。
             request = {"action": "status", "jobId": ident}
-            value = self.status_request(device, kind, request, local)
+            value = self.status_request(device, kind, request)
             record = {**record, "state": "querying"}
         else:
             request = {"action": "start", "jobId": ident, "prompt": prompt, "timeoutSec": timeout}
             if archive:
-                if device is None:
+                if device == "server":
                     request["archive"] = str(archive)
                 else:
                     target = str(Path(self.settings["primaryInbox"]) / (ident + ".zip"))
@@ -210,33 +217,9 @@ class CodingJobRouter:
                       "archive": request.get("archive"), "state": "submission_started"}
             self.save_receipt(receipt, record)
             # 首次提交由统一入口负责；若只收到 pending，回执保留给下次状态查询。
-            if not wait and local is None:
-                value = self.gateway.dispatch(device, kind, request, nested=True)
-                if not value.get("pending") and not value.get("ok"):
-                    raise RuntimeError("终端编码任务启动失败：" + str(value.get("error", "unknown")))
-            else:
-                value = (local.run_request(request) if local is not None
-                         else self.remote_request(device, kind, request))
-        if not wait:
-            state = value.get("state", "running")
-            self.save_receipt(receipt, {**record, "state": state})
-            return {"state": state, "device": device or "server", "engine": engine}
-        deadline = time.monotonic() + timeout + 120
-        while value.get("state") not in ("done", "failed"):
-            if time.monotonic() > deadline:
-                raise RuntimeError("Codex结果未确认，保留任务ID：" + ident)
-            time.sleep(2)
-            query = {"action": "status", "jobId": ident}
-            value = self.status_request(device, kind, query, local)
-        self.save_receipt(receipt, {**record, "state": value["state"],
-                                    "resultPath": value.get("resultPath"),
-                                    "resultBytes": value.get("resultBytes"),
-                                    "resultSha256": value.get("resultSha256"),
-                                    "patchPath": value.get("patchPath"),
-                                    "patchBytes": value.get("patchBytes"),
-                                    "patchSha256": value.get("patchSha256")})
-        if value["state"] != "done":
-            raise RuntimeError("编码独立任务失败：" + value.get("error", "unknown"))
-        output = self.files.read_file(device, value["resultPath"], value["resultBytes"], value["resultSha256"]).decode("utf-8")
-        patch = self.files.read_file(device, value["patchPath"], value["patchBytes"], value["patchSha256"]) if archive else None
-        return {"text": output, "patch": patch, "device": device or "server", "jobId": ident}
+            value = self.gateway.dispatch(device, kind, request, nested=True)
+            if not value.get("pending") and not value.get("ok"):
+                raise RuntimeError("终端编码任务启动失败：" + str(value.get("error", "unknown")))
+        state = value.get("state", "running")
+        self.save_receipt(receipt, {**record, "state": state})
+        return {"state": state, "device": device or "server", "engine": engine}

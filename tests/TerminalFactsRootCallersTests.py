@@ -24,7 +24,7 @@ class TerminalFactsRootCallersTests(unittest.TestCase):
             router = object.__new__(CodingJobRouter)
             router.root = Path(temp)
             router.settings = {"primaryDevice": "pc", "fallbackLocal": True, "engine": "codex"}
-            self.assertIsNone(router.select_device())
+            self.assertEqual(router.select_device(), "server")
             factory.assert_called_once_with(root=Path(temp))
 
     def test_terminal_probe_uses_root(self):

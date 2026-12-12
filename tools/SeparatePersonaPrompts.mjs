@@ -5,7 +5,8 @@
 import { readFileSync, copyFileSync, writeFileSync, renameSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DashboardStore } from '../console/dashboard/DashboardStore.mjs'
+import { ServiceRpcClient } from '../kernel/transport/ServiceRpcClient.js'
+import { service_config } from '../kernel/registry/ServiceCatalog.js'
 
 export class SeparatePersonaPrompts {
   /** root 为工程根目录；只处理两份既有主人格，不改部署参数或后台提示词。 */
@@ -42,8 +43,12 @@ export class SeparatePersonaPrompts {
   /** apply 为是否执行；原文件带时间戳备份，正文迁移不读取或打印密钥与聊天记录。 */
   async migrate_prompts(apply = false) {
     const backup = path => copyFileSync(path, `${path}.bak-${Date.now()}`)
-    const client = new DashboardStore({ project: this.root }).endpoint('core').client
-    const persona = await client.request('GET', '/core/persona')
+    const client = new ServiceRpcClient(service_config('core', { timeout_ms: 5000 }), 'core')
+    const directory = await client.get_json('/core/service-directory')
+    if (directory?.ok !== true || directory.service !== 'core' || directory.protocol !== 1 ||
+        !directory.services?.core?.baseURL)
+      throw Error('Core 服务目录协议无效')
+    const persona = await client.get_json('/core/persona')
     const template = join(this.root, 'prompts', 'XinAi.md')
     const inputs = [{ role: 'presenter', ...persona },
       { role: 'template', path: template, text: readFileSync(template, 'utf8') }]
@@ -51,7 +56,7 @@ export class SeparatePersonaPrompts {
     for (const input of inputs) {
       const text = this.split_text(input.text), changed = text !== input.text
       if (apply && changed) {
-        if (input.role === 'presenter') await client.request('POST', '/core/persona', { text })
+        if (input.role === 'presenter') await client.post_json('/core/persona', { text })
         else {
           backup(template)
           writeFileSync(`${template}.tmp`, text, 'utf8')

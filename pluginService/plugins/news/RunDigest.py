@@ -27,7 +27,7 @@ from .sources.RsshubSource import RsshubSource
 from .sources.HotSource import HotSource
 from .store.NewsStore import NewsStore
 from .filter.GemmaFilter import GemmaFilter
-from channels.NotificationPublisher import NotificationPublisher
+from kernel.transport.NotificationPublisher import NotificationPublisher
 
 ROOT = Path(os.environ.get("SYNLOVE_NEWS_DATA_ROOT") or Path(__file__).resolve().parents[3])
 
@@ -111,7 +111,7 @@ def main():
 
         title = ""
         if total_fresh:
-            title = GemmaFilter(config.get("gemma"), root=ROOT).run(
+            title = GemmaFilter(root=ROOT).run(
                 total_fresh,
                 config.get("interest"),
                 int(config.get("maxItems", 3)),

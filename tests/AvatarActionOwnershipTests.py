@@ -72,8 +72,11 @@ class AvatarActionOwnershipTests(unittest.TestCase):
         """控制台通过统一目录客户端调用 Proactive，动作状态随请求刷新。"""
         root = Path(__file__).resolve().parents[1]
         script = """import { DashboardStore } from './console/dashboard/DashboardStore.mjs';
+          import { readFileSync } from 'node:fs';
           import { ActionVideoAvatarRenderer } from './console/public/Avatar/ActionVideoAvatarRenderer.js';
-          const client = new DashboardStore({ project: process.argv[1], env: process.env }).endpoint('proactive').client;
+          const store = new DashboardStore({ project: process.argv[1], env: process.env });
+          store.set_directory(JSON.parse(readFileSync(process.env.SYNLOVE_SERVICE_CONFIG, 'utf8')));
+          const client = store.endpoint('proactive').client;
           const before = await client.request('GET', '/avatar/actions');
           globalThis.fetch = async () => ({ok:true,json:async()=>before});
           const renderer = Object.create(ActionVideoAvatarRenderer.prototype);

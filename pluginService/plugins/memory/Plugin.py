@@ -4,10 +4,13 @@
 """
 
 import os
+import threading
 from pathlib import Path
 
 from pluginService.plugins.memory.GraphRepository import GraphRepository
 from pluginService.plugins.memory.TimelineRepository import TimelineRepository
+from pluginService.plugins.memory.NotebookRepository import NotebookRepository
+from pluginService.plugins.memory.MemoryAdminService import MemoryAdminService
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
@@ -15,19 +18,21 @@ class Plugin:
     """记忆插件的唯一应用入口，公共服务与 Worker 共用同一实现。"""
 
     def __init__(self, root=None):
-        """root 为项目根；配置缺省时使用项目运行目录。"""
+        """root 为项目根；存储目录必须来自服务登记或显式环境注入。"""
         self.root = Path(root or Path(__file__).resolve().parents[3])
-        try:
-            catalog = ServiceCatalog(root=self.root)
-            cfg = catalog.get_service("plugins")
-        except FileNotFoundError:
-            cfg = {}
-        self.timeline_dir = self._directory(os.environ.get("SYNLOVE_MEMORY_TIMELINE_DIR")
-                                            or cfg.get("timelineDir")
-                                            or "runtime/timeline")
-        self.graph_dir = self._directory(os.environ.get("SYNLOVE_MEMORY_GRAPH_DIR")
-                                         or cfg.get("graphDir")
-                                         or "runtime/graph")
+        cfg = ServiceCatalog(root=self.root).get_service("plugins")
+        timeline = os.environ.get("SYNLOVE_MEMORY_TIMELINE_DIR") or cfg.get("timelineDir")
+        graph = os.environ.get("SYNLOVE_MEMORY_GRAPH_DIR") or cfg.get("graphDir")
+        if not timeline or not graph:
+            raise ValueError("plugins 必须登记 timelineDir 和 graphDir")
+        self.timeline_dir = self._directory(timeline)
+        self.graph_dir = self._directory(graph)
+        self.notebook_dir = self._directory(cfg["notebookDir"])
+        self.notebook = NotebookRepository(self.notebook_dir)
+        self.timeline = TimelineRepository(self.timeline_dir)
+        self.graph = GraphRepository(self.graph_dir)
+        self.admin_service = None
+        self.admin_lock = threading.Lock()
 
     def _directory(self, value):
         """value 为显式或目录登记的存储路径；相对路径按项目根解析。"""
@@ -40,9 +45,16 @@ class Plugin:
 
     def handle(self, action, payload):
         """action 为清单登记的工具，payload 为已校验参数。"""
-        timeline = TimelineRepository(self.timeline_dir)
-        graph = GraphRepository(self.graph_dir)
-        result = self._apply(action, payload, timeline, graph)
+        if action == "notebook_call":
+            result = self.notebook.handle(payload["operation"], payload.get("params") or {})
+            return {"content": [], "structuredContent": result}
+        if action == "admin_request":
+            with self.admin_lock:
+                if self.admin_service is None:
+                    self.admin_service = MemoryAdminService(
+                        lambda params: self._apply("admin", params, self.timeline, self.graph), self.root)
+            return {"content": [], "structuredContent": self.admin_service.call(payload)}
+        result = self._apply(action, payload, self.timeline, self.graph)
         if action in ("self_memory_recent", "self_memory_search"):
             return {"content": [{"type": "text", "text": result["text"]}], "structuredContent": result}
         return {"content": [], "structuredContent": result}
@@ -82,6 +94,8 @@ class Plugin:
             return {"updated": graph.ensure_center()}
         if action == "graph_upsert_person":
             return {"person": graph.upsert_person(args.get("person"))}
+        if action == "graph_mark_inference_researched":
+            return graph.mark_inference_researched(args.get("key"), args.get("date"))
         if action == "graph_upsert_edge":
             return {"edge": graph.upsert_edge(args.get("edge"))}
         if action == "graph_watermark":

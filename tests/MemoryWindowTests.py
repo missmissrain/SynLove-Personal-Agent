@@ -16,7 +16,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
-from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.client.MemoryClient import MemoryClient
 from pluginService.service.PluginService import PluginService
 
 

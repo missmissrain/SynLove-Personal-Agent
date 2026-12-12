@@ -101,7 +101,7 @@ python tools/make_backup.py v3.6 "说明"     # 备份
 ## 控制台外部看护（consoleWatch）
 
 - `tools\consoleWatch.cmd` → `tools\consoleWatch.py`：计划任务 **SynLoveConsoleWatch** 每 5 分钟跑一次。
-- 判定：后端（3080/3081）都活着、控制台（3082）掉了、且没有 `runtime/guardian.pause` → 无界面拉起控制台。
+- 判定：独立控制台 HTTP 服务身份健康、Electron 窗口进程缺失、且没有 `runtime/guardian.pause` → 拉起桌面窗口。控制台服务自身由受管服务看门狗恢复。
 - 限速：每小时最多 4 次（记在 `runtime\console-watch.json`）；日志 `runtime\console-watch.log`。
-- 为什么要它：electron 自带的 20 秒巡检只能覆盖服务端子进程死了，覆盖不了 **electron.exe 整个消失**。
+- 为什么要它：独立服务的看门狗不能恢复已经退出的 Electron 桌面窗口。
 - 用户主动全停（`guardian.pause`）时看护**不会**拉起，避免关掉后复燃。

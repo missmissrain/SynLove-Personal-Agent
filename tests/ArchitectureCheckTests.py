@@ -73,7 +73,7 @@ class ArchitectureCheckTests(unittest.TestCase):
         """无参数；主动服务不得导入 Core 仓储，Core 本身和宿主装配允许访问。"""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for path in ('maintenance/Bad.py', 'coreService/Queries.py', 'microServices/ServiceHost.py'):
+            for path in ('maintenance/Bad.py', 'coreService/Queries.py', 'coreService/CoreServiceHost.py'):
                 file = root / path
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text('from coreService import storage\n', encoding='utf-8')

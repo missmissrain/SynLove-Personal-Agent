@@ -6,7 +6,6 @@
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import encode_json, decode_json
 from kernel.transport.ServiceTransport import ServiceTransport
-from pathlib import Path
 
 
 class FactsClient:
@@ -15,8 +14,7 @@ class FactsClient:
     def __init__(self, base_url=None, timeout=None, root=None):
         """base_url为显式源站；timeout为秒；root为项目根，用于读取该根的ServiceCatalog。"""
         if base_url is None:
-            config = Path(root) / "config" / "serviceConfig.json" if root else None
-            registry = ServiceCatalog(str(config)) if config and config.is_file() else ServiceCatalog()
+            registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()
             cfg = registry.get_service('facts')
         else:
             cfg = {

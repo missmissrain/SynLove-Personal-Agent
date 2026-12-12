@@ -1,0 +1,13 @@
+{
+  "allowRun": false,
+  "binaries": {
+    "codex": "",
+    "opencode": ""
+  },
+  "workspaces": {},
+  "dispatch": {
+    "primaryDevice": "server",
+    "fallbackLocal": false,
+    "timeoutSec": 900
+  }
+}

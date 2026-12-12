@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, resolve, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -30,19 +30,20 @@ class RemoteFileLiveSmoke {
     // 创建目录不经模型，也不让模型传入任意shell；固定Python程序只接受配置内SSH目标。
     const setup = [
       'import sys',
-      'from fileTransfer.SshConnection import SshConnection',
-      'from remoteControl.RemoteTargetConfig import RemoteTargetConfig',
+      'from terminalService.fileTransfer.SshConnection import SshConnection',
+      'from terminalService.fileTransfer.RemoteTargetConfig import RemoteTargetConfig',
       'with SshConnection(RemoteTargetConfig(sys.argv[1]),sys.argv[2]) as s: s.mkdir(sys.argv[3])',
     ].join('\n')
     const created = spawnSync(python, ['-X', 'utf8', '-c', setup, component, target, remoteDir], {
-      cwd: component, windowsHide: true, encoding: 'utf8', timeout: 30000,
+      cwd: root, env: { ...process.env, PYTHONPATH: [root, component, process.env.PYTHONPATH].filter(Boolean).join(delimiter) },
+      windowsHide: true, encoding: 'utf8', timeout: 30000,
     })
     if (created.status !== 0) throw Error('创建隔离测试目录失败：' + (created.stderr || created.error?.name))
     const client = new Client({ name: 'synlove-file-live-smoke', version: '1.0.0' }, {
       capabilities: {}, versionNegotiation: { mode: 'auto' },
     })
     const transport = new StdioClientTransport({
-      command: python, args: [join(component, 'terminalConnection/tools/TerminalMcp.py'), '--config', bridge],
+      command: python, args: [join(root, 'terminalService/tools/TerminalMcp.py'), '--config', bridge],
       env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' }, stderr: 'pipe',
     })
     try {

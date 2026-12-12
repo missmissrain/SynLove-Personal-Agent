@@ -1,12 +1,12 @@
-"""功能：验证 ASR 会话接公共进程层后的服务启动边界。
+"""功能：验证 ASR 会话经独立 ModelHub 启动模型后的边界。
 
-实现：注入端口探测、计划任务结果和 WebSocket 预热，避免启动真实模型。
+实现：注入端口探测、Models 回执和 WebSocket 预热，避免启动真实模型。
 注册参数：无，使用临时根目录。
 """
 
 import tempfile
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 from channels.AsrSession import AsrSession
 
@@ -19,34 +19,45 @@ class AsrSessionTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.session = AsrSession(self.temp.name, {'asrStreamingURL': 'ws://127.0.0.1:10095'})
-        self.session.manager = Mock()
 
     def test_running_service_is_reused(self):
-        """无参数；已监听时复用服务，不触发任务。"""
-        with patch.object(self.session, '_port_open', return_value=True):
+        """无参数；已监听时仍由 ModelHub 校验模型身份，不重复启动。"""
+        with patch('channels.AsrSession.ServiceCatalog') as catalog, \
+                patch('channels.AsrSession.ModelHub') as modelhub, \
+                patch.object(self.session, '_port_open', return_value=True):
+            catalog.return_value.get_service.return_value = {"streamingURL": "ws://[::1]:10095"}
+            modelhub.return_value.manager.return_value.load.return_value = {"ok": True}
             self.assertFalse(self.session._ensure_running('ws://[::1]:10095'))
-        self.session.manager.run.assert_not_called()
+        modelhub.return_value.manager.return_value.load.assert_called_once_with('asr-streaming')
 
     def test_start_then_wait_for_port(self):
-        """无参数；公共执行器启动固定任务后等待原地址就绪。"""
-        self.session.manager.run.return_value.returncode = 0
-        with patch.object(self.session, '_port_open', side_effect=[False, True]) as port:
+        """无参数；Models 启动登记模型后等待原地址就绪。"""
+        with patch('channels.AsrSession.ServiceCatalog') as catalog, \
+                patch('channels.AsrSession.ModelHub') as modelhub, \
+                patch.object(self.session, '_port_open', side_effect=[False, True]) as port:
+            catalog.return_value.get_service.return_value = {"streamingURL": "ws://127.0.0.1:10095"}
+            modelhub.return_value.manager.return_value.load.return_value = {"ok": True}
             self.assertTrue(self.session._ensure_running('ws://127.0.0.1:10095'))
         self.assertEqual(port.call_args.args, ('127.0.0.1', 10095))
-        self.session.manager.run.assert_called_once_with(
-            ['schtasks', '/run', '/tn', 'SynLove-StreamingAsr'], timeout=30)
+        modelhub.return_value.manager.return_value.load.assert_called_once_with('asr-streaming')
 
     def test_task_failure_is_explicit(self):
-        """无参数；任务启动失败回报退出码。"""
-        self.session.manager.run.return_value.returncode = 7
-        with patch.object(self.session, '_port_open', return_value=False):
-            with self.assertRaisesRegex(RuntimeError, '退出码 7'):
+        """无参数；Models 拒绝启动时保留可诊断错误。"""
+        with patch('channels.AsrSession.ServiceCatalog') as catalog, \
+                patch('channels.AsrSession.ModelHub') as modelhub, \
+                patch.object(self.session, '_port_open', return_value=False):
+            catalog.return_value.get_service.return_value = {"streamingURL": "ws://127.0.0.1:10095"}
+            modelhub.return_value.manager.return_value.load.return_value = {"ok": False, "error": "模型目录缺失"}
+            with self.assertRaisesRegex(RuntimeError, '模型目录缺失'):
                 self.session._ensure_running('ws://127.0.0.1:10095')
 
     def test_port_timeout_is_explicit(self):
-        """无参数；任务已提交而端口持续未就绪时报告超时。"""
-        self.session.manager.run.return_value.returncode = 0
-        with patch.object(self.session, '_port_open', return_value=False):
+        """无参数；Models 确认加载但端口持续未就绪时报告超时。"""
+        with patch('channels.AsrSession.ServiceCatalog') as catalog, \
+                patch('channels.AsrSession.ModelHub') as modelhub, \
+                patch.object(self.session, '_port_open', return_value=False):
+            catalog.return_value.get_service.return_value = {"streamingURL": "ws://127.0.0.1:10095"}
+            modelhub.return_value.manager.return_value.load.return_value = {"ok": True}
             with self.assertRaisesRegex(RuntimeError, '未监听'):
                 self.session._ensure_running('ws://127.0.0.1:10095', wait_seconds=0)
 

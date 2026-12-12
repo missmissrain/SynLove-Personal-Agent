@@ -32,6 +32,12 @@ class ModelHubGatewayTests(unittest.TestCase):
             ("POST", "/v1/gpu/load"), ("POST", "/v1/gpu/unload"),
             ("POST", "/v1/gpu/release-peers")])
 
+    def test_harness_bootstrap_uses_models_service(self):
+        """启动配置由 Models 本机接口返回，不由 Core 读取模型定义文件。"""
+        self.gateway.harness_bootstrap()
+        self.client.request_json.assert_called_once_with(
+            "GET", "/v1/config/harness-bootstrap", limit=512 * 1024)
+
 
 if __name__ == "__main__":
     unittest.main()

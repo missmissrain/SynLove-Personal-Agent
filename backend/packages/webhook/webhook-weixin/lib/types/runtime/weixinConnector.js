@@ -1,8 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
-import { spawn } from 'node:child_process';
-import { createConnection } from 'node:net';
 import { brandString } from '@deepseek-ai/dsh-brand';
 import { ObservationRecorder } from '@deepseek-ai/dsh-llm';
 import { IlinkClient } from '../api/ilinkClient.js';
@@ -22,50 +20,22 @@ import { VoiceTurnBridge } from '../voice/VoiceTurnBridge.js';
 import { MemoryRemoteClient } from '../memory/memoryRemoteClient.js';
 import { register_timeline_tools } from '../memory/timelineTools.js';
 import { register_graph_tools } from '../memory/graphTools.js';
-import { start_graph_scheduler } from '../memory/graphScheduler.js';
-import { ProfileRhythm } from '../proactive/ProfileRhythm.js';
-import { ProactiveStore } from '../proactive/ProactiveStore.js';
-import { ProactiveResearcher } from '../proactive/ProactiveResearcher.js';
-import { ProactiveDelivery } from '../proactive/ProactiveDelivery.js';
-import { ProactiveScheduler } from '../proactive/ProactiveScheduler.js';
-import { NotebookNudge } from '../notebook/NotebookNudge.js';
 import { register_notebook_tools } from '../notebook/NotebookTools.js';
 import { ProfileContext } from '../memory/ProfileContext.js';
-import { ProfileInferenceStore } from '../profile/ProfileInference.js';
-import { shared_notebook } from '../notebook/NotebookStore.js';
 import { create_gemma_gate } from '../memory/gemmaGate.js';
 import { create_notify_settings } from '../coordination/notifySettings.js';
 import { register_notify_tools } from '../coordination/notifyTools.js';
 import { register_bridge_result_tools } from '../memory/bridgeResultTools.js';
 import { register_bridge_session_tools } from '../coordination/bridgeSessionTools.js';
-import { kill_external_runs } from '../coordination/externalRuns.js';
-import { ModelHealth, classify_llm_failure, cooldown_ms, find_model_config, next_alive_candidate, parse_failover_config } from './modelFailover.js';
-import { create_gemma_summarizer } from '../memory/gemmaSummarizer.js';
+import { ModelHealth, classify_llm_failure, cooldown_ms, next_alive_candidate } from './modelFailover.js';
 import { create_memory_model } from '../memory/memoryModel.js';
-import { GraphModel } from '../memory/GraphModel.js';
-import { start_timeline_scheduler } from '../memory/timelineScheduler.js';
+import { ServiceRpcClient } from '../../../../../../../kernel/transport/ServiceRpcClient.js';
+import { service_config } from '../../../../../../../kernel/registry/ServiceCatalog.js';
 import { set_shared_memory } from '../memory/sharedMemory.js';
 import { INFLIGHT_TURN_PREFIX } from '../state/statePort.js';
 import { StateRemoteClient } from '../state/stateRemoteClient.js';
 import { TurnContextStore } from '../state/turnContextStore.js';
 import { WeixinIngress } from '../transport/weixinIngress.js';
-const PROJECT_CONFIG_DIR = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd();
-function port_open(port) {
-    return new Promise((resolve)=>{
-        const socket = createConnection({
-            port,
-            host: '127.0.0.1'
-        });
-        const finish = (value)=>{
-            socket.destroy();
-            resolve(value);
-        };
-        socket.setTimeout(1_500);
-        socket.once('connect', ()=>finish(true));
-        socket.once('timeout', ()=>finish(false));
-        socket.once('error', ()=>finish(false));
-    });
-}
 const BACKOFF_STEPS = [
     1_000,
     2_000,
@@ -82,13 +52,6 @@ const INFLIGHT_RESCUE_MIN_AGE_MS = 5_000;
 function account_fingerprint(token) {
     if (token === undefined || token === '') return 'unknown';
     return 'acct-' + createHash('sha256').update(token).digest('hex').slice(0, 12);
-}
-function read_json_file(path) {
-    try {
-        return JSON.parse(readFileSync(path, 'utf8'));
-    } catch  {
-        return {};
-    }
 }
 export class WeixinConnector {
     store;
@@ -132,12 +95,8 @@ export class WeixinConnector {
     profile_context;
     workspace_path = process.cwd();
     notify;
-    timeline_scheduler;
-    graph_scheduler;
-    proactive_scheduler;
     memory;
     memory_backup;
-    graph_model;
     gemma;
     ctx;
     constructor(ctx, options){
@@ -187,14 +146,12 @@ export class WeixinConnector {
             engine,
             ...process.env.DSH_MEMORY_CLOUD_MODEL === undefined ? {} : {
                 cloud_model: process.env.DSH_MEMORY_CLOUD_MODEL
-            },
-            config_path: find_model_config(PROJECT_CONFIG_DIR) ?? join(PROJECT_CONFIG_DIR, 'config', 'modelConfig.json')
+            }
         });
         const backup_model = process.env.DSH_MEMORY_CLOUD_FALLBACK?.trim();
         this.memory_backup = engine === 'cloud' && backup_model ? create_memory_model({
             engine: 'cloud',
-            cloud_model: backup_model,
-            config_path: find_model_config(PROJECT_CONFIG_DIR) ?? join(PROJECT_CONFIG_DIR, 'config', 'modelConfig.json')
+            cloud_model: backup_model
         }) : undefined;
         this.gemma = create_gemma_gate({
             min_free_vram_mb: engine === 'gemma' && process.env.SYNLOVE_LLM_MANAGEMENT !== 'external' ? Number(process.env.DSH_GEMMA_MIN_FREE_VRAM_MB ?? '5200') : 0,
@@ -212,18 +169,6 @@ export class WeixinConnector {
             provider: options.provider ?? '',
             model: options.model ?? ''
         };
-        this.graph_model = new GraphModel(()=>this.ctx.get('llm'), ()=>{
-            const raw = (process.env.DSH_GRAPH_MODEL ?? '').trim();
-            const cut = raw.indexOf('/');
-            return cut > 0 ? {
-                provider: raw.slice(0, cut),
-                model: raw.slice(cut + 1)
-            } : this.current_model;
-        });
-        probe('graph', 'model.configured', {
-            engine: 'main',
-            ...this.current_model
-        });
         this.host = new HarnessSessionHost(ctx, {
             ...options.agent_preset === undefined ? {} : {
                 agent_preset: options.agent_preset
@@ -351,7 +296,7 @@ export class WeixinConnector {
                     probe('opencode-watch', 'notify.suppressed');
                     return;
                 }
-                this.queue_qq_notice(text);
+                await this.queue_qq_notice(text);
             }
         });
         this.codex_watcher = new CodexWatcher({
@@ -362,7 +307,7 @@ export class WeixinConnector {
                     probe('codex-watch', 'notify.suppressed');
                     return;
                 }
-                this.queue_qq_notice(text);
+                await this.queue_qq_notice(text);
             }
         });
         this.inbound = new InboundCoordinator({
@@ -402,19 +347,20 @@ export class WeixinConnector {
                     }));
             },
             on_cancel: async (user_id)=>{
-                this.opencode_bridge.stop(user_id);
-                this.codex_bridge.stop(user_id);
-                const result = kill_external_runs();
-                probe('inbound', 'cancel.external_runs', {
+                const cancelled = await Promise.allSettled([
+                    this.opencode_bridge.stop(user_id),
+                    this.codex_bridge.stop(user_id)
+                ]);
+                for (const item of cancelled)if (item.status === 'rejected') probe('inbound', 'cancel.bridge_failed', {
                     user_id,
-                    killed: result.killed,
-                    pids: [
-                        ...result.pids
-                    ]
+                    error: String(item.reason).slice(0, 160)
+                });
+                probe('inbound', 'cancel.plugin_jobs', {
+                    user_id
                 });
                 return {
-                    killed: result.killed,
-                    pids: result.pids
+                    killed: 0,
+                    pids: []
                 };
             },
             on_turn_cancelled: (session_id)=>{
@@ -445,19 +391,25 @@ export class WeixinConnector {
         });
     }
     queue_notice(input) {
-        void this.outbound.enqueue_notice(input).then(record => {
+        void this.outbound.enqueue_notice(input).then((record)=>{
             if (record) return this.outbound.drain();
-        }).catch(error => probe('outbound', 'notice.enqueue_failed', { error: String(error) }));
+        }).catch((error)=>probe('outbound', 'notice.enqueue_failed', {
+                error: String(error)
+            }));
     }
     queue_outbound(session_id, enqueue) {
-        const pending = (this.pending_outbound.get(session_id) ?? Promise.resolve())
-            .then(enqueue)
-            .catch(error => probe('outbound', 'enqueue.failed', { session_id, error: String(error) }));
+        const pending = (this.pending_outbound.get(session_id) ?? Promise.resolve()).then(enqueue).catch((error)=>probe('outbound', 'enqueue.failed', {
+                session_id,
+                error: String(error)
+            }));
         this.pending_outbound.set(session_id, pending);
-        void pending.then(() => {
+        void pending.then(()=>{
             if (this.pending_outbound.get(session_id) === pending) this.pending_outbound.delete(session_id);
             return this.outbound.drain();
-        }).catch(error => probe('outbound', 'drain.failed', { session_id, error: String(error) }));
+        }).catch((error)=>probe('outbound', 'drain.failed', {
+                session_id,
+                error: String(error)
+            }));
         return pending;
     }
     async start() {
@@ -501,7 +453,6 @@ export class WeixinConnector {
             }, readFileSync(join(voice_home, '..', '..', 'prompts', 'VoiceInteraction.md'), 'utf8'));
             await this.voice_bridge.start_bridge();
         }
-        this.start_timeline_scheduler_if_enabled();
         try {
             await this.ingress.notify_start(this.controller.signal);
             await this.poll_loop();
@@ -558,20 +509,6 @@ export class WeixinConnector {
             error: row?.last_error
         };
     }
-    async memory_tick() {
-        const graph = this.graph_scheduler === undefined ? null : await this.graph_scheduler.run_once();
-        const dates = this.timeline_scheduler === undefined ? [] : await this.timeline_scheduler.run_once();
-        return {
-            graph: graph ?? null,
-            timeline: dates,
-            at: Date.now()
-        };
-    }
-    async proactive_tick() {
-        const scheduler = this.proactive_scheduler;
-        if (scheduler === undefined) throw new Error('主动研究调度器未装配（画像或记忆后端不可用）');
-        return await scheduler.run_once();
-    }
     async admin_action(action, body) {
         const user_id = typeof body.user_id === 'string' && body.user_id !== '' ? body.user_id : undefined;
         switch(action){
@@ -589,10 +526,6 @@ export class WeixinConnector {
                 }
             case 'memory-stats':
                 return await this.memory_stats();
-            case 'memory-tick':
-                return await this.memory_tick();
-            case 'proactive-tick':
-                return await this.proactive_tick();
             case 'send-text':
                 return await this.send_text(body);
             case 'clear-queue':
@@ -601,11 +534,10 @@ export class WeixinConnector {
                 };
             case 'failover-status':
                 {
-                    const path = find_model_config(PROJECT_CONFIG_DIR);
-                    const config = path === undefined ? {} : read_json_file(path);
+                    const config = await this.read_failover_config();
                     return {
                         current: this.current_model,
-                        order: parse_failover_config(config).order,
+                        order: config.order,
                         dead: this.model_health.snapshot()
                     };
                 }
@@ -708,16 +640,15 @@ export class WeixinConnector {
                 register_notebook_tools(agent.ctx);
             }
             this.bind_agent_stream(agent);
-            this.bind_agent_stream(agent);
             if (this.host.tasks) {
                 const tools = agent.ctx.tools.schemas(agent);
                 const allowed = this.host.tasks.presenter_tool_names();
                 const missing = allowed.filter((name)=>!tools.some((tool)=>tool.name === name));
                 if (missing.length > 0) throw new Error('主人格任务与记忆查询工具检查失败：缺少 ' + missing.join(',') + '；实际 ' + tools.map((tool)=>tool.name).join(','));
+                const extras = tools.map((tool)=>tool.name).filter((name)=>!allowed.includes(name));
                 if (extras.length > 0) probe('agent-task', 'presenter.extra_tools', {
                     extras
                 });
-                const extras = tools.map((tool)=>tool.name).filter((name)=>!allowed.includes(name));
                 const worker_tools = await this.host.tasks.check_worker(this.current_model, this.workspace_path);
                 probe('agent-task', 'roles.checked', {
                     presenter_tools: tools.length,
@@ -865,129 +796,17 @@ export class WeixinConnector {
             });
         }
     }
-    start_timeline_scheduler_if_enabled() {
-        if (this.timeline === undefined) return;
-        const summarize = create_gemma_summarizer({
-            complete: (prompt, max_tokens)=>this.memory.complete(prompt, max_tokens)
-        });
-        this.timeline_scheduler = start_timeline_scheduler({
-            store: this.timeline,
-            summarizer: (request)=>this.gemma.run('timeline-summary', ()=>summarize(request)),
-            on_update: (dates)=>probe('timeline', 'summary.updated_days', {
-                    dates
-                }),
-            auto_start: process.env.DSH_MEMORY_SCHEDULER !== 'external'
-        });
-        this.graph_scheduler = start_graph_scheduler({
-            graph: this.graph,
-            timeline: this.timeline,
-            complete: (prompt)=>this.graph_model.complete(prompt),
-            on_update: (result)=>{
-                probe('graph', 'updated', {
-                    ...result
-                });
-                void this.profile_context.refresh();
-            },
-            auto_start: process.env.DSH_MEMORY_SCHEDULER !== 'external'
-        });
-        if ((process.env.DSH_PROACTIVE_ENABLED ?? '1') !== '0') this.start_proactive_scheduler();
-    }
-    start_proactive_scheduler() {
+    async queue_qq_notice(text) {
         try {
-            const home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh');
-            const dir = join(home, 'proactive');
-            const store = new ProactiveStore(dir);
-            const rhythm = new ProfileRhythm();
-            const notebook = shared_notebook();
-            const profile = new ProfileInferenceStore(this.graph);
-            const workspace = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd();
-            const plan_prompt_path = join(workspace, 'prompts', 'InferenceResearch.md');
-            const summary_prompt_path = join(workspace, 'prompts', 'InferenceDigest.md');
-            const nudge_prompt = join(workspace, 'prompts', 'NotebookNudge.md');
-            const config_path = find_model_config(PROJECT_CONFIG_DIR) ?? join(PROJECT_CONFIG_DIR, 'config', 'modelConfig.json');
-            const proactive_models = (process.env.DSH_PROACTIVE_MODEL ?? 'qwen/qwen3.8-flash').split(',').map((item)=>item.trim()).filter((item)=>item !== '').map((cloud_model)=>create_memory_model({
-                    engine: 'cloud',
-                    cloud_model,
-                    config_path
-                }));
-            const complete_chain = async (prompt, max_tokens)=>{
-                let last;
-                for (const candidate of proactive_models){
-                    try {
-                        return await candidate.complete(prompt, max_tokens);
-                    } catch (error) {
-                        last = error;
-                    }
-                }
-                throw last instanceof Error ? last : new Error('主动研究没有可用模型');
-            };
-            const researcher = new ProactiveResearcher({
-                store,
-                notebook,
-                profile,
-                web: make_bing_web(this.ctx.get('web')),
-                complete: (prompt, max_tokens)=>this.gemma.run('proactive', ()=>complete_chain(prompt, max_tokens)),
-                plan_prompt_path,
-                summary_prompt_path,
-                on_profile_changed: ()=>this.profile_context.refresh(),
-                search_timeout_ms: Math.max(30, Number(process.env.DSH_PROACTIVE_SEARCH_TIMEOUT_SEC ?? '240')) * 1000,
-                max_per_day: Math.max(1, Number(process.env.DSH_PROACTIVE_MAX_PER_DAY ?? '3')),
-                min_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MIN ?? '48')) * 3_600_000,
-                max_gap_ms: Math.max(1, Number(process.env.DSH_PROACTIVE_GAP_HOURS_MAX ?? '72')) * 3_600_000
-            });
-            const card_delivery = new ProactiveDelivery({
-                store,
-                rhythm,
-                send: (text)=>this.send_proactive_text(text)
-            });
-            const nudge = new NotebookNudge({
-                store: notebook,
-                rhythm,
-                complete: (prompt, max_tokens)=>this.gemma.run('notebook-nudge', ()=>complete_chain(prompt, max_tokens)),
-                prompt_path: nudge_prompt,
-                send: (text)=>this.send_proactive_text(text),
-                min_gap_ms: 48 * 3_600_000,
-                max_gap_ms: 72 * 3_600_000
-            });
-            this.proactive_scheduler = new ProactiveScheduler({
-                store,
-                researcher,
-                delivery,
-                rhythm,
-                graph: this.graph,
-                timeline: this.timeline,
-                tick_ms: Math.max(15, Number(process.env.DSH_PROACTIVE_TICK_SECONDS ?? '60')) * 1000,
-                auto_start: process.env.DSH_PROACTIVE_SCHEDULER !== 'external'
-            });
-            this.proactive_scheduler.start();
-        } catch (error) {
-            probe('proactive', 'scheduler.failed', {
-                error: String(error).slice(0, 180)
-            });
-        }
-    }
-    queue_qq_notice(text) {
-        const home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh');
-        const openid = read_news_push_openid();
-        if (openid === undefined) {
-            probe('push', 'qq_target_missing', {
-                chars: text.length
-            });
-            return false;
-        }
-        try {
-            const id = createHash('sha256').update(text).digest('hex');
-            const dir = join(home, 'backendNotifications');
-            mkdirSync(dir, {
-                recursive: true
-            });
-            writeFileSync(join(dir, id + '.json'), JSON.stringify({
-                id,
+            const key = createHash('sha256').update(text).digest('hex');
+            const rpc = new ServiceRpcClient(service_config('channels'), 'channels');
+            const reply = await rpc.post_json('/v1/notifications', {
                 text,
-                target: {
-                    userOpenid: openid
-                }
-            }), 'utf8');
+                key
+            });
+            if (reply.ok !== true || reply.value?.state !== 'queued') {
+                throw new Error('Channels 通知未入队');
+            }
             probe('push', 'qq_queued', {
                 chars: text.length
             });
@@ -999,66 +818,16 @@ export class WeixinConnector {
             return false;
         }
     }
-    async send_proactive_text(text) {
-        return this.queue_qq_notice(text);
-    }
     async ensure_gemma_running() {
         if (process.env.SYNLOVE_LLM_MANAGEMENT === 'external') return;
-        const port_text = process.env.GEMMA_SERVER_PORT?.trim();
-        if (port_text === undefined || port_text === '') {
-            throw new Error('Gemma 服务端口未由 ServiceCatalog 注入');
-        }
-        const port = Number(port_text);
-        if (!Number.isInteger(port) || port < 1 || port > 65535) {
-            throw new Error('Gemma 服务端口无效');
-        }
-        if (await port_open(port)) return;
-        const binary = process.env.GEMMA_SERVER_BIN;
-        const model = process.env.GEMMA_MODEL_PATH;
-        if (binary === undefined || model === undefined) {
-            throw new Error('不知道 Gemma 怎么启动（缺 GEMMA_SERVER_BIN/GEMMA_MODEL_PATH），请重启一次链路。');
-        }
-        const args = [
-            '-m',
-            model,
-            '--host',
-            '127.0.0.1',
-            '--port',
-            String(port),
-            '-c',
-            process.env.GEMMA_CONTEXT ?? '32768',
-            '-ngl',
-            '99',
-            '--jinja',
-            '--reasoning',
-            'off',
-            '-np',
-            '1',
-            '-fa',
-            'on',
-            '--alias',
-            process.env.DSH_GEMMA_MODEL ?? 'gemma-4-E4B-it-Q4_K_M',
-            '--sleep-idle-seconds',
-            process.env.DSH_GEMMA_SLEEP_IDLE_SECONDS ?? '120'
-        ];
-        if (process.env.GEMMA_MMPROJ_PATH !== undefined && process.env.GEMMA_MMPROJ_PATH !== '') {
-            args.push('--mmproj', process.env.GEMMA_MMPROJ_PATH);
-        }
-        probe('gemma', 'server.start_on_demand', {
-            binary,
-            model
+        const rpc = new ServiceRpcClient({
+            ...service_config('modelhub'),
+            timeout_ms: 90_000
+        }, 'modelhub');
+        const result = await rpc.post_json('/v1/gpu/load', {
+            model: 'llm-gemma'
         });
-        const child = spawn(binary, args, {
-            windowsHide: true,
-            stdio: 'ignore',
-            detached: true
-        });
-        child.unref();
-        for(let attempt = 0; attempt < 120; attempt += 1){
-            if (await port_open(port)) return;
-            await new Promise((resolve)=>setTimeout(resolve, 2_000));
-        }
-        throw new Error('Gemma 服务启动后一直没就绪');
+        if (result.ok !== true || result.model !== 'llm-gemma') throw new Error(`Models 无法准备 Gemma：${String(result.error ?? '加载回执无效')}`);
     }
     async poll_loop() {
         let backoff_index = 0;
@@ -1359,11 +1128,11 @@ export class WeixinConnector {
         }
         const latest = await this.store.latest_delivery_for_session(session_id);
         if (latest !== undefined) {
-            const delivery1 = await this.store.get_delivery(latest.delivery_id);
+            const delivery = await this.store.get_delivery(latest.delivery_id);
             const context_token = await this.store.delivery_context_token(latest.delivery_id);
             await this.turn_context.bind_async(session_id, turn, {
                 delivery_id: latest.delivery_id,
-                user_id: delivery1?.user_id ?? latest.user_id,
+                user_id: delivery?.user_id ?? latest.user_id,
                 ...context_token === undefined ? {} : {
                     context_token
                 }
@@ -1387,17 +1156,27 @@ export class WeixinConnector {
         if (record === undefined) return false;
         return Date.now() - record.received_at < BINDING_TTL_MS;
     }
+    async read_failover_config() {
+        const rpc = new ServiceRpcClient(service_config('modelhub'), 'modelhub');
+        const value = await rpc.get_json('/v1/config/failover');
+        if (typeof value.enabled !== 'boolean' || !Array.isArray(value.candidates) || !value.candidates.every((item)=>typeof item?.provider === 'string' && typeof item?.model === 'string')) {
+            throw new Error('Models 故障转移响应协议无效');
+        }
+        const raw = Number(value.cooldownMs);
+        const default_model = value.default;
+        return {
+            enabled: value.enabled,
+            order: value.candidates,
+            cooldown_ms: Number.isFinite(raw) && raw > 0 ? raw : 3600000,
+            ...default_model?.provider && default_model.model ? {
+                default: default_model
+            } : {}
+        };
+    }
     async failover_model(session_id, detail, reason) {
         try {
-            const config_path = find_model_config(PROJECT_CONFIG_DIR);
-            if (config_path === undefined) {
-                probe('failover', 'config_missing', {
-                    workspace: PROJECT_CONFIG_DIR
-                });
-                return;
-            }
-            const config = read_json_file(config_path);
-            const failover = parse_failover_config(config);
+            const config = await this.read_failover_config();
+            const failover = config;
             if (!failover.enabled) return;
             const current = this.current_model;
             const dead = this.model_health.mark_dead(current, reason, detail, cooldown_ms(reason, failover));
@@ -1440,7 +1219,7 @@ export class WeixinConnector {
                 provider: next.provider,
                 model: next.model
             };
-            const preferred = config.defaultModel;
+            const preferred = config.default;
             if (preferred?.provider && preferred.model && preferred.model !== next.model) {
                 const wait = cooldown_ms(reason, failover) + 3000;
                 setTimeout(()=>{
@@ -1474,22 +1253,6 @@ export class WeixinConnector {
         } catch (error) {
             probe('failover', 'failed', {
                 error: String(error).slice(0, 200)
-            });
-        }
-    }
-    persist_default_model(config_path, config, next) {
-        try {
-            const parsed = config;
-            parsed.defaultModel = {
-                provider: next.provider,
-                model: next.model
-            };
-            parsed.updatedAt = new Date().toISOString();
-            copyFileSync(config_path, `${config_path}.bak-failover`);
-            writeFileSync(config_path, `${JSON.stringify(parsed, null, 2)}\n`, 'utf8');
-        } catch (error) {
-            probe('failover', 'persist_failed', {
-                error: String(error).slice(0, 160)
             });
         }
     }
@@ -1576,12 +1339,12 @@ export class WeixinConnector {
             detail
         });
         this.turn_error.delete(session_id);
-        this.queue_outbound(session_id, () => this.outbound.enqueue_assistant({
-            session_id,
-            user_id,
-            turn,
-            text: `我这轮没做成：模型接口报错「${detail.slice(0, 140)}」。\n${this.explain_llm_failure(detail)}`
-        }));
+        this.queue_outbound(session_id, ()=>this.outbound.enqueue_assistant({
+                session_id,
+                user_id,
+                turn,
+                text: `我这轮没做成：模型接口报错「${detail.slice(0, 140)}」。\n${this.explain_llm_failure(detail)}`
+            }));
         await this.handle_turn_end(session_id, turn);
     }
     async handle_turn_end(session_id, turn) {
@@ -1608,12 +1371,12 @@ export class WeixinConnector {
         if (aggregator !== undefined) {
             const tail = aggregator.finish();
             if (tail) {
-                this.queue_outbound(session_id, async () => this.outbound.enqueue_assistant({
-                    session_id,
-                    user_id: (await this.turn_context.resolve_async(session_id, turn))?.user_id ?? '',
-                    turn,
-                    text: tail
-                }));
+                this.queue_outbound(session_id, async ()=>this.outbound.enqueue_assistant({
+                        session_id,
+                        user_id: (await this.turn_context.resolve_async(session_id, turn))?.user_id ?? '',
+                        turn,
+                        text: tail
+                    }));
             }
         }
         await this.pending_outbound.get(session_id);
@@ -1639,12 +1402,12 @@ export class WeixinConnector {
             for (const segment of aggregator.accept_chunk(chunk.text)){
                 this.outbound.note_visible(session_id);
                 this.turn_visible.add(session_id);
-                this.queue_outbound(session_id, () => this.outbound.enqueue_assistant({
-                    session_id,
-                    user_id: '',
-                    turn,
-                    text: segment
-                }));
+                this.queue_outbound(session_id, ()=>this.outbound.enqueue_assistant({
+                        session_id,
+                        user_id: '',
+                        turn,
+                        text: segment
+                    }));
             }
             this.outbound.note_visible(session_id);
             void this.outbound.drain();
@@ -1675,7 +1438,7 @@ export class WeixinConnector {
         const cjk = (excerpt.match(/[\u4e00-\u9fff]/g) ?? []).length;
         if (cjk < PROGRESS_MIN_CHARS) return;
         this.last_progress_at.set(session_id, now);
-        this.queue_outbound(session_id, () => this.outbound.enqueue_progress(session_id, `（进度·欣爱在想）${excerpt}`));
+        this.queue_outbound(session_id, ()=>this.outbound.enqueue_progress(session_id, `（进度·欣爱在想）${excerpt}`));
         probe('outbound', 'progress.pushed', {
             session_id,
             chars: excerpt.length
@@ -1695,10 +1458,6 @@ export class WeixinConnector {
             this.inject_server.close();
             this.inject_server = undefined;
         }
-        this.timeline_scheduler?.stop();
-        this.timeline_scheduler = undefined;
-        this.graph_scheduler?.stop();
-        this.graph_scheduler = undefined;
         for (const dispose of this.stream_disposers.values())dispose();
         this.stream_disposers.clear();
         this.stream_agents.clear();
@@ -1745,81 +1504,4 @@ export function install_weixin_connector(ctx, options) {
         return ()=>connector.stop();
     }, 'webhook-weixin.lifecycle()');
     return connector;
-}
-function read_news_push_openid() {
-    const base = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd();
-    for (const rel of [
-        [
-            'newsDigest',
-            'config',
-            'newsDigest.json'
-        ],
-        [
-            'config',
-            'newsDigest.json'
-        ]
-    ]){
-        const path = join(base, ...rel);
-        try {
-            const home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh');
-            const owner_path = join(home, 'qq-owner.json');
-            try {
-                if (existsSync(owner_path)) {
-                    const owner = JSON.parse(readFileSync(owner_path, 'utf8'));
-                    const id = String(owner.userOpenid ?? '').trim();
-                    if (id !== '') return id;
-                }
-            } catch  {}
-            if (!existsSync(path)) continue;
-            const data = JSON.parse(readFileSync(path, 'utf8'));
-            const id = String(data.push?.userOpenid ?? '').trim();
-            if (id !== '') return id;
-        } catch  {}
-    }
-    return undefined;
-}
-function make_bing_web(service) {
-    if (service === undefined) return undefined;
-    return {
-        search: async (request, signal)=>{
-            const query = String(request?.query ?? '').trim();
-            if (!query) throw Error('搜索词为空');
-            const url = new URL('https://cn.bing.com/search');
-            url.searchParams.set('q', query);
-            url.searchParams.set('format', 'rss');
-            url.searchParams.set('count', String(Math.min(8, Number(request?.maxResults ?? 6))));
-            const result = await service.fetch({
-                url: url.href
-            }, signal);
-            if (result.statusCode !== 200 || result.truncated) throw Error('公共搜索不可用：HTTP ' + result.statusCode);
-            const xml = result.body?.content ?? '';
-            const sources = [];
-            for (const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)){
-                const get = (tag)=>{
-                    const hit = match[1].match(new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)<\\/' + tag + '>', 'i'));
-                    return (hit?.[1] ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]*>/g, '').trim();
-                };
-                const link = get('link');
-                try {
-                    const item = new URL(link);
-                    if (![
-                        'http:',
-                        'https:'
-                    ].includes(item.protocol)) continue;
-                } catch  {
-                    continue;
-                }
-                sources.push({
-                    url: link,
-                    title: get('title'),
-                    snippet: get('description')
-                });
-            }
-            const content = sources.map((item)=>item.title + '\n' + (item.snippet ?? '')).join('\n\n').slice(0, 6000);
-            return {
-                content,
-                sources: sources.slice(0, 8)
-            };
-        }
-    };
 }

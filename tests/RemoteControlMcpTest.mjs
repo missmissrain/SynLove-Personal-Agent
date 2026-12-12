@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -18,7 +18,6 @@ const { StdioClientTransport } = require('@modelcontextprotocol/client/stdio')
 class RemoteControlMcpTest {
   /** 无参数；建立与 Harness 相同的 MCP 连接，执行无副作用契约检查后回收子进程。 */
   async run_test() {
-    const component = JSON.parse(readFileSync(join(root, 'config/terminalConnection.json'), 'utf8')).repositoryRoot
     const temp = mkdtempSync(join(tmpdir(), 'synloveMcpTest-'))
     const config = join(temp, 'Admin.json')
     writeFileSync(config, JSON.stringify({ adminURL: 'http://127.0.0.1:1', adminToken: 'isolatedTest' }))
@@ -26,7 +25,7 @@ class RemoteControlMcpTest {
       { capabilities: {}, versionNegotiation: { mode: 'auto' } })
     const transport = new StdioClientTransport({
       command: process.env.DSH_PYTHON || join(root, '.venv', 'Scripts', 'python.exe'),
-      args: [resolve(root, component, 'terminalConnection/tools/TerminalMcp.py'), '--config', config],
+      args: [resolve(root, 'terminalService/tools/TerminalMcp.py'), '--config', config],
       env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8' },
       stderr: 'pipe',
     })

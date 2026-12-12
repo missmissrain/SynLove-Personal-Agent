@@ -5,7 +5,7 @@
 import json
 from pathlib import Path
 
-from pluginService.plugins.coding.CodexExecutor import CodexExecutor
+from pluginService.client.CodingTaskClient import CodingTaskClient
 
 
 class CodexReviewClient:
@@ -24,7 +24,8 @@ class CodexReviewClient:
         prompt += "\n已有技能索引：\n" + json.dumps(self.store.list_skills(), ensure_ascii=False)[:3500]
         prompt += "\n素材与要求：\n" + "\n".join(str(m.get("content", "")) for m in messages)[:22000]
         prompt += "\n最终输出规则：忽略上面旧格式里关于调用工具与finish的要求；本轮不能调用工具，只返回一个完整SKILL.md或Nothing to save。"
-        result = CodexExecutor(self.root).execute_task(config.get("execution", {}), prompt)
+        result = CodingTaskClient(self.root).execute_task(
+            config.get("execution", {}), prompt, purpose="skillReview")
         self.last_execution = {"engine": "codex", "device": result["device"], "jobId": result["jobId"]}
         return {"message": {"content": result["text"]}, "fallback": False,
                 "provider": "codex", "device": result["device"]}

@@ -1,18 +1,18 @@
 /**
  * GUI与远端核心API的代理。ServiceProxy(project) 默认本机模式；external只请求远程，不操作本机状态。
- * 配置来自serviceConfig.json及SYNLOVE_CORE_*环境变量，密钥不下发浏览器。
+ * 运行时配置来自控制台的 Core 引导投影及SYNLOVE_CORE_*环境变量，密钥不下发浏览器。
  */
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import transport from '../kernel/transport/NodeHttpClient.cjs'
+
+const { NodeHttpClient } = transport
 
 export class ServiceProxy {
-  /** project为链路根目录；测试可传env替换进程环境。 */
-  constructor(project, env = process.env) {
-    const path = env.SYNLOVE_SERVICE_CONFIG || join(project, 'config', 'serviceConfig.json')
-    const data = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''))
-    const cfg = data.services?.core ?? {}
-    this.mode = env.SYNLOVE_CORE_MANAGEMENT
-      || (env.SYNLOVE_CORE_BASE_URL ? 'external' : cfg.management) || 'managed'
+  /** project为链路根目录；env可替换环境；catalog为启动引导目录投影。 */
+  constructor(project, env = process.env, catalog = null) {
+    if (!catalog || typeof catalog.service !== 'function')
+      throw new Error('控制台 Core 引导目录未装配')
+    const cfg = catalog.service('core') ?? {}
+    this.mode = env.SYNLOVE_CORE_MANAGEMENT || cfg.management || 'managed'
     const configured_url = env.SYNLOVE_CORE_BASE_URL || cfg.baseURL
     if (!configured_url) throw new Error('core.baseURL 未在 ServiceCatalog 登记')
     this.url = configured_url.replace(/\/$/, '')
@@ -44,7 +44,7 @@ export class ServiceProxy {
         if (size > 1024 * 1024) throw new Error('请求超过1MiB')
         chunks.push(chunk)
       }
-      const response = await fetch(`${this.url}/core?path=${encodeURIComponent(url.pathname + url.search)}`, {
+      const response = await NodeHttpClient.request(`${this.url}/core?path=${encodeURIComponent(url.pathname + url.search)}`, {
         method: req.method, headers, redirect: 'error',
         signal: AbortSignal.timeout(this.timeout),
         ...(req.method === 'POST' ? { body: Buffer.concat(chunks) } : {}),

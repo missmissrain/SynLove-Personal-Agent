@@ -1,12 +1,12 @@
 # 终端设备接入
 
-SynLove 主项目的 core 服务在进程内托管设备登记、远程命令、服务器本机执行与 Codex/OpenCode 完成观测。共享实现来自 SynLove-Terminal-Connection 仓库。其他被控电脑只需运行统一终端客户端，无需同时运行欣爱 GUI 或 Agent 内核。
+SynLove 主项目由独立终端与中继进程托管设备登记、远程命令和服务器本机执行；Core 只装配终端工具并通过接口调用。服务端设备管理实现位于主项目 `terminalService`，设备协议和客户端实现来自独立终端仓库。其他被控电脑只需运行统一终端客户端，无需同时运行欣爱 GUI 或 Agent 内核。
 
 ## 部署与连接
 
-1. 在主项目旁部署共享终端仓库并保留其私有服务器配置；不再单独启动服务器管理器或服务器终端客户端。
+1. 在主项目旁部署共享终端仓库并保留其私有服务器配置；主项目启动编排会拉起独立终端服务进程。
 2. 将主程序 `config/terminalConnection.example.json` 复制为私有 `config/terminalConnection.json`，填写终端仓库位置、服务器本机管理令牌和设备快照位置。相对路径均相对于主程序根目录。
-3. 通过正常入口重启主程序，由 core 服务加载 `TerminalServerRuntime`，同时加载终端 MCP。升级已有部署时停用旧服务器管理器和客户端自启项，避免占用相同端口。
+3. 确认 `ServiceCatalog.terminal` 的管理端口与终端私有 `ServerConfig.json` 的 `adminPort` 一致；通过正常入口启动主程序，由 `StartupServices` 拉起 `terminalService/RunTerminalService.py`，Core 只加载终端 MCP。升级已有部署时停用旧服务器管理器和客户端自启项，避免占用相同端口。
 4. 在 GUI“通道 → 设备管理”生成一次性接入文件，在目标电脑双击终端仓库的 `Install.cmd`。
 
 主程序管理器默认访问服务器本机的 `127.0.0.1:17864`；终端本机接口默认 `127.0.0.1:17863`。二者不直接公开到公网。跨机器的业务消息通过已配置 VPS 的 HTTPS/WSS API 传递。
@@ -27,7 +27,7 @@ SynLove 主项目的 core 服务在进程内托管设备登记、远程命令、
 
 整文件没有固定大小上限，超时默认 180 秒，最少 10 秒，大文件需设置足够期限。目标路径必须为绝对路径，默认拒绝覆盖。传输先写临时文件，回读验证长度和 SHA-256 后再发布；失败时只清理本次临时文件。发生超时时先检查目标文件，不自动重复覆盖。文件正文不进入模型上下文或持久命令结果；传输历史仅保存文件名、源机器、目标机器。
 
-服务器与终端分别部署同一版本的终端仓库即可使用。生产执行器通过 `config/terminalConnection.json` 加载独立终端仓库的 MCP，无需保留主程序中旧版远控脚本。详细配置见终端仓库的 `docs/FileTransfer.md`。
+服务器部署主项目终端服务与设备协议仓库，受控电脑只部署终端客户端即可使用。生产执行器通过 `config/terminalConnection.json` 使用主项目 `terminalService/tools/TerminalMcp.py`，设备协议仓库提供客户端与身份实现。详细配置见终端仓库的 `docs/FileTransfer.md`。
 
 ## 音乐
 

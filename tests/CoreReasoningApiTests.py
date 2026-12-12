@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.HttpJson import JsonHttpClient
-from microServices.ServiceHost import ServiceHost
+from coreService.CoreServiceHost import CoreServiceHost
 
 
 class CoreReasoningApiTests(unittest.TestCase):
@@ -29,13 +29,13 @@ class CoreReasoningApiTests(unittest.TestCase):
         cfg = self.root / "ServiceConfig.json"
         cfg.write_text(json.dumps({"version": 1, "services": {"core": {
             "baseURL": "http://127.0.0.1:1/v1", "management": "external",
-            "timeoutSeconds": 5, "apiKeyEnv": "CORE_REASONING_TEST_KEY", "terminalRuntime": False}}}),
+            "timeoutSeconds": 5, "apiKeyEnv": "CORE_REASONING_TEST_KEY"}}}),
             encoding="utf-8")
         env = patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(cfg),
                                    "CORE_REASONING_TEST_KEY": "fixture"})
         env.start()
         self.addCleanup(env.stop)
-        self.host = ServiceHost("core", ServiceCatalog(cfg), root=self.root)
+        self.host = CoreServiceHost("core", ServiceCatalog(cfg), root=self.root)
         thread = threading.Thread(target=self.host.serve, args=("127.0.0.1", 0), daemon=True)
         thread.start()
         limit = time.monotonic() + 5
@@ -45,6 +45,9 @@ class CoreReasoningApiTests(unittest.TestCase):
         self.addCleanup(lambda: (self.host.server.shutdown(), thread.join(5)))
         self.http = JsonHttpClient("http://127.0.0.1:%d/v1" % self.host.server.server_port,
                                    token="fixture")
+        os.environ["SYNLOVE_CORE_BASE_URL"] = self.http.base
+        os.environ["SYNLOVE_CORE_WEBURL"] = self.http.base.removesuffix("/v1")
+        os.environ["SYNLOVE_CORE_API_KEY"] = "fixture"
 
     def test_role_settings_round_trip_and_invalid_input(self):
         """默认两角色 low；分别保存后同文件生效，非法角色和档位拒绝写入。"""
@@ -75,7 +78,9 @@ class CoreReasoningApiTests(unittest.TestCase):
         data["services"]["core"]["baseURL"] = self.http.base
         config.write_text(json.dumps(data), encoding="utf-8")
         script = """import { DashboardStore } from './console/dashboard/DashboardStore.mjs';
+          import { ServiceCatalogProjection } from './console/ServiceCatalogProjection.mjs';
           const store = new DashboardStore({ project: process.argv[1], env: process.env });
+          store.set_directory({services:{core:new ServiceCatalogProjection(process.argv[1]).service('core')}});
           const client = store.endpoint('core').client;
           const before = await client.request('GET', '/core/reasoning');
           const saved = await client.request('POST', '/core/reasoning', { role: 'worker', value: 'high' });

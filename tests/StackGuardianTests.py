@@ -55,6 +55,16 @@ class StackGuardianTests(unittest.TestCase):
         self.assertFalse(self.guardian.snapshot()["paused"])
         self.assertFalse(self.guardian.pause_path.exists())
 
+    def test_quit_routes_full_shutdown_through_facts(self):
+        """无参数；完整退出由 Facts 派发含业务服务的停栈，并长时间保持暂停。"""
+        result = self.guardian.control("quit")
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["pid"], 1234)
+        spec = self.manager.spawn.call_args.args[0]
+        self.assertEqual(spec.command[-3:], ["--pause-seconds", "315360000", "--with-business"])
+        self.assertTrue(self.guardian.snapshot()["paused"])
+        self.assertTrue(self.guardian.pause_path.is_file())
+
     def test_spawn_failure_restores_previous_pause(self):
         """无参数；派发失败不得清除用户原有暂停，也不得虚报已提交。"""
         self.guardian.pause("原有停机", 3600000)

@@ -9,7 +9,7 @@ import time
 
 
 class StreamingAsrClient:
-    """可选的实时 ASR 客户端，协议与 services/StreamingAsrServer.py 对齐。"""
+    """可选的实时 ASR 客户端，协议与 Models 的 StreamingAsrServer 对齐。"""
 
     def __init__(self, url, chunk_ms=600, language="zh", timeout_seconds=30):
         """url 为 WebSocket 地址；chunk_ms 为单帧毫秒数；language 为语言；

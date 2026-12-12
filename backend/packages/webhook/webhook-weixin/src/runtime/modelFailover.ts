@@ -22,26 +22,8 @@
  * @module dsh-webhook-weixin/model-failover
  */
 
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
-
 /** 失活原因。 */
 export type FailoverReason = 'quota' | 'rate_limit' | 'auth' | 'model_missing'
-
-/**
- * 找到模型配置文件的真实路径。
- *
- * 它在**工作区的 `config/` 子目录**下（`<工作区>/config/modelConfig.json`）。
- * 早先按 `<工作区>/modelConfig.json` 找过——读不到就静默变成空配置，
- * 表现是"故障转移明明配了却说没有候选模型"（2026-09-22 实测踩过）。
- *
- * @param workspace - 工作区目录（连接器里的 PROJECT_CONFIG_DIR）。
- * @returns 存在的那个路径；都不存在返回 undefined。
- */
-export function find_model_config(workspace: string): string | undefined {
-  const candidates = [join(workspace, 'config', 'modelConfig.json'), join(workspace, 'modelConfig.json')]
-  return candidates.find(path => existsSync(path))
-}
 
 /** 一个候选模型。 */
 export interface ModelCandidate {
@@ -58,14 +40,10 @@ export interface FailoverConfig {
   readonly cooldown_ms: number
 }
 
-/** 默认冷却：额度类 1 小时（日额度/滚动窗口有机会恢复），鉴权类 24 小时。 */
-const DEFAULT_COOLDOWN_MS = 60 * 60_000
+/** 鉴权与模型不存在的冷却时间为 24 小时。 */
 const AUTH_COOLDOWN_MS = 24 * 60 * 60_000
 /** 限流/并发类只冷几秒到几分钟——上游一空就能用，别把好模型长期晾着。 */
 const RATE_LIMIT_COOLDOWN_MS = 3 * 60_000
-
-/** 这些 provider 是"本地/记忆"用途，不该被当成聊天模型的转移目标。 */
-const NON_CHAT_PROVIDERS = new Set(['gemma-local'])
 
 /**
  * 判断一条模型错误是不是"这个 API 不能用了"。
@@ -103,53 +81,6 @@ export function classify_llm_failure(message: string): FailoverReason | undefine
 export function cooldown_ms(reason: FailoverReason, config: FailoverConfig): number {
   if (reason === 'rate_limit') return RATE_LIMIT_COOLDOWN_MS
   return reason === 'quota' ? config.cooldown_ms : AUTH_COOLDOWN_MS
-}
-
-/** 从 modelConfig.json 的内容解析故障转移配置。 */
-export function parse_failover_config(config: {
-  providers?: Record<string, { apiKey?: string, models?: Array<{ id?: string }> }>
-  failover?: { enabled?: boolean, order?: Array<{ provider?: string, model?: string }>, cooldownMs?: number }
-  defaultModel?: { provider?: string, model?: string }
-}): FailoverConfig {
-  const raw = config.failover ?? {}
-  const enabled = raw.enabled !== false
-  const cooldown = Number(raw.cooldownMs)
-  // 显式顺序也要**核对确实存在**：删掉某个 provider 之后，链子里可能还指着它，
-  // 一旦触发转移就会去解析一个不存在的模型、直接失败（比"少一个候选"糟得多）。
-  const known = (provider: string, model: string): boolean => {
-    const entry = (config.providers ?? {})[provider]
-    if (entry === undefined) return false
-    return (entry.models ?? []).some(item => item.id === model)
-  }
-  const explicit: ModelCandidate[] = (raw.order ?? [])
-    .filter(item => typeof item?.provider === 'string' && typeof item?.model === 'string'
-      && item.provider !== '' && item.model !== '')
-    .map(item => ({ provider: String(item.provider), model: String(item.model) }))
-    .filter(item => known(item.provider, item.model))
-
-  // 显式顺序优先；没写就从"默认模型 + 所有配了 key 的模型"推导一个顺序
-  const derived: ModelCandidate[] = []
-  const push = (candidate: ModelCandidate): void => {
-    if (derived.some(item => item.provider === candidate.provider && item.model === candidate.model)) return
-    derived.push(candidate)
-  }
-  const default_model = config.defaultModel
-  if (default_model?.provider !== undefined && default_model?.model !== undefined) {
-    push({ provider: default_model.provider, model: default_model.model })
-  }
-  for (const [provider, entry] of Object.entries(config.providers ?? {})) {
-    if (NON_CHAT_PROVIDERS.has(provider)) continue
-    if (entry.apiKey === undefined || entry.apiKey === '') continue
-    for (const model of entry.models ?? []) {
-      if (typeof model.id === 'string' && model.id !== '') push({ provider, model: model.id })
-    }
-  }
-  const order = explicit.length > 0 ? explicit : derived
-  return {
-    enabled,
-    order,
-    cooldown_ms: Number.isFinite(cooldown) && cooldown > 0 ? cooldown : DEFAULT_COOLDOWN_MS,
-  }
 }
 
 /** 下一个候选：从 `current` 之后顺着找，跳过失活的（不回头，避免来回横跳）。 */

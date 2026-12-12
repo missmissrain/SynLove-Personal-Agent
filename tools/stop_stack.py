@@ -176,7 +176,30 @@ def main() -> int:
         marker = write_pause_marker("命令行执行了 tools/stop_stack.py（停止后端）",
                                     hours=args.pause_seconds / 3600)
         print("guardian_pause=%s" % marker)
-    # ① 先按端口持有者杀（可靠），② 再按命令行匹配兜底（没监听端口但仍存活的残留进程）
+    errors = []
+    if args.with_business:
+        # 先停主动派单和业务消费者，再停 Core；不因单个服务失败跳过其余服务。
+        states = {}
+        try:
+            from microServices.ServiceManager import ServiceManager
+            manager = ServiceManager(PROJECT_ROOT)
+        except Exception as error:
+            errors.append("manager: " + str(error))
+        else:
+            try:
+                states = manager.stop_managed_services()
+            except Exception as error:
+                errors.append("business: " + str(error))
+            try:
+                states["core"] = manager.stop_service("core")
+            except Exception as error:
+                errors.append("core: " + str(error))
+            try:
+                states["modelhub"] = manager.stop_service("modelhub")
+            except Exception as error:
+                errors.append("modelhub: " + str(error))
+        print("business_stopped=" + json.dumps(states, ensure_ascii=False))
+    # ① 清理本工作区仍持有 Core 端口的进程，② 按命令行清理不监听端口的残留。
     by_port = kill_port_owners()
     time.sleep(1)
     by_cmd = kill_harness()
@@ -186,21 +209,9 @@ def main() -> int:
     ports = backend_ports()
     print("port%s=%s" % (ports[0], "free" if port_free(ports[0]) else "still_listening"))
     print("port%s=%s" % (ports[1], "free" if port_free(ports[1]) else "still_listening"))
-    if not all(port_free(port) for port in ports):
-        return 1
-    if args.with_business:
-        # 相对 argv 的 Node 会话服务不能靠命令行绝对路径识别；由服务身份和配置决定归属。
-        sys.path.insert(0, str(PROJECT_ROOT))
-        from microServices.ServiceManager import ServiceManager
-        try:
-            manager = ServiceManager(PROJECT_ROOT)
-            states = manager.stop_managed_services()
-            states["core"] = manager.stop_service("core")
-            print("business_stopped=" + json.dumps(states, ensure_ascii=False))
-        except Exception as error:
-            print("business_stop_failed=" + type(error).__name__)
-            return 1
-    return 0
+    if errors:
+        print("business_stop_failed=" + "; ".join(errors))
+    return 0 if not errors and all(port_free(port) for port in ports) else 1
 
 
 if __name__ == "__main__":

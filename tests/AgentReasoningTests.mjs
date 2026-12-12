@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { AgentReasoning } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/AgentReasoning.js'
 import { TaskRuntime } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js'
@@ -59,8 +60,22 @@ async function run_turn(agent, seen) {
   return seen.at(-1)
 }
 
-test('既有主子会话下一次实际模型调用更新，子任务不继承主强度，润色使用主强度', async () => {
+test('既有主子会话下一次实际模型调用更新，子任务不继承主强度，润色使用主强度', async t => {
   const root = make_root(), seen = [], ctx = await make_context(seen)
+  const levels = { presenter: 'low', worker: 'low' }
+  const core = createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json')
+    res.end(JSON.stringify({ ok: true, controls: Object.entries(levels).map(([role, value]) =>
+      ({ key: `reasoning.${role}`, value })) }))
+  })
+  await new Promise(resolve => core.listen(0, '127.0.0.1', resolve))
+  const oldCore = process.env.SYNLOVE_CORE_BASE_URL
+  process.env.SYNLOVE_CORE_BASE_URL = `http://127.0.0.1:${core.address().port}/v1`
+  t.after(async () => {
+    if (oldCore === undefined) delete process.env.SYNLOVE_CORE_BASE_URL
+    else process.env.SYNLOVE_CORE_BASE_URL = oldCore
+    await new Promise(resolve => core.close(resolve))
+  })
   const runtime = new TaskRuntime(ctx, root, { workerPreset: 'task-worker', workerModel: { reasoningEffort: 'high' } })
   const handles = []
   try {
@@ -72,8 +87,8 @@ test('既有主子会话下一次实际模型调用更新，子任务不继承�
     handles.push(worker)
     assert.equal((await run_turn(main.agent, seen)).effort, 'low')
     assert.equal((await run_turn(worker.agent, seen)).effort, 'low')
-    writeFileSync(join(root, 'config', 'agentReasoning.json'),
-      JSON.stringify({ presenter: 'high', worker: 'medium' }), 'utf8')
+    levels.presenter = 'high'
+    levels.worker = 'medium'
     assert.equal((await run_turn(main.agent, seen)).effort, 'high')
     assert.equal((await run_turn(worker.agent, seen)).effort, 'medium')
     const count = seen.length

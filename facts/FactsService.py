@@ -1,21 +1,21 @@
 """功能：事实层微服务，唯一持有在场、监听、服务在线状态等事实，主进程通过固定 API 读写。
 
 注册参数root为主项目Path、host默认回环；port默认从唯一服务目录解析，不对外网开放。
-服务内部只调用各维护类（PresenceFact/ListeningFact/CapabilityTable），不直接读文件。
+服务内部只调用所属事实维护类，不读取终端能力表。
 """
 import hmac
 import json
 import logging
+import threading
 from http.server import BaseHTTPRequestHandler
 from kernel.transport.HttpJson import query_values, split_url
 from kernel.registry.ServiceCatalog import ServiceCatalog
-from microServices.BoundedHttpServer import BoundedHttpServer
+from kernel.transport.BoundedHttpServer import BoundedHttpServer
 
 from facts.ListeningFact import listening_fact
 from facts.PresenceFact import presence_fact
 from facts.qq.QqStateRpc import handle as handle_qq_state
 from facts.weixin.StateRpc import handle as handle_weixin_state
-from fleetService.CapabilityTable import CapabilityTable
 
 LOG = logging.getLogger("synlove.facts")
 
@@ -83,8 +83,8 @@ class FactsService:
                     return self._observation(action, {key: values[0] for key, values in query.items()})
                 if parsed.path.startswith('/v1/facts/notifications'):
                     return self._notification('GET', parsed.path)
-                if parsed.path == "/health":
-                    return self._reply(200, {"ok": True, "service": "facts"})
+                if parsed.path in ("/health", "/v1/health"):
+                    return self._reply(200, {"ok": True, "service": "facts", "protocol": 1})
                 if parsed.path == "/v1/facts/presence":
                     value = service.presence.read()
                     ttl = query.get("ttl", [None])[0]
@@ -115,9 +115,6 @@ class FactsService:
                         return self._reply(503, {"ok": False, "error": "终端状态查询失败"})
                     return self._reply(200, {"ok": True, "service": "facts", "protocol": 1,
                                              "value": value})
-                if parsed.path == "/v1/facts/capabilities":
-                    return self._reply(200, {"ok": True, "commands": CapabilityTable.COMMANDS,
-                                             "aliases": CapabilityTable.ALIASES})
                 if parsed.path.startswith("/v1/facts/channels/"):
                     name = parsed.path.rsplit("/", 1)[-1]
                     collector = service.channel_facts.get(name)
@@ -151,6 +148,11 @@ class FactsService:
                     return self._notification('POST', parsed.path, body)
                 if not isinstance(body, dict):
                     return self._reply(400, {"ok": False, "error": "请求体必须是对象"})
+                if parsed.path == "/v1/shutdown":
+                    if body or self.client_address[0] not in ("127.0.0.1", "::1") or self.headers.get("Origin"):
+                        return self._reply(403, {"ok": False, "error": "事实服务关闭请求被拒绝"})
+                    threading.Thread(target=service.server.shutdown, daemon=True).start()
+                    return self._reply(200, {"ok": True, "service": "facts", "protocol": 1})
                 if parsed.path in ("/v1/facts/channels/weixin/rpc", "/v1/facts/channels/qq/rpc"):
                     if not isinstance(body.get("message"), dict) or not isinstance(body.get("requestId"), str):
                         return self._reply(400, {"ok": False, "error": "微信 RPC 请求无效"})
@@ -212,7 +214,8 @@ class FactsService:
                         if set(body) - {"reason", "minutes", "persist"}:
                             raise ValueError("暂停参数无效")
                         minutes = body.get("minutes", 60)
-                        if isinstance(minutes, bool) or not isinstance(minutes, (int, float)):
+                        if (isinstance(minutes, bool) or not isinstance(minutes, (int, float))
+                                or not 0 < minutes <= 1440):
                             raise ValueError("暂停时长无效")
                         if not isinstance(body.get("persist", True), bool):
                             raise ValueError("暂停持久化参数无效")
@@ -330,7 +333,10 @@ class FactsService:
 
         self.server = BoundedHttpServer((self.host, self.port), Handler)
         self.server.daemon_threads = True
-        self.server.serve_forever()
+        try:
+            self.server.serve_forever()
+        finally:
+            self.server.server_close()
 
     def refresh_devices(self):
         """无参数；从采集器读取终端状态并写入 Facts 自有仓储。"""

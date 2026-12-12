@@ -1,7 +1,7 @@
-"""功能：由自迭代服务调用消息服务的管理 tick（记忆更新、主动研究）。
+"""功能：由自迭代服务调用主动行动服务的管理 tick（记忆更新、主动研究）。
 
 参数：--action 为 memory-tick 或 proactive-tick；--timeout 为等待秒数，默认 1800。
-入口读取 `ServiceCatalog.channels.weixinAdminURL`，失败直接报错并以非零码退出，不降级。
+两种动作均由主动行动服务负责；失败非零退出。
 """
 import argparse
 import json
@@ -18,18 +18,20 @@ ACTIONS = ("memory-tick", "proactive-tick")
 
 
 def main():
-    """无参数；向消息服务发起一次管理 tick 并打印结果。"""
+    """无参数；向主动行动服务发起一次管理 tick 并打印结果。"""
     parser = argparse.ArgumentParser()
     parser.add_argument("--action", choices=ACTIONS, required=True)
     parser.add_argument("--timeout", type=float, default=1800.0)
     args = parser.parse_args()
     catalog = ServiceCatalog(root=ROOT, voice_path=ROOT / "config" / "voiceConfig.json")
-    base = str(catalog.get_service("channels").get("weixinAdminURL") or "").rstrip("/")
+    base = str(catalog.get_service("proactive").get("baseURL") or "").rstrip("/")
+    path = "/research/tick" if args.action == "proactive-tick" else "/memory/tick"
+    field = "proactive.baseURL"
     if not base:
-        raise ValueError("channels.weixinAdminURL 未登记")
+        raise ValueError(field + " 未登记")
     try:
         value = JsonHttpClient(base, timeout=args.timeout,
-                               limit=2 * 1024 * 1024).request_json("POST", "/admin/" + args.action, {})
+                               limit=2 * 1024 * 1024).request_json("POST", path, {})
         print(json.dumps(value, ensure_ascii=False))
         return 0 if value.get("ok", True) else 2
     except Exception as error:

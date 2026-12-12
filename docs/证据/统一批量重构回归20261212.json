@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-12",
+  "branch": "update-20261130",
+  "productionMainUnchanged": "83061c1",
+  "local": {
+    "personalAgentPython": {"tests": 699, "skipped": 1, "result": "pass"},
+    "personalAgentNode": {"tests": 135, "result": "pass"},
+    "backendServicePython": {"tests": 43, "result": "pass"},
+    "terminalPcPython": {"tests": 114, "skipped": 1, "result": "pass on verbose rerun"},
+    "architecture": {"violations": 0},
+    "hubNodePluginFacts": ["tool scope", "binary upload and download", "notification idempotency", "reconnect"]
+  },
+  "limitations": [
+    "Terminal test process crashed once before a successful full verbose rerun.",
+    "Full 7+2 isolated service startup and rollback remain pending.",
+    "Android physical device and VPS delivery remain pending.",
+    "Relay repository has no editable TypeScript source in its update branch."
+  ]
+}

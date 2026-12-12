@@ -1,0 +1,11 @@
+{
+  "relayURL": "https://47.111.64.20:443/v1",
+  "relayToken": "<redacted>",
+  "adminPort": "<redacted>",
+  "adminToken": "<redacted>",
+  "runtimeDir": "runtime/terminalService",
+  "keyPath": "config/terminal/ServerKey.pem",
+  "tlsCaFile": "config/terminal/RelayCa.pem",
+  "hostDeviceId": "server",
+  "fileStreamDuplex": true
+}

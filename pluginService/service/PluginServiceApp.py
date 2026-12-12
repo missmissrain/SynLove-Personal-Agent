@@ -64,6 +64,21 @@ class PluginServiceApp:
             raise ValueError("插件已禁用：" + name)
         return self._plugin(manifest)
 
+    def close(self):
+        """无参数；仅关闭已经加载的插件实例，不为关闭动作重新装配插件。"""
+        with self._load_lock:
+            loaded = list(self._loaded.values())
+        errors = []
+        for plugin in loaded:
+            close = getattr(plugin, "close", None)
+            if callable(close):
+                try:
+                    close()
+                except Exception as error:
+                    errors.append(type(error).__name__)
+        if errors:
+            raise RuntimeError("插件关闭失败：" + ",".join(errors))
+
     def _plugin(self, manifest):
         """manifest 为清单；返回已实例化插件（按名称缓存）。"""
         with self._load_lock:

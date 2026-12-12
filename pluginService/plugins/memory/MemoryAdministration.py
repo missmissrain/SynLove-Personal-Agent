@@ -3,6 +3,7 @@
 注册参数：timeline/graph为所属仓储；操作由鉴权管理接口经串行Worker调用。
 """
 import re
+from pluginService.plugins.memory.GraphBackfill import GraphBackfill
 
 
 class MemoryAdministration:
@@ -13,11 +14,26 @@ class MemoryAdministration:
         self.timeline, self.graph = timeline, graph
 
     def handle(self, body):
-        """body含stats或clear动作，clear须指定timeline/graph；返回真实统计或删除数量。"""
+        """body 含统计、清空或图谱回溯动作；只访问记忆所属存储。"""
         if isinstance(body, dict) and body.get('action') == 'summary-state':
             if set(body) - {'action', 'date', 'failed'}:
                 raise ValueError('摘要状态参数无效')
             return {'failures': self.timeline.summary_state(body.get('date'), body.get('failed'))}
+        if isinstance(body, dict) and body.get('action') in (
+                'graph-backfill-request', 'graph-backfill-status', 'graph-backfill-ack'):
+            action = body['action']
+            backfill = GraphBackfill(self.graph.directory)
+            if action == 'graph-backfill-request':
+                if set(body) - {'action', 'days', 'fullScan'}:
+                    raise ValueError('图谱回溯请求参数无效')
+                return backfill.request(body.get('days', 30), body.get('fullScan', False))
+            if action == 'graph-backfill-status':
+                if set(body) != {'action'}:
+                    raise ValueError('图谱回溯状态参数无效')
+                return {'request': backfill.pending()}
+            if set(body) != {'action', 'id'} or not isinstance(body['id'], str):
+                raise ValueError('图谱回溯确认参数无效')
+            return {'acknowledged': backfill.acknowledge(body['id'])}
         if not isinstance(body, dict) or set(body) - {'action', 'target'}:
             raise ValueError('记忆管理参数无效')
         action = body.get('action')
@@ -57,7 +73,7 @@ class MemoryAdministration:
         if root.exists() and not root.is_dir():
             raise ValueError('记忆仓储必须为目录')
         names = ('index.json', 'summaryFailures.json') if target == 'timeline' else (
-            'nodes.jsonl', 'edges.jsonl', 'index.json', 'watermark.json', 'graph.md')
+            'nodes.jsonl', 'edges.jsonl', 'index.json', 'watermark.json', 'graph.md', 'backfillRequest.json')
         files = [root / name for name in names]
         if target == 'timeline':
             days = root / 'days'

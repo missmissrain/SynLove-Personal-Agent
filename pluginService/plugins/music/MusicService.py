@@ -87,9 +87,14 @@ class MusicService:
         config = self._config()
         if config is None or config.get("enabled") is False:
             return False
-        base = config.get("apiBase") or "http://127.0.0.1:3001"
+        base = config.get("apiBase")
+        if not base:
+            return False
         url = split_url(base)
-        if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password or url.query or url.fragment:
+        if (url.scheme not in ("http", "https") or not url.hostname or not url.port
+                or url.username or url.password or url.query or url.fragment):
+            return False
+        if config.get("apiPort") and int(config["apiPort"]) != url.port:
             return False
         status, _ = JsonHttpClient(base, timeout=1.5).request_response("GET", "", accept_errors=True)
         return 200 <= status < 300
@@ -102,6 +107,8 @@ class MusicService:
             config = self._config() or {}
             if config.get("enabled") is False:
                 raise RuntimeError("酷狗音乐已禁用")
+            if not config.get("apiBase"):
+                raise RuntimeError("酷狗音乐缺少 apiBase 配置")
             api = KugouApi(self.root, config)
             playback_path = self.root / "config" / "musicPlayback.json"
             playback_config = (json.loads(playback_path.read_text("utf-8-sig"))

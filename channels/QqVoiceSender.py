@@ -9,7 +9,7 @@ from pathlib import Path
 
 from channels.OfficialQqSender import OfficialQqSender
 from kernel.transport.HttpJson import JsonHttpClient
-from services.QqCredentials import QqCredentials
+from channels.QqCredentials import QqCredentials
 
 
 class QqVoiceSender:

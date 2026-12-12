@@ -16,7 +16,7 @@ from unittest.mock import patch
 from coreService.SessionTranscript import encode_project_token
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.ServiceTransport import ServiceTransport
-from microServices.ServiceHost import ServiceHost
+from coreService.CoreServiceHost import CoreServiceHost
 from services.CoreSessionClient import CoreSessionClient
 
 
@@ -49,14 +49,13 @@ class CoreSessionApiTests(unittest.TestCase):
         config = self.root / "ServiceConfig.json"
         config.write_text(json.dumps({"version": 1, "services": {"core": {
             "baseURL": "http://127.0.0.1:1/v1", "management": "external",
-            "timeoutSeconds": 5, "apiKeyEnv": "CORE_SESSION_TEST_KEY",
-            "terminalRuntime": False}}}), encoding="utf-8")
+            "timeoutSeconds": 5, "apiKeyEnv": "CORE_SESSION_TEST_KEY"}}}), encoding="utf-8")
         self.env = patch.dict(os.environ, {"CORE_SESSION_TEST_KEY": "fixture-key",
                                         "SYNLOVE_SERVICE_CONFIG": str(config),
                                         "DSH_HOME": str(self.home)})
         self.env.start()
         registry = ServiceCatalog(config)
-        self.host = ServiceHost("core", registry, root=self.root)
+        self.host = CoreServiceHost("core", registry, root=self.root)
         self.thread = threading.Thread(target=self.host.serve, args=("127.0.0.1", 0), daemon=True)
         self.thread.start()
         for _ in range(100):

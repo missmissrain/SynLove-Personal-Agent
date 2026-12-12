@@ -11,7 +11,7 @@ import os
 import time
 
 from verification.ProbeResult import ProbeResult
-from pluginService.plugins.memory.MemoryClient import MemoryClient
+from pluginService.client.MemoryClient import MemoryClient
 from kernel.registry.ServiceCatalog import ServiceCatalog
 
 
@@ -33,7 +33,7 @@ class MemoryProbe:
         rows = {}
         ok = True
         config = ServiceCatalog(root=self.root).get_service('facts')
-        for name in ("capabilities", "services", "presence"):
+        for name in ("listening", "services", "presence"):
             status, data, error = self.http.get_json(
                 config['baseURL'].rstrip('/').removesuffix('/v1') + '/v1/facts/' + name,
                 timeout=config['timeoutSeconds'])
