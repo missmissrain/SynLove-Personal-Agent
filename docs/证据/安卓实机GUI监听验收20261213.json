@@ -79,6 +79,16 @@
       "attempted": true,
       "mainActivityRecordRemained": true,
       "focusedWindowProof": false
+    },
+    "tts": {
+      "endpoint": "/avatar/speak",
+      "text": "测试",
+      "ok": true
+    },
+    "reconnect": {
+      "disableOnline": false,
+      "reenableOnline": true,
+      "stateAfterReenable": "online"
     }
   },
   "限制": [
