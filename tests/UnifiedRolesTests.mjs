@@ -8,7 +8,7 @@ import {mkdtempSync,mkdirSync,copyFileSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {createRequire} from 'node:module'
-import {TaskRuntime} from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js'
+import {TaskRuntime} from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskRuntime.js'
 const require=createRequire(join(process.cwd(),'backend/package.json'))
 const {Context}=require('@deepseek-ai/cordis')
 const {LlmAdapter,createUserMessage}=require('@deepseek-ai/dsh-llm')

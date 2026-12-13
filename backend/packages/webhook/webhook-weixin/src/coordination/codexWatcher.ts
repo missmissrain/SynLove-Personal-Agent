@@ -4,7 +4,7 @@
  * 注册参数：store 为通知水位，push 为通道投递；client 可注入插件传输替身。
  */
 import { CodingPluginClient } from '../../../../../../kernel/transport/CodingPluginClient.ts'
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 
 /** 通道投递回调。 */
 export type WatchPush = (user_id: string, text: string) => void | Promise<void>

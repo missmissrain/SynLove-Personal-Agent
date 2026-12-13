@@ -1,5 +1,5 @@
 import z from '@deepseek-ai/schemastery';
-import { probe } from './diagnostics/probe.js';
+import { probe } from '../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 import { install_weixin_connector } from './runtime/weixinConnector.js';
 export const name = 'webhook-weixin';
 export const inject = [

@@ -1,7 +1,7 @@
 import { createUserMessage } from '@deepseek-ai/dsh-llm';
 import { brandString } from '@deepseek-ai/dsh-brand';
 import { NodeHttpClient } from '../../../../../../../kernel/transport/NodeHttpClient.cjs';
-import { probe, probe_timer } from '../diagnostics/probe.js';
+import { probe, probe_timer } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { INFLIGHT_TURN_PREFIX } from '../state/statePort.js';
 import { is_cursor_committable } from '../types/domain.js';

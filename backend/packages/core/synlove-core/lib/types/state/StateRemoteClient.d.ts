@@ -1,5 +1,5 @@
 type Json = Record<string, unknown>;
-import type { DeliveryRecord, OutboxRecord } from '../types/domain.ts';
+import type { DeliveryRecord, OutboxRecord } from '../../../../../webhook/webhook-weixin/lib/types/types/domain.ts';
 /** 微信状态远程客户端。 */
 export declare class StateRemoteClient {
     private readonly rpc;

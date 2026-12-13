@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 入站协调器：微信链路唯一的消息协调者。
  *
  * 重构设计文档 §3.2 / §6：负责幂等登记、路由、控制命令、投递顺序与恢复。
@@ -19,16 +19,16 @@ import { createUserMessage, type ContentBlock } from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import { NodeHttpClient } from '../../../../../../kernel/transport/NodeHttpClient.cjs'
-import { probe, probe_timer } from '../diagnostics/probe.ts'
+import { probe, probe_timer } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { WeixinAttachmentStore, WeixinSessionHost } from '../session/weixinSessionHost.ts'
+import type { AttachmentStore, SessionHost } from '../../../../core/synlove-core/src/session/HarnessSessionHost.ts'
 import type { NormalizedMedia, NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
 import { INFLIGHT_TURN_PREFIX } from '../state/statePort.ts'
 import type { TurnContextStore } from '../state/turnContextStore.ts'
 import type { CodexCommand } from './codexBridge.ts'
 import type { OpencodeCommand } from './opencodeBridge.ts'
 import type { ControlCommand } from '../types/domain.ts'
-import type { TimelineEntry } from '../memory/timelineTypes.ts'
+import type { TimelineEntry } from '../../../../core/synlove-core/src/memory/timelineTypes.ts'
 import { is_cursor_committable } from '../types/domain.ts'
 
 /**
@@ -178,8 +178,8 @@ export interface InboundCoordinatorOptions {
    * 真实连接器仍会注入正式实例，省略时协调器不执行依赖它的附加操作。
    */
   readonly turn_context?: TurnContextStore
-  readonly host: WeixinSessionHost
-  readonly attachments?: WeixinAttachmentStore
+  readonly host: SessionHost
+  readonly attachments?: AttachmentStore
   readonly enqueue_outbound: EnqueueOutbound
   /** Agent 就绪回调（用于绑定 assistant-stream 监听）。 */
   readonly on_agent_ready?: (agent: Agent) => void

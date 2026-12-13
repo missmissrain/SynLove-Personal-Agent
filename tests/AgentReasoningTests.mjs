@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
-import { AgentReasoning } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/AgentReasoning.js'
-import { TaskRuntime } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js'
+import { AgentReasoning } from '../backend/packages/core/synlove-core/lib/types/agentTasks/AgentReasoning.js'
+import { TaskRuntime } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskRuntime.js'
 const require = createRequire(join(process.cwd(), 'backend/package.json'))
 const { Context } = require('@deepseek-ai/cordis')
 const { LlmAdapter, createUserMessage } = require('@deepseek-ai/dsh-llm')

@@ -4,7 +4,7 @@
  * 注册参数：store 为会话元数据接口，push 为持久出站回调，workspace 为已登记工作区。
  */
 import { CodingPluginClient } from '../../../../../../kernel/transport/CodingPluginClient.ts'
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 
 /** 向微信持久出站通道投送文本。 */
 export type CodexPush = (text: string, kind: 'progress' | 'assistant' | 'error') => void

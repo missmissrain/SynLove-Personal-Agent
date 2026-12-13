@@ -7,9 +7,9 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { TaskRuntime } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js'
-import { TaskStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskStore.js'
-import { TaskDeadlineMonitor } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskDeadlineMonitor.js'
+import { TaskRuntime } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskRuntime.js'
+import { TaskStore } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskStore.js'
+import { TaskDeadlineMonitor } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskDeadlineMonitor.js'
 
 /** setup为可选渲染/发送钩子；每次独立数据库并在finally清理。 */
 async function with_fixture(setup, run) {

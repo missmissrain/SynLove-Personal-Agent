@@ -20,7 +20,7 @@
  * 下一次 append 时用 `open(path,'a')` 新建一个**只有事件、没有 header** 的文件，
  * 那个会话下次恢复直接报 corrupt。
  *
- * @module dsh-webhook-weixin/session-files
+ * @module synlove-core/session-files
  */
 /**
  * 把一个任意字符串编码成**单个安全路径段**（与 harness 的 `encodeSegment` 等价）。

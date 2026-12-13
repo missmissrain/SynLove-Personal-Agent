@@ -20,7 +20,7 @@
  * 下一次 append 时用 `open(path,'a')` 新建一个**只有事件、没有 header** 的文件，
  * 那个会话下次恢复直接报 corrupt。
  *
- * @module dsh-webhook-weixin/session-files
+ * @module synlove-core/session-files
  */
 
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'

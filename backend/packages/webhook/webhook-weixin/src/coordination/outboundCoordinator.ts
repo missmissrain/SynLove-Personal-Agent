@@ -9,13 +9,13 @@
  * @module dsh-webhook-weixin/outbound-coordinator
  */
 
-import { probe, probe_timer } from '../diagnostics/probe.ts'
+import { probe, probe_timer } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 import { createHash } from 'node:crypto'
 import { ObservationRecorder } from '@deepseek-ai/dsh-llm'
 import type { StatePort } from '../state/statePort.ts'
 import type { TurnContextStore } from '../state/turnContextStore.ts'
 import type { OutboxRecord } from '../types/domain.ts'
-import type { TimelineEntry } from '../memory/timelineTypes.ts'
+import type { TimelineEntry } from '../../../../core/synlove-core/src/memory/timelineTypes.ts'
 
 /**
  * 单条消息的最大字符数；超过就拆成多条依次发。

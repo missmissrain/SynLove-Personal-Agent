@@ -11,7 +11,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import type { NotifySettings, NotifyTarget } from './notifySettings.ts'
+import type { NotifySettings, NotifyTarget } from './NotifySettings.ts'
 
 const TARGETS: NotifyTarget[] = ['codex', 'opencode']
 

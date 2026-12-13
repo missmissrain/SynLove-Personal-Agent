@@ -6,10 +6,18 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import { ObservationRecorder } from '@deepseek-ai/dsh-llm'
-import { HarnessSessionHost, MemoryRemoteClient, get_shared_memory, set_shared_memory, ProfileContext,
-  register_timeline_tools, register_graph_tools, register_notebook_tools, register_notify_tools,
-  register_bridge_result_tools, register_bridge_session_tools, create_notify_settings, StateRemoteClient,
-} from '@deepseek-ai/dsh-webhook-weixin'
+import { HarnessSessionHost } from './session/HarnessSessionHost.ts'
+import { MemoryRemoteClient } from './memory/memoryRemoteClient.ts'
+import { get_shared_memory, set_shared_memory } from './memory/sharedMemory.ts'
+import { ProfileContext } from './memory/ProfileContext.ts'
+import { register_timeline_tools } from './memory/timelineTools.ts'
+import { register_graph_tools } from './memory/graphTools.ts'
+import { register_notebook_tools } from './notebook/NotebookTools.ts'
+import { register_notify_tools } from './notifications/NotifyTools.ts'
+import { register_bridge_result_tools } from './coding/BridgeResultTools.ts'
+import { register_bridge_session_tools } from './coding/BridgeSessionTools.ts'
+import { create_notify_settings } from './notifications/NotifySettings.ts'
+import { StateRemoteClient } from './state/StateRemoteClient.ts'
 import { VoiceTurnBridge } from './VoiceTurnBridge.ts'
 import { CoreChannelRuntime } from './CoreChannelRuntime.ts'
 

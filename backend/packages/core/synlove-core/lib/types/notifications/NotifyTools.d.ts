@@ -9,7 +9,7 @@
  * @module dsh-webhook-weixin/notify-tools
  */
 import type { Context } from '@deepseek-ai/cordis';
-import type { NotifySettings } from './notifySettings.ts';
+import type { NotifySettings } from './NotifySettings.ts';
 /**
  * 在 agent 作用域注册通知开关工具。
  *

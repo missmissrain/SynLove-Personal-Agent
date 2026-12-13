@@ -1,4 +1,4 @@
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 export class TurnContextStore {
     store;
     constructor(store){

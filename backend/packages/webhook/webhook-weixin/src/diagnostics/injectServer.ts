@@ -23,7 +23,7 @@
  */
 
 import { createServer, type Server } from 'node:http'
-import { probe } from './probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 
 /** 注入口配置。 */
 export interface InjectServerOptions {

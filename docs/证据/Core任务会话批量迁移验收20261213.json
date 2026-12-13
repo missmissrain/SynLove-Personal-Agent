@@ -1,0 +1,437 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "结论": "本批集中迁删与统一回归通过，清单仍未清空",
+  "迁移文件": {
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\AgentReasoning.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\AgentReasoning.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\PresentationSessionFactory.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\PresentationSessionFactory.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\PresenterEventBridge.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\PresenterEventBridge.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskDeadlineMonitor.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskDeadlineMonitor.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskEvidence.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskEvidence.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskFailure.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskFailure.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskMcpServer.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskMcpServer.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskNoticeTracker.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskNoticeTracker.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskProgressCache.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskProgressCache.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskReportStore.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskReportStore.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskReportTool.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskReportTool.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskResultCollector.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskResultCollector.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskRuntime.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskRuntime.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\TaskStore.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\TaskStore.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\WorkerServiceTools.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\WorkerServiceTools.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\agentTasks\\WorkerSessionFactory.ts": "backend\\packages\\core\\synlove-core\\src\\agentTasks\\WorkerSessionFactory.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\session\\weixinSessionHost.ts": "backend\\packages\\core\\synlove-core\\src\\session\\HarnessSessionHost.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\session\\sessionFiles.ts": "backend\\packages\\core\\synlove-core\\src\\session\\SessionFiles.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\diagnostics\\probe.ts": "backend\\packages\\core\\synlove-core\\src\\diagnostics\\Probe.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\memoryRemoteClient.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\memoryRemoteClient.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\sharedMemory.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\sharedMemory.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\ProfileContext.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\ProfileContext.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\MemoryToolRegistry.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\MemoryToolRegistry.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\timelineTypes.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\timelineTypes.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\timelineTools.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\timelineTools.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\graphTypes.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\graphTypes.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\graphTools.ts": "backend\\packages\\core\\synlove-core\\src\\memory\\graphTools.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\notebook\\NotebookClient.ts": "backend\\packages\\core\\synlove-core\\src\\notebook\\NotebookClient.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\notebook\\NotebookTools.ts": "backend\\packages\\core\\synlove-core\\src\\notebook\\NotebookTools.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\coordination\\notifySettings.ts": "backend\\packages\\core\\synlove-core\\src\\notifications\\NotifySettings.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\coordination\\notifyTools.ts": "backend\\packages\\core\\synlove-core\\src\\notifications\\NotifyTools.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\coordination\\bridgeSessionTools.ts": "backend\\packages\\core\\synlove-core\\src\\coding\\BridgeSessionTools.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\memory\\bridgeResultTools.ts": "backend\\packages\\core\\synlove-core\\src\\coding\\BridgeResultTools.ts",
+    "backend\\packages\\webhook\\webhook-weixin\\src\\state\\stateRemoteClient.ts": "backend\\packages\\core\\synlove-core\\src\\state\\StateRemoteClient.ts"
+  },
+  "退役文件": [
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/AgentReasoning.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/AgentReasoning.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/AgentReasoning.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/PresentationSessionFactory.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/PresentationSessionFactory.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/PresentationSessionFactory.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/PresenterEventBridge.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/PresenterEventBridge.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/PresenterEventBridge.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskDeadlineMonitor.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskDeadlineMonitor.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskDeadlineMonitor.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskEvidence.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskEvidence.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskEvidence.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskFailure.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskFailure.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskFailure.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskMcpServer.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskMcpServer.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskMcpServer.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskNoticeTracker.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskNoticeTracker.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskNoticeTracker.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskProgressCache.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskProgressCache.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskProgressCache.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskReportStore.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportStore.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportStore.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskReportTool.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportTool.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportTool.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskResultCollector.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskResultCollector.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskResultCollector.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskRuntime.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/TaskStore.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskStore.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskStore.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/WorkerServiceTools.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerServiceTools.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerServiceTools.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/agentTasks/WorkerSessionFactory.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerSessionFactory.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerSessionFactory.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/session/weixinSessionHost.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/session/weixinSessionHost.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/session/weixinSessionHost.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/session/sessionFiles.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/session/sessionFiles.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/session/sessionFiles.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/diagnostics/probe.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/diagnostics/probe.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/diagnostics/probe.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/memoryRemoteClient.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/memoryRemoteClient.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/memoryRemoteClient.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/sharedMemory.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/sharedMemory.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/sharedMemory.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/ProfileContext.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/ProfileContext.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/ProfileContext.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/MemoryToolRegistry.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/MemoryToolRegistry.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/MemoryToolRegistry.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/timelineTypes.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/timelineTypes.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/timelineTypes.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/timelineTools.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/timelineTools.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/timelineTools.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/graphTypes.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/graphTypes.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/graphTypes.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/graphTools.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/graphTools.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/graphTools.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/notebook/NotebookClient.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/notebook/NotebookClient.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/notebook/NotebookClient.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/notebook/NotebookTools.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/notebook/NotebookTools.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/notebook/NotebookTools.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/coordination/notifySettings.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/coordination/notifySettings.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/coordination/notifySettings.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/coordination/notifyTools.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/coordination/notifyTools.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/coordination/notifyTools.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/coordination/bridgeSessionTools.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/coordination/bridgeSessionTools.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/coordination/bridgeSessionTools.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/memory/bridgeResultTools.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/bridgeResultTools.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/memory/bridgeResultTools.d.ts",
+    "backend/packages/webhook/webhook-weixin/src/state/stateRemoteClient.ts",
+    "backend/packages/webhook/webhook-weixin/lib/types/state/stateRemoteClient.js",
+    "backend/packages/webhook/webhook-weixin/lib/types/state/stateRemoteClient.d.ts"
+  ],
+  "本机": {
+    "Python复数": {
+      "总数": 766,
+      "跳过": 1
+    },
+    "Python单数": 24,
+    "Node全仓": 207,
+    "最终去冗余Node": 8,
+    "最终去冗余CorePython": 1,
+    "架构违规": 0,
+    "自有TS覆盖": 94,
+    "发布声明": 65
+  },
+  "服务器": {
+    "Python复数": {
+      "总数": 766,
+      "跳过": 1
+    },
+    "Python单数": 24,
+    "Node全仓": 207,
+    "最终去冗余Node": 8,
+    "最终去冗余CorePython": 1,
+    "架构违规": 0,
+    "自有TS覆盖": 94,
+    "发布声明": 65,
+    "宿主闭环重复运行": [
+      {
+        "ok": true,
+        "scope": "isolated_process_smoke",
+        "artifactRoot": "G:\\SynLove-houtai\\repos\\refactor-acceptance-20261213-current\\StackCoreHostAcceptance20261213\\62121e8ae35c4d7886870d85a7178f49",
+        "android": "not_tested",
+        "modelInference": "not_tested",
+        "harnessWeb": "real_cli_root_http_200",
+        "services": {
+          "hub": {
+            "running": true
+          },
+          "modelhub": {
+            "running": true
+          },
+          "harness": {
+            "running": true
+          },
+          "core": {
+            "running": true
+          },
+          "plugins": {
+            "running": true
+          },
+          "channels": {
+            "running": true
+          },
+          "terminal": {
+            "running": true
+          },
+          "proactive": {
+            "running": true
+          },
+          "console": {
+            "running": true
+          },
+          "facts": {
+            "running": true
+          }
+        },
+        "coreReadiness": {
+          "harness": true,
+          "conversation": true
+        },
+        "coreConversation": "real_cli_plugin_healthz",
+        "terminalFactsDependency": {
+          "probeExecuted": true,
+          "factsDownNewCommand": 503,
+          "factsDownPriorIdRecovered": true,
+          "factsRestartProbeExecuted": true
+        },
+        "samples": 4,
+        "observedSeconds": 37.75,
+        "terminalRelayConnected": true,
+        "stopped": {
+          "facts": true,
+          "console": true,
+          "proactive": true,
+          "terminal": true,
+          "channels": true,
+          "plugins": true,
+          "core": true,
+          "harness": true,
+          "modelhub": true,
+          "hub": true
+        },
+        "portsReleased": true
+      },
+      {
+        "ok": true,
+        "scope": "isolated_process_smoke",
+        "artifactRoot": "G:\\SynLove-houtai\\repos\\refactor-acceptance-20261213-current\\StackCoreHostAcceptance20261213\\a10e4eb46ec743eca226f4eb8e5cdc04",
+        "android": "not_tested",
+        "modelInference": "not_tested",
+        "harnessWeb": "real_cli_root_http_200",
+        "services": {
+          "hub": {
+            "running": true
+          },
+          "modelhub": {
+            "running": true
+          },
+          "harness": {
+            "running": true
+          },
+          "core": {
+            "running": true
+          },
+          "plugins": {
+            "running": true
+          },
+          "channels": {
+            "running": true
+          },
+          "terminal": {
+            "running": true
+          },
+          "proactive": {
+            "running": true
+          },
+          "console": {
+            "running": true
+          },
+          "facts": {
+            "running": true
+          }
+        },
+        "coreReadiness": {
+          "harness": true,
+          "conversation": true
+        },
+        "coreConversation": "real_cli_plugin_healthz",
+        "terminalFactsDependency": {
+          "probeExecuted": true,
+          "factsDownNewCommand": 503,
+          "factsDownPriorIdRecovered": true,
+          "factsRestartProbeExecuted": true
+        },
+        "samples": 4,
+        "observedSeconds": 37.41,
+        "terminalRelayConnected": true,
+        "stopped": {
+          "facts": true,
+          "console": true,
+          "proactive": true,
+          "terminal": true,
+          "channels": true,
+          "plugins": true,
+          "core": true,
+          "harness": true,
+          "modelhub": true,
+          "hub": true
+        },
+        "portsReleased": true
+      }
+    ]
+  },
+  "源码净额": {
+    "会话与通用工具TS": {
+      "before": 10542,
+      "after": 10534,
+      "delta": -8
+    },
+    "构建基础设施": {
+      "before": 56,
+      "after": 73,
+      "delta": 17
+    }
+  },
+  "验收基础设施净额": {
+    "StackHostAcceptance.py": 1
+  },
+  "失败与修复": [
+    "新宿主夹具缺服务目录与脱敏参数，显式补齐后4项通过；未放宽生产验证。",
+    "旧目录测试指向退役QQ状态客户端，改为Channels所属真实客户端。",
+    "HTTP拒绝夹具允许网络错误冒充覆盖，加严实际错误断言并关闭连接，最终全仓207通过。",
+    "服务器SSE夹具未读取POST正文触发10053，修复正文消费后766项全量通过。",
+    "多服务重复验收被已配对身份保护拒绝；改每轮UUID状态目录，连续两轮闭环通过。"
+  ],
+  "范围限制": [
+    "实际模型推理、安卓安装/实机GUI/监听未验",
+    "不是完整7+2业务或源版本/数据回滚验收",
+    "最后删除无调用日志函数后只重跑受影响8项Node、1项CorePython和类型检查，其余全量为删除前结果",
+    "生产main未改，服务器只用隔离根"
+  ],
+  "日志": [
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移最终构建.log",
+      "SHA256": "e67bf154748faa0207883b8f1448681e55fd9459d21720472be50bbe8d914de5"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\CoreSessionTask最终类型覆盖.log",
+      "SHA256": "39c5b18092ffa515186c31d4d01d63b6ff6586642412bc8d50bfffd7e0ceae5d"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移Python全量.log",
+      "SHA256": "ba9669dc864614111fdc60d2447be28261034ec345d46c249797bc86c29b7be7"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移Python单数.log",
+      "SHA256": "b929a696280d4a1e73a9b257db2bfbec1df63d477babfac69ac804d21939e492"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移Node最终全仓.log",
+      "SHA256": "56a42e774ba954f292d1a63bcabb496bdf230ff9d73b617161eb12ca07b50902"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core宿主唯一性通过.log",
+      "SHA256": "bec359c516b063d7ddbffe9e78efb2b050f4c0fe5e27a4d47033167408187c3c"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移去冗余最终专项.log",
+      "SHA256": "42701b0f89e625551a727b5db83910e2d3ade5f10c22052ee6d09da6a7fdaeff"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移去冗余Python专项.log",
+      "SHA256": "5483109d6a4fe89c5cb616c09f3cbe1178a0165fba752ced0b224f5ff3788fa3"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移架构.log",
+      "SHA256": "fb3a0e8c0c89d09251e1456d8cd3310a9534ffa758bed5875d68898473d27a00"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移Binary修复.log",
+      "SHA256": "33433c07f322c0e20945fcbb740722b587596e384f30d242ce856bc2e4ebafab"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionPython.log",
+      "SHA256": "089a8512221d5a6f41cd12fcfafdfed7be54bcfdccd551ed6f97a5edacea02c2"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionPythonFinal.log",
+      "SHA256": "a2db04da7458fc2eb2b77bdef3201f9b5bf90328a20ca802b1f25e6f6049b579"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionNode.log",
+      "SHA256": "8d3c08a1f873e6bb8e81643ab0072c53434b7f33f54867ba1f01c785911f0901"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionTypes.log",
+      "SHA256": "625dc190d879b06a640e1d61fc623e7307d6c1e2ab7e2bac446a96b9467cc510"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionSingle.log",
+      "SHA256": "7cc2aa78d02d2daf34c8203a61d7de5c3875f4ff473ccf8d43394387e1c0d86c"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionArchitecture.log",
+      "SHA256": "2e19387b76e67f2986e54cf6b2d1f26279f8fb783cce19e0b648819ae03189f8"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionTrimNode.log",
+      "SHA256": "3ddc918a129afa271e91bbcf7ee0f2ef940c754a549965919b501425e353be73"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionTrimPython.log",
+      "SHA256": "ca4b3dee9b9d5af49ebdb6b2072144c883708701c748546a8d2bc9b31bd65053"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionFinalTypes.log",
+      "SHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionStack.log",
+      "SHA256": "0cd47acb58b8acd8e95b91a1f6195603994d4415ffc6d59d10eda2d59ae64b5e"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionStackFinal1.log",
+      "SHA256": "717bc9f3941ae37f449902b0f7826082668d23fff51e2008f5f1aff0a98b5943"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerCoreSessionStackFinal2.log",
+      "SHA256": "cb5cd395bfd1bcac739e925a4b738887de58fce98a028dffea2b3063ac2f1c6d"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移Node全仓.log",
+      "SHA256": "6dedbab6d6510cf9a4d5f6dbce4e0287013c77b3cc281deb3c616599342cf023"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移Node全仓修复.log",
+      "SHA256": "583be17d6f309edeb53bb7fecbad7bb357376dcc035cfd9a59e345c92ad5755c"
+    },
+    {
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core迁移源码净额.json",
+      "SHA256": "0ef1735b7efd1e9d196489e000350a71a02d471753325c3b2d7a7137f0ee99b8"
+    }
+  ]
+}

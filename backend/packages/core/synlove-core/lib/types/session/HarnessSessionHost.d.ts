@@ -1,24 +1,24 @@
 /**
- * Harness Agent 宿主接口 + 单一所有权实现。
+ * 功能：Core唯一Agent宿主，拥有会话句柄并统一回收。
+ * 注册参数：ctx为Core根上下文，options为预设、工作目录及Models元数据；无平台凭据。
  *
  * 重构设计文档 §8.1：必须选定一种所有权模型，禁止"连接器 handles"与"Harness owner effect"
- * 同时认为自己是最终 owner。此处采用 **gateway 统一持有** 模型：
+ * 同时认为自己是最终 owner。此处采用 **Core统一持有** 模型：
  * - 本类是唯一保存 `AgentHandle` 的地方；
  * - Cordis teardown 只调用本类的 `dispose_agents()` 一次；
  * - `dispose` 在 stop / 插件卸载 / 重复 stop / 创建中止四种情况下都幂等。
  *
  * 同时 §8.2 要求：preset / agent-loop / sessionPersistence 缺失必须在**连接器启动时**失败，
  * 而不是第一条消息到达时才失败（由 `assert_capabilities()` 完成）。
- * @module dsh-webhook-weixin/session-host
+ * @module synlove-core/session-host
  */
-import { type FileHandle } from 'node:fs/promises';
 import type { Context } from '@deepseek-ai/cordis';
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { SessionId } from '@deepseek-ai/dsh-session';
 import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment';
 import { TaskRuntime } from '../agentTasks/TaskRuntime.ts';
 /** 附件保存能力（由 harness attachments 服务提供）。 */
-export interface WeixinAttachmentStore {
+export interface AttachmentStore {
     saveImage(input: {
         data: Uint8Array;
         mediaType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
@@ -30,7 +30,7 @@ export interface WeixinAttachmentStore {
     }): Promise<FileAttachmentRef>;
 }
 /** 宿主必须提供的能力。 */
-export interface WeixinSessionHost {
+export interface SessionHost {
     readonly tasks?: TaskRuntime;
     get_agent(session_id: SessionId): Agent | undefined;
     create_agent(session_id: SessionId): Promise<Agent>;
@@ -50,7 +50,7 @@ export interface HarnessSessionHostOptions {
     readonly reasoning_effort?: string;
 }
 /** 唯一的 Agent 所有权实现。 */
-export declare class HarnessSessionHost implements WeixinSessionHost {
+export declare class HarnessSessionHost implements SessionHost {
     private readonly ctx;
     private readonly options;
     private static readonly instances;
@@ -111,6 +111,3 @@ export declare class HarnessSessionHost implements WeixinSessionHost {
     /** 卸载后禁止再创建。 */
     private assert_not_disposed;
 }
-/** 可选的调试日志写入器；仅在设置 DSH_WEIXIN_DEBUG_LOG 时生效。 */
-export declare function trace_to_file(line: string): Promise<void>;
-export type { FileHandle };

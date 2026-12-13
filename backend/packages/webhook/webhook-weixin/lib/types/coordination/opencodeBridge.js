@@ -1,5 +1,5 @@
 import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.js';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 const DEFAULT_MODEL_CHAIN = [
     'opencode-go/deepseek-v4.1-flash',
     'dahuangfen/gpt-5.6-sol',

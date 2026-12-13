@@ -16,3 +16,7 @@ export function apply(ctx: Context, config: { root: string }): void {
     return () => runtime.close_runtime()
   })
 }
+
+// 通用会话及任务的公开入口只有Core持有，平台适配器直接复用对应模块。
+export * from './session/HarnessSessionHost.ts'
+export * from './agentTasks/TaskRuntime.ts'

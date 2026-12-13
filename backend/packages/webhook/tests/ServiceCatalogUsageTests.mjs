@@ -6,9 +6,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
 const files = [
-  '../webhook-weixin/src/memory/memoryRemoteClient.ts',
-  '../webhook-weixin/src/state/stateRemoteClient.ts',
-  '../webhook-qq/src/QqStateRemoteClient.ts',
+  '../../core/synlove-core/src/memory/memoryRemoteClient.ts',
+  '../../core/synlove-core/src/state/StateRemoteClient.ts',
+  '../../../../channels/connectors/qq/QqStateRemoteClient.ts',
 ]
 for (const file of files) {
   const source = await readFile(new URL(file, import.meta.url), 'utf8')

@@ -1,5 +1,5 @@
 import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.js';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 export function parse_codex_command(text) {
     const trimmed = text.trim();
     if (!trimmed.toLowerCase().startsWith('/codex')) return undefined;

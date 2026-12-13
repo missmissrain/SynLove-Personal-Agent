@@ -3,7 +3,7 @@ import { join, resolve, sep } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { createUserMessage } from '@deepseek-ai/dsh-llm';
 import * as McpClient from '@deepseek-ai/dsh-mcp-client';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../diagnostics/Probe.js';
 import { TaskStore } from './TaskStore.js';
 import { TaskMcpServer } from './TaskMcpServer.js';
 import { WorkerSessionFactory } from './WorkerSessionFactory.js';
@@ -14,7 +14,7 @@ import { PresenterEventBridge } from './PresenterEventBridge.js';
 import { TaskReportStore } from './TaskReportStore.js';
 import { TaskProgressCache } from './TaskProgressCache.js';
 import { AgentReasoning } from './AgentReasoning.js';
-import { delete_session_artifacts, sessions_root } from '../session/sessionFiles.js';
+import { delete_session_artifacts, sessions_root } from '../session/SessionFiles.js';
 function reply_text(event) {
     if (event?.type !== 'assistant/message') return '';
     const content = event.data?.message?.content;
@@ -113,18 +113,22 @@ export class TaskRuntime {
     }
     static for_host(ctx, options) {
         if (typeof ctx.effect !== 'function') return undefined;
-        const root = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd();
+        if (typeof options?.workspace_path !== 'string' || !options.workspace_path.trim()) throw new Error('Core任务运行器缺少工作目录');
+        const root = resolve(options.workspace_path);
         const path = join(root, 'config', 'agentTaskConfig.json');
         if (!existsSync(path)) return undefined;
         const config = JSON.parse(readFileSync(path, 'utf8'));
         if (!config.enabled) return undefined;
-        const key = ctx.root ?? ctx.agents;
+        const key = ctx.root ?? ctx;
         let runtime = this.instances.get(key);
         if (!runtime) {
             runtime = new TaskRuntime(ctx, root, config);
             this.instances.set(key, runtime);
             const current = runtime;
-            (ctx.root ?? ctx).effect(()=>()=>current.close_runtime());
+            (ctx.root ?? ctx).effect(()=>async ()=>{
+                    await current.close_runtime();
+                    if (this.instances.get(key) === current) this.instances.delete(key);
+                });
         }
         return runtime;
     }

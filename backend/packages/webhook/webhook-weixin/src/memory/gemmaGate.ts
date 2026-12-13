@@ -12,7 +12,7 @@
  * @module dsh-webhook-weixin/gemma-gate
  */
 
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 import { wait_for_free_vram } from './gpuMonitor.ts'
 
 /** 闸门选项。 */

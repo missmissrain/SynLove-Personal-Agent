@@ -1,4 +1,4 @@
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 import { ServiceRpcClient } from '../../../../../../../kernel/transport/ServiceRpcClient.js';
 import { service_config } from '../../../../../../../kernel/registry/ServiceCatalog.js';
 const DEFAULT_CLOUD_MODEL = 'volcengine/doubao-seed-2-0-pro-260215';

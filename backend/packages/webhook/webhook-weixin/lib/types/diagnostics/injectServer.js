@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { probe } from './probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 const MAX_BODY_BYTES = 64 * 1024;
 export function start_inject_server(options) {
     const server = createServer((request, response)=>{

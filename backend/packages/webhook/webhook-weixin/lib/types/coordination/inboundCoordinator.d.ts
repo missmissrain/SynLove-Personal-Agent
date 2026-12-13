@@ -14,13 +14,13 @@
  * @module dsh-webhook-weixin/inbound-coordinator
  */
 import type { Agent } from '@deepseek-ai/dsh-agent';
-import type { WeixinAttachmentStore, WeixinSessionHost } from '../session/weixinSessionHost.ts';
+import type { AttachmentStore, SessionHost } from '../../../../../core/synlove-core/lib/types/session/HarnessSessionHost.ts';
 import type { NormalizedWeixinMessage } from '../message/messageNormalizer.ts';
 import type { TurnContextStore } from '../state/turnContextStore.ts';
 import type { CodexCommand } from './codexBridge.ts';
 import type { OpencodeCommand } from './opencodeBridge.ts';
 import type { ControlCommand } from '../types/domain.ts';
-import type { TimelineEntry } from '../memory/timelineTypes.ts';
+import type { TimelineEntry } from '../../../../../core/synlove-core/lib/types/memory/timelineTypes.ts';
 /**
  * 把同一合并窗口里的若干条消息并成"一条"。
  *
@@ -51,8 +51,8 @@ export interface InboundCoordinatorOptions {
      * 真实连接器仍会注入正式实例，省略时协调器不执行依赖它的附加操作。
      */
     readonly turn_context?: TurnContextStore;
-    readonly host: WeixinSessionHost;
-    readonly attachments?: WeixinAttachmentStore;
+    readonly host: SessionHost;
+    readonly attachments?: AttachmentStore;
     readonly enqueue_outbound: EnqueueOutbound;
     /** Agent 就绪回调（用于绑定 assistant-stream 监听）。 */
     readonly on_agent_ready?: (agent: Agent) => void;

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 微信连接器：把传输层、入站协调器、出站协调器与生命周期装配到一起。
  *
  * 重构后的职责边界（设计文档 §3.1）：
@@ -23,14 +23,14 @@ import type { SessionId } from '@deepseek-ai/dsh-session'
 import { ObservationRecorder } from '@deepseek-ai/dsh-llm'
 import { IlinkClient } from '../api/ilinkClient.ts'
 import type { IlinkClientOptions } from '../../../../../../kernel/channels/WeixinProtocol.ts'
-import { probe, probe_timer } from '../diagnostics/probe.ts'
+import { probe, probe_timer } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 import { start_inject_server } from '../diagnostics/injectServer.ts'
 import {
   delete_session_artifacts,
   session_dir_path,
   session_log_stats,
   sessions_root,
-} from '../session/sessionFiles.ts'
+} from '../../../../core/synlove-core/src/session/SessionFiles.ts'
 import { ConsumerLease, preflight_openclaw_isolation } from '../lifecycle/consumerLease.ts'
 import { CodexBridge, parse_codex_command } from '../coordination/codexBridge.ts'
 import { CodexWatcher } from '../coordination/codexWatcher.ts'
@@ -39,10 +39,10 @@ import { OpencodeWatcher } from '../coordination/opencodeWatcher.ts'
 import { InboundCoordinator } from '../coordination/inboundCoordinator.ts'
 import { OutboundCoordinator } from '../coordination/outboundCoordinator.ts'
 import { ReplyAggregator } from '../reply/replyAggregator.ts'
-import { HarnessSessionHost, type WeixinAttachmentStore } from '../session/weixinSessionHost.ts'
-import { MemoryRemoteClient } from '../memory/memoryRemoteClient.ts'
+import { HarnessSessionHost, type AttachmentStore } from '../../../../core/synlove-core/src/session/HarnessSessionHost.ts'
+import { MemoryRemoteClient } from '../../../../core/synlove-core/src/memory/memoryRemoteClient.ts'
 import { create_gemma_gate, type GemmaGate } from '../memory/gemmaGate.ts'
-import { create_notify_settings, type NotifySettings } from '../coordination/notifySettings.ts'
+import { create_notify_settings, type NotifySettings } from '../../../../core/synlove-core/src/notifications/NotifySettings.ts'
 import {
   ModelHealth,
   classify_llm_failure,
@@ -55,11 +55,11 @@ import {
 import { create_memory_model, type MemoryEngine, type MemoryModel } from '../memory/memoryModel.ts'
 import { ServiceRpcClient } from '../../../../../../kernel/transport/ServiceRpcClient.ts'
 import { service_config } from '../../../../../../kernel/registry/ServiceCatalog.ts'
-import { get_shared_memory } from '../memory/sharedMemory.ts'
-import type { TimelineAttachment, TimelineEntry } from '../memory/timelineTypes.ts'
+import { get_shared_memory } from '../../../../core/synlove-core/src/memory/sharedMemory.ts'
+import type { TimelineAttachment, TimelineEntry } from '../../../../core/synlove-core/src/memory/timelineTypes.ts'
 import type { NormalizedMedia, NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
 import { INFLIGHT_TURN_PREFIX } from '../state/statePort.ts'
-import { StateRemoteClient } from '../state/stateRemoteClient.ts'
+import { StateRemoteClient } from '../../../../core/synlove-core/src/state/StateRemoteClient.ts'
 import { TurnContextStore } from '../state/turnContextStore.ts'
 import { WeixinIngress } from '../transport/weixinIngress.ts'
 
@@ -355,7 +355,7 @@ export class WeixinConnector {
         return retryable !== false
       },
     })
-    const attachments = ctx.get('attachments') as WeixinAttachmentStore | undefined
+    const attachments = ctx.get('attachments') as AttachmentStore | undefined
     // Codex 远程桥：`/codex ...` 由它处理，输出通过同一 outbox 主动推回微信。
     this.codex_bridge = new CodexBridge(
       this.store,
@@ -854,7 +854,7 @@ export class WeixinConnector {
    */
   private async record_media_to_timeline(
     message: { delivery_id: string, received_at: number, media: readonly NormalizedMedia[] },
-    attachments: WeixinAttachmentStore | undefined,
+    attachments: AttachmentStore | undefined,
   ): Promise<void> {
     if (this.timeline === undefined || attachments === undefined) return
     const images = message.media.filter(item => item.kind === 'image' && item.data !== undefined)

@@ -29,7 +29,7 @@ export declare class TaskRuntime {
     worker_setup?: (ctx: any, task: any) => void;
     /** ctx 为宿主，root 为生产路径，config 为已读取本机参数；tests 可注入 factory。 */
     constructor(ctx: any, root: string, config: any, factory?: any);
-    /** ctx.root 为共享身份；配置关闭或纯测试未配置时保持原链路。 */
+    /** ctx为Core作用域，options.workspace_path为所属工程根；不读取微信环境或猜测其他工程。 */
     static for_host(ctx: any, options: any): TaskRuntime | undefined;
     /** session 为主会话ID；通道回调判断是否为自动结果处理轮次。 */
     is_presenting(session: string): boolean;

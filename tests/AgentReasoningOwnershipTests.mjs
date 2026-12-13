@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { AgentReasoning } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/AgentReasoning.js'
+import { AgentReasoning } from '../backend/packages/core/synlove-core/lib/types/agentTasks/AgentReasoning.js'
 
 test('角色思考强度从 Core HTTP 读取并按角色分离', async t => {
   const server = createServer((req, res) => {

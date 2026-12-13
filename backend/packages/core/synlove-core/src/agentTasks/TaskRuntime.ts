@@ -7,7 +7,7 @@ import { join, resolve, sep } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import * as McpClient from '@deepseek-ai/dsh-mcp-client'
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../diagnostics/Probe.ts'
 import { TaskStore } from './TaskStore.ts'
 import { TaskMcpServer } from './TaskMcpServer.ts'
 import { WorkerSessionFactory } from './WorkerSessionFactory.ts'
@@ -18,7 +18,7 @@ import { PresenterEventBridge } from './PresenterEventBridge.ts'
 import { TaskReportStore } from './TaskReportStore.ts'
 import { TaskProgressCache } from './TaskProgressCache.ts'
 import { AgentReasoning } from './AgentReasoning.ts'
-import { delete_session_artifacts, sessions_root } from '../session/sessionFiles.ts'
+import { delete_session_artifacts, sessions_root } from '../session/SessionFiles.ts'
 
 /**
  * event 为会话事件；把执行内核一次助手回复整理成可读文本。
@@ -111,21 +111,26 @@ export class TaskRuntime {
     }, 2000)
     this.timer.unref?.()
   }
-  /** ctx.root 为共享身份；配置关闭或纯测试未配置时保持原链路。 */
+  /** ctx为Core作用域，options.workspace_path为所属工程根；不读取微信环境或猜测其他工程。 */
   static for_host(ctx: any, options: any): TaskRuntime | undefined {
     if (typeof ctx.effect !== 'function') return undefined
-    const root = process.env.DSH_WEIXIN_WORKSPACE ?? process.cwd()
+    if (typeof options?.workspace_path !== 'string' || !options.workspace_path.trim())
+      throw new Error('Core任务运行器缺少工作目录')
+    const root = resolve(options.workspace_path)
     const path = join(root, 'config', 'agentTaskConfig.json')
     if (!existsSync(path)) return undefined
     const config = JSON.parse(readFileSync(path, 'utf8'))
     if (!config.enabled) return undefined
-    const key = ctx.root ?? ctx.agents
+    const key = ctx.root ?? ctx
     let runtime = this.instances.get(key)
     if (!runtime) {
       runtime = new TaskRuntime(ctx, root, config)
       this.instances.set(key, runtime)
       const current = runtime
-      ;(ctx.root ?? ctx).effect(() => () => current.close_runtime())
+      ;(ctx.root ?? ctx).effect(() => async () => {
+        await current.close_runtime()
+        if (this.instances.get(key) === current) this.instances.delete(key)
+      })
     }
     return runtime
   }

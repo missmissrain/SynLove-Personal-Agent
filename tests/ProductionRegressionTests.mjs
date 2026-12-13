@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { HarnessSessionHost } from '../backend/packages/webhook/webhook-weixin/lib/types/session/weixinSessionHost.js'
+import { HarnessSessionHost } from '../backend/packages/core/synlove-core/lib/types/session/HarnessSessionHost.js'
 import { QqGateway } from '../channels/connectors/qq/QqGateway.ts'
 
 /** error 为恢复错误；提供与宿主一致的假接口并记录创建次数。 */

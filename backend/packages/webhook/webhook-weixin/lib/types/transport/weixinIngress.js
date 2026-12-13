@@ -1,4 +1,4 @@
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 import { MessageNormalizer } from '../message/messageNormalizer.js';
 export class WeixinIngress {
     normalizer = new MessageNormalizer();

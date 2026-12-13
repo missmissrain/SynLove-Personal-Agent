@@ -8,7 +8,7 @@ import { ServiceRpcClient } from '../../../../../../kernel/transport/ServiceRpcC
 import { service_config } from '../../../../../../kernel/registry/ServiceCatalog.ts'
 
 type Json = Record<string, unknown>
-import type { DeliveryRecord, OutboxRecord } from '../types/domain.ts'
+import type { DeliveryRecord, OutboxRecord } from '../../../../webhook/webhook-weixin/src/types/domain.ts'
 
 /** 微信状态远程客户端。 */
 export class StateRemoteClient {

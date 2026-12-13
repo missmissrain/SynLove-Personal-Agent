@@ -1,5 +1,5 @@
 import { defineTool } from '@deepseek-ai/dsh-tools';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../diagnostics/Probe.js';
 const MAX_CHARS = 6_000;
 function clip(text) {
     return text.length <= MAX_CHARS ? text : `${text.slice(0, MAX_CHARS)}\n…（已截断，还有更多条，可再查）`;

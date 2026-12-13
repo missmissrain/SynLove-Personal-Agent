@@ -10,7 +10,7 @@
 
 import type { IlinkClient } from '../api/ilinkClient.ts'
 import type { IlinkMessage } from '../../../../../../kernel/channels/WeixinProtocol.ts'
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 import { MessageNormalizer, type NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
 
 /** 传输层健康状态回调。 */

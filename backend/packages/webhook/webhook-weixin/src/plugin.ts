@@ -2,7 +2,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import { probe } from './diagnostics/probe.ts'
+import { probe } from '../../../core/synlove-core/src/diagnostics/Probe.ts'
 import { install_weixin_connector } from './runtime/weixinConnector.ts'
 
 /** Cordis function-plugin 名称。 */

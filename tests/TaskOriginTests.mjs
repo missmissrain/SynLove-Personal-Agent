@@ -30,8 +30,8 @@ function make_fixture(sources) {
 }
 
 for (const path of [
-  '../backend/packages/webhook/webhook-weixin/src/agentTasks/TaskRuntime.ts',
-  '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js',
+  '../backend/packages/core/synlove-core/src/agentTasks/TaskRuntime.ts',
+  '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskRuntime.js',
 ]) {
   const method = load_method(path)
   test(`${path}: 实际QQ和微信插件消息保留可信来源`, () => {

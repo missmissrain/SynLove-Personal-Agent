@@ -8,7 +8,7 @@
  * @module dsh-webhook-weixin/turn-context
  */
 
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 import type { StatePort } from './statePort.ts'
 
 /** 一次 turn 的回复上下文。 */

@@ -8,3 +8,5 @@ export declare const inject: string[];
 export declare function apply(ctx: Context, config: {
     root: string;
 }): void;
+export * from './session/HarnessSessionHost.ts';
+export * from './agentTasks/TaskRuntime.ts';

@@ -1,5 +1,4 @@
-import { appendFile } from 'node:fs/promises';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../diagnostics/Probe.js';
 import { TaskRuntime } from '../agentTasks/TaskRuntime.js';
 export class HarnessSessionHost {
     ctx;
@@ -231,11 +230,4 @@ export class HarnessSessionHost {
 function is_session_already_exists(error) {
     const message = error instanceof Error ? error.message : String(error);
     return /already exists|duplicate|EEXIST|session_exists/i.test(message);
-}
-export async function trace_to_file(line) {
-    const path = process.env.DSH_WEIXIN_DEBUG_LOG;
-    if (!path) return;
-    try {
-        await appendFile(path, `${new Date().toISOString()} [weixin] ${line}\n`, 'utf8');
-    } catch  {}
 }

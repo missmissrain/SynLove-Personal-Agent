@@ -8,10 +8,10 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { TaskStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskStore.js'
-import { TaskRuntime } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskRuntime.js'
-import { TaskEvidence } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskEvidence.js'
-import { TaskResultCollector } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskResultCollector.js'
+import { TaskStore } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskStore.js'
+import { TaskRuntime } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskRuntime.js'
+import { TaskEvidence } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskEvidence.js'
+import { TaskResultCollector } from '../backend/packages/core/synlove-core/lib/types/agentTasks/TaskResultCollector.js'
 
 test('数据库时限跨重开保留，worker字段不受迁移影响', () => {
   const root=mkdtempSync(join(tmpdir(),'synlove-recovery-')),path=join(root,'tasks.sqlite')

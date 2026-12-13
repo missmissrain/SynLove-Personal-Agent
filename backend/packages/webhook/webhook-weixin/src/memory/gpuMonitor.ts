@@ -13,7 +13,7 @@
 
 import { ServiceRpcClient } from '../../../../../../kernel/transport/ServiceRpcClient.ts'
 import { service_config } from '../../../../../../kernel/registry/ServiceCatalog.ts'
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 
 /** 显存快照。 */
 export interface GpuMemory {

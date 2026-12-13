@@ -1,7 +1,7 @@
 import { NodeProcessManager } from '../../../../../../../kernel/process/NodeProcessManager.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 const DEFAULT_STALE_MS = 90_000;
 const DEFAULT_HEARTBEAT_MS = 30_000;
 export class ConsumerLease {

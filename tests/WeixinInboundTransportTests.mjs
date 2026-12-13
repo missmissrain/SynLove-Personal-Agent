@@ -20,7 +20,8 @@ class WeixinInboundTransportFixture {
         res.writeHead(200, { 'Content-Type': 'application/json' })
         return res.end('{"ok":true}')
       }
-      res.writeHead(status, { 'Content-Type': 'application/json', Location: '/redirected' })
+      // 每轮夹具立即拆除监听，禁止客户端池保留可被下一轮随机端口误复用的连接。
+      res.writeHead(status, { 'Content-Type': 'application/json', Location: '/redirected', Connection: 'close' })
       res.end(JSON.stringify({ ok: status === 200 }))
     })
     this.server.listen(0, '127.0.0.1')
@@ -74,7 +75,9 @@ test('网关拒绝或跳转不标成功，不跳往其他路径', async () => {
     const fixture = new WeixinInboundTransportFixture()
     await fixture.start_server(status)
     try {
-      await assert.rejects(fixture.inject_message())
+      await assert.rejects(fixture.inject_message(), error => status === 401
+        ? /HTTP 401/.test(error.message)
+        : /redirect/i.test(String(error.cause?.message)), '必须收到真实HTTP拒绝，网络失败不能冒充覆盖')
       assert.deepEqual(fixture.states, ['routing'])
       assert.equal(fixture.received.length, 1)
     } finally { await fixture.close_server() }

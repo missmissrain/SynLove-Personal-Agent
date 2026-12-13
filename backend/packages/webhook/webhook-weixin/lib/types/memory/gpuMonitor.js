@@ -1,6 +1,6 @@
 import { ServiceRpcClient } from '../../../../../../../kernel/transport/ServiceRpcClient.js';
 import { service_config } from '../../../../../../../kernel/registry/ServiceCatalog.js';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 export async function gpu_memory() {
     try {
         const rpc = new ServiceRpcClient({

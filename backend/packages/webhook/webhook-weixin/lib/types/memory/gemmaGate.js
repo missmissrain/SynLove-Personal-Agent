@@ -1,4 +1,4 @@
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 import { wait_for_free_vram } from './gpuMonitor.js';
 export function create_gemma_gate(options) {
     const concurrency = Math.max(1, options?.concurrency ?? 1);

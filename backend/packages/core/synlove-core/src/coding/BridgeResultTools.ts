@@ -12,7 +12,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../diagnostics/Probe.ts'
 
 /** 单次返回给模型的最大字符数。 */
 const MAX_CHARS = 6_000

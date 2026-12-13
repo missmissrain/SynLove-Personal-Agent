@@ -1,4 +1,4 @@
-import { probe, probe_timer } from '../diagnostics/probe.js';
+import { probe, probe_timer } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 import { createHash } from 'node:crypto';
 import { ObservationRecorder } from '@deepseek-ai/dsh-llm';
 const MAX_TEXT_CHARS = Number(process.env.DSH_WEIXIN_MAX_TEXT_CHARS ?? '1000');

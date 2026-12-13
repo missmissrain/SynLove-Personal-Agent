@@ -33,9 +33,9 @@ test('Core源码及产物与Channels原生模块均消费目录注入', async ()
       }
     }
     for (const [folder, ext] of [['src', 'ts'], ['lib/types', 'js']]) {
-      const root = '../backend/packages/webhook/'
-      const { MemoryRemoteClient } = await import(`${root}webhook-weixin/${folder}/memory/memoryRemoteClient.${ext}`)
-      const { StateRemoteClient } = await import(`${root}webhook-weixin/${folder}/state/stateRemoteClient.${ext}`)
+      const root = '../backend/packages/core/synlove-core/'
+      const { MemoryRemoteClient } = await import(`${root}${folder}/memory/memoryRemoteClient.${ext}`)
+      const { StateRemoteClient } = await import(`${root}${folder}/state/StateRemoteClient.${ext}`)
       const { QqStateRemoteClient } = await import('../channels/connectors/qq/QqStateRemoteClient.ts')
       assert.deepEqual(await new MemoryRemoteClient().list_days(), [])
       assert.equal(await new StateRemoteClient().get_cursor(), '隔离游标')

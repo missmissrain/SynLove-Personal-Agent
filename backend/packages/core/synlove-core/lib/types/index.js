@@ -18,3 +18,5 @@ export function apply(ctx, config) {
         return ()=>runtime.close_runtime();
     });
 }
+export * from './session/HarnessSessionHost.js';
+export * from './agentTasks/TaskRuntime.js';

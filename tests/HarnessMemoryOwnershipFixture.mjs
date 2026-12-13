@@ -21,9 +21,9 @@ process.env.DSH_MEMORY_ENGINE = 'gemma'
 process.env.DSH_MEMORY_BACKUP_MODEL = ''
 process.env.DSH_WEIXIN_PROBE_LOG = join(home, 'probe.jsonl')
 process.env.SYNLOVE_MEMORY_TIMELINE_MODE = 'local' // 历史环境变量也不能恢复本地仓储。
-const { MemoryRemoteClient } = await import(`../backend/packages/webhook/webhook-weixin/${branch}/memory/memoryRemoteClient.${suffix}`)
+const { MemoryRemoteClient } = await import(`../backend/packages/core/synlove-core/${branch}/memory/memoryRemoteClient.${suffix}`)
 const { WeixinConnector } = await import(`../backend/packages/webhook/webhook-weixin/${branch}/runtime/weixinConnector.${suffix}`)
-const { get_shared_memory, set_shared_memory } = await import(`../backend/packages/webhook/webhook-weixin/${branch}/memory/sharedMemory.${suffix}`)
+const { get_shared_memory, set_shared_memory } = await import(`../backend/packages/core/synlove-core/${branch}/memory/sharedMemory.${suffix}`)
 const { ChannelConnectorClient } = await import('../kernel/transport/ChannelConnectorClient.ts')
 const meta = await new ChannelConnectorClient(channel_base).bootstrap()
 assert.equal(meta.service, 'channels')

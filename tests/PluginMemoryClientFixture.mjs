@@ -15,7 +15,7 @@ globalThis.fetch = (url, options) => {
   return real_fetch(url, options)
 }
 const { MemoryRemoteClient } = await import(
-  `../backend/packages/webhook/webhook-weixin/${branch}/memory/memoryRemoteClient.${suffix}`)
+  `../backend/packages/core/synlove-core/${branch}/memory/memoryRemoteClient.${suffix}`)
 const client = new MemoryRemoteClient()
 const days = await client.list_days()
 if (kind === 'pagination') {

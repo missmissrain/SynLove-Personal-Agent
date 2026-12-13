@@ -454,7 +454,7 @@ class FactsChannelTests(unittest.TestCase):
         self.service.channel_facts["connections"] = ChannelConnections(
             self.root, lambda: None, lambda pid: False, repository=repo)
         code = """
-            import {StateRemoteClient} from './backend/packages/webhook/webhook-weixin/lib/types/state/stateRemoteClient.js'
+            import {StateRemoteClient} from './backend/packages/core/synlove-core/lib/types/state/StateRemoteClient.js'
             const client = new StateRemoteClient({base_url: process.argv[1]})
             await client.set_cursor('fixture-cursor')
             if (await client.get_cursor() !== 'fixture-cursor') process.exitCode = 1

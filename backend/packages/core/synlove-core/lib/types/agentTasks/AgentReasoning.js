@@ -1,6 +1,6 @@
 import { ServiceRpcClient } from '../../../../../../../kernel/transport/ServiceRpcClient.js';
 import { service_config } from '../../../../../../../kernel/registry/ServiceCatalog.js';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../diagnostics/Probe.js';
 export class AgentReasoning {
     role;
     notice = '';

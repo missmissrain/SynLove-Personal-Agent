@@ -1,7 +1,7 @@
 /** 功能：验证Harness远程记忆客户端的失败传播、重复写保护与分页协议，不创建本地记忆仓储。 */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { MemoryRemoteClient } from '../backend/packages/webhook/webhook-weixin/lib/types/memory/memoryRemoteClient.js'
+import { MemoryRemoteClient } from '../backend/packages/core/synlove-core/lib/types/memory/memoryRemoteClient.js'
 
 test('远程图谱查询支持别名、关系方向、深度及环，单次查询使用同一快照', async () => {
   const graph = new MemoryRemoteClient({ base_url: 'http://memory.fixture/v1', api_key: 'fixture' })

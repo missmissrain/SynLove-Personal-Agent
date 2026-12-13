@@ -11,7 +11,7 @@
 import type { StatePort } from '../state/statePort.ts';
 import type { TurnContextStore } from '../state/turnContextStore.ts';
 import type { OutboxRecord } from '../types/domain.ts';
-import type { TimelineEntry } from '../memory/timelineTypes.ts';
+import type { TimelineEntry } from '../../../../../core/synlove-core/lib/types/memory/timelineTypes.ts';
 /** 发送函数：由连接器注入（真实 iLink 或测试替身）。 */
 export type OutboxSender = (input: {
     user_id: string;

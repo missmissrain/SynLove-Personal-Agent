@@ -13,7 +13,7 @@
 import { NodeProcessManager } from '../../../../../../kernel/process/NodeProcessManager.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { probe } from '../diagnostics/probe.ts'
+import { probe } from '../../../../core/synlove-core/src/diagnostics/Probe.ts'
 import type { StatePort } from '../state/statePort.ts'
 
 /** lease 判定为过期的时间（毫秒）；超时未续租即可被抢占。 */

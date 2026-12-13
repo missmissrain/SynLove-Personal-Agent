@@ -11,10 +11,12 @@ class BinaryHttpClientTests(unittest.TestCase):
 
     def test_open_response_preserves_stream_interface(self):
         """无参数；上游 SSE 类响应可由调用方逐块读取并用上下文关闭。"""
+        received = []
         class Handler(BaseHTTPRequestHandler):
             """隔离测试 HTTP 处理器。"""
             def do_POST(self):
-                """无参数；返回固定的流式正文。"""
+                """无参数；先完整接收POST正文，避免Windows关闭未读套接字时重置响应。"""
+                received.append(self.rfile.read(int(self.headers.get("Content-Length", "0"))))
                 body = b"data: one\n\ndata: two\n\n"
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
@@ -37,6 +39,7 @@ class BinaryHttpClientTests(unittest.TestCase):
                 self.assertEqual(response.headers.get_content_type(), "text/event-stream")
                 self.assertEqual(response.read1(8), b"data: on")
                 self.assertIn(b"data: two", response.read())
+            self.assertEqual(received, [b"{}"])
         finally:
             server.shutdown()
             server.server_close()

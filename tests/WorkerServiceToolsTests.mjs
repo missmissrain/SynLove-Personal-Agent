@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { WorkerServiceTools } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/WorkerServiceTools.js'
+import { WorkerServiceTools } from '../backend/packages/core/synlove-core/lib/types/agentTasks/WorkerServiceTools.js'
 
 test('独立终端仓库的桥接配置决定子Agent MCP入口，无需旧远控文件', () => {
   const root = mkdtempSync(join(tmpdir(), 'SynLoveWorkerBridge-'))

@@ -1,5 +1,5 @@
 import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.js';
-import { probe } from '../diagnostics/probe.js';
+import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 export class OpencodeWatcher {
     store;
     push;
