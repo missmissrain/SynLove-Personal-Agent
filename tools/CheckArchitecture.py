@@ -48,7 +48,8 @@ class ArchitectureCheck:
         found = []
         for path in self.files():
             rel = path.relative_to(self.root).as_posix()
-            if rel.startswith("tests/"):
+            # 各模块可拥有独立tests层；仅排除完整目录段，测试前缀的生产模块仍检查。
+            if "tests" in path.relative_to(self.root).parts[:-1]:
                 continue
             try:
                 tree = ast.parse(path.read_text(encoding="utf-8-sig"), filename=rel)

@@ -1,0 +1,31 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "范围": "架构检查器正确排除模块内的tests层，不改变生产服务和设备行为",
+  "问题": "对backend-service单独扫描时，businessRuntime/tests内的隔离SQLite/进程夹具被误报为生产违规。原检查器仅排除根tests目录。",
+  "修改": "按完整目录段识别tests；不排除同级生产文件或testsSupport等相似目录。",
+  "本机": {
+    "架构专项": {"总数": 12, "失败": 0, "结果": "通过"},
+    "生产架构违规": {"personal-agent": 0, "backend-service": 0, "terminal-pc": 0}
+  },
+  "服务器隔离目录": {
+    "根": "G:/SynLove-houtai/repos/refactor-acceptance-20261213-current",
+    "候选文件数": 3898,
+    "变化文件数": 2,
+    "摘要差异": 0,
+    "备份": "BatchCandidateBackup20261213-0831V16",
+    "架构专项": {"总数": 12, "失败": 0, "结果": "通过"},
+    "生产架构违规": {"personal-agent": 0, "backend-service": 0, "terminal-pc": 0}
+  },
+  "复跑命令": [
+    "python -m unittest discover -s tests -p ArchitectureCheckTests.py",
+    "python tools/CheckArchitecture.py --root <personal-agent>",
+    "python tools/CheckArchitecture.py --root <backend-service>",
+    "python tools/CheckArchitecture.py --root <terminal-pc>"
+  ],
+  "边界": [
+    "本批仅验证架构检查器；此前773项全量与207项Node结果仍按原批次证据引用。",
+    "手机实机R04仍未完成：本机ADB无设备，现役终端管理口报告sonyXperia5III与androidGateway离线。",
+    "候选APK67/2.2.29的SHA256与已验收记录一致：0e0aa82e3f0c2fb1573c61aef6d96f07ce51dabb93c323a6dfa3bc05db265d63。"
+  ]
+}

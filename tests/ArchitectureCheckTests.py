@@ -16,6 +16,22 @@ from tools.CheckArchitecture import ArchitectureCheck
 class ArchitectureCheckTests(unittest.TestCase):
     """违规必须被发现，内核目录必须放行。"""
 
+    def test_nested_tests_are_excluded_without_hiding_production_imports(self):
+        """无参数；嵌套tests为测试层，兄弟生产源码及相似目录名仍必须命中。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ('businessRuntime/tests/Fixture.py', 'businessRuntime/Worker.py',
+                         'businessRuntime/testsSupport/Worker.py'):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('import sqlite3\nimport subprocess\n', encoding='utf-8')
+            self.assertEqual(ArchitectureCheck(root).violations(), [
+                ('businessRuntime/Worker.py', 'sqlite3', ['kernel/storage']),
+                ('businessRuntime/Worker.py', 'subprocess', ['kernel/process']),
+                ('businessRuntime/testsSupport/Worker.py', 'sqlite3', ['kernel/storage']),
+                ('businessRuntime/testsSupport/Worker.py', 'subprocess', ['kernel/process']),
+            ])
+
     def test_terminal_runtime_source_is_checked_but_operational_data_is_skipped(self):
         """无参数；公共运行时源码须检查，运行数据目录仍不作为源码扫描。"""
         with tempfile.TemporaryDirectory() as folder:
