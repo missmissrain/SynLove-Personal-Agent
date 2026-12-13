@@ -22,8 +22,10 @@ class CoreReadiness:
             raise ValueError("Core网页或会话入口未登记")
         result = {"harness": False, "conversation": False}
         try:
-            status, _ = JsonHttpClient(timeout=1.2).request_response("GET", web, limit=256 * 1024, accept_errors=True)
-            result["harness"] = 200 <= status < 400
+            status, body = JsonHttpClient(timeout=1.2).request_response("GET", web, limit=256 * 1024, accept_errors=True)
+            # 官方网页启用浏览器认证后返回这一精确挑战；仍须另验同进程Core会话身份。
+            challenge = b"dsh web authentication required; reopen the URL printed by dsh web.\n"
+            result["harness"] = 200 <= status < 400 or (status == 401 and body == challenge)
         except (OSError, ValueError, RuntimeError):
             pass
         try:

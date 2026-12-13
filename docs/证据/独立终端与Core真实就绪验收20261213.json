@@ -1,0 +1,188 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "独立发布": {
+    "本机": {
+      "output": "G:\\SynLove\\dev\\personal-agent\\runtime\\StandaloneAcceptance\\TerminalStandalone-1797125410764848000",
+      "ok": true,
+      "zipFiles": 85,
+      "zipSha256": "ca1f18cd090cf31ec10cf5d246ea4e90892e4c911cdd8581d8d36b60b28104d9",
+      "isolatedPython": true,
+      "mainAdjacent": false,
+      "moduleProvenance": "package_only",
+      "scope": "standalone_release_cli_signed_loopback_no_real_devices",
+      "signedHeartbeats": 4,
+      "executionCount": 1,
+      "resultAcknowledged": true,
+      "clientConnected": true,
+      "stopped": true,
+      "portReleased": true
+    },
+    "服务器": {
+      "output": "G:\\SynLove-houtai\\repos\\refactor-acceptance-20261213-current\\personal-agent\\runtime\\StandaloneAcceptance\\TerminalStandalone-1797125639635364800",
+      "ok": true,
+      "zipFiles": 85,
+      "zipSha256": "d42f8c88234bc6e42c1c94f2e6631869fa96fe743cc3422532118b00ee3de330",
+      "isolatedPython": true,
+      "mainAdjacent": false,
+      "moduleProvenance": "package_only",
+      "scope": "standalone_release_cli_signed_loopback_no_real_devices",
+      "signedHeartbeats": 4,
+      "executionCount": 1,
+      "resultAcknowledged": true,
+      "clientConnected": true,
+      "stopped": true,
+      "portReleased": true
+    },
+    "各自交付测试": 36,
+    "说明": "不同机器ZIP时间戳不同，分别记录ZIP摘要；独立Python忽略PYTHONPATH且模块来源仅限包内。"
+  },
+  "终端回归": {
+    "本机": 126,
+    "服务器": 126,
+    "各跳过": 1,
+    "通过": true
+  },
+  "主仓回归": {
+    "本机": 760,
+    "服务器": 760,
+    "各跳过": 1,
+    "通过": true
+  },
+  "TLS真实网络": [
+    "临时自签CA被显式信任，默认信任库拒绝该CA",
+    "禁环境代理、拒绝302跳转、1MiB响应限长",
+    "原对象更新relayToken后，下一次实际HTTP请求使用新令牌",
+    "allowLocalTest只允许回环HTTP，公网明文与FTP拒绝"
+  ],
+  "迁删": [
+    "RelayTransport删除urllib.request及自建opener，复用JsonHttpClient.tls_context；保留每次读取当前令牌语义。",
+    "BuildRelease将新TLS协议回归纳入设备包；ZIP只含设备源码、所需内核和设备侧测试。"
+  ],
+  "真实Core宿主": {
+    "ok": true,
+    "scope": "isolated_process_smoke",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      }
+    },
+    "coreReadiness": {
+      "harness": true,
+      "conversation": true
+    },
+    "coreConversation": "real_cli_plugin_healthz",
+    "samples": 4,
+    "observedSeconds": 37.33,
+    "terminalRelayConnected": true,
+    "stopped": {
+      "console": true,
+      "proactive": true,
+      "facts": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "认证缺陷": {
+    "修复前": {
+      "harness": false,
+      "conversation": true,
+      "网页状态": 401
+    },
+    "修复": "仅识别Harness精确认证挑战，且仍要求Core会话身份；普通401和错误服务身份不算就绪。",
+    "未做": [
+      "未关闭网页认证",
+      "未读取浏览器令牌",
+      "未将任意401放行",
+      "未修改生产main"
+    ]
+  },
+  "代码与验收入口": [
+    "tools/acceptance/TerminalStandaloneAcceptance.py",
+    "tools/acceptance/TerminalRelayFixture.py",
+    "tools/acceptance/StackHostAcceptance.py",
+    "tests/CoreReadinessTests.py",
+    "terminal-pc/tests/RelayTransportTests.py"
+  ],
+  "行数说明": "PC设备迁移实现与发布清单合计净减3行生产代码；新增测试另计。主仓新增运维验收器与就绪缺陷修复属验收基础设施，单列记账。",
+  "前批已推送": {
+    "personal-agent": "5ccd158",
+    "backend-service": "37cb628",
+    "android": "2cb0f06"
+  },
+  "仍待": [
+    "Java/TS全量数据所有权审查",
+    "7+2完整业务闭环与依赖/状态/版本回滚",
+    "手机当前目标设备离线，VPS安装、实机GUI与监听仍待，禁止绕过锁屏"
+  ],
+  "日志": [
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\独立终端令牌回归.log",
+      "sha256": "58ce7ddc1231698372d1e3af76898aa41f0b0bb7ead5256f4606c000d9e5fec1"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerStandaloneRotation.log",
+      "sha256": "0c78710f6ddb15b836fa92381ccdb015c460f9bddd110dd65704c226ba7b02e5"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\TerminalTlsRotationTests.log",
+      "sha256": "005969dd9e01023b28865a9485beb4fd2999a0ecae1af43bb354558b2f47eb83"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerTerminalTlsRotation.log",
+      "sha256": "c919f54f7c08483d4ef581eb6390a37572e380aa3d6575fa8f6f7d854e7602aa"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Python认证就绪全量.log",
+      "sha256": "29ef57cbcb7a6bf11292f6fb3b7add90c0c4f053790e7d60fc50d309703019ff"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerPythonCoreReadiness.log",
+      "sha256": "07a2c1bc9298bf49716f485b21891eed47abebb470f3731c51d660990b95a28d"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerRealCoreHostFixed.log",
+      "sha256": "6a79a1dea2696e01eea07e65223d11ceb3a3b89efd12e8878db7b79dd9e6f877"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core认证就绪回归.log",
+      "sha256": "1a4944a99d6cd7377a08d973b212f4b852492fc998f8e259cdfadb3b510d5f70"
+    }
+  ]
+}
