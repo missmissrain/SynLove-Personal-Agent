@@ -1,0 +1,159 @@
+{
+  "批次": "终端Facts准入与安全收尾",
+  "日期": "2026-12-13",
+  "状态": "回归通过",
+  "本机": {
+    "主仓": [
+      766,
+      1
+    ],
+    "PC": [
+      128,
+      1
+    ],
+    "后台": 64,
+    "Node": 200,
+    "HTTP专项": 6
+  },
+  "服务器": {
+    "主仓": [
+      766,
+      1
+    ],
+    "PC": [
+      128,
+      1
+    ],
+    "后台": 64,
+    "依赖闭环": {
+      "ok": true,
+      "scope": "isolated_process_smoke",
+      "android": "not_tested",
+      "modelInference": "not_tested",
+      "harnessWeb": "real_cli_root_http_200",
+      "services": {
+        "hub": {
+          "running": true
+        },
+        "modelhub": {
+          "running": true
+        },
+        "harness": {
+          "running": true
+        },
+        "core": {
+          "running": true
+        },
+        "plugins": {
+          "running": true
+        },
+        "channels": {
+          "running": true
+        },
+        "terminal": {
+          "running": true
+        },
+        "proactive": {
+          "running": true
+        },
+        "console": {
+          "running": true
+        },
+        "facts": {
+          "running": true
+        }
+      },
+      "coreReadiness": {
+        "harness": true,
+        "conversation": true
+      },
+      "coreConversation": "real_cli_plugin_healthz",
+      "terminalFactsDependency": {
+        "probeExecuted": true,
+        "factsDownNewCommand": 503,
+        "factsDownPriorIdRecovered": true,
+        "factsRestartProbeExecuted": true
+      },
+      "samples": 4,
+      "observedSeconds": 37.14,
+      "terminalRelayConnected": true,
+      "stopped": {
+        "facts": true,
+        "console": true,
+        "proactive": true,
+        "terminal": true,
+        "channels": true,
+        "plugins": true,
+        "core": true,
+        "harness": true,
+        "modelhub": true,
+        "hub": true
+      },
+      "portsReleased": true
+    }
+  },
+  "失败与修复": "首轮PC本机身份测试失败；补齐明确Windows direct本机空公钥后128项通过，原失败日志保留。",
+  "限制": [
+    "不是完整7+2业务或版本回滚验收",
+    "未安装手机候选包、未验证实机GUI与监听",
+    "DeviceStore boot/lease传输互斥归属仍需审查",
+    "生产main未改，未部署"
+  ],
+  "日志": [
+    {
+      "文件": "PythonFacts准入最终全量.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\PythonFacts准入最终全量.log",
+      "SHA256": "5231da33a3e8fa8fd737400ccd355161aa84d4b091b98074237203a905c8af94"
+    },
+    {
+      "文件": "PCFacts准入修复全量.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\PCFacts准入修复全量.log",
+      "SHA256": "413b9c5d26fcfea2c2f048d90c2240f95b6f50357377c7336bc08dac0a435c33"
+    },
+    {
+      "文件": "BackendFacts准入全量.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\BackendFacts准入全量.log",
+      "SHA256": "49d82d04bb82c4724c5a69c1c0bcf442f340e141cbf3fc00a7b2be1116e204be"
+    },
+    {
+      "文件": "NodeFacts准入全量.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\NodeFacts准入全量.log",
+      "SHA256": "e24312ad08a4f1b46cfcba47e8f74cb53dc5e04ea9b10eb09e192b8d782876f4"
+    },
+    {
+      "文件": "Facts准入HTTP专项.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Facts准入HTTP专项.log",
+      "SHA256": "d92b72b26de528d5cb8a3c79b0ca5e9df43ec26e965997d6b2f2577d3eecd9c8"
+    },
+    {
+      "文件": "ServerFactsAdmissionPython.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFactsAdmissionPython.log",
+      "SHA256": "5435e0e6423db1b2f8ad24aed3ee0f56747ef060bd9aa7449420af6144f9a421"
+    },
+    {
+      "文件": "ServerFactsAdmissionPc.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFactsAdmissionPc.log",
+      "SHA256": "19c450dc2b3c2b609d5f06a63a188749b72ee2b2014121f456436d5817771ed6"
+    },
+    {
+      "文件": "ServerFactsAdmissionBackend.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFactsAdmissionBackend.log",
+      "SHA256": "a173d9ae3d059a55d01e6b74f0020c2ba0265d54efca322181c2ef3f79a4004b"
+    },
+    {
+      "文件": "ServerFactsAdmissionStack.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFactsAdmissionStack.log",
+      "SHA256": "1c9f8442b6e5ddbc54ac39682f011d5a98bc5319b2054c900e473b4a99df1f76"
+    },
+    {
+      "文件": "服务器Facts依赖闭环.json",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\服务器Facts依赖闭环.json",
+      "SHA256": "4f4685788d09584d80eaaf9ea6e2238df5667f095cd00f2c2899f55f6fffabae"
+    },
+    {
+      "文件": "PCFacts准入全量.log",
+      "路径": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\PCFacts准入全量.log",
+      "SHA256": "c58dca4d572281dbb202143746bb5f3ad5fb961be192a0ef856a9e858043ce20"
+    }
+  ]
+}

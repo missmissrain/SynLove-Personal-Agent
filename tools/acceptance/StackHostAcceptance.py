@@ -9,6 +9,7 @@ import re
 import socket
 import sys
 import time
+import uuid
 from http.cookies import SimpleCookie
 from pathlib import Path
 
@@ -23,6 +24,8 @@ from kernel.registry.ServiceCatalog import ServiceCatalog
 from coreService.CoreRuntimeRegistration import CoreRuntimeRegistration
 from coreService.CoreReadiness import CoreReadiness
 from channels.ChannelBootstrap import ChannelBootstrap
+from facts.FactsClient import FactsClient
+from kernel.transport.HttpJson import encode_json
 
 
 class StackHostAcceptance:
@@ -96,6 +99,34 @@ class StackHostAcceptance:
                 pass
             time.sleep(.2)
         raise TimeoutError(name + "未就绪")
+
+    def verify_terminal_roundtrip(self, registry, client, key):
+        """registry/client/key为目录、终端API与固定ID；经Facts准入后执行隔离本机probe并查询结果。"""
+        facts = FactsClient(registry.get_service("facts")["baseURL"])
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            try:
+                rows = facts.devices()["devices"]
+                if any(row.get("id") == "stackAcceptanceFixture" and row.get("online") is True for row in rows):
+                    break
+            except (OSError, RuntimeError, ValueError):
+                pass
+            time.sleep(.2)
+        else:
+            raise RuntimeError("Facts未确认隔离本机设备在线")
+        body = {"deviceId": "stackAcceptanceFixture", "command": {"id": key, "type": "probe"}}
+        reply = client.request_json("POST", "/v1/commands", body)
+        if reply.get("id") != key:
+            raise RuntimeError("本机probe未获得原请求ID")
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            record = client.request_json("GET", "/v1/commands/" + key)
+            if record.get("state") == "done":
+                if record.get("result") != {"ok": True, "protocol": "synlove-terminal-v1"}:
+                    raise RuntimeError("隔离本机probe未成功")
+                return body
+            time.sleep(.05)
+        raise TimeoutError("隔离本机probe回执超时")
 
     def run_acceptance(self):
         """无参数；按依赖启动真实宿主，复核存活及中继连接，最后恢复配置并回收自有进程。"""
@@ -195,6 +226,22 @@ class StackHostAcceptance:
             if identity != {"ok": True, "service": "core-conversation", "protocol": 1}:
                 raise RuntimeError("Core会话入口身份不符")
             result["coreConversation"] = "real_cli_plugin_healthz"
+            terminal_client = JsonHttpClient(self.urls["terminal"], token="isolated-acceptance-fixture-token")
+            first_key = uuid.uuid4().hex
+            original = self.verify_terminal_roundtrip(registry, terminal_client, first_key)
+            if not self.manager.stop("facts", tree=True):
+                raise RuntimeError("不能停止本轮Facts依赖")
+            blocked = {"deviceId": "stackAcceptanceFixture", "command": {"id": uuid.uuid4().hex, "type": "probe"}}
+            status, data = terminal_client.request_response("POST", "/v1/commands", encode_json(blocked), accept_errors=True)
+            if status != 503 or json.loads(data).get("code") != "facts_unavailable":
+                raise RuntimeError("Facts停止后终端仍接受新指令，或错误协议不符")
+            if terminal_client.request_json("POST", "/v1/commands", original).get("id") != first_key:
+                raise RuntimeError("Facts停止后旧请求ID不能恢复")
+            self.names.remove("facts")
+            self.start_process("facts", commands["facts"], self.root, self.urls["facts"])
+            self.verify_terminal_roundtrip(registry, terminal_client, uuid.uuid4().hex)
+            result["terminalFactsDependency"] = {"probeExecuted": True, "factsDownNewCommand": 503,
+                "factsDownPriorIdRecovered": True, "factsRestartProbeExecuted": True}
             for name in self.names:
                 if not self.manager.status(name)["running"]:
                     raise RuntimeError(name + "未持续运行")

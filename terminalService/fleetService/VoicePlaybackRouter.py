@@ -1,6 +1,7 @@
 """功能：把手机语音回复发送到配置选定的播放终端，采音设备与播放设备独立。
 
 注册参数store为设备命令库、resolver为主动服务的音频路由查询函数。
+queue_command必须由终端管理器注入，禁止回退到仓储绕过Facts在线准入。
 默认单块16KiB，整段远程派发180秒，只有真实played回执才确认成功，不自动换输出设备。
 """
 import time
@@ -29,8 +30,10 @@ class VoicePlaybackRouter:
         """store为持久命令库，queue_command为命令入口，resolver为主动服务路由函数。"""
         if not callable(resolver):
             raise ValueError("语音路由必须由主动服务提供")
+        if not callable(queue_command):
+            raise ValueError("语音指令必须经终端管理器统一准入")
         self.store = store
-        self.queue_command = queue_command or store.queue_command
+        self.queue_command = queue_command
         self.resolver = resolver
         self.protocol = AudioPlaybackProtocol(self.queue_command, store.command_result)
 

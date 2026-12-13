@@ -20,6 +20,7 @@ class TerminalRuntime:
         self.stopped = threading.Event()
         self.http = self.node = self.local = self.manager = self.outbound = None
         self.thread = None
+        self.http_thread = self.node_thread = None
 
     def start_runtime(self):
         """无参数；在当前终端服务进程创建管理与中继线程。"""
@@ -40,6 +41,7 @@ class TerminalRuntime:
         self.http = BoundedHttpServer(("127.0.0.1", port), TerminalAdminHandler,
                                         bind_and_activate=False)
         self.http.allow_reuse_address = False
+        self.http.daemon_threads = False
         try:
             if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
                 self.http.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -52,7 +54,9 @@ class TerminalRuntime:
         try:
             from terminalService.TerminalArtifactHandler import TerminalArtifactHandler
             from kernel.transport.NotificationPublisher import NotificationPublisher
-            self.manager = TerminalManager(server, notification_publisher=NotificationPublisher(self.root).push)
+            from facts.FactsClient import FactsClient
+            self.manager = TerminalManager(server, notification_publisher=NotificationPublisher(self.root).push,
+                                           device_facts=FactsClient(root=self.root).devices)
             host = self.host_config(server)
             self.http.artifacts = TerminalArtifactHandler(self.root, host["codingRoot"])
             self.local = ServerLocalDevice(self.manager, host)
@@ -75,22 +79,15 @@ class TerminalRuntime:
                 self.outbound.start()
             self.http.outbound = self.outbound
             self.local.start_device()
-            threading.Thread(target=self.http.serve_forever, daemon=True).start()
-            threading.Thread(target=self.node.run_forever, daemon=True).start()
+            self.http_thread = threading.Thread(target=self.http.serve_forever, daemon=True)
+            self.node_thread = threading.Thread(target=self.node.run_forever, daemon=True)
+            self.http_thread.start()
+            self.node_thread.start()
             self.thread = threading.Thread(target=self.maintain_runtime, daemon=True)
             self.thread.start()
             return True
         except BaseException:
-            self.stopped.set()
-            if self.node:
-                self.node.stopped.set()
-            if self.outbound:
-                self.outbound.close()
-            if self.local:
-                self.local.close_device()
-            if self.manager:
-                self.manager.close()
-            self.http.server_close()
+            self.close_runtime()
             self.http = self.node = self.local = self.manager = self.outbound = None
             raise
 
@@ -125,18 +122,22 @@ class TerminalRuntime:
             self.stopped.wait(3)
 
     def close_runtime(self):
-        """无参数；释放宿主线程和监听端口，不关闭用户正在使用的其他应用。"""
+        """无参数；先停止接单并等待HTTP和宿主在途工作，再关闭本机执行与仓储，不影响其他应用。"""
         self.stopped.set()
         if self.node:
             self.node.stopped.set()
         if self.outbound:
             self.outbound.close()
+        if self.http:
+            if self.http_thread and self.http_thread.is_alive():
+                self.http.shutdown()
+            self.http.server_close()
+        for worker in (self.http_thread, self.node_thread, self.thread):
+            if worker is not None and worker.is_alive() and threading.current_thread() is not worker:
+                worker.join()
         if self.local:
             self.local.close_device()
         if self.manager:
             self.manager.close()
-        if self.http:
-            self.http.shutdown()
-            self.http.server_close()
-        if self.thread:
-            self.thread.join(timeout=5)
+        self.http = self.node = self.local = self.manager = self.outbound = None
+        self.http_thread = self.node_thread = self.thread = None

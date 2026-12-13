@@ -13,15 +13,17 @@ from kernel.terminal.NoticeText import NoticeText
 from terminalService.fleetService.VoiceMailbox import VoiceMailbox
 from terminalService.fleetService.VoicePlaybackRouter import VoicePlaybackRouter
 from terminalService.fleetService.AudioRouteClient import AudioRouteClient
+from terminalService.fleetService.DeviceFactsUnavailable import DeviceFactsUnavailable
 
 
 class TerminalManager:
     """管理设备注册与结果交接，不创建微信或QQ消息消费者。"""
 
-    def __init__(self, config, notification_publisher=None):
-        """config为服务器私有配置；notification_publisher为Channels持久入队函数。"""
+    def __init__(self, config, notification_publisher=None, device_facts=None):
+        """config为私有配置；notification_publisher为Channels入队，device_facts读取Facts权威快照。"""
         self.config = config
         self.notification_publisher = notification_publisher
+        self.device_facts = device_facts
         gateway = config.get("voiceGatewayURL")
         if not gateway:
             raise ValueError("缺少 Channels 语音路由接口")
@@ -54,7 +56,19 @@ class TerminalManager:
 
     def queue_command(self, device, command):
         """device/command为管理员请求；服务器本机交宿主执行，其他设备保持签名远控协议。"""
-        key = self.store.queue_command(device, command)
+        key = self.store.replay_command(device, command)
+        if key is None:
+            self.store.get_device(device)
+            try:
+                snapshot = self.device_facts() if callable(self.device_facts) else None
+                rows = [row for row in snapshot["devices"] if row.get("id") == device]
+                if len(rows) != 1 or type(rows[0].get("online")) is not bool:
+                    raise DeviceFactsUnavailable()
+            except Exception as error:
+                raise DeviceFactsUnavailable() from error
+            if not rows[0]["online"]:
+                raise ValueError("目标设备离线")
+            key = self.store.queue_command(device, command)
         local = getattr(self, "local_device", None)
         if local and device == local.ident:
             local.enqueue_command(key)

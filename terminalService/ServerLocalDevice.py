@@ -22,11 +22,13 @@ class ServerLocalDevice:
         """manager/config提供业务库与本机授权；端口绑定失败终止接管，不抢其他进程。"""
         self.manager, self.config = manager, config
         self.ident = config.get("deviceId", "server")
+        manager.store.register_local_identity(self.ident, manager.identity.public_key())
         self.boot = uuid.uuid4().hex
         self.root = Path(config["runtimeDir"])
         self.root.mkdir(parents=True, exist_ok=True)
         self.commands = queue.Queue(maxsize=32)
         self.stopped = threading.Event()
+        self.worker = None
         try:
             self.player = MusicPlayer(config)
         except ValueError:
@@ -35,7 +37,6 @@ class ServerLocalDevice:
             self.root, config.get("screenObservationEnabled", False), coding_root=config.get("codingRoot"))
         self.journal = TerminalJournal(self.root / "terminal.sqlite")
         self.watcher = CompletionWatcher(self.journal)
-        manager.store.get_device(self.ident)
         manager.store.recover_local_commands(self.ident)
         self.refresh_device()
 
@@ -56,7 +57,12 @@ class ServerLocalDevice:
 
     def start_device(self):
         """无参数；在终端服务内启动本机串行执行线程。"""
-        threading.Thread(target=self.execute_commands, daemon=True).start()
+        if self.stopped.is_set():
+            raise RuntimeError("本机终端已关闭，不能复用旧实例")
+        if self.worker is not None and self.worker.is_alive():
+            return
+        self.worker = threading.Thread(target=self.execute_commands, daemon=True)
+        self.worker.start()
 
     def enqueue_command(self, key):
         """key为服务器已经登记的请求；只加入一次性本机执行队列，不调用网络。"""
@@ -97,4 +103,7 @@ class ServerLocalDevice:
     def close_device(self):
         """无参数；停止本机入口并如实清除在线租约，不结束正在使用的应用。"""
         self.stopped.set()
+        if self.worker is not None and threading.current_thread() is not self.worker:
+            self.worker.join()
         self.manager.store.release_local_device(self.ident, self.boot)
+        self.journal.db.close()

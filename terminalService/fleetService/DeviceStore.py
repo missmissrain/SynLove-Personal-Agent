@@ -336,12 +336,14 @@ class DeviceStore:
             self.db.execute("UPDATE devices SET name=?,enabled=?,settings=? WHERE id=?",
                 (str(data.get("name",row["name"]))[:80],int(enabled),json.dumps(settings),ident))
 
-    def queue_command(self, device, body):
-        """device/body为管理员选中的设备与指令；校验当前能力、在线状态，持久保存后才返回请求ID。"""
-        key = body.get("id") or uuid.uuid4().hex
-        if not re.fullmatch("[a-f0-9]{32}", key):
+    def replay_command(self, device, body):
+        """device/body为重试目标与正文；仅返回相同已受理请求ID，不新建指令或推断在线状态。"""
+        key = body.get("id")
+        if key is None:
+            return None
+        if not isinstance(key, str) or not re.fullmatch("[a-f0-9]{32}", key):
             raise ValueError("指令标识无效")
-        with self.lock, self.db:
+        with self.lock:
             prior = self.command_db.execute("SELECT deviceId,body FROM commands WHERE id=?", (key,)).fetchone()
             if prior:
                 previous=json.loads(prior["body"])
@@ -351,11 +353,20 @@ class DeviceStore:
                 if prior["deviceId"]!=device or previous!=CommandPrivacy.stored_command(requested):
                     raise ValueError("指令ID已被其他设备或内容占用")
                 return key
+        return None
+
+    def queue_command(self, device, body):
+        """device/body为已经应用层准入的设备与指令；校验登记能力并幂等持久保存，不推断在线。"""
+        key = body.get("id") or uuid.uuid4().hex
+        if not re.fullmatch("[a-f0-9]{32}", key):
+            raise ValueError("指令标识无效")
+        with self.lock, self.db:
+            prior = self.replay_command(device, {**body, "id": key})
+            if prior:
+                return prior
             row = self.get_device(device)
             if not DeviceProfile.supports_direct_client(row["kind"], row["transport"]):
                 raise ValueError("该设备执行适配器尚未实现")
-            if time.time()-row["lastSeen"]>=self.offline_seconds:
-                raise ValueError("目标设备离线")
             required = CapabilityTable.capability_for(body.get("type"))
             if not required:
                 raise ValueError("未知指令类型：" + str(body.get("type")))
@@ -439,6 +450,15 @@ class DeviceStore:
             self.db.execute(
                 "UPDATE devices SET lastSeen=?,leaseUntil=?,bootId=?,platform=?,capabilities=? WHERE id=?",
                 (now, now + max(1, int(lease_seconds)), boot, str(platform)[:80], caps, ident))
+
+    def register_local_identity(self, ident, public_key):
+        """ident为明确配置的Windows本机设备；仅补空公钥，已有配对身份不得被覆盖。"""
+        with self.lock, self.db:
+            row = self.get_device(ident)
+            if row["kind"] != "windows" or row["transport"] != "direct":
+                raise ValueError("服务器本机目标必须为Windows direct设备")
+            if not row["publicKey"]:
+                self.db.execute("UPDATE devices SET publicKey=? WHERE id=?", (public_key, ident))
 
     def local_command(self, key, boot):
         """key为本机队列中的指令ID；原子领取排队指令并返回解密后的正文。"""

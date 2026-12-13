@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler
 from kernel.terminal.DeviceProfile import DeviceProfile
 from kernel.media.QrImage import QrImage
 from kernel.transport.HttpRejection import HttpRejection
+from terminalService.fleetService.DeviceFactsUnavailable import DeviceFactsUnavailable
 
 
 class TerminalAdminHandler(BaseHTTPRequestHandler):
@@ -32,6 +33,10 @@ class TerminalAdminHandler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(self.headers.get("Authorization","").encode(),
                                    ("Bearer "+self.server.token).encode()):
             HttpRejection.send(self, self.send_json, 401, {"ok":False,"error":"未授权"})
+            return
+        stopped = getattr(self.server, "stop_event", None)
+        if method == "POST" and stopped is not None and stopped.is_set():
+            HttpRejection.send(self, self.send_json, 503, {"ok":False,"error":"终端服务正在停止","code":"service_stopping"})
             return
         try:
             body={}
@@ -100,6 +105,8 @@ class TerminalAdminHandler(BaseHTTPRequestHandler):
                 self.send_json(404,{"ok":False,"error":"接口不存在"})
                 return
             self.send_json(200,result)
+        except DeviceFactsUnavailable:
+            self.send_json(503,{"ok":False,"error":"终端在线事实暂不可用","code":"facts_unavailable"})
         except Exception as exc:
             self.send_json(400,{"ok":False,"error":"终端请求失败："+type(exc).__name__,"detail-exc":str(exc)[:300]})
 
