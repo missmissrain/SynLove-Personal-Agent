@@ -13,6 +13,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler
 from kernel.transport.BoundedHttpServer import BoundedHttpServer
+from kernel.transport.HttpRejection import HttpRejection
 from pathlib import Path
 from kernel.transport.HttpJson import split_url, query_values
 
@@ -109,15 +110,19 @@ class GatewayService:
                 host = self.headers.get("Host", "").split(":")[0].lower()
                 return host in ("localhost", "127.0.0.1") and not self.headers.get("Origin") and self.client_address[0] == "127.0.0.1"
 
+            def _reject(self, status, payload):
+                """status/payload为读正文前的拒绝；复用公共有界消费，保留真实鉴权状态码。"""
+                return HttpRejection.send(self, self._reply, status, payload)
+
             def _connector_request(self):
                 """无参数；协议能力只对本机服务开放，并校验已登记的内部鉴权。"""
                 if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
-                    self._reply(403, {"ok": False, "errorType": "LocalServiceRequired"})
+                    self._reject(403, {"ok": False, "errorType": "LocalServiceRequired"})
                     return False
                 cfg = service.notification_config or ServiceCatalog(root=service.root).get_service("channels")
                 key = ServiceCredential.resolve_key(cfg)
                 if key and not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + key):
-                    self._reply(401, {"ok": False, "errorType": "Unauthorized"})
+                    self._reject(401, {"ok": False, "errorType": "Unauthorized"})
                     return False
                 return True
 
@@ -229,12 +234,12 @@ class GatewayService:
                 try:
                     length = int(self.headers.get("Content-Length") or 0)
                 except ValueError:
-                    return self._reply(400, {"ok": False, "error": "请求体长度无效"})
+                    return self._reject(400, {"ok": False, "error": "请求体长度无效"})
                 if parsed.path == "/v1/probes/events":
                     if not self._connector_request():
                         return
                     if not 0 < length <= 256 * 1024 or self.headers.get("Transfer-Encoding"):
-                        return self._reply(400, {"ok": False, "errorType": "InvalidBody"})
+                        return self._reject(400, {"ok": False, "errorType": "InvalidBody"})
                     try:
                         raw = self.rfile.read(length)
                         if len(raw) != length:
@@ -251,7 +256,7 @@ class GatewayService:
                     if not self._connector_request():
                         return
                     if length <= 0 or self.headers.get("Transfer-Encoding"):
-                        return self._reply(400, {"ok": False, "errorType": "InvalidBody"})
+                        return self._reject(400, {"ok": False, "errorType": "InvalidBody"})
                     try:
                         raw = self.rfile.read(length)
                         if len(raw) != length:
@@ -276,16 +281,16 @@ class GatewayService:
                         return self._reply(503, {"ok": False, "errorType": type(error).__name__})
                 if parsed.path == "/v1/outbound/qq-voice":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
-                        return self._reply(403, {"ok": False, "error": "QQ 语音入口仅开放本机服务"})
+                        return self._reject(403, {"ok": False, "error": "QQ 语音入口仅开放本机服务"})
                     cfg = service.notification_config or ServiceCatalog(root=service.root).get_service("channels")
                     key = ServiceCredential.resolve_key(cfg)
                     if key and not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + key):
-                        return self._reply(401, {"ok": False, "error": "unauthorized"})
+                        return self._reject(401, {"ok": False, "error": "unauthorized"})
                     if not 0 < length <= 8 * 1024 * 1024:
-                        return self._reply(413, {"ok": False, "error": "语音文件大小无效"})
+                        return self._reject(413, {"ok": False, "error": "语音文件大小无效"})
                     if self.headers.get("Content-Type", "").split(";")[0].strip() not in (
                             "audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav"):
-                        return self._reply(415, {"ok": False, "error": "语音格式无效"})
+                        return self._reject(415, {"ok": False, "error": "语音格式无效"})
                     stage = service.root / "runtime/channels/outboundVoice"
                     stage.mkdir(parents=True, exist_ok=True)
                     try:
@@ -306,7 +311,7 @@ class GatewayService:
                     except (OSError, RuntimeError, ValueError) as error:
                         return self._reply(503, {"ok": False, "error": str(error)[:160]})
                 if not 0 < length <= 262144:
-                    return self._reply(400, {"ok": False, "error": "请求体无效"})
+                    return self._reject(400, {"ok": False, "error": "请求体无效"})
                 try:
                     body = json.loads(self.rfile.read(length).decode("utf-8"))
                 except ValueError:

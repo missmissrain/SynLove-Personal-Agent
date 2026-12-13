@@ -102,6 +102,30 @@ class ChannelTraceTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertEqual(path.read_bytes(), before)
 
+    def test_early_rejections_preserve_status_without_dispatch_or_persistence(self):
+        """带正文跨源/鉴权/格式拒绝连续返回真实状态，不能触发协议进程、上传或探针写入。"""
+        http = JsonHttpClient(self.base)
+        paths = ['/v1/probes/events', '/v1/connectors/call', '/v1/connectors/cancel', '/v1/outbound/qq-voice']
+        body = b'{"fixture":"body must be consumed"}'
+        with patch.object(self.gateway.connectors, 'call') as call, \
+                patch.object(self.gateway.connectors, 'cancel') as cancel, \
+                patch('channels.GatewayService.ServiceCredential.resolve_key', return_value='fixture-key'):
+            for _ in range(5):
+                for path in paths:
+                    with self.subTest(path=path):
+                        status, value = http.request_response('POST', path, body,
+                            headers={'Origin': 'https://other.test'}, accept_errors=True)
+                        self.assertEqual(status, 403)
+                        self.assertFalse(json.loads(value)['ok'])
+                        self.assertEqual(http.request_response('POST', path, body, accept_errors=True)[0], 401)
+            status, _ = http.request_response('POST', '/v1/outbound/qq-voice', body,
+                token='fixture-key', headers={'Content-Type': 'application/json'}, accept_errors=True)
+            self.assertEqual(status, 415)
+            call.assert_not_called()
+            cancel.assert_not_called()
+        self.assertFalse(self.gateway.probes.path.exists())
+        self.assertFalse((self.root / 'runtime/channels/outboundVoice').exists())
+
 
 
 if __name__ == "__main__":

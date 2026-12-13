@@ -67,6 +67,16 @@ class FactsDevicesTests(unittest.TestCase):
         self.service.devices = lambda: (_ for _ in ()).throw(RuntimeError("terminal down"))
         self.assertEqual(self.client.devices()["devices"][0]["id"], "phone")
 
+    def test_rejected_body_preserves_400_and_next_health_request(self):
+        """超过业务上限但小于公共消费上限的正文应连续返回400，且不进入状态写入。"""
+        with patch.object(self.store, 'replace') as replace:
+            for _ in range(5):
+                status, _ = self.http.request_response('POST', '/v1/facts/presence',
+                                                       b'x' * 65537, accept_errors=True)
+                self.assertEqual(status, 400)
+                self.assertTrue(self.http.request_json('GET', '/health')['ok'])
+            replace.assert_not_called()
+
     def test_activation_routes_are_retired_from_facts(self):
         """主动决策不再驻留事实服务，旧查询和复核接口明确404。"""
         for method, path, body in (("GET", "/v1/facts/activation", None),

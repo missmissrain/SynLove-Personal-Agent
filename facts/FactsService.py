@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler
 from kernel.transport.HttpJson import query_values, split_url
 from kernel.registry.ServiceCatalog import ServiceCatalog
 from kernel.transport.BoundedHttpServer import BoundedHttpServer
+from kernel.transport.HttpRejection import HttpRejection
 
 from facts.ListeningFact import listening_fact
 from facts.PresenceFact import presence_fact
@@ -143,12 +144,12 @@ class FactsService:
                 try:
                     length = int(self.headers.get("Content-Length") or 0)
                 except ValueError:
-                    return self._reply(400, {"ok": False, "error": "请求体长度无效"})
+                    return HttpRejection.send(self, self._reply, 400, {"ok": False, "error": "请求体长度无效"})
                 limit = {"/v1/facts/observations/score": 8192}.get(parsed.path, 65536)
                 if parsed.path.startswith('/v1/facts/notifications'):
                     limit = 262144
                 if length <= 0 or length > limit:
-                    return self._reply(400, {"ok": False, "error": "请求体无效"})
+                    return HttpRejection.send(self, self._reply, 400, {"ok": False, "error": "请求体无效"})
                 try:
                     body = json.loads(self.rfile.read(length).decode("utf-8"))
                 except ValueError:
