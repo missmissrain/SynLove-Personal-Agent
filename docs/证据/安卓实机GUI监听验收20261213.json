@@ -1,0 +1,88 @@
+{
+  "日期": "2026-12-13",
+  "设备": "QV780ZGG9H / sonyXperia5III",
+  "应用": "com.synlove.androidterminal",
+  "安装": {
+    "versionCode": 67,
+    "versionName": "2.2.29",
+    "apkSha256": "0e0aa82e3f0c2fb1573c61aef6d96f07ce51dabb93c323a6dfa3bc05db265d63",
+    "adbInstall": "Success"
+  },
+  "通道": {
+    "vpsDeviceOnline": true,
+    "capabilities": [
+      "shell.exec",
+      "gui.tree",
+      "gui.control",
+      "screen.capture",
+      "update.install",
+      "voice.turn"
+    ],
+    "adbOnline": true
+  },
+  "实机闭环": {
+    "foreground": "MainActivity",
+    "orientation": "sensorLandscape / current ROTATION_90",
+    "screenSize": "2520x1080",
+    "localServiceHealth": true,
+    "localConnectionState": {
+      "configured": true,
+      "enabled": true,
+      "paired": true,
+      "online": true,
+      "restricted": true
+    },
+    "permissions": {
+      "camera": true,
+      "audio": true,
+      "media": true,
+      "location": true
+    },
+    "accessibility": {
+      "enabled": true,
+      "bound": true
+    },
+    "guiTree": {
+      "ok": true,
+      "packageName": "com.synlove.androidterminal",
+      "viewIds": [
+        "system-settings",
+        "media-dock",
+        "device-status",
+        "audio-monitor",
+        "avatar"
+      ]
+    },
+    "screenCapture": {
+      "ok": true,
+      "format": "jpeg",
+      "width": 640,
+      "height": 274,
+      "bytes": 9952
+    },
+    "guiAction": {
+      "type": "click",
+      "viewId": "system-settings",
+      "ok": true
+    },
+    "audioMonitor": {
+      "start": true,
+      "levelsRead": 28,
+      "state": "等待说出欣爱",
+      "stop": true
+    },
+    "service": {
+      "foreground": true,
+      "TerminalService": true
+    }
+  },
+  "限制": [
+    "VPS流式OTA上传在本次大包续传返回HTTPError；同一SHA通过ADB install -r -d成功安装。",
+    "控件树/截图/触控和监听已实测；锁屏恢复、两种横屏物理旋转及无障碍用户设置持久化尚未完成。",
+    "未执行真实平台消息、音频外发或业务数据修改。"
+  ],
+  "证据截图": {
+    "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\手机实机截图.png",
+    "sha256": "73bf6583434c2dd660da5aaf71d696672039d9ebf8086394a7eebcacf13ede69"
+  }
+}
