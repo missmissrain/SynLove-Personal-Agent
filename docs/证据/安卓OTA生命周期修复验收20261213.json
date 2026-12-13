@@ -1,0 +1,200 @@
+{
+  "日期": "2026-12-13",
+  "分类": "实机发现的生命周期基础修复，非服务迁移净删统计",
+  "版本": {
+    "versionCode": 68,
+    "versionName": "2.2.30",
+    "bytes": 173368979,
+    "sha256": "cff75621738d1c66c4ec04f9438221b2e74098f664da10c2cb12b49ed167306b"
+  },
+  "修复前实际问题": [
+    "67经系统安装器更新后服务存在但isForeground=false；早退的running标识阻止页面重新请求前台保护",
+    "缓存安装使用ACTION_VIEW系统安装器，无PackageInstaller会话回调，旧update.json停留ready"
+  ],
+  "代码修复": [
+    "删除TerminalService.running及is_running旧旁路；TerminalStarter重复请求由同一服务处理",
+    "onStartCommand复用promote_foreground，重申前台通知；不重建onCreate中的心跳或文件线程",
+    "BootReceiver仅在系统MY_PACKAGE_REPLACED时从PackageManager取实际安装版本并经UpdateState保存installed；普通开机保留失败回执"
+  ],
+  "归属审查": {
+    "TerminalService": "设备代理生命周期与前台通知",
+    "TerminalStarter": "设备代理唯一启动入口",
+    "BootReceiver": "设备代理系统生命周期接入；更新状态写入唯一UpdateState仓储",
+    "GUI变更": false,
+    "sourceSha256": {
+      "app/src/main/java/com/synlove/androidterminal/TerminalService.java": "9e98bd87166aeec73c9f069f89c5eb2efbd8311bc84c0945728289c7a3ab2126",
+      "app/src/main/java/com/synlove/androidterminal/TerminalStarter.java": "f193f7e7d8f798c2dcb1846e323d9404644278cbbd94d18a635ac91f7b09088c",
+      "app/src/main/java/com/synlove/androidterminal/BootReceiver.java": "259ccce9bc0d282c039d1b459811866061db0352924c36946177624f2d8cda59"
+    }
+  },
+  "测试": {
+    "Debug": {
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": {
+        "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml": "6092add3790e4f64bb92bb9c548c5a8e63c56bae42b6b8f3716f177359bef64a",
+        "TEST-com.synlove.androidterminal.BootReceiverTest.xml": "1fddc40e3957834e8221450aad2a8074d4a5e6cefd9b04f1b1577014b9d114c0",
+        "TEST-com.synlove.androidterminal.ConnectionStateTest.xml": "bed2ed1be66a2a9eb59a0736be1fd7f1228f474c03ece2e4d89aa7f9b3208252",
+        "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml": "8fc6abea258cd3b184203ca08b2447c395647c2c576a2f861afe408e5d2f8b6e",
+        "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml": "a86cd716d36ce49c38bcc9d706e0a16fd40d7d06a4e9386fa141eaaa6c6a3137",
+        "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml": "de90191494d4bd3b2e963714d452d8fad4a43ea50fe6a6930a4dad427eda5953",
+        "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml": "8f0c114b1e30787a9e244b8da09f04a0ef27e5630a8fe9d07fd7f3630a230ba8",
+        "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml": "cd91e06fbc0c008b06281142bed5abd9943ec48beb63279bb4f4f2642d3ebe1e",
+        "TEST-com.synlove.androidterminal.MediaSliceTest.xml": "c6ac8c289e0991b63f9bdd6fb50ff6306edd3af174be67df13afd57c1c37ec78",
+        "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml": "e59c15a43c6912968ee9acb112ca201baece82139460cca9906246266fd3f8e3",
+        "TEST-com.synlove.androidterminal.ProcessManagerTest.xml": "650469bdfcc2a5191017493f91eed667f012617c164dea3bcbb6f0ed58f4377f",
+        "TEST-com.synlove.androidterminal.UpdateStateTest.xml": "7691b6596800398a2a75ec691e08606d36c4f96eab8e45b1fdd77df8dfeb5cdf",
+        "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml": "ed1a486ae375f7df8a4c405f91dfe8464f4edb33ff11b30bbdf442fa3d264597"
+      }
+    },
+    "Release": {
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": {
+        "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml": "4d30f753eba46b79409fbdee976e80cdaad8cc3bd0dfcc3093acd4f301a1983c",
+        "TEST-com.synlove.androidterminal.BootReceiverTest.xml": "eb2a84b5c95c89d823bcde288019a6717752c3d2f4580658fac08dc5517d6389",
+        "TEST-com.synlove.androidterminal.ConnectionStateTest.xml": "3f159d456a7a7cc8f2493bf139dfbbaafa2a9362679125852aa0605362e956fd",
+        "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml": "5ca800b8810759853711fbea4c6a3036c9c5026c1eb8d32cd8990a3e53cb3879",
+        "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml": "42e16af6c5fdbf80b329c8be7218bcbafe402ee7ef626d096dca3aaafac6bf28",
+        "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml": "b585f486fadc36517adff4f7fba9752d543143e7bd9c5d513f8c6bce1f7ca24f",
+        "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml": "17add00d7188f0446d5e20b4891d6ae42e69ebce8bf1bb5da9a97a729671517d",
+        "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml": "8e991c82a4276305e052d6930242c5739bfb589ea30b2bd90c88a20835ba2c97",
+        "TEST-com.synlove.androidterminal.MediaSliceTest.xml": "2898cdc977a2f1ca224e269fc6e2fd2e85f8c8a6f7fa34215c48fc4b7fe78121",
+        "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml": "7ef5644064eb3809e9e0cb268f2d05f237fa8b00fd5dadbd51af7e42a8a9cf2d",
+        "TEST-com.synlove.androidterminal.ProcessManagerTest.xml": "0e56e576ecc88b215a3b4cb44acf16b7ee3401ee63c60337675a0f9c8e8769de",
+        "TEST-com.synlove.androidterminal.UpdateStateTest.xml": "56b8e16a7e860512562badafefa443d67b54060b2e2d6503618ee78989c753f2",
+        "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml": "74ffdc2cfbf3af7d850b369fc8f944698c9f03ad0ba202779d52a81755bd5c52"
+      }
+    }
+  },
+  "页面检查": {
+    "passed": true,
+    "checks": 17,
+    "command": "npm test"
+  },
+  "构建": {
+    "passed": true,
+    "actualTasks": 59,
+    "command": "gradlew.bat --gradle-user-home G:/SynLove/BuildCache/GradleAcceptance :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleDebug --rerun-tasks --console=plain"
+  },
+  "失败记录": [
+    "初次使用含中文的默认Gradle缓存时工作进程GradleWorkerMain无法加载，测试未执行；改用既有英文缓存后Debug/Release各45项实际执行通过。",
+    "67安装确认探针发现安装器已退出而拒绝点击；随后PackageManager显示67的lastUpdateTime已更新。68经VPS实际读取安装器树并点击更新成功。",
+    "第一次270度截图处在系统旋转动画中，已弃作稳态证据；等待动画后补拍稳定截图。"
+  ],
+  "VPS上传": {
+    "ok": true,
+    "bytes": 173368979,
+    "sha256": "cff75621738d1c66c4ec04f9438221b2e74098f664da10c2cb12b49ed167306b",
+    "verified": true,
+    "transport": "vps-binary-stream",
+    "elapsedSeconds": 93.2,
+    "confirmedResumeOffset": 1048576,
+    "targetPath": "cache/update.apk",
+    "officialEntry": "OtaUpdater.push -> TerminalArtifacts.upload_file",
+    "installRequested": false,
+    "installed": false
+  },
+  "VPS安装就绪": {
+    "awaitingUserTap": true,
+    "ok": true,
+    "ready": true,
+    "sha256": "cff75621738d1c66c4ec04f9438221b2e74098f664da10c2cb12b49ed167306b",
+    "size": 173368979,
+    "source": "cached"
+  },
+  "VPS系统安装确认": {
+    "installerTreeVerified": true,
+    "app": "SynLove",
+    "confirmation": {
+      "action": "click",
+      "ok": true
+    },
+    "transport": "VPS gui.tree -> gui.action",
+    "installationCompleted": false
+  },
+  "更新后锁屏恢复": {
+    "beforeLockPid": 30627,
+    "afterUnlockPid": 30627,
+    "locked": {
+      "screenState": "OFF",
+      "wakefulness": "Dozing",
+      "mIsShowing": true,
+      "mInputRestricted": true,
+      "foreground": true
+    },
+    "resumed": {
+      "mIsShowing": false,
+      "mInputRestricted": false,
+      "focusedActivity": "com.synlove.androidterminal/.MainActivity",
+      "foreground": true
+    },
+    "observedThreadCounts": {
+      "synlove-heartbeat": 1,
+      "file-stream-read": 1,
+      "file-stream-write": 1
+    },
+    "watchdogAlarm": {
+      "registered": true,
+      "repeatIntervalMillis": 900000
+    },
+    "vpsObservationWithoutHome": {
+      "update": {
+        "at": 1797170528.68,
+        "lastUpdateTime": 1797170528152,
+        "ok": true,
+        "source": "system-package-replaced",
+        "stage": "installed",
+        "versionCode": 68,
+        "versionName": "2.2.30"
+      },
+      "home": {
+        "notRequested": true
+      },
+      "tree": {
+        "ok": true,
+        "containsAvatar": true,
+        "containsSynLove": true
+      },
+      "capture": {
+        "bytes": 11523,
+        "format": "jpeg",
+        "height": 274,
+        "ok": true,
+        "width": 640
+      }
+    },
+    "pinStored": false
+  },
+  "横屏实机布局": {
+    "ROTATION_90": "2520x1080，桌面与人物可见",
+    "ROTATION_270": "通过临时系统旋转覆盖切至270，2520x1080，稳态桌面与人物可见；不是物理传感器通过证据",
+    "restored": {
+      "userRotationMode": "free",
+      "userRotation": 1,
+      "fixedToUserRotation": "default"
+    },
+    "physicalSensor": {
+      "userReportedFlip": true,
+      "observedProposedRotation": "ROTATION_90",
+      "reverseSensorVerified": false
+    },
+    "screenshots": {
+      "横屏90度.png": "85947920e8373c4f8362299f3ad59ffe52c58bc828e58ff4480e994c9a9811f1",
+      "横屏270度稳定.png": "edd2be34c563eca5dc25572e1e76983c88f610e4c3bc4817fb8a8072199a1fce"
+    }
+  },
+  "待验收": [
+    "用户将手机竖起后物理翻到另一横屏；须观察传感器mProposedRotation=ROTATION_270及应用实际跟随，不能用强制旋转替代"
+  ],
+  "边界": [
+    "APK发送、安装触发、安装器树读取与点击均经VPS；ADB仅作只读校验、息屏恢复与旋转布局检查",
+    "服务器仅使用隔离源码和测试工作区；生产main仍83061c1，未切换生产服务或数据库",
+    "没有播放真实音频、发送平台消息、签到或预演",
+    "截图中的天气更新失败反映现役插件链路状态，不作为真实外网天气成功证据；本批未部署生产Plugins"
+  ]
+}
