@@ -1,0 +1,256 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "回归": {
+    "MainTests": {
+      "tests": 774,
+      "skipped": 1,
+      "passed": true,
+      "log": "G:\\SynLove\\dev\\personal-agent\\runtime\\RefactorRegression20261213\\FinalAuditPythonTests.log",
+      "sha256": "b7bbb3f63bac27b4e61d1f8a35a84601515dda21fd765eed940993269ba015de"
+    },
+    "MainSingle": {
+      "tests": 24,
+      "skipped": 0,
+      "passed": true,
+      "log": "G:\\SynLove\\dev\\personal-agent\\runtime\\RefactorRegression20261213\\FinalAuditPythonSingle.log",
+      "sha256": "17cda24669dff7d3eb5b4d703fe570a0dfaa7a0ec39ddf8bfa810ce6ee4cffea"
+    },
+    "Models": {
+      "tests": 64,
+      "skipped": 0,
+      "passed": true,
+      "log": "G:\\SynLove\\dev\\backend-service\\runtime\\FinalRefactorAuditTests20261213WithKernel.log",
+      "sha256": "25f114c1eb4ea8f446e30713269b1cc0979c17b2d97bdd5dfaca68a985302c3a"
+    },
+    "TerminalPc": {
+      "tests": 128,
+      "skipped": 1,
+      "passed": true,
+      "log": "G:\\SynLove\\dev\\terminal-pc\\runtime\\FinalRefactorAuditTests20261213.log",
+      "sha256": "eec13361e4ebd5ec7161a00d70f02c12eb99c5e794b60359953cf08e14878bc3"
+    },
+    "Node": {
+      "tests": 210,
+      "passed": true,
+      "sha256": "06f21ff9708589aa051cebe15d0aa890014b605b07822ab6c624d37108044b22"
+    },
+    "PcBinaryProtocolSupplement": {
+      "ok": true,
+      "tests": 1,
+      "skipped": 0,
+      "hubStopped": true,
+      "portReleased": true,
+      "scope": "real-local-hub-pc-binary-duplex"
+    }
+  },
+  "Android": {
+    "日期": "2026-12-13",
+    "DebugRelease": {
+      "Debug": {
+        "tests": 47,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": {
+          "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml": "95e2fe780319061f10b26b9979729c33ede677e77b9906aea7656790b7b45538",
+          "TEST-com.synlove.androidterminal.BootReceiverTest.xml": "55d52d96d85ddbf28a69ec963326063416d5178fa160328100f88bcaa95df814",
+          "TEST-com.synlove.androidterminal.ConnectionStateTest.xml": "60a93e66c24e0e755e991c2fdba91dc851451bbf533cc4e1feed4946a0c68c9d",
+          "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml": "f828f40ef3bdd1ba02c76daabddd5058da7a68aa227efaf58398d97449fdc7a5",
+          "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml": "228918d58e6af3fa927f673ac2d870c34f342f355243067b4b7a82ebfed7c463",
+          "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml": "d37583af98bf7ccac8521f7edaefb2225e2464f99b28c4d8cfddbdd64385d0f6",
+          "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml": "5f7296cd438944950f2fab6f22f5e25bd02a6f8b722ec9bbaf446d8251534907",
+          "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml": "1b01caa01b990bc5791f7a9bea22cf3dbef0fae9f5f6b33dde7dd27e70959e9b",
+          "TEST-com.synlove.androidterminal.MediaSliceTest.xml": "cd5271e9b50d10f9afd71cb91d5916cc39491784e7aa9c4aef61dc9db0c03c52",
+          "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml": "ef50d621b42fd5a486f266c26fd9fae8f2f4007e0c37d1577890ba4446e328be",
+          "TEST-com.synlove.androidterminal.ProcessManagerTest.xml": "4fd3cfc9d3ddcfc13ee56708b7715ebb9cb81b0f8a05f4e705c0a6f1c5232c21",
+          "TEST-com.synlove.androidterminal.TerminalForegroundLifecycleTest.xml": "712b63d553068c2db035c9f90b7ceee5a35902efc4976b1bab82b21b4be9132f",
+          "TEST-com.synlove.androidterminal.UpdateStateTest.xml": "2f25e8ea9f0881e652c6b7309e278deb97f13ec287908153acd8b94c31fe891b",
+          "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml": "1b66d5ec45b58a7d003a48bfda420965a0c7584fdadb1f2bc41f7bb0e8a45ce2"
+        }
+      },
+      "Release": {
+        "tests": 47,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xmlSha256": {
+          "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml": "e03bc89e03ffbd0936b9622f674ea248c6f1e18870aa0e72a23473c657972bab",
+          "TEST-com.synlove.androidterminal.BootReceiverTest.xml": "42f9fa1c0695d5eb44d141622ddb4eb2649ff52871815f158accc486b63d19c1",
+          "TEST-com.synlove.androidterminal.ConnectionStateTest.xml": "3d85e93847e8d2357a4fef653549eb3aaa87c6ebd87d9e0aab78339a42ab8070",
+          "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml": "e51023d667d1ed3d38760898c823ec2420dda72a0309f7932e8b1bf1cc11e5ff",
+          "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml": "1e14b235afb60c1b257fd33b70df5253e3f222f06a159094d8cdfcced4d16d77",
+          "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml": "c4c0a60d4f8e4605766fa8f53a88dd0c04ca6e61b68852936e8900c15b01a2cf",
+          "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml": "278d11f77800917897004f71c09f16531a3dfbd805e25d4807f399a702662f11",
+          "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml": "33763affb017b7d079e4ed57111809e0acb847d9ee172de9783633e5f5497956",
+          "TEST-com.synlove.androidterminal.MediaSliceTest.xml": "3b86a02bba26a402e6d3bd4f885edde3b4efa18a5bfc48db5c11b3c4471941be",
+          "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml": "29c6f2fa5e99743919e40f3d0360a39536fdebf96af51783f03422e284b7ed8d",
+          "TEST-com.synlove.androidterminal.ProcessManagerTest.xml": "1baab8d762952cb3f660bd1a18581ce870fea6d1e89e99d323540d51f1f47d09",
+          "TEST-com.synlove.androidterminal.TerminalForegroundLifecycleTest.xml": "644638d2a67a92ff50a1f3108a71bede5f5a7ed60c25ee8399b8e5bcd3ea04dc",
+          "TEST-com.synlove.androidterminal.UpdateStateTest.xml": "7a7fb5c9d0c5ad1cce7152e580aecb75742031cae6fd07e9c4a695677e4b0efa",
+          "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml": "f244f10c3a1c44f9cdea7f4fdb98aac05fee1ccf8f772d5c7b28b311b6e79fed"
+        }
+      }
+    },
+    "新增自动回归": [
+      "重复三次onStartCommand（含空Intent）均重申前台通知且不重建服务",
+      "用户停用连接后开机广播不擅自重启"
+    ],
+    "页面": {
+      "checks": 17,
+      "passed": true,
+      "logSha256": "130874c8a9294b491588e227d574fa3a89674b74bf7aaa0027a3ee14d7739822"
+    },
+    "手机安装": "68/2.2.30；仅补测试，生产代码和安装包未改动，无须重新安装",
+    "实机证据": "安卓OTA生命周期修复验收20261213.json",
+    "跳过": [
+      {
+        "case": "反向横屏物理传感器",
+        "status": "skipped_by_user",
+        "reason": "用户明确要求：为什么非要旋转？pass这个测试，继续完善所有的测试",
+        "observed": "90/270度实机布局已验；没有宣称物理270度传感器通过"
+      }
+    ],
+    "执行": "Gradle --rerun-tasks实际执行Debug/Release；本轮不改生产main、不发真实平台消息"
+  },
+  "服务器隔离宿主": {
+    "ok": true,
+    "scope": "isolated_process_smoke",
+    "artifactRoot": "G:\\SynLove-houtai\\repos\\refactor-acceptance-20261213-current\\StackCoreHostAcceptance20261213\\eccb554e9dd54e70bb36325ca2566a1a",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      }
+    },
+    "coreReadiness": {
+      "harness": true,
+      "conversation": true
+    },
+    "coreConversation": "real_cli_plugin_healthz",
+    "terminalFactsDependency": {
+      "probeExecuted": true,
+      "factsDownNewCommand": 503,
+      "factsDownPriorIdRecovered": true,
+      "factsRestartProbeExecuted": true
+    },
+    "samples": 4,
+    "observedSeconds": 37.7,
+    "terminalRelayConnected": true,
+    "stopped": {
+      "facts": true,
+      "console": true,
+      "proactive": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "类型覆盖": {
+    "ts": 94,
+    "uncovered": [],
+    "compilerPassed": true,
+    "filesLogSha256": "39c5b18092ffa515186c31d4d01d63b6ff6586642412bc8d50bfffd7e0ceae5d"
+  },
+  "架构": {
+    "Main": {
+      "violations": 0
+    },
+    "Models": {
+      "violations": 0
+    },
+    "TerminalPc": {
+      "violations": 0
+    }
+  },
+  "历史完整业务与恢复证据": {
+    "path": "服务业务与分域恢复统一验收20261213.json",
+    "sha256": "f30fea7d4046dc6505ea09ab5bc8e7fcb0cc568c723cdff4a2897088e628f06f",
+    "areas": [
+      "Channels",
+      "ConsoleGui",
+      "Core",
+      "Facts",
+      "MigratedState",
+      "Models",
+      "Plugins",
+      "Proactive",
+      "TerminalPc",
+      "TerminalRelay"
+    ],
+    "currentTestSourceHashesVerified": 50
+  },
+  "仓库": {
+    "Main": {
+      "branch": "update-20261130",
+      "head": "16d9bd4265cc7e4dea733e8927615f415232d892"
+    },
+    "Android": {
+      "branch": "update-20261130",
+      "head": "dd4e145de01a80e7cbeb274cbb84fa59469ffd18"
+    },
+    "Models": {
+      "branch": "update-20261130",
+      "head": "37cb6282a27bb44f88b4c9d13f058a51fea12c3a"
+    },
+    "TerminalPc": {
+      "branch": "update-20261130",
+      "head": "eaa3d2162df2794e260759e6d39498b8f7e2938c"
+    },
+    "Relay": {
+      "branch": "update-20261130",
+      "head": "2f21facdd9cefc292e96cba38a526d04f84aaf8e"
+    }
+  },
+  "本轮失败保留": [
+    "Models初跑缺共享kernel路径，补齐PYTHONPATH后64项通过",
+    "Node初跑缺TypeScript转换及DSH_PYTHON，补齐后全量210项通过",
+    "服务器宿主初跑缺共享kernel及隔离.deps，补齐本轮进程环境后全部宿主/Facts恢复闭环通过；未更改全局环境",
+    "PC补充二进制协议测试初次Hub URL漏/v1返回404，补齐测试环境地址后真实1MiB双工回读通过"
+  ],
+  "标准回归跳过说明": {
+    "Main": "1项旧外部SetRelayTimeouts.ps1配套脚本不在独立交付内；现役RelayBusinessTimeoutTests已执行通过",
+    "TerminalPc": "默认128项中的1项需独立本机Hub；本轮已另起随机回环Hub实际补跑通过，无此项未验分支"
+  },
+  "本轮范围": "只完成清单约定重构及隔离/实机验收；物理反转用户豁免；生产部署、生产数据库切换、真实外部模型质量及真实平台发送不在本轮验收内",
+  "生产main": {
+    "head": "83061c186053b12631754625884cf7dc108f249b",
+    "branch": "main",
+    "untouched": true
+  },
+  "结论": "本轮回归和验收完成；物理旋转按用户要求跳过。提交后按各仓库update-20261130远端SHA核对交付。"
+}
