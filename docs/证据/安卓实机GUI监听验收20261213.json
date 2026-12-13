@@ -74,11 +74,16 @@
     "service": {
       "foreground": true,
       "TerminalService": true
+    },
+    "lockscreenProbe": {
+      "attempted": true,
+      "mainActivityRecordRemained": true,
+      "focusedWindowProof": false
     }
   },
   "限制": [
-    "VPS流式OTA上传在本次大包续传返回HTTPError；同一SHA通过ADB install -r -d成功安装。",
-    "控件树/截图/触控和监听已实测；锁屏恢复、两种横屏物理旋转及无障碍用户设置持久化尚未完成。",
+    "VPS流式OTA上传在本次大包续传返回HTTPError，服务器relay-error记录WinError 10061；同一SHA通过ADB install -r -d成功安装。",
+    "控件树/截图/触控和监听已实测；锁屏恢复的FocusedWindow证明被系统通知面板遮挡，不能核销；两种横屏物理旋转及无障碍用户设置持久化尚未完成。",
     "未执行真实平台消息、音频外发或业务数据修改。"
   ],
   "证据截图": {
