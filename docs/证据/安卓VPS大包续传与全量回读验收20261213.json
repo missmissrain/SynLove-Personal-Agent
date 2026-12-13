@@ -90,5 +90,23 @@
     "生产终端部署",
     "绕过锁屏或安装确认",
     "真实平台消息、音频外发、签到、预演"
-  ]
+  ],
+  "OTA锁屏边界实测": {
+    "installReceipt": {
+      "error": "请先解锁手机再推送更新",
+      "needUnlock": true,
+      "ok": false
+    },
+    "stateReceipt": {
+      "at": 1797166933.886,
+      "bytes": 0,
+      "error": "请先解锁手机",
+      "ok": false,
+      "stage": "needUnlock",
+      "total": 0
+    },
+    "lockRefusalVerified": true,
+    "installationConfirmed": false,
+    "说明": "从隔离源码调用统一TerminalGateway，经VPS投递一次install_cached；手机明确拒绝，随后status仍可达。该结果不是安装完成。"
+  }
 }
