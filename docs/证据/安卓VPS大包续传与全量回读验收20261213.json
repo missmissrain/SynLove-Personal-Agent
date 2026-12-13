@@ -1,0 +1,94 @@
+{
+  "日期": "2026-12-13T20:59:00+08:00",
+  "代码候选": "535b12e",
+  "范围": "隔离服务器到真实手机的VPS大包上传、断点续传和签名全量回读；不是生产切换或OTA安装完成",
+  "设备": {
+    "adbSerial": "QV780ZGG9H",
+    "deviceId": "sonyXperia5III",
+    "versionCode": 67,
+    "versionName": "2.2.29"
+  },
+  "隔离方式": {
+    "root": "G:/SynLove-houtai/repos/refactor-acceptance-20261213-current",
+    "identity": "TerminalAdminHandler /v1/device-identity/sonyXperia5III；已拆分清单库副本，回环临时端口",
+    "online": "隔离Facts根据现役HTTP原始心跳形成结论，不复制现役online字段",
+    "production": "未停服、未替换生产旧终端服务；生产main仍83061c1且git status为空"
+  },
+  "上传": {
+    "transport": "VPS TLS binary stream",
+    "officialEntry": "OtaUpdater.push -> TerminalArtifacts.upload_file",
+    "sourceBytes": 173556027,
+    "target": "cache/update.apk",
+    "adbUsedForUpload": false,
+    "confirmedFirstWindow": 1048576,
+    "connectionClosedBeforeResume": true,
+    "phoneObservedStagedBytes": [
+      63963136,
+      96468992,
+      142606336
+    ],
+    "publishedBytes": 173556027
+  },
+  "全量回读": {
+    "ok": true,
+    "bytes": 173556027,
+    "sha256": "0e0aa82e3f0c2fb1573c61aef6d96f07ce51dabb93c323a6dfa3bc05db265d63",
+    "verified": true,
+    "transport": "vps-binary-stream",
+    "readOnly": true,
+    "elapsedSeconds": 44.14,
+    "targetPath": "cache/update.apk",
+    "installed": false,
+    "verification": "full-signed-binary-readback"
+  },
+  "独立ADB摘要核验": "0e0aa82e3f0c2fb1573c61aef6d96f07ce51dabb93c323a6dfa3bc05db265d63",
+  "在线观察": {
+    "phoneReportedOnline": true,
+    "rawHeartbeatBefore": 1797166343.648972,
+    "rawHeartbeatAfter": 1797166736.1612313,
+    "observedSpanSeconds": 392.51,
+    "foregroundService": true,
+    "foregroundNotificationId": 1001,
+    "accessibilityBound": true,
+    "limit": "这是本轮约6.5分钟的分次采样，不代表任意长时间稳定性保证"
+  },
+  "本轮专项回归": {
+    "python": "D:/py39/python.exe",
+    "OtaUpdaterTests": 4,
+    "TerminalArtifactsTests": 4,
+    "passed": true,
+    "commands": [
+      "python -X utf8 -m unittest discover -s tests -p OtaUpdaterTests.py",
+      "python -X utf8 -m unittest discover -s tests -p TerminalArtifactsTests.py"
+    ]
+  },
+  "失败与修正": [
+    "首个隔离只读探针因PYTHONPATH未正确传入未启动；改为明确加入隔离源码路径后通过。",
+    "首次候选预检误用了服务器v65Final包，摘要不匹配而拒绝；随后单独上传并固定核验v67包。",
+    "上传末尾验收脚本错误读取stat.size，正式手机返回stat.bytes；上传已原子提交，未重复上传。修正脚本后独立VPS全量回读及ADB SHA256通过。",
+    "初次unittest点号路径导入失败（tests不是可导入包）；改用discover后8项真实执行通过。"
+  ],
+  "可复跑组件": [
+    "terminalService/OtaUpdater.py",
+    "terminalService/TerminalArtifacts.py",
+    "terminalService/fileTransfer/StreamFileClient.py",
+    "terminalService/fleetService/TerminalAdminHandler.py"
+  ],
+  "运行脚本摘要": {
+    "PhoneArtifactTransfer.py": "aa40fe3a1cdebe2c2c60bca739566279c41f89659fb6440d4d236b8c830a8343",
+    "PhoneStreamProbe.py": "c912dd6d596c74b855fdef521133cd5564768266a0171e1e1ee1e078659d598b",
+    "PhoneOtaAcceptance.py": "48579dcb8fcb9732dbc5ee7c6e8bb1a18041913368ca37a88accb8168668a42e",
+    "PhoneOtaVerify.py": "b77cfb9d65734c1d6fb191a2a3b50f60bfa9bdbb627dfba399611e7683df14b5"
+  },
+  "仍待验收": [
+    "安全锁屏下mIsShowing=true及mInputRestricted=true，须用户手动解锁后验证返回欣爱桌面",
+    "两种横屏物理旋转，当前锁屏ROTATION_0不作通过证据",
+    "VPS OTA安装器确认及安装后恢复；当前67已通过ADB安装，本轮只证明VPS缓存分发"
+  ],
+  "不包含": [
+    "生产数据库切换",
+    "生产终端部署",
+    "绕过锁屏或安装确认",
+    "真实平台消息、音频外发、签到、预演"
+  ]
+}
