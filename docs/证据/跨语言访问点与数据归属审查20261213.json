@@ -1,0 +1,1219 @@
+{
+  "日期": "2026-12-13",
+  "范围": "94份自有TS、64份Java及Console Node文件访问入口的数据所有权审查",
+  "方法": "逐类归属、底层访问候选枚举和调用方审查；静态检查不保证全部动态业务分支正确，行为另见真实回归",
+  "未处理访问点": [],
+  "类型覆盖": {
+    "TS": 94,
+    "未覆盖": []
+  },
+  "裁决": [
+    {
+      "入口": "Core TaskStore",
+      "结论": "node:sqlite仅导入类型；连接来自NodeSqlDatabase，任务表只由Core仓储访问"
+    },
+    {
+      "入口": "Core SessionFiles、TaskReportStore、TaskEvidence、TaskProgressCache",
+      "结论": "读取/写入Core自有会话、报告、证据及进度；不打开设备/事实/记忆库"
+    },
+    {
+      "入口": "Core MemoryRemoteClient、NotebookClient、StateRemoteClient",
+      "结论": "分别经ServiceRpcClient访问Plugins/Facts；Weixin/QQ同进程Core适配器复用该唯一端口"
+    },
+    {
+      "入口": "Channels Node协议进程",
+      "结论": "平台网络、令牌、出站与租约归Channels；Core只传协议元数据，不读Channels私人文件"
+    },
+    {
+      "入口": "Java process/ProcessManager、transport/HttpTransport",
+      "结论": "全部Java进程创建和URL连接分别收束到这两个公共入口"
+    },
+    {
+      "入口": "11份Android GUI/客户端类",
+      "结论": "设备数据经DesktopTerminalClient/DesktopMediaClient→LocalTerminalTransport；未发现直接开终端私人文件或库"
+    },
+    {
+      "入口": "WeatherPermission.getPreferences(weatherLocationAsked)",
+      "结论": "仅记录GUI是否已显示系统权限提示；不保存定位、远控授权或终端在线事实"
+    },
+    {
+      "入口": "LocalTerminalTransport",
+      "结论": "读取回环认证令牌属于公共传输引导；令牌仅在LocalTerminalApi创建，不在GUI复制身份或配对配置"
+    },
+    {
+      "入口": "其余Android终端类",
+      "结论": "传感器、媒体、身份、缓存、权限意愿、更新与命令回执均为设备代理自有能力/状态；没有GUI直接接管仓储"
+    },
+    {
+      "入口": "Console server.mjs",
+      "结论": "唯一readFileSync是通过realpath边界校验后读取public静态资源；状态、日志、模型/通道设置均经所属服务HTTP"
+    },
+    {
+      "入口": "Terminal DeviceStore bootId/leaseUntil",
+      "结论": "只用于签名传输实例互斥及语音报文凭据校验，属于协议会话；在线/leaseActive结论由Facts生成，新指令准入只读Facts"
+    }
+  ],
+  "Console静态资源入口": {
+    "path": "console/server.mjs",
+    "sha256": "1d6b7f68384b78dda8cc9d2b3a076a9734d367000191745c92f675fafff92970"
+  },
+  "源码清单": [
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/AgentReasoning.ts",
+      "sha256": "87a0b1a2cda47cdb6869f07663383c6024f8a1c932b5965f2226408a29789fb7",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/PresentationSessionFactory.ts",
+      "sha256": "e957bee6795957001277b0596853fff329258d1a714f95f0e2e8de82afb8878e",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/PresenterEventBridge.ts",
+      "sha256": "3acac0b5fab0ed8b22bf29898422a154628cea2f2878566734486386451abc0b",
+      "accessPoints": [
+        {
+          "line": 12,
+          "text": "import { readFileSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskDeadlineMonitor.ts",
+      "sha256": "041747606d0ac39b6c73f55642bb86097ea5c41c946c3e5fb173d8ba0b6ff79f",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskEvidence.ts",
+      "sha256": "c189b66f2741277825c0005c8c8da05dd8dd09aa5756d6508bd8a2faa4fdae1b",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { existsSync, lstatSync, realpathSync, mkdirSync, writeFileSync, renameSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskFailure.ts",
+      "sha256": "32c886869da9cad51341be32b785a92af623ee7c8cf73d9c150b2548987f5fd6",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskMcpServer.ts",
+      "sha256": "4e1555e55e28d5b01003f6a3813ecf8fc48dde0979061c203a7355f70a488016",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { createServer, type Server } from 'node:http'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskNoticeTracker.ts",
+      "sha256": "c37a08fb0a553b4af0741b95e236dda685356996fc3e03579a390cd6c08c9b29",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskProgressCache.ts",
+      "sha256": "1c9236aebe951b3f067eda5d30211968208e25413a4b16f5e8151163a7fbaf87",
+      "accessPoints": [
+        {
+          "line": 6,
+          "text": "import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, readdirSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskReportStore.ts",
+      "sha256": "08c421e9b6a01da78936b55d9e191f5ccc939262a6b15d4f5698dfbad681214a",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { mkdirSync, writeFileSync, renameSync, unlinkSync, existsSync, realpathSync, lstatSync, readFileSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskReportTool.ts",
+      "sha256": "364c34aa4e40ba18bec3a0254dc6b733a48f323fe440c9b7fca73bdd79727fb7",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskResultCollector.ts",
+      "sha256": "c050eb9d3722efdb2d46f4834732dc66258edc2132e2b5cb00f9d66f39fbdf61",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskRuntime.ts",
+      "sha256": "bdcd669390715629d9f01a65f8c4c82a2bbe95a1d997d5c6e1a368d22e1727e5",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/TaskStore.ts",
+      "sha256": "e9ab8b7cd0a9473adb0eb04579bab368d8a176da00253126b21bc39d7d02d921",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import type { DatabaseSync } from 'node:sqlite'"
+        },
+        {
+          "line": 6,
+          "text": "import { mkdirSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/WorkerServiceTools.ts",
+      "sha256": "06a421c24d08bf734438c004e2f4db6dd08eb4fbf8809ccc0e3611f2a24b9fda",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { existsSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/agentTasks/WorkerSessionFactory.ts",
+      "sha256": "e3485af18cd4108ec1e985e4d3cf30082ccf4880dd8fbfb9b240e99e9c2d220f",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { readFileSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/coding/BridgeResultTools.ts",
+      "sha256": "6ba4192c288c293f478c9649ff7e804a87a223965822d04aacea0406220bdace",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/coding/BridgeSessionTools.ts",
+      "sha256": "c4df9c6582079110383710610617fcf1e8a70ce9d33106b6663e36344775e35a",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/CoreChannelRuntime.ts",
+      "sha256": "d0a23b4c5b9e0bbb0c0ba99440694e65328929a9173a1a82763cdeeadb3058a9",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/CoreConversationRuntime.ts",
+      "sha256": "d64da9caa29abf089be815eb79ca5713e58de17bb4262bc16cf83358b6ec76f3",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { existsSync, readFileSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/diagnostics/Probe.ts",
+      "sha256": "34b82aec1cddb4395d30e375149733390e738c0da373b8e7e5cc3773daf02494",
+      "accessPoints": [
+        {
+          "line": 13,
+          "text": "import { appendFile } from 'node:fs/promises'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/index.ts",
+      "sha256": "2fc89542d47b60b805647239243bc5f3395abc44b1f2c744bf368dd361d0e3ec",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/graphTools.ts",
+      "sha256": "e02c1c144c31e7cfe1d33dc70d5ec2a2756a714738e24532102eef0530070ee0",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/graphTypes.ts",
+      "sha256": "8c75f77a69c23c95b5ad22c2a893386dfd4be5395a494c33bf5c93602134f1ac",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/memoryRemoteClient.ts",
+      "sha256": "42cc61d4b4a99ad55c621fb16990044efbb4601920aaac7749cd96fdb7bd1fac",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/MemoryToolRegistry.ts",
+      "sha256": "6220c089bb704d9a923024a5eff4028610979caaae898ad28efb682f35427bef",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/ProfileContext.ts",
+      "sha256": "9e38023fcabed5d1f59f35822dbe6c5f0bfd79d15c7397546df0d5c85315c361",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/sharedMemory.ts",
+      "sha256": "c423d5d70d285bd64cb44c884e3d832e561cb9fc198967a52d60672f9bdd5802",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/timelineTools.ts",
+      "sha256": "c60d125ffa08340f762245a9721b0a89b592952f99cf9c5f6709724692c4ba96",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/memory/timelineTypes.ts",
+      "sha256": "6c18127929ad8b3ec86993aad9eb86e1e32434fa54674ac5d4ca251da0d9d10b",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/notebook/NotebookClient.ts",
+      "sha256": "9b7cde18f384150824e150f9723f0f32822ee8743d621a2dfdbd90e60795d712",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/notebook/NotebookTools.ts",
+      "sha256": "b89f66dff1376052d8ad953032a015f52c9d434d264f1d01f0704231e22cc051",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/notifications/NotifySettings.ts",
+      "sha256": "9a75787a8f97292fc952b1c6e41a1de37e590df702a0b87cf674ddeb87ae706c",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/notifications/NotifyTools.ts",
+      "sha256": "f3da27ae4a3cd5a55a0aa5da483c6e9a7f37fdee361273ca8fc49f936c65f207",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/session/HarnessSessionHost.ts",
+      "sha256": "cb670383a8004113ca88699660b7e38459ab283c19227ec7ec3d87b2a35d76ee",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/session/SessionFiles.ts",
+      "sha256": "8effcb3c9e3b95db341af1562954e798e0fc104d8b60f92ed5e60de4361f74a7",
+      "accessPoints": [
+        {
+          "line": 26,
+          "text": "import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/state/StateRemoteClient.ts",
+      "sha256": "03fcecbcfd8de9136f84a7ee01193371e465c94ae4bc265432815f68e7855ef4",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/core/synlove-core/src/VoiceTurnBridge.ts",
+      "sha256": "d993de08e4b484ff5648acb51689b0b0cacab6c73cbe7d04af8bb3ae01a6c4aa",
+      "accessPoints": [
+        {
+          "line": 5,
+          "text": "import { createServer, type Server } from 'node:http'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/tool-codex/src/index.ts",
+      "sha256": "2db37822b41b578cc3ac97e401658bbaf555f29bf6886289173590348b0de052",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/tool-opencode/src/index.ts",
+      "sha256": "1f97990268cdbb7b1641375e16c5db471c8ef7be74e1f92f31fc6ea5c37401b1",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook/src/brand.ts",
+      "sha256": "bf7d64289316ecaaa8e1142d95d6da0615457288e7dfc9aa0bd981206f51943a",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook/src/index.ts",
+      "sha256": "fe284aa388ee5531c54cf1a0a57b3131bcfbcf6d21577833d22578cfa28df0f4",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook/src/invariant.ts",
+      "sha256": "eed3ed6ea143450c56aae9619fa8aa805c79c118aaaf102563cded61baabe44e",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook/src/session.ts",
+      "sha256": "494ae0c50946f6fe349b93721375b13dc7ffddda663e443d00492e9f31c421e7",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook/src/types.ts",
+      "sha256": "cdd69cff70e49d2972f1f3cb082a0cca6e54aa4bc7c18211f1bf20bb93c4bba7",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-github/src/body.ts",
+      "sha256": "2feb25ea5e64464017614d30a569ee8b7989effd0430073b622ffd2f7aaf3763",
+      "accessPoints": [
+        {
+          "line": 3,
+          "text": "import type { IncomingMessage } from 'node:http'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-github/src/handler.ts",
+      "sha256": "84e3c1f8d185198e87fb4f621889496771071236ac6613695189e8a4f8312c47",
+      "accessPoints": [
+        {
+          "line": 4,
+          "text": "import type { IncomingMessage, ServerResponse } from 'node:http'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-github/src/index.ts",
+      "sha256": "86291909d6e56cdc7d69255819f352a07c088a88c1f93d93d3c0f3ab668ecc5a",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-github/src/types.ts",
+      "sha256": "89c6501ba874336c3b3f52a764749fa68abb8ac2fa3a3c0583e0f79f5ca24b6b",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-qq/src/index.ts",
+      "sha256": "8f48f6466f4b9c411a5d36181f08b728dfc65013aec45f5aace23dd4e6d70f7f",
+      "accessPoints": [
+        {
+          "line": 9,
+          "text": "import { readFileSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-qq/src/QqChannelGateway.ts",
+      "sha256": "3cb1198e293a7ad61a106f9e92460eb4623a94fa5367a5602f094b581690b9bb",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-qq/src/QqChannelSender.ts",
+      "sha256": "de4199e04c092edd743889dc6c586a32f526ecc13672f3c1acffc6816e44fae0",
+      "accessPoints": [
+        {
+          "line": 4,
+          "text": "import { readFile } from 'node:fs/promises'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-qq/src/QqOutboxClient.ts",
+      "sha256": "6712480afc1ca36cb8c1b93be7732fdc35dd573dd0b4c8e563b19f638eb32cd5",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/api/ilinkClient.ts",
+      "sha256": "aacacda5be7d8d2c5725cbcb52a78c229344a0fd8a125196aadbfaa047454c16",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/coordination/codexBridge.ts",
+      "sha256": "50529bd8db46993dc25bd0946075e2df0d649e1e38bc02073a5563a7eadfef07",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/coordination/codexWatcher.ts",
+      "sha256": "218fc65c1c26ae34dda13b07bdb036285e1a35773b7bbdf387d25b46abc35326",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/coordination/inboundCoordinator.ts",
+      "sha256": "d661e6222e969a96e09dbc34238e7291b9b1d36f133eff33658701de6dcd8394",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/coordination/opencodeBridge.ts",
+      "sha256": "763a3e1d00914873a9d657a4747d603d1e958611b635a3e4cb74c4b0097ebbb3",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/coordination/opencodeWatcher.ts",
+      "sha256": "bccd0333416f9203ad7000fc3cfd171bf96d4de28c0663c1b63064e120a15923",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/coordination/outboundCoordinator.ts",
+      "sha256": "e24bb79c4f015f01031c40641fa1969cd323d0030a5dd57fe6a8ba407eff90ac",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/diagnostics/injectServer.ts",
+      "sha256": "0db368559bb1b2524cce467f5ba55720c3d6132332af4f4d98c2a7d58b965cae",
+      "accessPoints": [
+        {
+          "line": 25,
+          "text": "import { createServer, type Server } from 'node:http'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/index.ts",
+      "sha256": "4a241d0ebd43c392f9ca041adfe9c06d1ca86b9557cffb1e9dab9ff09c0ff598",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/lifecycle/consumerLease.ts",
+      "sha256": "3e10383fe69057d68575df3af2cc97a6c54ef7883bdedb35ab8553a28ca4856d",
+      "accessPoints": [
+        {
+          "line": 14,
+          "text": "import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/media/mediaTranscoder.ts",
+      "sha256": "1ef67b84a7e3635459156529ad868061b031c37874f51776275f4fd5d161ea20",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/memory/gemmaGate.ts",
+      "sha256": "0f7b6f91c1eb63071e59e29ff78d92b20eeedc2fd95ae75b704c153110d208ba",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/memory/gpuMonitor.ts",
+      "sha256": "1c685efdd4e951c715e7862fac769602414cb4efd02b095f003dc0122f823db1",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/memory/memoryModel.ts",
+      "sha256": "95bf6fe345af49b0e666c9f3285930355c65ffe33f140648837cfc1003ef5671",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/message/messageNormalizer.ts",
+      "sha256": "021b5d77583fb9329ea139777040a7e9e807875a2e3190511c8e2c07cedd9279",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/plugin.ts",
+      "sha256": "93f541ac76ef0bd0984a04fd568aa60ee0d34eeca92209a3da3f8f44b95832d6",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/reply/replyAggregator.ts",
+      "sha256": "1490fd3d9143ac9338e886e8d15f702ed952476baacb91eac840bc2a4a9867ec",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/runtime/modelFailover.ts",
+      "sha256": "90da340de70ae03b7d01e77c4790b96f8dc59fbaa7b69aba5e810c9b8ff7840d",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/runtime/weixinConnector.ts",
+      "sha256": "86410140c33c9e78f11a82c2a7d64cbefc940302e59a748528b3f5c28cd0c7fc",
+      "accessPoints": [
+        {
+          "line": 14,
+          "text": "import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'"
+        },
+        {
+          "line": 17,
+          "text": "import type { Server } from 'node:http'"
+        },
+        {
+          "line": 423,
+          "text": "const { readFile } = await import('node:fs/promises')"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/state/statePort.ts",
+      "sha256": "3fb1accd12c21a510adfc1dd5ccba7c542e6418753ed3e69899869966a3cfa61",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/state/turnContextStore.ts",
+      "sha256": "29c09b11d828bbcb5239dc69a73ce2a2cf53db14db3c43dc3e8eda144b4462d0",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/transport/weixinIngress.ts",
+      "sha256": "0d2b046c8a8ba48f5906fdfdf87094e882e389913a154209ae07f1b2f6d70f06",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "backend/packages/webhook/webhook-weixin/src/types/domain.ts",
+      "sha256": "9f3654e158a17b197c3601dc18a4207da8005462f7c3996efeaa4c589f79f7db",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/ChannelProbe.ts",
+      "sha256": "ab5b81fd719859060d0e2add9a0954a73fcf42d2d5c15220d126e7f910483cb0",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/ConnectorNode.ts",
+      "sha256": "a69563a0e839dff82252340978726ddb961c0ef4a3ff0d5fc64f4da90135ca53",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/qq/QqGateway.ts",
+      "sha256": "6a894f0bbdb94cbef340d92cb841e38c9a4d9148ef5d8b829bea7c1d9edbf33f",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/qq/QqPlatform.ts",
+      "sha256": "27465f95cb0b9104d3ae8ce02d2a1792a1644d545c57cbc400421d493fe503b0",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/qq/QqRemoteLease.ts",
+      "sha256": "ae3f73ebbdcfa651cf754c6f8e44792236e00ce84fcaf186b21b00bff15167d2",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/qq/QqRemoteOutbox.ts",
+      "sha256": "f4a9967f08ae092e4c518a6d59eeeeb4d74f2dc4ff4bf93764aa59004967f286",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/qq/QqSender.ts",
+      "sha256": "9c8556e1e07bbc626a7a00435ad8ab4f6eff5bf1c0a08c9feb9815de62130669",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/qq/QqStateRemoteClient.ts",
+      "sha256": "3418807031a2f74a0843e0d5acf5ede45ddd7e92c5de8880aa2b5e39c99bb79e",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/qq/QqTokenProvider.ts",
+      "sha256": "42bc7ebe7d5f164b19c918b07f6605b9e185c56cff2c071b60e193a50c6494b0",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/weixin/WeixinMediaCrypto.ts",
+      "sha256": "c174d611a5b44dc54f94f41a3f15c083a0faa557063116e0438756b778d7302f",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "channels/connectors/weixin/WeixinTransport.ts",
+      "sha256": "72db48580951c80bdd4f5ab579bf2efd1dea6dcf244820bcedce50c1caaa98d3",
+      "accessPoints": [
+        {
+          "line": 34,
+          "text": "void import('node:fs/promises')"
+        },
+        {
+          "line": 51,
+          "text": "void import('node:fs/promises')"
+        }
+      ]
+    },
+    {
+      "language": "TS",
+      "path": "kernel/channels/QqProtocol.ts",
+      "sha256": "c860690f5e3110fd8bb97d60f7bd16b21302ed6c20f488943b9774fbbbcfe5cc",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "kernel/channels/WeixinProtocol.ts",
+      "sha256": "f71f814a353d4730f07c51b87c23a5e73d3c314bcd165bfb107e0948c2fd0ac3",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "kernel/registry/ServiceCatalog.ts",
+      "sha256": "dfbc3eb23ca80465cb7d79ced5739c740b99809baf642b2df99aa2776accca75",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "kernel/transport/ChannelConnectorClient.ts",
+      "sha256": "cee68b107d5e0b5acd0b939e9aaffa28ed0ae37619c248a0a470b3f60501415a",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "kernel/transport/ChannelProbeClient.ts",
+      "sha256": "797f71630c4e9d3d09ed87a5ea725c6d8731732b6fcb0db25c584a78295dd4eb",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "kernel/transport/CodingPluginClient.ts",
+      "sha256": "282eca9bbea31684041b4aff434c8edb530bf07243e1b5cb1411096987e27d4c",
+      "accessPoints": []
+    },
+    {
+      "language": "TS",
+      "path": "kernel/transport/ServiceRpcClient.ts",
+      "sha256": "44cfe6f1330a64a858768c3289ae916633be4ef12b04afab730fb15d9d547e40",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/AndroidAccessibilityService.java",
+      "sha256": "c9c10ca72e9c202d97f966fd9188dbad190f0691489126087cebffcfb5438450",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/AndroidFileTransfer.java",
+      "sha256": "58016ad2ffa42166245d088cfb9ce4e786e8532aa3ddea6cef5110f9db68bdcb",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/AndroidShellExecutor.java",
+      "sha256": "49e58d21de4cd88cd32d91b91cdff6027c9a3890d161e11b1f50a6c839db905b",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/ApkUpdater.java",
+      "sha256": "436db4dbb75c7bf5a0b7f39c2551c632a6c5e68be66aceb4c3f1235552f02d0a",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/AudioRouteProbe.java",
+      "sha256": "5365dba363d0998654ffbc05f2c9cf0ff4c5b629116b315e31d34905b2d00945",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/AudioSink.java",
+      "sha256": "f14b063ee99662fe99eda9fb9b9f7f4a2ae5ce63f728e32940facfe6337ef77b",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/AvatarCommandBus.java",
+      "sha256": "b01366a4259a432b5b0974e540295e073594684fa2b745aaf49e52eba008d7e9",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/AvatarView.java",
+      "sha256": "25db4d16e584f9863b5a5d6c11bc6cb12c3f9294c135ec923149f68380e08d1f",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/BootReceiver.java",
+      "sha256": "7cbfa9b1c775ca2352addd848f40d9618db48be5e1276082ce4861b9918739b3",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/CameraPresence.java",
+      "sha256": "e7bd555614d911b3fa40a0bac0ee2ae4d0b961e79611cdbf1116c31c250e558d",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/CanonicalJson.java",
+      "sha256": "e262896caf541663584aa70184e6285bc8e1335b8d9482d75198eee90dd44581",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/ConnectionPower.java",
+      "sha256": "ed90a56776f018be7ebb8b275ee55fa3e2b44136912147d27188863bf27e9468",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/DesktopBridge.java",
+      "sha256": "8c00154a3ec177f71c4eea5b94b47ef7d487dbddc6c01091cb84421833b3b082",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/DesktopConnectionController.java",
+      "sha256": "4f87b42656f08cbe42ec572d4aa64fec01287aa957b682194eb9d26611be163b",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/DesktopMediaClient.java",
+      "sha256": "9a35088f153ce9517f9928fd47e90ae97363ea0cc8e1b30bec51e7416d465de7",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/DesktopTerminalClient.java",
+      "sha256": "df7b1c3ef8fd1efc9e41fb4f3a33fd30d43a486f6637f92c43284fbe3b9a7e3e",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/DeviceProbe.java",
+      "sha256": "c18ff38cfdf3f6e0c1fda48069ac11fdc04f6a5a7b42432cd83fc6b45e3b527b",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/FileStreamNode.java",
+      "sha256": "251d23d59f251fd4060e9401e62564283581c67b43a87107bd279656c987eab1",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/HomeEntry.java",
+      "sha256": "f15efd0e5fb6052c63d7e11e2e8b880be12f2c19984f73d915edf8b6e1cd5b7a",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/KeywordSpotter.java",
+      "sha256": "7fd8bb37da44fa54a231606935b54511a54722d83f037ee03dea7adf28843ee8",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/LocalTerminalApi.java",
+      "sha256": "047eccaf61077a98ee2ebf6774ef65f6783ee3bb640225b89ca2fd937b604250",
+      "accessPoints": [
+        {
+          "line": 52,
+          "text": "token = service.getSharedPreferences(\"localTerminalApi\", 0).getString(\"token\", \"\");"
+        },
+        {
+          "line": 57,
+          "text": "if (!service.getSharedPreferences(\"localTerminalApi\", 0).edit().putString(\"token\", token).commit())"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/LocationProbe.java",
+      "sha256": "964030905b69a9c0718f2eca78e369aa93c162ec3e2fc65eef92f529699548c2",
+      "accessPoints": [
+        {
+          "line": 130,
+          "text": "SharedPreferences prefs = context.getSharedPreferences(\"location\", Context.MODE_PRIVATE);"
+        },
+        {
+          "line": 143,
+          "text": "context.getSharedPreferences(\"location\", Context.MODE_PRIVATE).edit()"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/MainActivity.java",
+      "sha256": "2837a7338b938e4b38bbc8433ec1571c9b545e8f5b7745efff1f1491ac2f29fd",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/MediaFileChooser.java",
+      "sha256": "e263b8e46893bd91ba879a190458b05387f5a4749abad86faed986b4384f8ad6",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/MediaPush.java",
+      "sha256": "8969314fbfcfe2b571b56c0e2aecd105ffee291690e9fbf6ea94e38fd88833d3",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/MediaState.java",
+      "sha256": "25f927a9a1eb597d1a10c0255b279296375ab4cb1fb4d9e5ba5fa5a797495806",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/NotificationCenter.java",
+      "sha256": "bdaac76bbc1e519bfc672b0ef221a097f9e9981fc456460db51dd83df4d39fdd",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/NotificationRelay.java",
+      "sha256": "807282a8629a206b4445933fb29d8a07ef8b9337abfb52564722b2e86e063961",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/OpeningView.java",
+      "sha256": "d5e2fd6dd8eb9303c6cbdf4bff3248d3c6d66702a30b0dbd72de28439952601e",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/PermissionActivity.java",
+      "sha256": "41d76caf2d4a43a501c977e67a0501cefce0b2dd04537051875b41b407d25382",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/process/ProcessManager.java",
+      "sha256": "6475cdc67285bed74ac6052615d3787907abc5bddb744beb3c4f6f606edc236c",
+      "accessPoints": [
+        {
+          "line": 19,
+          "text": "Process process = new ProcessBuilder(command).redirectErrorStream(true).start();"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/process/ProcessOutput.java",
+      "sha256": "61f357ce5af4734b7c90bed0adc6dd57a21f53a1506c40793b169cbcefecdf1c",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/process/ProcessResult.java",
+      "sha256": "15b23925c7ebafb26237e279dd8942bf0e534bacc6e3dbf049092175772a2d9d",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/RelayClient.java",
+      "sha256": "795684c998263d70676f81409ae20fb21fa65ed71f6b0cda2e7b2d6966c8438d",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/RelayTaskException.java",
+      "sha256": "6ea23f40abf14336b94673d9bbfef5bdc1d6abb24c6cbb68cb1eda05bcf423df",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/ServiceWatchdog.java",
+      "sha256": "af518544c7cac60b4351fb6a07f61b754a73ee61c8f5b97742017cddafe835ed",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalApps/DeviceApps.java",
+      "sha256": "53d18f4aea1547ce0f7fddc1a08cd36813e068a33e0fa255ef1f0989b3c5fa47",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/TerminalIdentity.java",
+      "sha256": "a5c7ab92d623b03b20c33e98d23831f4cbc348d6e514df31855b9c7144fffee4",
+      "accessPoints": [
+        {
+          "line": 27,
+          "text": "prefs = context.getSharedPreferences(\"terminal_identity\", Context.MODE_PRIVATE);"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalMedia/MediaSlice.java",
+      "sha256": "009c4cb43ce69e22ad0be34ae940d4027d5bf42371c36abf14039fd9de0c7a19",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/TerminalService.java",
+      "sha256": "f8528b6577115dbe4eac753826d08f0b803ffde1d3dec94c3595a70254ea1854",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/TerminalStarter.java",
+      "sha256": "df215b1540c0be3bc4092d202f4914b216b45bb507201c3a3cdf3367227e20ad",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalState/CommandJournal.java",
+      "sha256": "f63934158b90da154b860d94423c4811f6cf8bc90dbb864199c513383e6e053f",
+      "accessPoints": [
+        {
+          "line": 16,
+          "text": "public CommandJournal(Context context) { prefs = context.getSharedPreferences(\"commands\", Context.MODE_PRIVATE); }"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalState/ConnectionState.java",
+      "sha256": "b6b86dba21ac76340decd2ed93b5874c1840bd2b4721074c833ee7e89e03ffbf",
+      "accessPoints": [
+        {
+          "line": 26,
+          "text": "return context.getSharedPreferences(\"terminal\", 0).getBoolean(\"enabled\", true);"
+        },
+        {
+          "line": 32,
+          "text": "android.content.SharedPreferences prefs = context.getSharedPreferences(\"terminal\", 0);"
+        },
+        {
+          "line": 53,
+          "text": "if (!context.getSharedPreferences(\"terminal\", 0).edit().putBoolean(\"enabled\", enabled).commit())"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalState/ManualListeningState.java",
+      "sha256": "d7dd76e6feb8cfc8fb3124bf0f1afb38a512371c65b84cfc8a543a4f552a2311",
+      "accessPoints": [
+        {
+          "line": 15,
+          "text": "prefs = context.getSharedPreferences(\"voice\", Context.MODE_PRIVATE);"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalState/OpeningRotation.java",
+      "sha256": "20bb57b031d6fec07f41eb53231e8612831e3dc18f9555481f7adf28fdff9493",
+      "accessPoints": [
+        {
+          "line": 15,
+          "text": "public OpeningRotation(Context context) { prefs = context.getSharedPreferences(\"opening\", Context.MODE_PRIVATE); }"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalState/PairingImporter.java",
+      "sha256": "8c0c43db14b5873c41404304845d50d4934dd57f90aad5388c4e2e8373a0a6b8",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalState/PhonePermissions.java",
+      "sha256": "bc1b7672a28fda45b40da5bb9d50ce76408f2b8df6337ccffade70ae3d0d106c",
+      "accessPoints": [
+        {
+          "line": 38,
+          "text": "return context.getSharedPreferences(\"phonePermissions\", 0).getBoolean(key, false);"
+        },
+        {
+          "line": 44,
+          "text": "if (!context.getSharedPreferences(\"phonePermissions\", 0).edit().putBoolean(key, allowed).commit())"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalState/UpdateState.java",
+      "sha256": "f492b36a666d581a197157a52a2e46a0b71134e9cf8424c748cdce98c5a9ab9d",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/TerminalTelemetry.java",
+      "sha256": "2435726760a75798f11102044944b85b743f0229ff9c864f01f841722cd61bf7",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/terminalUpdate/UpdateInstaller.java",
+      "sha256": "c518491dabc2789d232c9f59684aeed949ccd12e67b82252800a0d2983a1bea8",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/TerminalWeatherLocation.java",
+      "sha256": "882f059e740bbace5624bd8dd2f3e3de214e4e476e1f6aa74ecb7de0c4e87052",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/transport/HttpBodyStream.java",
+      "sha256": "8d864f78530ee8a5460606c5ab6737ce8689743d28f0a1584830e216e10993af",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/transport/HttpTransport.java",
+      "sha256": "bb651f8897242f3bda66cb9b3b8a32d722599c22d45b482bf2b6bba286ffe4b3",
+      "accessPoints": [
+        {
+          "line": 23,
+          "text": "HttpURLConnection connection = (HttpURLConnection) url.openConnection();"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/transport/LocalTerminalTransport.java",
+      "sha256": "670a22deb2c27ec34781d51fb9d1331df84b18fe6d7e110c0fd232112a57e92b",
+      "accessPoints": [
+        {
+          "line": 20,
+          "text": "String token = context.getSharedPreferences(\"localTerminalApi\", 0).getString(\"token\", \"\");"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/UpdateNotifier.java",
+      "sha256": "f1bba98fc84a3205dbc84caef9cf1bc403b881742298dde0db1cf09a484fa5d0",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/UpdateProvider.java",
+      "sha256": "adaae1e9f40eaabdbd0e11ee395f180afd24bb23343aa73170aec4e123607dab",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/UpdateReceiver.java",
+      "sha256": "67e55948ba317873bff28afe2028b7bffbbd1e2dba3b1e96e11c7c709b4bc051",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/VoiceSession.java",
+      "sha256": "95bdeddab6466284c440e0e2d1039ea2b19342b0ece73c3a2fdc436e257db0f3",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/VoiceTransport.java",
+      "sha256": "05fe0f505c36aac79bf6fefd76dfbc5e63cfd1a9549970271a42cea442366aa5",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/WatchdogReceiver.java",
+      "sha256": "4ad9e980ef993ebb795b8e023dbec282750fcee84af3800fda517f0131d6020c",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/WeatherPermission.java",
+      "sha256": "322d2b4b66fbab08a2501313122b718d3b2dab3b600495b01c9cbe2f38b8bb33",
+      "accessPoints": [
+        {
+          "line": 29,
+          "text": "boolean asked = activity.getPreferences(0).getBoolean(\"weatherLocationAsked\", false);"
+        },
+        {
+          "line": 31,
+          "text": "activity.getPreferences(0).edit().putBoolean(\"weatherLocationAsked\", true).apply();"
+        }
+      ]
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/WeatherServiceClient.java",
+      "sha256": "12758e80ed83340e068d3abf2318c1ac9bcf86af5b895f1ff7a3ae4498868cbd",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/WebSocketLink.java",
+      "sha256": "a7e4950f8b41635b2e586b68a54cc890d14f55538dff6c0928c40884b632c465",
+      "accessPoints": []
+    },
+    {
+      "language": "Java",
+      "path": "app/src/main/java/com/synlove/androidterminal/WindowLayout.java",
+      "sha256": "6969cac7554db299b65280f3fc624bd922182e63b9cb396805eb3888ea0d1382",
+      "accessPoints": []
+    }
+  ],
+  "限制": [
+    "Android不在线，不能用该审查替代实际安装、GUI、监听或锁屏测试",
+    "未加载真实计算模型或发送真实平台消息"
+  ]
+}

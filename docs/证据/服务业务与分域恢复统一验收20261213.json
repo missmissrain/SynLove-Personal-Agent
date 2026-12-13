@@ -1,0 +1,1850 @@
+{
+  "日期": "2026-12-13",
+  "分支": "update-20261130",
+  "方式": "集中编码和真实调用方迁删后统一回归；失败保留，修正后重跑受影响范围",
+  "本机": {
+    "主仓": {
+      "tests": 773,
+      "skipped": 1
+    },
+    "单列": 24,
+    "Node全仓": 207,
+    "Models": 64,
+    "PC": {
+      "tests": 128,
+      "skipped": 1
+    },
+    "Android": {
+      "Debug": {
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "执行": "--rerun-tasks，40个Gradle任务实际执行",
+        "xml": [
+          {
+            "path": "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml",
+            "sha256": "f5756b5292a967bc0597a960fe418a702e6a6d4889f95ee8b60ca5314d64adb2"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ConnectionStateTest.xml",
+            "sha256": "8c03164c5844256ae419203d79b1879e41eb4dc650f0ab64f310e3d597b92df4"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml",
+            "sha256": "b87ea12ebb231c09edf389a67b819a6e20eb5d4e0f0b727429b7470bee223307"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml",
+            "sha256": "cf5dde7ee945c92f2986d5c31733e3c3fbefcf65a873a3694bfa63aae4317f8d"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml",
+            "sha256": "b79d333ff2e527f04026863f4a058f1d23804553bbfed26b91a1c8f96e0b509e"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml",
+            "sha256": "33ff1e6a7684739573b5516bd23c720d56ea14dfac6aa6b44b5a95c18058731d"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml",
+            "sha256": "566e135bc3af28b51a49d6b7dd2a6e7919c064790a218c3e35f6cf478a5010fa"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.MediaSliceTest.xml",
+            "sha256": "8d20f464dd57b2a1fa35eee897d302ecae4d14c1a1e02283a321e460e57e48e0"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml",
+            "sha256": "fd06610774603316b5f4115021e474c378b63cc08332f7899e28f6ab790a58ac"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ProcessManagerTest.xml",
+            "sha256": "447d5d47356ffc6289254ec3656a868e5b2d40ecfd559e3c39a33e8eba5d36d4"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.UpdateStateTest.xml",
+            "sha256": "26e95093f455e25bece16fbd64708b187800648ddb2ba30a9c2448c55919dcbb"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml",
+            "sha256": "33d57e3e02a69c046d4f46157e00969d959741d9d98ba83ee0612ce72b304e7a"
+          }
+        ]
+      },
+      "Release": {
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "执行": "--rerun-tasks，40个Gradle任务实际执行",
+        "xml": [
+          {
+            "path": "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml",
+            "sha256": "2659f0f9c8c4879932119a8c4e3386a79cbefca2f7a8914de39311b6672a859a"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ConnectionStateTest.xml",
+            "sha256": "bac43736b33fcbfc7d02a53ece73a3b5b1b27047bd8e1c09629326da1a73d481"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml",
+            "sha256": "c0d4c11990ea7f017e9e7c374888a9c30cbf520a4e01cf2d76208a74a433a440"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml",
+            "sha256": "5e7e65b80170f24121fd08af0e41a6c152d043cf3649eba5e20d285fe03f7782"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml",
+            "sha256": "acd76dada477ad94e7ab5138cd10651f3adc449d714c6896293fad76f56ce15e"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml",
+            "sha256": "12745f3fd805b488e5334a09ac0fac8266c453864f401a99a3910bc26a708853"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml",
+            "sha256": "aa7dbe411228c775655021dbbaff1effa596dc735865c7344a317ff19451a0d8"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.MediaSliceTest.xml",
+            "sha256": "b0d7ad102fcccc6ffa23a8ff798b560a90b1ce2252de54e4fa5ca8efc46a5a43"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml",
+            "sha256": "6fd243f9330c73665088bea28c5a7ee23ce3e723541bdbc40e9c44ae1a16ee3f"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.ProcessManagerTest.xml",
+            "sha256": "f51293f7fcfed32cd21f3b46e8784f1d41eeea695b6f20fa8b35653ee6d3d6e0"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.UpdateStateTest.xml",
+            "sha256": "bf16491ab18c51d1df44ed94bd795fcebd92ed7542dfd52ccb74d44bc5060309"
+          },
+          {
+            "path": "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml",
+            "sha256": "086fd1436144921e8e8f401103425cbb2da91babf5762ee07ef2f29b181bad8d"
+          }
+        ]
+      }
+    }
+  },
+  "服务器": {
+    "主仓": {
+      "tests": 773,
+      "skipped": 1
+    },
+    "单列": 24,
+    "Node全仓": 207,
+    "Models": 64,
+    "PC": {
+      "tests": 128,
+      "skipped": 1
+    },
+    "源码回退": {
+      "ok": true,
+      "scope": "source_version_rollback",
+      "businessDataRollback": "not_tested",
+      "artifactRoot": "G:\\SynLove-houtai\\repos\\refactor-acceptance-20261213-current\\SourceRollbackAcceptance\\f7b74cf89cae49609b585dc06ac2e68e",
+      "restoredCurrent": true,
+      "beforeFiles": 3890,
+      "before": {
+        "ok": true,
+        "scope": "isolated_process_smoke",
+        "android": "not_tested",
+        "modelInference": "not_tested",
+        "harnessWeb": "real_cli_root_http_200",
+        "services": {
+          "hub": {
+            "running": true
+          },
+          "modelhub": {
+            "running": true
+          },
+          "harness": {
+            "running": true
+          },
+          "core": {
+            "running": true
+          },
+          "plugins": {
+            "running": true
+          },
+          "channels": {
+            "running": true
+          },
+          "terminal": {
+            "running": true
+          },
+          "proactive": {
+            "running": true
+          },
+          "console": {
+            "running": true
+          },
+          "facts": {
+            "running": true
+          }
+        },
+        "coreReadiness": {
+          "harness": true,
+          "conversation": true
+        },
+        "coreConversation": "real_cli_plugin_healthz",
+        "terminalFactsDependency": {
+          "probeExecuted": true,
+          "factsDownNewCommand": 503,
+          "factsDownPriorIdRecovered": true,
+          "factsRestartProbeExecuted": true
+        },
+        "samples": 4,
+        "observedSeconds": 37.48,
+        "terminalRelayConnected": true,
+        "stopped": {
+          "facts": true,
+          "console": true,
+          "proactive": true,
+          "terminal": true,
+          "channels": true,
+          "plugins": true,
+          "core": true,
+          "harness": true,
+          "modelhub": true,
+          "hub": true
+        },
+        "portsReleased": true
+      },
+      "after": {
+        "ok": true,
+        "scope": "isolated_process_smoke",
+        "artifactRoot": "G:\\SynLove-houtai\\repos\\refactor-acceptance-20261213-current\\StackCoreHostAcceptance20261213\\5128f85c56b64d14926377c5d45a4f37",
+        "android": "not_tested",
+        "modelInference": "not_tested",
+        "harnessWeb": "real_cli_root_http_200",
+        "services": {
+          "hub": {
+            "running": true
+          },
+          "modelhub": {
+            "running": true
+          },
+          "harness": {
+            "running": true
+          },
+          "core": {
+            "running": true
+          },
+          "plugins": {
+            "running": true
+          },
+          "channels": {
+            "running": true
+          },
+          "terminal": {
+            "running": true
+          },
+          "proactive": {
+            "running": true
+          },
+          "console": {
+            "running": true
+          },
+          "facts": {
+            "running": true
+          }
+        },
+        "coreReadiness": {
+          "harness": true,
+          "conversation": true
+        },
+        "coreConversation": "real_cli_plugin_healthz",
+        "terminalFactsDependency": {
+          "probeExecuted": true,
+          "factsDownNewCommand": 503,
+          "factsDownPriorIdRecovered": true,
+          "factsRestartProbeExecuted": true
+        },
+        "samples": 4,
+        "observedSeconds": 37.58,
+        "terminalRelayConnected": true,
+        "stopped": {
+          "facts": true,
+          "console": true,
+          "proactive": true,
+          "terminal": true,
+          "channels": true,
+          "plugins": true,
+          "core": true,
+          "harness": true,
+          "modelhub": true,
+          "hub": true
+        },
+        "portsReleased": true
+      },
+      "afterFiles": 3895,
+      "changedFiles": 280
+    }
+  },
+  "业务与分域恢复矩阵": {
+    "Core": [
+      {
+        "path": "tests/CoreConversationTests.py",
+        "sha256": "fe2f389b65257ffaa19b5ad728f6de33c49d6852d1fcbaa3fc613c3906a4ccae",
+        "purpose": "功能：真实验证Core通用入口与平台连接、Agent/模型冷启动解耦。\n实现：真实Cordis和本机HTTP，源码/产物各一次；不读取用户profile或发微信/QQ。\n注册参数：Node由PATH提供，所有新产物须在统一测试前真实重建。",
+        "cases": [
+          {
+            "name": "test_source_and_built_start_without_channels_or_model_request",
+            "purpose": "Channels返回503时Core仍提供轻量身份；请求不启动Agent/模型，退出释放监听。"
+          }
+        ]
+      },
+      {
+        "path": "tests/CoreTaskApiTests.py",
+        "sha256": "8f01934e72466313409c485f64dd2bc13a8e93d35d1db755de048fe69ab28289",
+        "purpose": "功能：验证 Core 所属任务库的只读 HTTP 查询与鉴权。\n\n实现：真实 CoreServiceHost、回环端口和临时任务数据库，客户端不持有数据库路径。\n注册参数：无，不启动 Harness 或外部模型。",
+        "cases": [
+          {
+            "name": "test_all_queries_preserve_fields_and_limits",
+            "purpose": "无参数；五种客户端查询经真实 HTTP 保持原字段、类型和数量上限。"
+          },
+          {
+            "name": "test_missing_database_is_empty_without_creation",
+            "purpose": "无参数；尚未产生任务时 Core 返回空结果，查询不新建任务库。"
+          },
+          {
+            "name": "test_wrong_auth_is_rejected",
+            "purpose": "无参数；错误鉴权直接失败，不将不可访问任务状态解释为空闲。"
+          },
+          {
+            "name": "test_repeated_query_values_keep_existing_first_value",
+            "purpose": "无参数；查询解析保留多值列表，Core 沿原协议使用第一个时间参数。"
+          },
+          {
+            "name": "test_unknown_operation_and_invalid_time_are_rejected",
+            "purpose": "无参数；未知查询与无效时间返回 400，不能执行任意 SQL 或指定路径。"
+          },
+          {
+            "name": "test_real_callers_query_core_without_local_database",
+            "purpose": "无参数；五个真实调用方通过 Core HTTP 查询，调用方本地没有任务库。"
+          },
+          {
+            "name": "test_busy_check_fails_explicitly_when_core_unreachable",
+            "purpose": "无参数；主系统状态未知时不把不可用误判为空闲，网络异常向调度传播。"
+          }
+        ]
+      },
+      {
+        "path": "tests/CoreHostOwnershipTests.mjs",
+        "sha256": "5ff6efde49f10bc1eea8e06e8c2315364e92a9fffdca9f2e74e44116184b4709"
+      },
+      {
+        "path": "tests/AgentTaskTests.mjs",
+        "sha256": "4d70e5daa9bd2b94fb3b2a4bd92031734555b86f84027a1d55093adca5411d06"
+      },
+      {
+        "path": "tests/UnifiedRolesTests.mjs",
+        "sha256": "12717a931a60fdfdb8ceca3fd70181460c699748762837d82d61f7f7a30945b1"
+      },
+      {
+        "path": "tests/TaskRecoveryTests.mjs",
+        "sha256": "6bfed4aebc23c1acf379704334570d0534baf8883fc14afc940542c70d84f1bf"
+      }
+    ],
+    "Plugins": [
+      {
+        "path": "tests/PluginLoaderTests.py",
+        "sha256": "fdc26bd83ec58bfd9abcc69f68bd7bc1022b1fd116b235bbf12e2156ff8c957f",
+        "purpose": "功能：插件清单加载器的契约测试——发现、校验与启用过滤。\n\n注册参数：无；使用临时目录，不加载真实插件代码。",
+        "cases": [
+          {
+            "name": "test_manifests_and_enabled",
+            "purpose": null
+          },
+          {
+            "name": "test_missing_version_rejected",
+            "purpose": null
+          },
+          {
+            "name": "test_missing_entry_rejected",
+            "purpose": null
+          },
+          {
+            "name": "test_name_must_match_directory",
+            "purpose": null
+          },
+          {
+            "name": "test_unknown_plugin_raises",
+            "purpose": null
+          }
+        ]
+      },
+      {
+        "path": "tests/PluginMcpTests.py",
+        "sha256": "b6251a75b507a45ad69c8c6652ed06971f39a5d2e7e65edbef225b20ae4d2981",
+        "purpose": "功能：公共 MCP、技能层及真实 HTTP 入口的隔离验收。\n实现：临时插件与随机端口；不访问生产、不调用模型或真实桌面。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_discovery_does_not_load_plugin_and_skill_is_readable",
+            "purpose": "无参数；只发现不 import，技能读取得到原文而非路径。"
+          },
+          {
+            "name": "test_call_validation_and_execution_error",
+            "purpose": "无参数；参数错误不执行，业务失败返回 isError，成功保留结构化文本。"
+          },
+          {
+            "name": "test_disabled_plugin_hidden_and_not_callable",
+            "purpose": "无参数；禁用后工具与技能消失，已有实例也不能绕过。"
+          },
+          {
+            "name": "test_skill_escape_and_undeclared_resource_rejected",
+            "purpose": "无参数；技能不能读取清单外资源或插件外的文件。"
+          },
+          {
+            "name": "test_duplicate_tool_and_invalid_protocol",
+            "purpose": "无参数；重复工具名、非法方法和通知不会意外执行插件。"
+          },
+          {
+            "name": "test_crawler_scope_uses_shared_mcp",
+            "purpose": "无参数；规范插件保留抓取工具名和调用 id，禁止跨插件。"
+          },
+          {
+            "name": "test_native_result_and_invalid_manifest",
+            "purpose": "无参数；原生结果保留错误标记，错误清单类型不能静默变为空数组。"
+          },
+          {
+            "name": "test_legacy_config_maps_to_single_crawler_implementation",
+            "purpose": "无参数；旧配置的别名与公共 MCP 共用同一实例和配置。"
+          },
+          {
+            "name": "test_real_manifests_share_one_tool_and_skill_catalog",
+            "purpose": "无参数；发现实际插件和技能，确认登记无重复且发现阶段不加载业务实现。"
+          },
+          {
+            "name": "test_remote_listener_requires_authentication_design",
+            "purpose": "无参数；新增桌面工具入口不能意外向公网开放。"
+          },
+          {
+            "name": "test_http_initialize_discovery_call_and_skill",
+            "purpose": "无参数；随机端口启动真实服务，验证公共入口完整调用链后回收线程。"
+          }
+        ]
+      },
+      {
+        "path": "tests/PluginMcpBridgeTests.py",
+        "sha256": "fd59676fc573a5c770db0c1de4c3cf09892e40b2c716545432573c0f45b979c9",
+        "purpose": "功能：验证 Harness 到统一插件 MCP 的 stdio 桥接白名单与兼容别名。",
+        "cases": [
+          {
+            "name": "test_tools_are_filtered_and_legacy_digest_aliases_are_exported",
+            "purpose": "无参数；只导出当前插件工具，并将 digest 旧名称映射到 news。"
+          },
+          {
+            "name": "test_call_uses_canonical_tool_and_rejects_other_plugin",
+            "purpose": "name/arguments 为 MCP 调用；验证别名和插件边界。"
+          }
+        ]
+      },
+      {
+        "path": "tests/PluginSchedulerServiceTests.py",
+        "sha256": "fa8dd167be3c06e99c4b36d2b8501190b0f277d03d60326013e3f1e81bd54026",
+        "purpose": "功能：验证主动宿主只通过HTTP触发插件计划，数据与执行仍归插件服务。\n实现：回环HTTP、真实Worker与临时Facts/Channels，不调用模型或实际消息平台。\n注册参数：无，所有状态写入临时目录。",
+        "cases": [
+          {
+            "name": "test_cli_uses_registered_endpoint_and_authentication",
+            "purpose": "实际命令从服务目录取得调度地址和凭据，并返回同一个接收回执。"
+          },
+          {
+            "name": "test_failed_source_does_not_block_other_plugin",
+            "purpose": "一个插件请求失败时另一个仍提交，不回退本机插件。"
+          },
+          {
+            "name": "test_invalid_acceptance_is_not_reported_as_completed",
+            "purpose": "200但非法或拒绝回执仍为失败；接收键不等同于业务完成或投递成功。"
+          },
+          {
+            "name": "test_legacy_internal_flag_does_not_start_second_scheduler",
+            "purpose": "旧 digest 角色已退役，旧 internal 配置不能重新拉起第二个调度器。"
+          },
+          {
+            "name": "test_real_plugin_worker_to_channels_and_facts",
+            "purpose": "Proactive→插件HTTP→真实Worker→Channels→Facts，提醒库只在插件根且只投递一次。"
+          },
+          {
+            "name": "test_real_news_http_claim_is_not_repeated",
+            "purpose": "新闻计划由所属库领取，Proactive 经统一插件 HTTP 触发一次；模型调用用替身隔离。"
+          },
+          {
+            "name": "test_failed_news_run_keeps_daily_schedule_unconfirmed",
+            "purpose": "无参数；新闻执行失败后保留当日计划和未知回执，不把已排队误写成已完成。"
+          },
+          {
+            "name": "test_backend_data_root_is_shared_by_plugin_and_schedule",
+            "purpose": "插件 MCP 与主动调度共用 Backend 数据根和自定义库路径，不创建开发仓库的替身库。"
+          }
+        ]
+      },
+      {
+        "path": "tests/CrawlerPluginTests.py",
+        "sha256": "645b970772edae8f55c32163cc8eb6823c164bb85ab2cf59abc56632fa4790be",
+        "purpose": "功能：验证统一采集业务和通讯边界，使用假 DNS 与响应，不访问外网。\n注册参数：无；覆盖原文、正文、RSS、固定 IP、重定向与体积限制。",
+        "cases": [
+          {
+            "name": "test_browser_mime_and_raw_bytes_keep_decoding_contract",
+            "purpose": "无参数；浏览器取得MIME与正确解码正文，原始字节模式保留编码，旧文本返回不变。"
+          },
+          {
+            "name": "test_raw_and_text_keep_distinct_contracts",
+            "purpose": "无参数；原文接口保留标签，正文接口去脚本并报告截断。"
+          },
+          {
+            "name": "test_feed_and_trusted_origin",
+            "purpose": "无参数；RSS 与 Atom 解析保留标题链接，仅相对路由可访问配置的内网源。"
+          },
+          {
+            "name": "test_relative_feed_requires_registered_rsshub",
+            "purpose": "缺少目录配置时相对订阅源明确失败，不能静默连接默认端口。"
+          },
+          {
+            "name": "test_private_mixed_dns_credentials_and_ports_rejected",
+            "purpose": "无参数；多地址中包含私网也拒绝，凭据与非标准端口不能绕过校验。"
+          },
+          {
+            "name": "test_pinned_ip_tls_name_and_close_on_failures",
+            "purpose": "无参数；连接固定到已验证 IP，保留 TLS 域名，拒绝跳转/超限后关闭连接。"
+          },
+          {
+            "name": "test_raw_limit_and_browser_private_rejection",
+            "purpose": "无参数；保持原文上限，浏览器也在启动前拒绝私网，不能以模式绕过边界。"
+          },
+          {
+            "name": "test_browser_summary_and_plain_text_share_renderer",
+            "purpose": "无参数；显式浏览器调用保留摘要开关，失败不回退HTTP或调用另一个实现。"
+          }
+        ]
+      },
+      {
+        "path": "tests/WindowsPluginTests.py",
+        "sha256": "180c4542419d054349b0d55c9efbb7f0976909a7cae6030ca60bd3e773827e4d",
+        "purpose": "功能：验证迁移后的 Windows 插件、配置与公共 MCP 调用。\n实现：临时项目与假通讯客户端；不连接桌面、不执行鼠标键盘。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_config_and_lazy_client",
+            "purpose": "无参数；保留配置文件与覆盖参数，实例构造不连接桌面。"
+          },
+          {
+            "name": "test_plugin_owns_desktop_address_and_credential_validation",
+            "purpose": "无参数；桌面私有地址与凭据只由 windows 插件验证。"
+          },
+          {
+            "name": "test_discover_and_call_keep_payload_and_result",
+            "purpose": "无参数；只透传已选工具参数，保留原生内容与错误标记。"
+          },
+          {
+            "name": "test_invalid_action_does_not_connect",
+            "purpose": "无参数；未知动作不初始化客户端，网络错误显式抛出。"
+          },
+          {
+            "name": "test_legacy_configuration_uses_new_implementation",
+            "purpose": "无参数；旧注册配置定位新源码，兼容动作复用同一实现。"
+          },
+          {
+            "name": "test_public_mcp_loads_with_injected_root",
+            "purpose": "无参数；实际加载器注入临时项目根，MCP 保留原生错误和离线错误。"
+          },
+          {
+            "name": "test_capabilities",
+            "purpose": "无参数；保留 Windows 插件能力标识。"
+          },
+          {
+            "name": "test_desktop_runtime_uses_process_manager",
+            "purpose": "配置有效时由统一进程层启动桌面 MCP，不直接创建 subprocess。"
+          },
+          {
+            "name": "test_desktop_runtime_requires_explicit_port",
+            "purpose": "无参数；桌面服务缺少端口时不得回退到内置监听端口。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ReminderPluginTests.py",
+        "sha256": "9e88949970a6f2738e7f10bee5a439fa220c0085bd4db53f88b9669cf60abdd1",
+        "purpose": "功能：验证提醒插件迁移后的规则、所属仓储和公共 MCP。\n实现：临时数据库、固定时钟与注入投递；不创建真实提醒或发送平台消息。\n注册参数：无，unittest 自动发现测试类。",
+        "cases": [
+          {
+            "name": "test_discovery_does_not_create_database",
+            "purpose": "无参数；发现和空库快照不能创建库或暴露别的插件。"
+          },
+          {
+            "name": "test_real_worker_crud_and_snapshot_share_storage",
+            "purpose": "无参数；原工具名真实写入、展示和删除使用同一份所属仓储。"
+          },
+          {
+            "name": "test_fixed_clock_time_options",
+            "purpose": "无参数；相对时间、当天每日和次日每日全部依据注入时钟计算。"
+          },
+          {
+            "name": "test_invalid_rules_never_write",
+            "purpose": "无参数；错误日期、空正文、类型及多重时间都不能产生记录。"
+          },
+          {
+            "name": "test_common_mcp_rejects_schema_and_internal_actions",
+            "purpose": "无参数；负 ID、额外字段和未注册内部动作被公共层拒绝。"
+          },
+          {
+            "name": "test_business_error_and_scope_are_visible",
+            "purpose": "无参数；业务失败携带 isError；其他插件工具与技能不可越作用域。"
+          },
+          {
+            "name": "test_snapshot_limits_and_existing_records",
+            "purpose": "无参数；已有兼容表可重开，展示最多20条及最近4条事件，总量不截断。"
+          },
+          {
+            "name": "test_plugin_tick_keeps_failed_reminders_pending",
+            "purpose": "无参数；到期扫描使用插件仓储，失败保留，成功只推进已投递记录。"
+          },
+          {
+            "name": "test_tick_default_sender_uses_relay_payload",
+            "purpose": "默认投递交Channels持久入队；失败后保留原到期键，插件不选择QQ收件人。"
+          },
+          {
+            "name": "test_scheduler_failure_retry_and_daily_rollover",
+            "purpose": "固定时钟下，失败保持 pending，成功的一次性和每日提醒各只推进一次。"
+          }
+        ]
+      },
+      {
+        "path": "tests/CodingPluginTests.py",
+        "sha256": "af7381ba2385efd8d512261d9519ffb54ebd38ac0df8015f0dec5f39169c93a4",
+        "purpose": "功能：离线验证编码插件真实分发、权限、命令、环境和失败传播。\n实现：临时配置与假进程管理器；不调用实际编码模型。注册参数：无。",
+        "cases": [
+          {
+            "name": "test_discovery_and_worker_invoke_common_executor",
+            "purpose": "无参数；旧工具名保留，Worker 实际调用公共插件而非旧适配器。"
+          },
+          {
+            "name": "test_http_readiness_uses_configured_executor",
+            "purpose": "无参数。回环 HTTP 验证固定版本命令与失败状态。"
+          },
+          {
+            "name": "test_command_environment_and_output_limit",
+            "purpose": "无参数；精确参数、安全沙盒、密钥过滤和返回截断保持兼容。"
+          },
+          {
+            "name": "test_denied_inputs_never_start_process",
+            "purpose": "无参数；关闭执行、越界工作区、空提示、未支持操作及续会话全部拒绝。"
+          },
+          {
+            "name": "test_opencode_queries_and_fork",
+            "purpose": "无参数；已有会话必须先在指定工作区核对，再 attach 服务并 fork。"
+          },
+          {
+            "name": "test_native_failure_and_timeout_are_visible",
+            "purpose": "无参数；非零退出码和超时均保留失败，MCP 不伪装为成功。"
+          },
+          {
+            "name": "test_codex_resume_and_structured_content",
+            "purpose": "无参数；续会话沿已登记工作区执行，返回可供统一客户端使用的结构化回执。"
+          },
+          {
+            "name": "test_process_manager_propagates_timeout",
+            "purpose": "无参数；同步入口委托统一运行器，超时异常不会被吞。"
+          },
+          {
+            "name": "test_schema_and_plugin_scope",
+            "purpose": "无参数；非法参数和跨插件调用不进入执行器。"
+          },
+          {
+            "name": "test_independent_config_defaults_and_wrapper_rejection",
+            "purpose": "无参数；缺配置默认禁用，独立 JSON 加载；Windows Shell 包装器不能运行。"
+          },
+          {
+            "name": "test_cancel_uses_persisted_job_device",
+            "purpose": "已有任务取消必须沿用回执中的设备与引擎，不重新选择设备。"
+          },
+          {
+            "name": "test_cancel_mcp_result_and_schema",
+            "purpose": "取消请求经过真实插件及 MCP 格式校验；非法 ID 不进入路由，取消失败保持 isError。"
+          }
+        ]
+      },
+      {
+        "path": "tests/NewsPluginTests.py",
+        "sha256": "8514495ab14b025c85d8db2a42d385da64de5ee049fd42b521948695cb066e87",
+        "purpose": "功能：新闻插件统一入口契约测试。\n实现：使用临时根目录和假进程执行器，验证插件发现、能力和错误边界。\n注册参数：无；不采集网络、不调用模型、不发送消息。",
+        "cases": [
+          {
+            "name": "test_capabilities_and_run",
+            "purpose": "无参数；返回新闻能力并把运行请求交给共享进程入口。"
+          },
+          {
+            "name": "test_shared_mcp_uses_one_news_schedule",
+            "purpose": "无参数；公共 MCP 写入日程和关注配置，同一工具读回，错误请求不覆盖。"
+          },
+          {
+            "name": "test_unknown_action_fails_explicitly",
+            "purpose": "action为未知值；明确抛出业务错误。"
+          },
+          {
+            "name": "test_worker_snapshot_reads_metadata_without_creating_missing_databases",
+            "purpose": "无参数；统一插件快照在缺库时不建库，有库时只返回有限元数据。"
+          }
+        ]
+      },
+      {
+        "path": "tests/VideoPluginTests.py",
+        "sha256": "488f903044f28e4e9d43a9e3c1cf613efa6cb009ff1412a5cc89c18653174355",
+        "purpose": "功能：验证视频插件的公开输入和隔离 Worker 报表边界，使用临时目录和替身。",
+        "cases": [
+          {
+            "name": "test_public_mcp_rejects_server_path",
+            "purpose": "无参数；公开入口拒绝任意本地路径，且无需启动服务。"
+          },
+          {
+            "name": "test_worker_rejects_missing_and_external_reports",
+            "purpose": "无参数；只接受实际存在且位于配置目录内的报表。"
+          }
+        ]
+      },
+      {
+        "path": "tests/MemoryPluginTests.py",
+        "sha256": "3d70509bcdc9390c2d1d1d9a74086a1162a0d7aa14e16172fdf9712b938bb23e",
+        "purpose": "功能：验证记忆插件公共入口直接使用插件自身存储实现。\n实现：使用临时目录执行写入与读取，确保不会启动旧 memory 服务或依赖跨服务转发。\n注册参数：无；测试通过临时项目根目录注入记忆存储位置。",
+        "cases": [
+          {
+            "name": "test_public_pipeline_does_not_start_legacy_service",
+            "purpose": "root 为临时项目根；公共入口应直接写入并读取本地插件存储。"
+          },
+          {
+            "name": "test_registered_memory_paths_are_the_plugin_paths",
+            "purpose": "directory 为临时配置根；插件应使用自身服务登记的自定义目录。"
+          },
+          {
+            "name": "test_missing_storage_registration_fails",
+            "purpose": "root 为临时项目根；缺失存储目录时拒绝生成隐式运行库。"
+          }
+        ]
+      },
+      {
+        "path": "tests/MusicPluginTests.py",
+        "sha256": "fa7f12bdd00e839e08ee7fc5f11b052854fc9bf42f29f1cf1e3b9c7cbea86ce5",
+        "purpose": "功能：验证音乐插件公共入口和动作边界。\n实现：注入假音乐业务对象，不访问酷狗、不播放音频、不发送终端指令。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_routes_registered_actions",
+            "purpose": "合法动作交给唯一音乐业务对象。"
+          },
+          {
+            "name": "test_rejects_unknown_action",
+            "purpose": "未登记动作必须在调用业务对象前失败。"
+          },
+          {
+            "name": "test_health_checks_upstream_without_initializing_playback",
+            "purpose": "用真实 HTTP 验证音乐探活、禁用状态和失败，无需初始化播放器。"
+          },
+          {
+            "name": "test_common_mcp_and_bridge_use_same_playback_instance",
+            "purpose": "无参数；真实回环 HTTP 验证公共 MCP 与插件桥共用播放实例。"
+          }
+        ]
+      },
+      {
+        "path": "tests/WeatherPluginTests.py",
+        "sha256": "67366275bf192a5fd6353817feb03df65de5df9f2a1c9e84f8490dff1682198a",
+        "purpose": "功能：经真实回环 HTTP 验证天气插件，使用临时配置及本机假天气上游。",
+        "cases": [
+          {
+            "name": "test_weather_http_mcp_validation_and_timeout",
+            "purpose": "无参数；测试经纬度缩精度、城市查询、拒绝无效参数和超时回执。"
+          }
+        ]
+      }
+    ],
+    "Channels": [
+      {
+        "path": "tests/ChannelConnectorProcessTests.py",
+        "sha256": "3712c60f34d9e1b7a4b65941d8b721e590c3a4427095f52d542d675b6e372f6b",
+        "purpose": "功能：验证Channels真实Node管道、平台HTTP、凭据更新及逐请求取消。\n实现：临时私有配置与随机本机上游，不连接微信、QQ或真实Core，不播放或发真实消息。\n注册参数：使用PATH中的Node>=24；本批仅编写，统一验收阶段执行。",
+        "cases": [
+          {
+            "name": "test_real_protocol_and_metadata_never_return_platform_key",
+            "purpose": "真实Node完成平台请求；Core元数据只含账号指纹及代理相对路径。"
+          },
+          {
+            "name": "test_credential_rotation_replaces_only_owned_process",
+            "purpose": "凭据改变时回收旧实例，新请求使用新凭据；不复用旧进程的迟到结果。"
+          },
+          {
+            "name": "test_cancel_is_scoped_and_does_not_repeat_platform_request",
+            "purpose": "取消只中止指定长轮询，随后同一协议进程仍可处理新请求。"
+          },
+          {
+            "name": "test_unknown_actions_cannot_start_process_or_invoke_shell",
+            "purpose": "任意方法名和非法请求号在父服务拒绝，不触发Node或平台请求。"
+          }
+        ]
+      },
+      {
+        "path": "tests/QqOwnedRuntimeTests.py",
+        "sha256": "8c25502fbb40526e0b011d95dacef5cf9049ceed8063514016dc9f79d04af286",
+        "purpose": "功能：验证没有Core时Channels仍能持久发送QQ通知及处理确认失败重试。\n实现：真实Facts HTTP/SQLite、Node协议子进程和假平台HTTP；无Harness、QQ外网或实际用户消息。\n注册参数：使用PATH Node；本批只编码，统一测试阶段执行。",
+        "cases": [
+          {
+            "name": "test_core_absent_queue_is_delivered_by_channels",
+            "purpose": "真实Node经Facts持久入队及发送；没有Core会话、模型配置或通知文件消费者。"
+          },
+          {
+            "name": "test_graceful_restart_releases_platform_lease",
+            "purpose": "关闭协议实例后租约真实释放；新进程不等待旧30秒失效窗口即可继续发送。"
+          },
+          {
+            "name": "test_ack_failure_reuses_persistent_outbox_without_resending",
+            "purpose": "真实通知确认失败后重跑；沿同一幂等键返回原出站ID，不重复平台投递。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ChannelTraceTests.py",
+        "sha256": "9829d7439d383a6aaabbaca5122372596d9a9415b03c7120fac81b1c3b4ea870",
+        "purpose": "功能：验证通道投递追踪通过真实 Channels HTTP 工作。\n实现：临时探针文件、真实网关与命令行视图联测，检查默认目标、脱敏与拒绝跨源。\n注册参数：无；由 unittest 自动发现，不连接生产服务。",
+        "cases": [
+          {
+            "name": "test_trace_uses_channel_http_and_redacts_data",
+            "purpose": "无参数；验证最新投递、显式 ID、参数保护和敏感数据不会外泄。"
+          },
+          {
+            "name": "test_probe_ingress_owns_file_and_rejects_partial_bad_batch",
+            "purpose": "真实HTTP提交只写Channels私有日志；拒绝跨源、脱敏凭据且整批校验后才落盘。"
+          },
+          {
+            "name": "test_early_rejections_preserve_status_without_dispatch_or_persistence",
+            "purpose": "带正文跨源/鉴权/格式拒绝连续返回真实状态，不能触发协议进程、上传或探针写入。"
+          }
+        ]
+      },
+      {
+        "path": "tests/NotificationIngressTests.py",
+        "sha256": "85c7d0d82c77263808d19b5c78ca570503a2ce4ea24440b5b2a1259e0e654fed",
+        "purpose": "功能：验证后台经Channels→Facts的真实持久通知入队闭环。\n实现：两个临时HTTP服务与临时库，覆盖重试、鉴权、冲突和断网；不发送QQ。\n注册参数：无，运行unittest发现本类即可。",
+        "cases": [
+          {
+            "name": "test_concurrent_retry_and_ack_receipt",
+            "purpose": "无参数；并发入队只有一条，确认后再次提交不重新投递，冲突正文拒绝。"
+          },
+          {
+            "name": "test_authentication_and_storage_path_rejection",
+            "purpose": "无参数；错误密钥不落库，业务不能通过API选择数据库。"
+          },
+          {
+            "name": "test_lost_response_retries_stable_operation",
+            "purpose": "无参数；实际入队后丢响应，重试仍使用同一operation键，不生成重复通知。"
+          },
+          {
+            "name": "test_facts_failure_is_not_reported_as_queued",
+            "purpose": "无参数；Facts不可用时Channels必须失败，不落本地备用库、不返回queued。"
+          },
+          {
+            "name": "test_daily_reminder_crash_retry_and_next_due_event",
+            "purpose": "无参数；真实提醒入队后业务崩溃，重试去重，次日相同提醒仍能产生新通知。"
+          },
+          {
+            "name": "test_canonical_news_worker_persists_without_platform_credentials",
+            "purpose": "无参数；真实新闻Worker经假RSS/模型与真实Channels入队，不需要QQ账号，二次采集不重复。"
+          }
+        ]
+      },
+      {
+        "path": "tests/QqVoiceRelayTests.py",
+        "sha256": "5ea1dab5b80bb6955a87e9ba4d7abcc9ae27fd2ff1120863b0d054755b384cee",
+        "purpose": "功能：验证 QQ 语音上传适配器返回统一 Channels 回执。\n\n实现：真实Node管道与回环HTTP上传，不访问QQ平台。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_voice_upload_returns_delivered_receipt",
+            "purpose": "验证上传和发送均成功时返回可被 NotificationRelay 识别的回执。"
+          }
+        ]
+      }
+    ],
+    "Facts": [
+      {
+        "path": "tests/FactsDevicesTests.py",
+        "sha256": "56bcffd5c3523bb189b18de1cc639b47205cd6f645f64ce5a303204b4d97976f",
+        "purpose": "功能：验证 Facts 服务的终端状态只读协议。\n\n实现：启动临时 HTTP 服务并注入终端查询器，不访问真实设备库。\n注册参数：无；由 unittest 自动发现。",
+        "cases": [
+          {
+            "name": "test_devices_snapshot",
+            "purpose": "无参数；注入设备读取器后客户端能读取完整列表。"
+          },
+          {
+            "name": "test_rejected_body_preserves_400_and_next_health_request",
+            "purpose": "超过业务上限但小于公共消费上限的正文应连续返回400，且不进入状态写入。"
+          },
+          {
+            "name": "test_activation_routes_are_retired_from_facts",
+            "purpose": "主动决策不再驻留事实服务，旧查询和复核接口明确404。"
+          },
+          {
+            "name": "test_failure_returns_status_and_recovers",
+            "purpose": "无参数；采集失败后只提供尚未过期的状态，恢复后返回新快照。"
+          },
+          {
+            "name": "test_missing_store_never_calls_collector",
+            "purpose": "无参数；空仓储返回503，移除仓储后也禁止 HTTP 直接触发采集。"
+          },
+          {
+            "name": "test_device_store_owns_last_snapshot",
+            "purpose": "采集器更新后，Facts API 从自有仓储读取最近快照。"
+          },
+          {
+            "name": "test_heartbeat_and_lease_expire_independently",
+            "purpose": "同一采集快照中，租约到期与心跳过期分别生效。"
+          },
+          {
+            "name": "test_missing_lease_is_unknown_without_changing_heartbeat",
+            "purpose": "无参数；真实HTTP保留未采集租约为未知，不把未知租约误报为过期。"
+          },
+          {
+            "name": "test_terminal_http_observations_are_projected_only_in_facts",
+            "purpose": "无参数；通过真实终端接口采集预登记设备观测，再通过 Facts HTTP 读取状态。"
+          }
+        ]
+      },
+      {
+        "path": "tests/FactsChannelTests.py",
+        "sha256": "46d8f091b771ce46d2b738ee4ad0153af248c6edb050effd9fc3415b19e14611",
+        "purpose": "功能：验证 QQ/微信通道状态由 Facts 服务统一提供。\n\n实现：用临时租约、队列和状态库构造真实只读快照，再通过 HTTP 客户端验证协议。\n注册参数：无；由 unittest 自动发现。",
+        "cases": [
+          {
+            "name": "test_channel_snapshots_are_read_through_facts",
+            "purpose": "无参数；QQ 与微信端点返回协议身份和原有状态字段。"
+          },
+          {
+            "name": "test_qq_legacy_import_keeps_progress_and_never_replays",
+            "purpose": "迁移尊重活动旧网关，保留进度与回执，重启后不重复导入。"
+          },
+          {
+            "name": "test_qq_remote_snapshot_reads_owned_ledger",
+            "purpose": "远程模式使用 QQ 账本，缺库时返回未知且不创建文件。"
+          },
+          {
+            "name": "test_qq_remote_client_uses_facts_for_queue_and_lease",
+            "purpose": "真实 Node 客户端经 Facts 写入出站分段并释放租约。"
+          },
+          {
+            "name": "test_connection_evidence_is_projected_by_facts",
+            "purpose": "真实 HTTP 请求验证在线、登录失效、重连和旧探针清除。"
+          },
+          {
+            "name": "test_credentials_flow_from_channels_to_facts_without_secret_values",
+            "purpose": "真实 Channels 与 Facts HTTP 仅传配置布尔值，凭据变更后事实结论随之更新。"
+          },
+          {
+            "name": "test_invalid_channel_rejected_before_http",
+            "purpose": "name 为未知通道时立即拒绝，避免形成隐式事实源。"
+          },
+          {
+            "name": "test_weixin_maintenance_uses_owned_repository",
+            "purpose": "回环维护恢复临时账本的卡住投递，跨源请求没有副作用。"
+          },
+          {
+            "name": "test_inbound_audit_cli_reads_facts_http",
+            "purpose": "命令行经真实 HTTP 获取审计结果和探针间隔。"
+          },
+          {
+            "name": "test_startup_recovers_interrupted_routing_via_facts",
+            "purpose": "真实 HTTP 验证启动恢复只结束中断的路由并可重复调用。"
+          },
+          {
+            "name": "test_weixin_diagnostics_and_preference_use_owned_state",
+            "purpose": "真实 HTTP 读取脱敏诊断，写入开关和拒绝跨源写入。"
+          },
+          {
+            "name": "test_weixin_remote_client_persists_cursor_through_facts",
+            "purpose": "微信 Node 客户端经 Facts RPC 写入游标，并由所属账本读出。"
+          },
+          {
+            "name": "test_collectors_do_not_modify_sources",
+            "purpose": "无参数；采集器只读，不改变队列和微信表内容。"
+          }
+        ]
+      },
+      {
+        "path": "tests/StateServiceTests.py",
+        "sha256": "cc31b4d9af9e75e66fafc1a5a90c708af9381fdce1c27fdd47d0020e78f0b1b2",
+        "purpose": "微信状态微服务隔离测试。覆盖 outbox、turn context、lease 的状态迁移。\n\n测试使用临时 SQLite，不连接生产服务，不发送真实微信或 QQ 消息。",
+        "cases": [
+          {
+            "name": "test_outbox_and_turn_context",
+            "purpose": "验证出站队列顺序、分段记录和轮次上下文。"
+          },
+          {
+            "name": "test_lease_is_single_owner",
+            "purpose": "验证同一时间只有一个租约持有者。"
+          }
+        ]
+      },
+      {
+        "path": "tests/QqStateServiceTests.py",
+        "sha256": "7100505289fe61eec8c3a7bea5556d2400c7b72e4a7cbc37b86ce39a0da9bcec",
+        "purpose": "QQ 状态微服务隔离测试：验证队列幂等、分段进度和单消费者租约。\n\n测试使用临时 SQLite，不启动 QQ 网关、不发送真实消息。",
+        "cases": [
+          {
+            "name": "test_outbox_is_idempotent_and_tracks_parts",
+            "purpose": "同一消息只入队一次，并能记录分段和发送完成。"
+          },
+          {
+            "name": "test_only_one_lease_holder",
+            "purpose": "同一账号同时只有一个租约持有者。"
+          },
+          {
+            "name": "test_task_receipt_survives_sent_removal",
+            "purpose": "完成通知发送后仍保留幂等凭据，防止任务库确认前重启造成重复入队。"
+          }
+        ]
+      },
+      {
+        "path": "tests/StackGuardianTests.py",
+        "sha256": "ec40c3f97730c51ba51c6b8382d1c2b11f3e79894466ac9464bd88d1692d1880",
+        "purpose": "功能：验证 Facts 整栈守护的阈值、暂停、恢复和失败回滚。\n实现：使用临时项目根、假时钟与假进程管理器，不启停真实服务。\n注册参数：标准 unittest 自动发现，无外部配置。",
+        "cases": [
+          {
+            "name": "test_threshold_and_pause",
+            "purpose": "无参数；连续三次失败才启动，手动停止和重启均遵守暂停标记。"
+          },
+          {
+            "name": "test_quit_routes_full_shutdown_through_facts",
+            "purpose": "无参数；完整退出由 Facts 派发含业务服务的停栈，并长时间保持暂停。"
+          },
+          {
+            "name": "test_spawn_failure_restores_previous_pause",
+            "purpose": "无参数；派发失败不得清除用户原有暂停，也不得虚报已提交。"
+          },
+          {
+            "name": "test_semantic_recovery_shares_pause_and_cooldown",
+            "purpose": "无参数；语义故障与自动恢复共用冷却和暂停，重复请求不重复起栈。"
+          },
+          {
+            "name": "test_guard_requests_facts_recovery",
+            "purpose": "无参数；链路巡检只向 Facts 提交恢复，不保留本地启动入口。"
+          },
+          {
+            "name": "test_guard_reads_facts_pause_and_fails_closed",
+            "purpose": "无参数；链路巡检只采用 Facts 暂停结论，服务失联时停止本轮恢复。"
+          },
+          {
+            "name": "test_facts_http_rejects_browser_origin",
+            "purpose": "无参数；真实 Facts HTTP 守护路由可读写，并拒绝浏览器跨源调用。"
+          }
+        ]
+      }
+    ],
+    "TerminalRelay": [
+      {
+        "path": "tests/TerminalFactsAdmissionTests.py",
+        "sha256": "b807d8326b5eba7dbcb9ea369ef42d7cfe201d23049c731c28d7562a7a3a7ec3",
+        "purpose": "功能：验证终端新指令在线准入只服从Facts，旧请求回执不依赖再次准入。\n实现：真实Facts/管理HTTP和SQLite、临时签名身份；不连接设备或执行用户命令。\n注册参数：无；每例独立目录与随机回环端口。",
+        "cases": [
+          {
+            "name": "test_facts_online_is_not_overruled_by_raw_timestamp",
+            "purpose": "Facts已确认在线时，终端原始lastSeen变零不得再做第二套在线裁决。"
+          },
+          {
+            "name": "test_facts_offline_rejects_even_if_transport_was_just_refreshed",
+            "purpose": "Facts明确离线后，终端新鲜原始心跳不能静默覆盖所属服务结论。"
+          },
+          {
+            "name": "test_missing_facts_blocks_new_requests_but_preserves_retry_receipt",
+            "purpose": "已受理ID在Facts失联后仍可恢复；新ID503，冲突正文400，均不增加排队指令。"
+          },
+          {
+            "name": "test_voice_router_cannot_bypass_manager_admission",
+            "purpose": "缺少统一管理器回调时语音路由拒绝构造，不回退私有仓储入队。"
+          },
+          {
+            "name": "test_stop_waits_for_admitted_http_before_closing_database",
+            "purpose": "在途Facts请求阻塞时停止不能先关SQLite，放行后原请求完成且停止回收线程。"
+          },
+          {
+            "name": "test_stopping_service_rejects_new_admission_with_explicit_code",
+            "purpose": "停止信号已发出但监听尚在时，新写入503且不得持久创建命令。"
+          }
+        ]
+      },
+      {
+        "path": "tests/TerminalArtifactBoundaryTests.py",
+        "sha256": "7d591e5b7bce3b309bbedd49812dc3b0f751779d0fab51545f2e6510c176c4c7",
+        "purpose": "终端产物 HTTP 边界的隔离契约。\n\n功能：验证编码插件的路径许可、产物摘要和客户端调用格式。\n注册参数：测试使用临时项目目录与假传输，不读取真实终端凭据。",
+        "cases": [
+          {
+            "name": "test_probe_runs_inside_owner_without_expanding_upload_sources",
+            "purpose": "无参数；文件自检由终端服务执行，设备缺失或本机目标明确拒绝。"
+          },
+          {
+            "name": "test_probe_real_http_auth_and_owner_dispatch",
+            "purpose": "无参数；共享客户端经真实鉴权路由请求所属服务，缺凭据不能触发文件验证。"
+          },
+          {
+            "name": "test_upload_accepts_registered_artifacts_and_rejects_other_source",
+            "purpose": "无参数；只允许编码包与音乐插件已下载文件，拒绝其他来源。"
+          },
+          {
+            "name": "test_read_checks_local_path_and_client_digest",
+            "purpose": "无参数；本机结果限制在作业目录，客户端再次校验摘要。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ManagedRelayNodeTests.py",
+        "sha256": "fce95b4599daec0bd03fb9b7292f29ac14c36156268ca249d177b0149ccaea1b",
+        "purpose": "功能：核查出站 Node 的共享进程所有权与能力隔离。\n实现：临时配置和受管进程替身覆盖能力拒绝、关闭及崩溃退避；不连接 Hub。\n注册参数：无；所有文件位于临时目录。",
+        "cases": [
+          {
+            "name": "test_rejects_foreign_capability_before_start",
+            "purpose": "无参数；TerminalRelay 不会注册 Models 或退役日程能力。"
+          },
+          {
+            "name": "test_rejects_legacy_business_worker_mode",
+            "purpose": "无参数；旧业务 Worker 不能借插件能力名继续访问旧业务端口。"
+          },
+          {
+            "name": "test_owned_process_is_stopped_on_close",
+            "purpose": "无参数；关闭只回收调用方登记的 Node 身份。"
+          },
+          {
+            "name": "test_restart_wait_counts_same_exit_once",
+            "purpose": "无参数；同一退出进程的等待轮询不会提前耗尽恢复次数。"
+          }
+        ]
+      },
+      {
+        "path": "tests/BusinessRelayTests.mjs",
+        "sha256": "f56136b7b6a98f3f37b5b2784178949cf348e7795c6516bbdc841f6b63481d1b"
+      }
+    ],
+    "Models": [
+      {
+        "path": "tests/ModelHubGatewayTests.py",
+        "sha256": "0c51c24ea188fb3c3f3d56ef956bee3aeaf6549784d1dc2fdc6de201dc9b8674",
+        "purpose": "功能：验证 personal-agent 通过统一网关调用独立 ModelHub 生命周期接口。\n实现：注入 JSON 客户端替身，不访问真实 8810 或模型权重。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_lifecycle_routes_use_modelhub",
+            "purpose": "健康、状态、加载、卸载和让位均走独立 ModelHub 路径。"
+          },
+          {
+            "name": "test_harness_bootstrap_uses_models_service",
+            "purpose": "启动配置由 Models 本机接口返回，不由 Core 读取模型定义文件。"
+          },
+          {
+            "name": "test_bootstrap_rejects_external_routes_keys_and_retired_proxy_refs",
+            "purpose": "拒绝旧明文凭据、外部路由及可删除代理自身引用的错误契约。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ModelStreamingCancelTests.py",
+        "sha256": "15694deb637e7e4f2247c526c817f6b87dfee9e16b7953e2ed66aea328d0a70f",
+        "purpose": "功能：验证模型音频流可以被调用方取消。\n实现：注入有界 PCM 假流，确认取消时关闭响应且不等待后续分片。\n注册参数：无；不访问真实 TTS。",
+        "cases": [
+          {
+            "name": "test_cancel_event_closes_stream_and_returns_state",
+            "purpose": "取消事件触发后返回 cancelled=true，底层关闭函数必须执行。"
+          },
+          {
+            "name": "test_cancel_interrupts_blocking_read",
+            "purpose": "读取下一帧阻塞时，取消监视仍应关闭响应并尽快返回。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ServiceBoundaryTest.py",
+        "sha256": "9f3a553632da00b8d0a85de8f8eae39d9995faac98766a0a2f678275dbcdc60e",
+        "purpose": "微服务回归：真实 HTTP/CLI + 伪模型，不加载权重或发送消息。\n\n参数：python -m unittest discover -s tests -p ServiceBoundaryTest.py -v。\n随机端口、临时文件由测试持有，验证音频字节、鉴权和生命周期归属。",
+        "cases": [
+          {
+            "name": "test_tts_binary",
+            "purpose": "TTS 返回可解码 WAV，不返回服务端路径。"
+          },
+          {
+            "name": "test_asr_upload_and_cleanup",
+            "purpose": "上传真实字节，转写后删除服务端临时文件。"
+          },
+          {
+            "name": "test_auth_denied",
+            "purpose": "错误密钥拒绝且不调用模型。"
+          },
+          {
+            "name": "test_repeated_auth_denial_keeps_http_status_and_service_alive",
+            "purpose": "32次并发错误鉴权保持401，之后正常合成仍可用，不调用未授权模型。"
+          },
+          {
+            "name": "test_response_size_limit",
+            "purpose": "完整响应超出调用方上限时明确失败。"
+          },
+          {
+            "name": "test_standard_tts_omits_native_options",
+            "purpose": "严格的远程供应商只收到标准字段，不能混入 Breeze 自定义参数。"
+          },
+          {
+            "name": "test_registry_rejects_remote_managed",
+            "purpose": "远程地址不允许自动托管。"
+          },
+          {
+            "name": "test_registry_override_defaults_external",
+            "purpose": "单独覆盖地址时自动退出托管，并关闭本机显存门控。"
+          },
+          {
+            "name": "test_session_service_environment_is_explicit",
+            "purpose": "session 模式、远程地址和超时必须进入 Harness 子进程环境，避免默认双写。"
+          },
+          {
+            "name": "test_harness_provider_has_usable_no_auth_reference",
+            "purpose": "Models代理使用占位凭据，删除旧供应商环境且保留已登记模型身份。"
+          },
+          {
+            "name": "test_bad_format_and_json",
+            "purpose": "不支持的格式和无效 JSON 返回 400。"
+          },
+          {
+            "name": "test_asr_missing_upload",
+            "purpose": "跨机器入口拒绝文件路径 JSON。"
+          },
+          {
+            "name": "test_asr_wrong_content_type_keeps_400_and_recovers",
+            "purpose": "无参数；大小中文JSON均明确400，未调用模型，之后合法音频仍可正常转写。"
+          },
+          {
+            "name": "test_concurrent_requests_are_bounded",
+            "purpose": "压力中允许繁忙拒绝，成功响应完整，服务压力后仍可用。"
+          },
+          {
+            "name": "test_busy_json_and_upload_keep_429_without_model_calls",
+            "purpose": "无参数；持有各模型槽，中文JSON与音频上传均稳定返回429，解锁后仍能正常服务。"
+          },
+          {
+            "name": "test_cli_asr",
+            "purpose": "真实 CLI 读取配置并上传音频，不启动本机模型。"
+          },
+          {
+            "name": "test_cli_tts",
+            "purpose": "真实 CLI 将远程字节保存为调用机文件。"
+          },
+          {
+            "name": "test_launcher_external_never_requests_modelhub",
+            "purpose": "外部 LLM 由部署平台管理，启动器不请求加载模型。"
+          },
+          {
+            "name": "test_launcher_managed_loads_registered_gemma",
+            "purpose": "托管 LLM 通过 ModelHub 加载登记模型，失败时保留具体错误。"
+          },
+          {
+            "name": "test_guard_does_not_restart_for_external",
+            "purpose": "外部服务由部署平台管理，本机巡检不重启整个系统。"
+          },
+          {
+            "name": "test_video_uses_upload_and_never_unloads_external",
+            "purpose": "视频 ASR 也上传字节，external 模式不发送卸载请求。"
+          },
+          {
+            "name": "test_video_large_wav_chunks",
+            "purpose": "长音频分块上传并还原每块的时间偏移。"
+          }
+        ]
+      }
+    ],
+    "Proactive": [
+      {
+        "path": "tests/ProactiveListeningTests.py",
+        "sha256": "09435087a662d8f6c4c43f012bb42f4df8cad549d957e43e6a4dfc6caaaeca09",
+        "purpose": "功能：验证监听控制经唯一主动宿主、统一推理器和Facts事实源。\n实现：真实回环HTTP和临时事实文件，设备快照与命令出口替身，不采音、不运行模型。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_shared_reasoner_and_facts_are_used_for_manual_control",
+            "purpose": "手动start服从同一agent决策b；只在Facts落盘，stop通过同一命令出口。"
+          },
+          {
+            "name": "test_bad_actions_and_stopped_runtime_do_not_dispatch",
+            "purpose": "边界拒绝非法对象或动作；运行时停止后503且不会本地选另一台设备。"
+          },
+          {
+            "name": "test_control_requests_are_serialized",
+            "purpose": "两个并发HTTP动作不能同时运行底层监听切换，防止交叉start/stop。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ProactiveAudioRouteTests.py",
+        "sha256": "b9cb0f5562a60241731f922de9929ce70554e9ef4962d55103f4603275182f5e",
+        "purpose": "功能：真实HTTP验证音频路由决策归主动服务，偏好持久化与非法请求拒绝。\n实现：临时Facts、假终端与真实策略；不访问摄像头、模型或真实通知。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_preferences_are_owned_and_shared_across_client_requests",
+            "purpose": "设置目标后新请求读取同一版本，清除后恢复自动；明确离线目标不转投其他设备。"
+          },
+          {
+            "name": "test_status_is_read_only_and_request_shape_is_checked",
+            "purpose": "默认查询不写状态或发通知；非法动作、数组、开关类型、超长和Origin请求均拒绝。"
+          },
+          {
+            "name": "test_upstream_failure_is_explicit_without_device_fallback",
+            "purpose": "取证失败返回503，客户端不会本地重新推理或提交设备命令。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ProactiveServiceTests.py",
+        "sha256": "0fca771b805be8a1aaab669246299003356ba3bc378287d4b33d3cf38898c996",
+        "purpose": "功能：验证主动统一服务的提醒/iteration 组合与 HTTP 状态契约。\n实现：注入轻量调度器，不启动真实提醒、任务进程或外部通道。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_run_once_combines_reminder_and_iteration",
+            "purpose": "一次 tick 同时调用提醒和 iteration，并返回两者状态。"
+          },
+          {
+            "name": "test_status_without_iteration_is_explicit",
+            "purpose": "没有 iteration 配置时返回明确 null，不伪造任务状态。"
+          },
+          {
+            "name": "test_manual_tick_cannot_overlap_background_tick",
+            "purpose": "并发手动与后台 tick 必须串行，避免重复领取计划或并发推进 iteration。"
+          },
+          {
+            "name": "test_background_tick_failure_is_visible_in_status",
+            "purpose": "后台 tick 失败后继续存活，并向状态接口暴露错误类型。"
+          },
+          {
+            "name": "test_manual_tick_returns_503_on_scheduler_failure",
+            "purpose": "手动 HTTP tick 失败时返回明确 503，不让请求线程断开。"
+          },
+          {
+            "name": "test_research_state_http_uses_owned_repository",
+            "purpose": "HTTP 状态动作确实读写主动服务仓储并保持卡片与预算协议。"
+          },
+          {
+            "name": "test_catalog_controls_endpoint_and_invalid_config_is_not_hidden",
+            "purpose": "显式覆盖与目录默认均生效，损坏目录不回落到另一端口。"
+          },
+          {
+            "name": "test_real_http_preserves_jobs_and_rejects_duplicate_scheduler",
+            "purpose": "随机端口验证旧任务接口、失败状态和同根目录独占，停止后可释放锁。"
+          },
+          {
+            "name": "test_startup_reuses_service_and_respects_management",
+            "purpose": "启动编排复用统一服务、尊重disabled；离线才使用既有可运行脚本。"
+          },
+          {
+            "name": "test_owner_starts_moved_activation_with_catalog_channel",
+            "purpose": "统一宿主实际装配迁移后的运行时，通道地址消费目录，不启动观察或模型。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ProactiveResearchExecutionTests.py",
+        "sha256": "e0eca2632b3c28798af134b51fc24ffa09ea4133b5166f624f4abcb835ded288",
+        "purpose": "功能：验证主动服务研究迁移后的持久预算、记忆调用和投递状态。\n实现：临时主动仓储与注入跨服务替身；不调用真实模型、网络或消息通道。\n注册参数：无；测试目录和提示词由用例创建。",
+        "cases": [
+          {
+            "name": "test_last_user_at_handles_empty_days_and_keeps_latest_timestamp",
+            "purpose": "无参数；空日与仅助手记录不阻断研究，多日扫描保持最近用户时间。"
+          },
+          {
+            "name": "test_notebook_retry_keeps_single_entry_for_stable_id",
+            "purpose": "跨服务请求重试使用相同条目 ID 时只写一次，保留首次内容。"
+          },
+          {
+            "name": "test_failed_forced_tick_keeps_force_marker",
+            "purpose": "跨服务读失败时保留手动触发，待服务恢复后重试。"
+          },
+          {
+            "name": "test_research_recovers_card_after_notebook_write",
+            "purpose": "记事簿已写但卡片写入失败后，下一轮复用原文和 ID 补齐卡片。"
+          },
+          {
+            "name": "test_force_bypasses_cold_start_wait",
+            "purpose": "手动触发在首次运行时立即进入候选查询，不丢失请求。"
+          },
+          {
+            "name": "test_graph_mark_keeps_new_notes_written_during_research",
+            "purpose": "调研期间新增的画像内容在原子标记后仍完整保留。"
+          },
+          {
+            "name": "test_research_persists_budget_and_uses_plugin_gateway",
+            "purpose": "冷启动、研究成功与重启后水位均由主动仓储和跨服务出口承载。"
+          },
+          {
+            "name": "test_delivery_only_marks_card_after_channels_accepts",
+            "purpose": "通道入队失败时保留卡片；确认入队后才标记已播。"
+          },
+          {
+            "name": "test_tick_runs_inside_proactive_without_weixin_dispatch",
+            "purpose": "研究调度使用注入的服务客户端与策略，不访问微信管理入口。"
+          }
+        ]
+      },
+      {
+        "path": "tests/ProactiveDrainTests.py",
+        "sha256": "b6f797d2ff26f4b0412f0a6dd67f82638db931f62ba4dbc0dd2e25e4767a18b4",
+        "purpose": "功能：验证主动宿主停止时等待旧线程与HTTP请求，独占锁不提前让位。\n实现：事件闸门阻塞真实线程，模型/终端为替身；只使用临时目录和回环端口。\n注册参数：无。",
+        "cases": [
+          {
+            "name": "test_research_and_memory_stop_drain_inflight_work",
+            "purpose": "无参数；真实后台线程被阻塞时停止须等待，退出后不得继续访问已释放数据。"
+          },
+          {
+            "name": "test_state_monitor_waits_for_blocked_tick_before_stop_returns",
+            "purpose": "停止等待正在写入的轮次；调用返回后旧线程已结束，不再留下迟到写入。"
+          },
+          {
+            "name": "test_activation_waits_for_observation_and_can_restart_one_worker",
+            "purpose": "观察未返回时stop不能完成；收尾后重新启动只创建一个有效线程。"
+          },
+          {
+            "name": "test_host_keeps_lease_until_inflight_http_request_finishes",
+            "purpose": "真实HTTP请求阻塞时关闭服务，旧请求完成前独占锁不可被新宿主获得。"
+          }
+        ]
+      },
+      {
+        "path": "tests/PresenceRuntimeTests.py",
+        "sha256": "11c855521a26095d4a86e1e6d48d7daec0b2a2e3ec7b201685760ab1db71c9c6",
+        "purpose": "功能：验证主动服务在场运行时的装配、推理配置与监听刷新。\n实现：注入模块替身验证唯一推理器绑定；不读取终端、不运行模型或采音。\n注册参数：无；状态配置均使用临时目录。",
+        "cases": [
+          {
+            "name": "test_owner_loads_config_and_binds_same_reasoner",
+            "purpose": "宿主读取原推理配置，监听提供者绑定同一StateMonitor而非第二套推断。"
+          },
+          {
+            "name": "test_disabled_refresh_keeps_listener_untouched",
+            "purpose": "关闭自动监听刷新时不发送刷新命令，仍允许在场监控单独运行。"
+          }
+        ]
+      }
+    ],
+    "ConsoleGui": [
+      {
+        "path": "console/dashboard/tests/DashboardStore.test.mjs",
+        "sha256": "2bb57eeedcb8b4a0fed138da2c0f8051c088c8e7e5e97597aeb5e9bc6ed97103"
+      },
+      {
+        "path": "console/dashboard/tests/ServiceReadiness.test.mjs",
+        "sha256": "89e23dd9249369d108a0edc958b18a0307f6cb9740e375094ea5fe10119ecaac"
+      },
+      {
+        "path": "console/remote/tests/TerminalConnectionRoutes.test.mjs",
+        "sha256": "a2abcf3f60c997807d49c5de2675074f0a148fc57fa8ea781e14d2df28d4414a"
+      },
+      {
+        "path": "console/observation/tests/ObservationRoutes.test.mjs",
+        "sha256": "08fe4b75a50c149cfead07242b24c9d5e7101f336b91842eae212a878dea7f14"
+      }
+    ],
+    "TerminalPc": [
+      {
+        "path": "tests/CoreProtocolTests.py",
+        "sha256": "577ed5af310d40021674534218d4e0e29b2e2f1223c1c210690f43775aa9c3de",
+        "purpose": "终端核心协议测试：隔离签名、重传、实例互斥、执行幂等及通知可靠交接。\n\n无注册参数；只用临时SQLite和回环端口，不调用模型、不执行外部命令、不发真实消息。",
+        "cases": [
+          {
+            "name": "test_pair_receipt_can_recover_without_changing_identity",
+            "purpose": "无参数；同一次接入回执丢失后，相同公钥能恢复，其他公钥不能抢占。"
+          },
+          {
+            "name": "test_tampered_and_wrong_device_signatures_are_rejected",
+            "purpose": "无参数；修改正文和设备归属都不能绕过验签。"
+          },
+          {
+            "name": "test_stale_and_nonfinite_signed_timestamps_are_rejected",
+            "purpose": "无参数；即便签名有效，过期或非有限时间也不接受。"
+          },
+          {
+            "name": "test_base64_body_survives_javascript_number_normalization",
+            "purpose": "无参数；中转将整数浮点规范成整数后，正文中的0.0和任务时间仍能正确验签。"
+          },
+          {
+            "name": "test_legacy_envelope_remains_readable_during_upgrade",
+            "purpose": "无参数；仍在运行的旧终端可继续心跳，服务器按旧格式返回升级兼容回执。"
+          },
+          {
+            "name": "test_relay_redispatch_returns_same_receipt_without_duplication",
+            "purpose": "无参数；同一VPS报文重派返回相同确认，仅保存一次事件。"
+          },
+          {
+            "name": "test_conflicting_boot_is_rejected_until_lease_expires",
+            "purpose": "无参数；不同实例不能同时占用同一设备身份，过期后可恢复接入。"
+          },
+          {
+            "name": "test_controlled_handover_requires_matching_previous_boot",
+            "purpose": "无参数；受控升级只能释放已核对的旧实例，不能误释放其他正在运行的实例。"
+          },
+          {
+            "name": "test_generated_deadline_allows_probe_and_result_acknowledgement",
+            "purpose": "无参数；服务器生成有效期，终端真实执行探活，结果仅确认归属正确的指令。"
+          },
+          {
+            "name": "test_command_identity_includes_target_and_does_not_refresh_deadline",
+            "purpose": "无参数；相同ID重查保持原指令，跨设备复用或改内容会拒绝。"
+          },
+          {
+            "name": "test_invalid_batch_rolls_back_heartbeat_and_prior_events",
+            "purpose": "无参数；批次后段无效时整批回滚，防止丢失未确认事件。"
+          },
+          {
+            "name": "test_long_chinese_completion_is_measured_as_utf8_bytes",
+            "purpose": "无参数；真实长度范围内的长中文摘要不会因JSON转义膨胀被拒绝。"
+          },
+          {
+            "name": "test_invalid_local_event_never_poison_persistent_outbox",
+            "purpose": "无参数；本机入口拒绝错误标识和超大通知，防止心跳批次永久堵塞。"
+          },
+          {
+            "name": "test_large_outbox_is_split_without_losing_records",
+            "purpose": "无参数；大批中文结果与通知分批发送，Base64封装后仍在协议大小上限内。"
+          },
+          {
+            "name": "test_concurrent_devices_preserve_isolated_deduplication",
+            "purpose": "无参数；并发双设备相同事件ID互不覆盖，同设备重传不产生重复通知。"
+          },
+          {
+            "name": "test_restart_never_reexecutes_unknown_commands",
+            "purpose": "无参数；断电前已开始的命令恢复为结果未知，不能重新执行。"
+          },
+          {
+            "name": "test_new_boot_does_not_repeat_command_already_offered_to_old_process",
+            "purpose": "无参数；跨进程交接后结果未知的指令不重新派发，尚未交付的指令仍可执行。"
+          },
+          {
+            "name": "test_second_local_instance_cannot_modify_first_journal",
+            "purpose": "无参数；第二实例抢端口失败时不能恢复或改写第一实例的执行记录。"
+          },
+          {
+            "name": "test_server_notification_handoff_is_durable_and_idempotent",
+            "purpose": "无参数；持久事件交接现有收件箱，重复投递使用稳定文件ID。"
+          },
+          {
+            "name": "test_disabled_notifications_are_consumed_without_a_destination",
+            "purpose": "无参数；未配置收件人时也消耗关闭的来源，之后打开不能补发旧通知。"
+          },
+          {
+            "name": "test_enabled_notifications_wait_for_a_destination",
+            "purpose": "无参数；已启用来源缺少收件人时保留事件，配置后交接一次且不提前建收件箱。"
+          },
+          {
+            "name": "test_completion_sources_baseline_enable_change_and_deduplicate",
+            "purpose": "无参数；首次不补发历史，新完成任务各记一条，反复扫描不重复。"
+          }
+        ]
+      },
+      {
+        "path": "tests/StreamProtocolTests.py",
+        "sha256": "30ea98b1b19fa5efae5194cb9dcb42f590a67923a5d84dab60dc6a896ea4855c",
+        "purpose": "功能：在显式指定的本机测试VPS上验证真实WS二进制帧、HTTP附件与双向签名。\n\n仅SYNLOVE_TEST_RELAY_URL指向回环时启用；不读取生产连接配置，不访问真实桌面。",
+        "cases": [
+          {
+            "name": "test_real_binary_roundtrip",
+            "purpose": "无参数；一MiB原始文件双向流转，不走心跳、不把文件正文写进命令日志。"
+          }
+        ]
+      },
+      {
+        "path": "tests/StreamFileTests.py",
+        "sha256": "09cbc03101a6f0f455844ebf57a20aa9b4b0e6d21c4e3448bff9d7197c0e51b9",
+        "purpose": "功能：验证VPS二进制文件通道的完整性、默认不覆盖、重放保护与坏附件拒绝。\n\n默认使用临时目录和隔离设备执行器，不连接生产VPS，不读取真实身份。",
+        "cases": [
+          {
+            "name": "test_large_roundtrip_and_empty",
+            "purpose": "无参数；跨越8MiB窗口，保证全字节、空文件、回读摘要与无暂存残留。"
+          },
+          {
+            "name": "test_bad_readback_preserves_destination",
+            "purpose": "无参数；读回内容损坏时拒绝原子提交，原文件与目录状态保持完整。"
+          },
+          {
+            "name": "test_signed_size_and_duplicate_write_validation",
+            "purpose": "无参数；附件摘要不符、空洞写入和相同偏移不同字节都拒绝。"
+          }
+        ]
+      },
+      {
+        "path": "tests/RelayTransportTests.py",
+        "sha256": "a1b950a27bed757b43be38ef2d2024dc6a837ebf6f5b8eedee52b9b3c9c0aac3",
+        "purpose": "功能：验证设备中继复用公共HTTP后TLS、禁代理、拒绝跳转和限长保持有效。\n实现：临时自签证书与真实回环HTTPS服务，不连接公网，不输出凭据。\n注册参数：无；依赖终端已声明的cryptography，测试也随独立设备发布包交付。",
+        "cases": [
+          {
+            "name": "test_tls_proxy_and_redirect_policy",
+            "purpose": "无参数；信任显式CA、禁用环境代理，302不得携带凭据继续请求。"
+          },
+          {
+            "name": "test_untrusted_ca_and_oversize_are_rejected",
+            "purpose": "无参数；默认信任库不接受本次自签证书，响应超1MiB必须失败。"
+          },
+          {
+            "name": "test_plaintext_exception_only_allows_loopback",
+            "purpose": "无参数；显式测试例外仅准回环HTTP，不能对公网悄悄放弃TLS。"
+          }
+        ]
+      }
+    ],
+    "MigratedState": {
+      "ModelsProvider": {
+        "kind": "原字节预览/冲突拒绝/失败恢复/显式回退/拒绝覆盖后续修改",
+        "tests": [
+          {
+            "path": "tests/ModelProviderMigrationTests.py",
+            "sha256": "5391ba229c2be78e07665b7b86ee3074e53d06f5788783f82506910fee9a81e8",
+            "purpose": "功能：验证旧 provider 迁移冲突、预览、幂等及原字节回滚。\n实现：临时目录模拟 BOM、换行和多所有者字段；只使用夹具凭据。\n注册参数：无。",
+            "cases": [
+              {
+                "name": "test_preview_apply_and_repeat_preserve_other_owners",
+                "purpose": "预览不改文件；应用删旧字段、保留其他所有者；再次应用无变更。"
+              },
+              {
+                "name": "test_conflict_or_missing_model_never_writes",
+                "purpose": "地址、密钥或未登记模型冲突均要求人工裁决，不猜测覆盖。"
+              },
+              {
+                "name": "test_write_failure_restores_exact_bytes",
+                "purpose": "第二次写失败，之前写过的文件和未写文件都恢复 BOM 及原换行。"
+              },
+              {
+                "name": "test_explicit_restore_is_byte_exact_and_rejects_later_changes",
+                "purpose": "成功迁移后可显式恢复原字节；后续人工修改不能被旧备份覆盖。"
+              }
+            ]
+          }
+        ]
+      },
+      "DeviceDatabases": {
+        "kind": "真实SQLite分库/发布失败恢复/中断切换保护/CLI恢复/WAL并发写拒绝",
+        "tests": [
+          {
+            "path": "tests/DeviceDatabaseMigrationTests.py",
+            "sha256": "9d01d99f2fa59a06cd37b4541942af95af9cfdec08f5d014a975db2169c201d7",
+            "purpose": "功能：验证设备数据库拆分迁移的完整性和回滚边界。\n实现：临时 SQLite 源库、随机输出目录，不连接线上设备。\n注册参数：unittest 自动发现。",
+            "cases": [
+              {
+                "name": "test_install_cutover_opens_with_real_device_store",
+                "purpose": "安装拆分产物后实际 DeviceStore 能分别读取设备清单和历史指令。"
+              },
+              {
+                "name": "test_install_cli_switches_explicit_runtime",
+                "purpose": "命令行接收拆分清单、服务根和运行目录后完成实际切换。"
+              },
+              {
+                "name": "test_install_refuses_active_service_and_new_commands",
+                "purpose": "终端服务持有锁或已有新指令库时，安装拒绝覆盖现役状态。"
+              },
+              {
+                "name": "test_install_refuses_orphaned_command_wal",
+                "purpose": "无参数；指令主库缺失但 WAL 文件仍在时拒绝切换，避免覆盖未检查点记录。"
+              },
+              {
+                "name": "test_install_rejects_source_changed_after_split",
+                "purpose": "拆分之后旧库收到新指令，运行目录和备份不会被旧快照替换。"
+              },
+              {
+                "name": "test_install_post_publish_failure_rolls_back_runtime",
+                "purpose": "两库替换后校验失败，旧库恢复且新指令库被撤销。"
+              },
+              {
+                "name": "test_interrupted_cutover_blocks_start_and_recovers_backup",
+                "purpose": "无参数；模拟只替换清单库后退出，启动拒绝半套库，显式恢复历史指令。"
+              },
+              {
+                "name": "test_cutover_recovery_rejects_new_command",
+                "purpose": "无参数；恢复前指令库出现与拆分清单不符的记录时保全两库与标记。"
+              },
+              {
+                "name": "test_publication_failure_restores_all_previous_outputs",
+                "purpose": "发布第二份文件失败时，首份数据库及旧清单均恢复原字节。"
+              },
+              {
+                "name": "test_wal_write_during_copy_rejects_publication",
+                "purpose": "源库 WAL 在拷贝时提交新指令，发布前必须拒绝旧快照。"
+              },
+              {
+                "name": "test_migrate_preserves_rows_and_source",
+                "purpose": "源库不变，两个目标库逐表行数和哈希一致。"
+              },
+              {
+                "name": "test_existing_outputs_require_explicit_overwrite",
+                "purpose": "已有产物必须显式覆盖，避免误删迁移结果。"
+              },
+              {
+                "name": "test_restore_rebuilds_legacy_tables_with_manifest_hashes",
+                "purpose": "拆分产物可恢复为旧表结构，逐表哈希与迁移清单一致。"
+              }
+            ]
+          },
+          {
+            "path": "tests/CommandStoreMigrationTests.py",
+            "sha256": "39bea6e9171cacb63f80bd56195f3a418963135eeb6f74e22f68e5d34526a8de",
+            "purpose": "功能：验证设备仓储只接受显式完成物理拆分的数据库。\n实现：构造含旧指令表的临时 SQLite 库，确认启动拒绝自动迁移或覆盖独立库。\n注册参数：unittest 自动发现；临时目录由测试自身创建。",
+            "cases": [
+              {
+                "name": "test_legacy_table_requires_explicit_cutover",
+                "purpose": "无参数；旧库含历史指令时拒绝启动且不创建新指令库。"
+              },
+              {
+                "name": "test_clean_database_creates_command_store",
+                "purpose": "无参数；新部署仍创建独立指令库并可正常读取设备清单。"
+              }
+            ]
+          }
+        ]
+      },
+      "NotificationOutbox": {
+        "kind": "旧文件仅确认后删除；持久队列确认丢失重试不重发；平台租约释放",
+        "tests": [
+          {
+            "path": "tests/NotificationInboxMigrationTests.py",
+            "sha256": "1daa998fd314993165f19b74db487bb09fc8253c59a663d1a58e206f86d42150",
+            "purpose": "功能：验证旧通知收件箱显式迁移时的预览、持久确认和失败保留。\n实现：只用临时原件与协议边界替身，队列真实HTTP闭环另见QqOwnedRuntimeTests。\n注册参数：无；本批只写用例，统一测试阶段运行。",
+            "cases": [
+              {
+                "name": "test_preview_and_confirmed_migration_keep_original_backup",
+                "purpose": "预览不启进程；实际迁移沿旧幂等键提交，持久确认后才删除原件。"
+              },
+              {
+                "name": "test_failed_enqueue_does_not_remove_old_notification",
+                "purpose": "所属队列未确认时保留旧通知及备份，不将未知状态当成投递成功。"
+              }
+            ]
+          },
+          {
+            "path": "tests/NotificationIngressTests.py",
+            "sha256": "85c7d0d82c77263808d19b5c78ca570503a2ce4ea24440b5b2a1259e0e654fed",
+            "purpose": "功能：验证后台经Channels→Facts的真实持久通知入队闭环。\n实现：两个临时HTTP服务与临时库，覆盖重试、鉴权、冲突和断网；不发送QQ。\n注册参数：无，运行unittest发现本类即可。",
+            "cases": [
+              {
+                "name": "test_concurrent_retry_and_ack_receipt",
+                "purpose": "无参数；并发入队只有一条，确认后再次提交不重新投递，冲突正文拒绝。"
+              },
+              {
+                "name": "test_authentication_and_storage_path_rejection",
+                "purpose": "无参数；错误密钥不落库，业务不能通过API选择数据库。"
+              },
+              {
+                "name": "test_lost_response_retries_stable_operation",
+                "purpose": "无参数；实际入队后丢响应，重试仍使用同一operation键，不生成重复通知。"
+              },
+              {
+                "name": "test_facts_failure_is_not_reported_as_queued",
+                "purpose": "无参数；Facts不可用时Channels必须失败，不落本地备用库、不返回queued。"
+              },
+              {
+                "name": "test_daily_reminder_crash_retry_and_next_due_event",
+                "purpose": "无参数；真实提醒入队后业务崩溃，重试去重，次日相同提醒仍能产生新通知。"
+              },
+              {
+                "name": "test_canonical_news_worker_persists_without_platform_credentials",
+                "purpose": "无参数；真实新闻Worker经假RSS/模型与真实Channels入队，不需要QQ账号，二次采集不重复。"
+              }
+            ]
+          },
+          {
+            "path": "tests/QqOwnedRuntimeTests.py",
+            "sha256": "8c25502fbb40526e0b011d95dacef5cf9049ceed8063514016dc9f79d04af286",
+            "purpose": "功能：验证没有Core时Channels仍能持久发送QQ通知及处理确认失败重试。\n实现：真实Facts HTTP/SQLite、Node协议子进程和假平台HTTP；无Harness、QQ外网或实际用户消息。\n注册参数：使用PATH Node；本批只编码，统一测试阶段执行。",
+            "cases": [
+              {
+                "name": "test_core_absent_queue_is_delivered_by_channels",
+                "purpose": "真实Node经Facts持久入队及发送；没有Core会话、模型配置或通知文件消费者。"
+              },
+              {
+                "name": "test_graceful_restart_releases_platform_lease",
+                "purpose": "关闭协议实例后租约真实释放；新进程不等待旧30秒失效窗口即可继续发送。"
+              },
+              {
+                "name": "test_ack_failure_reuses_persistent_outbox_without_resending",
+                "purpose": "真实通知确认失败后重跑；沿同一幂等键返回原出站ID，不重复平台投递。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "实际依赖": "HTTP/MCP/Node管道、Harness CLI、SQLite/文件、Hub和生命周期使用真实实现；计算模型/平台回复使用固定替身，未向用户设备发送动作、音频或通知。",
+  "修复": [
+    "Channels和Facts提前拒绝复用HttpRejection，保留真实401/403/415/400，不消费超限大文件",
+    "源码回退先完整摘要预检；旧版失败也恢复当前字节；两个版本均真实启动并回收",
+    "Models补跑初版环境漏PYTHONUTF8，两个CLI子进程启动前GBK解码失败；补齐环境后64项通过，未改环境文件或全局配置"
+  ],
+  "边界": [
+    "分域恢复只覆盖上述实际迁移的数据，不是任意时点的分布式数据库一致性快照",
+    "真实模型质量、真实平台网络和手机实机不在隔离替身结果内",
+    "手机现役管理清单报告离线，ADB无设备；G02/V02实机门槛仍未核销",
+    "生产main保持83061c1未部署，日志仅来自明确隔离根"
+  ],
+  "证据": [
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\源码回退与拒绝修复全量.log",
+      "sha256": "af48bebccbef11603b54548d463ad041163e1bf3a4d974722113d118acd1fd27"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\源码回退最终单数.log",
+      "sha256": "496d1c69281a1ee4d6250f6421d29828e33670390b8d392a696f200ac80eebc6"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\源码回退最终Node.log",
+      "sha256": "141952683a5312ce7c043fa6d9720944dc1941d3278f44b73c65f42b800ca5c0"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\最终矩阵ModelsUTF8.log",
+      "sha256": "2ded9d59117be7775268430e96b8016626377b76ba0a5ce32a483bd4421d47d8"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\最终矩阵PC.log",
+      "sha256": "08c4bc7fae004d0e3992b99aa0f6715df14901e55ab8927f20b125f5c900ce8e"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerRollbackRejectionFinal.log",
+      "sha256": "8a9ccd4cb9274b27c40a0a96ad870f66b9d582d88c30da12c47659e016dbe698"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFinalMatrixNode.log",
+      "sha256": "32047197e9cb48545bb7190ce164d5bc570d7574dccd254a90cc308307d46709"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFinalMatrixSingle.log",
+      "sha256": "526f60e9e0a3139ba3b5c3ac4bab0a8de942a616dc332bd043be07684d4ba932"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFinalMatrixModels.log",
+      "sha256": "6ff3d55ef08d81267ff5e5b3272b7db2db35293a5bbe68007a030c7e687d3d60"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerFinalMatrixPc.log",
+      "sha256": "4ac338c42dbc5d0cade5355ca3414c289bb4febe0a5e59bcbcfdd2d89e32812a"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerSourceRollbackFinal.log",
+      "sha256": "56de961ac82585825e9f6f0d596c46d14e8a233f4635437483de47c58bf14343"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerPostRollbackChannels.log",
+      "sha256": "57459d8892c4e75bd663061142218b79bd836d01879822f34fdbf426b65fa406"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerPostRollbackFacts.log",
+      "sha256": "7890d365a93ea7d10b6d3a32312319de9338c1a06c4fc8e78298f8f8f67edd45"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\最终矩阵Android实际执行.log",
+      "sha256": "1e17e060007537282a1348e55419eccca62e40b31a1c173dd66a9c5d0e6156b4"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerSourceRollbackFull.log",
+      "sha256": "0c9152e8c0edeafdda5fac83cdf01dfd6ff7f635ce1e2bd5e9eadcdf8c1f28a4"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\最终矩阵Models.log",
+      "sha256": "dc564c0457b9d2c8f42988fd98af782ecb02bda4c888180313209d3b8b6c7498"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Channels拒绝专项.log",
+      "sha256": "d975e963862364a05ba1097d5d2d13a8230c8dc4afaf1ec0530315b695d05c4b"
+    }
+  ]
+}
