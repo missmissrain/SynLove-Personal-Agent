@@ -36,8 +36,9 @@ class StackHostAcceptance:
         self.root = Path(root).resolve()
         if not self.root.parent.name.startswith("refactor-acceptance-"):
             raise ValueError("只允许新隔离验收目录")
-        self.out = self.root.parent / "StackCoreHostAcceptance20261213-0920"
-        self.out.mkdir(exist_ok=True)
+        # 每轮独占身份、数据库和进程目录，重复验收不得复用上轮已配对设备。
+        self.out = self.root.parent / "StackCoreHostAcceptance20261213" / uuid.uuid4().hex
+        self.out.mkdir(parents=True, exist_ok=False)
         self.manager = ProcessManager(self.root, self.out)
         self.files = {}
         self.names = []
@@ -130,7 +131,7 @@ class StackHostAcceptance:
 
     def run_acceptance(self):
         """无参数；按依赖启动真实宿主，复核存活及中继连接，最后恢复配置并回收自有进程。"""
-        result = {"ok": False, "scope": "isolated_process_smoke", "android": "not_tested",
+        result = {"ok": False, "scope": "isolated_process_smoke", "artifactRoot": str(self.out), "android": "not_tested",
                   "modelInference": "not_tested", "harnessWeb": "not_started", "services": {}}
         try:
             cfg = json.loads((self.root / "config/serviceConfig.example.json").read_text("utf-8"))

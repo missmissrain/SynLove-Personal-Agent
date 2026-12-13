@@ -4,10 +4,27 @@
  */
 import { stripTypeScriptTypes } from 'node:module'
 import { readdirSync, readFileSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 class BuildWebhook {
+  /** source/target/spec为真实源、发布目录与相对引用；跨包一律指向唯一发布模块。 */
+  relocate_import(source, target, spec) {
+    const root = dirname(dirname(fileURLToPath(import.meta.url)))
+    let path = resolve(source, spec)
+    for (const pkg of ['core/synlove-core', 'webhook/webhook-weixin', 'webhook/webhook-qq']) {
+      const base = join(root, 'backend/packages', pkg)
+      const src = join(base, 'src')
+      const rel = relative(src, path)
+      if (rel && rel !== '..' && !rel.startsWith('..' + '/') && !rel.startsWith('..' + '\\') && !isAbsolute(rel)) {
+        path = join(base, 'lib/types', rel)
+        break
+      }
+    }
+    let output = relative(target, path).replaceAll('\\', '/')
+    if (!output.startsWith('.')) output = './' + output
+    return output
+  }
   /** name 为 webhook 内已存在包名；只转换该包 src 内的 TypeScript 文件。 */
   build_package(name) {
     if (!['webhook-weixin','webhook-qq','tool-opencode','tool-codex','synlove-core'].includes(name)) throw Error('未知构建包')
@@ -28,8 +45,8 @@ class BuildWebhook {
         const code = stripTypeScriptTypes(readFileSync(join(source,item.name), 'utf8'), { mode:'transform' })
           .replace(/(['"])([^'"\n]+)\.(ts|cjs|mjs|js)\1/g, (_all, quote, path, extension) => {
             const ext = extension === 'ts' ? 'js' : extension
-            const output = /^\.\.?\//.test(path) && /kernel\//.test(path)
-              ? relative(target, resolve(source, path + '.' + ext)).replaceAll('\\','/') : path + '.' + ext
+            const output = /^\.\.?\//.test(path)
+              ? this.relocate_import(source, target, path + '.' + ext) : path + '.' + ext
             return quote + output + quote
           })
         const output = join(target,item.name.replace(/\.ts$/,'.js'))
