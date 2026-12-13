@@ -59,6 +59,20 @@ class FactsClient:
         return self._request("POST", "/v1/facts/stack/control",
                              {"action": "recover", "reason": reason[:120]})
 
+    def pause_stack(self, reason, minutes=60):
+        """reason/minutes为明确运维暂停原因和时长；持久化只在Facts执行。"""
+        return self._request("POST", "/v1/facts/stack/pause",
+                             {"reason": reason, "minutes": minutes, "persist": True})
+
+    def startup_state(self, mode, revision=None):
+        """mode为启动快照/检查/完成；revision为不透明版本，调用方不访问Facts私有暂停文件。"""
+        value = self._request("POST", "/v1/facts/stack/startup", {"mode": mode, "revision": revision})
+        if (not isinstance(value, dict) or value.get("ok") is not True or
+                not isinstance(value.get("revision"), str) or len(value["revision"]) != 64 or
+                any(not isinstance(value.get(key), bool) for key in ("stopped", "completed", "paused"))):
+            raise RuntimeError("启动事实响应无效")
+        return value
+
     def write_listening(self, value, source="unknown"):
         """value为完整监听状态；覆写并返回写入结果。"""
         reply = self._request("POST", "/v1/facts/listening",

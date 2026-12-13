@@ -2,8 +2,8 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { createInterface } from 'node:readline'
-import { QqRemoteOutbox } from '../backend/packages/webhook/webhook-qq/lib/types/QqRemoteOutbox.js'
-import { QqStateRemoteClient } from '../backend/packages/webhook/webhook-qq/lib/types/QqStateRemoteClient.js'
+import { QqRemoteOutbox } from '../channels/connectors/qq/QqRemoteOutbox.ts'
+import { QqStateRemoteClient } from '../channels/connectors/qq/QqStateRemoteClient.ts'
 
 /** root 保存临时队列，python 启动 Facts，调用方关闭返回的宿主。 */
 export async function start_qq_facts(root, python) {

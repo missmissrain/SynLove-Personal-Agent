@@ -10,9 +10,8 @@
  *   session/      Agent 单一所有权宿主
  */
 
-export * from './api/ilinkTypes.ts'
+export * from '../../../../../kernel/channels/WeixinProtocol.ts'
 export * from './api/ilinkClient.ts'
-export * from './media/mediaCrypto.ts'
 export * from './media/mediaTranscoder.ts'
 export * from './message/messageNormalizer.ts'
 export * from './diagnostics/probe.ts'
@@ -36,3 +35,9 @@ export * from './memory/sharedMemory.ts'
 export * from './agentTasks/TaskRuntime.ts'
 export * from './notebook/NotebookClient.ts'
 export * from './notebook/NotebookTools.ts'
+export * from './memory/ProfileContext.ts'
+export * from './state/stateRemoteClient.ts'
+export * from './coordination/notifySettings.ts'
+export * from './coordination/notifyTools.ts'
+export * from './memory/bridgeResultTools.ts'
+export * from './coordination/bridgeSessionTools.ts'

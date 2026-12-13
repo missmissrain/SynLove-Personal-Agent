@@ -218,22 +218,22 @@ class ServiceBoundaryTest(unittest.TestCase):
         self.assertEqual(env["SYNLOVE_SESSION_TIMEOUT_MS"], str(int(session["timeoutSeconds"] * 1000)))
 
     def test_harness_provider_has_usable_no_auth_reference(self):
-        """无鉴权模型也必须满足 Harness 非空凭据约定，且不能继承旧供应商密钥。"""
+        """Models代理使用占位凭据，删除旧供应商环境且保留已登记模型身份。"""
         import start_stack
-        cfg = {"providers": {"gemma-local": {
-            "apiKey": "old-provider-key", "models": [{"id": "old"}, {"id": "old2"}],
-        }}, "defaultModel": {"provider": "gemma-local", "model": "old"}}
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "serviceConfig.json"
-            path.write_text(json.dumps({"version": 1, "services": {"llm": {
-                "baseURL": "http://127.0.0.1:8080/v1", "management": "external",
-                "model": "test-gemma", "provider": "gemma-local", "apiKeyRef": ""}}}), encoding="utf-8")
-            ServiceCatalog(path).apply_model_config(cfg, {})
-        provider = cfg["providers"]["gemma-local"]
-        self.assertEqual(provider["apiKey"], "synlove-no-auth")
-        self.assertEqual(start_stack.collect_secrets(cfg)[provider["apiKeyEnv"]], "synlove-no-auth")
-        self.assertEqual(len(provider["models"]), 1)
-        self.assertEqual(provider["models"][0]["id"], cfg["defaultModel"]["model"])
+        cfg = {"providers": {"gemma-local": {"apiKeyEnv": "SYNLOVE_MODEL_PROXY_TEST",
+            "baseURLEnv": "SYNLOVE_MODEL_PROXY_BASE_TEST", "baseURL": "http://127.0.0.1:8810/_model/gemma-local",
+            "models": [{"id": "original"}, {"id": "second"}]}},
+            "retiredEnvironmentRefs": ["OLD_PROVIDER_KEY", "OLD_PROVIDER_BASE"],
+            "defaultModel": {"provider": "gemma-local", "model": "original"}}
+        env = {"OLD_PROVIDER_KEY": "secret", "OLD_PROVIDER_BASE": "https://old.example",
+               "SYNLOVE_MODEL_PROXY_TEST": "wrong-key", "SYNLOVE_MODEL_PROXY_BASE_TEST": "https://old.example"}
+        start_stack.apply_model_environment(cfg, env)
+        self.assertNotIn("OLD_PROVIDER_KEY", env)
+        self.assertNotIn("OLD_PROVIDER_BASE", env)
+        self.assertEqual(env["SYNLOVE_MODEL_PROXY_TEST"], "synlove-no-auth")
+        self.assertEqual(env["SYNLOVE_MODEL_PROXY_BASE_TEST"], cfg["providers"]["gemma-local"]["baseURL"])
+        self.assertEqual(start_stack.collect_secrets(cfg)["SYNLOVE_MODEL_PROXY_TEST"], "synlove-no-auth")
+        self.assertEqual(len(cfg["providers"]["gemma-local"]["models"]), 2)
 
     def test_bad_format_and_json(self):
         """不支持的格式和无效 JSON 返回 400。"""

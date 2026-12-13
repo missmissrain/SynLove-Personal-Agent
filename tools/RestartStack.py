@@ -29,7 +29,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "runtime"
 LOG_PATH = RUNTIME / "restart-stack.log"
-PAUSE_MARKER = RUNTIME / "guardian.pause"
 def backend_ports() -> tuple[int, int]:
     """无参数；读取 Core Web 与 Channels 注入口端口，环境变量可显式覆盖。"""
     catalog = ServiceCatalog(root=ROOT)
@@ -156,13 +155,7 @@ def main() -> int:
         log("重启失败：启动器返回但端口没就绪")
         return 1
 
-    if PAUSE_MARKER.is_file():
-        try:
-            PAUSE_MARKER.unlink()
-            log("守护暂停已解除")
-        except OSError as error:
-            log("守护暂停未能解除：%s" % error)
-
+    # 启动器已通过Facts完成版本比对，不在运维脚本清除可能更新的暂停意图。
     log("重启完成：3080/3081 均就绪")
     return 0
 

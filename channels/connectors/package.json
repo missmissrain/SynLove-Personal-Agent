@@ -1,0 +1,6 @@
+{
+  "name": "synlove-channel-connectors",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" }
+}

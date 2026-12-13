@@ -133,45 +133,64 @@ class NotificationFactsTests(unittest.TestCase):
         self.assertEqual(self.client.pending(), [])
 
     def test_real_channel_receiver_persists_before_facts_ack(self):
-        """无参数；真实Channels接收器经HTTP读取所属库，无本地通知库，先持久文件再确认。"""
+        """真实通知HTTP在确认前检查所属QQ仓储；协议传输替身不连接平台。"""
         from channels.NotificationPuller import NotificationPuller
+        from facts.qq.QqRepository import QqRepository
         caller = self.root / 'caller'
         config = caller / 'config/channelTargets.json'
         config.parent.mkdir(parents=True)
         config.write_text('{"qq":{"userOpenid":"fixture-user"}}', encoding='utf-8')
-        home = caller / 'instance'
         ident = self.client.enqueue('真实通道接收', 'receive-1')
+        repository = QqRepository(self.root / 'qq-state.sqlite')
         original = self.client.acknowledge
 
+        def enqueue(action, args, key):
+            """action/args/key为协议边界；只替换传输，实际使用QQ所属事务仓储。"""
+            self.assertEqual(action, 'qq.enqueue')
+            row = repository.enqueue(args)['outbox']
+            return {'ok': True, 'value': {'id': row['id']}}
+
         def acknowledge(value):
-            """value为Facts通知ID；通过真实HTTP确认之前检查本机完整记录。"""
-            saved = json.loads((home / 'backendNotifications' / (value + '.json')).read_text(encoding='utf-8'))
-            self.assertEqual(saved, {'id': ident, 'text': '真实通道接收',
-                                     'target': {'userOpenid': 'fixture-user'}})
+            """value为通知ID；通过真实HTTP确认前核对已持久登记的QQ消息。"""
+            self.assertEqual(value, ident)
+            rows = repository.list_pending({})['outbox']
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]['text'], '真实通道接收')
             return original(value)
 
-        with patch.dict(os.environ, {'DSH_HOME': str(home)}), patch.object(self.client, 'acknowledge', acknowledge):
+        with patch.dict(os.environ, {'DSH_HOME': str(caller / 'instance')}), \
+             patch('channels.NotificationPuller.ConnectorProcess.for_root') as connector, \
+             patch.object(self.client, 'acknowledge', acknowledge):
+            connector.return_value.call.side_effect = enqueue
             result = NotificationPuller(caller, notifications=self.client).pull_results()
         self.assertEqual(result, {'accepted': 1, 'errors': []})
         self.assertEqual(self.client.pending(), [])
-        self.assertFalse((caller / 'runtime/facts/notifications.sqlite').exists())
+        self.assertFalse((caller / 'instance/backendNotifications').exists())
 
-    def test_receiver_ack_failure_keeps_durable_file_and_pending_retry(self):
-        """无参数；确认前断网保留Facts待收与本机文件，重试沿稳定ID覆盖同文件后确认。"""
+    def test_receiver_ack_failure_keeps_durable_outbox_and_pending_retry(self):
+        """确认前断网时持久出站保留；重试沿稳定幂等键复用同一队列项。"""
         from channels.NotificationPuller import NotificationPuller
+        from facts.qq.QqRepository import QqRepository
         caller = self.root / 'caller'
         config = caller / 'config/channelTargets.json'
         config.parent.mkdir(parents=True)
         config.write_text('{"qq":{"userOpenid":"fixture-user"}}', encoding='utf-8')
-        home = caller / 'instance'
+        repository = QqRepository(self.root / 'qq-state.sqlite')
         ident = self.client.enqueue('确认失败待重试', 'receive-2')
-        with patch.dict(os.environ, {'DSH_HOME': str(home)}):
+
+        def enqueue(action, args, key):
+            """action/args/key为协议提交；真实仓储在重复请求时返回同一ID。"""
+            return {'ok': True, 'value': {'id': repository.enqueue(args)['outbox']['id']}}
+
+        with patch.dict(os.environ, {'DSH_HOME': str(caller / 'instance')}), \
+             patch('channels.NotificationPuller.ConnectorProcess.for_root') as connector:
+            connector.return_value.call.side_effect = enqueue
             with patch.object(self.client, 'acknowledge', side_effect=OSError('fixture offline')):
                 failed = NotificationPuller(caller, notifications=self.client).pull_results()
             self.assertEqual(failed, {'accepted': 0, 'errors': ['facts:OSError']})
-            self.assertTrue((home / 'backendNotifications' / (ident + '.json')).is_file())
+            self.assertEqual(len(repository.list_pending({})['outbox']), 1)
             self.assertEqual(len(self.client.pending()), 1)
             self.assertEqual(NotificationPuller(caller, notifications=self.client).pull_results(),
                              {'accepted': 1, 'errors': []})
-        self.assertEqual(len(list((home / 'backendNotifications').glob('*.json'))), 1)
+            self.assertEqual(len(repository.list_pending({})['outbox']), 1)
         self.assertEqual(self.client.pending(), [])

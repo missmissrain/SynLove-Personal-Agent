@@ -10,7 +10,7 @@ import sys
 import atexit
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import patch, call
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 _catalog_dir = Path(tempfile.mkdtemp(prefix="synlove-startup-catalog-"))
@@ -30,18 +30,33 @@ class StartupFlowTests(unittest.TestCase):
     """验证暂停消费、取消竞态与云端启动不等待可选服务。"""
 
     def test_model_bootstrap_reads_models_gateway(self):
-        """无参数；启动器仅向 Models 查询 provider 配置并合并通道凭据。"""
+        """无参数；启动器仅向Models查询，Channels失联不影响Core元数据装配。"""
         catalog = SimpleNamespace(get_service=lambda name: {
             "baseURL": "http://127.0.0.1:8810"})
         config = {"providers": {"fixture": {"models": [{"id": "alpha"}]}},
                   "defaultModel": {"provider": "fixture", "model": "alpha"}}
         with patch.object(start_stack, "service_catalog", return_value=catalog), \
-                patch.object(start_stack, "ModelHubGateway") as gateway, \
-                patch.object(start_stack, "ChannelBootstrap") as channels:
+                patch.object(start_stack, "ModelHubGateway") as gateway:
             gateway.return_value.harness_bootstrap.return_value = config
-            channels.return_value.merge.side_effect = lambda value: value
             self.assertEqual(start_stack.load_model_config(), config)
             gateway.return_value.harness_bootstrap.assert_called_once_with()
+
+    def test_model_credentials_retire_legacy_refs_without_touching_other_owners(self):
+        """旧模型引用从 Core 移除，代理仅保留占位值，无关记录及全局环境不变。"""
+        import yaml
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / ".credentials.yaml"
+            path.write_text(yaml.safe_dump({"refs": {"LEGACY_KEY": "fixture-old", "OTHER_KEY": "keep"},
+                                            "records": [{"id": "unrelated"}]}), encoding="utf-8")
+            config = {"providers": {"fixture": {"apiKeyEnv": "SYNLOVE_MODEL_PROXY_TEST",
+                       "apiKey": "must-not-copy"}}, "retiredCredentialRefs": ["LEGACY_KEY"],
+                       "tts": {"httpApiKeyEnv": "TTS_KEY", "httpApiKey": "must-not-copy"}}
+            with patch.object(start_stack, "CREDENTIALS_FILE", path):
+                start_stack.sync_credentials(config)
+            value = yaml.safe_load(path.read_text(encoding="utf-8"))
+            self.assertEqual(value["refs"], {"OTHER_KEY": "keep", "SYNLOVE_MODEL_PROXY_TEST": "synlove-no-auth"})
+            self.assertEqual(value["records"], [{"id": "unrelated"}])
+            self.assertEqual(len(list(Path(folder).glob(".credentials.yaml.bak-*"))), 1)
 
     @staticmethod
     def _model_env():
@@ -74,9 +89,11 @@ class StartupFlowTests(unittest.TestCase):
             root = Path(folder)
             store = QqCredentials(root)
             store.save({"appId": "fixture-id", "clientSecret": "fixture-secret"})
-            self.assertEqual(ChannelBootstrap(root).merge({})["qq"], store.read())
+            self.assertEqual(ChannelBootstrap(root).snapshot()["qq"]["appId"], store.read()["appId"])
+            self.assertEqual(ChannelBootstrap(root).snapshot()["qq"]["clientSecret"], "synlove-channel-proxy")
             (root / "secrets.json").write_text("{", encoding="utf-8")
-            self.assertEqual(ChannelBootstrap(root).merge({})["qq"], store.read())
+            self.assertEqual(ChannelBootstrap(root).snapshot()["qq"]["appId"], store.read()["appId"])
+            self.assertEqual(ChannelBootstrap(root).snapshot()["qq"]["clientSecret"], "synlove-channel-proxy")
 
     def test_startup_ignores_invalid_legacy_qq_after_migration(self):
         """历史共享配置损坏时只读取已迁入的 Channels 私有 QQ 凭据。"""
@@ -91,8 +108,8 @@ class StartupFlowTests(unittest.TestCase):
             legacy.write_text('{"qq": {"appId": 123, "clientSecret": "fixture", "other": true}}', encoding="utf-8")
             QqCredentials(root).save({"appId": "123", "clientSecret": "fixture"})
             with patch.dict("os.environ", {"SYNLOVE_MODEL_CONFIG_DIR": folder}):
-                self.assertEqual(ChannelBootstrap(root).merge({})["qq"],
-                                 {"appId": "123", "clientSecret": "fixture"})
+                self.assertEqual(ChannelBootstrap(root).snapshot()["qq"]["appId"], "123")
+                self.assertEqual(ChannelBootstrap(root).snapshot()["qq"]["clientSecret"], "synlove-channel-proxy")
 
     def test_channel_bootstrap_reads_weixin_without_models_gateway(self):
         """微信启动字段和 token 由 Channels 仓储提供，不进入 Models 返回值。"""
@@ -107,41 +124,50 @@ class StartupFlowTests(unittest.TestCase):
                 "baseURLEnv": "WEIXIN_BASE_URL", "tokenEnv": "WEIXIN_TOKEN"}}), encoding="utf-8")
             store.secret_path.write_text(json.dumps({"weixin": {
                 "token": "fixture-token"}}), encoding="utf-8")
-            value = ChannelBootstrap(root).merge({"providers": {}})
-            self.assertEqual(value["weixin"]["token"], "fixture-token")
-            self.assertEqual(value["weixin"]["tokenEnv"], "WEIXIN_TOKEN")
+            value = ChannelBootstrap(root).snapshot()
+            import hashlib
+            self.assertEqual(value["weixin"]["token"], hashlib.sha256(b"fixture-token").hexdigest())
+            self.assertIn("WEIXIN_TOKEN", value["retiredCredentialRefs"])
+            self.assertEqual(value["weixin"]["tokenEnv"], "WEIXIN_ILINK_BOT_TOKEN")
 
     def test_old_stop_is_consumed_only_on_success(self):
-        """无参数；旧暂停仅在显式确认启动成功时清理。"""
+        """旧暂停由Facts在显式确认启动成功后清理，Core不读取标记文件。"""
+        from facts.StackGuardian import StackGuardian
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "runtime" / "guardian.pause"
-            path.parent.mkdir()
-            path.write_text('{"reason":"old"}', encoding="utf-8")
-            state = StartupState(folder)
+            guardian = StackGuardian(folder)
+            guardian.pause("old", 60000)
+            state = StartupState(folder, client=SimpleNamespace(startup_state=guardian.startup_state))
             self.assertFalse(state.was_stopped())
-            self.assertTrue(path.exists())
-            state.complete_start()
-            self.assertFalse(path.exists())
+            self.assertTrue(guardian.snapshot()["paused"])
+            self.assertTrue(state.complete_start())
+            self.assertFalse(guardian.snapshot()["paused"])
 
     def test_new_stop_cannot_be_cleared_by_old_start(self):
-        """无参数；启动中新的停止覆盖旧标记时必须保留新停止。"""
+        """新的停止覆盖旧版本时，Facts拒绝旧启动器的完成请求。"""
+        from facts.StackGuardian import StackGuardian
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "runtime" / "guardian.pause"
-            path.parent.mkdir()
-            path.write_text('{"reason":"old"}', encoding="utf-8")
-            state = StartupState(folder)
-            path.write_text('{"reason":"new"}', encoding="utf-8")
+            guardian = StackGuardian(folder)
+            guardian.pause("old", 60000)
+            state = StartupState(folder, client=SimpleNamespace(startup_state=guardian.startup_state))
+            guardian.pause("new", 60000)
             self.assertTrue(state.was_stopped())
-            state.complete_start()
-            self.assertEqual(json.loads(path.read_text())["reason"], "new")
+            self.assertFalse(state.complete_start())
+            self.assertEqual(guardian.snapshot()["paused_reason"], "new")
 
     def test_new_stop_is_detected_without_previous_marker(self):
-        """无参数；原来没有暂停标记也必须识别启动中收到的停止。"""
+        """首次启动途中收到停止，同样保留新暂停；Facts不可用不采用本地替身。"""
+        from facts.StackGuardian import StackGuardian
         with tempfile.TemporaryDirectory() as folder:
-            state = StartupState(folder)
-            state.path.parent.mkdir()
-            state.path.write_text("stop", encoding="utf-8")
+            guardian = StackGuardian(folder)
+            state = StartupState(folder, client=SimpleNamespace(startup_state=guardian.startup_state))
+            guardian.pause("stop", 60000)
             self.assertTrue(state.was_stopped())
+            self.assertFalse(state.complete_start())
+            def unavailable(*args):
+                """args为启动查询参数；模拟Facts不可达。"""
+                raise RuntimeError("Facts unavailable")
+            with self.assertRaises(RuntimeError):
+                StartupState(folder, client=SimpleNamespace(startup_state=unavailable))
 
     def test_portable_registration_and_startup_arguments(self):
         """实际启动器加载附加 patch，且使用当前生产路径，不改用户 profile。"""
@@ -192,8 +218,10 @@ class StartupFlowTests(unittest.TestCase):
             command = spec.command
             self.assertEqual(command[command.index('--port') + 1], '31980')
             paths = [command[index + 1] for index, value in enumerate(command) if value == "--patch"]
-            self.assertEqual(len(paths), 3)
-            data = json.loads(Path(paths[-1]).read_text(encoding="utf-8"))
+            self.assertEqual(len(paths), 4)
+            core = json.loads(Path(paths[-1]).read_text(encoding="utf-8"))
+            self.assertEqual(core[-1]["insert"][0]["id"], "synlove-core-conversation")
+            data = json.loads(Path(paths[-2]).read_text(encoding="utf-8"))
             cfg = data[0]["insert"][0]["config"]
             self.assertEqual(cfg["serverName"], "remote-cmd")
             self.assertEqual(cfg["args"], [str(entry), "--config", str(bridge)])
@@ -247,8 +275,7 @@ class StartupFlowTests(unittest.TestCase):
                     **({"webURL": "http://127.0.0.1:19980"} if name == "core" else {}),
                     **({"weixinAdminURL": "http://127.0.0.1:19981"} if name == "channels" else {}),
                 },
-                apply_environment=lambda env: None,
-                apply_model_config=lambda config, env=None: None)
+                apply_environment=lambda env: None)
             order = []
             def spawn_core(env):
                 """env为假环境；记录核心派生而不启动进程。"""
@@ -260,7 +287,10 @@ class StartupFlowTests(unittest.TestCase):
                 return True
             with ExitStack() as stack:
                 stack.enter_context(patch.object(start_stack, "PROJECT_ROOT", root))
-                for name, value in (("ServiceCatalog", registry), ("port_open", False),
+                startup = stack.enter_context(patch.object(start_stack, "StartupState"))
+                startup.return_value.was_stopped.return_value = False
+                startup.return_value.complete_start.return_value = True
+                for name, value in (("ServiceCatalog", registry), ("core_ready", False),
                                     ("load_model_config", {"defaultModel": {"provider": "cloud"}}),
                                     ("load_console_env", []), ("sync_credentials", (0, []))):
                     stack.enter_context(patch.object(start_stack, name, return_value=value))
@@ -269,8 +299,7 @@ class StartupFlowTests(unittest.TestCase):
                 calls = {}
                 for name in ("kill_orphan_harness", "recover_weixin_startup",
                              "verify_harness_source", "apply_environment", "remember_python_for_console",
-                             "sync_settings", "ensure_gemma_server", "ensure_opencode_server",
-                             "check_weixin_token"):
+                             "sync_settings", "ensure_gemma_server", "ensure_opencode_server"):
                     calls[name] = stack.enter_context(patch.object(start_stack, name))
                 stack.enter_context(patch.object(start_stack.HarnessRuntime, "start", side_effect=spawn_core))
                 stack.enter_context(patch.object(start_stack, "wait_harness_ready", side_effect=ready))
@@ -278,13 +307,12 @@ class StartupFlowTests(unittest.TestCase):
                                                 side_effect=lambda env: order.append("optional") or 2))
                 self.assertEqual(start_stack.main(), 0)
                 self.assertEqual(order, ["core", "ready", "optional"])
-                model_service.assert_called_with("modelhub")
+                self.assertEqual(model_service.call_args_list, [call("facts"), call("modelhub")])
                 order.clear()
                 with patch.object(sys, "argv", ["start_stack.py", "--core-only"]):
                     self.assertEqual(start_stack.main(), 0)
                 self.assertEqual(order, ["core", "ready"])
-                for name in ("ensure_gemma_server", "ensure_opencode_server",
-                             "check_weixin_token"):
+                for name in ("ensure_gemma_server", "ensure_opencode_server"):
                     calls[name].assert_not_called()
 
 

@@ -29,7 +29,7 @@ class ChannelCatalogDefaultsTests(unittest.TestCase):
                 self.assertEqual(VoiceSender().base_url, "http://127.0.0.1:18812")
                 self.assertEqual(VoiceInbound().base_url, "http://127.0.0.1:18812")
                 sender = QqSender()
-                self.assertEqual(sender.admin_url, "http://127.0.0.1:18803")
+                self.assertFalse(hasattr(sender, "admin_url"))
                 self.assertIsNone(sender.notifications)
 
     def test_missing_channel_endpoints_fail_explicitly(self):
@@ -43,8 +43,7 @@ class ChannelCatalogDefaultsTests(unittest.TestCase):
                     VoiceSender()
                 with self.assertRaisesRegex(ValueError, "voiceBaseURL"):
                     VoiceInbound()
-                with self.assertRaisesRegex(ValueError, "qqAdminURL"):
-                    QqSender()
+                self.assertIsNone(QqSender().notifications)
 
 
 if __name__ == "__main__":

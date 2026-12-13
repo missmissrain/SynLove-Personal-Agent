@@ -14,7 +14,7 @@ export const name = 'webhook-weixin'
  */
 export const inject = ['agents', 'agentPresets', 'sessionPersistence']
 
-/** 微信连接器配置；token 由部署层注入，不提交到仓库。 */
+/** Core微信适配配置；token为Channels提供的账号指纹，不是机器人密钥。 */
 export interface Config {
   base_url: string
   token: string

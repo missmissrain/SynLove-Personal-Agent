@@ -4,7 +4,9 @@ import { TaskRuntime } from '../agentTasks/TaskRuntime.js';
 export class HarnessSessionHost {
     ctx;
     options;
+    static instances = new WeakMap();
     tasks;
+    agent_setup;
     handles = new Map();
     disposed = false;
     composition;
@@ -12,6 +14,20 @@ export class HarnessSessionHost {
         this.ctx = ctx;
         this.options = options;
         this.tasks = TaskRuntime.for_host(ctx, options);
+    }
+    static for_context(ctx, options) {
+        const root = ctx.root ?? ctx;
+        let host = this.instances.get(root);
+        if (!host) {
+            host = new HarnessSessionHost(root, options);
+            this.instances.set(root, host);
+            const current = host;
+            root.effect(()=>async ()=>{
+                    await current.dispose_agents();
+                    this.instances.delete(root);
+                });
+        }
+        return host;
     }
     assert_capabilities() {
         const get = (name)=>this.ctx.get(name);
@@ -39,7 +55,9 @@ export class HarnessSessionHost {
         probe('lifecycle', 'composition.reset');
     }
     get_agent(session_id) {
-        return this.ctx.agents.get(session_id);
+        const agent = this.ctx.agents.get(session_id);
+        if (agent) this.agent_setup?.(agent);
+        return agent;
     }
     async create_agent(session_id) {
         this.assert_not_disposed();
@@ -67,6 +85,7 @@ export class HarnessSessionHost {
                 }
             });
             try {
+                this.agent_setup?.(handle.agent);
                 await this.tasks?.attach_presenter(handle.agent, this.options);
             } catch (error) {
                 await handle.dispose();
@@ -108,6 +127,7 @@ export class HarnessSessionHost {
             return this.create_agent(session_id);
         }
         try {
+            this.agent_setup?.(handle.agent);
             await this.tasks?.attach_presenter(handle.agent, this.options);
         } catch (error) {
             await handle.dispose();

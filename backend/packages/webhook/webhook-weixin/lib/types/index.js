@@ -1,6 +1,5 @@
-export * from './api/ilinkTypes.js';
+export * from '../../../../../../kernel/channels/WeixinProtocol.js';
 export * from './api/ilinkClient.js';
-export * from './media/mediaCrypto.js';
 export * from './media/mediaTranscoder.js';
 export * from './message/messageNormalizer.js';
 export * from './diagnostics/probe.js';
@@ -24,3 +23,9 @@ export * from './memory/sharedMemory.js';
 export * from './agentTasks/TaskRuntime.js';
 export * from './notebook/NotebookClient.js';
 export * from './notebook/NotebookTools.js';
+export * from './memory/ProfileContext.js';
+export * from './state/stateRemoteClient.js';
+export * from './coordination/notifySettings.js';
+export * from './coordination/notifyTools.js';
+export * from './memory/bridgeResultTools.js';
+export * from './coordination/bridgeSessionTools.js';

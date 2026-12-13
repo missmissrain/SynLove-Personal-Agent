@@ -16,9 +16,15 @@ export class AgentReasoning {
             if (data.ok !== true || !Array.isArray(data.controls)) throw new Error('invalid');
             const control = data.controls.find((item)=>item?.key === `reasoning.${this.role}`);
             const level = control?.value;
-            if (!['low', 'medium', 'high', 'xhigh', 'max'].includes(level)) throw new Error('invalid');
+            if (![
+                'low',
+                'medium',
+                'high',
+                'xhigh',
+                'max'
+            ].includes(level)) throw new Error('invalid');
             return level;
-        } catch {
+        } catch  {
             this.report_state('unknown', undefined, 'core-unavailable');
             return undefined;
         }
@@ -31,15 +37,23 @@ export class AgentReasoning {
             const { reasoningEffort: _inherited, ...base } = resolved;
             const supported = level !== undefined && info.reasoning?.efforts?.some((item)=>item.id === level);
             if (level !== undefined) this.report_state(level, supported ? level : info.reasoning?.defaultEffort, supported ? 'applied' : 'model-default');
-            return supported ? { ...base, reasoningEffort: level } : base;
-        }, { prepend: true });
+            return supported ? {
+                ...base,
+                reasoningEffort: level
+            } : base;
+        }, {
+            prepend: true
+        });
     }
     report_state(requested, effective, mode) {
         const key = `${requested}:${effective ?? ''}:${mode}`;
         if (this.notice === key) return;
         this.notice = key;
         probe('agent-task', 'reasoning.configured', {
-            role: this.role, requested, effective: effective ?? 'default', mode
+            role: this.role,
+            requested,
+            effective: effective ?? 'default',
+            mode
         });
     }
 }

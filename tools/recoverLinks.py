@@ -44,7 +44,6 @@ from facts.FactsClient import FactsClient
 from tools.ProcessProbe import ProcessProbe  # noqa: E402
 RUNTIME = ROOT / "runtime"
 LOG = RUNTIME / "recovery.log"
-PAUSE_MARKER = RUNTIME / "guardian.pause"
 PROCESS_MANAGER = ProcessManager(ROOT)
 
 
@@ -199,13 +198,7 @@ class linkRecovery:
         if self.dry_run:
             self.actions.append("起栈：python start_stack.py")
             return
-        # 先撤掉「暂停守护」标记，否则控制台的守护不会帮忙兜底
-        try:
-            if PAUSE_MARKER.exists():
-                PAUSE_MARKER.unlink()
-                self.say("    已撤销「暂停自动重启」标记")
-        except OSError:
-            pass
+        # 由标准启动器在就绪后通过Facts解除旧暂停，保留期间的新停止。
         PROCESS_MANAGER.spawn(ProcessSpec(
             name="recovery-stack", command=[sys.executable, str(ROOT / "start_stack.py")],
             cwd=ROOT, env=os.environ, log_path=RUNTIME / "recovery-stack.log"))

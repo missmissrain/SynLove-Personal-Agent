@@ -6,9 +6,12 @@
 """
 
 import base64
+import copy
+import hashlib
+import re
 import time
 
-from kernel.transport.HttpJson import JsonHttpClient
+from kernel.transport.HttpJson import JsonHttpClient, split_url
 
 
 class ModelHubGateway:
@@ -37,8 +40,39 @@ class ModelHubGateway:
         return self.client.request_json("GET", "/v1/config/models", limit=256 * 1024)
 
     def harness_bootstrap(self):
-        """无参数；只供本机 Core 启动时读取 provider 定义及托管凭据。"""
-        return self.client.request_json("GET", "/v1/config/harness-bootstrap", limit=512 * 1024)
+        """无参数；验证无密钥代理契约，只用登记的 Models 源站展开路径。"""
+        config = self.client.request_json("GET", "/v1/config/harness-bootstrap", limit=512 * 1024)
+        if not isinstance(config, dict) or config.get("modelProxyProtocol") != 1:
+            raise ValueError("Models 启动代理协议无效")
+        config = copy.deepcopy(config)
+        base = str(self.config["baseURL"]).rstrip("/")
+        url = split_url(base)
+        if (url.scheme not in ("http", "https") or url.hostname not in ("127.0.0.1", "localhost", "::1")
+                or url.username or url.password or url.query or url.fragment):
+            raise ValueError("Models 启动代理必须为登记的本机服务")
+        providers = config.get("providers")
+        if not isinstance(providers, dict) or not providers or "tts" in config:
+            raise ValueError("Models 启动代理内容无效")
+        for name, item in providers.items():
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) or not isinstance(item, dict):
+                raise ValueError("Models provider 无效")
+            suffix = hashlib.sha256(name.encode("utf-8")).hexdigest().upper()
+            if (item.get("baseURL") != "/_model/" + name or "apiKey" in item or "headers" in item or
+                    item.get("apiKeyEnv") != "SYNLOVE_MODEL_PROXY_" + suffix or
+                    item.get("baseURLEnv") != "SYNLOVE_MODEL_PROXY_BASE_" + suffix):
+                raise ValueError("Models provider 必须走唯一代理")
+            item["baseURL"] = base + item["baseURL"]
+        for field in ("retiredCredentialRefs", "retiredEnvironmentRefs"):
+            refs = config.get(field, [])
+            if not isinstance(refs, list) or any(not isinstance(ref, str) or
+                    not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", ref) or
+                    ref.startswith("SYNLOVE_MODEL_PROXY_") for ref in refs):
+                raise ValueError("Models 退役引用无效")
+        default = config.get("defaultModel") or {}
+        if default.get("provider") not in providers or not any(row.get("id") == default.get("model")
+                for row in providers[default["provider"]].get("models", [])):
+            raise ValueError("Models 默认模型未登记")
+        return config
 
     def set_default(self, provider, model):
         """provider/model 为已登记模型标识；请求 Models 服务验证并保存默认模型。"""

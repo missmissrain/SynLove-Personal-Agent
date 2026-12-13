@@ -10,9 +10,10 @@
     "baseUrl": "..",
     "paths": {
       "@deepseek-ai/dsh-webhook": ["backend/packages/webhook/webhook/src/index.ts"],
-      "@deepseek-ai/dsh-webhook-weixin": ["backend/packages/webhook/webhook-weixin/src/index.ts"]
+      "@deepseek-ai/dsh-webhook-weixin": ["backend/packages/webhook/webhook-weixin/src/index.ts"],
+      "@deepseek-ai/dsh-webhook-qq": ["backend/packages/webhook/webhook-qq/src/index.ts"]
     }
   },
-  "include": ["packages/webhook/*/src/**/*.ts", "../kernel/**/*.ts"],
+  "include": ["packages/webhook/*/src/**/*.ts", "packages/core/synlove-core/src/**/*.ts", "../kernel/**/*.ts", "../channels/connectors/**/*.ts"],
   "exclude": ["**/node_modules", "**/lib", "**/dist", "**/tests"]
 }

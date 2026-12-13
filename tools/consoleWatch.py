@@ -9,6 +9,10 @@ import sys
 import time
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from facts.FactsClient import FactsClient
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
 from kernel.registry.ServiceCatalog import ServiceCatalog
@@ -20,11 +24,9 @@ if sys.stdout is not None:
 if sys.stderr is not None:
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
-ROOT = Path(__file__).resolve().parent.parent
 CONSOLE_DIR = ROOT / "console"
 LOG_PATH = ROOT / "runtime" / "console-watch.log"
 STATE_PATH = ROOT / "runtime" / "console-watch.json"
-PAUSE_MARKER = ROOT / "runtime" / "guardian.pause"
 ELECTRON = CONSOLE_DIR / "node_modules" / "electron" / "dist" / "electron.exe"
 HOUR_LIMIT = int(os.environ.get("DSH_CONSOLE_HOUR_LIMIT", "4"))
 PROCESS_MANAGER = ProcessManager(ROOT)
@@ -100,7 +102,12 @@ def start_console():
 
 def main():
     """无参数；暂停或服务未就绪时不启动，窗口缺失时限速恢复。"""
-    if PAUSE_MARKER.exists() or not console_ready() or electron_running():
+    try:
+        paused = FactsClient(root=ROOT).stack_status()["paused"]
+    except (OSError, ValueError, RuntimeError):
+        append_log("Facts暂不可用，跳过界面自动恢复")
+        return 1
+    if paused or not console_ready() or electron_running():
         return 0
     if not ELECTRON.exists():
         append_log("控制台服务正常，但 Electron 程序不存在")

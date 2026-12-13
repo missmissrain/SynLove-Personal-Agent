@@ -1,4 +1,3 @@
-/** 功能：微信 OpenCode 指令经 coding 插件运行并保留模型授权链；注册参数见同名源码。 */
 import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.js';
 import { probe } from '../diagnostics/probe.js';
 const DEFAULT_MODEL_CHAIN = [
@@ -53,14 +52,14 @@ export function parse_opencode_command(text) {
     };
 }
 export class OpencodeBridge {
-    store;
-    push;
     coding_client;
     tasks = new Map();
     pending = new Map();
     approvals = new Map();
     chain;
     workspace;
+    store;
+    push;
     constructor(store, push, server_url, workspace, client){
         this.store = store;
         this.push = push;

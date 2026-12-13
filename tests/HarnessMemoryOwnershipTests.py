@@ -93,6 +93,22 @@ class HarnessMemoryOwnershipTests(unittest.TestCase):
                     home = fixture.root / 'caller'
                     (home / 'prompts').mkdir(parents=True)
                     shutil.copy2(root / 'prompts/GraphProfile.md', home / 'prompts/GraphProfile.md')
+                    from channels.GatewayService import GatewayService
+                    private = fixture.root / 'config/channels'
+                    private.mkdir(parents=True, exist_ok=True)
+                    (private / 'WeixinSecrets.json').write_text(
+                        json.dumps({'weixin': {'token': 'fixture-owned-only'}}), encoding='utf-8')
+                    gateway = GatewayService(fixture.root, port=0,
+                                             notification_config={'apiKeyEnv': 'MEMORY_ADMIN_TEST_KEY'}).start()
+                    fixture.addCleanup(gateway.connectors.close)
+                    fixture.addCleanup(lambda: gateway.server.server_close() if gateway.server else None)
+                    fixture.addCleanup(lambda: gateway.server.shutdown() if gateway.server else None)
+                    import time
+                    deadline = time.monotonic() + 5
+                    while gateway.server is None and time.monotonic() < deadline:
+                        time.sleep(.01)
+                    self.assertIsNotNone(gateway.server)
+                    channel_base = 'http://127.0.0.1:%d/v1/connectors' % gateway.server.server_port
                     env = {**os.environ, 'DSH_WEIXIN_WORKSPACE': str(home),
                            'DSH_TIMELINE_PERSIST_REASONING': '0',
                            'GEMMA_LOCAL_BASE_URL': fixture.http.base + '/v1',
@@ -100,7 +116,7 @@ class HarnessMemoryOwnershipTests(unittest.TestCase):
                            'SYNLOVE_MODELHUB_BASE_URL': fixture.http.base,
                            'OPENCODE_SERVER_URL': fixture.http.base + '/v1'}
                     result = subprocess.run([shutil.which('node'), '--no-warnings', '--experimental-transform-types',
-                        str(root / 'tests/HarnessMemoryOwnershipFixture.mjs'), fixture.plugin_http.base, mode, str(home)],
+                        str(root / 'tests/HarnessMemoryOwnershipFixture.mjs'), fixture.plugin_http.base, mode, str(home), channel_base],
                         cwd=root, env=env, capture_output=True, text=True, encoding='utf-8', timeout=90)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     self.assertEqual(json.loads(result.stdout), {'ok': True, 'mode': mode})

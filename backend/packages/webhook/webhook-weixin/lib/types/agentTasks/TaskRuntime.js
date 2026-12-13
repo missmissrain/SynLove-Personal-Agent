@@ -142,6 +142,9 @@ export class TaskRuntime {
     }
     register_channel(channel, handler) {
         this.channels.set(channel, handler);
+        return ()=>{
+            if (this.channels.get(channel) === handler) this.channels.delete(channel);
+        };
     }
     async check_worker(options, workspace) {
         const id = `task-check-${randomUUID()}`;

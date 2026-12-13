@@ -53,12 +53,17 @@ export interface HarnessSessionHostOptions {
 export declare class HarnessSessionHost implements WeixinSessionHost {
     private readonly ctx;
     private readonly options;
+    private static readonly instances;
     readonly tasks: TaskRuntime | undefined;
+    /** Core注入通用工具及画像挂载器；平台适配器不能覆盖。 */
+    agent_setup: ((agent: Agent) => void) | undefined;
     private readonly handles;
     private disposed;
     private composition;
     /** 绑定 Cordis 上下文与组合参数。 */
     constructor(ctx: Context, options: HarnessSessionHostOptions);
+    /** ctx为Core根作用域，options为模型及预设元数据；各通道复用同一会话所有者，随Core统一释放。 */
+    static for_context(ctx: Context, options: HarnessSessionHostOptions): HarnessSessionHost;
     /**
      * 启动时装配检查（设计文档 §8.2 / §9.3）：缺任何一个必需服务都立即失败。
      * @throws 缺少 agents / agent-loop / agentPresets / sessionPersistence 时抛出。

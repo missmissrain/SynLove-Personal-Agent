@@ -4,6 +4,7 @@
 import json
 import os
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -25,7 +26,9 @@ class NewsBrowserMcpTests(unittest.TestCase):
         """无参数；建立真实插件服务和独立服务配置，业务产物只允许在临时目录。"""
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        self.service = PluginService(Path(__file__).resolve().parents[1], port=0).start()
+        self.service = PluginService(Path(__file__).resolve().parents[1], port=0)
+        self.thread = threading.Thread(target=self.service.serve_forever, daemon=True)
+        self.thread.start()
         for _ in range(500):
             if self.service.server is not None:
                 break
@@ -41,6 +44,8 @@ class NewsBrowserMcpTests(unittest.TestCase):
     def tearDown(self):
         """无参数；只停止测试创建的HTTP服务并删除临时配置。"""
         self.service.server.shutdown()
+        self.thread.join(10)
+        self.assertFalse(self.thread.is_alive(), "插件宿主必须完成所属资源回收")
         self.service.server.server_close()
         self.env.stop()
         self.temp.cleanup()

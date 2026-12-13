@@ -140,7 +140,10 @@ export class TaskRuntime {
   /** kind 为事件名，data 仅包含任务元数据，不输出用户正文、地址或凭据。 */
   log_event(kind: string, data: any): void { probe('agent-task', kind, data) }
   /** channel 为真实通道，handler 由该通道装配，模型不能设置。 */
-  register_channel(channel: string, handler: any): void { this.channels.set(channel, handler) }
+  register_channel(channel: string, handler: any): () => void {
+    this.channels.set(channel, handler)
+    return () => { if (this.channels.get(channel) === handler) this.channels.delete(channel) }
+  }
   /** options 为部署模型路由，workspace 为部署目录；无模型调用地验证真实执行预设并清理探针会话。 */
   async check_worker(options: any, workspace: string): Promise<number> {
     const id = `task-check-${randomUUID()}`

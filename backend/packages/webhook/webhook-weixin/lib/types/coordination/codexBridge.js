@@ -1,4 +1,3 @@
-/** 功能：微信 Codex 指令只经 coding 插件运行、续会话与取消；注册参数见同名源码。 */
 import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.js';
 import { probe } from '../diagnostics/probe.js';
 export function parse_codex_command(text) {

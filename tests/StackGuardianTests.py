@@ -142,6 +142,15 @@ class StackGuardianTests(unittest.TestCase):
         conn.close()
         client = FactsClient(base_url="http://127.0.0.1:%d/v1" % port)
         self.assertFalse(client.stack_status()["paused"])
+        original = client.startup_state("snapshot")["revision"]
+        self.assertFalse(client.startup_state("check", original)["stopped"])
+        self.guardian.pause("启动期间的新停止", 60000)
+        self.assertTrue(client.startup_state("check", original)["stopped"])
+        self.assertFalse(client.startup_state("complete", original)["completed"])
+        self.assertTrue(client.stack_status()["paused"])
+        old = client.startup_state("snapshot")["revision"]
+        self.assertTrue(client.startup_state("complete", old)["completed"])
+        self.assertFalse(client.stack_status()["paused"])
         result = client.request_stack_recovery("QQ 网关掉线")
         self.assertTrue(result["ok"])
         self.assertEqual(self.manager.spawn.call_count, 1)

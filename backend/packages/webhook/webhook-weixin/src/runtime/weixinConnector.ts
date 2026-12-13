@@ -22,7 +22,7 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import { ObservationRecorder } from '@deepseek-ai/dsh-llm'
 import { IlinkClient } from '../api/ilinkClient.ts'
-import type { IlinkClientOptions } from '../api/ilinkTypes.ts'
+import type { IlinkClientOptions } from '../../../../../../kernel/channels/WeixinProtocol.ts'
 import { probe, probe_timer } from '../diagnostics/probe.ts'
 import { start_inject_server } from '../diagnostics/injectServer.ts'
 import {
@@ -40,17 +40,9 @@ import { InboundCoordinator } from '../coordination/inboundCoordinator.ts'
 import { OutboundCoordinator } from '../coordination/outboundCoordinator.ts'
 import { ReplyAggregator } from '../reply/replyAggregator.ts'
 import { HarnessSessionHost, type WeixinAttachmentStore } from '../session/weixinSessionHost.ts'
-import { VoiceTurnBridge } from '../voice/VoiceTurnBridge.ts'
 import { MemoryRemoteClient } from '../memory/memoryRemoteClient.ts'
-import { register_timeline_tools } from '../memory/timelineTools.ts'
-import { register_graph_tools } from '../memory/graphTools.ts'
-import { register_notebook_tools } from '../notebook/NotebookTools.ts'
-import { ProfileContext } from '../memory/ProfileContext.ts'
 import { create_gemma_gate, type GemmaGate } from '../memory/gemmaGate.ts'
 import { create_notify_settings, type NotifySettings } from '../coordination/notifySettings.ts'
-import { register_notify_tools } from '../coordination/notifyTools.ts'
-import { register_bridge_result_tools } from '../memory/bridgeResultTools.ts'
-import { register_bridge_session_tools } from '../coordination/bridgeSessionTools.ts'
 import {
   ModelHealth,
   classify_llm_failure,
@@ -63,7 +55,7 @@ import {
 import { create_memory_model, type MemoryEngine, type MemoryModel } from '../memory/memoryModel.ts'
 import { ServiceRpcClient } from '../../../../../../kernel/transport/ServiceRpcClient.ts'
 import { service_config } from '../../../../../../kernel/registry/ServiceCatalog.ts'
-import { set_shared_memory } from '../memory/sharedMemory.ts'
+import { get_shared_memory } from '../memory/sharedMemory.ts'
 import type { TimelineAttachment, TimelineEntry } from '../memory/timelineTypes.ts'
 import type { NormalizedMedia, NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
 import { INFLIGHT_TURN_PREFIX } from '../state/statePort.ts'
@@ -148,7 +140,8 @@ const INFLIGHT_RESCUE_MIN_AGE_MS = 5_000
  */
 function account_fingerprint(token: string | undefined): string {
   if (token === undefined || token === '') return 'unknown'
-  return 'acct-' + createHash('sha256').update(token).digest('hex').slice(0, 12)
+  if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('微信账号必须来自Channels脱敏元数据')
+  return 'acct-' + token.slice(0, 12)
 }
 
 /** 微信连接器：装配 + 生命周期。 */
@@ -175,7 +168,6 @@ export class WeixinConnector {
   private readonly controller = new AbortController()
   private readonly stream_disposers = new Map<string, () => void>()
   private readonly stream_agents = new Map<string, Agent>()
-  private readonly observation_disposers: Array<() => void>
   /** 每个 Stream 的工具调用计数（用于"每 N 次工具调用推一次摘要"）。 */
   private readonly tool_calls_seen = new Map<string, Set<string>>()
   /**
@@ -218,15 +210,13 @@ export class WeixinConnector {
   private readonly aggregators = new Map<string, ReplyAggregator>()
   private running: Promise<void> | undefined
   private stopped = false
+  private disposed = false
   /** 本机调试注入口（仅当设置 DSH_WEIXIN_INJECT_PORT 时启用）。 */
   private inject_server: Server | undefined
-  private voice_bridge: VoiceTurnBridge | undefined
   /** 长期记忆（时间线）；DSH_TIMELINE_ENABLED=0 可整体关闭。 */
   private readonly timeline: MemoryRemoteClient | undefined
   /** 知识图谱（社交网络）：人物 + "谁称呼谁为什么"的有向边。 */
   private readonly graph: MemoryRemoteClient
-  /** 主人画像摘要：图谱更新或上下文压缩后刷新，注入系统提示。 */
-  private readonly profile_context: ProfileContext
   /** 会话工作目录（会话落盘路径由它推导，必须与 HarnessSessionHost 一致）。 */
   private readonly workspace_path: string = process.cwd()
   /** 通知开关：codex / opencode 的完成汇报是否推送。 */
@@ -250,6 +240,7 @@ export class WeixinConnector {
 
   /** 组装全部组件；构造期不做 IO 失败判定。 */
   /** 宿主 ctx（故障转移要经它取 sessionController）。 */
+  private channel_dispose: (() => void) | undefined
   private readonly ctx: Context
 
   constructor(ctx: Context, options: WeixinConnectorOptions) {
@@ -257,36 +248,13 @@ export class WeixinConnector {
       throw new Error('记忆目录只由memory服务配置，Harness不再接收本地仓储路径')
     }
     this.ctx = ctx
-    // 复用已提交事件；全局监听同时覆盖 QQ 和后台会话，不注册第二个遥测后端。
-    this.observation_disposers = [
-      ctx.on('session/event', (session, event) => {
-        try { ObservationRecorder.observe_event(String(session.id), event) } catch { /* 观测失败不能中断会话。 */ }
-      }),
-      ctx.on('session/disposed', session => { ObservationRecorder.forget_session(String(session.id)) }),
-    ]
     this.store = new StateRemoteClient()
     this.turn_context = new TurnContextStore(this.store)
     // 时间线和图谱只通过统一记忆服务访问；没有目录地址时显式失败，不创建本地仓储。
     const timeline_enabled = process.env.DSH_TIMELINE_ENABLED !== '0'
-    const memory = new MemoryRemoteClient()
+    const memory = get_shared_memory()?.graph ?? new MemoryRemoteClient()
     this.timeline = timeline_enabled ? memory : undefined
     this.graph = memory
-    // 画像摘要只缓存，不在这里读图谱。
-    this.profile_context = new ProfileContext(this.graph)
-    // 把时间线+图谱共享给 QQ 等其它通道：QQ 只写记录、装查询工具，
-    // 摘要/图谱更新仍由本连接器里的调度器统一做（避免双实例双写）。
-    if (this.timeline !== undefined) set_shared_memory({ timeline: this.timeline, graph: this.graph })
-    // 启动即把中心建好（幂等）：欣爱为绝对中心，另有主人节点与两人互相的称呼。
-    // 不等到第一次空闲更新——否则刚启动时查询工具会告"图谱里还没有任何人物"。
-    try {
-      const center_result = this.graph.ensure_center()
-      if (center_result instanceof Promise) {
-        void center_result.catch(error => probe('graph', 'center.failed', { error: String(error) }))
-      }
-      probe('graph', 'center.ready', { remote: this.graph instanceof MemoryRemoteClient })
-    } catch (error) {
-      probe('graph', 'center.failed', { error: String(error) })
-    }
     // 通知开关（codex / opencode 的完成汇报是否推送），存在状态库 meta 里。
     this.notify = create_notify_settings(this.store)
     // 记忆更新引擎：本地 Gemma（默认）或云端模型。后者在显存被占用时也能推进记忆。
@@ -321,22 +289,14 @@ export class WeixinConnector {
       provider: options.provider ?? '',
       model: options.model ?? '',
     }
-    this.host = new HarnessSessionHost(ctx, {
+    this.host = HarnessSessionHost.for_context(ctx, {
       ...options.agent_preset === undefined ? {} : { agent_preset: options.agent_preset },
       workspace_path: options.workspace_path ?? process.cwd(),
       ...options.provider === undefined ? {} : { provider: options.provider },
       ...options.model === undefined ? {} : { model: options.model },
       ...options.reasoning_effort === undefined ? {} : { reasoning_effort: options.reasoning_effort },
     })
-    if (this.host.tasks) this.host.tasks.worker_setup = (child: any, task: any) => {
-      if (this.timeline !== undefined) register_timeline_tools(child, this.timeline)
-      register_graph_tools(child, this.graph)
-      register_notebook_tools(child)
-      register_notify_tools(child, this.notify)
-      register_bridge_result_tools(child, this.store)
-      register_bridge_session_tools(child)
-    }
-    this.host.tasks?.register_channel('weixin', {
+    this.channel_dispose = this.host.tasks?.register_channel('weixin', {
       delivery_status: async (receipt: string) => {
         const row = await this.store.get_outbox?.(receipt)
         return { status: row && /等待新入站凭据|会话窗口已关闭/.test(row.last_error ?? '')
@@ -587,20 +547,6 @@ export class WeixinConnector {
     this.opencode_watcher.start()
     // 4.6 本机调试注入口（默认关闭；仅在显式设置 DSH_WEIXIN_INJECT_PORT 时开启）。
     this.start_inject_server_if_configured()
-    const voice_home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh')
-    const voice_config = join(voice_home, '..', '..', 'config', 'voiceConfig.json')
-    if (existsSync(voice_config) && JSON.parse(readFileSync(voice_config,'utf8')).enabled === true) {
-      this.voice_bridge = new VoiceTurnBridge(async () => {
-        const path = join(voice_home,'shared-session.txt')
-        const session = existsSync(path) ? readFileSync(path,'utf8').split('\n')[0]!.trim() : 'main'
-        const id = brandString<SessionId>(session || 'main')
-        const agent = this.host.get_agent(id) ?? await this.host.resume_agent(id)
-        if (this.host.tasks) (agent as any).tasks = this.host.tasks
-        this.bind_agent_stream(agent)
-        return agent
-      },readFileSync(join(voice_home,'..','..','prompts','VoiceInteraction.md'),'utf8'))
-      await this.voice_bridge.start_bridge()
-    }
     // 4.7 长期记忆摘要调度（低频、纯本地，与 iLink 轮询解耦）。
     // 5. 通知上线并开始轮询。
     try {
@@ -829,12 +775,6 @@ export class WeixinConnector {
     let failure = ''
     try {
       const agent = await this.host.create_agent(brandString<SessionId>(probe_id))
-      // 复现真实的 QQ 先注册、微信后绑定路径；不注入消息、不调用模型、不外发。
-      if (this.timeline !== undefined) {
-        register_timeline_tools(agent.ctx, this.timeline)
-        register_graph_tools(agent.ctx, this.graph)
-        register_notebook_tools(agent.ctx)
-      }
       this.bind_agent_stream(agent)
       if (this.host.tasks) {
         const tools = agent.ctx.tools.schemas(agent)
@@ -1077,9 +1017,8 @@ export class WeixinConnector {
           break
         }
         case 'auth_required': {
-          // 认证失效：停止消费，写标记，等人工扫码（不无限重试）。
+          // 认证失效：停止消费；标记由Channels协议所有者写入，Core不操作通道私有文件。
           probe('lifecycle', 'auth_required', { detail: result.detail })
-          this.write_auth_marker(result.detail)
           this.stopped = true
           return
         }
@@ -1094,44 +1033,11 @@ export class WeixinConnector {
     }
   }
 
-  /** 写认证失效标记，供启动器提示扫码。 */
-  private write_auth_marker(detail: string): void {
-    const marker = process.env.DSH_WEIXIN_TOKEN_MARKER
-      ?? join(process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? '.', '.dsh'), 'weixin-token-invalid.flag')
-    void import('node:fs/promises')
-      .then(fs => fs.writeFile(marker, `${new Date().toISOString()} ${detail}\n`, 'utf8'))
-      .catch(() => undefined)
-    console.error('[webhook-weixin] 认证失效，已停止消费；请运行 weixin_login.py 重新扫码。标记：' + marker)
-  }
-
   /** 桥接 assistant-stream：聚合成正文、按 turn 绑定上下文、驱动进度/心跳。 */
   private bind_agent_stream(agent: Agent): void {
     const session_id = String(agent.id)
     if (this.stream_agents.get(session_id) === agent) return
-    // 画像摘要：每次请求组装提示时读缓存；刷新由图谱更新/压缩/首次绑定触发。
-    agent.ctx.systemPrompt.section({
-        name: 'synlove:profile-digest',
-        order: 99990,
-        text: () => this.profile_context.current() || '【主人画像】正在读取。',
-    })
-    if (this.profile_context.current() === '') void this.profile_context.refresh()
     this.stream_disposers.get(session_id)?.()
-    // 长期记忆的读取工具装在**这个 agent 自己**的 ctx 上（用 agent.ctx.effect 保证随 agent 卸载清理）。
-    // 只装"读"：写入由链路自动完成，不开放给模型，避免它把臆想的事实写进长期记忆。
-    if (this.timeline !== undefined) {
-      agent.ctx.effect(() => {
-        register_timeline_tools(agent.ctx, this.timeline)
-        register_graph_tools(agent.ctx, this.graph)
-        register_notebook_tools(agent.ctx)
-        if (!this.host.tasks) {
-        register_notify_tools(agent.ctx, this.notify)
-        register_bridge_result_tools(agent.ctx, this.store)
-    // codex / opencode 的会话清单与聊天记录（便于远程指挥那些会话）
-    register_bridge_session_tools(agent.ctx)
-        }
-        return () => { /* 工具注册随 effect 作用域自动释放 */ }
-      }, 'webhook-weixin.memory-tools()')
-    }
     // 只处理文本分片。**turn 生命周期不在这里**：
     // `agent/assistant-stream` 的 start/end 表示"一次模型请求 attempt"（含 turn/step），
     // 一个真实任务包含多 step、多 attempt；在 attempt 上做 begin/end turn 会把一个长任务
@@ -1191,8 +1097,6 @@ export class WeixinConnector {
         this.compacting_sessions.delete(session_id)
         this.compact_ack_sent.delete(session_id)
         probe('lifecycle', 'compaction.resume_inbound', { session_id })
-        // 压缩后旧细节被折叠，重新读图谱把画像补回上下文。
-        void this.profile_context.refresh()
         // 压缩结束后把期间挂起的消息补处理（它们停在 received、payload 都在库里）。
         void this.inbound.recover_unfinished().then((result) => {
           if (result.recovered > 0) {
@@ -1681,16 +1585,18 @@ export class WeixinConnector {
     void this.outbound.drain()
   }
 
-  /** 停止：幂等；释放监听、租约与 Agent。 */
+  /** 无参数；幂等释放本适配器监听及租约，共享Agent由Core唯一宿主释放。 */
   async stop(): Promise<void> {
-    if (this.stopped && this.running === undefined) return
+    if (this.disposed) return
+    this.disposed = true
     this.stopped = true
+    this.channel_dispose?.()
+    this.channel_dispose = undefined
     this.controller.abort()
     await this.running?.catch(() => undefined)
     this.codex_watcher.stop()
     this.opencode_watcher.stop()
     this.outbound.stop()
-    this.voice_bridge?.stop_bridge()
     if (this.inject_server !== undefined) {
       this.inject_server.close()
       this.inject_server = undefined
@@ -1703,8 +1609,6 @@ export class WeixinConnector {
     this.tool_calls_seen.clear()
     // 尽力把队列里剩下的发出去，再释放所有权。
     await this.outbound.drain().catch(() => undefined)
-    await this.host.dispose_agents()
-    for (const dispose of this.observation_disposers) dispose()
     await this.lease.release()
     this.store.close()
     probe('lifecycle', 'connector.stopped')
@@ -1713,6 +1617,7 @@ export class WeixinConnector {
 
 /** 可被 signal 打断的等待。 */
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve()
   return new Promise(resolve => {
     const timer = setTimeout(done, ms)
     function done(): void {
@@ -1744,6 +1649,10 @@ export function install_weixin_connector(ctx: Context, options: WeixinConnectorO
       })
       console.error('[webhook-weixin] 连接器启动失败：'
         + (error instanceof Error ? error.stack ?? error.message : String(error)))
+      try { await connector.stop() }
+      catch (cleanup) { probe('lifecycle', 'connector.cleanup_failed', {
+        errorType: cleanup instanceof Error ? cleanup.name : 'Error',
+      }) }
       // 如实向上抛：让宿主判定插件装配失败，而不是记一条日志后继续跑。
       throw error
     }

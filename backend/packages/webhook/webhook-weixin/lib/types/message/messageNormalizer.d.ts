@@ -1,5 +1,5 @@
 /** 微信消息规范化层：统一文本、图片、文件、语音元数据，并保留语音文本优先级。 */
-import type { IlinkMedia, IlinkMessage } from '../api/ilinkTypes.ts';
+import type { IlinkMedia, IlinkMessage } from '../../../../../../../kernel/channels/WeixinProtocol.ts';
 export interface NormalizedMedia {
     kind: 'image' | 'voice' | 'file';
     name?: string;

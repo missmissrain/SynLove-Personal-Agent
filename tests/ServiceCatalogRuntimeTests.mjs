@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
 
-test('源码和运行产物均消费目录注入，鉴权与目标服务一致', async () => {
+test('Core源码及产物与Channels原生模块均消费目录注入', async () => {
   const calls = []
   const server = createServer(async (req, res) => {
     let raw = ''
@@ -36,7 +36,7 @@ test('源码和运行产物均消费目录注入，鉴权与目标服务一致',
       const root = '../backend/packages/webhook/'
       const { MemoryRemoteClient } = await import(`${root}webhook-weixin/${folder}/memory/memoryRemoteClient.${ext}`)
       const { StateRemoteClient } = await import(`${root}webhook-weixin/${folder}/state/stateRemoteClient.${ext}`)
-      const { QqStateRemoteClient } = await import(`${root}webhook-qq/${folder}/QqStateRemoteClient.${ext}`)
+      const { QqStateRemoteClient } = await import('../channels/connectors/qq/QqStateRemoteClient.ts')
       assert.deepEqual(await new MemoryRemoteClient().list_days(), [])
       assert.equal(await new StateRemoteClient().get_cursor(), '隔离游标')
       assert.deepEqual(await new QqStateRemoteClient().list_pending(), [])

@@ -9,6 +9,7 @@ import threading
 from http.server import BaseHTTPRequestHandler
 from kernel.terminal.DeviceProfile import DeviceProfile
 from kernel.media.QrImage import QrImage
+from kernel.transport.HttpRejection import HttpRejection
 
 
 class TerminalAdminHandler(BaseHTTPRequestHandler):
@@ -30,7 +31,7 @@ class TerminalAdminHandler(BaseHTTPRequestHandler):
             return
         if not hmac.compare_digest(self.headers.get("Authorization","").encode(),
                                    ("Bearer "+self.server.token).encode()):
-            self.send_json(401,{"ok":False,"error":"未授权"})
+            HttpRejection.send(self, self.send_json, 401, {"ok":False,"error":"未授权"})
             return
         try:
             body={}

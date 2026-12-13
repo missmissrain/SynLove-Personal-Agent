@@ -25,7 +25,8 @@ export class ProfileContext {
             this.hash = next;
             this.text = build_profile_text(notes);
             return this.text;
-        } catch  {
+        } catch (error) {
+            console.error(`[CoreProfile] refresh=unavailable errorType=${error instanceof Error ? error.name : 'Error'}`);
             return this.text;
         }
     }

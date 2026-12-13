@@ -32,20 +32,26 @@ class ProcessManager:
                           capture_output=True, timeout=timeout, shell=shell, input=input_data, check=check)
 
     def spawn(self, spec):
-        """spec 为 ProcessSpec；默认输出日志，pipe_io 模式使用双向管道且丢弃标准错误，均登记生命周期。"""
+        """spec为进程声明；管道模式可将标准错误单独写所属日志，未登记日志时丢弃，均记录生命周期。"""
         log_path = Path(spec.log_path) if spec.log_path else self.log_dir / (spec.name + ".log")
         options = {"cwd": spec.cwd or str(self.root), "env": spec.env, "start_new_session": os.name != "nt"}
         if spec.pipe_io:
             if os.name == "nt":
                 options["creationflags"] = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
-            process = spawn_hidden(spec.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                   stderr=subprocess.DEVNULL, **options)
+            if spec.log_path:
+                log_path.parent.mkdir(parents=True, exist_ok=True)
+                with log_path.open("ab") as handle:
+                    process = spawn_hidden(spec.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                           stderr=handle, **options)
+            else:
+                process = spawn_hidden(spec.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                       stderr=subprocess.DEVNULL, **options)
         else:
             log_path.parent.mkdir(parents=True, exist_ok=True)
             with open(log_path, "ab") as handle:
                 process = spawn_hidden(spec.command, stdout=handle, stderr=handle, **options)
         self._handles[spec.name] = {"process": process, "started": time.time(),
-                                    "log": "" if spec.pipe_io else str(log_path)}
+                                    "log": "" if spec.pipe_io and not spec.log_path else str(log_path)}
         return process
 
     def ensure(self, spec):

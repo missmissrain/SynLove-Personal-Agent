@@ -9,7 +9,7 @@
  */
 
 import type { IlinkClient } from '../api/ilinkClient.ts'
-import type { IlinkMessage } from '../api/ilinkTypes.ts'
+import type { IlinkMessage } from '../../../../../../kernel/channels/WeixinProtocol.ts'
 import { probe } from '../diagnostics/probe.ts'
 import { MessageNormalizer, type NormalizedWeixinMessage } from '../message/messageNormalizer.ts'
 

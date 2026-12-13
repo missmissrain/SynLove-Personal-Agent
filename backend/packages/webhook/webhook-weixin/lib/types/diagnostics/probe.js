@@ -1,5 +1,6 @@
 import { appendFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { ChannelProbeClient } from '../../../../../../../kernel/transport/ChannelProbeClient.js';
 const observation_recorder = (()=>{
     try {
         const loaded = createRequire(import.meta.url)('@deepseek-ai/dsh-llm');
@@ -43,6 +44,7 @@ export function probe(scope, event, fields) {
         }
     };
     void appendFile(path, JSON.stringify(record) + '\n', 'utf8').catch(()=>undefined);
+    ChannelProbeClient.enqueue_event(record);
 }
 export function probe_timer(scope, event, fields) {
     const started = Date.now();

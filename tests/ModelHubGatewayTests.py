@@ -4,6 +4,8 @@
 """
 
 import unittest
+import hashlib
+import copy
 from unittest.mock import Mock
 
 from services.ModelHubGateway import ModelHubGateway
@@ -34,9 +36,35 @@ class ModelHubGatewayTests(unittest.TestCase):
 
     def test_harness_bootstrap_uses_models_service(self):
         """启动配置由 Models 本机接口返回，不由 Core 读取模型定义文件。"""
-        self.gateway.harness_bootstrap()
+        suffix = hashlib.sha256(b"fixture").hexdigest().upper()
+        self.client.request_json.return_value = {"modelProxyProtocol": 1, "providers": {
+            "fixture": {"baseURL": "/_model/fixture", "apiKeyEnv": "SYNLOVE_MODEL_PROXY_" + suffix,
+                        "baseURLEnv": "SYNLOVE_MODEL_PROXY_BASE_" + suffix, "models": [{"id": "alpha"}]}},
+            "defaultModel": {"provider": "fixture", "model": "alpha"}}
+        value = self.gateway.harness_bootstrap()
+        self.assertEqual(value["providers"]["fixture"]["baseURL"], "http://127.0.0.1:8810/_model/fixture")
         self.client.request_json.assert_called_once_with(
             "GET", "/v1/config/harness-bootstrap", limit=512 * 1024)
+
+    def test_bootstrap_rejects_external_routes_keys_and_retired_proxy_refs(self):
+        """拒绝旧明文凭据、外部路由及可删除代理自身引用的错误契约。"""
+        self.test_harness_bootstrap_uses_models_service()
+        original = copy.deepcopy(self.client.request_json.return_value)
+        for field, value in (("baseURL", "https://external.example/v1"), ("apiKey", "fixture-key"),
+                             ("apiKeyEnv", "LEGACY_PROVIDER_KEY")):
+            config = copy.deepcopy(original)
+            config["providers"]["fixture"][field] = value
+            self.client.request_json.return_value = config
+            with self.assertRaises(ValueError):
+                self.gateway.harness_bootstrap()
+        config = copy.deepcopy(original)
+        config["retiredCredentialRefs"] = [config["providers"]["fixture"]["apiKeyEnv"]]
+        self.client.request_json.return_value = config
+        with self.assertRaises(ValueError):
+            self.gateway.harness_bootstrap()
+        self.client.request_json.return_value = {"providers": {}}
+        with self.assertRaises(ValueError):
+            self.gateway.harness_bootstrap()
 
 
 if __name__ == "__main__":

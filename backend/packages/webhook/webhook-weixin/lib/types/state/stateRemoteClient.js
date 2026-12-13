@@ -4,7 +4,10 @@ export class StateRemoteClient {
     rpc;
     constructor(options = {}){
         const cfg = service_config('facts', options);
-        this.rpc = new ServiceRpcClient({ ...cfg, base_url: cfg.base_url.replace(/\/v1$/, '') + '/v1/facts/channels/weixin' }, 'facts');
+        this.rpc = new ServiceRpcClient({
+            ...cfg,
+            base_url: cfg.base_url.replace(/\/v1$/, '') + '/v1/facts/channels/weixin'
+        }, 'facts');
     }
     close() {}
     async get_cursor() {

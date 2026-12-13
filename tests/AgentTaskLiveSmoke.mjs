@@ -15,6 +15,9 @@ import { WorkerSessionFactory } from '../backend/packages/webhook/webhook-weixin
 import { TaskReportStore } from '../backend/packages/webhook/webhook-weixin/lib/types/agentTasks/TaskReportStore.js'
 import { DashboardStore } from '../console/dashboard/DashboardStore.mjs'
 import { ServiceCatalogProjection } from '../console/ServiceCatalogProjection.mjs'
+import { service_config } from '../kernel/registry/ServiceCatalog.ts'
+import { ServiceRpcClient } from '../kernel/transport/ServiceRpcClient.ts'
+import { createHash } from 'node:crypto'
 
 class AgentTaskLiveSmoke {
   /** 无参数；只使用现有兼容接口，不把密钥注入命令行。 */
@@ -26,11 +29,16 @@ class AgentTaskLiveSmoke {
     const { Context }=require('@deepseek-ai/cordis')
     const {createUserMessage}=require('@deepseek-ai/dsh-llm')
     const {createScope,scopeOf,bindScopeParent}=require('@deepseek-ai/dsh-scope')
-    const config=JSON.parse(readFileSync('config/modelConfig.json','utf8'))
-    const secret=JSON.parse(readFileSync('config/secrets.json','utf8'))
+    const modelService = service_config('modelhub')
+    const origin = new URL(modelService.base_url)
+    if (!['127.0.0.1','localhost','[::1]'].includes(origin.hostname)) throw Error('模型烟测只能使用已登记本机代理')
+    const config = await new ServiceRpcClient(modelService, 'modelhub').get_json('/config/harness-bootstrap')
+    if (config.modelProxyProtocol !== 1 || !config.providers || config.tts) throw Error('模型代理元数据无效')
     const route=config.defaultModel, provider=config.providers[route.provider]
-    const key=secret.providers?.[route.provider]?.apiKey
-    if (!key) throw Error('当前路由缺少本机密钥')
+    const reference = 'SYNLOVE_MODEL_PROXY_' + createHash('sha256').update(route.provider).digest('hex').toUpperCase()
+    if (!provider || provider.baseURL !== '/_model/' + route.provider || provider.apiKeyEnv !== reference
+      || provider.apiKey || provider.headers || !provider.models?.some(item => item.id === route.model))
+      throw Error('模型烟测拒绝上游直连配置')
     const root=mkdtempSync(join(tmpdir(),'synlove-live-task-'))
     mkdirSync(join(root,'prompts'))
     for(const name of ['PresenterProtocol.md','TaskExecution.md','WorkerProtocol.md'])
@@ -38,11 +46,7 @@ class AgentTaskLiveSmoke {
     writeFileSync(join(root,'sample.txt'),'烟测编号：SynLoveTask-Nov02。检查项：独立上下文、工具读取、原通道结果。')
     const ctx=new Context()
     const store = new DashboardStore({ project: process.cwd() })
-    const service = JSON.parse(readFileSync('config/serviceConfig.json', 'utf8')).services.core
-    store.set_directory({ services: { core: new ServiceCatalogProjection(process.cwd(), {
-      SYNLOVE_CORE_BASE_URL: process.env.SYNLOVE_CORE_BASE_URL || service.baseURL,
-      SYNLOVE_CORE_WEBURL: process.env.SYNLOVE_CORE_WEBURL || service.webURL,
-    }).service('core') } })
+    store.set_directory({ services: { core: new ServiceCatalogProjection(process.cwd()).service('core') } })
     const persona = await store.endpoint('core').client.request('GET', '/core/persona')
     let runtime,main,requests=0, input=0,output=0,reserved=0
     const sent=[], errors=[], events=[], runtimeEvents=[]
@@ -57,9 +61,9 @@ class AgentTaskLiveSmoke {
         await ctx.plugin(require('@deepseek-ai/dsh-web').default,{fetchProvider:'http',searchProvider:'deliberately-unconfigured'})
         await ctx.plugin(require('@deepseek-ai/dsh-web-fetch-http'))
       }
-      ctx.provide('credentials',{resolve:async()=>({value:key})})
+      ctx.provide('credentials',{resolve:async()=>({value:'synlove-no-auth'})})
       await ctx.plugin(require('@deepseek-ai/dsh-llm-pi-ai'),{providers:{[route.provider]:{
-        api:provider.api,baseURL:provider.baseURL,apiKeyEnv:'SYNLOVE_LIVE_TEST_KEY',
+        api:provider.api,baseURL:modelService.base_url + provider.baseURL,apiKeyEnv:reference,
         models:[{id:route.model}],defaultContextWindow:65536,defaultMaxTokens:1024,
         timeoutMs:60000,streamIdleTimeoutMs:30000,
       }}})

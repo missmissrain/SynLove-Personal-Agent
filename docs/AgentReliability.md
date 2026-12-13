@@ -47,7 +47,7 @@ Codex、OpenCode 及其微信命令桥复用同一定位适配器，支持版本
 使用现有依赖运行：
 
 ```powershell
-node tools/BuildTaskRuntime.mjs
+node tools/BuildWebhook.mjs webhook-weixin
 node --test tests/AgentTaskTests.mjs tests/QwenSearchTests.mjs tests/TaskRecoveryTests.mjs tests/TaskDeadlineTests.mjs
 node --test tests/SoftwareAndNoticeTests.mjs
 ```

@@ -1,40 +1,23 @@
-﻿/**
- * QQ 官方机器人通道（Cordis 函数式插件）——**与微信通道并存**，互不影响。
- *
- * 做什么：
- * - 用官方 WebSocket 网关收 `C2C_MESSAGE_CREATE`（单聊）/`GROUP_AT_MESSAGE_CREATE`（群 @）；
- * - 复用微信那边的 `HarnessSessionHost`（**不改微信包**）：`qq-<openid>` 一个会话，
- *   同一套 Agent / 工具 / 记忆 / 人格；
- * - 一轮结束后把回复**带回 QQ**：优先"被动回复"（带 msg_id，单聊 60 分钟内最多 4 次），
- *   失败自动退回"主动推送"（不受 5 分钟窗口限制，受频控）。
- *
- * 为什么不复用微信的协调器：那套围绕 iLink 的 delivery/outbox/lease 设计（含发送窗口停放），
- * QQ 是官方接口、窗口宽松，硬套反而要改微信代码。这里只借"会话宿主"，其余保持独立 ——
- * 这就是"最小修改"。
- *
- * @module dsh-webhook-qq
+/** 功能：Core的QQ会话适配器，接收Channels持久入站并提交已生成的回复。
+ * 实现：共享Agent及人格归Core；令牌、WebSocket、发送重试及出站队列归Channels，状态归Facts。
+ * 注册参数：ctx为Core上下文，config为Channels脱敏账号、固定代理入口及Core模型/预设元数据。
  */
 
 import type { Context } from '@deepseek-ai/cordis'
 import { NodeHttpClient } from '../../../../../kernel/transport/NodeHttpClient.cjs'
 import z from '@deepseek-ai/schemastery'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { SessionId } from '@deepseek-ai/dsh-session'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { defineTool } from '@deepseek-ai/dsh-tools'
-import { HarnessSessionHost, probe, get_shared_memory, register_timeline_tools, register_graph_tools, register_notebook_tools } from '@deepseek-ai/dsh-webhook-weixin'
-import { QqGateway } from './gateway.ts'
-import { send_qq_media, send_qq_text, type QqSendTarget } from './send.ts'
-import { start_qq_admin_server } from './adminServer.ts'
-import { QqTokenProvider } from './token.ts'
-import { QqRemoteOutbox } from './QqRemoteOutbox.ts'
-import { QqStateRemoteClient } from './QqStateRemoteClient.ts'
-import { QqRemoteLease } from './QqRemoteLease.ts'
-import { BackendNotifications } from './BackendNotifications.ts'
+import { HarnessSessionHost, probe, get_shared_memory } from '@deepseek-ai/dsh-webhook-weixin'
+import { QqChannelGateway as QqGateway } from './QqChannelGateway.ts'
+import { QqChannelSender } from './QqChannelSender.ts'
+import type { QqSendTarget } from '../../../../../kernel/channels/QqProtocol.ts'
+import { QqOutboxClient } from './QqOutboxClient.ts'
 
 /**
  * 共享会话 id（微信和 QQ 单聊共用同一段上下文）。
@@ -60,11 +43,11 @@ export const name = 'webhook-qq'
 /** 依赖的 Harness 原生服务（缺任一则插件不激活，而不是等第一条消息才炸）。 */
 export const inject = ['agents', 'agentPresets', 'sessionPersistence']
 
-/** 通道配置：AppID/AppSecret 由启动器从 config/secrets.json 注入环境变量。 */
+/** Core适配配置只消费Channels脱敏元数据，机器人AppSecret始终留在所属服务。 */
 export interface Config {
   /** 机器人 AppID（开放平台管理端） */
   app_id: string
-  /** 机器人 AppSecret（机密，建议走环境变量） */
+  /** 兼容字段名，仅允许固定代理标记，不能传机器人AppSecret。 */
   client_secret: string
   /** Agent 工作目录 */
   workspace_path: string
@@ -105,7 +88,7 @@ export function apply(ctx: Context, config: Config): void {
   if (!config.client_secret.trim()) throw new Error('webhook-qq client_secret must be non-empty')
   probe('lifecycle', 'qq.plugin.apply', { app_id: config.app_id, preset: config.agent_preset ?? '', shared_env: process.env.DSH_SESSION_SHARED ?? '', shared_id: shared_session_id() })
 
-  const host = new HarnessSessionHost(ctx, {
+  const host = HarnessSessionHost.for_context(ctx, {
     ...config.agent_preset === undefined ? {} : { agent_preset: config.agent_preset },
     workspace_path: config.workspace_path,
     provider: config.provider,
@@ -113,24 +96,16 @@ export function apply(ctx: Context, config: Config): void {
   })
   host.assert_capabilities()
 
-  const tokens = new QqTokenProvider({
-    appId: config.app_id,
-    clientSecret: config.client_secret,
-    ...config.base_url === undefined ? {} : { baseUrl: config.base_url },
-  })
-  const admin_port = Number(process.env.DSH_QQ_ADMIN_PORT ?? '0')
-  if (Number.isInteger(admin_port) && admin_port > 0) {
-    start_qq_admin_server({
-      port: admin_port,
-      send: (text, target, msgId) => send_qq_text(tokens, target as QqSendTarget, text, msgId, config.base_url),
-    })
-  }
+  const connector_url = config.base_url
+  if (!connector_url) throw new Error('QQ缺少Channels连接器启动元数据')
+  const sender = new QqChannelSender(connector_url, config.client_secret)
   /** 每个会话本轮要发出去的内容。 */
   const pending = new Map<string, PendingReply>()
   /** 已经绑定过流监听的会话。 */
   const bound = new WeakSet<object>()
-  let outbox: QqRemoteOutbox | undefined
-  let owns_gateway = false
+  const stream_disposers: Array<() => void> = []
+  ctx.effect(() => () => { for (const dispose of stream_disposers.splice(0)) dispose() })
+  let outbox: QqOutboxClient | undefined
   /** 各会话最近一条消息 id（媒体被动回复要用）。 */
   const last_msg = new Map<string, string>()
   /** 已经装过记忆查询工具（timeline 系列 / relation_query）的 agent ctx。 */
@@ -139,6 +114,7 @@ export function apply(ctx: Context, config: Config): void {
 
   /** 把一条 QQ 消息写进长期记忆时间线（写入由后台链路做，模型只有读工具）。 */
   const record_memory = async (session_id: string, role: 'user' | 'assistant', text: string, stable_id: string): Promise<void> => {
+    if (process.env.DSH_TIMELINE_ENABLED === '0') return
     const suite = get_shared_memory()
     if (suite === undefined) return
     try {
@@ -155,15 +131,6 @@ export function apply(ctx: Context, config: Config): void {
     }
   }
 
-  /** 给当前 agent 装只读查询工具（timeline_days/search/read、relation_query）。 */
-  const register_query_tools = (ctx: unknown): void => {
-    const suite = get_shared_memory()
-    if (suite === undefined) return
-    register_timeline_tools(ctx as never, suite.timeline)
-    register_graph_tools(ctx as never, suite.graph)
-    register_notebook_tools(ctx as never)
-  }
-
   /** 一轮结束（或被取消）时把积累的正文发回 QQ。 */
   const flush = async (session_id: string): Promise<void> => {
     const item = pending.get(session_id)
@@ -174,7 +141,6 @@ export function apply(ctx: Context, config: Config): void {
     {
       await get_outbox().enqueue_reply(item)
       pending.delete(session_id)
-      if (owns_gateway) await get_outbox().drain_queue()
     }
   }
 
@@ -182,7 +148,7 @@ export function apply(ctx: Context, config: Config): void {
   const bind_stream = (agent: { ctx: { on(name: string, listener: (payload: unknown) => void): unknown } }, session_id: string): void => {
     if (bound.has(agent)) return
     bound.add(agent)
-    agent.ctx.on('agent/assistant-stream', (payload: unknown) => {
+    stream_disposers.push(agent.ctx.on('agent/assistant-stream', (payload: unknown) => {
       if ((agent as any)[Symbol.for('synlove.voice.turn')]) return
       if (host.tasks?.is_presenting(session_id)) return
       if ((payload as { agent?: unknown }).agent !== undefined && (payload as { agent?: unknown }).agent !== agent) return
@@ -192,13 +158,13 @@ export function apply(ctx: Context, config: Config): void {
       if (chunk?.type !== 'text-delta' || typeof chunk.text !== 'string') return
       const item = pending.get(session_id)
       if (item !== undefined) item.text += chunk.text
-    })
-    agent.ctx.on('agent/turn-stopping', (payload: unknown) => {
+    }) as () => void)
+    stream_disposers.push(agent.ctx.on('agent/turn-stopping', (payload: unknown) => {
       if ((agent as any)[Symbol.for('synlove.voice.turn')]) return
       if (host.tasks?.is_presenting(session_id)) return
       if ((payload as { agent?: unknown }).agent !== undefined && (payload as { agent?: unknown }).agent !== agent) return
       void flush(session_id).catch(error => probe('outbound', 'qq.flush_failed', { error: String(error).slice(0, 160) }))
-    })
+    }) as () => void)
   }
 
   /**
@@ -243,15 +209,6 @@ export function apply(ctx: Context, config: Config): void {
       ? shared
       : `qq-${group === undefined ? openid : `g-${group}-${openid}`}`)
     const target: QqSendTarget = group === undefined ? { userOpenid: openid } : { groupOpenid: group }
-    if (group === undefined) {
-      // 记下最近一个单聊用户：后台主动消息用它当默认收件人（同一个机器人，openid 才有效）。
-      try {
-        const home = process.env.DSH_HOME ?? join(homedir(), '.dsh')
-        writeFileSync(join(home, 'qq-owner.json'), JSON.stringify({ userOpenid: openid, at: Date.now() }), 'utf8')
-      } catch {
-        // 写不了不影响正常回复。
-      }
-    }
     probe('inbound', 'qq.message', { kind, session_id: String(session_id), chars: content.length, group: group !== undefined })
     if (msg_id !== undefined) await record_memory(String(session_id), 'user', content, `qq-${msg_id}`)
 
@@ -276,7 +233,6 @@ export function apply(ctx: Context, config: Config): void {
       }
       // 共享会话时微信那边可能已经建好同一个 Agent：先取，取不到再建（否则 create 会"已存在"冲突）。
       const agent = await wait_for_agent(session_id)
-      register_query_tools((agent as unknown as { ctx: unknown }).ctx)
       // 微信/QQ 共用 Agent scope；每次入站更新当前通道，不能只按 QQ 的会话集合判重。
       const session_key = String(session_id)
       if (msg_id !== undefined) last_msg.set(session_key, msg_id)
@@ -301,7 +257,7 @@ export function apply(ctx: Context, config: Config): void {
           async execute(args: { path?: string }) {
             const file = String(args.path ?? '').trim()
             if (file === '') return { ok: false, text: 'path 不能为空' }
-            const result = await send_qq_media(tokens, target, file, last_msg.get(session_key), config.base_url)
+            const result = await sender.send_media(target, file, last_msg.get(session_key))
             if (result.ok) return { ok: true, text: `已发送：${file}（${result.mode}）` }
             return { ok: false, text: `发送失败：${result.error ?? '未知错误'}` }
           },
@@ -337,27 +293,17 @@ export function apply(ctx: Context, config: Config): void {
     } catch (error) {
       probe('inbound', 'qq.handle_failed', { session_id: String(session_id), error: String(error).slice(0, 160) })
       console.error(`[webhook-qq] 处理消息失败：${String(error).slice(0, 200)}`)
-      await send_qq_text(tokens, target, '我这边刚才没处理成，稍后再试一次好吗？', msg_id, config.base_url)
+      await sender.send_text(target, '我这边刚才没处理成，稍后再试一次好吗？', msg_id)
     }
   }
 
-  /** 无参数；仅当前网关的实际发送链按需装配 Facts 出箱。 */
-  const get_outbox = (): QqRemoteOutbox => {
-    if (outbox !== undefined) return outbox
-    const send = async (row: { sent_parts: number[]; target: QqSendTarget; text: string; msgId?: string }, mark: (index: number) => void): Promise<Awaited<ReturnType<typeof send_qq_text>>> => {
-      const progress = { sent_parts: row.sent_parts, on_sent: mark }
-      const result = await send_qq_text(tokens, row.target, row.text, row.msgId, config.base_url, progress)
-      if (!result.ok && result.mode === 'passive' && /HTTP 400|HTTP 403/.test(result.error ?? '')) {
-        return send_qq_text(tokens, row.target, row.text, undefined, config.base_url, progress)
-      }
-      return result
-    }
-    const report = (state: Record<string, unknown>): void => probe('outbound', 'qq.send', state)
-    outbox = new QqRemoteOutbox(new QqStateRemoteClient(), send, report)
+  /** 无参数；Core只持有出站协议客户端，队列、重试及平台发送由Channels拥有。 */
+  const get_outbox = (): QqOutboxClient => {
+    if (!outbox) outbox = new QqOutboxClient(connector_url)
     return outbox
   }
 
-  host.tasks?.register_channel('qq', {
+  ctx.effect(() => host.tasks?.register_channel('qq', {
     delivery_status: async (receipt: string) => get_outbox().delivery_status(receipt),
     resolve: async (origin: any) => {
       const current = origin.target.groupOpenid ? origin.sessionId : shared_session_id() || origin.sessionId
@@ -369,55 +315,19 @@ export function apply(ctx: Context, config: Config): void {
       const id = await get_outbox().enqueue_reply({
         text, target: task.origin.target, dedupeKey: `task-${task.id}`,
       })
-      if (owns_gateway) void get_outbox().drain_queue()
       return id
     },
-  })
+  }))
 
   const gateway = new QqGateway({
-    token: () => tokens.get(),
-    ...config.intents === undefined ? {} : { intents: config.intents },
-    ...config.base_url === undefined ? {} : { baseUrl: config.base_url },
-    on_event: (event) => { void handle_event(event.t, event.d) },
-    on_health: state => probe('lifecycle', 'qq.health', { ...state, pid: process.pid }),
-    log: (message) => { console.error(`[webhook-qq] ${message}`); probe('lifecycle', 'qq.gateway', { message: message.slice(0, 160) }) },
+    baseUrl: connector_url,
+    on_event: (event) => handle_event(event.t, event.d),
+    on_health: state => probe('lifecycle', 'qq.subscription.health', { ...state, pid: process.pid }),
+    log: (message) => { console.error(`[webhook-qq] ${message}`); probe('lifecycle', 'qq.subscription.log', { message: message.slice(0, 160) }) },
   })
-  // 单实例锁：两个 harness 同时连同一个机器人会被平台互相踢（op=7 死循环）。
-  // 生命周期挂在 Cordis effect 上：插件卸载时关掉网关，不留野连接。
-  ctx.effect(async () => {
-    const home = process.env.DSH_HOME ?? join(homedir(), '.dsh')
-    const lease = new QqRemoteLease(new QqStateRemoteClient(), config.app_id)
-    if (!await lease.acquire_lease()) {
-      await lease.release_lease()
-      probe('lifecycle', 'qq.gateway.skip_duplicate', { pid: process.pid })
-      return () => {}
-    }
-    owns_gateway = true
-    let retry: ReturnType<typeof setInterval> | undefined
-    try {
-      get_outbox()
-      const notifications = new BackendNotifications(home, row => get_outbox().enqueue_reply(row))
-      retry = setInterval(() => {
-        void notifications.receive_results().then(() => outbox?.drain_queue())
-          .catch(error => probe('outbound', 'qq.outbox_failed', { error: String(error).slice(0, 160) }))
-      }, 5_000)
-      void get_outbox().drain_queue().catch(error => probe('outbound', 'qq.outbox_failed', { error: String(error).slice(0, 160) }))
-      gateway.start()
-      probe('lifecycle', 'qq.gateway.start', {})
-    } catch (error) {
-      if (retry !== undefined) clearInterval(retry)
-      owns_gateway = false
-      outbox?.stop_queue()
-      await lease.release_lease()
-      throw error
-    }
-    return async () => {
-      gateway.stop()
-      if (retry !== undefined) clearInterval(retry)
-      owns_gateway = false
-      outbox?.stop_queue()
-      await lease.release_lease()
-      probe('lifecycle', 'qq.gateway.stop', {})
-    }
+  // 平台连接和唯一发送租约由Channels持有；Core作用域只拥有持久入站订阅。
+  ctx.effect(() => {
+    gateway.start()
+    return () => gateway.stop()
   })
 }

@@ -41,7 +41,8 @@ def main():
     config = catalog.get_service('facts')
     settings = catalog.observation_settings()
     key, events = settings["key"], settings["path"]
-    watchdog = ServiceWatchdog(ROOT).start()
+    guardian = StackGuardian(ROOT, catalog=catalog).start()
+    watchdog = ServiceWatchdog(ROOT, catalog=catalog, guardian=guardian).start()
     terminal = None
     terminal_config = ROOT / "config" / "terminalConnection.json"
     if terminal_config.is_file():
@@ -103,7 +104,7 @@ def main():
             stop.wait(5)
     threading.Thread(target=refresh_loop, daemon=True, name="SynLoveFactsDeviceRefresh").start()
     service.watchdog = watchdog
-    service.stack_guardian = StackGuardian(ROOT, catalog=catalog).start()
+    service.stack_guardian = guardian
     print("facts service on %s:%d" % (service.host, service.port), flush=True)
     try:
         service.serve_forever()

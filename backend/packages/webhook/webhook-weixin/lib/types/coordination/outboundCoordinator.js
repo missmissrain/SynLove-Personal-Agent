@@ -362,15 +362,18 @@ export class OutboundCoordinator {
             }
         });
         ObservationRecorder.bind_outbound(record.outbound_id, input.session_id, input.turn);
-        void Promise.resolve().then(() => this.record_entry?.({
-            id: record.outbound_id,
-            ts: record.created_at,
-            role: 'assistant',
-            text: input.text,
-            user_id: record.user_id,
-            session_id: record.session_id,
-            turn: input.turn
-        })).catch(error => probe('timeline', 'append.failed', { id: record.outbound_id, error: String(error) }));
+        void Promise.resolve().then(()=>this.record_entry?.({
+                id: record.outbound_id,
+                ts: record.created_at,
+                role: 'assistant',
+                text: input.text,
+                user_id: record.user_id,
+                session_id: record.session_id,
+                turn: input.turn
+            })).catch((error)=>probe('timeline', 'append.failed', {
+                id: record.outbound_id,
+                error: String(error)
+            }));
     }
     async enqueue_notice(input) {
         if (!input.text.trim()) return;

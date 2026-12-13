@@ -1,45 +1,32 @@
-"""功能：QQ 官方机器人语音文件投递适配器。
-
-实现：上传本地音频文件并发送 QQ 语音消息，返回 Channels 可归一化的结构化回执。
-注册参数：root 为项目根；凭据只从 Channels 私有文件读取；timeout 使用固定上传/发送超时。
+"""功能：QQ语音文件投递适配器，平台上传/发送与文本共用唯一令牌缓存。
+实现：只在所属服务读取音频字节，经私有协议管道交QqPlatform，不再独立换取令牌或发送HTTP。
+注册参数：root为服务根；音频上限20MiB，目标必须明确指定。
 """
-
 import base64
+import uuid
 from pathlib import Path
 
-from channels.OfficialQqSender import OfficialQqSender
-from kernel.transport.HttpJson import JsonHttpClient
-from channels.QqCredentials import QqCredentials
+from channels.connectors.ConnectorProcess import ConnectorProcess
 
 
 class QqVoiceSender:
-    """QQ 语音文件消息发送器，不负责通知状态持久化。"""
+    """Python语音调用方到统一富媒体协议的适配器。"""
 
     def __init__(self, root):
-        """root 为项目根，QQ 凭据由 Channels 私有仓储读取。"""
+        """root为Channels服务根，不读取其他服务凭据。"""
         self.root = Path(root).resolve()
 
     def push(self, path, target, allow_wakeup=True):
-        """path 为本地音频文件；target 为 QQ openid；返回 Channels 可识别回执。"""
+        """path/target为音频文件及QQ用户；语音不采用文本召回，未知发送结果不重复投递。"""
         audio = Path(path)
-        if not audio.is_file() or audio.stat().st_size == 0:
-            raise ValueError("QQ 语音文件不存在或为空")
-        qq = QqCredentials(self.root).read()
-        token = OfficialQqSender.token_for(qq, proxy=True)
-        upload = JsonHttpClient("", timeout=60, proxy=True, limit=16 * 1024 * 1024,
-                                headers={"Authorization": f"QQBot {token}"})
-        info = upload.request_json(
-            "POST", f"https://api.bot.qq.com/v2/users/{target}/files",
-            {"file_type": 3, "file_data": base64.b64encode(audio.read_bytes()).decode("ascii"),
-             "srv_send_msg": False}).get("file_info")
-        if not info:
-            raise RuntimeError("QQ 上传没有返回 file_info")
-        sender = JsonHttpClient("", timeout=30, proxy=True, limit=4 * 1024 * 1024,
-                                headers={"Authorization": f"QQBot {token}"})
-        result = sender.request_json(
-            "POST", f"https://api.bot.qq.com/v2/users/{target}/messages",
-            {"content": " ", "msg_type": 7, "media": {"file_info": info}})
-        ident = result.get("id")
-        if not ident:
-            raise RuntimeError("QQ 语音接口没有返回消息 ID")
-        return {"ok": True, "state": "delivered", "id": ident, "mode": "voice"}
+        if not target or not audio.is_file() or not 0 < audio.stat().st_size <= 20 * 1024 * 1024:
+            raise ValueError("QQ语音目标或文件无效")
+        reply = ConnectorProcess.for_root(self.root).call("qq.send_media", {
+            "target": {"userOpenid": str(target)}, "fileName": audio.name,
+            "dataBase64": base64.b64encode(audio.read_bytes()).decode("ascii")}, uuid.uuid4().hex)
+        if not reply.get("ok") or not isinstance(reply.get("value"), dict):
+            raise RuntimeError("QQ语音协议调用失败")
+        value = reply["value"]
+        if not value.get("ok") or not value.get("id"):
+            raise RuntimeError("QQ语音发送失败：" + str(value.get("error") or "InvalidReply"))
+        return {"ok": True, "state": "delivered", "id": value["id"], "mode": "voice"}

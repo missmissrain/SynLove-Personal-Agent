@@ -2,7 +2,7 @@
 
 实现：从部署配置生成 Harness 设置；托管 Gemma 经 Models 服务加载，不在启动器操作权重或显存。
 注册参数：--core-only 仅启动 Core；--ensure-services 仅补启动可选服务。
-- 模型定义与 provider 凭据来自 Models 的本机启动接口，通道字段由 Channels 装配。
+- 模型元数据与代理路径来自 Models 的本机接口，上游凭据始终留在 Models；通道字段由 Channels 装配。
 - 密钥写入 Harness 托管凭据文件 $DSH_HOME/.credentials.yaml（refs 段），**不再依赖环境变量**：
   harness 的解析优先级是「进程环境变量 > 托管凭据文件」，所以只要进程环境里没有同名变量，
   就以本文件为准；每次启动会检测并提示会被环境变量遮蔽的项。
@@ -12,7 +12,6 @@
 """
 
 from __future__ import annotations
-from channels.ChannelBootstrap import ChannelBootstrap
 
 import json
 import os
@@ -27,11 +26,12 @@ from kernel.registry.ServiceCatalog import ServiceCatalog
 from services.StartupState import StartupState
 from services.StartupServices import StartupServices
 from services.ModelHubGateway import ModelHubGateway
-from kernel.process.ProcessLaunch import console_python, creation_flags, run_hidden, spawn_hidden
+from kernel.process.ProcessLaunch import console_python, run_hidden, spawn_hidden
 from facts.FactsClient import FactsClient
 from kernel.transport.HttpJson import JsonHttpClient
 from kernel.transport.HttpJson import split_url
 from coreService.HarnessRuntime import HarnessRuntime
+from coreService.CoreCredentialPolicy import CoreCredentialPolicy
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -40,8 +40,6 @@ DSH_HOME = Path(os.environ.get("DSH_HOME") or (PROJECT_ROOT / "runtime" / "dsh")
 os.environ.setdefault("DSH_HOME", str(DSH_HOME))
 SETTINGS_FILE = DSH_HOME / "settings.yaml"
 CREDENTIALS_FILE = DSH_HOME / ".credentials.yaml"
-# 运行期由 webhook 写下的"微信 token 失效"标记（ret=-2 时触发）。
-TOKEN_INVALID_FLAG = DSH_HOME / "weixin-token-invalid.flag"
 # 协议/推理调节：wireZh=中文短协议；reasoningOff=关闭思考链（更快、更省）。
 TUNING_FILE = PROJECT_ROOT / "config" / "harnessTuning.json"
 
@@ -93,29 +91,22 @@ OPENCODE_BIN = resolve_opencode_cli()
 OPENCODE_SERVER_PORT = int(os.environ.get("OPENCODE_SERVER_PORT") or "4096")
 OPENCODE_SERVER_URL = os.environ.get("OPENCODE_SERVER_URL") or ("http://127.0.0.1:%d" % OPENCODE_SERVER_PORT)
 def load_model_config() -> dict:
-    """无参数；从 Models 获取模型配置，由 Channels 补齐通道启动字段。"""
+    """无参数；只从Models获取Core启动元数据，通道由Core后台动态装配。"""
     hub = service_catalog().get_service("modelhub")
     if not hub.get("baseURL"):
         raise RuntimeError("ModelHub 地址未登记")
     config = ModelHubGateway(hub).harness_bootstrap()
     if not isinstance(config.get("providers"), dict) or not config.get("defaultModel"):
         raise ValueError("Models 返回的 Harness 启动配置无效")
-    return ChannelBootstrap(PROJECT_ROOT).merge(config)
+    return config
 
 
 def collect_secrets(config: dict) -> dict[str, str]:
-    """从 JSON 汇总「凭据名 -> 明文值」：各 provider 的 apiKey、微信 token、TTS 凭据。"""
+    """汇总代理占位凭据；不接收模型上游、TTS或通道机器人密钥。"""
     secrets: dict[str, str] = {}
     for provider in config.get("providers", {}).values():
-        if provider.get("apiKeyEnv") and provider.get("apiKey"):
-            secrets[provider["apiKeyEnv"]] = str(provider["apiKey"])
-    weixin = config.get("weixin", {})
-    if weixin.get("tokenEnv") and weixin.get("token"):
-        secrets[weixin["tokenEnv"]] = str(weixin["token"])
-    tts = config.get("tts", {})
-    for env_key, field in (("httpApiKeyEnv", "httpApiKey"), ("appIdEnv", "appId"), ("accessTokenEnv", "accessToken")):
-        if tts.get(env_key) and tts.get(field):
-            secrets[tts[env_key]] = str(tts[field])
+        if provider.get("apiKeyEnv", "").startswith("SYNLOVE_MODEL_PROXY_"):
+            secrets[provider["apiKeyEnv"]] = "synlove-no-auth"
     return secrets
 
 
@@ -138,6 +129,8 @@ def sync_credentials(config: dict) -> tuple[int, list[str]]:
         refs = {}
     document.setdefault("version", 1)
     document["refs"] = refs
+    for ref in [*config.get("retiredCredentialRefs", []), *CoreCredentialPolicy(PROJECT_ROOT).retired_refs()]:
+        refs.pop(ref, None)
     for ref, value in secrets.items():
         refs[ref] = value
     CREDENTIALS_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -198,30 +191,37 @@ def load_console_env(env: dict[str, str]) -> list[str]:
     return applied
 
 
+def apply_model_environment(config: dict, env: dict[str, str]) -> None:
+    """config 为 Models 代理配置，env 为子进程环境；清除退役引用并强制代理地址与占位凭据。"""
+    for ref in config.get("retiredEnvironmentRefs", []):
+        env.pop(ref, None)
+    for provider in config.get("providers", {}).values():
+        if provider.get("baseURLEnv"):
+            env[provider["baseURLEnv"]] = provider["baseURL"]
+        if provider.get("apiKeyEnv", "").startswith("SYNLOVE_MODEL_PROXY_"):
+            env[provider["apiKeyEnv"]] = "synlove-no-auth"
+
+
+def apply_channel_environment(config: dict, env: dict[str, str]) -> None:
+    """config为Models元数据、env为Core环境；清退固定旧通道变量，不再注入平台配置。"""
+    for key in ("WEIXIN_ILINK_BASE_URL", "WEIXIN_ILINK_BOT_TOKEN", "WEIXIN_ILINK_CDN_BASE_URL",
+                "QQ_BOT_APP_ID", "QQ_BOT_CLIENT_SECRET", "SYNLOVE_CHANNELS_CONNECTOR_URL"):
+        env.pop(key, None)
+    for ref in CoreCredentialPolicy(PROJECT_ROOT).retired_refs():
+        env.pop(ref, None)
+
+
 def apply_environment(config: dict, env: dict[str, str]) -> None:
     """把 JSON 中的**地址**注入子进程环境；密钥走托管凭据文件，不再进环境变量。"""
     registry = service_catalog()
-    registry.apply_model_config(config)
     registry.apply_environment(env)
-    for provider in config.get("providers", {}).values():
-        base_env = provider.get("baseURLEnv")
-        if base_env and provider.get("baseURL") and not env.get(base_env):
-            env[base_env] = provider["baseURL"]
-    weixin = config.get("weixin", {})
-    # 微信 token 既写凭据文件，也注入环境变量：webhook 的 profile patch 用 !!js process.env 读取。
-    for env_name, field in (("baseURLEnv", "baseURL"), ("cdnBaseURLEnv", "cdnBaseURL"), ("tokenEnv", "token")):
-        name = weixin.get(env_name)
-        if name and weixin.get(field) and not env.get(name):
-            env[name] = weixin[field]
+    apply_model_environment(config, env)
+    apply_channel_environment(config, env)
     default = config.get("defaultModel", {})
     env["DSH_DEFAULT_PROVIDER"] = default.get("provider", "")
     env["DSH_DEFAULT_MODEL"] = default.get("model", "")
     env["DSH_STACK_ROOT"] = str(PROJECT_ROOT)
-    # QQ 官方机器人通道（可选）：有凭据才注入，profile patch 里那行按 QQ_BOT_APP_ID 决定是否挂载。
-    qq = config.get("qq") or {}
-    if qq.get("appId") and qq.get("clientSecret"):
-        env["QQ_BOT_APP_ID"] = str(qq["appId"])
-        env["QQ_BOT_CLIENT_SECRET"] = str(qq["clientSecret"])
+    # 平台适配器由Core根据Channels脱敏元数据动态装配，不再通过凭据环境变量启用。
     # 共享会话（用户要求"微信和 QQ 单聊聊同一段"）：两边都读 $DSH_HOME/shared-session.txt，
     # 微信侧负责在"清空上下文"后改写它（带代次后缀），QQ 每次读文件跟随。
     # 不想要共享时把这里删掉或设 DSH_SESSION_SHARED=0 即可回到各自独立会话。
@@ -465,43 +465,6 @@ def ensure_gemma_server(env: dict[str, str]) -> str:
     return "modelhub_ready"
 
 
-def check_weixin_token(config: dict) -> tuple[str, str]:
-    """用一次轻量请求探活微信 iLink token。
-
-    只调 notifystart（不发送消息、不影响会话），判断凭据是否还能用。
-    注意：notifystart 能过**不代表**发送能过（实测 token 失效时它仍返回 ret:0），
-    所以这里只把明确的鉴权失败当作"失效"，真正的失效检测放在运行期的 ret=-2 上报。
-
-    @returns (状态, 说明)；状态取值：ok / invalid / unreachable / skipped
-    """
-    weixin = config.get("weixin", {})
-    token = weixin.get("token")
-    if not token:
-        return "skipped", "配置里没有 weixin.token"
-    base = str(weixin.get("baseURL") or "https://ilinkai.weixin.qq.com").rstrip("/")
-    payload = json.dumps({"base_info": {"channel_version": "dsh-stack-check", "bot_agent": "DeepSeekHarness"}}).encode("utf-8")
-    try:
-        client = JsonHttpClient(base, token=None, timeout=10, limit=2 * 1024 * 1024,
-                                proxy=True, redirect=False,
-                                headers={"Content-Type": "application/json",
-                                         "Authorization": "Bearer " + str(token),
-                                         "AuthorizationType": "ilink_bot_token",
-                                         "X-WECHAT-UIN": "c3RhY2s="})
-        body = client.request_json("POST", "/ilink/bot/msg/notifystart", {
-            "base_info": {"channel_version": "dsh-stack-check", "bot_agent": "DeepSeekHarness"}})
-    except Exception as error:  # noqa: BLE001
-        return "unreachable", str(error)
-    ret = body.get("ret")
-    if ret in (0, None):
-        # 服务端 on 线不代表发送可用：运行期若记过 ret=-2，以那个更可靠的信号为准。
-        marker = TOKEN_INVALID_FLAG
-        if marker.is_file():
-            detail = marker.read_text(encoding="utf-8", errors="ignore").strip().splitlines()[-1:]
-            return "invalid", "运行期记录到发送被拒（%s）" % (detail[0] if detail else "ret=-2")
-        return "ok", "notifystart ret=0"
-    return "invalid", "notifystart 返回 %s：%s" % (ret, body.get("errmsg"))
-
-
 def spawn_silent(command: list[str], cwd: Path, env: dict[str, str], log_name: str):
     """静默启动一个后台进程：不弹任何窗口，输出重定向到 runtime/<log_name>。
 
@@ -699,26 +662,21 @@ def ensure_task_report(env: dict[str, str]) -> str:
 
 
 def ensure_voice_gateway(env: dict[str, str]) -> str:
-    """env 为启动环境；从通道服务目录确定语音端口并拉起统一消息网关。"""
-    voice = service_catalog().get_service("channels")["voiceBaseURL"]
-    port = int(env.get("SYNLOVE_VOICE_GATEWAY_PORT") or split_url(voice).port or 0)
-    if not 1 <= port <= 65535:
-        raise ValueError("Channels 语音监听端口未登记")
-    if port_open(port):
-        return "already_running"
-    done = run_hidden(["schtasks", "/run", "/tn", "SynLove-MessageGateway"],
-                      capture_output=True, timeout=30)
-    if done.returncode != 0:
-        return "message_gateway_start_failed"
-    for _ in range(60):
-        time.sleep(0.5)
-        if port_open(port):
-            return "started_message_gateway"
-    return "start_unverified"
+    """env为启动上下文；Channels生命周期只交统一管理器，不另起计划任务或猜测端口。"""
+    from microServices.ServiceManager import ServiceManager
+    ServiceManager(PROJECT_ROOT, service_catalog()).ensure_service("channels")
+    return "channels_ready"
+
+
+def core_ready() -> bool:
+    """无参数；检查Core网页及独立会话桥身份，不创建Agent或请求模型。"""
+    from coreService.CoreReadiness import CoreReadiness
+    web, _ = resolve_runtime_ports()
+    return CoreReadiness(service_catalog(), web_port=web).check_ready()
 
 
 def wait_harness_ready(process, seconds: int = 120, startup=None) -> bool:
-    """检查 process 和双端口，startup 提供取消状态，seconds 为最长等待时间。"""
+    """检查Core自身入口；startup提供取消状态，seconds为最长等待，不等待任一平台在线。"""
     global HARNESS_PORT, HARNESS_INJECT_PORT
     HARNESS_PORT, HARNESS_INJECT_PORT = resolve_runtime_ports()
     deadline = time.monotonic() + seconds
@@ -727,7 +685,7 @@ def wait_harness_ready(process, seconds: int = 120, startup=None) -> bool:
             return False
         if startup is not None and startup.was_stopped():
             return False
-        if port_open(HARNESS_PORT) and port_open(HARNESS_INJECT_PORT):
+        if core_ready():
             return True
         time.sleep(2)
     return False
@@ -748,10 +706,12 @@ def main() -> int:
     global HARNESS_PORT, HARNESS_INJECT_PORT
     HARNESS_PORT, HARNESS_INJECT_PORT = resolve_runtime_ports()
     core_only = "--core-only" in sys.argv
+    from microServices.ServiceManager import ServiceManager
+    manager = ServiceManager(PROJECT_ROOT, service_catalog())
+    manager.ensure_service("facts")
     startup = StartupState(PROJECT_ROOT)
     startup.record_stage("requested")
-    from microServices.ServiceManager import ServiceManager
-    ServiceManager(PROJECT_ROOT, service_catalog()).ensure_service("modelhub")
+    manager.ensure_service("modelhub")
     # 开机延时任务入口：只补拉起可选服务（微服务、语音网关、守护等），不重复启动 harness。
     if "--ensure-services" in sys.argv:
         config = load_model_config()
@@ -759,16 +719,19 @@ def main() -> int:
         apply_environment(config, env)
         load_console_env(env)
         service_catalog().apply_environment(env)
-        service_catalog().apply_model_config(config, env)
+        apply_model_environment(config, env)
+        apply_channel_environment(config, env)
         startup.record_stage("ensure_services")
         pid = StartupServices(PROJECT_ROOT).detach_start(env)
         print("optional_services_pid=" + str(pid))
         return 0
     # 幂等：已经在跑就直接返回，避免守护/自启动/手动同时拉起造成多实例互抢
-    if port_open(HARNESS_PORT) and port_open(HARNESS_INJECT_PORT):
-        startup.complete_start()
+    if core_ready():
+        if not startup.complete_start():
+            startup.record_stage("cancelled")
+            return 1
         startup.record_stage("already_ready")
-        print(f"already_running ports={HARNESS_PORT},{HARNESS_INJECT_PORT}，跳过启动")
+        print(f"already_running core_port={HARNESS_PORT}，跳过启动")
         return 0
     # 没有健康实例时才清理残留：孤儿进程 + 死进程留下的 lease
     kill_orphan_harness()
@@ -782,7 +745,8 @@ def main() -> int:
     console_keys = load_console_env(env)
     # 控制台环境只提供密钥等补充项；端点和生命周期仍由注册表统一决定。
     service_catalog().apply_environment(env)
-    service_catalog().apply_model_config(config, env)
+    apply_model_environment(config, env)
+    apply_channel_environment(config, env)
     if console_keys:
         print("console_env_applied=" + ",".join(console_keys))
     sync_settings(config)
@@ -813,8 +777,7 @@ def main() -> int:
     print("dsh_harness_pid=" + str(harness.pid))
     print("harness service started (silent, log=runtime/harness-run.log)")
     # 等真正就绪再返回：自启动脚本/守护据此判断成功与否（失败会重试，而不是"看起来启动了"）
-    if wait_harness_ready(harness, 480, startup) and not startup.was_stopped():
-        startup.complete_start()
+    if wait_harness_ready(harness, 480, startup) and startup.complete_start():
         startup.record_stage("core_ready")
         if not core_only:
             print("optional_services_pid=" + str(StartupServices(PROJECT_ROOT).detach_start(env)))

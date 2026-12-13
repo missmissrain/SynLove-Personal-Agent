@@ -154,10 +154,10 @@ class NotificationRelayTests(unittest.TestCase):
             store.enqueue.assert_called_once()
 
     def test_qq_passive_unknown_receipt_remains_pending(self):
-        """无参数；管理口没有最终送达状态时保持待确认。"""
+        """无参数；统一协议没有消息ID时保持待确认，不能伪报送达。"""
         from unittest.mock import patch
-        with patch("channels.QqSender.JsonHttpClient") as client:
-            client.return_value.request_json.return_value = {"ok": True}
+        with patch("channels.QqSender.ConnectorProcess.for_root") as connector:
+            connector.return_value.call.return_value = {"ok": True, "value": {"ok": True}}
             value = QqSender()(MessageEnvelope("qq", meta={"msgId": "msg"}), "文本")
         self.assertEqual(value["state"], "pending")
 

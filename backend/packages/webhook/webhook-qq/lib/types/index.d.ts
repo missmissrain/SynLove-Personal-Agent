@@ -1,18 +1,6 @@
-/**
- * QQ 官方机器人通道（Cordis 函数式插件）——**与微信通道并存**，互不影响。
- *
- * 做什么：
- * - 用官方 WebSocket 网关收 `C2C_MESSAGE_CREATE`（单聊）/`GROUP_AT_MESSAGE_CREATE`（群 @）；
- * - 复用微信那边的 `HarnessSessionHost`（**不改微信包**）：`qq-<openid>` 一个会话，
- *   同一套 Agent / 工具 / 记忆 / 人格；
- * - 一轮结束后把回复**带回 QQ**：优先"被动回复"（带 msg_id，单聊 60 分钟内最多 4 次），
- *   失败自动退回"主动推送"（不受 5 分钟窗口限制，受频控）。
- *
- * 为什么不复用微信的协调器：那套围绕 iLink 的 delivery/outbox/lease 设计（含发送窗口停放），
- * QQ 是官方接口、窗口宽松，硬套反而要改微信代码。这里只借"会话宿主"，其余保持独立 ——
- * 这就是"最小修改"。
- *
- * @module dsh-webhook-qq
+/** 功能：Core的QQ会话适配器，接收Channels持久入站并提交已生成的回复。
+ * 实现：共享Agent及人格归Core；令牌、WebSocket、发送重试及出站队列归Channels，状态归Facts。
+ * 注册参数：ctx为Core上下文，config为Channels脱敏账号、固定代理入口及Core模型/预设元数据。
  */
 import type { Context } from '@deepseek-ai/cordis';
 import z from '@deepseek-ai/schemastery';
@@ -20,11 +8,11 @@ import z from '@deepseek-ai/schemastery';
 export declare const name = "webhook-qq";
 /** 依赖的 Harness 原生服务（缺任一则插件不激活，而不是等第一条消息才炸）。 */
 export declare const inject: string[];
-/** 通道配置：AppID/AppSecret 由启动器从 config/secrets.json 注入环境变量。 */
+/** Core适配配置只消费Channels脱敏元数据，机器人AppSecret始终留在所属服务。 */
 export interface Config {
     /** 机器人 AppID（开放平台管理端） */
     app_id: string;
-    /** 机器人 AppSecret（机密，建议走环境变量） */
+    /** 兼容字段名，仅允许固定代理标记，不能传机器人AppSecret。 */
     client_secret: string;
     /** Agent 工作目录 */
     workspace_path: string;
@@ -43,4 +31,3 @@ export interface Config {
 export declare const Config: z<Config>;
 /** 注册 QQ 通道（生命周期跟随 Cordis effect）。 */
 export declare function apply(ctx: Context, config: Config): void;
-//# sourceMappingURL=index.d.ts.map

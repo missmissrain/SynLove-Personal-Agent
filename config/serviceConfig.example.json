@@ -109,7 +109,6 @@
       "timeoutSeconds": 30,
       "voiceBaseURL": "http://127.0.0.1:8812",
       "weixinAdminURL": "http://127.0.0.1:3081",
-      "qqAdminURL": "http://127.0.0.1:3083",
       "terminalAdminURL": "http://127.0.0.1:17864"
     },
     "proactive": {

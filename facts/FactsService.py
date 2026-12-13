@@ -107,6 +107,13 @@ class FactsService:
                     return self._reply(200, {"ok": True, "value": watchdog.snapshot()})
                 if parsed.path == "/v1/facts/stack":
                     return self._stack_operation("snapshot", {})
+                if parsed.path == "/v1/facts/channels/qq/events":
+                    query = query_values(parsed.query)
+                    try:
+                        return self._channel_operation("events", {"action": "pending",
+                            "account": query.get("account", [""])[0], "limit": int(query.get("limit", ["32"])[0])}, "qq")
+                    except (ValueError, IndexError):
+                        return self._reply(400, {"ok": False, "error": "QQ入站查询无效"})
                 if parsed.path == "/v1/facts/devices":
                     if service.device_store is None:
                         return self._reply(503, {"ok": False, "error": "终端事实查询未装配"})
@@ -198,6 +205,8 @@ class FactsService:
                     return self._reply(200, {"ok": True, "value": watchdog.check_once()})
                 if parsed.path.startswith("/v1/facts/stack/"):
                     return self._stack_operation(parsed.path.rsplit("/", 1)[-1], body)
+                if parsed.path == "/v1/facts/channels/qq/events":
+                    return self._channel_operation("events", body, "qq")
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
 
             def _desktop_opening(self, body):
@@ -233,6 +242,10 @@ class FactsService:
                 try:
                     if action == "snapshot":
                         result = guardian.snapshot()
+                    elif action == "startup":
+                        if set(body) - {"mode", "revision"}:
+                            raise ValueError("启动事实参数无效")
+                        result = guardian.startup_state(body.get("mode"), body.get("revision"))
                     elif action == "config":
                         result = guardian.set_config(body)
                     elif action == "pause":
@@ -240,7 +253,7 @@ class FactsService:
                             raise ValueError("暂停参数无效")
                         minutes = body.get("minutes", 60)
                         if (isinstance(minutes, bool) or not isinstance(minutes, (int, float))
-                                or not 0 < minutes <= 1440):
+                                or not 0 < minutes <= 5256000):
                             raise ValueError("暂停时长无效")
                         if not isinstance(body.get("persist", True), bool):
                             raise ValueError("暂停持久化参数无效")
@@ -277,7 +290,12 @@ class FactsService:
                 if collector is None:
                     return self._reply(503, {"ok": False, "error": "通道事实未装配"})
                 try:
-                    if action in ("rpc", "rpc_status"):
+                    if action == "events" and channel == "qq":
+                        method = {"accept": "accept", "pending": "pending", "ack": "acknowledge"}.get(args.get("action"))
+                        if method is None or set(args) - {"action", "account", "event", "id", "limit"}:
+                            raise ValueError("QQ入站操作无效")
+                        value = getattr(collector.repository.ingress, method)(args)
+                    elif action in ("rpc", "rpc_status"):
                         if collector.operations is None:
                             return self._reply(503, {"ok": False, "error": "微信状态账本未装配"})
                         if action == "rpc_status":

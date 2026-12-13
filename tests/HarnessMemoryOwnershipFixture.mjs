@@ -2,17 +2,20 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-const [base, mode, home] = process.argv.slice(2)
+const [base, mode, home, channel_base] = process.argv.slice(2)
 const branch = mode === 'source' ? 'src' : 'lib/types'
 const suffix = mode === 'source' ? 'ts' : 'js'
 const real_fetch = globalThis.fetch
 globalThis.fetch = (url, options) => {
-  if (!String(url).startsWith(base + '/')) throw new Error('fixture blocked external request')
+  if (![new URL(base).origin, new URL(channel_base).origin].includes(new URL(url).origin))
+    throw new Error('fixture blocked external request')
   return real_fetch(url, options)
 }
 process.env.SYNLOVE_PLUGINS_BASE_URL = base
 process.env.SYNLOVE_PLUGINS_API_KEY = 'fixture'
 process.env.SYNLOVE_FACTS_BASE_URL = base
+process.env.SYNLOVE_CHANNELS_API_KEY = 'fixture'
+process.env.SYNLOVE_CHANNELS_BASE_URL = channel_base.replace(/\/connectors$/, '')
 process.env.DSH_HOME = home
 process.env.DSH_MEMORY_ENGINE = 'gemma'
 process.env.DSH_MEMORY_BACKUP_MODEL = ''
@@ -20,15 +23,16 @@ process.env.DSH_WEIXIN_PROBE_LOG = join(home, 'probe.jsonl')
 process.env.SYNLOVE_MEMORY_TIMELINE_MODE = 'local' // 历史环境变量也不能恢复本地仓储。
 const { MemoryRemoteClient } = await import(`../backend/packages/webhook/webhook-weixin/${branch}/memory/memoryRemoteClient.${suffix}`)
 const { WeixinConnector } = await import(`../backend/packages/webhook/webhook-weixin/${branch}/runtime/weixinConnector.${suffix}`)
-const { get_shared_memory } = await import(`../backend/packages/webhook/webhook-weixin/${branch}/memory/sharedMemory.${suffix}`)
-const ctx = { on: () => () => {}, get: () => undefined }
+const { get_shared_memory, set_shared_memory } = await import(`../backend/packages/webhook/webhook-weixin/${branch}/memory/sharedMemory.${suffix}`)
+const { ChannelConnectorClient } = await import('../kernel/transport/ChannelConnectorClient.ts')
+const meta = await new ChannelConnectorClient(channel_base).bootstrap()
+assert.equal(meta.service, 'channels')
+assert.equal(JSON.stringify(meta).includes('fixture-owned-only'), false)
+const shared = new MemoryRemoteClient()
+set_shared_memory({ timeline: shared, graph: shared })
+const ctx = { on: () => () => {}, get: () => undefined, effect: () => {} }
 assert.throws(() => new WeixinConnector(ctx, { timeline_dir: home }), /memory服务配置/)
-let initialized
-const ensure = MemoryRemoteClient.prototype.ensure_center
-MemoryRemoteClient.prototype.ensure_center = function () { return initialized = ensure.call(this) }
-const connector = new WeixinConnector(ctx, { base_url: 'http://unused.invalid', token: 'fixture', workspace_path: home })
-await initialized
-MemoryRemoteClient.prototype.ensure_center = ensure
+const connector = new WeixinConnector(ctx, { base_url: channel_base, token: meta.weixin.token, workspace_path: home })
 assert.ok(connector.timeline instanceof MemoryRemoteClient)
 assert.equal(connector.timeline, connector.graph)
 assert.equal(get_shared_memory().timeline, connector.timeline)

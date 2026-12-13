@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from kernel.storage.SqlDatabase import SqlDatabase
+from facts.qq.QqIngressRepository import QqIngressRepository
 
 
 class QqRepository:
@@ -22,6 +23,7 @@ class QqRepository:
         self.database = SqlDatabase(
             path or os.environ.get("SYNLOVE_QQ_STATE_DB") or root / "runtime/qq-state.db",
             timeout=5, row_factory=SqlDatabase.NAMED_ROW)
+        self.ingress = QqIngressRepository(self.database)
 
     @contextmanager
     def _session(self):

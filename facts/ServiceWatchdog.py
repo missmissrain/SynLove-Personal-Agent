@@ -24,10 +24,11 @@ LOG = logging.getLogger("synlove.watchdog")
 class ServiceWatchdog:
     """所有服务在线状态的唯一判定者。"""
 
-    def __init__(self, root, config=None, catalog=None):
-        """root 为主项目 Path；config 为守护策略；catalog 为统一服务目录。"""
+    def __init__(self, root, config=None, catalog=None, *, guardian):
+        """root为项目；config/catalog为守护配置；guardian为Facts唯一整栈暂停裁决者。"""
         self.root = Path(root)
         self.catalog = catalog or ServiceCatalog(root=self.root, watchdog=config)
+        self.guardian = guardian
         self.process = ProcessManager(self.root)
         self.dir = self.root / "runtime" / "facts"
         self.snapshot_path = self.dir / "services.json"
@@ -161,7 +162,7 @@ class ServiceWatchdog:
         name = item["name"]
         task = str(item.get("task") or "").strip()
         restart = item.get("restart") in ("terminal", "console")
-        if not (task or restart) or (self.root / "runtime/guardian.pause").exists():
+        if not (task or restart) or self.guardian.snapshot()["paused"]:
             return False
         with self._lock:
             value = self.state[name]

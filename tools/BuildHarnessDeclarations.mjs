@@ -1,9 +1,9 @@
-/** 功能：从微信连接器真实源码生成发布类型，清除退役模块声明，避免QQ消费者读取旧API。
+/** 功能：从Core、微信和QQ真实源码生成发布类型，清除退役模块声明，避免消费者读取旧API。
  * 实现：使用显式TypeScript编译器，成功生成完整声明后备份并发布；不修改运行JS或生产配置。
  * 注册参数：--typescript为编译器模块文件；--silk-types为可选解码依赖的真实声明路径。
  */
 import { createRequire } from 'node:module'
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, unlinkSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, unlinkSync, existsSync } from 'node:fs'
 import { dirname, join, resolve, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -13,12 +13,14 @@ export class BuildHarnessDeclarations {
     this.root = resolve(root)
     this.ts = createRequire(import.meta.url)(resolve(compiler))
     this.silk = resolve(silk)
-    this.pkg = join(this.root, 'backend/packages/webhook/webhook-weixin')
+    this.packages = ['backend/packages/webhook/webhook-weixin', 'backend/packages/webhook/webhook-qq',
+      'backend/packages/core/synlove-core'].map(path => join(this.root, path))
     this.out = join(this.root, 'runtime/HarnessDeclarations')
   }
 
   /** folder为受控构建目录；枚举声明及其映射，其他产物不参与复制或清理。 */
   declaration_files(folder) {
+    if (!existsSync(folder)) return []
     return readdirSync(folder, { withFileTypes: true }).flatMap(item => {
       const path = join(folder, item.name)
       return item.isDirectory() ? this.declaration_files(path) : /\.d\.ts(?:\.map)?$/.test(item.name) ? [path] : []
@@ -28,14 +30,16 @@ export class BuildHarnessDeclarations {
   /** 无参数；全部诊断通过才发布，原声明逐文件备份，源码及运行产物保持原样。 */
   run_build() {
     const ts = this.ts
-    const program = ts.createProgram([join(this.pkg, 'src/index.ts')], {
+    const program = ts.createProgram(this.packages.map(pkg => join(pkg, 'src/index.ts')), {
       declaration: true, emitDeclarationOnly: true, noEmitOnError: true,
       skipLibCheck: true, allowImportingTsExtensions: true,
       target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext,
       moduleResolution: ts.ModuleResolutionKind.NodeNext,
       rootDir: this.root, outDir: this.out, baseUrl: this.root,
       types: ['node'], typeRoots: [join(this.root, 'backend/node_modules/@types')],
-      paths: { 'silk-wasm': [this.silk] },
+      paths: { 'silk-wasm': [this.silk],
+        '@deepseek-ai/dsh-webhook-weixin': [join(this.packages[0], 'src/index.ts')],
+        '@deepseek-ai/dsh-webhook-qq': [join(this.packages[1], 'src/index.ts')] },
     })
     const errors = ts.getPreEmitDiagnostics(program)
     if (errors.length) throw new Error(ts.formatDiagnosticsWithColorAndContext(errors, {
@@ -48,29 +52,51 @@ export class BuildHarnessDeclarations {
       emitted_files.push(resolve(file))
     })
     if (emitted.emitSkipped || emitted.diagnostics.length) throw new Error('类型声明生成失败，未发布')
-    const generated = join(this.out, relative(this.root, this.pkg), 'src')
-    const target = join(this.pkg, 'lib/types')
     const backup = join(this.root, '备份', `HarnessDeclarationsv1.0-${Date.now()}`)
-    const before = this.declaration_files(target)
-    for (const path of before) {
-      const file = join(backup, relative(target, path))
-      mkdirSync(dirname(file), { recursive: true })
-      copyFileSync(path, file)
+    const plans = this.packages.map(pkg => {
+      const generated = join(this.out, relative(this.root, pkg), 'src')
+      const target = join(pkg, 'lib/types')
+      const files = emitted_files.filter(path => path.startsWith(generated + sep) && path.endsWith('.d.ts'))
+      if (!files.length) throw new Error('未生成包声明，禁止清理发布目录：' + relative(this.root, pkg))
+      return { pkg, generated, target, files, before: this.declaration_files(target) }
+    })
+    mkdirSync(backup, { recursive: true })
+    for (const plan of plans) for (const path of plan.before) {
+      const file = join(backup, relative(this.root, path))
+      mkdirSync(dirname(file), { recursive: true }); copyFileSync(path, file)
     }
-    writeFileSync(join(backup, '版本记录.json'), JSON.stringify({ version: '1.0', files: before.map(path => relative(target, path)) }, null, 2))
-    writeFileSync(join(backup, '说明.md'), '构建前发布声明备份；只恢复至微信包lib/types，不涉及运行数据。\n')
-    const files = emitted_files.filter(path => path.startsWith(generated + sep) && path.endsWith('.d.ts'))
-    if (!files.length) throw new Error('未生成本包声明，禁止清理原发布目录')
-    const retained = new Set()
-    for (const path of files) {
-      const file = join(target, relative(generated, path))
-      retained.add(file)
-      mkdirSync(dirname(file), { recursive: true })
-      // lib/types比src多一层，共享内核引用相应上移；本包声明引用保留TypeScript扩展兼容。
-      writeFileSync(file, readFileSync(path, 'utf8').replaceAll('../../../../../../kernel/', '../../../../../../../kernel/'))
+    writeFileSync(join(backup, '版本记录.json'), JSON.stringify({ version: '1.0',
+      files: plans.flatMap(plan => plan.before.map(path => relative(this.root, path))) }, null, 2))
+    writeFileSync(join(backup, '说明.md'), 'Core、微信和QQ构建前声明备份；按工程相对路径恢复，不涉及运行数据。\n')
+    let count = 0, removed = 0
+    for (const plan of plans) {
+      const retained = new Set()
+      for (const path of plan.files) {
+        const file = join(plan.target, relative(plan.generated, path))
+        const source = join(plan.pkg, 'src', relative(plan.generated, path).replace(/\.d\.ts$/, '.ts'))
+        retained.add(file); mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, this.relocate_imports(readFileSync(path, 'utf8'), source, file))
+        count++
+      }
+      for (const path of plan.before) if (!retained.has(path)) { unlinkSync(path); removed++ }
     }
-    for (const path of before) if (!retained.has(path)) unlinkSync(path)
-    return { ok: true, declarations: files.length, removed: before.filter(path => !retained.has(path)).length }
+    return { ok: true, declarations: count, removed, packages: plans.length }
+  }
+
+  /** text/source/target为声明及源目标路径；相对引用按实际目录重算，跨包引用指向对应发布声明。 */
+  relocate_imports(text, source, target) {
+    return text.replace(/(['"])(\.\.?\/[^'"\n]+)\1/g, (_all, quote, spec) => {
+      let original = resolve(dirname(source), spec)
+      for (const pkg of this.packages) {
+        const src = join(pkg, 'src') + sep
+        if (original.startsWith(src)) {
+          original = join(pkg, 'lib/types', relative(join(pkg, 'src'), original)); break
+        }
+      }
+      let value = relative(dirname(target), original).replaceAll('\\', '/')
+      if (!value.startsWith('.')) value = './' + value
+      return quote + value + quote
+    })
   }
 }
 

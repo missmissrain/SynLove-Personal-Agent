@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
+from proactive.MemoryTickScheduler import MemoryTickScheduler
+from proactive.ProactiveResearchTick import ProactiveResearchTick
 
 from kernel.process.ServiceLease import ServiceLease
 from presenceState.StateMonitor import StateMonitor
@@ -15,6 +17,41 @@ from proactive.ActivationRuntime import ActivationRuntime
 
 class ProactiveDrainTests(unittest.TestCase):
     """停止不是只发信号：后台工作完成前不得释放实例所有权。"""
+
+    def test_research_and_memory_stop_drain_inflight_work(self):
+        """无参数；真实后台线程被阻塞时停止须等待，退出后不得继续访问已释放数据。"""
+        for kind in (MemoryTickScheduler, ProactiveResearchTick):
+            with self.subTest(runtime=kind.__name__), TemporaryDirectory() as root:
+                runtime = kind(root)
+                entered, release, stopped = threading.Event(), threading.Event(), threading.Event()
+
+                def work():
+                    """无参数；模拟尚未完成的所属服务HTTP请求。"""
+                    entered.set()
+                    if not release.wait(10):
+                        raise RuntimeError('fixture gate timeout')
+
+                def stop():
+                    """无参数；记录实际stop返回，不能在工作线程之前返回。"""
+                    runtime.stop()
+                    stopped.set()
+
+                with patch.object(runtime, 'run_once', side_effect=work), \
+                        patch.dict('os.environ', {'DSH_PROACTIVE_ENABLED': '1'}):
+                    runtime.start()
+                    closer = threading.Thread(target=stop)
+                    try:
+                        self.assertTrue(entered.wait(3))
+                        closer.start()
+                        self.assertFalse(stopped.wait(.15))
+                        self.assertTrue(runtime.thread.is_alive())
+                    finally:
+                        release.set()
+                        if closer.ident:
+                            closer.join(5)
+                        runtime.stop()
+                    self.assertTrue(stopped.is_set())
+                    self.assertFalse(runtime.thread.is_alive())
 
     def test_state_monitor_waits_for_blocked_tick_before_stop_returns(self):
         """停止等待正在写入的轮次；调用返回后旧线程已结束，不再留下迟到写入。"""

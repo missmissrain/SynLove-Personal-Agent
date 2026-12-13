@@ -12,6 +12,7 @@
 
 import { appendFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
+import { ChannelProbeClient } from '../../../../../../kernel/transport/ChannelProbeClient.ts'
 
 /**
  * 观测记录器：只有工作区装好 `@deepseek-ai/dsh-llm` 时才可用。
@@ -74,6 +75,7 @@ export function probe(scope: string, event: string, fields?: Record<string, unkn
     ...fields === undefined ? {} : { data: sanitize(fields) },
   }
   void appendFile(path, JSON.stringify(record) + '\n', 'utf8').catch(() => undefined)
+  ChannelProbeClient.enqueue_event(record)
 }
 
 /** 计时器：`const done = probe_timer('scope','event',{...}); ... done({extra})`。 */

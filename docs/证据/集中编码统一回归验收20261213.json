@@ -1,0 +1,427 @@
+{
+  "日期": "2026-12-13T09:07:02",
+  "分支": "update-20261130",
+  "方式": "集中完成编码、真实调用方切换和旧实现删除后统一编译与回归；失败保留，修复后复验。",
+  "结论": "本批所列代码与隔离回归通过；清单仍未清空，不代表手机安装、真实模型推理或完整版本回滚。",
+  "本轮迁删": [
+    "Core独立持有通用Agent、Voice入口、画像及工具初始化；微信/QQ动态适配，不把平台在线当Core就绪。",
+    "微信/QQ实际协议及QQ平台租约、出站队列归Channels；Python发送共用Node协议进程；删除Core旧QQ网关、管理口、队列和租约副本。",
+    "通知先经Channels持久入队再确认Facts，删除Core私有收件箱依赖；旧文件仅由显式备份迁移工具处理。",
+    "Channels独占结构化探针仓储，Core经有界HTTP提交；维护摘要经CoreTelemetry，不跨读Core日志。",
+    "Models独占provider地址和密钥解析，Core只收代理元数据；显式迁移/冲突拒绝/原字节回滚；Facts独占启动暂停及revision裁决。",
+    "安卓公共进程层支持并行排空与真实超时；权限、安装、更新状态、应用列表图标、命令回执和开屏轮换归终端，GUI经本机鉴权HTTP。",
+    "主动服务退出补回收记忆线程，研究/记忆停止等待在途；HTTP提前拒绝复用公共有界消费，解决真实Windows10053。",
+    "重建Core/微信/QQ运行产物和65份声明；清除对应旧source map，94份自有TS包含新增文件全部类型检查。"
+  ],
+  "本机回归": {
+    "Python复数": {
+      "执行": 759,
+      "跳过": 1,
+      "通过": true
+    },
+    "Python单数": {
+      "执行": 24,
+      "通过": true
+    },
+    "Node": {
+      "执行": 200,
+      "通过": true
+    },
+    "Models后台": {
+      "执行": 64,
+      "通过": true
+    },
+    "PC终端": {
+      "执行": 123,
+      "跳过": 1,
+      "通过": true
+    },
+    "AndroidDebug": 42,
+    "AndroidRelease": 42,
+    "Android页面": 17,
+    "Android协议": {
+      "能力": 5,
+      "映射": 6
+    },
+    "Android动效": {
+      "动作": 23,
+      "差分": 138,
+      "空帧": 0,
+      "嘴型失败": 0,
+      "呼吸失败": 0
+    },
+    "Android构建": "assembleDebug通过，未安装",
+    "Python架构违规": 0,
+    "自有TS覆盖": 94
+  },
+  "服务器回归": {
+    "Python复数": {
+      "执行": 759,
+      "跳过": 1,
+      "通过": true
+    },
+    "Python单数": {
+      "执行": 24,
+      "通过": true
+    },
+    "Node": {
+      "执行": 200,
+      "通过": true
+    },
+    "Models后台": {
+      "执行": 64,
+      "通过": true
+    },
+    "PC终端": {
+      "执行": 123,
+      "跳过": 1,
+      "通过": true
+    },
+    "全仓TS": "通过",
+    "Python架构违规": 0
+  },
+  "服务器宿主": {
+    "ok": true,
+    "scope": "isolated_process_smoke",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      }
+    },
+    "samples": 4,
+    "observedSeconds": 37.33,
+    "terminalRelayConnected": true,
+    "stopped": {
+      "console": true,
+      "proactive": true,
+      "facts": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "源码核对": {
+    "完整文件": 3880,
+    "删除项": 75,
+    "不同": 0,
+    "备份": [
+      "BatchCandidateBackup20261213-0831",
+      "BatchCandidateBackup20261213-0831V2",
+      "BatchCandidateBackup20261213-0831V3"
+    ],
+    "范围": "本轮测试源码快照，README和证据后续变更另行同步；不覆盖私有配置或依赖"
+  },
+  "失败及修复": [
+    "ApkUpdater catch变量与参数重名，Java编译失败；改名后Debug/Release均通过。",
+    "JDK17在中文Gradle缓存路径下找不到GradleWorkerMain；本轮进程使用ASCII联接路径，未更改全局配置或升级依赖。",
+    "Core运行时导入Cordis无运行时导出的const enum；改为公开状态类型和对应值，源码/发布模块真实启动均通过。",
+    "QQ隔离Facts代理前缀未声明external，目录校验明确拒绝；修正夹具归属后14项真实管道/HTTP回归通过。",
+    "插件测试未等待宿主清理导致Windows临时文件占用；等待线程后全量复验通过。",
+    "服务器Node夹具未指定服务器Python、Python未载入已有隔离.deps；修正验收环境后复验通过。",
+    "服务器早期HTTP拒绝未读正文导致10053；Gemma/CloudGateway/TerminalAdmin统一复用HttpRejection后后台64项通过。",
+    "旧宿主验收夹具使用退役cloud.providers；改为显式空模型登记，不绕过Models拒绝旧配置。",
+    "动作审计跨任务读取已清空的WebGL缓冲、同时间被节流，并把时间变化误作嘴型；改同任务强制绘制，同时间独立比较嘴型，23动作可见且独立嘴型均通过。"
+  ],
+  "APK": {
+    "versionCode": 67,
+    "versionName": "2.2.29",
+    "bytes": 173556027,
+    "sha256": "0e0aa82e3f0c2fb1573c61aef6d96f07ce51dabb93c323a6dfa3bc05db265d63",
+    "installed": false
+  },
+  "手机实测": {
+    "device": "sonyXperia5III",
+    "VPS拒绝": 400,
+    "原因": "目标设备离线",
+    "安装": false,
+    "GUI与监听": false
+  },
+  "生产保护": {
+    "分支": "main",
+    "HEAD": "83061c1",
+    "修改": false,
+    "重启": false,
+    "预演与签到": false
+  },
+  "仍待": [
+    "手机上线后通过VPS交付、安装与实机GUI/控件树/监听/锁屏回归，禁止将缓存交付当安装。",
+    "Java/TS完整所有权审计及清单逐项核销；类型检查和Python零违规不能代替全语言所有权审查。",
+    "设备独立发布包无相邻主仓启动验收；完整7+2业务、依赖、状态及版本回滚。",
+    "生产源码净增须按新协议/进程/迁移及回滚设施单独记账，不以旧JS/map删除量冒充迁移净减达标。"
+  ],
+  "日志": [
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Architecture.log",
+      "sha256": "fb3a0e8c0c89d09251e1456d8cd3310a9534ffa758bed5875d68898473d27a00"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ArchitectureFinal.log",
+      "sha256": "fb3a0e8c0c89d09251e1456d8cd3310a9534ffa758bed5875d68898473d27a00"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\BackendTests.log",
+      "sha256": "b6d4d2f74103e687ae2fce91cc2709a6655a31827c10b13ce6b32e0e412745d2"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\BackendTests复验.log",
+      "sha256": "f4125e365eb583a415a66edcc27db602f269dddf8e5467ee8914f7d84c4783bc"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Backend拒绝出口复验.log",
+      "sha256": "7d1455154163f77fd88d46ccf0c7afd31393e57f13a7203d4f523794a284ff71"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core独立启动复验.log",
+      "sha256": "87b13727f011aa538d448d68a11b88a546502680fc1409e4b29fb9962ab27d7b"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Core重建.log",
+      "sha256": "f9a757f763d54cc574a163473cf9050b87db07921c5f944e52b95ac83e820851"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\NodeTests.log",
+      "sha256": "156f4e962f7ea3c7058105c6e3c96985d2963bc4eb6a147c319d08236da20e31"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\NodeTests复验.log",
+      "sha256": "93201391057efffa9dea2586c0e5ef25e20e61330e80d76844d6f086ecf90491"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\PythonTests.log",
+      "sha256": "19c05ddd7712378652bcbda57bf3fb02fcf5506cafb28cb64ca74500b1c81d52"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\PythonTests全量复验.log",
+      "sha256": "738e7d995ea49843091b2a1f89a5dc0af54c3598d69dff64fd773e47fe55dcb2"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\PythonTest单数.log",
+      "sha256": "a4cbb7ab384a7aaa55ea4737c49ae673be570809b1ad3669542785a709b41b9b"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\Python语法检查.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\QQ链路复验.log",
+      "sha256": "53bc05cc9d8c89ef54e4a5a9328921885d337262b5198db79769e94e69cfa8aa"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerArchitecture.log",
+      "sha256": "2e19387b76e67f2986e54cf6b2d1f26279f8fb783cce19e0b648819ae03189f8"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerBackendRejectionFixed.log",
+      "sha256": "4ef902b74dc8e0998e788918cf79e636d8ea5a1577f05374acef7f71d92ebfc0"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerBackendTests.log",
+      "sha256": "c10932800a9ff83256364ed542326bf2ce48dfb2d3ed7c0c5f2021860a9db183"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerBackendTestsFinal.log",
+      "sha256": "1f5035b423ce75b0b5779af608fa8ef46747cb2d24b08a6d255e6045cf15d72e"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerBackendTestsRerun.log",
+      "sha256": "f1d04b1949410d0f39dd3591a94c7e648b101fe2c819ffe6cd14a7dbd8bf9bd3"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerNodeTests.log",
+      "sha256": "bad72d3357b8ddabe50a232372f8ea86cd186101eac8d58a5da6c32737ae58f9"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerNodeTestsRerun.log",
+      "sha256": "6c400253b07e6749e6b0c77376a4dc8407237a72e9b67546f71b7151e2521d62"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerPhoneReadOnly.log",
+      "sha256": "3ef68edcac91bbf52f5b9f94e05f665332c857c86988472dd18da3cdfa2df235"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerPythonTest.log",
+      "sha256": "cd07aa748af73c6c872925725a96048c301fed19f3a6da43e08d35eb4ebbbfa0"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerPythonTests.log",
+      "sha256": "711fd63e46ebe3baa2d968e952f85e08f756ad80ea02f1d80d40ba8c8dc910a8"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerPythonTestsRerun.log",
+      "sha256": "9f025b9095b2cc8a6b4927ebdded1173d981926a3ebd633527399b884d18405b"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerStackSmoke.log",
+      "sha256": "7acf7961cb7b9162054d678acfdc3d887c6c9600b4436458002e88617d84b420"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerStackSmokeRerun.log",
+      "sha256": "fadb7a5bb2691cbc754e7b870f48353d533921f24a8bb6dd964080d907a0c384"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerTerminalTests.log",
+      "sha256": "6ae0aa4f26eb29562794bffe29e88df6be52207fa2b7e86ff88354b37545da17"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\ServerTypeFiles.log",
+      "sha256": "e08d088c1530615eb2525ae05df0028ac8597e8a3716e3b64245dc1e195c95d5"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\TerminalTests.log",
+      "sha256": "ec5a04b912817acf0a40ba15b04c69f252774e0c64a52ffbe81120ec6d0067b8"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\修复后构建Core.log",
+      "sha256": "095c1151d51f65e2c02f418806295c9eeb022346449b27014e36643f1b280d8d"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\修复后构建类型声明.log",
+      "sha256": "3a4cf539562b26412427b9260c2819440aeb12a6d7d703a4241dd5dafeaacf2a"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\全仓类型与文件清单.log",
+      "sha256": "f2e44a042cbdc8565739c0d514bc5bd32ac4d39c9fb1b701fa43d771b8dce91c"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\最终产物重建.log",
+      "sha256": "c441d31461599843a9b7b549c88a929ff7f83d6d507ea0a3dd229fcbead343fc"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\最终全仓类型文件清单.log",
+      "sha256": "f2e44a042cbdc8565739c0d514bc5bd32ac4d39c9fb1b701fa43d771b8dce91c"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\最终声明构建.log",
+      "sha256": "a78967edb15decbc798161298c7ff42a40ece4e1421703644793c4767feacfc3"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\构建类型声明.log",
+      "sha256": "b976261c28fbd0d8bf3223b200a35cd7a26b59126a060a8c916bb339196e3564"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\UnifiedAcceptance20261213-0831\\构建运行产物.log",
+      "sha256": "005d79e87677133002b2a2ff8454bcc6e6970975064b0ef174fc97bad436b0df"
+    }
+  ],
+  "安卓日志": [
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓APK构建.log",
+      "sha256": "a6ddd0eb6706d0e1bce65e5060b62f258bab7198b24bed09a6735295202c312f"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓动效同步帧检查.log",
+      "sha256": "9e074039207af86020bc4967343478aae592600a03f989191d0afc3d53504758"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓动效检查.log",
+      "sha256": "dcee09159521bbeab7d452caad0e3a968d8eb66565cb21f6403c6024078e42d7"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓动效检查复验.log",
+      "sha256": "00f76ebcf41955fa4721e27893124d8972435498d2656c22b2a38654562cd668"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓协议检查.log",
+      "sha256": "8ac8c79c38b05142ca9a64127b20c4c5ea825806dea9b73902b36c96e2172287"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓单元回归.log",
+      "sha256": "0977366c3149fcab63beda57ecd8d00be2dddef917d27864e5402bab45d1db49"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓单元回归ASCII缓存.log",
+      "sha256": "932dbca1522a109145364cf2f7d3ec7c3863a0e434ff310ad65114114451ea5d"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓单元回归复验.log",
+      "sha256": "97feaa30c2b0fd6a48314623b984b8189d7c5488c8ed2c1479eefec1cc13b2e5"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓嘴型独立检查.log",
+      "sha256": "fbad39d7dbcc6b7d70bcf731b0768a2b1f129ce085493b11a1c6123367c0f95b"
+    },
+    {
+      "path": "G:\\SynLove\\repos\\_android-recover\\runtime\\UnifiedAcceptance20261213-0831\\安卓页面检查.log",
+      "sha256": "5ed98d3149eb050ffd1389c0d98311de2437a69527772959560a067bbfa65ae4"
+    }
+  ],
+  "源码行数分账": {
+    "personal-agent": {
+      "生成物": {
+        "新增": 2543,
+        "删除": 3157
+      },
+      "文档配置": {
+        "新增": 18,
+        "删除": 4
+      },
+      "生产源码": {
+        "新增": 3890,
+        "删除": 2206
+      },
+      "测试": {
+        "新增": 1180,
+        "删除": 267
+      }
+    },
+    "backend-service": {
+      "文档配置": {
+        "新增": 11,
+        "删除": 8
+      },
+      "生产源码": {
+        "新增": 316,
+        "删除": 95
+      },
+      "测试": {
+        "新增": 237,
+        "删除": 12
+      }
+    },
+    "android": {
+      "生产源码": {
+        "新增": 731,
+        "删除": 352
+      },
+      "测试": {
+        "新增": 223,
+        "删除": 5
+      }
+    }
+  }
+}

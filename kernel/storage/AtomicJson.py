@@ -11,13 +11,18 @@ class AtomicJson:
     @staticmethod
     def write(path, value):
         """path 为目标文件，value 为待保存对象。刷新内容后原子替换。"""
+        AtomicJson.write_bytes(path, json.dumps(value, ensure_ascii=False, indent=2).encode("utf-8"))
+
+    @staticmethod
+    def write_bytes(path, data):
+        """path 为所属仓储目标，data 为原始字节；保留 BOM/换行以支持精确回滚。"""
         target = Path(path)
         temporary = None
         try:
-            with NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
+            with NamedTemporaryFile(mode="wb", dir=target.parent,
                                     prefix=f".{target.stem}-", suffix=".tmp", delete=False) as handle:
                 temporary = Path(handle.name)
-                json.dump(value, handle, ensure_ascii=False, indent=2)
+                handle.write(data)
                 handle.flush()
                 os.fsync(handle.fileno())
             os.replace(temporary, target)

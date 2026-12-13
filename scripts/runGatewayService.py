@@ -35,7 +35,7 @@ def main():
     """无参数；按配置装配发送器与入站适配器后常驻。"""
     catalog = ServiceCatalog(voice_path=ROOT / "config" / "voiceConfig.json")
     endpoint = catalog.get_service("channels")
-    required = ("voiceBaseURL", "weixinAdminURL", "qqAdminURL")
+    required = ("voiceBaseURL", "weixinAdminURL")
     missing = [key for key in required if not endpoint.get(key)]
     if missing:
         raise ValueError("Channels 服务目录缺少端点：" + ", ".join(missing))
@@ -43,8 +43,7 @@ def main():
     weixin_admin = endpoint["weixinAdminURL"]
     receiver = NotificationPuller(ROOT)
     senders = {
-        "qq": QqSender(admin_url=endpoint["qqAdminURL"],
-                       root=ROOT,
+        "qq": QqSender(root=ROOT,
                        wakeup=receiver.notify),
         "voice": VoiceSender(audio_router, root=ROOT),
         "weixin": WeixinSender(weixin_admin, root=ROOT),

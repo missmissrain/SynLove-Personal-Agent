@@ -4,6 +4,7 @@
 注册参数：root 为项目根；catalog、manager、probe、clock 可注入，默认 30 秒探测一次。
 """
 import json
+import hashlib
 import os
 import threading
 import time
@@ -141,6 +142,23 @@ class StackGuardian:
             self.pause_path.unlink(missing_ok=True)
             self._log("整栈守护已恢复")
             return self.snapshot()
+
+    def startup_state(self, mode, revision=None):
+        """mode为snapshot/check/complete；revision为启动前摘要，原子保留启动期间的新停止。"""
+        if mode not in ("snapshot", "check", "complete") or (mode != "snapshot" and
+                (not isinstance(revision, str) or len(revision) != 64 or
+                 any(char not in "0123456789abcdef" for char in revision))):
+            raise ValueError("启动事实参数无效")
+        with self.lock:
+            paused = self.snapshot()["paused"]
+            raw = self.pause_path.read_bytes() if self.pause_path.is_file() else b""
+            token = hashlib.sha256(raw + b"\x00" + str(getattr(self, "pause_until", 0)).encode()).hexdigest()
+            stopped = bool(mode != "snapshot" and paused and token != revision)
+            completed = mode == "complete" and not stopped
+            if completed and paused:
+                self.resume()
+            return {"ok": True, "revision": token, "paused": paused,
+                    "stopped": stopped, "completed": completed}
 
     def set_config(self, patch):
         """patch 为启用开关及四项有界数字；保存到 Facts 持有的配置。"""

@@ -102,4 +102,4 @@ class ProactiveResearchTick:
         """无参数；通知调度停止并等待当前网络请求。"""
         self.stop_event.set()
         if self.thread is not None and threading.current_thread() is not self.thread:
-            self.thread.join(timeout=2)
+            self.thread.join()

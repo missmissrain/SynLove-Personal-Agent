@@ -78,5 +78,7 @@ class MemoryTickScheduler:
         return self
 
     def stop(self):
-        """无参数；阻止后续记忆检查并唤醒定时等待。"""
+        """无参数；阻止后续检查，等待所属在途任务退出后才能释放服务数据。"""
         self.stopped.set()
+        if self.thread is not None and threading.current_thread() is not self.thread:
+            self.thread.join()

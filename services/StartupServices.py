@@ -20,6 +20,7 @@ from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.process.ProcessSpec import ProcessSpec  # noqa: E402
 from kernel.transport.HttpJson import JsonHttpClient  # noqa: E402
 from kernel.security.ServiceCredential import ServiceCredential  # noqa: E402
+from facts.FactsClient import FactsClient  # noqa: E402
 
 
 class StartupServices:
@@ -89,12 +90,12 @@ class StartupServices:
                 """item为服务名与启动函数；只记录分类错误，详细错误留在服务自身日志中。"""
                 name, call = item
                 at = time.monotonic()
-                if (runtime / "guardian.pause").exists():
-                    return name, {"state": "cancelled", "seconds": 0}
                 # 完成汇报由统一启动器直接派生。
                 if name not in ("guard", "taskreport", "voice") and registry.get_service(name)["management"] != "managed":
                     return name, {"state": "external_or_disabled", "seconds": 0}
                 try:
+                    if FactsClient(root=self.root).stack_status()["paused"]:
+                        return name, {"state": "cancelled", "seconds": 0}
                     value = call()
                     return name, {"state": value or "ready", "seconds": round(time.monotonic() - at, 3)}
                 except Exception as error:

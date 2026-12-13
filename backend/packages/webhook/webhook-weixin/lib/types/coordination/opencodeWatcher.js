@@ -1,4 +1,3 @@
-/** 功能：编码会话通知仅消费 coding 插件快照并经微信通道投递。 */
 import { CodingPluginClient } from '../../../../../../../kernel/transport/CodingPluginClient.js';
 import { probe } from '../diagnostics/probe.js';
 export class OpencodeWatcher {

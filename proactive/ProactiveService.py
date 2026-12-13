@@ -419,7 +419,7 @@ class ProactiveService:
             self.server.serve_forever(poll_interval=0.2)
         finally:
             self.stop_event.set()
-            for runtime in (self.research, self.presence, self.activation, self.iteration):
+            for runtime in (self.memory, self.research, self.presence, self.activation, self.iteration):
                 if runtime is not None:
                     runtime.stop()
             if self.server is not None:

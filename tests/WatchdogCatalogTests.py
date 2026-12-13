@@ -32,7 +32,7 @@ class WatchdogCatalogTests(unittest.TestCase):
         catalog = ServiceCatalog(root=self.root, registry=ServiceCatalog(path), watchdog={
             "failThreshold": 2, "restartCooldownSeconds": 30, "maxRestartsPerHour": 1,
             "services": rows})
-        return ServiceWatchdog(self.root, catalog=catalog)
+        return ServiceWatchdog(self.root, catalog=catalog, guardian=SimpleNamespace(snapshot=lambda: {"paused": False}))
 
     def test_qq_storage_uses_facts_and_keeps_legacy_path(self):
         """验证旧 QQ 配置仅用于定位数据，服务目录只登记 Facts。"""

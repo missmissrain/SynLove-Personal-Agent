@@ -61,23 +61,14 @@ class CoreHttpHandler(BaseHTTPRequestHandler):
                 if len(data) != size:
                     raise ValueError('请求提前断开')
             if self.command == "GET" and route.path == "/v1/core-status" and service.name == "core":
-                import socket
-                core = service.registry.get_service("core")
-                channels = service.registry.get_service("channels")
-                status = {}
-                for label, endpoint in (("harness", core.get("webURL")),
-                                        ("inject", channels.get("weixinAdminURL"))):
-                    if not endpoint:
-                        raise ValueError(label + " 地址未在 ServiceCatalog 登记")
-                    port = split_url(endpoint).port
-                    if port is None:
-                        raise ValueError(label + " 地址缺少端口")
-                    with socket.socket() as probe:
-                        probe.settimeout(1)
-                        status[label] = probe.connect_ex(("127.0.0.1", port)) == 0
-                return self.send_json(200, status)
+                from coreService.CoreReadiness import CoreReadiness
+                return self.send_json(200, CoreReadiness(service.registry).snapshot())
             if self.command == "GET" and route.path == "/v1/core/tasks" and service.name == "core":
                 return self.send_json(200, {"ok": True, "value": service.query_tasks(query)})
+            if self.command == "GET" and route.path == "/v1/core/telemetry" and service.name == "core":
+                from coreService.CoreTelemetry import CoreTelemetry
+                value = CoreTelemetry(service.root).snapshot(int(query.get("hours", ["72"])[0]))
+                return self.send_json(200, {"ok": True, "service": "core", "protocol": 1, "value": value})
             if self.command == "GET" and route.path == "/v1/core/session-transcript" and service.name == "core":
                 return self.send_json(200, {"ok": True, "value": service.query_session_transcript(query)})
             if route.path == "/v1/core/reasoning" and service.name == "core":

@@ -46,7 +46,7 @@ class ServiceManager:
         """name为业务服务名；托管服务独占启动，远端不可用直接报错。"""
         if name in ("reminders", "digest", "video", "crawler", "coding"):
             raise ValueError("该能力已归统一插件服务")
-        if name not in ("core", "session", "plugins", "console", "modelhub"):
+        if name not in ("core", "session", "plugins", "console", "modelhub", "facts", "channels"):
             raise ValueError("该服务不由本启动器管理")
         cfg = self._service(name)
         if cfg["management"] == "disabled":
@@ -112,6 +112,12 @@ class ServiceManager:
                 env["SYNLOVE_CORE_API_KEY_ENV"] = core.get("apiKeyEnv", "SYNLOVE_CORE_API_KEY")
                 command = [os.environ.get("CONSOLE_NODE") or "node",
                            str(self.root / "console/server.mjs"), str(cfg["port"])]
+                cwd = self.root
+            elif name == "facts":
+                command = [console_python(), "-u", str(self.root / "scripts/runFactsService.py")]
+                cwd = self.root
+            elif name == "channels":
+                command = [console_python(), "-u", str(self.root / "scripts/runGatewayService.py")]
                 cwd = self.root
             elif name == "modelhub":
                 source = cfg.get("root")

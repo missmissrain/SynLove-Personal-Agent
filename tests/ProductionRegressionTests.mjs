@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { HarnessSessionHost } from '../backend/packages/webhook/webhook-weixin/lib/types/session/weixinSessionHost.js'
-import { QqGateway } from '../backend/packages/webhook/webhook-qq/lib/types/gateway.js'
+import { QqGateway } from '../channels/connectors/qq/QqGateway.ts'
 
 /** error 为恢复错误；提供与宿主一致的假接口并记录创建次数。 */
 function make_host(error) {
@@ -75,6 +75,7 @@ test('QQ 先鉴权，READY后携带序号心跳，ACK持续时不重连，失ACK
     await Promise.resolve()
     assert.deepEqual(socket.sent.map(x => x.op), [2])
     socket.emit_frame({ op: 0, t: 'READY', s: 7, d: { session_id: 'fixture' } })
+    for (let i = 0; i < 20 && socket.sent.at(-1)?.op !== 1; i++) await Promise.resolve()
     assert.deepEqual(socket.sent.at(-1), { op: 1, d: 7 })
     for (let i = 0; i < 30; i++) {
       socket.emit_frame({ op: 11 })

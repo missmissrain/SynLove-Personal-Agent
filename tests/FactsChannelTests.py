@@ -87,7 +87,8 @@ class FactsChannelTests(unittest.TestCase):
         catalog = json.loads((ROOT / "config/serviceConfig.example.json").read_text(encoding="utf-8"))
         service_config = cfg / "serviceConfig.json"
         service_config.write_text(json.dumps(catalog), encoding="utf-8")
-        probe = self.root / "runtime/weixin-probe.log"
+        probe = self.root / "runtime/channels/probes.jsonl"
+        probe.parent.mkdir(parents=True, exist_ok=True)
         self.catalog_patch = patch.dict(os.environ, {
             "SYNLOVE_MODEL_CONFIG_DIR": str(cfg), "SYNLOVE_SERVICE_CONFIG": str(service_config),
             "DSH_WEIXIN_PROBE_LOG": str(probe)})
@@ -154,8 +155,8 @@ class FactsChannelTests(unittest.TestCase):
         self.service.channel_facts["qq"] = QqChannelFact(self.root, repo)
         code = """
             import assert from 'node:assert/strict'
-            import {QqStateRemoteClient} from './backend/packages/webhook/webhook-qq/lib/types/QqStateRemoteClient.js'
-            import {QqRemoteOutbox} from './backend/packages/webhook/webhook-qq/lib/types/QqRemoteOutbox.js'
+            import {QqStateRemoteClient} from './channels/connectors/qq/QqStateRemoteClient.ts'
+            import {QqRemoteOutbox} from './channels/connectors/qq/QqRemoteOutbox.ts'
             const options = {base_url: process.argv[1]}
             const client = new QqStateRemoteClient(options)
             const outbox = new QqRemoteOutbox(client, async () => ({ok: true}), () => {})
@@ -212,9 +213,10 @@ class FactsChannelTests(unittest.TestCase):
             rows = [{"event": poll, "scope": "ingress", "at": at}]
             if gateway:
                 rows.append({"event": "qq.gateway", "at": at, "data": {"message": gateway}})
-            if expiry is not None:
+            if expiry is not None or gateway:
                 rows.append({"event": "qq.health", "at": at,
-                             "data": {"pid": os.getpid(), "expires_at": expiry}})
+                             "data": {"pid": os.getpid(), "expires_at": expiry if expiry is not None else (time.time() + 60) * 1000,
+                                      "phase": "ready" if gateway == "gateway READY" else "healthy" if not gateway else "reconnecting"}})
             probe.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
         unknown_preset = http.request_json("GET", path)["value"]["preset"]
@@ -303,6 +305,9 @@ class FactsChannelTests(unittest.TestCase):
                 self.assertEqual(self.client.channel("connections")["qq"], "unconfigured")
                 channel_cfg = cfg / "channels"
                 channel_cfg.mkdir()
+                catalog["services"]["channels"]["qqApiBaseURL"] = "http://127.0.0.1:1"
+                catalog["services"]["facts"]["baseURL"] = "http://127.0.0.1:1/v1"
+                service_config.write_text(json.dumps(catalog), encoding="utf-8")
                 (channel_cfg / "WeixinSecrets.json").write_text(
                     json.dumps({"weixin": {"token": "private-token"}}), encoding="utf-8")
                 (channel_cfg / "QqCredentials.json").write_text(
@@ -311,7 +316,8 @@ class FactsChannelTests(unittest.TestCase):
                 self.assertEqual(value, {"ok": True, "weixin": True, "qq": True})
                 self.assertNotIn("private-", json.dumps(value))
                 self.assertEqual(self.client.channel("connections")["qq"], "offline")
-                probe = self.root / "runtime/weixin-probe.log"
+                probe = self.root / "runtime/channels/probes.jsonl"
+                probe.parent.mkdir(parents=True, exist_ok=True)
                 probe.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(),
                     "scope": "ingress", "event": "poll.idle",
                     "data": {"message": "ready", "token": "private-token"}}) + "\n" +

@@ -16,6 +16,7 @@ from kernel.process.ProcessLaunch import console_python
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
 from coreService.TerminalToolRegistration import TerminalToolRegistration
+from coreService.CoreRuntimeRegistration import CoreRuntimeRegistration
 
 
 class HarnessRuntime:
@@ -39,8 +40,6 @@ class HarnessRuntime:
         child.setdefault("DSH_WEIXIN_STATE_FILE", str(self.root / "runtime" / "weixin-route-state.json"))
         child.setdefault("DSH_WEIXIN_INJECT_PORT", str(self.inject_port))
         child.setdefault("DSH_WEIXIN_DEBUG_LOG", str(self.root / "runtime" / "weixin-debug.log"))
-        child.setdefault("WEIXIN_ILINK_BASE_URL", "https://ilinkai.weixin.qq.com")
-        child.setdefault("WEIXIN_ILINK_CDN_BASE_URL", "https://novac2c.cdn.weixin.qq.com/c2c")
         if not child.get("DSH_DEFAULT_PROVIDER") or not child.get("DSH_DEFAULT_MODEL"):
             raise ValueError("Harness 缺少 Models 服务提供的默认模型标识")
         child.setdefault("DSH_WIRE_ZH", "0")
@@ -107,12 +106,16 @@ class HarnessRuntime:
         """参数 env：已合并的完整环境；启动 DeepSeek Harness（静默无窗口，日志进 runtime/harness-run.log）。"""
         node = os.environ.get("CONSOLE_NODE") or shutil.which("node") or "node"
         entry = self.backend / "apps" / "cli" / "lib" / "bin.js"
+        profile = self._profile_patch()
+        core_patch = CoreRuntimeRegistration(self.root, profile,
+                    env.get("DSH_HOME") or self.root / "runtime/dsh").build_patch()
         remote_patch = TerminalToolRegistration(self.root, console_python(sys.executable)).build_patch()
         command = [
             node, str(entry),
-            "--patch", str(self._profile_patch()),
+            *(["--patch", str(profile)] if profile.is_file() else []),
             "--patch", str(self.root / "config" / "disabledTools.patch.yml"),
             "--patch", str(remote_patch),
+            "--patch", str(core_patch),
             "--profile", "web",
             "--port", str(self.web_port),
             "--no-open",

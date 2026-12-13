@@ -28,10 +28,12 @@ from channels.MessageGateway import MessageGateway
 from channels.OfficialQqSender import OfficialQqSender
 from kernel.media.QrImage import QrImage
 from channels.WeixinQrLogin import WeixinQrLogin
-from channels.ChannelProbeReader import ChannelProbeReader
+from channels.ChannelProbeStore import ChannelProbeStore
 from channels.ChannelTargetConfig import ChannelTargetConfig
 from channels.NotificationRelay import NotificationRelay
 from channels.QqVoiceSender import QqVoiceSender
+from channels.ChannelBootstrap import ChannelBootstrap
+from channels.connectors.ConnectorProcess import ConnectorProcess
 
 
 class GatewayService:
@@ -48,11 +50,12 @@ class GatewayService:
         self.channels = ChannelRegistry(root)
         self.asr = AsrSession(root)
         self.weixin_login = None
-        self.probes = ChannelProbeReader(self.root)
+        self.probes = ChannelProbeStore(self.root)
         self.weixin_lock = threading.Lock()
         self.notification_config = notification_config
         self.notification_puller = None
         self.server = None
+        self.connectors = ConnectorProcess.for_root(self.root)
 
     def qr_login(self):
         """无参数；首次微信扫码时才读取其模型配置目录，避免影响其他通道。"""
@@ -89,6 +92,7 @@ class GatewayService:
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
                 try:
                     LOG.info("%s %s -> %d", self.command, split_url(self.path).path,
                              int(status))
@@ -105,11 +109,30 @@ class GatewayService:
                 host = self.headers.get("Host", "").split(":")[0].lower()
                 return host in ("localhost", "127.0.0.1") and not self.headers.get("Origin") and self.client_address[0] == "127.0.0.1"
 
+            def _connector_request(self):
+                """无参数；协议能力只对本机服务开放，并校验已登记的内部鉴权。"""
+                if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
+                    self._reply(403, {"ok": False, "errorType": "LocalServiceRequired"})
+                    return False
+                cfg = service.notification_config or ServiceCatalog(root=service.root).get_service("channels")
+                key = ServiceCredential.resolve_key(cfg)
+                if key and not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + key):
+                    self._reply(401, {"ok": False, "errorType": "Unauthorized"})
+                    return False
+                return True
+
             def do_GET(self):
                 """无参数；健康检查与状态。"""
                 path = split_url(self.path).path
                 if path in ("/health", "/v1/health"):
                     return self._reply(200, {"ok": True, "service": "channels", "protocol": 1})
+                if path == "/v1/connectors/bootstrap":
+                    if not self._connector_request():
+                        return
+                    try:
+                        return self._reply(200, ChannelBootstrap(service.root).snapshot())
+                    except (OSError, ValueError) as error:
+                        return self._reply(503, {"ok": False, "errorType": type(error).__name__})
                 if path == "/v1/probes/recent":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "通道探针仅开放本机服务"})
@@ -166,7 +189,7 @@ class GatewayService:
                     try:
                         bot = OfficialQqSender(service.root, "")
                         return self._reply(200, bot.bot_status())
-                    except (ValueError, OSError):
+                    except (ValueError, OSError, RuntimeError):
                         return self._reply(503, {"ok": False, "error": "QQ 凭据暂不可读取"})
                 if path == "/v1/qq/qr":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
@@ -207,6 +230,50 @@ class GatewayService:
                     length = int(self.headers.get("Content-Length") or 0)
                 except ValueError:
                     return self._reply(400, {"ok": False, "error": "请求体长度无效"})
+                if parsed.path == "/v1/probes/events":
+                    if not self._connector_request():
+                        return
+                    if not 0 < length <= 256 * 1024 or self.headers.get("Transfer-Encoding"):
+                        return self._reply(400, {"ok": False, "errorType": "InvalidBody"})
+                    try:
+                        raw = self.rfile.read(length)
+                        if len(raw) != length:
+                            raise ValueError("探针正文不完整")
+                        body = json.loads(raw)
+                        if not isinstance(body, dict) or set(body) != {"events"}:
+                            raise ValueError("探针批量参数无效")
+                        return self._reply(200, service.probes.append_events(body["events"]))
+                    except ValueError as error:
+                        return self._reply(400, {"ok": False, "errorType": type(error).__name__})
+                    except OSError as error:
+                        return self._reply(503, {"ok": False, "errorType": type(error).__name__})
+                if parsed.path in ("/v1/connectors/call", "/v1/connectors/cancel"):
+                    if not self._connector_request():
+                        return
+                    if length <= 0 or self.headers.get("Transfer-Encoding"):
+                        return self._reply(400, {"ok": False, "errorType": "InvalidBody"})
+                    try:
+                        raw = self.rfile.read(length)
+                        if len(raw) != length:
+                            raise ValueError("请求正文不完整")
+                        body = json.loads(raw)
+                        if not isinstance(body, dict):
+                            raise ValueError("协议正文必须为对象")
+                        if parsed.path.endswith("/cancel"):
+                            if set(body) != {"id"}:
+                                raise ValueError("取消参数无效")
+                            value = service.connectors.cancel(body["id"])
+                        else:
+                            if set(body) != {"id", "action", "args"}:
+                                raise ValueError("协议参数无效")
+                            value = service.connectors.call(body["action"], body["args"], body["id"])
+                        return self._reply(200, {**value, "service": "channels", "protocol": 1})
+                    except (ValueError, TypeError):
+                        return self._reply(400, {"ok": False, "errorType": "InvalidRequest"})
+                    except TimeoutError:
+                        return self._reply(504, {"ok": False, "errorType": "ConnectorTimeout"})
+                    except Exception as error:
+                        return self._reply(503, {"ok": False, "errorType": type(error).__name__})
                 if parsed.path == "/v1/outbound/qq-voice":
                     if not self._local_admin_request() or self.headers.get("Sec-Fetch-Site"):
                         return self._reply(403, {"ok": False, "error": "QQ 语音入口仅开放本机服务"})
@@ -327,9 +394,11 @@ class GatewayService:
         self.server = server
         server.daemon_threads = True
         try:
+            service.connectors.start_runtime()
             server.serve_forever()
         finally:
             server.server_close()
+            service.connectors.close()
 
     def start(self):
         """无参数；后台线程启动。"""

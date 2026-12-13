@@ -33,7 +33,6 @@ class ServiceCatalog:
         "channels": {"port": 8805, "timeoutSeconds": 30,
                       "voiceBaseURL": "http://127.0.0.1:8812",
                       "weixinAdminURL": "http://127.0.0.1:3081",
-                      "qqAdminURL": "http://127.0.0.1:3083",
                       "terminalAdminURL": "http://127.0.0.1:17864"},
         "plugins": {"port": 8830, "timeoutSeconds": 120, "management": "external"},
         "windows": {"port": 17865, "timeoutSeconds": 120, "management": "external"},
@@ -290,6 +289,7 @@ class ServiceCatalog:
                 env[service["apiKeyEnv"]] = key
             prefix = "SYNLOVE_" + name.upper()
             env[prefix + "_BASE_URL"] = service["baseURL"]
+            env[prefix + "_API_KEY"] = key or ""
             env[prefix + "_MANAGEMENT"] = service["management"]
             if name == "session":
                 env["SYNLOVE_SESSION_TIMEOUT_MS"] = str(int(service["timeoutSeconds"] * 1000))
@@ -343,23 +343,3 @@ class ServiceCatalog:
         path = cfg.get("observationDatabasePath", legacy.get("databasePath", "runtime/observation.db"))
         return {"mode": mode, "key": ServiceCredential.resolve_key(credential, env),
                 "path": (self.root / path).resolve()}
-
-    def apply_model_config(self, config, env=None):
-        """config 为已合并的模型配置；仅覆盖 llm.provider 指定的本地能力提供方。"""
-        cfg = self.get_service("llm")
-        provider = config.get("providers", {}).get(cfg.get("provider", "gemma-local"))
-        if provider is not None:
-            provider["baseURL"] = cfg["baseURL"]
-            key_env = cfg.get("apiKeyEnv") or "SYNLOVE_LLM_API_KEY"
-            # Harness/兼容 SDK 要求非空凭据；无鉴权服务使用明确占位值，不复用旧供应商密钥。
-            key = ServiceCredential.resolve_key(cfg, env) or "synlove-no-auth"
-            provider["apiKeyEnv"] = key_env
-            provider["apiKey"] = key
-            if cfg.get("api"):
-                provider["api"] = cfg["api"]
-            models = provider.get("models", [])
-            if models:
-                provider["models"] = [{**models[0], "id": cfg["model"]}]
-            default = config.get("defaultModel", {})
-            if default.get("provider") == cfg.get("provider", "gemma-local"):
-                default["model"] = cfg["model"]

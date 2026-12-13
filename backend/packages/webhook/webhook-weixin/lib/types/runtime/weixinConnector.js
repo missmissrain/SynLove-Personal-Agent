@@ -16,22 +16,14 @@ import { InboundCoordinator } from '../coordination/inboundCoordinator.js';
 import { OutboundCoordinator } from '../coordination/outboundCoordinator.js';
 import { ReplyAggregator } from '../reply/replyAggregator.js';
 import { HarnessSessionHost } from '../session/weixinSessionHost.js';
-import { VoiceTurnBridge } from '../voice/VoiceTurnBridge.js';
 import { MemoryRemoteClient } from '../memory/memoryRemoteClient.js';
-import { register_timeline_tools } from '../memory/timelineTools.js';
-import { register_graph_tools } from '../memory/graphTools.js';
-import { register_notebook_tools } from '../notebook/NotebookTools.js';
-import { ProfileContext } from '../memory/ProfileContext.js';
 import { create_gemma_gate } from '../memory/gemmaGate.js';
 import { create_notify_settings } from '../coordination/notifySettings.js';
-import { register_notify_tools } from '../coordination/notifyTools.js';
-import { register_bridge_result_tools } from '../memory/bridgeResultTools.js';
-import { register_bridge_session_tools } from '../coordination/bridgeSessionTools.js';
 import { ModelHealth, classify_llm_failure, cooldown_ms, next_alive_candidate } from './modelFailover.js';
 import { create_memory_model } from '../memory/memoryModel.js';
 import { ServiceRpcClient } from '../../../../../../../kernel/transport/ServiceRpcClient.js';
 import { service_config } from '../../../../../../../kernel/registry/ServiceCatalog.js';
-import { set_shared_memory } from '../memory/sharedMemory.js';
+import { get_shared_memory } from '../memory/sharedMemory.js';
 import { INFLIGHT_TURN_PREFIX } from '../state/statePort.js';
 import { StateRemoteClient } from '../state/stateRemoteClient.js';
 import { TurnContextStore } from '../state/turnContextStore.js';
@@ -51,7 +43,8 @@ const AGENT_ERROR_GRACE_MS = Number(process.env.DSH_WEIXIN_AGENT_ERROR_GRACE_MS 
 const INFLIGHT_RESCUE_MIN_AGE_MS = 5_000;
 function account_fingerprint(token) {
     if (token === undefined || token === '') return 'unknown';
-    return 'acct-' + createHash('sha256').update(token).digest('hex').slice(0, 12);
+    if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('微信账号必须来自Channels脱敏元数据');
+    return 'acct-' + token.slice(0, 12);
 }
 export class WeixinConnector {
     store;
@@ -70,7 +63,6 @@ export class WeixinConnector {
     controller = new AbortController();
     stream_disposers = new Map();
     stream_agents = new Map();
-    observation_disposers;
     tool_calls_seen = new Map();
     current_turn = new Map();
     turn_failure_timers = new Map();
@@ -88,58 +80,28 @@ export class WeixinConnector {
     aggregators = new Map();
     running;
     stopped = false;
+    disposed = false;
     inject_server;
-    voice_bridge;
     timeline;
     graph;
-    profile_context;
     workspace_path = process.cwd();
     notify;
     memory;
     memory_backup;
     gemma;
+    channel_dispose;
     ctx;
     constructor(ctx, options){
         if ('timeline_dir' in options || 'graph_dir' in options) {
             throw new Error('记忆目录只由memory服务配置，Harness不再接收本地仓储路径');
         }
         this.ctx = ctx;
-        this.observation_disposers = [
-            ctx.on('session/event', (session, event)=>{
-                try {
-                    ObservationRecorder.observe_event(String(session.id), event);
-                } catch  {}
-            }),
-            ctx.on('session/disposed', (session)=>{
-                ObservationRecorder.forget_session(String(session.id));
-            })
-        ];
         this.store = new StateRemoteClient();
         this.turn_context = new TurnContextStore(this.store);
         const timeline_enabled = process.env.DSH_TIMELINE_ENABLED !== '0';
-        const memory = new MemoryRemoteClient();
+        const memory = get_shared_memory()?.graph ?? new MemoryRemoteClient();
         this.timeline = timeline_enabled ? memory : undefined;
         this.graph = memory;
-        this.profile_context = new ProfileContext(this.graph);
-        if (this.timeline !== undefined) set_shared_memory({
-            timeline: this.timeline,
-            graph: this.graph
-        });
-        try {
-            const center_result = this.graph.ensure_center();
-            if (center_result instanceof Promise) {
-                void center_result.catch((error)=>probe('graph', 'center.failed', {
-                        error: String(error)
-                    }));
-            }
-            probe('graph', 'center.ready', {
-                remote: this.graph instanceof MemoryRemoteClient
-            });
-        } catch (error) {
-            probe('graph', 'center.failed', {
-                error: String(error)
-            });
-        }
         this.notify = create_notify_settings(this.store);
         const engine = process.env.DSH_MEMORY_ENGINE === 'cloud' ? 'cloud' : 'gemma';
         this.memory = create_memory_model({
@@ -169,7 +131,7 @@ export class WeixinConnector {
             provider: options.provider ?? '',
             model: options.model ?? ''
         };
-        this.host = new HarnessSessionHost(ctx, {
+        this.host = HarnessSessionHost.for_context(ctx, {
             ...options.agent_preset === undefined ? {} : {
                 agent_preset: options.agent_preset
             },
@@ -184,15 +146,7 @@ export class WeixinConnector {
                 reasoning_effort: options.reasoning_effort
             }
         });
-        if (this.host.tasks) this.host.tasks.worker_setup = (child, task)=>{
-            if (this.timeline !== undefined) register_timeline_tools(child, this.timeline);
-            register_graph_tools(child, this.graph);
-            register_notebook_tools(child);
-            register_notify_tools(child, this.notify);
-            register_bridge_result_tools(child, this.store);
-            register_bridge_session_tools(child);
-        };
-        this.host.tasks?.register_channel('weixin', {
+        this.channel_dispose = this.host.tasks?.register_channel('weixin', {
             delivery_status: async (receipt)=>{
                 const row = await this.store.get_outbox?.(receipt);
                 return {
@@ -439,20 +393,6 @@ export class WeixinConnector {
         this.codex_watcher.start();
         this.opencode_watcher.start();
         this.start_inject_server_if_configured();
-        const voice_home = process.env.DSH_HOME ?? join(process.cwd(), 'runtime', 'dsh');
-        const voice_config = join(voice_home, '..', '..', 'config', 'voiceConfig.json');
-        if (existsSync(voice_config) && JSON.parse(readFileSync(voice_config, 'utf8')).enabled === true) {
-            this.voice_bridge = new VoiceTurnBridge(async ()=>{
-                const path = join(voice_home, 'shared-session.txt');
-                const session = existsSync(path) ? readFileSync(path, 'utf8').split('\n')[0].trim() : 'main';
-                const id = brandString(session || 'main');
-                const agent = this.host.get_agent(id) ?? await this.host.resume_agent(id);
-                if (this.host.tasks) agent.tasks = this.host.tasks;
-                this.bind_agent_stream(agent);
-                return agent;
-            }, readFileSync(join(voice_home, '..', '..', 'prompts', 'VoiceInteraction.md'), 'utf8'));
-            await this.voice_bridge.start_bridge();
-        }
         try {
             await this.ingress.notify_start(this.controller.signal);
             await this.poll_loop();
@@ -634,11 +574,6 @@ export class WeixinConnector {
         let failure = '';
         try {
             const agent = await this.host.create_agent(brandString(probe_id));
-            if (this.timeline !== undefined) {
-                register_timeline_tools(agent.ctx, this.timeline);
-                register_graph_tools(agent.ctx, this.graph);
-                register_notebook_tools(agent.ctx);
-            }
             this.bind_agent_stream(agent);
             if (this.host.tasks) {
                 const tools = agent.ctx.tools.schemas(agent);
@@ -886,7 +821,6 @@ export class WeixinConnector {
                         probe('lifecycle', 'auth_required', {
                             detail: result.detail
                         });
-                        this.write_auth_marker(result.detail);
                         this.stopped = true;
                         return;
                     }
@@ -905,34 +839,10 @@ export class WeixinConnector {
             }
         }
     }
-    write_auth_marker(detail) {
-        const marker = process.env.DSH_WEIXIN_TOKEN_MARKER ?? join(process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? '.', '.dsh'), 'weixin-token-invalid.flag');
-        void import('node:fs/promises').then((fs)=>fs.writeFile(marker, `${new Date().toISOString()} ${detail}\n`, 'utf8')).catch(()=>undefined);
-        console.error('[webhook-weixin] 认证失效，已停止消费；请运行 weixin_login.py 重新扫码。标记：' + marker);
-    }
     bind_agent_stream(agent) {
         const session_id = String(agent.id);
         if (this.stream_agents.get(session_id) === agent) return;
-        agent.ctx.systemPrompt.section({
-            name: 'synlove:profile-digest',
-            order: 99990,
-            text: ()=>this.profile_context.current() || '【主人画像】正在读取。'
-        });
-        if (this.profile_context.current() === '') void this.profile_context.refresh();
         this.stream_disposers.get(session_id)?.();
-        if (this.timeline !== undefined) {
-            agent.ctx.effect(()=>{
-                register_timeline_tools(agent.ctx, this.timeline);
-                register_graph_tools(agent.ctx, this.graph);
-                register_notebook_tools(agent.ctx);
-                if (!this.host.tasks) {
-                    register_notify_tools(agent.ctx, this.notify);
-                    register_bridge_result_tools(agent.ctx, this.store);
-                    register_bridge_session_tools(agent.ctx);
-                }
-                return ()=>{};
-            }, 'webhook-weixin.memory-tools()');
-        }
         const dispose = agent.ctx.on('agent/assistant-stream', ({ agent: subject, frame })=>{
             if (subject !== agent) return;
             if (agent[Symbol.for('synlove.voice.turn')]) return;
@@ -982,7 +892,6 @@ export class WeixinConnector {
             probe('lifecycle', 'compaction.resume_inbound', {
                 session_id
             });
-            void this.profile_context.refresh();
             void this.inbound.recover_unfinished().then((result)=>{
                 if (result.recovered > 0) {
                     probe('lifecycle', 'compaction.requeued', {
@@ -1446,14 +1355,16 @@ export class WeixinConnector {
         void this.outbound.drain();
     }
     async stop() {
-        if (this.stopped && this.running === undefined) return;
+        if (this.disposed) return;
+        this.disposed = true;
         this.stopped = true;
+        this.channel_dispose?.();
+        this.channel_dispose = undefined;
         this.controller.abort();
         await this.running?.catch(()=>undefined);
         this.codex_watcher.stop();
         this.opencode_watcher.stop();
         this.outbound.stop();
-        this.voice_bridge?.stop_bridge();
         if (this.inject_server !== undefined) {
             this.inject_server.close();
             this.inject_server = undefined;
@@ -1465,14 +1376,13 @@ export class WeixinConnector {
         this.aggregators.clear();
         this.tool_calls_seen.clear();
         await this.outbound.drain().catch(()=>undefined);
-        await this.host.dispose_agents();
-        for (const dispose of this.observation_disposers)dispose();
         await this.lease.release();
         this.store.close();
         probe('lifecycle', 'connector.stopped');
     }
 }
 function sleep(ms, signal) {
+    if (signal?.aborted) return Promise.resolve();
     return new Promise((resolve)=>{
         const timer = setTimeout(done, ms);
         function done() {
@@ -1499,6 +1409,13 @@ export function install_weixin_connector(ctx, options) {
                 error: error instanceof Error ? error.message : String(error)
             });
             console.error('[webhook-weixin] 连接器启动失败：' + (error instanceof Error ? error.stack ?? error.message : String(error)));
+            try {
+                await connector.stop();
+            } catch (cleanup) {
+                probe('lifecycle', 'connector.cleanup_failed', {
+                    errorType: cleanup instanceof Error ? cleanup.name : 'Error'
+                });
+            }
             throw error;
         }
         return ()=>connector.stop();

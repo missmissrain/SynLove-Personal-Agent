@@ -4,13 +4,14 @@
  * 实现：同一请求ID只提交一次；超时或未知终态不自动重做写操作，不跟随重定向。
  */
 type Json = Record<string, unknown>
+import { NodeHttpClient } from './NodeHttpClient.cjs'
 
 export class ServiceRpcClient {
   private readonly base_url: string
   private readonly api_key: string
   private readonly timeout_ms: number
   private readonly service: string
-  private readonly fetch_impl: typeof fetch
+  private readonly fetch_impl: (url: string, options?: RequestInit) => Promise<Response>
 
   /** options为所属服务端点与鉴权配置；service为调用来源，模型最长300秒、其余最长120秒。 */
   constructor(options: { base_url: string; api_key: string; timeout_ms?: number; fetch_impl?: typeof fetch }, service: string) {
@@ -19,17 +20,17 @@ export class ServiceRpcClient {
     this.timeout_ms = Math.max(1_000, Math.min(service === 'plugins' ? 1_800_000 : service === 'modelhub' ? 300_000 : 120_000,
                                                options.timeout_ms ?? 30_000))
     this.service = service
-    this.fetch_impl = options.fetch_impl ?? fetch
+    this.fetch_impl = options.fetch_impl ?? NodeHttpClient.request
   }
 
   /** path为所属服务只读路径；返回JSON对象，网络与协议失败直接抛错。 */
-  async get_json(path: string): Promise<Json> {
-    return await this.request(path, AbortSignal.timeout(this.timeout_ms))
+  async get_json(path: string, signal?: AbortSignal): Promise<Json> {
+    return await this.request(path, signal ? AbortSignal.any([signal, AbortSignal.timeout(this.timeout_ms)]) : AbortSignal.timeout(this.timeout_ms))
   }
 
   /** path/body为所属服务提交路径与参数；只提交一次并返回JSON对象。 */
-  async post_json(path: string, body: Json): Promise<Json> {
-    return await this.request(path, AbortSignal.timeout(this.timeout_ms), body)
+  async post_json(path: string, body: Json, signal?: AbortSignal): Promise<Json> {
+    return await this.request(path, signal ? AbortSignal.any([signal, AbortSignal.timeout(this.timeout_ms)]) : AbortSignal.timeout(this.timeout_ms), body)
   }
 
   /** name为MCP工具名，args为业务参数，signal可取消插件调用；返回结构化结果，失败抛错。 */

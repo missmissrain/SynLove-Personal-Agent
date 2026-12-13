@@ -240,12 +240,16 @@ class ChannelConnections:
             qq = "unconfigured"
         elif configured.get("qq") and not self.alive(pid):
             qq = "offline"
-        elif configured.get("qq") and "qq" in evidence:
-            stamp, row = evidence["qq"]
-            if (qq_lease.get("started_at") or 0) / 1000 <= stamp <= now:
-                message = str((row.get("data") or {}).get("message", ""))
-                qq = "connected" if message == "gateway READY" or any(
-                    word in message for word in ("心跳已确认", "已连接")) else "reconnecting"
+        elif configured.get("qq") and "qqHealth" in evidence:
+            stamp = evidence["qqHealth"][0]
+            if (qq_lease.get("started_at") or 0) / 1000 <= stamp <= now and health.get("pid") == pid:
+                try:
+                    fresh = now * 1000 <= float(health.get("expires_at") or 0)
+                except (ValueError, TypeError):
+                    fresh = False
+                phase = health.get("phase")
+                qq = ("connected" if fresh and phase in ("ready", "healthy")
+                      else "offline" if not fresh or phase == "stopped" else "reconnecting")
         last_poll = evidence.get("weixin", (0, None))[0]
         last_network = evidence.get("weixinNetwork", (0, None))[0]
         stalled = last_poll if last_poll and now - last_poll > 300 and now - last_network >= 900 else None

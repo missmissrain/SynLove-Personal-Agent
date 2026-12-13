@@ -11,7 +11,7 @@
  * @module dsh-webhook-weixin/connector
  */
 import type { Context } from '@deepseek-ai/cordis';
-import type { IlinkClientOptions } from '../api/ilinkTypes.ts';
+import type { IlinkClientOptions } from '../../../../../../../kernel/channels/WeixinProtocol.ts';
 /** 连接器配置。 */
 export interface WeixinConnectorOptions extends IlinkClientOptions {
     /** SQLite 状态库路径；默认落在状态文件同目录。 */
@@ -58,7 +58,6 @@ export declare class WeixinConnector {
     private readonly controller;
     private readonly stream_disposers;
     private readonly stream_agents;
-    private readonly observation_disposers;
     /** 每个 Stream 的工具调用计数（用于"每 N 次工具调用推一次摘要"）。 */
     private readonly tool_calls_seen;
     /**
@@ -97,15 +96,13 @@ export declare class WeixinConnector {
     private readonly aggregators;
     private running;
     private stopped;
+    private disposed;
     /** 本机调试注入口（仅当设置 DSH_WEIXIN_INJECT_PORT 时启用）。 */
     private inject_server;
-    private voice_bridge;
     /** 长期记忆（时间线）；DSH_TIMELINE_ENABLED=0 可整体关闭。 */
     private readonly timeline;
     /** 知识图谱（社交网络）：人物 + "谁称呼谁为什么"的有向边。 */
     private readonly graph;
-    /** 主人画像摘要：图谱更新或上下文压缩后刷新，注入系统提示。 */
-    private readonly profile_context;
     /** 会话工作目录（会话落盘路径由它推导，必须与 HarnessSessionHost 一致）。 */
     private readonly workspace_path;
     /** 通知开关：codex / opencode 的完成汇报是否推送。 */
@@ -128,6 +125,7 @@ export declare class WeixinConnector {
     private readonly gemma;
     /** 组装全部组件；构造期不做 IO 失败判定。 */
     /** 宿主 ctx（故障转移要经它取 sessionController）。 */
+    private channel_dispose;
     private readonly ctx;
     constructor(ctx: Context, options: WeixinConnectorOptions);
     /** 入队通知；远程状态模式等待 outbox 与 token 的异步提交。 */
@@ -242,8 +240,6 @@ export declare class WeixinConnector {
     private ensure_gemma_running;
     /** 轮询主循环：批次完成后才提交 cursor；错误按类别处理。 */
     private poll_loop;
-    /** 写认证失效标记，供启动器提示扫码。 */
-    private write_auth_marker;
     /** 桥接 assistant-stream：聚合成正文、按 turn 绑定上下文、驱动进度/心跳。 */
     private bind_agent_stream;
     /**
@@ -351,7 +347,7 @@ export declare class WeixinConnector {
      * 不再依赖工具调用次数——否则"只调一次工具"的任务全程无进度。
      */
     private maybe_push_progress;
-    /** 停止：幂等；释放监听、租约与 Agent。 */
+    /** 无参数；幂等释放本适配器监听及租约，共享Agent由Core唯一宿主释放。 */
     stop(): Promise<void>;
 }
 /**

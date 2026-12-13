@@ -72,7 +72,7 @@ class ProductionMigration:
         for item in self.home.iterdir():
             if item.is_file() and (item.suffix == ".db" or item.name in {".credentials.yaml", "shared-session.txt"}):
                 self.copy_file(item, self.backup / "home" / item.name)
-        for rel in ["packages/webhook/webhook-weixin", "packages/webhook/webhook-qq"]:
+        for rel in ["packages/webhook/webhook-weixin", "packages/webhook/webhook-qq", "packages/core/synlove-core"]:
             self.copy_data(self.root / "backend" / rel, self.backup / "backend" / rel, True)
         (self.backup / "版本记录.json").write_text(json.dumps({
             "version": "1.5", "time": self.report["time"], "scope": "代码配置和业务数据，不含依赖和模型",

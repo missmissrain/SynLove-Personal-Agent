@@ -33,7 +33,7 @@ class ChannelTraceTests(unittest.TestCase):
         self.config_path.write_text(json.dumps(catalog), encoding="utf-8")
         self.patch = patch.dict(os.environ, {"SYNLOVE_MODEL_CONFIG_DIR": str(cfg),
                                           "SYNLOVE_SERVICE_CONFIG": str(self.config_path),
-                                          "DSH_WEIXIN_PROBE_LOG": str(self.root / "runtime/weixin-probe.log")})
+                                          "DSH_WEIXIN_PROBE_LOG": str(self.root / "runtime/core-not-channels.log")})
         self.patch.start()
         self.gateway = GatewayService(self.root, port=0).start()
         deadline = time.monotonic() + 3
@@ -55,14 +55,15 @@ class ChannelTraceTests(unittest.TestCase):
     def test_trace_uses_channel_http_and_redacts_data(self):
         """无参数；验证最新投递、显式 ID、参数保护和敏感数据不会外泄。"""
         runtime = self.root / "runtime"
-        runtime.mkdir()
+        runtime.mkdir(parents=True, exist_ok=True)
         rows = [{"at": "2026-12-11T08:00:00Z", "scope": "state", "event": "delivery.received",
                  "data": {"delivery_id": "item-1", "token": "secret-token"}},
                 {"at": "2026-12-11T08:00:01Z", "scope": "inbound", "event": "message.inject",
                  "data": {"delivery_id": "item-1", "status": "ok", "secret": "private-text"}},
                 {"at": "2026-12-11T08:01:00Z", "scope": "state", "event": "delivery.received",
                  "data": {"delivery_id": "item-2"}}]
-        (runtime / "weixin-probe.log").write_text(
+        (runtime / "channels").mkdir(exist_ok=True)
+        (runtime / "channels/probes.jsonl").write_text(
             "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
         view = io.StringIO()
         with redirect_stdout(view):
@@ -79,6 +80,28 @@ class ChannelTraceTests(unittest.TestCase):
                          accept_errors=True)[0], 400)
         self.assertEqual(http.request_response("GET", "/v1/probes/trace",
                          headers={"Origin": "https://other.test"}, accept_errors=True)[0], 403)
+
+    def test_probe_ingress_owns_file_and_rejects_partial_bad_batch(self):
+        """真实HTTP提交只写Channels私有日志；拒绝跨源、脱敏凭据且整批校验后才落盘。"""
+        http = JsonHttpClient(self.base)
+        row = {"at": "2026-12-13T08:00:00Z", "scope": "inbound", "event": "agent.error",
+               "data": {"message": "failed Bearer private-fixture", "token": "never-save"}}
+        status, _ = http.request_response("POST", "/v1/probes/events",
+            json.dumps({"events": [row]}).encode(), headers={"Origin": "https://example.test"}, accept_errors=True)
+        self.assertEqual(status, 403)
+        reply = http.request_json("POST", "/v1/probes/events", {"events": [row]})
+        self.assertEqual(reply["accepted"], 1)
+        path = self.gateway.probes.path
+        self.assertEqual(path, self.root / "runtime/channels/probes.jsonl")
+        text = path.read_text(encoding="utf-8")
+        self.assertNotIn("private-fixture", text)
+        self.assertNotIn("never-save", text)
+        before = path.read_bytes()
+        status, _ = http.request_response("POST", "/v1/probes/events",
+            json.dumps({"events": [row, {"scope": "bad"}]}).encode(), accept_errors=True)
+        self.assertEqual(status, 400)
+        self.assertEqual(path.read_bytes(), before)
+
 
 
 if __name__ == "__main__":

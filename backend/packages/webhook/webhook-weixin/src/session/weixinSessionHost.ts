@@ -64,7 +64,10 @@ export interface HarnessSessionHostOptions {
 
 /** 唯一的 Agent 所有权实现。 */
 export class HarnessSessionHost implements WeixinSessionHost {
+  private static readonly instances = new WeakMap<object, HarnessSessionHost>()
   readonly tasks: TaskRuntime | undefined
+  /** Core注入通用工具及画像挂载器；平台适配器不能覆盖。 */
+  agent_setup: ((agent: Agent) => void) | undefined
   private readonly handles = new Map<string, { dispose(): Promise<void>; agent: Agent }>()
   private disposed = false
   private composition: Composition | undefined
@@ -72,6 +75,19 @@ export class HarnessSessionHost implements WeixinSessionHost {
   /** 绑定 Cordis 上下文与组合参数。 */
   constructor(private readonly ctx: Context, private readonly options: HarnessSessionHostOptions) {
     this.tasks = TaskRuntime.for_host(ctx, options)
+  }
+
+  /** ctx为Core根作用域，options为模型及预设元数据；各通道复用同一会话所有者，随Core统一释放。 */
+  static for_context(ctx: Context, options: HarnessSessionHostOptions): HarnessSessionHost {
+    const root = (ctx as unknown as { root?: Context }).root ?? ctx
+    let host = this.instances.get(root)
+    if (!host) {
+      host = new HarnessSessionHost(root, options)
+      this.instances.set(root, host)
+      const current = host
+      root.effect(() => async () => { await current.dispose_agents(); this.instances.delete(root) })
+    }
+    return host
   }
 
   /**
@@ -118,7 +134,9 @@ export class HarnessSessionHost implements WeixinSessionHost {
 
   /** 查找在线 Agent。 */
   get_agent(session_id: SessionId): Agent | undefined {
-    return this.ctx.agents.get(session_id)
+    const agent = this.ctx.agents.get(session_id)
+    if (agent) this.agent_setup?.(agent)
+    return agent
   }
 
   /** 创建 Agent；Session 已存在时自动恢复。 */
@@ -137,7 +155,7 @@ export class HarnessSessionHost implements WeixinSessionHost {
         ...this.agent_options() === undefined ? {} : { agentOptions: this.agent_options()! },
         ...composition.setup === undefined ? {} : { setup: composition.setup },
       })
-      try { await this.tasks?.attach_presenter(handle.agent, this.options) }
+      try { this.agent_setup?.(handle.agent); await this.tasks?.attach_presenter(handle.agent, this.options) }
       catch (error) { await handle.dispose(); throw error }
       this.handles.set(String(handle.agent.id), handle)
       probe('lifecycle', 'agent.created', { session_id: String(handle.agent.id) })
@@ -168,7 +186,7 @@ export class HarnessSessionHost implements WeixinSessionHost {
       probe('lifecycle', 'agent.resume_missing_create', { session_id: String(session_id) })
       return this.create_agent(session_id)
     }
-    try { await this.tasks?.attach_presenter(handle.agent, this.options) }
+    try { this.agent_setup?.(handle.agent); await this.tasks?.attach_presenter(handle.agent, this.options) }
     catch (error) { await handle.dispose(); throw error }
     this.handles.set(String(handle.agent.id), handle)
     probe('lifecycle', 'agent.resumed', { session_id: String(handle.agent.id) })

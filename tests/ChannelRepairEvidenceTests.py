@@ -31,7 +31,7 @@ class ChannelRepairEvidenceTests(unittest.TestCase):
         self.config_path.write_text(json.dumps(catalog), encoding="utf-8")
         self.patch = patch.dict(os.environ, {"SYNLOVE_MODEL_CONFIG_DIR": str(cfg),
                                           "SYNLOVE_SERVICE_CONFIG": str(self.config_path),
-                                          "DSH_WEIXIN_PROBE_LOG": str(self.root / "runtime/weixin-probe.log")})
+                                          "DSH_WEIXIN_PROBE_LOG": str(self.root / "runtime/core-not-channels.log")})
         self.patch.start()
         self.gateway = GatewayService(self.root, port=0).start()
         deadline = time.monotonic() + 3
@@ -53,10 +53,11 @@ class ChannelRepairEvidenceTests(unittest.TestCase):
     def test_supervisor_uses_redacted_channel_evidence(self):
         """无参数；验证错误证据到达自修入口，凭据不泄漏且跨源拒绝。"""
         runtime = self.root / "runtime"
-        runtime.mkdir()
+        runtime.mkdir(parents=True, exist_ok=True)
         row = {"at": "2026-12-11T08:00:00Z", "scope": "inbound", "event": "agent.error",
                "data": {"message": "failed to mount token=fixture-secret"}}
-        (runtime / "weixin-probe.log").write_text(json.dumps(row) + "\n", encoding="utf-8")
+        (runtime / "channels").mkdir(exist_ok=True)
+        (runtime / "channels/probes.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
         (runtime / "link-supervisor.log").write_text("local recovery failed\n", encoding="utf-8")
         report = linkSupervisor(self.root)._evidence()
         self.assertIn("agent.error", report)

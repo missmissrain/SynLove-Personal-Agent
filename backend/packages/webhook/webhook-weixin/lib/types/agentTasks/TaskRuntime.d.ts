@@ -40,7 +40,7 @@ export declare class TaskRuntime {
     /** kind 为事件名，data 仅包含任务元数据，不输出用户正文、地址或凭据。 */
     log_event(kind: string, data: any): void;
     /** channel 为真实通道，handler 由该通道装配，模型不能设置。 */
-    register_channel(channel: string, handler: any): void;
+    register_channel(channel: string, handler: any): () => void;
     /** options 为部署模型路由，workspace 为部署目录；无模型调用地验证真实执行预设并清理探针会话。 */
     check_worker(options: any, workspace: string): Promise<number>;
     /** 无参数；返回主人格获准的任务管理与只读记忆工具名，不包含控制和记忆写入。 */

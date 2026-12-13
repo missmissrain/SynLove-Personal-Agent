@@ -7,11 +7,11 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { QqTokenProvider } from '../backend/packages/webhook/webhook-qq/lib/types/token.js'
-import { send_qq_text, send_qq_media } from '../backend/packages/webhook/webhook-qq/lib/types/send.js'
+import { QqTokenProvider } from '../channels/connectors/qq/QqTokenProvider.ts'
+import { QqSender } from '../channels/connectors/qq/QqSender.ts'
 
 test('QQ 令牌并发只请求一次，中文分段与媒体完整投递，跳转不泄露凭据', async () => {
   const requests = []
@@ -39,14 +39,14 @@ test('QQ 令牌并发只请求一次，中文分段与媒体完整投递，跳�
     assert.deepEqual(await Promise.all([token.get(), token.get(), token.get()]), Array(3).fill('fixture-access-token'))
     assert.equal(requests.length, 1)
     const target = { userOpenid: '用户/a?' }
-    assert.equal((await send_qq_text(token, target, '欣'.repeat(1201), 'inbound-id', base)).ok, true)
+    assert.equal((await QqSender.send_text(token, target, '欣'.repeat(1201), 'inbound-id', base)).ok, true)
     assert.deepEqual(requests.slice(1).map(item => item.body.content.length), [1200, 1])
     assert.deepEqual(requests.slice(1).map(item => item.body.msg_seq), [1, 2])
     assert.ok(requests[1].path.includes(encodeURIComponent(target.userOpenid)))
     assert.equal(requests[1].auth, 'QQBot fixture-access-token')
     const file = join(root, 'fixture.wav')
     await writeFile(file, Buffer.from('fixture-media-bytes'))
-    assert.equal((await send_qq_media(token, target, file, 'inbound-id', base)).ok, true)
+    assert.equal((await QqSender.send_media(token, target, await readFile(file), 'fixture.wav', 'inbound-id', base)).ok, true)
     assert.equal(requests[3].body.file_data, Buffer.from('fixture-media-bytes').toString('base64'))
     assert.deepEqual(requests[4].body.media, { file_info: 'fixture-media' })
     const denied = new QqTokenProvider({ appId: 'fixture', clientSecret: 'fixture', baseUrl: base + '/redirect' })

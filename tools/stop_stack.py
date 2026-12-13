@@ -3,9 +3,9 @@
 用途：`switch_model.py`、控制台和人工维护都用它，避免"停服务"的逻辑散落在多份脚本里
 （历史上就散过：一个放在系统临时目录的脚本被外部依赖着）。
 
-注意：停之前会先写"暂停自动重启"标记（`runtime/guardian.pause`），
+注意：停之前先请求Facts保存"暂停自动重启"标记（`runtime/guardian.pause`），
 否则控制台的后端守护会把刚停掉的服务**立刻重新拉起来**（表现为"怎么停都停不掉"）。
-要恢复自动重启：控制台「后端守护」卡片点"恢复自动重启"，或删掉那个标记文件。
+要恢复自动重启：控制台「后端守护」卡片点"恢复自动重启"，必须通过 Facts 的恢复接口完成。
 
 用法：
     python tools/stop_stack.py                # 停止（并写"暂停守护"标记）
@@ -25,10 +25,10 @@ from pathlib import Path
 # 判定"这是 harness 进程"的命令行特征（与 start_stack/控制台保持一致）
 HARNESS_PATTERN = re.compile(r"apps[/\\]cli[/\\]lib[/\\]bin\.js|startHarnessBackend", re.I)
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-PAUSE_MARKER = PROJECT_ROOT / "runtime" / "guardian.pause"
 # tools/ 作为脚本目录时根目录不在 sys.path，显式补上才能复用统一的静默启动工具。
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from facts.FactsClient import FactsClient
 from kernel.process.ProcessManager import ProcessManager  # noqa: E402
 from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from kernel.transport.HttpJson import split_url  # noqa: E402
@@ -52,17 +52,9 @@ def backend_ports() -> tuple[int, int]:
     return int(web), int(inject)
 
 
-def write_pause_marker(reason: str, hours: float = 24.0) -> Path:
-    """写"暂停自动重启"标记，让控制台的守护不要把我刚停掉的服务拉回来。"""
-    PAUSE_MARKER.parent.mkdir(parents=True, exist_ok=True)
-    now_ms = int(time.time() * 1000)
-    PAUSE_MARKER.write_text(
-        json.dumps({"reason": reason, "until": now_ms + int(hours * 3_600_000), "at": now_ms},
-                   ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    return PAUSE_MARKER
-
+def write_pause_marker(reason: str, hours: float = 24.0) -> dict:
+    """reason/hours为运维暂停原因和小时数；请求Facts持久化，失败不继续停栈。"""
+    return FactsClient(root=PROJECT_ROOT).pause_stack(reason, minutes=hours * 60)
 
 
 def list_processes() -> list[dict]:
@@ -170,8 +162,6 @@ def main() -> int:
     no_pause = args.no_pause
     if no_pause:
         print("guardian_pause=skipped(--no-pause)")
-        if PAUSE_MARKER.exists():
-            PAUSE_MARKER.unlink()
     else:
         marker = write_pause_marker("命令行执行了 tools/stop_stack.py（停止后端）",
                                     hours=args.pause_seconds / 3600)
