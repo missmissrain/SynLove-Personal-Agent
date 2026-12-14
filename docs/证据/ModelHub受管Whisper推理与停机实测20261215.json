@@ -1,0 +1,59 @@
+{
+  "branch": "update-20261130",
+  "source": "c8bb8d9",
+  "modelsSource": "f71bfad",
+  "scope": "本机隔离 ModelHub 管理真实 Faster Whisper small CPU，并使用预录 WAV 执行实际转写。",
+  "fixtureCorrection": "首轮隔离模型目录缺少 gpuRuntime，受管启动提前退出。复测保留模型子目录结构并复制该依赖。",
+  "verified": "实际转写后健康端点报告权重已驻留，ModelHub 的关闭回执列出受管模型，模型进程结束且 ModelHub 退出码为 0。",
+  "remaining": "转写执行中发起停机和其他模型类型仍待验。",
+  "runs": [
+    {
+      "exitCode": 1,
+      "errorCode": "FIXTURE_GPU_RUNTIME_MISSING",
+      "rawLogs": {
+        "driver": [
+          "{\"case\": \"managed-launch\", \"target\": \"ModelHub\", \"input\": {\"model\": \"whisper-acceptance\"}, \"receipt\": {\"errorCode\": \"HTTPError\", \"message\": \"HTTP Error 409: Conflict\"}, \"ms\": 6188, \"cpuMs\": 0, \"rssBytes\": 27807744}",
+          "Traceback (most recent call last):",
+          "  File \"<开发仓>\\runtime\\ModelShutdownAcceptance.py\", line 84, in <module>",
+          "    ModelShutdownAcceptance().run(Path(sys.argv[1]).resolve())",
+          "  File \"<开发仓>\\runtime\\ModelShutdownAcceptance.py\", line 52, in run",
+          "    assert load[\"ok\"]",
+          "KeyError: 'ok'"
+        ],
+        "hub": [
+          "[2026-12-15 06:34:37] ModelHub 就绪：127.0.0.1:9216"
+        ],
+        "whisper": [
+          "Traceback (most recent call last):",
+          "  File \"<开发仓>\\runtime\\ModelShutdown-54b38fa7-84ff-42e2-94b5-de9db9fe2642\\Whisper\\whisperService.py\", line 249, in <module>",
+          "    main(sys.argv[1:])",
+          "  File \"<开发仓>\\runtime\\ModelShutdown-54b38fa7-84ff-42e2-94b5-de9db9fe2642\\Whisper\\whisperService.py\", line 235, in main",
+          "    from gpuRuntime.GpuCoordinator import GpuCoordinator",
+          "ModuleNotFoundError: No module named 'gpuRuntime'"
+        ]
+      }
+    },
+    {
+      "exitCode": 0,
+      "errorCode": null,
+      "rawLogs": {
+        "driver": [
+          "{\"case\": \"managed-launch\", \"target\": \"ModelHub\", \"input\": {\"model\": \"whisper-acceptance\"}, \"receipt\": {\"ok\": true, \"model\": \"whisper-acceptance\", \"loaded\": false, \"mode\": \"lazy\", \"message\": \"该后端保持 API 常驻并按首个业务请求载入权重，ModelHub 不伪造一次推理请求。\"}, \"ms\": 4657, \"cpuMs\": 0, \"rssBytes\": 27664384}",
+          "{\"case\": \"real-inference\", \"target\": \"Whisper CPU\", \"input\": {\"wavSha256\": \"aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90\"}, \"receipt\": {\"ok\": true, \"text\": \"今天的天氣很好\", \"segments\": [{\"start\": 0.0, \"end\": 2.0, \"text\": \"今天的天氣很好\"}], \"device\": \"cpu\", \"model\": \"<用户目录>/.cache\\\\huggingface\\\\hub\\\\models--Systran--faster-whisper-small\\\\snapshots\\\\536b0662742c02347bc0e980a01041f333bce120\", \"language\": \"zh\"}, \"ms\": 2860, \"cpuMs\": 0, \"rssBytes\": 27967488}",
+          "{\"case\": \"model-resident\", \"target\": \"Whisper CPU\", \"input\": {\"GET\": \"http://127.0.0.1:6748/health\"}, \"receipt\": {\"health\": {\"ok\": true, \"service\": \"asr\", \"protocol\": 1, \"loaded\": true, \"device\": \"cpu\", \"model\": \"<本机 Whisper small 权重>\", \"busy\": false, \"idleSeconds\": 0.03, \"keepAliveSeconds\": 600.0}, \"pid\": 33996, \"rssBytes\": 373100544, \"cpuSeconds\": 8.09375}, \"ms\": 31, \"cpuMs\": 0, \"rssBytes\": 27971584}",
+          "{\"case\": \"managed-shutdown\", \"target\": \"ModelHub\", \"input\": {\"POST\": \"http://127.0.0.1:6747/shutdown\"}, \"receipt\": {\"ok\": true, \"service\": \"modelhub\", \"stoppedModels\": [\"whisper-acceptance\"], \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}, \"ms\": 31, \"cpuMs\": 0, \"rssBytes\": 27971584}",
+          "{\"passed\": true, \"hubExitCode\": 0, \"managedPidReleased\": 33996, \"portsReleased\": [6748, 6747]}"
+        ],
+        "hub": [
+          "[2026-12-15 06:35:05] ModelHub 就绪：127.0.0.1:6747"
+        ],
+        "whisper": [
+          "[2026-12-15 06:35:10] whisper 服务启动：端口 6748 模型 <用户目录>/.cache\\huggingface\\hub\\models--Systran--faster-whisper-small\\snapshots\\536b0662742c02347bc0e980a01041f333bce120 device=cpu 统一串行，保温600.0s后软卸载",
+          "[2026-12-15 06:35:11] 加载 faster-whisper 模型 <用户目录>/.cache\\huggingface\\hub\\models--Systran--faster-whisper-small\\snapshots\\536b0662742c02347bc0e980a01041f333bce120（device=cpu）…",
+          "[2026-12-15 06:35:12] 模型就绪，用时 0.9s",
+          "[2026-12-15 06:35:13] 转写完成：other.wav 用时 1.4s 字数 7 语言 zh"
+        ]
+      }
+    }
+  ]
+}
