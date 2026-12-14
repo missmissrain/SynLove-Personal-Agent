@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "uncovered": 90,
-    "partial": 92,
+    "uncovered": 89,
+    "partial": 93,
     "failed": 4,
     "passed": 33,
     "skipped": 1
@@ -976,9 +976,11 @@
       "section": "K. 跨服务真实闭环",
       "subsection": "",
       "item": "任一服务重启、Facts 停机、Hub 断线、终端断线后，任务状态和幂等行为可解释恢复。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Hub进程中断与终端自动重连实测20261215.json"
+      ],
+      "note": " 隔离 Hub 进程中断后，终端无须重启即可重新登记，恢复探测约 1 秒。活动任务语义与 VPS 待验。"
     },
     {
       "id": "L-01",
