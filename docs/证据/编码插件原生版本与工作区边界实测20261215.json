@@ -1,0 +1,275 @@
+{
+  "source": "890f396",
+  "target": "本机隔离 Plugins 进程与 Windows 原生 CLI",
+  "scope": "执行两种 CLI 的版本查询，验证实际编码插件健康和 MCP 未登记工作区拦截、缺失任务查询，以及 OpenCode 空会话列表、统计和不存在会话消息。",
+  "setupFailure": "首轮隔离快照遗漏 facts 依赖，补齐后缺失任务状态返回预期错误。",
+  "remaining": "允许工作区内的模型任务、续跑、取消、非空会话和受管设备派发仍待验。",
+  "requests": [
+    {
+      "case": "version",
+      "engine": "codex.exe",
+      "code": 0,
+      "output": "codex-cli 0.174.0"
+    },
+    {
+      "case": "version",
+      "engine": "opencode.exe",
+      "code": 0,
+      "output": "1.19.5"
+    },
+    {
+      "case": "coding-health",
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "plugins",
+        "plugin": "coding"
+      }
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "run",
+        "workspace": "unregistered",
+        "prompt": "Reply OK"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "必须指定已配置的服务端工作区别名"
+            }
+          ]
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "status",
+        "jobId": "11111111111111111111111111111111"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "任务不存在：11111111111111111111111111111111"
+            }
+          ]
+        }
+      },
+      "ms": 93,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "22222222222222222222222222222222"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "任务回执文件不存在（原始异常含隔离路径，见本机日志）。"
+            }
+          ]
+        }
+      },
+      "ms": 94,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "opencode",
+      "input": {
+        "action": "run",
+        "workspace": "unregistered",
+        "prompt": "Reply OK"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "必须指定已配置的服务端工作区别名"
+            }
+          ]
+        }
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "opencode",
+      "input": {
+        "action": "status",
+        "jobId": "11111111111111111111111111111111"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "任务不存在：11111111111111111111111111111111"
+            }
+          ]
+        }
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "opencode",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "22222222222222222222222222222222"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "任务回执文件不存在（原始异常含隔离路径，见本机日志）。"
+            }
+          ]
+        }
+      },
+      "ms": 62,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "opencode",
+      "input": {
+        "action": "list_sessions",
+        "workspace": "fixture"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": ""
+            }
+          ],
+          "structuredContent": {
+            "ok": true,
+            "text": ""
+          },
+          "isError": false
+        }
+      },
+      "ms": 1141,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "opencode",
+      "input": {
+        "action": "stats",
+        "workspace": "fixture"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "┌────────────────────────────────────────────────────────┐\n│                       OVERVIEW                         │\n├────────────────────────────────────────────────────────┤\n│Sessions                                              0 │\n│Messages                                              0 │\n│Days                                                  0 │\n└────────────────────────────────────────────────────────┘\n\n┌────────────────────────────────────────────────────────┐\n│                    COST & TOKENS                       │\n├────────────────────────────────────────────────────────┤\n│Total Cost                                        $0.00 │\n│Avg Cost/Day                                      $0.00 │\n│Avg Tokens/Session                                    0 │\n│Median Tokens/Session                                 0 │\n│Input                                                 0 │\n│Output                                                0 │\n│Cache Read                                            0 │\n│Cache Write                                           0 │\n└────────────────────────────────────────────────────────┘\n\n\n\n"
+            }
+          ],
+          "structuredContent": {
+            "ok": true,
+            "text": "┌────────────────────────────────────────────────────────┐\n│                       OVERVIEW                         │\n├────────────────────────────────────────────────────────┤\n│Sessions                                              0 │\n│Messages                                              0 │\n│Days                                                  0 │\n└────────────────────────────────────────────────────────┘\n\n┌────────────────────────────────────────────────────────┐\n│                    COST & TOKENS                       │\n├────────────────────────────────────────────────────────┤\n│Total Cost                                        $0.00 │\n│Avg Cost/Day                                      $0.00 │\n│Avg Tokens/Session                                    0 │\n│Median Tokens/Session                                 0 │\n│Input                                                 0 │\n│Output                                                0 │\n│Cache Read                                            0 │\n│Cache Write                                           0 │\n└────────────────────────────────────────────────────────┘\n\n\n\n"
+          },
+          "isError": false
+        }
+      },
+      "ms": 797,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "opencode",
+      "input": {
+        "action": "messages",
+        "sessionId": "absent-fixture"
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ok\": true, \"text\": \"\", \"result\": null}"
+            }
+          ],
+          "structuredContent": {
+            "ok": true,
+            "text": "",
+            "result": null
+          },
+          "isError": false
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "cleanup",
+      "stopped": true
+    }
+  ],
+  "logs": [
+    {
+      "path": "runtime/CodingAcceptance20261215.log",
+      "sha256": "caea26a80ece461cec87eb7c66fd65b2457dec8d0ac65647ea63eeb8a8787fdc"
+    },
+    {
+      "path": "runtime/CodingAcceptanceRetry20261215.log",
+      "sha256": "1846358bd68ce3ab572dbca1fa08379cd5db59ca2edbabdc4a91ce2ff23cc851"
+    }
+  ]
+}

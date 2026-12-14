@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 158,
-    "partial": 50,
+    "uncovered": 151,
+    "partial": 57,
     "failed": 4,
     "passed": 8,
     "skipped": 1
@@ -351,9 +351,11 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "coding：Codex/OpenCode 版本、会话、续跑、交互任务、状态、取消、重启未知态和工作区边界。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
     },
     {
       "id": "D-07",
@@ -1004,9 +1006,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(run)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
     },
     {
       "id": "N1-02",
@@ -1034,9 +1038,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(status)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
     },
     {
       "id": "N1-05",
@@ -1094,9 +1100,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(interactive_start)`、`interactive_status`、`interactive_cancel`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
     },
     {
       "id": "N1-11",
@@ -1104,9 +1112,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_opencode.opencode(run/resume/start/status/cancel)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
     },
     {
       "id": "N1-12",
@@ -1114,9 +1124,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_opencode.opencode(list_sessions/stats/export/recent_completed/sessions/messages)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
     },
     {
       "id": "N1-13",
@@ -1124,9 +1136,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_opencode.opencode(interactive_start/interactive_status/interactive_cancel)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
     },
     {
       "id": "N1-14",
