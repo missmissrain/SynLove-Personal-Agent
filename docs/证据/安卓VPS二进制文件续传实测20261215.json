@@ -1,0 +1,133 @@
+{
+  "source": "7b95969",
+  "branch": "update-20261130",
+  "path": "server to VPS to Android binary stream",
+  "device": "sonyXperia5III",
+  "log": "runtime/PhoneVpsBinary20261215-Rerun.log",
+  "failedInvocationLog": "runtime/PhoneVpsBinary20261215.log",
+  "logSha256": "87921eef2b6698cf72388386ff53cde74d87347ab9a43756107f1bc3a5864119",
+  "receipts": [
+    {
+      "device": "sonyXperia5III",
+      "input": {
+        "action": "begin",
+        "path": "/data/user/0/com.synlove.androidterminal/cache/Acceptance-5e9c32236c32408784b34dc52eae6eb6.bin",
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "e7bf42a35bed4771a5fe9ec0ca2ddf98",
+        "staged": 0,
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6"
+      },
+      "ms": 157,
+      "cpuMs": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "device": "sonyXperia5III",
+      "input": {
+        "action": "write",
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6",
+        "offset": 0
+      },
+      "inputBytes": 32768,
+      "receipt": {
+        "bytes": 32768,
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "4d5d43de9f87404bbf52a17864d38b70"
+      },
+      "ms": 203,
+      "cpuMs": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "device": "sonyXperia5III",
+      "input": {
+        "action": "begin",
+        "path": "/data/user/0/com.synlove.androidterminal/cache/Acceptance-5e9c32236c32408784b34dc52eae6eb6.bin",
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "1a560a8c007e44ac96d0ccfee2d66eec",
+        "staged": 32768,
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6"
+      },
+      "ms": 125,
+      "cpuMs": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "device": "sonyXperia5III",
+      "input": {
+        "action": "write",
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6",
+        "offset": 32768
+      },
+      "inputBytes": 32768,
+      "receipt": {
+        "bytes": 32768,
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "466423eb9b4544bf9328913cc9c4f618"
+      },
+      "ms": 219,
+      "cpuMs": 16,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "device": "sonyXperia5III",
+      "input": {
+        "action": "read",
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6",
+        "size": 65536
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "bytes": 65536,
+        "dataBytes": 65536,
+        "dataSha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2",
+        "eof": true,
+        "ok": true,
+        "requestId": "0fe76b39ae854aca9d3d930f0c9e2468",
+        "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+      },
+      "ms": 296,
+      "cpuMs": 0,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+    },
+    {
+      "device": "sonyXperia5III",
+      "input": {
+        "action": "abort",
+        "uploadId": "5e9c32236c32408784b34dc52eae6eb6"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "393a12d7296647cca7e71311c3376133"
+      },
+      "ms": 141,
+      "cpuMs": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "remaining": [
+    "commit and final file download",
+    "large files",
+    "concurrent directions",
+    "phone and VPS resource samples"
+  ]
+}
