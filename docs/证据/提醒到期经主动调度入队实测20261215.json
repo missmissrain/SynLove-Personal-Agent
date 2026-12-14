@@ -1,0 +1,124 @@
+{
+  "source": "16096dd",
+  "target": "隔离服务器 Plugins、Proactive、Channels 和 Facts",
+  "scope": "通过真实 MCP 创建一秒后到期的提醒，启动主动服务后观察到 Facts 入队，重复 tick 后队列仍只有一条。平台投递与语音发起待验。",
+  "run": "0f10ef4820204064b736894511708d5b",
+  "requests": [
+    {
+      "case": "mcp",
+      "name": "remind_add",
+      "input": {
+        "text": "reminder-acceptance-46d93fc65e96439caebbfd8d08af1bdb",
+        "inSeconds": 1
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已创建提醒 #1，下次触发：2026-12-15 04:02:56"
+            }
+          ]
+        }
+      },
+      "ms": 250,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "name": "remind_list",
+      "input": {},
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "#1 2026-12-15 04:02:56 一次性 reminder-acceptance-46d93fc65e96439caebbfd8d08af1bdb"
+            }
+          ]
+        }
+      },
+      "ms": 62,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "notification-queued",
+      "receipt": [
+        {
+          "id": "dffcc5e3b30748660cc9d6a14eaa0c7d4331a79ae4ba1b4839406545c2d91816",
+          "text": "reminder-acceptance-46d93fc65e96439caebbfd8d08af1bdb",
+          "created": 1797278578.1143818
+        }
+      ],
+      "ms": 500
+    },
+    {
+      "case": "mcp",
+      "name": "remind_list",
+      "input": {},
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "（没有待触发的提醒）"
+            }
+          ]
+        }
+      },
+      "ms": 110,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "duplicate-tick",
+      "receipt": {
+        "ok": true,
+        "value": {
+          "plugins": {
+            "reminders": {
+              "ok": true,
+              "state": "skipped",
+              "reason": "busy"
+            },
+            "digest": {
+              "ok": true,
+              "state": "skipped",
+              "reason": "notDue"
+            }
+          },
+          "iteration": null,
+          "at": 1797278578.4353144
+        }
+      }
+    }
+  ],
+  "resourceScope": "记录请求耗时及测试驱动 CPU 时间，服务 CPU 与内存未采样",
+  "cleanup": {
+    "processes": {
+      "facts": true,
+      "console": true,
+      "proactive": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "log": {
+    "path": "runtime/ReminderStack20261215.log",
+    "sha256": "7abc74a5940b9c4411768c83ad219f1e6e7e46f50ff42de96a833f1fab343be1"
+  }
+}

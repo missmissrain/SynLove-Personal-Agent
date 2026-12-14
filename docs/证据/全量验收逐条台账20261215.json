@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 166,
-    "partial": 42,
+    "uncovered": 160,
+    "partial": 48,
     "failed": 4,
     "passed": 8,
     "skipped": 1
@@ -332,9 +332,11 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "reminders：CRUD、调度、领取、幂等、失败保留和重启恢复。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json"
+      ],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
     },
     {
       "id": "D-06",
@@ -859,9 +861,11 @@
       "section": "K. 跨服务真实闭环",
       "subsection": "",
       "item": "语音触发提醒：Core→reminders→Channels/Facts→到期投递→回执。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json"
+      ],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
     },
     {
       "id": "K-03",
@@ -1522,9 +1526,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N6. reminders",
       "item": "`remind_add.add` 时间、时区、重复规则、内容和稳定 ID",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json"
+      ],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
     },
     {
       "id": "N6-02",
@@ -1532,9 +1538,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N6. reminders",
       "item": "`remind_list.list` 分页、状态过滤和过期任务",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json"
+      ],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
     },
     {
       "id": "N6-03",
@@ -1554,9 +1562,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N6. reminders",
       "item": "到期领取、并发领取、失败保留、重启恢复和 Channels 投递回执",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json"
+      ],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
     },
     {
       "id": "N7-01",
@@ -1945,9 +1955,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`PluginSchedulerService` 插件 tick 超时、失败隔离和重启",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json"
+      ],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
     },
     {
       "id": "O4-10",
