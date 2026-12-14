@@ -1,0 +1,126 @@
+{
+  "agentSource": "a44fa59",
+  "modelSource": "37cb628",
+  "target": "正式 ModelHubGateway、Models 推理 HTTP 和隔离上游",
+  "scope": "两次各只提交一个网关调用。主模型上游响应 503，推理 API 返回 502，网关自动选择备用。第二次调用在冷却期内直接使用备用。上游为协议夹具。",
+  "resourceScope": "同一宿主 CPU 与 RSS",
+  "log": "runtime/ModelAutomaticFailover20261215.log",
+  "sha256": "3ac1fe69f4859462994374528ccec3686fdef22133791dd6345eedcd106e6308",
+  "rows": [
+    {
+      "case": 1,
+      "target": "ModelHubGateway and Models HTTP",
+      "input": {
+        "prompt": "Return fixture confirmation",
+        "text": "Acceptance 1",
+        "max_tokens": 24
+      },
+      "receipt": {
+        "value": "backup accepted",
+        "provider": "backup",
+        "model": "fixture"
+      },
+      "candidateErrors": [
+        {
+          "provider": "primary",
+          "model": "fixture",
+          "errorType": "HTTPError",
+          "httpStatus": 502
+        }
+      ],
+      "upstreamRequests": [
+        {
+          "path": "/primary/v1/responses",
+          "request": {
+            "model": "fixture",
+            "instructions": "Return fixture confirmation",
+            "store": false,
+            "max_output_tokens": 24,
+            "stream": false,
+            "input": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "input_text",
+                    "text": "Acceptance 1"
+                  }
+                ]
+              }
+            ]
+          },
+          "credentialMatches": true
+        },
+        {
+          "path": "/backup/v1/responses",
+          "request": {
+            "model": "fixture",
+            "instructions": "Return fixture confirmation",
+            "store": false,
+            "max_output_tokens": 24,
+            "stream": false,
+            "input": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "input_text",
+                    "text": "Acceptance 1"
+                  }
+                ]
+              }
+            ]
+          },
+          "credentialMatches": true
+        }
+      ],
+      "passed": true,
+      "ms": 47,
+      "cpuMs": 16,
+      "rssBytes": 29130752
+    },
+    {
+      "case": 2,
+      "target": "ModelHubGateway and Models HTTP",
+      "input": {
+        "prompt": "Return fixture confirmation",
+        "text": "Acceptance 2",
+        "max_tokens": 24
+      },
+      "receipt": {
+        "value": "backup accepted",
+        "provider": "backup",
+        "model": "fixture"
+      },
+      "candidateErrors": [],
+      "upstreamRequests": [
+        {
+          "path": "/backup/v1/responses",
+          "request": {
+            "model": "fixture",
+            "instructions": "Return fixture confirmation",
+            "store": false,
+            "max_output_tokens": 24,
+            "stream": false,
+            "input": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "input_text",
+                    "text": "Acceptance 2"
+                  }
+                ]
+              }
+            ]
+          },
+          "credentialMatches": true
+        }
+      ],
+      "passed": true,
+      "ms": 32,
+      "cpuMs": 0,
+      "rssBytes": 29224960
+    }
+  ]
+}
