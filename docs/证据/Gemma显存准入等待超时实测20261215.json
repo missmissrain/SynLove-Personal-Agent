@@ -1,0 +1,331 @@
+{
+  "agentSource": "1924ec7",
+  "modelSource": "37cb628",
+  "scope": "隔离 Gemma 与 ModelHub，真实 NVIDIA 显存读数。设置 7000 MiB 冷加载门槛和 2 秒等待预算。禁用同伴释放，云端兜底未配置。",
+  "resourceScope": "宿主 GPU 与系统内存前后快照，驱动进程 CPU",
+  "remoteRun": "GemmaVramAdmission-195bdbaa7c974179b99e0651a4f82be0",
+  "log": "runtime/GemmaVramAdmission20261215.log",
+  "sha256": "4286bd23ba886eecda62a1fe41a071713067fcbeddb06ae91554b44eae5e08d2",
+  "rows": [
+    {
+      "case": "launch",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "POST",
+        "path": "/v1/gpu/load",
+        "body": {
+          "model": "gemma-acceptance"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "model": "gemma-acceptance",
+        "loaded": false,
+        "mode": "lazy",
+        "message": "该后端保持 API 常驻并按首个业务请求载入权重，ModelHub 不伪造一次推理请求。"
+      },
+      "ms": 6110,
+      "cpuMs": 31
+    },
+    {
+      "case": "gpu-before",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "GET",
+        "path": "/v1/gpu/status",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "modelhub",
+        "protocol": 1,
+        "uptimeSeconds": 6.19,
+        "gpu": {
+          "ok": true,
+          "devices": [
+            {
+              "index": 0,
+              "name": "NVIDIA GeForce GTX 1060 6GB",
+              "usedMiB": 460,
+              "freeMiB": 5570,
+              "totalMiB": 6144,
+              "utilizationPercent": 0
+            }
+          ]
+        },
+        "memory": {
+          "ok": true,
+          "physicalTotalMiB": 16317.45,
+          "availableRamMiB": 7503.44,
+          "commitUsedMiB": 25768.47,
+          "commitLimitMiB": 32061.41,
+          "commitFreeMiB": 6292.94,
+          "commitPeakMiB": 33000.46
+        },
+        "scheduler": {
+          "active": {},
+          "waiting": [],
+          "waitingCount": 0
+        },
+        "lease": null,
+        "models": [
+          {
+            "name": "gemma-acceptance",
+            "service": "llm",
+            "enabled": true,
+            "expectedService": "llm",
+            "healthUrl": "http://127.0.0.1:53613/health",
+            "unloadUrl": "http://127.0.0.1:53613/internal/gpu/unload",
+            "weightPaths": [
+              "G:/SynLove-houtai/repos/personal-agent/gemma/model/gemma-4-E4B-it-Q4_K_M.gguf"
+            ],
+            "launch": {
+              "pythonEnv": "SYNLOVE_ACCEPTANCE_GEMMA_PYTHON",
+              "script": "synlove-gemma/serve.py",
+              "modelPaths": [
+                "G:/SynLove-houtai/repos/personal-agent/gemma/model/gemma-4-E4B-it-Q4_K_M.gguf"
+              ],
+              "startupSeconds": 30,
+              "args": [
+                "--model",
+                "{model}",
+                "--bin",
+                "G:/SynLove-houtai/external/llama.cpp/bin/llama-server.exe",
+                "--port",
+                "53613",
+                "--internal-port",
+                "53614",
+                "--ngl",
+                "12",
+                "--ctx",
+                "1024",
+                "--min-free-vram",
+                "7000",
+                "--alias",
+                "gemma-acceptance"
+              ]
+            },
+            "weights": [
+              {
+                "path": "G:\\SynLove-houtai\\repos\\personal-agent\\gemma\\model\\gemma-4-E4B-it-Q4_K_M.gguf",
+                "sizeBytes": 4977171584
+              }
+            ],
+            "weightCount": 1,
+            "weightBytes": 4977171584,
+            "weightsReady": true,
+            "serviceOnline": true,
+            "loaded": false,
+            "health": {
+              "httpStatus": 200,
+              "status": "ok",
+              "service": "llm",
+              "protocol": 1,
+              "ok": true,
+              "loaded": false,
+              "busy": false,
+              "idleSeconds": 0.45,
+              "keepAliveSeconds": 600.0
+            }
+          }
+        ],
+        "outboundNode": {
+          "configured": false,
+          "running": null,
+          "errorType": null
+        }
+      },
+      "ms": 109,
+      "cpuMs": 31
+    },
+    {
+      "case": "resource-rejected",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "gemma-acceptance",
+          "messages": [
+            {
+              "role": "user",
+              "content": "Return one word."
+            }
+          ],
+          "max_tokens": 8,
+          "temperature": 0,
+          "stream": false
+        }
+      },
+      "http": 503,
+      "receipt": {
+        "error": {
+          "message": "本地模型不可用且云端兜底未成功，请检查服务日志"
+        }
+      },
+      "ms": 2188,
+      "cpuMs": 0
+    },
+    {
+      "case": "still-unloaded",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "GET",
+        "path": "/internal/gpu/status",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "status": "ok",
+        "service": "llm",
+        "protocol": 1,
+        "ok": true,
+        "loaded": false,
+        "busy": false,
+        "idleSeconds": 0.01,
+        "keepAliveSeconds": 600.0
+      },
+      "ms": 15,
+      "cpuMs": 0
+    },
+    {
+      "case": "gpu-after",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "GET",
+        "path": "/v1/gpu/status",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "modelhub",
+        "protocol": 1,
+        "uptimeSeconds": 8.49,
+        "gpu": {
+          "ok": true,
+          "devices": [
+            {
+              "index": 0,
+              "name": "NVIDIA GeForce GTX 1060 6GB",
+              "usedMiB": 460,
+              "freeMiB": 5570,
+              "totalMiB": 6144,
+              "utilizationPercent": 0
+            }
+          ]
+        },
+        "memory": {
+          "ok": true,
+          "physicalTotalMiB": 16317.45,
+          "availableRamMiB": 7498.67,
+          "commitUsedMiB": 25757.78,
+          "commitLimitMiB": 32061.41,
+          "commitFreeMiB": 6303.63,
+          "commitPeakMiB": 33000.46
+        },
+        "scheduler": {
+          "active": {
+            "requestId": "8af761ac9f0344628668db16cc128e6f",
+            "model": "llm",
+            "pid": 9128,
+            "active": false,
+            "phase": "idle",
+            "updatedAt": 1797274275.736284,
+            "memory": {
+              "ok": true,
+              "physicalTotalMiB": 16317.45,
+              "availableRamMiB": 7500.68,
+              "commitUsedMiB": 25767.99,
+              "commitLimitMiB": 32061.41,
+              "commitFreeMiB": 6293.42,
+              "commitPeakMiB": 33000.46
+            }
+          },
+          "waiting": [],
+          "waitingCount": 0
+        },
+        "lease": null,
+        "models": [
+          {
+            "name": "gemma-acceptance",
+            "service": "llm",
+            "enabled": true,
+            "expectedService": "llm",
+            "healthUrl": "http://127.0.0.1:53613/health",
+            "unloadUrl": "http://127.0.0.1:53613/internal/gpu/unload",
+            "weightPaths": [
+              "G:/SynLove-houtai/repos/personal-agent/gemma/model/gemma-4-E4B-it-Q4_K_M.gguf"
+            ],
+            "launch": {
+              "pythonEnv": "SYNLOVE_ACCEPTANCE_GEMMA_PYTHON",
+              "script": "synlove-gemma/serve.py",
+              "modelPaths": [
+                "G:/SynLove-houtai/repos/personal-agent/gemma/model/gemma-4-E4B-it-Q4_K_M.gguf"
+              ],
+              "startupSeconds": 30,
+              "args": [
+                "--model",
+                "{model}",
+                "--bin",
+                "G:/SynLove-houtai/external/llama.cpp/bin/llama-server.exe",
+                "--port",
+                "53613",
+                "--internal-port",
+                "53614",
+                "--ngl",
+                "12",
+                "--ctx",
+                "1024",
+                "--min-free-vram",
+                "7000",
+                "--alias",
+                "gemma-acceptance"
+              ]
+            },
+            "weights": [
+              {
+                "path": "G:\\SynLove-houtai\\repos\\personal-agent\\gemma\\model\\gemma-4-E4B-it-Q4_K_M.gguf",
+                "sizeBytes": 4977171584
+              }
+            ],
+            "weightCount": 1,
+            "weightBytes": 4977171584,
+            "weightsReady": true,
+            "serviceOnline": true,
+            "loaded": false,
+            "health": {
+              "httpStatus": 200,
+              "status": "ok",
+              "service": "llm",
+              "protocol": 1,
+              "ok": true,
+              "loaded": false,
+              "busy": false,
+              "idleSeconds": 0.05,
+              "keepAliveSeconds": 600.0
+            }
+          }
+        ],
+        "outboundNode": {
+          "configured": false,
+          "running": null,
+          "errorType": null
+        }
+      },
+      "ms": 94,
+      "cpuMs": 16
+    },
+    {
+      "case": "llama-not-started",
+      "upstreamPortOpen": false,
+      "llamaLogExists": false
+    },
+    {
+      "case": "process-cleanup",
+      "stopped": true
+    }
+  ]
+}
