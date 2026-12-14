@@ -1,0 +1,818 @@
+{
+  "source": "3668912",
+  "scope": "真实信箱、HTTP 网关、播放路由器、分块协议与端侧文件接收器。模型、链路指令派送和物理扬声器使用隔离夹具。",
+  "result": "异机返回四次 played，覆盖确认加三段回复。同设备读回完整 WAV。第三次投送期间路由发生变更时，旧目标未收到该段 play 命令，新目标也没有收到重复提交，任务终态为失败。",
+  "logs": [
+    {
+      "mode": "Remote",
+      "path": "runtime/VoiceProtocolRemote20261215.log",
+      "sha256": "0f2246306d6496da052b930d35d34daf5969572396310ccbdaa1cecae70fe135",
+      "task": {
+        "target": "隔离语音信箱、网关及播放适配器",
+        "input": {
+          "device": "mic-fixture",
+          "id": "11111111111111111111111111111111",
+          "size": 80366,
+          "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+        },
+        "queued": {
+          "ok": true,
+          "id": "11111111111111111111111111111111",
+          "state": "queued",
+          "received": 80366,
+          "result": null,
+          "error": ""
+        },
+        "receipt": {
+          "ok": true,
+          "id": "11111111111111111111111111111111",
+          "state": "done",
+          "received": 80366,
+          "result": {
+            "ok": true,
+            "deviceId": "mic-fixture",
+            "sessionId": "11111111111111111111111111111111",
+            "transcript": "欣爱，帮我记住今天开会",
+            "wake": true,
+            "keyword": "欣爱",
+            "command": "帮我记住今天开会",
+            "timings": {
+              "asrSeconds": 0.484,
+              "asrStreaming": false,
+              "agentSeconds": 0.063,
+              "ttsSeconds": 0.047,
+              "segmentCount": 3,
+              "gatewaySeconds": 0.594,
+              "gatewayRoundtripSeconds": 0.656,
+              "uploadSeconds": 0.074,
+              "queueSeconds": 0.022,
+              "serverTurnSeconds": 0.75
+            },
+            "index": 0,
+            "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+            "audioFormat": "wav",
+            "state": "replied",
+            "reply": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+            "ttsEmotion": "neutral",
+            "ttsPrompt": "neutral",
+            "audioPaths": [
+              "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp18p24sxs\\audio\\11111111111111111111111111111111\\output-1797285581686-6048cf684eab497db23af5207109ea01.wav",
+              "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp18p24sxs\\audio\\11111111111111111111111111111111\\output-1797285581725-b598728ef57d41b4a198f2bac4b34d7d.wav",
+              "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp18p24sxs\\audio\\11111111111111111111111111111111\\output-1797285581734-49338c150ea948d3a937408c9dcc794c.wav"
+            ],
+            "audioSegments": [
+              {
+                "index": 0,
+                "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+                "audioFormat": "wav"
+              },
+              {
+                "index": 1,
+                "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                "audioFormat": "wav"
+              },
+              {
+                "index": 2,
+                "text": "这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                "audioFormat": "wav"
+              }
+            ],
+            "latencyProbe": {
+              "name": "voice_turn",
+              "totalSeconds": 0.594,
+              "stages": {
+                "recording_uploaded": {
+                  "elapsedSeconds": 0.0,
+                  "state": "ok"
+                },
+                "asr_final": {
+                  "elapsedSeconds": 0.484,
+                  "state": "ok"
+                },
+                "wake_accepted": {
+                  "elapsedSeconds": 0.484,
+                  "state": "ok"
+                },
+                "agent_ack_received": {
+                  "elapsedSeconds": 0.484,
+                  "state": "ok"
+                },
+                "agent_ack_tts_ready": {
+                  "elapsedSeconds": 0.484,
+                  "state": "ok"
+                },
+                "agent_reply_ready": {
+                  "elapsedSeconds": 0.547,
+                  "state": "ok"
+                },
+                "tts_first_segment": {
+                  "elapsedSeconds": 0.547,
+                  "state": "ok"
+                },
+                "tts_all_segments": {
+                  "elapsedSeconds": 0.594,
+                  "state": "ok"
+                }
+              }
+            },
+            "playbackDeviceId": "speaker-fixture",
+            "remotePlaybackCompleted": true,
+            "audioRoute": {
+              "mode": "tts",
+              "target": "speaker-fixture",
+              "revision": 1,
+              "reason": "acceptance"
+            },
+            "audioBytes": 0
+          },
+          "error": ""
+        },
+        "playback": [
+          {
+            "bytes": 80366,
+            "frames": 40160,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          {
+            "bytes": 80366,
+            "frames": 40160,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          {
+            "bytes": 80366,
+            "frames": 40160,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          {
+            "bytes": 80366,
+            "frames": 40160,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          }
+        ],
+        "commands": [
+          {
+            "device": "speaker-fixture",
+            "id": "bfdd1b3c3b9950f794d836275653db7f",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "begin",
+            "receipt": {
+              "ok": true,
+              "state": "uploading"
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "0e351f8b85b55023a662e3663b183768",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 16384
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "9ca07ef8efe35800b72dbf2270b4ce42",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 32768
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "12c425f2772451b3a646afc223f5f8ec",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 49152
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "bd04f6229dfe54b481ac03a5e265f220",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 65536
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "5a8463f990cd5620b49d64f6067eadcb",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 80366
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "548085683474576ba744e28beaa7b136",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "play",
+            "receipt": {
+              "ok": true,
+              "state": "played",
+              "durationMillis": 2510
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "f3fe492647b653f195c8efa2e19eec2d",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "begin",
+            "receipt": {
+              "ok": true,
+              "state": "uploading"
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "695b3818606e576c95274c4b71313c08",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 16384
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "7533883cb79756a2806a5be48f403327",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 32768
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "7d4111d104e85f7a8c81d83bbefda8c0",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 49152
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "adf65871627c56e3b13a919ffd30d373",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 65536
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "448032f265ec5a56bf75ed769b912a06",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 80366
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "6543009372db5740a44dbbde6330e1d7",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "play",
+            "receipt": {
+              "ok": true,
+              "state": "played",
+              "durationMillis": 2510
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "afaf27e1930b542d9810ba5e7d62d664",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "begin",
+            "receipt": {
+              "ok": true,
+              "state": "uploading"
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "eb22dff018e4595cbdbeb0da57b8489a",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 16384
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "b41a146662b65431871850de0ed93599",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 32768
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "ef4ee6a4cafe5cd49080348edfb05481",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 49152
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "4733ea1380475d1a945a4e1e92d8dec6",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 65536
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "abf80573aa5b5177b05097beebe8bb70",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 80366
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "fcd13b0ece345ca292d7bba139542360",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "play",
+            "receipt": {
+              "ok": true,
+              "state": "played",
+              "durationMillis": 2510
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "ba58d64371d75f5595eb94e3ffbce565",
+            "audioId": "71043687ed9e87f3e9cf0eb272d2e3d6",
+            "action": "begin",
+            "receipt": {
+              "ok": true,
+              "state": "uploading"
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "c71fa4fc0b10539381994df7ad1c4c9b",
+            "audioId": "71043687ed9e87f3e9cf0eb272d2e3d6",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 16384
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "8dc7a8dc41945ae8a6f9cb08ad6de221",
+            "audioId": "71043687ed9e87f3e9cf0eb272d2e3d6",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 32768
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "4e34e787d48758f58c9e757ba55b89c3",
+            "audioId": "71043687ed9e87f3e9cf0eb272d2e3d6",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 49152
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "387509e72b945895b822fcb4927ff09d",
+            "audioId": "71043687ed9e87f3e9cf0eb272d2e3d6",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 65536
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "8880ac2d75795845b0ca44b9bda1e62b",
+            "audioId": "71043687ed9e87f3e9cf0eb272d2e3d6",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 80366
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "85bf5788f49b52eb8f0b47499332f7ca",
+            "audioId": "71043687ed9e87f3e9cf0eb272d2e3d6",
+            "action": "play",
+            "receipt": {
+              "ok": true,
+              "state": "played",
+              "durationMillis": 2510
+            }
+          }
+        ],
+        "ms": 766,
+        "cpuMs": 125,
+        "rssBytes": 33886208
+      }
+    },
+    {
+      "mode": "Local",
+      "path": "runtime/VoiceProtocolLocal20261215.log",
+      "sha256": "6922270ef6fb5a934920596aa894b345ad11b878e9ac918c52d36ddc5aa2b38f",
+      "task": {
+        "target": "隔离语音信箱、网关及播放适配器",
+        "input": {
+          "device": "mic-fixture",
+          "id": "11111111111111111111111111111111",
+          "size": 80366,
+          "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+        },
+        "queued": {
+          "ok": true,
+          "id": "11111111111111111111111111111111",
+          "state": "queued",
+          "received": 80366,
+          "result": null,
+          "error": ""
+        },
+        "receipt": {
+          "ok": true,
+          "id": "11111111111111111111111111111111",
+          "state": "done",
+          "received": 80366,
+          "result": {
+            "ok": true,
+            "deviceId": "mic-fixture",
+            "sessionId": "11111111111111111111111111111111",
+            "transcript": "欣爱，帮我记住今天开会",
+            "wake": true,
+            "keyword": "欣爱",
+            "command": "帮我记住今天开会",
+            "timings": {
+              "asrSeconds": 0.469,
+              "asrStreaming": false,
+              "agentSeconds": 0.0,
+              "ttsSeconds": 0.015,
+              "segmentCount": 3,
+              "gatewaySeconds": 0.484,
+              "gatewayRoundtripSeconds": 0.484,
+              "uploadSeconds": 0.082,
+              "queueSeconds": 0.013,
+              "playbackRouteSeconds": 0.0,
+              "serverTurnSeconds": 0.589
+            },
+            "index": 0,
+            "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+            "audioFormat": "wav",
+            "state": "replied",
+            "reply": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+            "ttsEmotion": "neutral",
+            "ttsPrompt": "neutral",
+            "audioPaths": [
+              "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpm0xdjvnh\\audio\\11111111111111111111111111111111\\output-1797285583111-f57fa818fd634bae8c04a38e3e134221.wav",
+              "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpm0xdjvnh\\audio\\11111111111111111111111111111111\\output-1797285583113-8dc7adf873d445edaf75d97a4f5042b5.wav",
+              "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpm0xdjvnh\\audio\\11111111111111111111111111111111\\output-1797285583113-30af5c3dd07644139660c21dce9940bd.wav"
+            ],
+            "audioSegments": [
+              {
+                "index": 0,
+                "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+                "audioFormat": "wav"
+              },
+              {
+                "index": 1,
+                "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                "audioFormat": "wav"
+              },
+              {
+                "index": 2,
+                "text": "这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                "audioFormat": "wav"
+              }
+            ],
+            "latencyProbe": {
+              "name": "voice_turn",
+              "totalSeconds": 0.484,
+              "stages": {
+                "recording_uploaded": {
+                  "elapsedSeconds": 0.0,
+                  "state": "ok"
+                },
+                "asr_final": {
+                  "elapsedSeconds": 0.469,
+                  "state": "ok"
+                },
+                "wake_accepted": {
+                  "elapsedSeconds": 0.469,
+                  "state": "ok"
+                },
+                "agent_ack_received": {
+                  "elapsedSeconds": 0.469,
+                  "state": "ok"
+                },
+                "agent_reply_ready": {
+                  "elapsedSeconds": 0.469,
+                  "state": "ok"
+                },
+                "agent_ack_tts_ready": {
+                  "elapsedSeconds": 0.469,
+                  "state": "ok"
+                },
+                "tts_first_segment": {
+                  "elapsedSeconds": 0.469,
+                  "state": "ok"
+                },
+                "tts_all_segments": {
+                  "elapsedSeconds": 0.484,
+                  "state": "ok"
+                }
+              }
+            },
+            "audioBytes": 241004,
+            "audioSha256": "a45552639b6e3f5cca584e8240413c4737f83839a75c2c23ae210e2554558b3d"
+          },
+          "error": ""
+        },
+        "playback": [],
+        "commands": [],
+        "ms": 671,
+        "cpuMs": 62,
+        "rssBytes": 34320384
+      }
+    },
+    {
+      "mode": "RouteChange",
+      "path": "runtime/VoiceProtocolRouteChange20261215.log",
+      "sha256": "540e20a054de8e89173888148d0f8ae9ac522c4eacad498617bdcc3962629fa9",
+      "task": {
+        "target": "隔离语音信箱、网关及播放适配器",
+        "input": {
+          "device": "mic-fixture",
+          "id": "11111111111111111111111111111111",
+          "size": 80366,
+          "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+        },
+        "queued": {
+          "ok": true,
+          "id": "11111111111111111111111111111111",
+          "state": "queued",
+          "received": 80366,
+          "result": null,
+          "error": ""
+        },
+        "receipt": {
+          "ok": true,
+          "id": "11111111111111111111111111111111",
+          "state": "failed",
+          "received": 80366,
+          "result": null,
+          "error": "语音处理失败：TimeoutError"
+        },
+        "playback": [
+          {
+            "bytes": 80366,
+            "frames": 40160,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          {
+            "bytes": 80366,
+            "frames": 40160,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          }
+        ],
+        "commands": [
+          {
+            "device": "speaker-fixture",
+            "id": "bfdd1b3c3b9950f794d836275653db7f",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "begin",
+            "receipt": {
+              "ok": true,
+              "state": "uploading"
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "0e351f8b85b55023a662e3663b183768",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 16384
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "9ca07ef8efe35800b72dbf2270b4ce42",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 32768
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "12c425f2772451b3a646afc223f5f8ec",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 49152
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "bd04f6229dfe54b481ac03a5e265f220",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 65536
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "5a8463f990cd5620b49d64f6067eadcb",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 80366
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "548085683474576ba744e28beaa7b136",
+            "audioId": "ee24af1efc3e3700ddef71f337d614c4",
+            "action": "play",
+            "receipt": {
+              "ok": true,
+              "state": "played",
+              "durationMillis": 2510
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "f3fe492647b653f195c8efa2e19eec2d",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "begin",
+            "receipt": {
+              "ok": true,
+              "state": "uploading"
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "695b3818606e576c95274c4b71313c08",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 16384
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "7533883cb79756a2806a5be48f403327",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 32768
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "7d4111d104e85f7a8c81d83bbefda8c0",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 49152
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "adf65871627c56e3b13a919ffd30d373",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 65536
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "448032f265ec5a56bf75ed769b912a06",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 80366
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "6543009372db5740a44dbbde6330e1d7",
+            "audioId": "8dc2fabeaa481d3a6a12d6fef47d365d",
+            "action": "play",
+            "receipt": {
+              "ok": true,
+              "state": "played",
+              "durationMillis": 2510
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "afaf27e1930b542d9810ba5e7d62d664",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "begin",
+            "receipt": {
+              "ok": true,
+              "state": "uploading"
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "eb22dff018e4595cbdbeb0da57b8489a",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 16384
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "b41a146662b65431871850de0ed93599",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 32768
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "ef4ee6a4cafe5cd49080348edfb05481",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 49152
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "4733ea1380475d1a945a4e1e92d8dec6",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 65536
+            }
+          },
+          {
+            "device": "speaker-fixture",
+            "id": "abf80573aa5b5177b05097beebe8bb70",
+            "audioId": "85c21975688fa0457ff3005d7df83b8e",
+            "action": "write",
+            "receipt": {
+              "ok": true,
+              "received": 80366
+            }
+          }
+        ],
+        "ms": 672,
+        "cpuMs": 172,
+        "rssBytes": 34443264
+      }
+    }
+  ]
+}
