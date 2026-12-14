@@ -96,5 +96,8 @@ class ProactiveResearchGateway:
         if not isinstance(text, str) or not text.strip():
             return False
         key = hashlib.sha256(str(key if key is not None else text).encode("utf-8")).hexdigest()
-        reply = self.channel.request_json("POST", "/v1/notifications", {"text": text, "key": key})
+        try:
+            reply = self.channel.request_json("POST", "/v1/notifications", {"text": text, "key": key})
+        except (OSError, ValueError):
+            return False
         return reply.get("ok") is True and (reply.get("value") or {}).get("state") == "queued"
