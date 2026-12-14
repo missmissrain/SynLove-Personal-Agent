@@ -71,11 +71,7 @@ class VoicePipeline:
         return rate, frames
 
     def _transcribe(self, path, cfg):
-        """path 为音频文件，cfg 为 ASR 配置；最终文本优先 whisper，流式只作回退。
-
-        流式 14M 模型对短词/唤醒词准确率不足（实测把“欣爱”听成“恩儿”），
-        因此完整上传的音频先走 18881 的 whisper；流式仅在 whisper 不可用时兜底。
-        """
+        """path 为音频文件，cfg 为 ASR 配置；启用流式时先走 WebSocket，失败或无文本时调用文件转写。"""
         self.models.ensure_service("asr")
         if bool(cfg.get("streamingEnabled")) and cfg.get("streamingURL"):
             try:

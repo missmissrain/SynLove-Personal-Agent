@@ -1,0 +1,633 @@
+{
+  "source": "5feee2b",
+  "modelsSource": "f71bfad",
+  "result": "修复前真实 Zipformer 返回无文本 final 时客户端未通知观察者。修复后 WebSocket 静音终态回调通过，网关静音请求保持等待唤醒。停止 Zipformer 后通过同一网关完成真实 Whisper 回退。",
+  "scope": "使用合成普通话录音及 2 秒静音。第二次验收识别为繁体，修正验收断言后整套通过。端侧麦克风自然静音超时仍待验证。",
+  "logs": [
+    {
+      "phase": "Current",
+      "path": "runtime/VoiceStreamingFallbackCurrent20261215.log",
+      "sha256": "b5c335b4d4666023fce31b38cd58ff320a7a0fe782172e86a73cc2c6cbd40fe2",
+      "rows": [
+        {
+          "case": "prewarm-unauthenticated",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/prewarm"
+          },
+          "http": 403,
+          "receipt": [
+            {
+              "ok": false
+            }
+          ],
+          "ms": 16,
+          "modelCpuMs": 0,
+          "modelRssBytes": 41906176
+        },
+        {
+          "case": "prewarm-mailbox",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "id": "00000000000000000000000000000001",
+            "action": "prewarm"
+          },
+          "http": null,
+          "receipt": [
+            {
+              "ok": true,
+              "ready": true,
+              "played": false,
+              "seconds": 0.69
+            }
+          ],
+          "ms": 703,
+          "modelCpuMs": 719,
+          "modelRssBytes": 109031424
+        },
+        {
+          "case": "speech",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "phrase": "今天的天气很好"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "ok": true,
+              "deviceId": "fixture",
+              "sessionId": "acceptance",
+              "transcript": "今天的天气很好",
+              "wake": false,
+              "keyword": "",
+              "command": "今天的天气很好",
+              "timings": {
+                "asrSeconds": 0.672,
+                "asrStreaming": true
+              },
+              "state": "waiting_for_wake_word",
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 0.672,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 0.672,
+                    "state": "ok"
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 688,
+          "modelCpuMs": 438,
+          "modelRssBytes": 113950720
+        },
+        {
+          "case": "speech",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn/stream",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "phrase": "今天的天气很好"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "type": "final",
+              "result": {
+                "ok": true,
+                "deviceId": "fixture",
+                "sessionId": "acceptance",
+                "transcript": "今天的天气很好",
+                "wake": false,
+                "keyword": "",
+                "command": "今天的天气很好",
+                "timings": {
+                  "asrSeconds": 0.703,
+                  "asrStreaming": true
+                },
+                "state": "waiting_for_wake_word",
+                "latencyProbe": {
+                  "name": "voice_turn",
+                  "totalSeconds": 0.703,
+                  "stages": {
+                    "recording_uploaded": {
+                      "elapsedSeconds": 0.0,
+                      "state": "ok"
+                    },
+                    "asr_final": {
+                      "elapsedSeconds": 0.703,
+                      "state": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 718,
+          "modelCpuMs": 406,
+          "modelRssBytes": 113975296
+        },
+        {
+          "case": "silence-websocket",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "seconds": 2,
+            "pcmBytes": 64000
+          },
+          "http": null,
+          "receipt": [
+            {
+              "text": "",
+              "streaming": true,
+              "elapsedSeconds": 0.563
+            }
+          ],
+          "ms": 563,
+          "modelCpuMs": 438,
+          "modelRssBytes": 114221056
+        }
+      ]
+    },
+    {
+      "phase": "Retest",
+      "path": "runtime/VoiceStreamingFallbackRetest20261215.log",
+      "sha256": "9b6ac20e2e036e604882854de28eafa40081a7c9a2b070f76927e96e4e857f0b",
+      "rows": [
+        {
+          "case": "prewarm-unauthenticated",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/prewarm"
+          },
+          "http": 403,
+          "receipt": [
+            {
+              "ok": false
+            }
+          ],
+          "ms": 16,
+          "modelCpuMs": 0,
+          "modelRssBytes": 41893888
+        },
+        {
+          "case": "prewarm-mailbox",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "id": "00000000000000000000000000000001",
+            "action": "prewarm"
+          },
+          "http": null,
+          "receipt": [
+            {
+              "ok": true,
+              "ready": true,
+              "played": false,
+              "seconds": 0.75
+            }
+          ],
+          "ms": 765,
+          "modelCpuMs": 703,
+          "modelRssBytes": 109051904
+        },
+        {
+          "case": "speech",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "phrase": "今天的天气很好"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "ok": true,
+              "deviceId": "fixture",
+              "sessionId": "acceptance",
+              "transcript": "今天的天气很好",
+              "wake": false,
+              "keyword": "",
+              "command": "今天的天气很好",
+              "timings": {
+                "asrSeconds": 1.0,
+                "asrStreaming": true
+              },
+              "state": "waiting_for_wake_word",
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 1.0,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 1.0,
+                    "state": "ok"
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 1016,
+          "modelCpuMs": 406,
+          "modelRssBytes": 114188288
+        },
+        {
+          "case": "speech",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn/stream",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "phrase": "今天的天气很好"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "type": "final",
+              "result": {
+                "ok": true,
+                "deviceId": "fixture",
+                "sessionId": "acceptance",
+                "transcript": "今天的天气很好",
+                "wake": false,
+                "keyword": "",
+                "command": "今天的天气很好",
+                "timings": {
+                  "asrSeconds": 0.719,
+                  "asrStreaming": true
+                },
+                "state": "waiting_for_wake_word",
+                "latencyProbe": {
+                  "name": "voice_turn",
+                  "totalSeconds": 0.719,
+                  "stages": {
+                    "recording_uploaded": {
+                      "elapsedSeconds": 0.0,
+                      "state": "ok"
+                    },
+                    "asr_final": {
+                      "elapsedSeconds": 0.719,
+                      "state": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 734,
+          "modelCpuMs": 438,
+          "modelRssBytes": 114212864
+        },
+        {
+          "case": "silence-websocket",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "seconds": 2,
+            "pcmBytes": 64000
+          },
+          "http": null,
+          "receipt": [
+            {
+              "text": "",
+              "streaming": true,
+              "elapsedSeconds": 0.547
+            }
+          ],
+          "ms": 547,
+          "modelCpuMs": 484,
+          "modelRssBytes": 114376704
+        },
+        {
+          "case": "silence-http",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "seconds": 2
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "ok": true,
+              "deviceId": "fixture",
+              "sessionId": "default",
+              "transcript": "",
+              "wake": false,
+              "keyword": "",
+              "command": "",
+              "timings": {
+                "asrSeconds": 3.141,
+                "asrStreaming": false
+              },
+              "state": "waiting_for_wake_word",
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 3.141,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 3.141,
+                    "state": "ok"
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 3156,
+          "modelCpuMs": 3328,
+          "modelRssBytes": 353062912
+        },
+        {
+          "case": "stream-stopped-fallback",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn/stream",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "type": "final",
+              "result": {
+                "ok": true,
+                "deviceId": "fixture",
+                "sessionId": "default",
+                "transcript": "今天的天氣很好",
+                "wake": false,
+                "keyword": "",
+                "command": "今天的天氣很好",
+                "timings": {
+                  "asrSeconds": 4.219,
+                  "asrStreaming": false
+                },
+                "state": "waiting_for_wake_word",
+                "latencyProbe": {
+                  "name": "voice_turn",
+                  "totalSeconds": 4.219,
+                  "stages": {
+                    "recording_uploaded": {
+                      "elapsedSeconds": 0.0,
+                      "state": "ok"
+                    },
+                    "asr_final": {
+                      "elapsedSeconds": 4.219,
+                      "state": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 4219,
+          "modelCpuMs": 5750,
+          "modelRssBytes": 372264960
+        }
+      ]
+    },
+    {
+      "phase": "Final",
+      "path": "runtime/VoiceStreamingFallbackFinal20261215.log",
+      "sha256": "51c0026b1eb99925fcc940ee060a903b579cb2a490ff5fbca2bb35b36c0079c5",
+      "rows": [
+        {
+          "case": "prewarm-unauthenticated",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/prewarm"
+          },
+          "http": 403,
+          "receipt": [
+            {
+              "ok": false
+            }
+          ],
+          "ms": 15,
+          "modelCpuMs": 0,
+          "modelRssBytes": 41885696
+        },
+        {
+          "case": "prewarm-mailbox",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "id": "00000000000000000000000000000001",
+            "action": "prewarm"
+          },
+          "http": null,
+          "receipt": [
+            {
+              "ok": true,
+              "ready": true,
+              "played": false,
+              "seconds": 0.75
+            }
+          ],
+          "ms": 765,
+          "modelCpuMs": 688,
+          "modelRssBytes": 109281280
+        },
+        {
+          "case": "speech",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "phrase": "今天的天气很好"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "ok": true,
+              "deviceId": "fixture",
+              "sessionId": "acceptance",
+              "transcript": "今天的天气很好",
+              "wake": false,
+              "keyword": "",
+              "command": "今天的天气很好",
+              "timings": {
+                "asrSeconds": 0.484,
+                "asrStreaming": true
+              },
+              "state": "waiting_for_wake_word",
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 0.484,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 0.484,
+                    "state": "ok"
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 500,
+          "modelCpuMs": 422,
+          "modelRssBytes": 114282496
+        },
+        {
+          "case": "speech",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn/stream",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "phrase": "今天的天气很好"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "type": "final",
+              "result": {
+                "ok": true,
+                "deviceId": "fixture",
+                "sessionId": "acceptance",
+                "transcript": "今天的天气很好",
+                "wake": false,
+                "keyword": "",
+                "command": "今天的天气很好",
+                "timings": {
+                  "asrSeconds": 0.515,
+                  "asrStreaming": true
+                },
+                "state": "waiting_for_wake_word",
+                "latencyProbe": {
+                  "name": "voice_turn",
+                  "totalSeconds": 0.515,
+                  "stages": {
+                    "recording_uploaded": {
+                      "elapsedSeconds": 0.0,
+                      "state": "ok"
+                    },
+                    "asr_final": {
+                      "elapsedSeconds": 0.515,
+                      "state": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 531,
+          "modelCpuMs": 391,
+          "modelRssBytes": 114307072
+        },
+        {
+          "case": "silence-websocket",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "seconds": 2,
+            "pcmBytes": 64000
+          },
+          "http": null,
+          "receipt": [
+            {
+              "text": "",
+              "streaming": true,
+              "elapsedSeconds": 0.5
+            }
+          ],
+          "ms": 500,
+          "modelCpuMs": 500,
+          "modelRssBytes": 114552832
+        },
+        {
+          "case": "silence-http",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "seconds": 2
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "ok": true,
+              "deviceId": "fixture",
+              "sessionId": "default",
+              "transcript": "",
+              "wake": false,
+              "keyword": "",
+              "command": "",
+              "timings": {
+                "asrSeconds": 2.453,
+                "asrStreaming": false
+              },
+              "state": "waiting_for_wake_word",
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 2.453,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 2.453,
+                    "state": "ok"
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 2453,
+          "modelCpuMs": 3000,
+          "modelRssBytes": 352821248
+        },
+        {
+          "case": "stream-stopped-fallback",
+          "target": "隔离语音网关与 Zipformer",
+          "input": {
+            "route": "/v1/voice/turn/stream",
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          "http": 200,
+          "receipt": [
+            {
+              "type": "final",
+              "result": {
+                "ok": true,
+                "deviceId": "fixture",
+                "sessionId": "default",
+                "transcript": "今天的天氣很好",
+                "wake": false,
+                "keyword": "",
+                "command": "今天的天氣很好",
+                "timings": {
+                  "asrSeconds": 4.203,
+                  "asrStreaming": false
+                },
+                "state": "waiting_for_wake_word",
+                "latencyProbe": {
+                  "name": "voice_turn",
+                  "totalSeconds": 4.203,
+                  "stages": {
+                    "recording_uploaded": {
+                      "elapsedSeconds": 0.0,
+                      "state": "ok"
+                    },
+                    "asr_final": {
+                      "elapsedSeconds": 4.203,
+                      "state": "ok"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "ms": 4218,
+          "modelCpuMs": 5891,
+          "modelRssBytes": 372330496
+        }
+      ]
+    }
+  ]
+}

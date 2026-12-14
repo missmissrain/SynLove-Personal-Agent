@@ -71,8 +71,9 @@ class StreamingAsrClient:
             deadline = time.monotonic() + self.timeout_seconds
             while time.monotonic() < deadline:
                 for text, is_final in self._drain(ws, 0.2):
-                    if text:
-                        final_text = text
+                    if text or is_final:
+                        if text:
+                            final_text = text
                         if on_final:
                             on_final({"text": text,
                                       "elapsedSeconds": time.monotonic() - started})
