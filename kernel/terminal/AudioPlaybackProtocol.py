@@ -4,6 +4,7 @@
 """
 import base64
 import hashlib
+import logging
 import time
 import uuid
 
@@ -37,6 +38,10 @@ class AudioPlaybackProtocol:
         for key in pending:
             self._wait_command(key, deadline)
         if (not_after is not None and time.time() >= not_after) or (guard and not guard()):
+            try:
+                self._queue_command(target, ident, "stop", {})
+            except (OSError, RuntimeError, ValueError) as error:
+                logging.getLogger(__name__).warning("暂存语音清理未入队：%s", type(error).__name__)
             raise TimeoutError("状态改变或主动语音过期，不再播放")
         key = self._queue_command(target, ident, "play",
                                   {} if not_after is None else {

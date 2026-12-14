@@ -32,6 +32,14 @@ class AudioPlayback:
         path = self.root / (ident + ".json")
         audio = self.root / (ident + ".wav")
         action = args.get("action")
+        if action == "stop":
+            if path.exists():
+                meta = json.loads(path.read_text("utf-8"))
+                if meta["state"] != "uploading":
+                    return {"ok": True, "state": meta["state"]}
+                audio.unlink(missing_ok=True)
+                path.unlink()
+            return {"ok": True, "state": "stopped"}
         if action == "begin":
             size, sha = args.get("size"), args.get("sha256", "")
             if type(size) is not int or not 44 < size <= 8388608 or not re.fullmatch("[a-f0-9]{64}", str(sha)):
