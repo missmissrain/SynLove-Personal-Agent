@@ -4,6 +4,7 @@
 """
 
 import json
+import os
 import tempfile
 import threading
 import time
@@ -22,6 +23,20 @@ from pluginService.service.PluginService import PluginService
 
 class PluginServiceRuntimeTests(unittest.TestCase):
     """统一插件服务保留原业务数据路径与投递可重试性。"""
+
+    def test_configured_auth_without_credential_cannot_start(self):
+        """无参数；配置要求令牌但环境缺少对应值时，宿主拒绝启动。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "services.json"
+            path.write_text(json.dumps({"version": 1, "services": {"plugins": {
+                "management": "external", "apiKeyEnv": "SYNLOVE_PLUGIN_TEST_MISSING_KEY"}}}),
+                encoding="utf-8")
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(path),
+                                         "SYNLOVE_PLUGIN_TEST_MISSING_KEY": ""}):
+                with self.assertRaisesRegex(ValueError, "缺少访问凭据"):
+                    PluginService(root, port=0)
+            self.assertFalse((root / "runtime").exists())
 
     def test_real_http_health_mcp_and_shutdown(self):
         """无参数；真实插件服务同一实例提供健康、工具目录与受控停止。"""

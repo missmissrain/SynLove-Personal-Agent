@@ -33,6 +33,9 @@ class PluginService:
             if port is None:
                 raise
             cfg = {}
+        self.token = ServiceCredential.resolve_key(cfg)
+        if (cfg.get("apiKeyEnv") or cfg.get("apiKeyRef")) and not self.token:
+            raise ValueError("插件服务已配置鉴权，但缺少访问凭据")
         self.files = ArtifactStore(Path(root) / "runtime" / "pluginService" / "files")
         if registry is not None:
             binding = PluginDataConfig(root, registry)
@@ -54,7 +57,6 @@ class PluginService:
         if self.host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
         self.port = int(cfg["port"] if port is None else port)
-        self.token = ServiceCredential.resolve_key(cfg) if cfg.get("apiKeyEnv") else ""
         self.mcp = PluginMcp(self.app)
         self.schedule = PluginScheduleService(root, self.app)
         self.server = None
