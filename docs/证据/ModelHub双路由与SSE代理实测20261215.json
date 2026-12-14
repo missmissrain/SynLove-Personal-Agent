@@ -1,0 +1,155 @@
+{
+  "agentSource": "2c67d61",
+  "modelSource": "37cb628",
+  "target": "正式 ModelHub HTTP 与回环上游服务",
+  "scope": "主路由返回 503 后由验收脚本显式请求备用路由。上游返回固定 Responses JSON 与 SSE。自动切换和模型推理待验。",
+  "resourceScope": "同一宿主 CPU 与 RSS",
+  "log": "runtime/ModelRoutingAcceptance20261215.log",
+  "sha256": "684fcdde0ebfe4a7eb19fd979a58fe5b4f57f6919026f74d46c575240dfa9cb0",
+  "rows": [
+    {
+      "case": "primary-error",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/_model/primary/responses",
+        "body": {
+          "model": "fixture",
+          "input": "routing acceptance"
+        },
+        "headers": {}
+      },
+      "http": 503,
+      "receipt": "{\"ok\": false, \"error\": \"模型上游请求失败\", \"upstreamStatus\": 503}",
+      "passed": true,
+      "ms": 47,
+      "cpuMs": 0,
+      "rssBytes": 29143040
+    },
+    {
+      "case": "backup-json",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/_model/backup/responses",
+        "body": {
+          "model": "fixture",
+          "input": "routing acceptance"
+        },
+        "headers": {}
+      },
+      "http": 200,
+      "receipt": "{\"id\":\"fixture-response\",\"usage\":{\"input_tokens\":7,\"output_tokens\":3}}",
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 0,
+      "rssBytes": 29163520
+    },
+    {
+      "case": "backup-sse",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/_model/backup/responses",
+        "body": {
+          "model": "fixture",
+          "input": "routing acceptance",
+          "stream": true
+        },
+        "headers": {}
+      },
+      "http": 200,
+      "receipt": "data: {\"type\":\"response.output_text.delta\",\"delta\":\"fixture\"}\n\ndata: [DONE]\n\n",
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29134848
+    },
+    {
+      "case": "unknown-provider",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/_model/absent/responses",
+        "body": {
+          "model": "fixture",
+          "input": "routing acceptance"
+        },
+        "headers": {}
+      },
+      "http": 404,
+      "receipt": "{\"ok\": false, \"error\": \"模型 provider 未登记\"}",
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 16,
+      "rssBytes": 29167616
+    },
+    {
+      "case": "browser-denied",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/_model/backup/responses",
+        "body": {
+          "model": "fixture",
+          "input": "routing acceptance"
+        },
+        "headers": {
+          "Origin": "http://localhost"
+        }
+      },
+      "http": 403,
+      "receipt": "{\"ok\": false, \"error\": \"模型代理仅开放本机服务\"}",
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 29134848
+    },
+    {
+      "case": "usage",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "GET",
+        "path": "/v1/usage",
+        "body": null,
+        "headers": {}
+      },
+      "http": 200,
+      "receipt": "{\"ok\": true, \"retentionDays\": 30, \"today\": {\"date\": \"2026-12-15\", \"requests\": 3, \"failed\": 1, \"promptTokens\": 7, \"completionTokens\": 3}, \"models\": [{\"provider\": \"backup\", \"model\": \"fixture\", \"requests\": 2, \"failed\": 0, \"promptTokens\": 7, \"completionTokens\": 3, \"streamRequests\": 1, \"lastAt\": \"2026-12-15T02:35:50+08:00\", \"averageMs\": 15.9}, {\"provider\": \"primary\", \"model\": \"fixture\", \"requests\": 1, \"failed\": 1, \"promptTokens\": 0, \"completionTokens\": 0, \"streamRequests\": 0, \"lastAt\": \"2026-12-15T02:35:50+08:00\", \"averageMs\": 25.9}], \"days\": [{\"date\": \"2026-12-15\", \"requests\": 3, \"failed\": 1, \"promptTokens\": 7, \"completionTokens\": 3}]}",
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29163520
+    },
+    {
+      "case": "upstream-capture",
+      "receipt": [
+        {
+          "path": "/primary/v1/responses",
+          "request": {
+            "model": "fixture",
+            "input": "routing acceptance"
+          },
+          "credentialMatches": true
+        },
+        {
+          "path": "/backup/v1/responses",
+          "request": {
+            "model": "fixture",
+            "input": "routing acceptance"
+          },
+          "credentialMatches": true
+        },
+        {
+          "path": "/backup/v1/responses",
+          "request": {
+            "model": "fixture",
+            "input": "routing acceptance",
+            "stream": true
+          },
+          "credentialMatches": true
+        }
+      ]
+    }
+  ]
+}

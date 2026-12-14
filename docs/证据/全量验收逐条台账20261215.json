@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 188,
+    "uncovered": 185,
     "failed": 4,
-    "partial": 20,
+    "partial": 23,
     "passed": 8,
     "skipped": 1
   },
@@ -599,9 +599,11 @@
       "section": "H. Models 服务",
       "subsection": "",
       "item": "ModelHub provider 路由、凭据隔离、默认模型、失败转移和模型生命周期。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "ModelHub双路由与SSE代理实测20261215.json"
+      ],
+      "note": "ModelHub HTTP 已实测主路由返回 503、显式备用路由成功、上游凭据注入及浏览器拒绝。自动故障转移与生命周期待验。"
     },
     {
       "id": "H-02",
@@ -609,9 +611,11 @@
       "section": "H. Models 服务",
       "subsection": "",
       "item": "LLM Responses/流式、ASR/流式 ASR、KWS、TTS/流式 TTS、取消和分段。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "ModelHub双路由与SSE代理实测20261215.json"
+      ],
+      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。"
     },
     {
       "id": "H-03",
@@ -639,9 +643,11 @@
       "section": "H. Models 服务",
       "subsection": "",
       "item": "模型调用的 trace、token、TTFT、耗时和资源占用进入统一观测。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "ModelHub双路由与SSE代理实测20261215.json"
+      ],
+      "note": "用量接口记录三次代理请求、一次失败、JSON token 计数和 SSE 请求数。其他 trace 与真实推理采样待验。"
     },
     {
       "id": "I-01",
