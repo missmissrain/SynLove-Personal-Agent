@@ -2,6 +2,14 @@
   "target": "Sony Xperia 5 III、VPS Hub、服务器隔离 Plugins",
   "android": "2.2.34 (72)",
   "backend": "f71bfad",
+  "androidCommit": "c1f0d05",
+  "androidAuxiliaryTests": {
+    "desktopLauncherChecks": 17,
+    "gradleUnitTests": 47,
+    "gradleUnitFailures": 0,
+    "gradleRetry": "为现有 Gradle 缓存使用仅含英文字母的路径入口，解决 Java 测试子进程加载失败。",
+    "gradleLog": "G:/SynLove/repos/_android-recover/runtime/WeatherRelay72UnitAscii20261215.log"
+  },
   "outcome": "真机搜到杭州并切换，天气卡截图显示 4°C，随后恢复自动定位。",
   "remaining": "真机缓存超时仍待复测。天气卡控件树将按钮作为单控件，截图提供显示证据。验收节点在结束后回收，生产配置未切换。",
   "phoneVpsTasks": [
