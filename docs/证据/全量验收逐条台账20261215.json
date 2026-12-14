@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 114,
-    "partial": 75,
+    "uncovered": 112,
+    "partial": 77,
     "failed": 4,
     "passed": 27,
     "skipped": 1
@@ -1617,9 +1617,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N5. news",
       "item": "`news_run.run` 采集、筛选、摘要、卡片生成和投递",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "新闻摘要依赖故障重启与去重实测20261215.json"
+      ],
+      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。"
     },
     {
       "id": "N5-03",
@@ -1627,9 +1629,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N5. news",
       "item": "RSSHub 失败、模型失败、重复日期、投递失败、重启续跑和目标配置归属",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "新闻摘要依赖故障重启与去重实测20261215.json"
+      ],
+      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。"
     },
     {
       "id": "N6-01",

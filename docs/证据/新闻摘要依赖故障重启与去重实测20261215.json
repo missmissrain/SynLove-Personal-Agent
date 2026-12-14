@@ -1,0 +1,259 @@
+{
+  "source": "b2163b6",
+  "target": "真实 Plugins MCP 与新闻摘要子进程，隔离 RSSHub、模型和 Channels HTTP 上游",
+  "result": "预览生成摘要且没有投递。订阅源、模型、入队三类 HTTP 503 产生明确错误。重新创建 Plugins 宿主后重试，依赖回执确认一次入队，随后重复请求只重新抓取订阅源。",
+  "pending": "真实模型摘要质量、独立卡片产物、日报计划日期和外部投递仍待验证。",
+  "log": "runtime/NewsRecovery20261215.log",
+  "sha256": "8adcfc083c30d2d07f50ee228943a1c82f7fce599daea46a4190b11d5f5da8f3",
+  "rows": [
+    {
+      "case": "preview",
+      "target": "Plugins MCP news_run",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "preview",
+        "method": "tools/call",
+        "params": {
+          "name": "news_run",
+          "arguments": {
+            "dry_run": true,
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "preview",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[2026-12-15 05:33:31] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 05:33:31] 源「fixture」共 1 条，其中新出现 1 条\r\n[筛选] 完成：7 字，用时 0.2s\r\n[2026-12-15 05:33:31] 生成消息（7 字）：验收新闻摘要。\r\n[2026-12-15 05:33:31] --dry-run：不发送\r\n"
+            }
+          ]
+        }
+      },
+      "upstreamCalls": [
+        {
+          "path": "/feed",
+          "http": 200
+        },
+        {
+          "path": "/v1/chat/completions",
+          "http": 200
+        }
+      ],
+      "ms": 594,
+      "driverCpuMs": 94,
+      "driverRssBytes": 34295808
+    },
+    {
+      "case": "feed-failure",
+      "target": "Plugins MCP news_run",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "feed-failure",
+        "method": "tools/call",
+        "params": {
+          "name": "news_run",
+          "arguments": {
+            "dry_run": false,
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "feed-failure",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "新闻摘要失败：[2026-12-15 05:33:31] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 05:33:31] 运行失败：ValueError: 网页返回HTTP 503；不自动跟随跳转\r\n"
+            }
+          ]
+        }
+      },
+      "upstreamCalls": [
+        {
+          "path": "/feed",
+          "http": 503
+        }
+      ],
+      "ms": 313,
+      "driverCpuMs": 62,
+      "driverRssBytes": 34390016
+    },
+    {
+      "case": "model-failure",
+      "target": "Plugins MCP news_run",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "model-failure",
+        "method": "tools/call",
+        "params": {
+          "name": "news_run",
+          "arguments": {
+            "dry_run": false,
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "model-failure",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "新闻摘要失败：[2026-12-15 05:33:32] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 05:33:32] 源「fixture」共 1 条，其中新出现 1 条\r\n[2026-12-15 05:33:32] 运行失败：RuntimeError: 服务请求失败 HTTP 503\r\n"
+            }
+          ]
+        }
+      },
+      "upstreamCalls": [
+        {
+          "path": "/feed",
+          "http": 200
+        },
+        {
+          "path": "/v1/chat/completions",
+          "http": 503
+        }
+      ],
+      "ms": 531,
+      "driverCpuMs": 62,
+      "driverRssBytes": 34525184
+    },
+    {
+      "case": "delivery-failure",
+      "target": "Plugins MCP news_run",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "delivery-failure",
+        "method": "tools/call",
+        "params": {
+          "name": "news_run",
+          "arguments": {
+            "dry_run": false,
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "delivery-failure",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "新闻摘要失败：[2026-12-15 05:33:32] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 05:33:32] 源「fixture」共 1 条，其中新出现 1 条\r\n[筛选] 完成：7 字，用时 0.2s\r\n[2026-12-15 05:33:32] 生成消息（7 字）：验收新闻摘要。\r\n[2026-12-15 05:33:33] 运行失败：RuntimeError: 服务返回HTTP 503\r\n"
+            }
+          ]
+        }
+      },
+      "upstreamCalls": [
+        {
+          "path": "/feed",
+          "http": 200
+        },
+        {
+          "path": "/v1/chat/completions",
+          "http": 200
+        },
+        {
+          "path": "/v1/notifications",
+          "http": 503
+        }
+      ],
+      "ms": 578,
+      "driverCpuMs": 62,
+      "driverRssBytes": 34652160
+    },
+    {
+      "case": "retry-after-restart",
+      "target": "Plugins MCP news_run",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "retry-after-restart",
+        "method": "tools/call",
+        "params": {
+          "name": "news_run",
+          "arguments": {
+            "dry_run": false,
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "retry-after-restart",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[2026-12-15 05:33:33] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 05:33:33] 源「fixture」共 1 条，其中新出现 1 条\r\n[筛选] 完成：7 字，用时 0.2s\r\n[2026-12-15 05:33:34] 生成消息（7 字）：验收新闻摘要。\r\n[2026-12-15 05:33:34] 推送结果：{'ok': True, 'state': 'queued', 'id': 'a946d5ae4b6ade28db231690b94193d240d2368ee1f34c0f7717f668a516f131', 'detail': '结果已持久入队，等待通道接收'}\r\n[2026-12-15 05:33:34] 总用时 0.3s，累计 (1, 1, 1)\r\n"
+            }
+          ]
+        }
+      },
+      "upstreamCalls": [
+        {
+          "path": "/feed",
+          "http": 200
+        },
+        {
+          "path": "/v1/chat/completions",
+          "http": 200
+        },
+        {
+          "path": "/v1/notifications",
+          "http": 200
+        }
+      ],
+      "ms": 563,
+      "driverCpuMs": 47,
+      "driverRssBytes": 34725888
+    },
+    {
+      "case": "dedup",
+      "target": "Plugins MCP news_run",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "dedup",
+        "method": "tools/call",
+        "params": {
+          "name": "news_run",
+          "arguments": {
+            "dry_run": false,
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "dedup",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[2026-12-15 05:33:34] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 05:33:34] 源「fixture」共 1 条，其中新出现 0 条\r\n[2026-12-15 05:33:34] 没有新内容，跳过推送\r\n"
+            }
+          ]
+        }
+      },
+      "upstreamCalls": [
+        {
+          "path": "/feed",
+          "http": 200
+        }
+      ],
+      "ms": 344,
+      "driverCpuMs": 78,
+      "driverRssBytes": 34902016
+    }
+  ]
+}
