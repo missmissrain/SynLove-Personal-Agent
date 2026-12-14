@@ -1,0 +1,31 @@
+{
+  "branch": "update-20261130",
+  "source": "45dd761",
+  "exitCode": 0,
+  "scope": "真实隔离 Node Hub 与 TerminalRuntime。节点排水后提交签名心跳并确认排队，强制重启 Hub 后查询旧任务并测新心跳。",
+  "verified": "已完成与未派发任务均返回 404 task_not_found。新任务经同一终端进程完成，回签有效。",
+  "remaining": "旧任务无法仅凭 Hub 状态确认是否已执行。正在执行的任务、业务侧幂等对账和生产 VPS 链路仍待实测。",
+  "rawLogs": {
+    "driver": [
+      "{\"case\": \"catalog-health\", \"target\": \"hub\", \"input\": {\"url\": \"http://127.0.0.1:9030/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"uptimeSeconds\": 1, \"nodes\": 1, \"capabilities\": [{\"name\": \"terminal.connection\", \"nodes\": 1, \"capacity\": 16, \"load\": 0, \"priority\": 10}], \"tasks\": {\"total\": 0}, \"bufferedResults\": 0, \"bufferedBytes\": 0, \"bufferedLimit\": 536870912, \"subscribers\": 0}}, \"ms\": 31, \"cpuMs\": 16, \"rssBytes\": 41500672}",
+      "{\"case\": \"catalog-health\", \"target\": \"modelhub\", \"input\": {\"url\": \"http://127.0.0.1:9028/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"protocol\": 1, \"gpu\": {\"ok\": true, \"devices\": [{\"index\": 0, \"name\": \"NVIDIA GeForce RTX 4070 Laptop GPU\", \"usedMiB\": 741, \"freeMiB\": 7208, \"totalMiB\": 8188, \"utilizationPercent\": 0}]}, \"memory\": {\"ok\": true, \"physicalTotalMiB\": 15585.09, \"availableRamMiB\": 2239.45, \"commitUsedMiB\": 21600.18, \"commitLimitMiB\": 40289.09, \"commitFreeMiB\": 18688.91, \"commitPeakMiB\": 42862.85}, \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 125, \"cpuMs\": 0, \"rssBytes\": 41783296}",
+      "{\"case\": \"catalog-health\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:9029/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"terminal\", \"protocol\": 1, \"owner\": \"terminalService\"}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 41791488}",
+      "{\"case\": \"catalog-health\", \"target\": \"console\", \"input\": {\"url\": \"http://127.0.0.1:9031/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"protocol\": 1}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 41791488}",
+      "{\"case\": \"relay-registration\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:9029/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 23932, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": true, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"\"}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 41828352}",
+      "{\"case\": \"heartbeat-before\", \"target\": \"hub\", \"input\": {\"device\": \"relayHealthProbe\", \"capability\": \"device.probe\"}, \"receipt\": {\"submitHttp\": 202, \"taskId\": \"tsk_a70e267aac6c51afef\", \"state\": \"done\", \"attempts\": 1, \"generation\": 1, \"heartbeatOk\": true, \"commands\": 0}, \"ms\": 31, \"cpuMs\": 0, \"rssBytes\": 41938944}",
+      "{\"case\": \"queued-before-restart\", \"target\": \"hub\", \"input\": {\"operation\": \"heartbeat\", \"draining\": true}, \"receipt\": {\"http\": 202, \"taskId\": \"tsk_5e501743289ec026d2\", \"state\": \"queued\", \"attempts\": 0}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 41938944}",
+      "{\"case\": \"hub-exit\", \"target\": \"hub\", \"input\": {\"pid\": 29880}, \"receipt\": {\"stopped\": true}, \"ms\": 219, \"cpuMs\": 0, \"rssBytes\": 42004480}",
+      "{\"case\": \"hub-offline\", \"target\": \"terminal\", \"input\": {\"GET\": \"http://127.0.0.1:9029/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 23932, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": false, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"ConnectionResetError\"}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 42004480}",
+      "{\"case\": \"hub-reconnect\", \"target\": \"terminal\", \"input\": {\"GET\": \"http://127.0.0.1:9029/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 23932, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": true, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"\"}, \"ms\": 1110, \"cpuMs\": 31, \"rssBytes\": 42078208}",
+      "{\"case\": \"hub-registration-after-restart\", \"target\": \"hub\", \"input\": {\"GET\": \"http://127.0.0.1:9030/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"uptimeSeconds\": 1, \"nodes\": 1, \"capabilities\": [{\"name\": \"terminal.connection\", \"nodes\": 1, \"capacity\": 16, \"load\": 0, \"priority\": 10}], \"tasks\": {\"total\": 0}, \"bufferedResults\": 0, \"bufferedBytes\": 0, \"bufferedLimit\": 536870912, \"subscribers\": 0}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 42045440}",
+      "{\"case\": \"previous-task-after-restart\", \"target\": \"hub\", \"input\": {\"GET\": \"/v1/tasks/tsk_a70e267aac6c51afef/result\", \"previousState\": \"done\"}, \"receipt\": {\"http\": 404, \"body\": {\"error\": {\"code\": \"task_not_found\", \"message\": \"任务不存在\"}}}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 42053632}",
+      "{\"case\": \"previous-task-after-restart\", \"target\": \"hub\", \"input\": {\"GET\": \"/v1/tasks/tsk_5e501743289ec026d2/result\", \"previousState\": \"queued\"}, \"receipt\": {\"http\": 404, \"body\": {\"error\": {\"code\": \"task_not_found\", \"message\": \"任务不存在\"}}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 42057728}",
+      "{\"case\": \"heartbeat-after\", \"target\": \"hub\", \"input\": {\"device\": \"relayHealthProbe\", \"capability\": \"device.probe\"}, \"receipt\": {\"submitHttp\": 202, \"taskId\": \"tsk_00aa9ce773edcbccff\", \"state\": \"done\", \"attempts\": 1, \"generation\": 1, \"heartbeatOk\": true, \"commands\": 0}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 42070016}",
+      "{\"case\": \"cleanup\", \"target\": \"console\", \"stopped\": true, \"exitCode\": 1}",
+      "{\"case\": \"cleanup\", \"target\": \"modelhub\", \"stopped\": true, \"exitCode\": 1}",
+      "{\"case\": \"cleanup\", \"target\": \"hub\", \"stopped\": true, \"exitCode\": 1}",
+      "{\"passed\": true, \"portsReleased\": [\"core\", \"modelhub\", \"terminal\", \"hub\", \"console\"]}"
+    ],
+    "hub": []
+  }
+}
