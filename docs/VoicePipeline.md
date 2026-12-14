@@ -108,6 +108,7 @@ Breeze服务的 `/v1/audio/speech` 支持在请求体加入 `stream=true` 和 `s
 
 - `ack`：主人格已接收任务，包含确认文本和情绪；
 - `ack_tts_ready`：确认文本已经使用固定 Breeze 音色合成，包含 `audioBase64`；
+- `reply_tts_segment` 逐段交付回复音频，包含从 0 开始的 `index`、`audioBase64` 和 `ttsEmotion`。已播放的段可按 `index` 去重。
 - `final`：主人格继续处理后的最终回复，包含原有 `audioBase64` / `audioSegments`；
 - `error`：本轮失败信息。
 

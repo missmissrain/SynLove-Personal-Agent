@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 108,
-    "partial": 80,
+    "uncovered": 107,
+    "partial": 81,
     "failed": 4,
     "passed": 28,
     "skipped": 1
@@ -1949,9 +1949,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O2. 监听与语音路由",
       "item": "语音文本先回确认，再并行执行 Agent，TTS 分段/流式首段提前回传",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "语音确认与首段音频顺序实测20261215.json"
+      ],
+      "note": "实测网关确认文本、确认音频、回复首段音频、后续分段与最终回执顺序。模型与主人格使用夹具，真实终端播放待测。"
     },
     {
       "id": "O2-09",

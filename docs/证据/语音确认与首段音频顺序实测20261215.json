@@ -1,0 +1,114 @@
+{
+  "source": "249d7e0",
+  "target": "实际语音网关 NDJSON，隔离主人格与模型夹具",
+  "result": "客户端收到确认音频后主人格才结束，首段音频已读取时第二段合成仍在等待。三个音频段按序返回，最终回执含完整音频，确认和分段保持同一参考声与种子。",
+  "scope": "音频为夹具 WAV。真实主人格、Breeze 合成及终端提前播放仍待实测。",
+  "log": "runtime/VoiceDeliveryOrder20261215.log",
+  "sha256": "403103ef7f83c9f8c303a7e3f9dcbd636b1350acfd3c21076f18c383ec130138",
+  "rows": [
+    {
+      "target": "隔离语音 HTTP",
+      "route": "/v1/voice/turn/stream",
+      "http": 200,
+      "inputSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "receipt": {
+        "type": "ack",
+        "text": "收到，我会继续处理。",
+        "ttsEmotion": "gentle",
+        "elapsedSeconds": 0.01
+      },
+      "ms": 109,
+      "cpuMs": 16,
+      "rssBytes": 33894400
+    },
+    {
+      "target": "隔离语音 HTTP",
+      "route": "/v1/voice/turn/stream",
+      "http": 200,
+      "inputSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "receipt": {
+        "type": "ack_tts_ready",
+        "text": "收到，我会继续处理。",
+        "ttsEmotion": "gentle",
+        "audioFormat": "wav",
+        "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "ms": 109,
+      "cpuMs": 16,
+      "rssBytes": 34316288
+    },
+    {
+      "target": "隔离语音 HTTP",
+      "route": "/v1/voice/turn/stream",
+      "http": 200,
+      "inputSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "receipt": {
+        "type": "reply_tts_segment",
+        "index": 0,
+        "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+        "audioFormat": "wav",
+        "ttsEmotion": "happy",
+        "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "ms": 125,
+      "cpuMs": 31,
+      "rssBytes": 34648064
+    },
+    {
+      "target": "隔离语音 HTTP",
+      "route": "/v1/voice/turn/stream",
+      "http": 200,
+      "inputSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "receipt": {
+        "type": "reply_tts_segment",
+        "index": 1,
+        "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+        "audioFormat": "wav",
+        "ttsEmotion": "happy",
+        "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "ms": 125,
+      "cpuMs": 31,
+      "rssBytes": 34656256
+    },
+    {
+      "target": "隔离语音 HTTP",
+      "route": "/v1/voice/turn/stream",
+      "http": 200,
+      "inputSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "receipt": {
+        "type": "reply_tts_segment",
+        "index": 2,
+        "text": "这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+        "audioFormat": "wav",
+        "ttsEmotion": "happy",
+        "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "ms": 125,
+      "cpuMs": 47,
+      "rssBytes": 34758656
+    },
+    {
+      "target": "隔离语音 HTTP",
+      "route": "/v1/voice/turn/stream",
+      "http": 200,
+      "inputSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "receipt": {
+        "type": "final",
+        "state": "replied",
+        "segments": 3,
+        "timings": {
+          "asrSeconds": 0.078,
+          "asrStreaming": false,
+          "agentSeconds": 0.0,
+          "ttsSeconds": 0.016,
+          "segmentCount": 3,
+          "gatewaySeconds": 0.109
+        }
+      },
+      "ms": 156,
+      "cpuMs": 47,
+      "rssBytes": 34537472
+    }
+  ]
+}

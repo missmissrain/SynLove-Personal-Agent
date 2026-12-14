@@ -170,7 +170,7 @@ class VoicePipeline:
                        task_id=str(session_id)):
             spoken = self.process_reply_segments(
                 {"text": reply, "ttsEmotion": tts_prompt},
-                session_id, device_id, probe=probe,
+                session_id, device_id, probe=probe, on_event=on_event,
             )
         timings.update(spoken.pop("timings"))
         result.update(spoken)
@@ -179,8 +179,9 @@ class VoicePipeline:
         trace.__exit__(None, None, None)
         return result
 
-    def process_reply_segments(self, reply, session_id="default", device_id="local", probe=None):
-        """reply为主人格下行；按自然句合成并返回首段路径与全部音频段。"""
+    def process_reply_segments(self, reply, session_id="default", device_id="local", probe=None,
+                               on_event=None):
+        """reply 为主人格下行，session_id 和 device_id 标识会话与设备。probe 记录耗时，on_event 在音频段就绪时接收回执。"""
         answer = self.tts_prompt.parse(reply)
         parts = self.segmenter.split(answer["text"]) or [answer["text"]]
         paths = []
@@ -201,6 +202,9 @@ class VoicePipeline:
             })
             if probe and index == 0:
                 probe.mark("tts_first_segment")
+            if on_event:
+                on_event({"type": "reply_tts_segment", **segment_results[-1],
+                          "ttsEmotion": answer["ttsPrompt"]})
         if probe:
             probe.mark("tts_all_segments")
         return {
