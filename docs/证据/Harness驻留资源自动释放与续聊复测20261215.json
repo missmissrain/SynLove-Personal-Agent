@@ -1,0 +1,97 @@
+{
+  "source": "fa34a39",
+  "modelSource": "44c28e1",
+  "target": "隔离服务器 Harness 和 Gemma 真实权重",
+  "scenario": "相关代码覆盖隔离模型源码，模型驻留至 Harness 重启。首轮结束到第二轮结束期间未调用卸载接口。",
+  "turns": [
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "Remember this code for the next message: BIRCH-472. Reply only YES.",
+        "mode": "text"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "reply": "YES"
+      },
+      "ms": 17329,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "What code did I ask you to remember? Reply with only that code.",
+        "mode": "text"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "reply": "BIRCH-472"
+      },
+      "ms": 18468,
+      "driverCpuMs": 0
+    }
+  ],
+  "modelLifecycle": [
+    {
+      "case": "gpu-loaded",
+      "receipt": {
+        "status": "ok",
+        "service": "llm",
+        "protocol": 1,
+        "ok": true,
+        "loaded": true,
+        "busy": false,
+        "idleSeconds": 0.03,
+        "keepAliveSeconds": 600.0
+      }
+    },
+    {
+      "case": "gpu-unload",
+      "receipt": {
+        "ok": true,
+        "loaded": false,
+        "busy": false,
+        "idleSeconds": 0.3,
+        "keepAliveSeconds": 600.0
+      }
+    }
+  ],
+  "resourceSample": {
+    "firstPromptTokens": 4459,
+    "secondPromptTokens": 4485,
+    "afterUnloadGpuMiB": 427,
+    "nativeModelLoadCount": 3
+  },
+  "auxiliaryTests": {
+    "GpuResidencyTests": 13,
+    "passed": 13
+  },
+  "shutdown": {
+    "processes": {
+      "facts": true,
+      "console": true,
+      "proactive": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "gemma": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "logs": [
+    {
+      "path": "runtime/HarnessGemmaReclaim20261215.log",
+      "sha256": "a572320bfb847f5bc008eff5c6a41ba4755fbc33a9a4f76dd41d7d116352a473"
+    },
+    {
+      "path": "runtime/HarnessGemmaReclaimResources20261215.log",
+      "sha256": "543bf8043363fad0707235285851daca74fd7046fd51a274aba608ac3ddec17e"
+    }
+  ]
+}
