@@ -173,6 +173,9 @@ class VoiceGateway:
                         self._reply(503, {'ok': False, 'errorType': type(error).__name__})
                     return
                 if self.path == "/v1/voice/prewarm":
+                    if self.headers.get("Origin") or (expected_token and self.headers.get(
+                            "Authorization", "") != "Bearer " + expected_token):
+                        return HttpRejection.send(self, self._reply, 403, {"ok": False})
                     self._handle_prewarm()
                     return
                 if self.path == "/v1/voice/turn/stream":

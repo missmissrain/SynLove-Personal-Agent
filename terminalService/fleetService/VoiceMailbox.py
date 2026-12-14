@@ -20,15 +20,16 @@ from kernel.transport.HttpJson import JsonHttpClient
 class VoiceMailbox:
     """将长时推理与三秒心跳分开，不阻塞其他终端的控制链路。"""
 
-    def __init__(self, root, gateway=None, call=None, playback=None):
-        """root为私有目录、gateway为目录注入网关；call为测试注入，playback为独立播放路由。"""
+    def __init__(self, root, gateway=None, call=None, playback=None, token=None):
+        """root 为私有目录，gateway 和 token 为网关地址与凭据，call 和 playback 为处理及播放入口。"""
         if gateway is not None and (not isinstance(gateway, str) or not gateway.strip()):
             raise ValueError("语音网关地址无效")
         gateway = gateway.rstrip("/") if isinstance(gateway, str) else None
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.gateway = gateway
-        self.http = JsonHttpClient(base=gateway, timeout=60, limit=12 * 1024 * 1024) if gateway else None
+        self.http = (JsonHttpClient(base=gateway, token=token, timeout=60, limit=12 * 1024 * 1024)
+                     if gateway else None)
         self.lock = threading.RLock()
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="SynLoveVoice")
         self.call = call or self._call_gateway

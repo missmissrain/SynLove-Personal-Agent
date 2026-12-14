@@ -36,7 +36,8 @@ class TerminalManager:
         self.audio_routes = AudioRouteClient(gateway, config.get("voiceGatewayToken", ""))
         router = VoicePlaybackRouter(self.store, queue_command=self.queue_command,
                                      resolver=self.audio_routes.request_route)
-        self.voice = VoiceMailbox(self.root/"voice", gateway=gateway, playback=router.route_audio)
+        self.voice = VoiceMailbox(self.root/"voice", gateway=gateway, playback=router.route_audio,
+                                  token=config.get("voiceGatewayToken"))
 
     def close(self):
         """无参数；关闭设备清单库与独立指令库连接。"""
