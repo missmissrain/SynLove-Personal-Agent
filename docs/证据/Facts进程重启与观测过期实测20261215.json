@@ -1,0 +1,258 @@
+{
+  "source": "e690935",
+  "target": "隔离 Facts HTTP 进程",
+  "scope": "三个独立进程复用隔离数据根。终端采集输入为合成观测，HTTP 与事实仓储为正式实现。",
+  "resourceScope": "Facts 进程 CPU 与 RSS",
+  "log": "runtime/FactsRestartAcceptance20261215.log",
+  "sha256": "7800058cfbf7566a832f6677af8e1c65e00a7e77852b0817004b7cd7a55518d9",
+  "rows": [
+    {
+      "case": "write-presence",
+      "target": "isolated Facts HTTP",
+      "pid": 42356,
+      "input": {
+        "method": "POST",
+        "path": "/v1/facts/presence",
+        "body": {
+          "value": {
+            "deviceId": "acceptance"
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "deviceId": "acceptance",
+          "updatedAt": 1797272694.5246,
+          "source": "api"
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29396992
+    },
+    {
+      "case": "write-listening",
+      "target": "isolated Facts HTTP",
+      "pid": 42356,
+      "input": {
+        "method": "POST",
+        "path": "/v1/facts/listening",
+        "body": {
+          "value": {
+            "target": "acceptance",
+            "state": "listening"
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "target": "acceptance",
+          "state": "listening",
+          "updatedAt": 1797272694.548514,
+          "source": "api"
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 29396992
+    },
+    {
+      "case": "device-before-restart",
+      "target": "isolated Facts HTTP",
+      "pid": 42356,
+      "input": {
+        "method": "GET",
+        "path": "/v1/facts/devices",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "facts",
+        "protocol": 1,
+        "value": {
+          "checkedAt": 1797272694.181975,
+          "devices": [
+            {
+              "id": "acceptance",
+              "enabled": true,
+              "identityReady": true,
+              "adapterSupported": true,
+              "lastSeen": 1797272694.181975,
+              "leaseUntil": null,
+              "online": true,
+              "status": "online",
+              "leaseActive": null
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29487104
+    },
+    {
+      "case": "process-exit",
+      "pid": 42356,
+      "exitCode": 0,
+      "passed": true
+    },
+    {
+      "case": "presence-after-restart",
+      "target": "isolated Facts HTTP",
+      "pid": 37696,
+      "input": {
+        "method": "GET",
+        "path": "/v1/facts/presence",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "deviceId": "acceptance",
+          "updatedAt": 1797272694.5246,
+          "source": "api"
+        }
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 29306880
+    },
+    {
+      "case": "listening-after-restart",
+      "target": "isolated Facts HTTP",
+      "pid": 37696,
+      "input": {
+        "method": "GET",
+        "path": "/v1/facts/listening",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "target": "acceptance",
+          "state": "listening",
+          "updatedAt": 1797272694.548514,
+          "source": "api"
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 29306880
+    },
+    {
+      "case": "fresh-snapshot-after-restart",
+      "target": "isolated Facts HTTP",
+      "pid": 37696,
+      "input": {
+        "method": "GET",
+        "path": "/v1/facts/devices",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "facts",
+        "protocol": 1,
+        "value": {
+          "checkedAt": 1797272694.181975,
+          "devices": [
+            {
+              "id": "acceptance",
+              "enabled": true,
+              "identityReady": true,
+              "adapterSupported": true,
+              "lastSeen": 1797272694.181975,
+              "leaseUntil": null,
+              "online": true,
+              "status": "online",
+              "leaseActive": null
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 29421568
+    },
+    {
+      "case": "snapshot-expired",
+      "target": "isolated Facts HTTP",
+      "pid": 37696,
+      "input": {
+        "method": "GET",
+        "path": "/v1/facts/devices",
+        "body": null
+      },
+      "http": 503,
+      "receipt": {
+        "ok": false,
+        "error": "终端状态查询失败"
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 16,
+      "rssBytes": 29478912
+    },
+    {
+      "case": "process-exit",
+      "pid": 37696,
+      "exitCode": 0,
+      "passed": true
+    },
+    {
+      "case": "fresh-observation-recovery",
+      "target": "isolated Facts HTTP",
+      "pid": 43356,
+      "input": {
+        "method": "GET",
+        "path": "/v1/facts/devices",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "facts",
+        "protocol": 1,
+        "value": {
+          "checkedAt": 1797272710.1223223,
+          "devices": [
+            {
+              "id": "acceptance",
+              "enabled": true,
+              "identityReady": true,
+              "adapterSupported": true,
+              "lastSeen": 1797272710.1223223,
+              "leaseUntil": null,
+              "online": true,
+              "status": "online",
+              "leaseActive": null
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 29622272
+    },
+    {
+      "case": "process-exit",
+      "pid": 43356,
+      "exitCode": 0,
+      "passed": true
+    }
+  ]
+}
