@@ -1,0 +1,220 @@
+{
+  "agentKernelSource": "5ef36ea",
+  "modelSource": "3644ee0",
+  "target": "Windows 服务器隔离 Breeze TTS HTTP 实例，GTX 1060",
+  "route": "POST /v1/audio/speech",
+  "initial": {
+    "run": "BreezeAcceptance-98dbada38b7c433b9374207444caba75",
+    "settings": {
+      "depthFp32": false,
+      "cudaLaunchBlocking": true
+    },
+    "input": {
+      "input": "你好，欣爱在这里。",
+      "instruction": "清甜自然，语气轻快",
+      "cfgScale": 1.0,
+      "seed": 42,
+      "response_format": "wav"
+    },
+    "receipt": null,
+    "errorCode": "TimeoutError",
+    "timeoutMs": 300000,
+    "modelLoadSeconds": 136.9,
+    "resourceSample": {
+      "gpuUsedMiB": 4761,
+      "gpuUtilPercent": 0,
+      "workingSetBytes": 4334882816,
+      "cpuSeconds": 14.890625
+    },
+    "cleanedUp": true
+  },
+  "retry": {
+    "run": "BreezeRetry-e5f9cf0bb330442ba0161f9fb3cccee6",
+    "settings": {
+      "depthFp32": true,
+      "cudaLaunchBlocking": false
+    },
+    "modelLoadSeconds": 5.2,
+    "resourceSample": {
+      "gpuUsedMiB": 4824,
+      "gpuUtilPercent": 4
+    },
+    "rows": [
+      {
+        "case": "health",
+        "pid": 21756,
+        "receipt": {
+          "ok": true,
+          "service": "tts",
+          "dualGuidanceVersion": 1,
+          "guidanceParameters": [
+            "cfgScale",
+            "cfgScaleRef",
+            "cfgScaleIns"
+          ],
+          "protocol": 1,
+          "loaded": false,
+          "busy": false,
+          "keepAliveSeconds": 600.0,
+          "idleSeconds": 0.38,
+          "lastUnload": null,
+          "device": "",
+          "ckpt": "breezeTts2",
+          "freeVramMb": 5197,
+          "fastBackbone": false,
+          "stabilityVersion": 1,
+          "fp32Attention": true,
+          "attentionDevice": "cuda"
+        }
+      },
+      {
+        "case": "invalid",
+        "http": 400,
+        "error": "{\"ok\": false, \"error\": \"text 不能为空\"}"
+      },
+      {
+        "case": "cold",
+        "input": {
+          "input": "你好，欣爱在这里。",
+          "instruction": "清甜自然，语气轻快",
+          "cfgScale": 1.0,
+          "seed": 42,
+          "response_format": "wav"
+        },
+        "http": 200,
+        "ms": 39156,
+        "rate": 24000,
+        "channels": 1,
+        "width": 2,
+        "seconds": 2.0,
+        "nonsilent": true,
+        "sha256": "637ce5f14a264f844d366ba146db0817965b57ca32e8bc487729da397b4f1676",
+        "health": {
+          "ok": true,
+          "service": "tts",
+          "dualGuidanceVersion": 1,
+          "guidanceParameters": [
+            "cfgScale",
+            "cfgScaleRef",
+            "cfgScaleIns"
+          ],
+          "protocol": 1,
+          "loaded": true,
+          "busy": false,
+          "keepAliveSeconds": 600.0,
+          "idleSeconds": 0.02,
+          "lastUnload": null,
+          "device": "int8-convrot(gpu 3.6GiB+te-cpu)",
+          "ckpt": "breezeTts2",
+          "freeVramMb": 818,
+          "fastBackbone": false,
+          "stabilityVersion": 1,
+          "fp32Attention": true,
+          "attentionDevice": "cuda"
+        }
+      },
+      {
+        "case": "warm",
+        "input": {
+          "input": "你好，欣爱在这里。",
+          "instruction": "清甜自然，语气轻快",
+          "cfgScale": 1.0,
+          "seed": 42,
+          "response_format": "wav"
+        },
+        "http": 200,
+        "ms": 27688,
+        "rate": 24000,
+        "channels": 1,
+        "width": 2,
+        "seconds": 2.0,
+        "nonsilent": true,
+        "sha256": "9e9a6519e120a15506562ffb2d2c87096d6bb69087303f1a0a9f53e019da2f82",
+        "health": {
+          "ok": true,
+          "service": "tts",
+          "dualGuidanceVersion": 1,
+          "guidanceParameters": [
+            "cfgScale",
+            "cfgScaleRef",
+            "cfgScaleIns"
+          ],
+          "protocol": 1,
+          "loaded": true,
+          "busy": false,
+          "keepAliveSeconds": 600.0,
+          "idleSeconds": 0.0,
+          "lastUnload": null,
+          "device": "int8-convrot(gpu 3.6GiB+te-cpu)",
+          "ckpt": "breezeTts2",
+          "freeVramMb": 818,
+          "fastBackbone": false,
+          "stabilityVersion": 1,
+          "fp32Attention": true,
+          "attentionDevice": "cuda"
+        }
+      },
+      {
+        "case": "unload",
+        "receipt": {
+          "ok": true,
+          "loaded": false
+        },
+        "health": {
+          "ok": true,
+          "service": "tts",
+          "dualGuidanceVersion": 1,
+          "guidanceParameters": [
+            "cfgScale",
+            "cfgScaleRef",
+            "cfgScaleIns"
+          ],
+          "protocol": 1,
+          "loaded": false,
+          "busy": false,
+          "keepAliveSeconds": 600.0,
+          "idleSeconds": 0.43,
+          "lastUnload": {
+            "at": 1797275598.4430442,
+            "allocatedMb": 8.26,
+            "reservedMb": 24.0
+          },
+          "device": "",
+          "ckpt": "breezeTts2",
+          "freeVramMb": 5153,
+          "fastBackbone": false,
+          "stabilityVersion": 1,
+          "fp32Attention": true,
+          "attentionDevice": "cuda"
+        }
+      },
+      {
+        "case": "cleanup",
+        "ok": true
+      }
+    ]
+  },
+  "scope": "复测时操作系统可能缓存权重。两项配置同时变更，暂未单独归因。已验证空文本拒绝、基础合成、热复用和卸载。参考音色、分段投递、取消及终端播放待验。",
+  "logs": [
+    {
+      "path": "runtime/BreezeAcceptance20261215.log",
+      "sha256": "efdc1f847cb1bf8467f259ba553f6611f93ab2bc219ef135d1e4fe7d8e59f865"
+    },
+    {
+      "path": "runtime/BreezeServiceTimeout20261215.log",
+      "sha256": "e486b04ba6be3ba7250cbe5bb25d5ac3026e0a4ea3a855aac7906a85cbf414b0"
+    },
+    {
+      "path": "runtime/BreezeResourceLatest20261215.log",
+      "sha256": "a8dfc0a8317edfcf9e164f41c97d806eae9d32a44abf76417757e924bce4a598"
+    },
+    {
+      "path": "runtime/BreezeRetry20261215.log",
+      "sha256": "0e1df777a7434912f48d839cede62b1de57e4940d76681e356fca4f43bb66e0c"
+    },
+    {
+      "path": "runtime/BreezeServiceRetry20261215.log",
+      "sha256": "6127cd7a3762523995c328f0e69d9ecdf23f7bb72741222a3a00512d5dec6c26"
+    }
+  ]
+}
