@@ -3,11 +3,11 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 201,
+    "uncovered": 196,
     "failed": 3,
+    "partial": 13,
     "passed": 8,
-    "skipped": 1,
-    "partial": 8
+    "skipped": 1
   },
   "statusMeaning": {
     "passed": "本行描述的场景已取得对应证据",
@@ -360,9 +360,11 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "music：MCP 点歌参数、酷狗适配器、媒体地址/播放任务、TerminalGateway 路由、终端回执；真实播放单独标记。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json"
+      ],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。"
     },
     {
       "id": "D-11",
@@ -1264,9 +1266,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`music_search.search` 搜索、候选上限和无结果",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json"
+      ],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。"
     },
     {
       "id": "N4-02",
@@ -1284,9 +1288,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`music_control.control(next/prev/pause/resume/stop)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json"
+      ],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。"
     },
     {
       "id": "N4-04",
@@ -1294,9 +1300,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`music_status.status` 空闲、播放中、暂停和错误状态",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json"
+      ],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。"
     },
     {
       "id": "N4-05",
@@ -2054,9 +2062,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q2 Plugins 全部插件",
       "item": "music：搜索一首允许测试的歌曲，发起播放，验证文件流、终端播放回执和停止。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json"
+      ],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。"
     },
     {
       "id": "Q2-09",

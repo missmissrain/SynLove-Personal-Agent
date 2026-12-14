@@ -1,0 +1,292 @@
+{
+  "source": "a7986a0",
+  "upstream": "5d6c9f7",
+  "target": "isolated Plugins MCP and KuGouMusicApi",
+  "runtime": "服务器隔离上游进程，通过实际酷狗曲库匿名搜索。使用独立账号配置目录，未配播放终端。",
+  "log": "runtime/MusicAcceptance20261215-Update.log",
+  "sha256": "7aef08fe455e191753725570691fe0350af1304870a06f2b40b1aa7b7d5f065f",
+  "resourceScope": "记录插件测试宿主的进程 CPU 时间，Node 和终端资源待补。",
+  "rows": [
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "music_search",
+          "arguments": {
+            "query": "Gymnopedie No. 1",
+            "limit": 3
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, {\"name\": \"Gymnopedie No.1\", \"artist\": \"Maksim\", \"hash\": \"D0F17EE96B1645D00060A0F7ED433511\", \"album_id\": 983988, \"album_audio_id\": 4936522, \"duration\": 275}, {\"name\": \"Gymnopédie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)、Valentina Melilla\", \"hash\": \"0062246EE55DE36E8634F5F6B48C1E49\", \"album_id\": 171538751, \"album_audio_id\": 520662804, \"duration\": 184}]"
+            }
+          ]
+        }
+      },
+      "ms": 1797,
+      "cpuMs": 109
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_search",
+          "arguments": {
+            "keyword": "Gymnopedie No. 1",
+            "limit": 3
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, {\"name\": \"Gymnopedie No.1\", \"artist\": \"Maksim\", \"hash\": \"D0F17EE96B1645D00060A0F7ED433511\", \"album_id\": 983988, \"album_audio_id\": 4936522, \"duration\": 275}, {\"name\": \"Gymnopédie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)、Valentina Melilla\", \"hash\": \"0062246EE55DE36E8634F5F6B48C1E49\", \"album_id\": 171538751, \"album_audio_id\": 520662804, \"duration\": 184}]"
+            }
+          ]
+        }
+      },
+      "ms": 94,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "music_status",
+          "arguments": {}
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "ms": 94,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_status",
+          "arguments": {}
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0, \"kugou\": {\"server\": true, \"auth\": false}}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "ms": 93,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_playlists",
+          "arguments": {}
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[]"
+            }
+          ]
+        }
+      },
+      "ms": 813,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_playlist_tracks",
+          "arguments": {
+            "playlist": "SynLove Acceptance Missing Playlist",
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+            }
+          ]
+        }
+      },
+      "ms": 78,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "music_control",
+          "arguments": {
+            "action": "stop"
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "ms": 62,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_control",
+          "arguments": {
+            "action": "stop"
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "ms": 94,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_play_playlist",
+          "arguments": {
+            "playlist": "SynLove Acceptance Missing Playlist",
+            "limit": 1
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+            }
+          ]
+        }
+      },
+      "ms": 94,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "music_search",
+          "arguments": {
+            "query": "Gymnopedie No. 1",
+            "limit": 31
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "error": {
+          "code": -32602,
+          "message": "31 is greater than the maximum of 30\n\nFailed validating 'maximum' in schema['properties']['limit']:\n    {'type': 'integer', 'minimum': 1, 'maximum': 30}\n\nOn instance['limit']:\n    31"
+        }
+      },
+      "ms": 62,
+      "cpuMs": 62
+    }
+  ]
+}
