@@ -1,0 +1,103 @@
+{
+  "source": "20f0c80",
+  "page": "W3C 公开页面",
+  "model": "隔离模型 HTTP 夹具验证请求合同",
+  "result": "摘要请求携带网页正文，MCP 回传模型夹具回复。观测到的 33 个浏览器后代进程均退出。",
+  "log": "runtime/CrawlerSummary20261215.log",
+  "sha256": "bea6c2c926fae594eab5c8932a4a07aa16f339c04e1b93fadeeed68b8bd5e44b",
+  "rows": [
+    {
+      "case": "model-http",
+      "target": "isolated model HTTP fixture",
+      "input": {
+        "path": "/v1/chat/completions",
+        "model": "crawler-acceptance-fixture",
+        "bodyChars": 3125
+      },
+      "http": 200,
+      "receipt": {
+        "choices": [
+          {
+            "message": {
+              "content": "W3C 摘要验收回执"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "case": "summary",
+      "target": "Plugins HTTP /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "crawler_fetch",
+          "arguments": {
+            "url": "https://www.w3.org/standards/",
+            "mode": "browser",
+            "summarize": true
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "来源：https://www.w3.org/standards/\n标题：Web Standards | W3C\nW3C 摘要验收回执"
+            }
+          ]
+        }
+      },
+      "ms": 10422,
+      "cpuMs": 4375,
+      "rssBytes": 53579776
+    },
+    {
+      "case": "browser-process-exit",
+      "target": "isolated Edge descendants",
+      "receipt": {
+        "seen": [
+          440,
+          10564,
+          13816,
+          15580,
+          18344,
+          19372,
+          20568,
+          23376,
+          23424,
+          26596,
+          27812,
+          29156,
+          29480,
+          30168,
+          30344,
+          33392,
+          34504,
+          37228,
+          38040,
+          38044,
+          38304,
+          40676,
+          41060,
+          42064,
+          42628,
+          42700,
+          43116,
+          44980,
+          46176,
+          46976,
+          47420,
+          47708,
+          48052
+        ],
+        "remaining": []
+      }
+    }
+  ]
+}

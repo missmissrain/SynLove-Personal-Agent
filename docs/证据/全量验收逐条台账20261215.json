@@ -4,9 +4,9 @@
   "counts": {
     "reviewed": 5,
     "uncovered": 114,
-    "partial": 76,
+    "partial": 75,
     "failed": 4,
-    "passed": 26,
+    "passed": 27,
     "skipped": 1
   },
   "statusMeaning": {
@@ -1218,9 +1218,10 @@
       "item": "`crawler_fetch.raw` 的摘要开关、条数上限和 2MiB 限制",
       "status": "partial",
       "evidence": [
-        "网页抓取浏览器与订阅MCP实测20261215.json"
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "网页摘要路由与浏览器退出实测20261215.json"
       ],
-      "note": "关闭摘要通过，RSSHub 测试端的 2MiB+1 响应被通用抓取器拒绝。模型摘要和 raw 条数参数待测。"
+      "note": "关闭摘要通过，RSSHub 测试端的 2MiB+1 响应被通用抓取器拒绝。模型摘要和 raw 条数参数待测。 摘要开启时真实浏览器正文经正常服务路由交付至模型 HTTP 夹具，回执正确。真实模型摘要质量与 raw 条数参数仍待核验。"
     },
     {
       "id": "N2-04",
@@ -1252,11 +1253,12 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "`crawler_render.render` 标题、正文、链接上限和浏览器退出",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "网页抓取浏览器与订阅MCP实测20261215.json"
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "网页摘要路由与浏览器退出实测20261215.json"
       ],
-      "note": "浏览器返回实际 W3C 标题、正文和两个链接。浏览器进程退出尚未独立取证。"
+      "note": "真实 W3C 标题、正文和链接限制通过。实际采样到的 33 个浏览器后代进程全部退出。"
     },
     {
       "id": "N2-07",
