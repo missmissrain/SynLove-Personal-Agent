@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 171,
-    "partial": 37,
+    "uncovered": 168,
+    "partial": 40,
     "failed": 4,
     "passed": 8,
     "skipped": 1
@@ -209,9 +209,11 @@
       "section": "C. Core 服务",
       "subsection": "",
       "item": "Harness 启动、健康检查、认证、会话创建/恢复/关闭。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Harness会话启动鉴权与模型缺失实测20261215.json"
+      ],
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。"
     },
     {
       "id": "C-02",
@@ -231,9 +233,11 @@
       "section": "C. Core 服务",
       "subsection": "",
       "item": "LLM 流式输出、首 token、工具调用、工具结果、取消、超时和错误传播。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Harness会话启动鉴权与模型缺失实测20261215.json"
+      ],
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。"
     },
     {
       "id": "C-04",
@@ -263,9 +267,11 @@
       "section": "C. Core 服务",
       "subsection": "",
       "item": "无设备、无模型、Facts 停机、Plugins 停机时显式失败，不静默换路由。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Harness会话启动鉴权与模型缺失实测20261215.json"
+      ],
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。"
     },
     {
       "id": "D-01",

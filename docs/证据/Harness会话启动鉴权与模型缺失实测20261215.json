@@ -1,0 +1,123 @@
+{
+  "source": "caa0825",
+  "target": "服务器隔离 Harness 运行时与主人格语音桥",
+  "runtimeIdentity": "语音桥编译文件 SHA256 与本地 update 一致，其余远端文件未逐个比对。",
+  "fixtureFailures": [
+    "直接启动会话桥超时",
+    "整栈夹具先后缺 jsonschema 和 websocket",
+    "隔离 DSH_HOME 缺 presenter preset，补齐仓库预设后主人格健康返回 200"
+  ],
+  "requests": [
+    {
+      "route": "/healthz",
+      "method": "GET",
+      "input": null,
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "core-conversation",
+        "protocol": 1
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "route": "/healthz",
+      "method": "GET",
+      "input": null,
+      "headers": {
+        "Origin": "https://example.invalid"
+      },
+      "http": 403,
+      "receipt": {
+        "ok": false
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "route": "/health",
+      "method": "GET",
+      "input": null,
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "busy": false,
+        "providers": [
+          "deepseek-official"
+        ],
+        "configuredProviders": []
+      },
+      "ms": 1766,
+      "driverCpuMs": 0
+    },
+    {
+      "route": "/v1/voice/reply",
+      "method": "POST",
+      "input": {
+        "text": "Reply with ACCEPTANCE.",
+        "mode": "text"
+      },
+      "headers": null,
+      "http": 502,
+      "receipt": {
+        "ok": false,
+        "error": "主人格语音回合失败",
+        "errorStage": "generateReply",
+        "errorType": "LlmError"
+      },
+      "ms": 171,
+      "driverCpuMs": 0
+    }
+  ],
+  "sessionFile": {
+    "name": "session.v3.jsonl.zstd",
+    "bytes": 828
+  },
+  "modelFailure": "夹具模型 provider fixture-proxy 无注册适配器，生成阶段返回 HTTP 502 / LlmError",
+  "cleanup": {
+    "stopped": {
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "scope": "验证真实会话装配、跨源拒绝、会话落盘和缺模型回执。成功推理和会话恢复待验。",
+  "logs": [
+    {
+      "path": "runtime/HarnessConversation20261215.log",
+      "sha256": "dbe88dc9c3c62187b6aaf41cf4d0dade77daa58a335faad529926f9e56326c70"
+    },
+    {
+      "path": "runtime/HarnessConversationServer20261215.log",
+      "sha256": "55842f54d82211510497931bf2d86e44783d6040bd3d9a95349416bba142e3d9"
+    },
+    {
+      "path": "runtime/HarnessStack20261215.log",
+      "sha256": "5f31db3140cad137e6fda7fb9267d5275f7e4e7a852a2b7c7ca4269b6b2e8830"
+    },
+    {
+      "path": "runtime/HarnessStackRetry20261215.log",
+      "sha256": "ed1f4288954111e9d88c5dff6615d73808f50826f71aa1cd5a6479e99b3b307e"
+    },
+    {
+      "path": "runtime/HarnessStackDetails20261215.log",
+      "sha256": "7feb8568a241073f6b28bf637669a8438360b4a94179bb5a2610d584986dcdb1"
+    },
+    {
+      "path": "runtime/HarnessStackPreset20261215.log",
+      "sha256": "8939660f79d4ef24f2dbba4e4a87dfbfcaab966137f5f40d7ee410051fbabfa3"
+    },
+    {
+      "path": "runtime/HarnessStackPresetDetails20261215.log",
+      "sha256": "c81f1725e16751decc730112f77969570029c0e4d533093602e54e57176408b9"
+    }
+  ]
+}
