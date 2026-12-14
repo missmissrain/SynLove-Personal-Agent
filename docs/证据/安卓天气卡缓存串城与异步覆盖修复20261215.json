@@ -1,0 +1,51 @@
+{
+  "androidSource": "a1eac14",
+  "target": "安卓桌面 WeatherCard 实际 JavaScript",
+  "input": "同城请求超时，换城请求超时，同城旧请求在新请求后返回",
+  "verificationScope": "运行真实 WeatherCard，使用隔离 DOM、localStorage 和请求夹具。浏览器桌面交互全套 npm test 同轮通过。APK 真机与 VPS 仍待复测。",
+  "errorCodeBefore": "ERR_ASSERTION",
+  "before": {
+    "cached": {
+      "temperature": 12,
+      "description": "更新失败 · 点此重选"
+    },
+    "cleared": {
+      "city": "乙城",
+      "temperature": 12,
+      "range": "10° ～ 14°"
+    },
+    "final": {
+      "temperature": 11,
+      "cache": 11
+    },
+    "ms": 1,
+    "pid": 42676
+  },
+  "after": {
+    "cached": {
+      "temperature": 12,
+      "description": "晴 · 上次更新"
+    },
+    "cleared": {
+      "city": "乙城",
+      "temperature": "--",
+      "range": "--° ～ --°"
+    },
+    "final": {
+      "temperature": 18,
+      "cache": 18
+    },
+    "ms": 1,
+    "pid": 39644
+  },
+  "logs": [
+    {
+      "path": "runtime/WeatherCardBefore20261215.log",
+      "sha256": "8fdb5e1482a5fa3e22d64af247c27d278205317c66c31f1e55dbdd1341d7e640"
+    },
+    {
+      "path": "runtime/WeatherCardAfter20261215.log",
+      "sha256": "f97dbdea334d5ce025830b34b86b040fdd5685eb5338b4a4903a01559ab68017"
+    }
+  ]
+}
