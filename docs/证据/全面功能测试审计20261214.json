@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-14T16:40:43.9700529+08:00",
+  "baselineMainSha": "83061c1",
+  "updateSha": "ca55bae0aa34688b046862848ad431e8129b29aa",
+  "updateWorktreeClean": true,
+  "checklistTotal": 188,
+  "checklistChecked": 5,
+  "checklistUnchecked": 183,
+  "nodeLog": "runtime/FullTestUpdate20261214-NodeCorrectEnv.log",
+  "nodeResult": "210 passed, 0 failed, 0 skipped",
+  "pythonPluralLog": "runtime/FullTestUpdate20261214-PythonPlural.log",
+  "pythonPluralResult": "776 passed, 1 skipped",
+  "modelsResult": "64 passed",
+  "pcTerminalResult": "128 passed, 1 skipped",
+  "knownGaps": [
+    "条目级外部闭环证据仍需补齐",
+    "真实酷狗/QQ/微信/VPS手机链路保持隔离",
+    "服务器隔离宿主当前批次证据需重建"
+  ]
+}
