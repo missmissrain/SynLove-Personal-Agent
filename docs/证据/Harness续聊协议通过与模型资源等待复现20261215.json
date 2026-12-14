@@ -1,0 +1,115 @@
+{
+  "source": "07d7b4b",
+  "target": "服务器隔离 Harness、SSE 协议夹具和真实 Gemma",
+  "fixture": [
+    {
+      "case": "model-request",
+      "messages": 3,
+      "second": false,
+      "remembered": true,
+      "stream": true
+    },
+    {
+      "case": "model-request",
+      "messages": 2,
+      "second": false,
+      "remembered": false,
+      "stream": true
+    },
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "Remember this code for the next message: BIRCH-472. Reply only YES.",
+        "mode": "text"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "reply": "YES"
+      },
+      "ms": 265,
+      "driverCpuMs": 16
+    },
+    {
+      "case": "model-request",
+      "messages": 5,
+      "second": true,
+      "remembered": true,
+      "stream": true
+    },
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "What code did I ask you to remember? Reply with only that code.",
+        "mode": "text"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "reply": "BIRCH-472"
+      },
+      "ms": 391,
+      "driverCpuMs": 0
+    }
+  ],
+  "gemma": [
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "Remember this code for the next message: BIRCH-472. Reply only YES.",
+        "mode": "text"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "reply": "YES"
+      },
+      "ms": 23672,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "What code did I ask you to remember? Reply with only that code.",
+        "mode": "text"
+      },
+      "http": 502,
+      "receipt": {
+        "ok": false,
+        "error": "主人格语音回合失败",
+        "errorStage": "generateReply",
+        "errorType": "Error"
+      },
+      "ms": 180266,
+      "driverCpuMs": 16
+    }
+  ],
+  "scheduler": {
+    "phase": "waitingResources",
+    "pid": 400,
+    "reasonFromLog": "GPU/内存/提交余量准入等待"
+  },
+  "scope": "真实 Harness 重启后向 SSE 夹具发送原历史。真实模型关闭标题生成的诊断配置中仍复现，模型健康显示已加载且 busy=false，同期调度器记录 waitingResources。",
+  "logs": [
+    {
+      "path": "runtime/HarnessResumeFixture20261215.log",
+      "sha256": "d08b1e9c3584547857011f69c9977cdc2024bd73d3de435e7dde640b69cbf226"
+    },
+    {
+      "path": "runtime/HarnessGemmaWithoutTitle20261215.log",
+      "sha256": "229f5c3ac44ae2c45d5d4b25b3394b7a885ef353a409ea87ab0fcbd0c0cc5ace"
+    },
+    {
+      "path": "runtime/HarnessWithoutTitleResources20261215.log",
+      "sha256": "283ef6d93f26be2aa25b345ca571d3e664bda5fdb5141659ace3146f614de21a"
+    },
+    {
+      "path": "runtime/HarnessGpuScheduler20261215.log",
+      "sha256": "2c06c7bbb900690eb69911e00e0e7adace53524bcd6094b4637794ef53c969e6"
+    },
+    {
+      "path": "runtime/HarnessFailedSession.zstd",
+      "sha256": "058c8626f8f254f1292973b464ef1a0b0e05e224d488255ae87bde5e58814d45"
+    }
+  ]
+}
