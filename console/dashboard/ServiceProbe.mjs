@@ -8,7 +8,7 @@ import transport from '../../kernel/transport/NodeHttpClient.cjs'
 const { NodeHttpClient } = transport
 
 export class ServiceProbe {
-  /** env/readiness/fetcher/secret 为可注入依赖；timeoutMs 为健康请求超时，默认2500毫秒。 */
+  /** env/readiness/fetcher 为可注入依赖，secret 可异步读取凭据；timeoutMs 默认2500毫秒。 */
   constructor({ env = process.env, readiness, fetcher = NodeHttpClient.request, secret = () => '', timeoutMs = 2500 } = {}) {
     this.env = env
     this.readiness = readiness
@@ -40,7 +40,14 @@ export class ServiceProbe {
       const path = cfg.transport === 'relay' ? '/v1/capabilities' : cfg.healthPath || (this.business.has(name) ? `${url.pathname.replace(/\/$/, '')}/health`
         : name === 'opencode' ? '/global/health' : name === 'rsshub' ? '/healthz' : '/health')
       const headers = {}
-      const key = this.env[cfg.apiKeyEnv] || (cfg.apiKeyRef === 'backendService' ? this.secret() : '')
+      let key = this.env[cfg.apiKeyEnv]
+      if (!key && cfg.apiKeyRef === 'backendService') {
+        try {
+          key = await this.secret()
+        } catch {
+          return { ...result, readiness: 'unavailable', detail: '模型服务暂无法提供探活凭据' }
+        }
+      }
       if (key) headers.Authorization = `Bearer ${key}`
       if (cfg.transport === 'relay' && this.business.has(name)) {
         const body = await new BusinessEndpoint({ ...cfg, baseURL: endpoint }, this.fetcher, key).read_status('/health')

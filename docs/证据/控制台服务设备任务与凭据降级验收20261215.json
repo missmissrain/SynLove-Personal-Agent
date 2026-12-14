@@ -1,0 +1,105 @@
+{
+  "base": "853a79a",
+  "target": "隔离 update 的 Console、Core、Facts、Proactive、Terminal",
+  "input": "运行本地手动任务并查询实际状态、已登记本机终端、日志尾部及服务概览。隔离配置停用 ModelHub 监听，并令 LLM 探活引用 Models 凭据。",
+  "before": "GET /api/overview 返回 HTTP 400 fetch failed。",
+  "after": "概览返回 200，Core、Facts、Proactive、Terminal 显示在线，LLM 给出凭据获取失败。真实任务退出码 0，控制台读回 Ready。设备读回 online，日志回读成功。跨源设备和后台接口返回 403，匿名 Core 终端查询返回 401。",
+  "scope": "控制台 HTTP 和隔离业务进程。日志使用单条隔离标记。浏览器交互、托盘和窗口生命周期由 J-02 单独跟踪。",
+  "reproduction": "将 update 的 git archive 解包到新目录，从主仓运行 D:/py39/python.exe -X utf8 runtime/ConsoleStackAcceptance.py <隔离快照>，PYTHONPATH 指向主仓。",
+  "runs": [
+    {
+      "stage": "Baseline",
+      "log": "runtime/ConsoleStackBaseline20261215.log",
+      "sha256": "2824fd8b1d7435c7a92d940c50d293cbb999845a8db9a82dc4ac5440b7d9a6f5",
+      "output": [
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/jobs/consoleAcceptance/run\", \"body\": {}, \"headers\": null}, \"http\": 202, \"receipt\": {\"ok\": true, \"value\": {\"nextAt\": 0, \"running\": true, \"blocked\": false, \"startedAt\": 1797291134.1441355, \"error\": \"\"}}, \"ms\": 16, \"resource\": {\"pid\": 36280, \"cpuMs\": 16, \"rssBytes\": 29327360}}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/status\", \"body\": null, \"headers\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 30, \"pluginSchedules\": {\"reminders\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"disabled\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"disabled\"}}, \"researchTick\": {\"lastResult\": null, \"lastError\": null}, \"memoryTick\": {\"lastResult\": null, \"lastError\": null}, \"iteration\": {\"updatedAt\": 1797291134.3585165, \"jobs\": [{\"nextAt\": 0, \"running\": false, \"blocked\": false, \"startedAt\": 1797291134.1441355, \"error\": \"\", \"finishedAt\": 1797291134.2389178, \"seconds\": 0.1, \"exitCode\": 0, \"attempts\": 0, \"name\": \"consoleAcceptance\", \"description\": \"\", \"schedule\": {\"type\": \"manual\"}, \"enabled\": true}]}, \"jobs\": [{\"nextAt\": 0, \"running\": false, \"blocked\": false, \"startedAt\": 1797291134.1441355, \"error\": \"\", \"finishedAt\": 1797291134.2389178, \"seconds\": 0.1, \"exitCode\": 0, \"attempts\": 0, \"name\": \"consoleAcceptance\", \"description\": \"\", \"schedule\": {\"type\": \"manual\"}, \"enabled\": true}], \"lastError\": null, \"activities\": []}}, \"ms\": 16, \"resource\": {\"pid\": 36280, \"cpuMs\": 0, \"rssBytes\": 28790784}}",
+        "{\"target\": \"console\", \"input\": {\"method\": \"GET\", \"route\": \"/api/overview\", \"body\": null, \"headers\": null}, \"http\": 400, \"receipt\": {\"error\": \"fetch failed\"}, \"ms\": 15, \"resource\": {\"pid\": 30968, \"cpuMs\": 16, \"rssBytes\": 67354624}}",
+        "{\"cleanup\": \"console\", \"pid\": 30968, \"exitCode\": 1}",
+        "{\"cleanup\": \"core\", \"pid\": 48588, \"exitCode\": 1}",
+        "{\"cleanup\": \"proactive\", \"pid\": 36280, \"exitCode\": 1}",
+        "{\"cleanup\": \"facts\", \"pid\": 44684, \"exitCode\": 1}",
+        "{\"cleanup\": \"terminal\", \"pid\": 43272, \"exitCode\": 1}",
+        "Traceback (most recent call last):",
+        "  File \"<工作区>\\runtime\\ConsoleStackAcceptance.py\", line 138, in <module>",
+        "    ConsoleStackAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<工作区>\\runtime\\ConsoleStackAcceptance.py\", line 100, in run",
+        "    overview=self.call(console,\"console\",\"GET\",\"/api/overview\",200,pid)",
+        "  File \"<工作区>\\runtime\\ConsoleStackAcceptance.py\", line 133, in call",
+        "    assert http==expected,(route,http,expected)",
+        "AssertionError: ('/api/overview', 400, 200)"
+      ],
+      "serviceLogs": [
+        {
+          "path": "runtime/ConsoleStack-ca78f2db0ac04821a66896581dfd5abd/runtime/console.log",
+          "sha256": "d36790deb979a1c6c7e59f0c241fdb5b8635a77c7c072fadff63d9c107beb826"
+        },
+        {
+          "path": "runtime/ConsoleStack-ca78f2db0ac04821a66896581dfd5abd/runtime/core.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "runtime/ConsoleStack-ca78f2db0ac04821a66896581dfd5abd/runtime/facts.log",
+          "sha256": "e082e44b0098aada7947ee451f61e46f63b96baffac16b387241892e70a1d043"
+        },
+        {
+          "path": "runtime/ConsoleStack-ca78f2db0ac04821a66896581dfd5abd/runtime/proactive.log",
+          "sha256": "cb7f73035a5cfb06f31c1ddb66fa2535051a402b18ed9b58133b63f0a6123a06"
+        },
+        {
+          "path": "runtime/ConsoleStack-ca78f2db0ac04821a66896581dfd5abd/runtime/terminal.log",
+          "sha256": "dd458a3a8f9d0b01321e64391484dd82baf52202dfed0eccbac2d02e684e2b12"
+        }
+      ]
+    },
+    {
+      "stage": "Retest",
+      "log": "runtime/ConsoleStackRetest20261215.log",
+      "sha256": "46e5ef8963aef0fcf89e8e6d5adf37fb9fa0fc51c29cead6db2978a1205f6ea8",
+      "output": [
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/jobs/consoleAcceptance/run\", \"body\": {}, \"headers\": null}, \"http\": 202, \"receipt\": {\"ok\": true, \"value\": {\"nextAt\": 0, \"running\": true, \"blocked\": false, \"startedAt\": 1797291107.4840329, \"error\": \"\"}}, \"ms\": 16, \"resource\": {\"pid\": 36420, \"cpuMs\": 0, \"rssBytes\": 28590080}}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/status\", \"body\": null, \"headers\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 30, \"pluginSchedules\": {\"reminders\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"disabled\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"disabled\"}}, \"researchTick\": {\"lastResult\": null, \"lastError\": null}, \"memoryTick\": {\"lastResult\": null, \"lastError\": null}, \"iteration\": {\"updatedAt\": 1797291107.7063675, \"jobs\": [{\"nextAt\": 0, \"running\": false, \"blocked\": false, \"startedAt\": 1797291107.4840329, \"error\": \"\", \"finishedAt\": 1797291107.5829184, \"seconds\": 0.1, \"exitCode\": 0, \"attempts\": 0, \"name\": \"consoleAcceptance\", \"description\": \"\", \"schedule\": {\"type\": \"manual\"}, \"enabled\": true}]}, \"jobs\": [{\"nextAt\": 0, \"running\": false, \"blocked\": false, \"startedAt\": 1797291107.4840329, \"error\": \"\", \"finishedAt\": 1797291107.5829184, \"seconds\": 0.1, \"exitCode\": 0, \"attempts\": 0, \"name\": \"consoleAcceptance\", \"description\": \"\", \"schedule\": {\"type\": \"manual\"}, \"enabled\": true}], \"lastError\": null, \"activities\": []}}, \"ms\": 15, \"resource\": {\"pid\": 36420, \"cpuMs\": 0, \"rssBytes\": 28717056}}",
+        "{\"target\": \"console\", \"input\": {\"method\": \"GET\", \"route\": \"/api/overview\", \"body\": null, \"headers\": null}, \"http\": 200, \"receipt\": {\"services\": [{\"port\": \"1580\", \"name\": \"harness（Agent 本体）\", \"up\": true, \"detail\": \"HTTP 401\"}, {\"port\": \"3081\", \"name\": \"调试注入口\", \"up\": false, \"detail\": \"ECONNREFUSED\"}, {\"name\": \"CORE\", \"up\": true, \"available\": true, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1580, \"readiness\": \"running\", \"detail\": \"服务已就绪\"}, {\"name\": \"CONSOLE\", \"up\": true, \"available\": true, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1581, \"readiness\": \"running\", \"detail\": \"服务已就绪\"}, {\"name\": \"SESSION\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1583, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"FACTS\", \"up\": true, \"available\": true, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1582, \"readiness\": \"running\", \"detail\": \"服务已就绪\"}, {\"name\": \"PROACTIVE\", \"up\": true, \"available\": true, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1589, \"readiness\": \"running\", \"detail\": \"服务已就绪\"}, {\"name\": \"TERMINAL\", \"up\": true, \"available\": true, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1590, \"readiness\": \"running\", \"detail\": \"服务已就绪\"}, {\"name\": \"CHANNELS\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1588, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"PLUGINS\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"readiness\": \"disabled\", \"detail\": \"已在配置中关闭\"}, {\"name\": \"WINDOWS\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1576, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"MODELHUB\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1586, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"PRIMARYAGENT\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1587, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"RSSHUB\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1584, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"OPENCODE\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1585, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"TTS\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1577, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"ASR\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1578, \"readiness\": \"unavailable\", \"detail\": \"远程健康检查失败，请检查网络、鉴权或服务状态\"}, {\"name\": \"LLM\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"外部服务\", \"port\": 1579, \"readiness\": \"unavailable\", \"detail\": \"模型服务暂无法提供探活凭据\"}, {\"name\": \"CODEX\", \"port\": null, \"up\": false, \"available\": false, \"readiness\": \"unavailable\", \"detail\": \"编码插件版本探测暂不可用\"}, {\"name\": \"KUGOU\", \"port\": null, \"up\": false, \"available\": false, \"readiness\": \"unavailable\", \"detail\": \"音乐插件暂不可用\"}], \"outbox\": [], \"deliveries\": 0, \"state_available\": false, \"memory\": null}, \"ms\": 47, \"resource\": {\"pid\": 21296, \"cpuMs\": 47, \"rssBytes\": 66551808}}",
+        "{\"modelProbe\": [{\"name\": \"LLM\", \"up\": false, \"available\": false, \"location\": \"local\", \"management\": \"\\u5916\\u90e8\\u670d\\u52a1\", \"port\": 1579, \"readiness\": \"unavailable\", \"detail\": \"\\u6a21\\u578b\\u670d\\u52a1\\u6682\\u65e0\\u6cd5\\u63d0\\u4f9b\\u63a2\\u6d3b\\u51ed\\u636e\"}]}",
+        "{\"target\": \"console\", \"input\": {\"method\": \"GET\", \"route\": \"/api/remote/devices\", \"body\": null, \"headers\": null}, \"http\": 200, \"receipt\": {\"devices\": [{\"id\": \"consoleAcceptance\", \"name\": \"Console Acceptance\", \"kind\": \"windows\", \"platform\": \"Windows\", \"transport\": \"direct\", \"parentId\": \"\", \"enabled\": 1, \"identityReady\": true, \"adapterSupported\": true, \"capabilities\": [\"audio.playback\", \"coding.codex\", \"coding.opencode\", \"device.probe\", \"music.play\"], \"settings\": {}, \"online\": true, \"status\": \"online\"}], \"relayConnected\": false, \"notificationsConfigured\": true, \"onlineCount\": 1, \"kinds\": [\"windows\", \"linux\", \"android\", \"embedded\", \"gateway\"], \"transports\": [{\"id\": \"direct\", \"implemented\": true, \"kinds\": [\"windows\", \"linux\", \"android\", \"gateway\"], \"requiresParent\": false}, {\"id\": \"adb\", \"implemented\": false, \"kinds\": [\"android\"], \"requiresParent\": true}, {\"id\": \"gateway\", \"implemented\": false, \"kinds\": [\"android\", \"embedded\"], \"requiresParent\": true}]}, \"ms\": 47, \"resource\": {\"pid\": 21296, \"cpuMs\": 31, \"rssBytes\": 60067840}}",
+        "{\"target\": \"console\", \"input\": {\"method\": \"GET\", \"route\": \"/api/dashboard\", \"body\": null, \"headers\": null}, \"http\": 200, \"receipt\": {\"at\": \"2026-12-14T23:31:50.341Z\", \"activities\": [], \"channels\": [{\"id\": \"weixin\", \"tab\": \"weixin\", \"name\": \"微信\", \"status\": \"unknown\", \"label\": \"待确认\", \"detail\": \"通道事实服务暂不可用\"}, {\"id\": \"qq\", \"tab\": \"qq\", \"name\": \"QQ 机器人\", \"status\": \"unknown\", \"label\": \"待确认\", \"detail\": \"通道事实服务暂不可用\"}, {\"id\": \"remote\", \"tab\": \"remote\", \"name\": \"远程连接\", \"status\": \"connected\", \"label\": \"1 台在线\", \"detail\": \"已登记 1 台设备\"}], \"schedules\": [{\"id\": \"proactive-consoleAcceptance\", \"name\": \"consoleAcceptance\", \"source\": \"主动行动服务\", \"status\": \"Ready\", \"nextAt\": null, \"rule\": \"手动执行\"}, {\"id\": \"digest-schedule\", \"name\": \"每日新闻\", \"source\": \"爬虫中心\", \"rule\": \"计划待确认\", \"status\": \"Unknown\", \"nextAt\": null}], \"systemTasks\": [], \"reminderTotal\": null, \"errors\": [\"用户提醒服务暂不可用\"]}, \"ms\": 2531, \"resource\": {\"pid\": 21296, \"cpuMs\": 0, \"rssBytes\": 60649472}}",
+        "{\"target\": \"console\", \"input\": {\"method\": \"GET\", \"route\": \"/api/logs?name=harness&lines=1\", \"body\": null, \"headers\": null}, \"http\": 200, \"receipt\": {\"name\": \"harness 运行日志\", \"path\": \"<隔离快照>\\\\runtime\\\\harness-run.log\", \"exists\": true, \"text\": \"isolated acceptance log marker\\r\\n\"}, \"ms\": 16, \"resource\": {\"pid\": 21296, \"cpuMs\": 31, \"rssBytes\": 60907520}}",
+        "{\"target\": \"console\", \"input\": {\"method\": \"GET\", \"route\": \"/api/remote/devices\", \"body\": null, \"headers\": {\"Origin\": \"https://example.invalid\"}}, \"http\": 403, \"receipt\": {\"error\": \"只允许从本机控制台管理设备\"}, \"ms\": 31, \"resource\": {\"pid\": 21296, \"cpuMs\": 0, \"rssBytes\": 60993536}}",
+        "{\"target\": \"console\", \"input\": {\"method\": \"GET\", \"route\": \"/api/backend\", \"body\": null, \"headers\": {\"Origin\": \"https://example.invalid\"}}, \"http\": 403, \"receipt\": {\"error\": \"只允许从本机控制台访问管理接口\"}, \"ms\": 16, \"resource\": {\"pid\": 21296, \"cpuMs\": 16, \"rssBytes\": 61071360}}",
+        "{\"target\": \"core\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/core/terminal?kind=devices\", \"body\": null, \"headers\": null}, \"http\": 401, \"receipt\": {\"error\": \"unauthorized\"}, \"ms\": 15, \"resource\": {\"pid\": 11640, \"cpuMs\": 16, \"rssBytes\": 25669632}}",
+        "{\"accepted\": true, \"job\": true}",
+        "{\"cleanup\": \"console\", \"pid\": 21296, \"exitCode\": 1}",
+        "{\"cleanup\": \"core\", \"pid\": 11640, \"exitCode\": 1}",
+        "{\"cleanup\": \"proactive\", \"pid\": 36420, \"exitCode\": 1}",
+        "{\"cleanup\": \"facts\", \"pid\": 14140, \"exitCode\": 1}",
+        "{\"cleanup\": \"terminal\", \"pid\": 27884, \"exitCode\": 1}"
+      ],
+      "serviceLogs": [
+        {
+          "path": "runtime/ConsoleStack-371d0d16d54040f3a679b833be1751f4/runtime/console.log",
+          "sha256": "219f54d38f0456e658dc675dfbb4795202f522d99c615ff10c7038c954db13fd"
+        },
+        {
+          "path": "runtime/ConsoleStack-371d0d16d54040f3a679b833be1751f4/runtime/core.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "runtime/ConsoleStack-371d0d16d54040f3a679b833be1751f4/runtime/facts.log",
+          "sha256": "ae6813d38c6f7319ed07cbea59c5c03e4cb2f4c9453102228108ba92a92247c1"
+        },
+        {
+          "path": "runtime/ConsoleStack-371d0d16d54040f3a679b833be1751f4/runtime/harness-run.log",
+          "sha256": "40f643f63ce4549ce4ab8325fa29d099ef345b1a584b0de4874c3bd3ea0bc6c3"
+        },
+        {
+          "path": "runtime/ConsoleStack-371d0d16d54040f3a679b833be1751f4/runtime/proactive.log",
+          "sha256": "4f14c6f6e8bf384c5a0f0bc80560c7ba8437f6e776d7b00c01227c80d0602201"
+        },
+        {
+          "path": "runtime/ConsoleStack-371d0d16d54040f3a679b833be1751f4/runtime/terminal.log",
+          "sha256": "dd458a3a8f9d0b01321e64391484dd82baf52202dfed0eccbac2d02e684e2b12"
+        }
+      ]
+    }
+  ]
+}

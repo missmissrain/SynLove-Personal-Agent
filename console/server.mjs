@@ -130,8 +130,9 @@ async function probe_model_services() {
   const registry = await dashboard.endpoint('core').client.request('GET', '/core/service-directory')
   if (registry.service !== 'core' || registry.protocol !== 1 || registry.ok !== true)
     throw new Error('Core 服务目录协议无效')
-  const credential = await fetch_backend_credential()
-  const probe = new ServiceProbe({ readiness: serviceReadiness, secret: () => credential.apiKey })
+  let credential
+  const probe = new ServiceProbe({ readiness: serviceReadiness,
+    secret: async () => (await (credential ??= fetch_backend_credential())).apiKey })
   return Promise.all(Object.entries(registry.services ?? {})
     .filter(([name]) => !['memory', 'reminders', 'digest'].includes(name))
     .map(([name, cfg]) => probe.probe_service(name, cfg)))
