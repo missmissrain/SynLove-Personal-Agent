@@ -8,7 +8,7 @@ import time
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from iteration.JobRegistry import JobRegistry
 from iteration.Scheduler import Scheduler
@@ -21,7 +21,7 @@ class ProactiveDashboardTests(unittest.TestCase):
 
     def test_node_dashboard_reads_real_proactive_host(self):
         """随机端口部署隔离宿主，Node页面仓储只读禁用任务和计划。"""
-        with TemporaryDirectory() as folder:
+        with TemporaryDirectory() as folder, patch.dict('os.environ', {'DSH_PROACTIVE_ENABLED': '0'}):
             root = Path(folder)
             config = root / 'config/iteration.json'
             config.parent.mkdir()

@@ -1,0 +1,349 @@
+{
+  "scope": "live VPS Android compatibility",
+  "gatewaySource": "249573d9b798adb52e3578fca053db7aae494f63",
+  "terminalRuntime": "legacy RunTerminal",
+  "device": "sonyXperia5III",
+  "runs": [
+    {
+      "log": "runtime/PhoneVpsLiveCompatibility20261215.log",
+      "sha256": "7b26528770b44b05ac9e747157fed82d23e6992f4dfa3c579d63dbbc2e6170da",
+      "receipts": [
+        {
+          "timestamp": "2026-12-15T00:32:16.4858659+08:00",
+          "serverCheckout": "9a6c4a72d32b33bb82177f995ec7dffbf4fde2ab",
+          "runtime": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "input": {
+            "params": {},
+            "type": "probe"
+          },
+          "id": "5788ef5e2fe34a6f821ced3f0465ce36",
+          "state": "done",
+          "receipt": {
+            "batteryLevel": 78,
+            "batteryScale": 100,
+            "charging": true,
+            "interactive": true,
+            "locked": false,
+            "manufacturer": "Sony",
+            "model": "XQ-BQ72",
+            "ok": true,
+            "permissions": {
+              "audio": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.RECORD_AUDIO": true
+                }
+              },
+              "camera": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.CAMERA": true
+                }
+              },
+              "location": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.ACCESS_COARSE_LOCATION": true,
+                  "android.permission.ACCESS_FINE_LOCATION": true
+                }
+              },
+              "media": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.READ_MEDIA_IMAGES": true,
+                  "android.permission.READ_MEDIA_VIDEO": true
+                }
+              }
+            },
+            "platform": "Android 13",
+            "sdk": 33
+          },
+          "ms": 2952,
+          "clientCpuMs": 375
+        },
+        {
+          "timestamp": "2026-12-15T00:32:19.4485701+08:00",
+          "serverCheckout": "9a6c4a72d32b33bb82177f995ec7dffbf4fde2ab",
+          "runtime": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "input": {
+            "params": {
+              "command": "getprop ro.product.model",
+              "timeoutSec": 10
+            },
+            "type": "cmd"
+          },
+          "id": "1b019a7e8dde4b60b1e5596b42ecbc0c",
+          "state": "done",
+          "receipt": {
+            "exitCode": 0,
+            "ok": true,
+            "outputComplete": true,
+            "root": false,
+            "stdout": "XQ-BQ72\n",
+            "timedOut": false,
+            "timeoutMs": 10000
+          },
+          "ms": 4436,
+          "clientCpuMs": 62
+        },
+        {
+          "timestamp": "2026-12-15T00:32:23.8944645+08:00",
+          "serverCheckout": "9a6c4a72d32b33bb82177f995ec7dffbf4fde2ab",
+          "runtime": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "input": {
+            "params": {
+              "action": "status"
+            },
+            "type": "update"
+          },
+          "id": "00e8453b748f489c8074f8d7c2e3812f",
+          "state": "done",
+          "receipt": {
+            "at": 1797170528.68,
+            "lastUpdateTime": 1797170528152,
+            "ok": true,
+            "source": "system-package-replaced",
+            "stage": "installed",
+            "versionCode": 68,
+            "versionName": "2.2.30"
+          },
+          "ms": 4753,
+          "clientCpuMs": 31
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneVpsGui20261215.log",
+      "sha256": "78d8aef6dbc027a27dc41d5dbc9d6818f25a444d94317a97aed3db8ef5f95e30",
+      "receipts": [
+        {
+          "timestamp": "2026-12-15T00:32:59.5518741+08:00",
+          "runtime": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "input": {
+            "params": {},
+            "type": "tree"
+          },
+          "id": "52a2b0fc5b944b1c818c9c588fcfbc8c",
+          "state": "done",
+          "receipt": {
+            "ok": true,
+            "keys": [
+              "ok",
+              "packageName",
+              "tree"
+            ],
+            "error": null,
+            "code": null,
+            "nodeCount": null,
+            "nodes": 0,
+            "width": null,
+            "height": null
+          },
+          "ms": 4658,
+          "clientCpuMs": 0,
+          "clientWorkingSetBytes": 82378752
+        },
+        {
+          "timestamp": "2026-12-15T00:33:04.2367064+08:00",
+          "runtime": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "input": {
+            "params": {},
+            "type": "screen_capture"
+          },
+          "id": "8fa1e0398b2748429e4a8596d280344f",
+          "state": "done",
+          "receipt": {
+            "ok": true,
+            "keys": [
+              "bytes",
+              "dataBase64",
+              "format",
+              "height",
+              "ok",
+              "width"
+            ],
+            "error": null,
+            "code": null,
+            "nodeCount": null,
+            "nodes": 0,
+            "width": 360,
+            "height": 154
+          },
+          "ms": 4424,
+          "clientCpuMs": 0,
+          "clientWorkingSetBytes": 83918848
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneVpsUpdateGateway20261215.log",
+      "sha256": "df6aa6eb17cc87488eb0a1763062f9c1453f6c5578e61bb9a5068de6f01d06be",
+      "receipts": [
+        {
+          "source": "249573d",
+          "service": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "kind": "cmd",
+          "input": {
+            "command": "getprop ro.product.model",
+            "timeoutSec": 10
+          },
+          "id": "c880181adba94171ad19b78ccbcf5af2",
+          "receipt": {
+            "exitCode": 0,
+            "ok": true,
+            "outputComplete": true,
+            "root": false,
+            "stdout": "XQ-BQ72\n",
+            "timedOut": false,
+            "timeoutMs": 15000
+          },
+          "ms": 3500,
+          "cpuMs": 203
+        },
+        {
+          "source": "249573d",
+          "service": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "kind": "gui.tree",
+          "input": {
+            "maxDepth": 10,
+            "maxNodes": 80
+          },
+          "id": "647dbd295da44e7485ec4beab68507f2",
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal",
+            "treeBytes": 5652,
+            "treeSha256": "d1ac70132f6c329d0b414dbd6b7c7a9cce61a878b7e5754acb471920fefa35bc"
+          },
+          "ms": 4703,
+          "cpuMs": 344
+        },
+        {
+          "source": "249573d",
+          "service": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "kind": "screen.capture",
+          "input": {
+            "maxWidth": 360
+          },
+          "id": "bc2e9b60a29a47989273c7b7d7fc87ef",
+          "receipt": {
+            "bytes": 6453,
+            "format": "jpeg",
+            "height": 154,
+            "ok": true,
+            "width": 360,
+            "imageSha256": "4fe526c1646985d95d5657c4182f445e8b5db6ccc46f62696d7c77c370e53a33",
+            "jpegValid": true,
+            "decodedBytes": 6453
+          },
+          "ms": 4515,
+          "cpuMs": 312
+        },
+        {
+          "source": "249573d",
+          "service": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "kind": "gui.action",
+          "input": {
+            "action": "home"
+          },
+          "id": "1f1cdaf7f28f4e6da35593b64c878b3c",
+          "receipt": {
+            "ok": true
+          },
+          "ms": 4407,
+          "cpuMs": 328
+        },
+        {
+          "source": "249573d",
+          "service": "legacy terminal via VPS",
+          "device": "sonyXperia5III",
+          "kind": "gui.tree",
+          "input": {
+            "maxDepth": 10,
+            "maxNodes": 80
+          },
+          "id": "30b14a006fd940649e4f3f6c0a78f8f9",
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal",
+            "treeBytes": 5652,
+            "treeSha256": "d1ac70132f6c329d0b414dbd6b7c7a9cce61a878b7e5754acb471920fefa35bc"
+          },
+          "ms": 4515,
+          "cpuMs": 312
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneVpsShellFile20261215.log",
+      "sha256": "f23beb7f2883a9818318b1943557001141d7daa1a839ab3cf5b7fc156d718018",
+      "receipts": [
+        {
+          "kind": "shell.exec",
+          "device": "sonyXperia5III",
+          "id": "1c4b676a375545c3a8c52df39d02a8cc",
+          "input": {
+            "command": "getprop ro.product.model",
+            "timeoutMs": 10000,
+            "root": false
+          },
+          "gatewaySource": "249573d",
+          "backend": "legacy terminal via VPS",
+          "receipt": {
+            "exitCode": 0,
+            "ok": true,
+            "outputComplete": true,
+            "root": false,
+            "stdout": "XQ-BQ72\n",
+            "timedOut": false,
+            "timeoutMs": 10000
+          },
+          "ms": 1500,
+          "clientCpuMs": 141
+        },
+        {
+          "kind": "file",
+          "device": "sonyXperia5III",
+          "id": "67856df5ed5f4993acd4c9e0f560440b",
+          "input": {
+            "action": "read",
+            "path": "/data/user/0/com.synlove.androidterminal/files/status.json",
+            "size": 8192
+          },
+          "gatewaySource": "249573d",
+          "backend": "legacy terminal via VPS",
+          "receipt": {
+            "bytes": 199,
+            "eof": true,
+            "ok": true,
+            "sha256": "b0bb66bed1c733728c6dc10b93bbfc37f9dfb6e4f05fa8ca10e3ce8ca0a43ae3",
+            "decodedBytes": 199,
+            "version": "2.2.30"
+          },
+          "ms": 4687,
+          "clientCpuMs": 375
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    "update Terminal runtime on target",
+    "vision recognition and touch/text input",
+    "VPS binary upload and resume",
+    "new OTA installation and rollback",
+    "phone and VPS resource samples"
+  ]
+}

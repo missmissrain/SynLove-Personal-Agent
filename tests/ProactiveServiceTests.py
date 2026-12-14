@@ -180,7 +180,7 @@ class ProactiveServiceTests(unittest.TestCase):
             skill = fixture / "fixtureSkills/fixture/SKILL.md"
             skill.parent.mkdir(parents=True)
             skill.write_text("test", encoding="utf-8")
-            (fixture / "runtime").mkdir()
+            (fixture / "runtime").mkdir(exist_ok=True)
             (fixture / "runtime/skill-review-state.json").write_text(json.dumps({
                 "last_run_at": "2026-12-08 10:00:00", "last_saved": ["fixture"], "last_staged": [],
             }), encoding="utf-8")
