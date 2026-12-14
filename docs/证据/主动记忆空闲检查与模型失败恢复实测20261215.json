@@ -1,0 +1,86 @@
+{
+  "branch": "update-20261130",
+  "source": "72c334e",
+  "scope": "主动记忆调度器单轮入口及隔离真实 Plugins MCP，Models 采用回环 HTTP 协议夹具。通过显式时钟跨过空闲窗口。",
+  "fixtureCorrection": "首轮脚本引用了错误的客户端属性。第二轮脚本误把空水位视为有 ts 字段。修正后复测通过。",
+  "verified": "空闲窗口内无推理请求。模型 503 时摘要未写回且水位未推进。切换到恢复候选后，图谱处理三块并写入水位，摘要经过两段推理及合并后写回。再次检查无重复请求。",
+  "remaining": "真实模型、实体写入和实际长期定时运行仍需实测。",
+  "runs": [
+    {
+      "exitCode": 1,
+      "rawLogs": [
+        "Exception in thread Thread-2:",
+        "Traceback (most recent call last):",
+        "  File \"D:\\py39\\lib\\threading.py\", line 980, in _bootstrap_inner",
+        "    self.run()",
+        "  File \"D:\\py39\\lib\\threading.py\", line 917, in run",
+        "    self._target(*self._args, **self._kwargs)",
+        "  File \"D:\\py39\\lib\\socketserver.py\", line 232, in serve_forever",
+        "    ready = selector.select(poll_interval)",
+        "  File \"D:\\py39\\lib\\selectors.py\", line 324, in select",
+        "    r, w, _ = self._select(self._readers, self._writers, [], timeout)",
+        "  File \"D:\\py39\\lib\\selectors.py\", line 315, in _select",
+        "    r, w, x = select.select(r, w, w, timeout)",
+        "OSError: [WinError 10038] 在一个非套接字上尝试了一个操作。",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\MemoryTickAcceptance.py\", line 112, in <module>",
+        "    MemoryTickAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\PluginRegistrationAcceptance.py\", line 51, in run",
+        "    self.discover(root)",
+        "  File \"<开发仓>\\runtime\\MemoryTickAcceptance.py\", line 61, in discover",
+        "    cfg[\"services\"][\"plugins\"].update(baseURL=\"http://127.0.0.1:\"+str(self.client.base_url.rsplit(\":\",1)[-1]))",
+        "AttributeError: 'JsonHttpClient' object has no attribute 'base_url'"
+      ]
+    },
+    {
+      "exitCode": 1,
+      "rawLogs": [
+        "{\"case\": \"idle-window\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {}}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"graph\", \"inputChars\": 9957, \"maxTokens\": 16384, \"http\": 503}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"summary\", \"inputChars\": 17047, \"maxTokens\": 4000, \"http\": 503}",
+        "时间线摘要失败：date=2026-12-15 errorType=RuntimeError",
+        "{\"case\": \"model-error\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {\"graph\": \"RuntimeError\"}}, \"watermark\": {}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 9957, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 18486, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 26996, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 30, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 17047, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 8537, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 71, \"maxTokens\": 8000, \"http\": 200}",
+        "{\"case\": \"recovered\", \"receipt\": {\"graph\": {\"chunks\": 3, \"facts\": 0, \"bad_lines\": 0, \"people_created\": [], \"people_updated\": [], \"relations_created\": 0, \"unresolved\": 0, \"merged_blocks\": 0, \"trimmed_prompts\": 0}, \"timeline\": [\"2026-12-15\"], \"errors\": {}}, \"watermark\": {\"ts\": 1797288201833, \"ids\": [\"tick-2\"]}, \"summary\": \"验收摘要\", \"summaryCalls\": 3}",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\MemoryTickAcceptance.py\", line 112, in <module>",
+        "    MemoryTickAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\PluginRegistrationAcceptance.py\", line 51, in run",
+        "    self.discover(root)",
+        "  File \"<开发仓>\\runtime\\MemoryTickAcceptance.py\", line 65, in discover",
+        "    self.exercise(root,state)",
+        "  File \"<开发仓>\\runtime\\MemoryTickAcceptance.py\", line 100, in exercise",
+        "    assert watermark[\"ts\"]==now+2 and watermark[\"ids\"]==[\"tick-2\"] and previous[\"ts\"]<now",
+        "KeyError: 'ts'"
+      ]
+    },
+    {
+      "exitCode": 0,
+      "rawLogs": [
+        "{\"case\": \"initial-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {}}, \"ms\": 406, \"cpuMs\": 297, \"rssBytes\": 36614144}",
+        "{\"case\": \"idle-window\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {}}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"graph\", \"inputChars\": 9957, \"maxTokens\": 16384, \"http\": 503}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"summary\", \"inputChars\": 17047, \"maxTokens\": 4000, \"http\": 503}",
+        "时间线摘要失败：date=2026-12-15 errorType=RuntimeError",
+        "{\"case\": \"failed-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {\"graph\": \"RuntimeError\"}}, \"ms\": 625, \"cpuMs\": 406, \"rssBytes\": 36835328}",
+        "{\"case\": \"model-error\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {\"graph\": \"RuntimeError\"}}, \"watermark\": {}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 9957, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 18486, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 26996, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 30, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 17047, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 8537, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 71, \"maxTokens\": 8000, \"http\": 200}",
+        "{\"case\": \"recovery-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": {\"chunks\": 3, \"facts\": 0, \"bad_lines\": 0, \"people_created\": [], \"people_updated\": [], \"relations_created\": 0, \"unresolved\": 0, \"merged_blocks\": 0, \"trimmed_prompts\": 0}, \"timeline\": [\"2026-12-15\"], \"errors\": {}}, \"ms\": 1000, \"cpuMs\": 641, \"rssBytes\": 36753408}",
+        "{\"case\": \"recovered\", \"receipt\": {\"graph\": {\"chunks\": 3, \"facts\": 0, \"bad_lines\": 0, \"people_created\": [], \"people_updated\": [], \"relations_created\": 0, \"unresolved\": 0, \"merged_blocks\": 0, \"trimmed_prompts\": 0}, \"timeline\": [\"2026-12-15\"], \"errors\": {}}, \"watermark\": {\"ts\": 1797288232928, \"ids\": [\"tick-2\"]}, \"summary\": \"验收摘要\", \"summaryCalls\": 3}",
+        "{\"passed\": true, \"noRepeat\": true}"
+      ]
+    }
+  ]
+}

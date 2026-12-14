@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "uncovered": 89,
-    "partial": 93,
+    "uncovered": 87,
+    "partial": 95,
     "failed": 4,
     "passed": 33,
     "skipped": 1
@@ -2136,9 +2136,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`GraphTickService/GraphUpdater` 候选、分块、模型失败、图谱写入和水位",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动记忆空闲检查与模型失败恢复实测20261215.json"
+      ],
+      "note": "实际图谱调度经记忆 MCP 读取三块并推进复合水位，模型 503 时保留原水位。模型采用协议夹具，候选实体落库仍待验。"
     },
     {
       "id": "O4-06",
@@ -2146,9 +2148,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`MemoryTickScheduler/TimelineSummaryService` 空闲窗口、摘要、长文本和失败恢复",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动记忆空闲检查与模型失败恢复实测20261215.json"
+      ],
+      "note": "实际主动记忆调度触发空闲窗口保护、摘要长文本分块及合并、模型 503 后重新生成与防重复。模型采用协议夹具，真实推理及长期定时运行待验。"
     },
     {
       "id": "O4-07",
