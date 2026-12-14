@@ -4,9 +4,9 @@
   "counts": {
     "reviewed": 5,
     "uncovered": 121,
-    "partial": 77,
+    "partial": 73,
     "failed": 4,
-    "passed": 18,
+    "passed": 22,
     "skipped": 1
   },
   "statusMeaning": {
@@ -1292,11 +1292,12 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`self_memory_recent` 的 limit/days/channel 过滤",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
       ],
-      "note": "实测最近项包含刚更新的时间线内容，组合过滤待测。"
+      "note": "实测最近项包含刚更新的时间线内容，组合过滤待测。 按天数、通道和条数同时过滤成功。"
     },
     {
       "id": "N3-05",
@@ -1306,9 +1307,10 @@
       "item": "`self_memory_search` 的关键词、天数和分页",
       "status": "partial",
       "evidence": [
-        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
       ],
-      "note": "实测关键词检索，日期与分页组合待测。"
+      "note": "实测关键词检索，日期与分页组合待测。 检索关键词与天数、条数上限组合通过。分页游标待核对。"
     },
     {
       "id": "N3-06",
@@ -1316,11 +1318,12 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_append` 幂等、角色和预演角色隔离",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
       ],
-      "note": "实测用户和助手追加及重复 ID 去重，预演角色隔离待测。"
+      "note": "实测用户和助手追加及重复 ID 去重，预演角色隔离待测。 用户、助手与预演记录均实际追加，预演内容未进入主人格近期记录或自我检索。"
     },
     {
       "id": "N3-07",
@@ -1364,11 +1367,12 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_search` 关键词、日期、用户和会话过滤",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
       ],
-      "note": "关键词命中，用户、会话及日期组合过滤待测。"
+      "note": "关键词命中，用户、会话及日期组合过滤待测。 关键词、日期、用户和会话组合命中正确记录，交叉会话返回空结果。"
     },
     {
       "id": "N3-11",
@@ -1412,11 +1416,12 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`graph_mark_inference_researched` 日期/键校验",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
       ],
-      "note": "有效日期和推断键可写入，错误参数待测。"
+      "note": "有效日期和推断键可写入，错误参数待测。 实测空键、未知键及无效日历日期。修复后拒绝 2026-02-30，图谱快照保留原日期。"
     },
     {
       "id": "N3-15",

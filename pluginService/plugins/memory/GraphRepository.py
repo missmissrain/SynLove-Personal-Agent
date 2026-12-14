@@ -4,6 +4,7 @@ import json
 import re
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 from pluginService.plugins.memory.JsonLines import JsonLines
 
@@ -84,11 +85,15 @@ class GraphRepository:
             return found
 
     def mark_inference_researched(self, key, date):
-        """key 为推断主题，date 为调研日期；在最新主人节点备注中原子标记该推断。"""
+        """key 为推断主题，date 为调研日期；校验日历日期后更新主人节点备注。"""
         if not isinstance(key, str) or not 1 <= len(key) <= 200:
             raise ValueError("推断主题无效")
         if not isinstance(date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
             raise ValueError("调研日期无效")
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            raise ValueError("调研日期无效") from None
         pattern = re.compile(
             r"(推断-" + re.escape(key) +
             r"[：:]\s*[^（(]+[（(]\s*(?:高|中|低)\s*[，,]\s*\d{4}-\d{2}\s*[，,]\s*)"
