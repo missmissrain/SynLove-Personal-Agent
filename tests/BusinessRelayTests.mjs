@@ -109,7 +109,7 @@ class BusinessRelayTests {
       token: this.token, taskTimeoutSeconds: 20, maxAttempts: 1, logFile: '' }, log)
     const hubPort = (await this.hub.start(0)).port
     const baseURL = `http://127.0.0.1:${hubPort}/v1`
-    const capabilities = ['video', 'webCollection', 'facts']
+    const capabilities = ['video', 'webCollection', 'facts', 'plugins']
     const workers = Object.fromEntries(capabilities.map(name => [name, {
       mode: name === 'facts' ? 'synlove-business' : 'synlove-plugin',
       baseUrl: `http://127.0.0.1:${name === 'facts' ? factsPort : port}`,
@@ -170,6 +170,43 @@ class BusinessRelayTests {
       child.on('exit', code => code === 0 ? done(out) : reject(new Error(err + out)))
     })
     assert.deepEqual(JSON.parse(result.trim()), { upload: true, download: true, scope: true, facts: true })
+    for (const [name, args] of [
+      ['weather_search', { name: 'Hangzhou' }],
+      ['weather_forecast', { latitude: 30.27, longitude: 120.16 }],
+      ['crawler_fetch', {}],
+    ]) {
+      const started = performance.now()
+      const cpu = process.cpuUsage()
+      const input = { mcp: { jsonrpc: '2.0', id: name, method: 'tools/call',
+        params: { name, arguments: args } } }
+      const headers = { Authorization: 'Bearer ' + this.token, 'Content-Type': 'application/json' }
+      const pending = await fetch(baseURL + '/tasks', { method: 'POST', headers,
+        body: JSON.stringify({ capability: 'plugins', input }) })
+      assert.equal(pending.ok, true)
+      const task = await pending.json()
+      let receipt
+      await this.wait_until(async () => {
+        receipt = await (await fetch(baseURL + '/tasks/' + task.id, { headers })).json()
+        return ['done', 'failed'].includes(receipt.status)
+      })
+      console.log(JSON.stringify({ input, target: 'Hub → business node → Plugins MCP',
+        receipt, ms: Math.round(performance.now() - started), cpu: process.cpuUsage(cpu),
+        rssBytes: process.memoryUsage().rss }))
+      if (name === 'crawler_fetch') {
+        assert.equal(receipt.status, 'failed')
+        assert.match(JSON.stringify(receipt), /invalid_weather_tool/)
+      } else {
+        assert.equal(receipt.status, 'done')
+        assert.equal(receipt.payload.id, name)
+        assert.notEqual(receipt.payload.result.isError, true)
+        const value = JSON.parse(receipt.payload.result.content[0].text)
+        if (name === 'weather_search') {
+          assert.ok(value.results.some(city => city.name === '杭州'))
+        } else {
+          assert.equal(typeof value.current.temperature_2m, 'number')
+        }
+      }
+    }
     const unsafe = await fetch(baseURL + '/tasks', { method: 'POST', headers: {
       Authorization: 'Bearer ' + this.token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ capability: 'video', input: { method: 'POST', path: '/shutdown' } }) })

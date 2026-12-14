@@ -1,0 +1,603 @@
+{
+  "target": "Sony Xperia 5 III、VPS Hub、服务器隔离 Plugins",
+  "android": "2.2.34 (72)",
+  "backend": "f71bfad",
+  "outcome": "真机搜到杭州并切换，天气卡截图显示 4°C，随后恢复自动定位。",
+  "remaining": "真机缓存超时仍待复测。天气卡控件树将按钮作为单控件，截图提供显示证据。验收节点在结束后回收，生产配置未切换。",
+  "phoneVpsTasks": [
+    "tsk_effd0985d3b1756c47",
+    "tsk_20e9e00196c76f7a27"
+  ],
+  "isolatedHubReceipts": [
+    {
+      "input": {
+        "mcp": {
+          "jsonrpc": "2.0",
+          "id": "weather_search",
+          "method": "tools/call",
+          "params": {
+            "name": "weather_search",
+            "arguments": {
+              "name": "Hangzhou"
+            }
+          }
+        }
+      },
+      "target": "Hub → business node → Plugins MCP",
+      "receipt": {
+        "id": "tsk_ef9ff98c1ee07a4f15",
+        "capability": "plugins",
+        "status": "done",
+        "attempts": 1,
+        "generation": 1,
+        "nodeId": "isolated-plugin-node",
+        "createdAt": 1797281573331,
+        "updatedAt": 1797281574875,
+        "deadlineAt": 1797281593331,
+        "progress": 100,
+        "payload": {
+          "jsonrpc": "2.0",
+          "id": "weather_search",
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"results\": [{\"name\": \"杭州\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.29365, \"longitude\": 120.16142}, {\"name\": \"杭州\", \"admin1\": \"四川\", \"country\": \"中国\", \"latitude\": 30.06517, \"longitude\": 102.19527}, {\"name\": \"杭州萧山国际机场\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.2295, \"longitude\": 120.43445}]}"
+              }
+            ]
+          }
+        },
+        "attachments": []
+      },
+      "ms": 1547,
+      "cpu": {
+        "user": 15000,
+        "system": 16000
+      },
+      "rssBytes": 64217088
+    },
+    {
+      "input": {
+        "mcp": {
+          "jsonrpc": "2.0",
+          "id": "weather_forecast",
+          "method": "tools/call",
+          "params": {
+            "name": "weather_forecast",
+            "arguments": {
+              "latitude": 30.27,
+              "longitude": 120.16
+            }
+          }
+        }
+      },
+      "target": "Hub → business node → Plugins MCP",
+      "receipt": {
+        "id": "tsk_084cbf60132da8945d",
+        "capability": "plugins",
+        "status": "done",
+        "attempts": 1,
+        "generation": 1,
+        "nodeId": "isolated-plugin-node",
+        "createdAt": 1797281574877,
+        "updatedAt": 1797281576229,
+        "deadlineAt": 1797281594877,
+        "progress": 100,
+        "payload": {
+          "jsonrpc": "2.0",
+          "id": "weather_forecast",
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"current\": {\"temperature_2m\": 3.6, \"weather_code\": 3}, \"daily\": {\"temperature_2m_min\": [3.4], \"temperature_2m_max\": [5.3]}}"
+              }
+            ]
+          }
+        },
+        "attachments": []
+      },
+      "ms": 1451,
+      "cpu": {
+        "user": 16000,
+        "system": 15000
+      },
+      "rssBytes": 64389120
+    },
+    {
+      "input": {
+        "mcp": {
+          "jsonrpc": "2.0",
+          "id": "crawler_fetch",
+          "method": "tools/call",
+          "params": {
+            "name": "crawler_fetch",
+            "arguments": {}
+          }
+        }
+      },
+      "target": "Hub → business node → Plugins MCP",
+      "receipt": {
+        "id": "tsk_48df79265cc5ee7d70",
+        "capability": "plugins",
+        "status": "failed",
+        "attempts": 1,
+        "generation": 1,
+        "nodeId": "isolated-plugin-node",
+        "createdAt": 1797281576327,
+        "updatedAt": 1797281576328,
+        "deadlineAt": 1797281596327,
+        "progress": 0,
+        "error": "handler_error: invalid_weather_tool",
+        "attachments": []
+      },
+      "ms": 2,
+      "cpu": {
+        "user": 0,
+        "system": 0
+      },
+      "rssBytes": 64573440
+    },
+    {
+      "passed": true,
+      "checks": [
+        "统一插件工具范围",
+        "Python经Hub附件上传下载",
+        "跨插件调用拒绝",
+        "Facts持久通知入队、幂等与确认",
+        "拒绝远程关闭",
+        "节点断线重连"
+      ],
+      "temp": "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\SynLovePluginRelay-gFwZed"
+    }
+  ],
+  "vpsReceipts": [
+    {
+      "input": {
+        "capability": "plugins",
+        "timeoutMs": 25000,
+        "input": {
+          "mcp": {
+            "jsonrpc": "2.0",
+            "id": "weather_search",
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "Hangzhou"
+              }
+            }
+          }
+        }
+      },
+      "target": "VPS plugins",
+      "receipt": {
+        "id": "tsk_98b0ca0f43587a127e",
+        "capability": "plugins",
+        "status": "done",
+        "attempts": 1,
+        "generation": 1,
+        "nodeId": "weather-update-20261215",
+        "createdAt": 1797281792445,
+        "updatedAt": 1797281793799,
+        "deadlineAt": 1797281817445,
+        "progress": 100,
+        "payload": {
+          "jsonrpc": "2.0",
+          "id": "weather_search",
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"results\": [{\"name\": \"杭州\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.29365, \"longitude\": 120.16142}, {\"name\": \"杭州\", \"admin1\": \"四川\", \"country\": \"中国\", \"latitude\": 30.06517, \"longitude\": 102.19527}, {\"name\": \"杭州萧山国际机场\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.2295, \"longitude\": 120.43445}]}"
+              }
+            ]
+          }
+        },
+        "attachments": []
+      },
+      "ms": 1703,
+      "cpuMs": 31
+    },
+    {
+      "input": {
+        "capability": "plugins",
+        "timeoutMs": 25000,
+        "input": {
+          "mcp": {
+            "jsonrpc": "2.0",
+            "id": "weather_forecast",
+            "method": "tools/call",
+            "params": {
+              "name": "weather_forecast",
+              "arguments": {
+                "latitude": 30.27,
+                "longitude": 120.16
+              }
+            }
+          }
+        }
+      },
+      "target": "VPS plugins",
+      "receipt": {
+        "id": "tsk_308338049de9abaf0e",
+        "capability": "plugins",
+        "status": "done",
+        "attempts": 1,
+        "generation": 1,
+        "nodeId": "weather-update-20261215",
+        "createdAt": 1797281794149,
+        "updatedAt": 1797281795129,
+        "deadlineAt": 1797281819149,
+        "progress": 100,
+        "payload": {
+          "jsonrpc": "2.0",
+          "id": "weather_forecast",
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"current\": {\"temperature_2m\": 3.6, \"weather_code\": 3}, \"daily\": {\"temperature_2m_min\": [3.4], \"temperature_2m_max\": [5.3]}}"
+              }
+            ]
+          }
+        },
+        "attachments": []
+      },
+      "ms": 1313,
+      "cpuMs": 0
+    }
+  ],
+  "phoneReceipts": [
+    {
+      "id": "adebb7c7ac614f659ae200bec17bb347",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71CityHome",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 6562,
+      "cpuMs": 266
+    },
+    {
+      "id": "ceaafc27c1ef4d8f9d14aec850b27e69",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityBaseline",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2e0c2a56567c020406f6ab32c8725851a1466c15096263370522e8975b30c49b"
+      },
+      "ms": 4563,
+      "cpuMs": 344
+    },
+    {
+      "id": "04b286d9d49d47eb8d5e0824ebb1e69d",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "input",
+        "viewId": "weather-query",
+        "text": "Hangzhou"
+      },
+      "label": "Phone71CityInput",
+      "receipt": {
+        "action": "input",
+        "ok": true
+      },
+      "ms": 4562,
+      "cpuMs": 297
+    },
+    {
+      "id": "cc7dee6ca7194e7fb05c537262eda314",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityForm",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2e0c2a56567c020406f6ab32c8725851a1466c15096263370522e8975b30c49b"
+      },
+      "ms": 4734,
+      "cpuMs": 297
+    },
+    {
+      "id": "120b63a51c3d406685703a7a8be0deae",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 1664,
+        "y": 506
+      },
+      "label": "Phone71CitySearch",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4532,
+      "cpuMs": 281
+    },
+    {
+      "id": "92aac5b8606a46c5a13a33e5426e2d1f",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityResults0",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "6cd251aec4dd5662939aff637b10a18783ef2b1118089aa61c3d557471eb21a1"
+      },
+      "ms": 4468,
+      "cpuMs": 297
+    },
+    {
+      "searchHit": "杭州 · 浙江 · 中国"
+    },
+    {
+      "id": "932cb1d0de354fb68dd2e7aabc651e04",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 1259,
+        "y": 715
+      },
+      "label": "Phone71CitySelect",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4688,
+      "cpuMs": 344
+    },
+    {
+      "id": "06faa3f49c5f4ebba579a76ae95a021f",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71Forecast0",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "f4a0e45b44fbc0f065616f9f6fb57912610b5caa06ca3b55759456a1321750e6"
+      },
+      "ms": 4484,
+      "cpuMs": 344
+    },
+    {
+      "forecast": {
+        "city": null,
+        "temperature": null,
+        "description": null,
+        "range": null
+      }
+    },
+    {
+      "id": "253f8493331149f3baae0908eff6bf5d",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71Forecast1",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "f4a0e45b44fbc0f065616f9f6fb57912610b5caa06ca3b55759456a1321750e6"
+      },
+      "ms": 4532,
+      "cpuMs": 266
+    },
+    {
+      "forecast": {
+        "city": null,
+        "temperature": null,
+        "description": null,
+        "range": null
+      }
+    },
+    {
+      "id": "99f0f8c191a340e884acecc95d38a738",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71Forecast2",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "f4a0e45b44fbc0f065616f9f6fb57912610b5caa06ca3b55759456a1321750e6"
+      },
+      "ms": 4671,
+      "cpuMs": 312
+    },
+    {
+      "forecast": {
+        "city": null,
+        "temperature": null,
+        "description": null,
+        "range": null
+      }
+    },
+    {
+      "id": "a2780a3343fe4efcba97f4cd4b46f2b5",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71CityRestore",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 4500,
+      "cpuMs": 266
+    }
+  ],
+  "captureAndRestoreReceipts": [
+    {
+      "id": "501d7813c39c4080bdbbdd8a29a3ce11",
+      "target": "sonyXperia5III",
+      "type": "screen_capture",
+      "params": {
+        "maxWidth": 1280,
+        "jpegQuality": 85
+      },
+      "label": "Phone72WeatherCity",
+      "receipt": {
+        "bytes": 11407,
+        "format": "jpeg",
+        "height": 274,
+        "ok": true,
+        "width": 640,
+        "sha256": "af5e07ff1293332fd49357b31cd3878515888bdf3fcfd9e6def817168dc13c0f"
+      },
+      "ms": 4312,
+      "cpuMs": 109
+    },
+    {
+      "id": "dc197fedcaf9449fb1345ae5d432e1b1",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone72BeforeRestore",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "20e41c8e7cb5c44093f5d68e7bd99669eef3fd8ce139316fb51094c5efc87487"
+      },
+      "ms": 4500,
+      "cpuMs": 359
+    },
+    {
+      "id": "f6fc69a395a04ce8800331024495c3ab",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 369,
+        "y": 681
+      },
+      "label": "Phone72Reopen",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4625,
+      "cpuMs": 344
+    },
+    {
+      "id": "a4e8ac1394c34bf7a710138ec9125007",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone72RestoreForm",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "6cd251aec4dd5662939aff637b10a18783ef2b1118089aa61c3d557471eb21a1"
+      },
+      "ms": 4578,
+      "cpuMs": 328
+    },
+    {
+      "id": "1418ef03cab345c28a96841a6d4f0a63",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 978,
+        "y": 633
+      },
+      "label": "Phone72RestoreAuto",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4641,
+      "cpuMs": 344
+    },
+    {
+      "id": "13b4b442fc3b466489f91bea3070b428",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone72RestoreHome",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 4437,
+      "cpuMs": 312
+    }
+  ],
+  "logs": [
+    {
+      "path": "runtime/WeatherBusinessRelayVerified20261215.log",
+      "sha256": "0d158a9808d23dcc76f601909bfe7a990a0365e99923f3581092b7c19b25f426"
+    },
+    {
+      "path": "runtime/WeatherVpsNodeLiveRetry20261215.log",
+      "sha256": "89dd32e19d65b1213b37c161ac20680747e193be1522ff498eca5a10fedcf91a"
+    },
+    {
+      "path": "runtime/PhoneWeatherCityVpsLive20261215.log",
+      "sha256": "3e3ef3bdfe3703a3d6bdfdb6852698bba907ea25d0166b7eaef6a3d5c0373451"
+    },
+    {
+      "path": "runtime/PhoneWeatherCaptureRestore20261215.log",
+      "sha256": "1f2c422e288aeaddfd8feec760d7b9b8871405eb8c6f3bcc9281fcad319c8762"
+    },
+    {
+      "path": "runtime/Phone72WeatherCity.jpg",
+      "sha256": "af5e07ff1293332fd49357b31cd3878515888bdf3fcfd9e6def817168dc13c0f"
+    },
+    {
+      "path": "runtime/WeatherVpsWorker20261215.log",
+      "sha256": "3de5d89be10c1db3787bc748c87b93838d5bb22149b00b6831a685e47bc9d88a"
+    },
+    {
+      "path": "runtime/WeatherVpsCapabilities20261215.log",
+      "sha256": "f79a6d415b9450de0ac9c88ae6a90b498d39da50e32128d23e35b3cbe462095f"
+    },
+    {
+      "path": "runtime/WeatherVpsNodeRetry20261215.log",
+      "sha256": "77f27685f42adc9e92a73311f44956b5347bf42fa4909d8a9cc4aeb03f2b1c40"
+    },
+    {
+      "path": "runtime/PhoneWeatherLiveForecastTree.json",
+      "sha256": "f4a0e45b44fbc0f065616f9f6fb57912610b5caa06ca3b55759456a1321750e6"
+    }
+  ]
+}

@@ -123,7 +123,7 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length).decode("utf-8"))
         except (ValueError, UnicodeError):
             return self._reply(400, {"ok": False, "error": "请求体或 JSON 无效"})
-        if path in ("/mcp", "/mcp/video", "/mcp/crawler"):
+        if path in ("/mcp", "/mcp/video", "/mcp/crawler", "/mcp/weather"):
             owner = path.rsplit("/", 1)[1] if path != "/mcp" else None
             result = self.service.mcp.handle(body, allowed_plugin=owner)
             return self._reply(202 if result is None else 200, result)

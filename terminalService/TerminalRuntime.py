@@ -72,10 +72,11 @@ class TerminalRuntime:
             if entry:
                 from kernel.process.ManagedRelayNode import ManagedRelayNode
                 self.outbound = ManagedRelayNode(self.root, entry, config,
-                                                 "business-outbound-node", {"webCollection", "video"},
+                                                 "business-outbound-node", {"webCollection", "video", "plugins"},
                                                  env_overrides={"SYNLOVE_SERVICE_CONFIG": str(registry.path)},
                                                  modes={"webCollection": {"synlove-plugin"},
-                                                        "video": {"synlove-plugin"}})
+                                                        "video": {"synlove-plugin"},
+                                                        "plugins": {"synlove-plugin"}})
                 self.outbound.start()
             self.http.outbound = self.outbound
             self.local.start_device()
