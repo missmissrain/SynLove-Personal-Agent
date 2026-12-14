@@ -1,0 +1,142 @@
+{
+  "source": "ffce08b",
+  "target": "本机隔离 Plugins 进程和天气 HTTP 夹具",
+  "scope": "真实插件路由与 MCP。上游回环夹具返回正常、503、超时与无有效字段，恢复后再次请求成功。Android 客户端缓存仍待实机验证。",
+  "requests": [
+    {
+      "mode": "ok",
+      "method": "GET",
+      "path": "/weather/v1/forecast?latitude=30.274&longitude=120.155",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "current": {
+          "temperature_2m": 12,
+          "weather_code": 3
+        },
+        "daily": {
+          "temperature_2m_min": [
+            7
+          ],
+          "temperature_2m_max": [
+            16
+          ]
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 16
+    },
+    {
+      "mode": "unavailable",
+      "method": "GET",
+      "path": "/weather/v1/forecast?latitude=30.274&longitude=120.155",
+      "input": null,
+      "http": 502,
+      "receipt": {
+        "error": "天气服务暂不可用"
+      },
+      "ms": 94,
+      "driverCpuMs": 0
+    },
+    {
+      "mode": "timeout",
+      "method": "GET",
+      "path": "/weather/v1/forecast?latitude=30.274&longitude=120.155",
+      "input": null,
+      "http": 502,
+      "receipt": {
+        "error": "天气服务暂不可用"
+      },
+      "ms": 406,
+      "driverCpuMs": 0
+    },
+    {
+      "mode": "invalid",
+      "method": "GET",
+      "path": "/weather/v1/forecast?latitude=30.274&longitude=120.155",
+      "input": null,
+      "http": 502,
+      "receipt": {
+        "error": "天气服务暂不可用"
+      },
+      "ms": 62,
+      "driverCpuMs": 0
+    },
+    {
+      "mode": "ok",
+      "method": "GET",
+      "path": "/weather/v1/forecast?latitude=30.274&longitude=120.155",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "current": {
+          "temperature_2m": 12,
+          "weather_code": 3
+        },
+        "daily": {
+          "temperature_2m_min": [
+            7
+          ],
+          "temperature_2m_max": [
+            16
+          ]
+        }
+      },
+      "ms": 94,
+      "driverCpuMs": 16
+    },
+    {
+      "mode": "validation",
+      "method": "GET",
+      "path": "/weather/v1/forecast?latitude=91&longitude=120",
+      "input": null,
+      "http": 400,
+      "receipt": {
+        "error": "天气查询参数无效"
+      },
+      "ms": 16,
+      "driverCpuMs": 16
+    },
+    {
+      "mode": "unavailable",
+      "method": "POST",
+      "path": "/mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "weather_forecast",
+          "arguments": {
+            "latitude": 30.274,
+            "longitude": 120.155
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "HTTP Error 503: Service Unavailable"
+            }
+          ]
+        }
+      },
+      "ms": 94,
+      "driverCpuMs": 0
+    }
+  ],
+  "cleanup": {
+    "stopped": true,
+    "pid": 10756
+  },
+  "rawLog": {
+    "path": "runtime/WeatherFailure20261215.log",
+    "sha256": "164b0e4551add6d0dfb7f02a4aff4f522d3c5ba0e003ae83f493415494ac371d"
+  }
+}

@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 151,
-    "partial": 57,
+    "uncovered": 146,
+    "partial": 62,
     "failed": 4,
     "passed": 8,
     "skipped": 1
@@ -410,9 +410,11 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "weather：天气/地理编码、代理失败、缓存、插件服务调用和 Android 调用路径。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json"
+      ],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。"
     },
     {
       "id": "D-12",
@@ -1635,9 +1637,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N8. weather",
       "item": "`weather_forecast.forecast` 经纬度、温度、天气码、缓存和超时",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json"
+      ],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。"
     },
     {
       "id": "N8-02",
@@ -1645,9 +1649,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N8. weather",
       "item": "`weather_search.search` 地理编码、空结果、多结果和字符限制",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "新闻计划与天气MCP实测20261215.json"
+      ],
+      "note": " 已经实际向上游查询杭州并返回多个地点，隔离无匹配词返回空结果。字符限制待验。"
     },
     {
       "id": "N8-03",
@@ -1655,9 +1661,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N8. weather",
       "item": "Open-Meteo/RSSHub 代理失败、HTTPS/HTTP 配置、Android 调用、服务停机",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json"
+      ],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。"
     },
     {
       "id": "N9-01",
@@ -2231,9 +2239,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q2 Plugins 全部插件",
       "item": "weather：请求位置天气、城市切换、超时和错误路径。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json"
+      ],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。"
     },
     {
       "id": "Q2-10",
