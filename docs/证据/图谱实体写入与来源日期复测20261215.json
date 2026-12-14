@@ -1,0 +1,90 @@
+{
+  "branch": "update-20261130",
+  "source": "9bf0eb7",
+  "runs": [
+    {
+      "phase": "修复前",
+      "exitCode": 0,
+      "errorCode": "GRAPH_SOURCE_DATE_MISMATCH",
+      "timelineDate": "2026-12-15",
+      "graphDates": [
+        "2026-12-14"
+      ],
+      "rawLog": [
+        "{\"case\": \"initial-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {}}, \"ms\": 359, \"cpuMs\": 281, \"rssBytes\": 36347904}",
+        "{\"case\": \"idle-window\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {}}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"graph\", \"inputChars\": 9969, \"maxTokens\": 16384, \"http\": 503}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 503, \"text\": \"人物|验收人物|验收同事\\n属性|验收人物|职业|工程师\\n关系|主人|验收人物|同事\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"summary\", \"inputChars\": 17059, \"maxTokens\": 4000, \"http\": 503}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 503, \"text\": \"验收摘要\"}",
+        "时间线摘要失败：date=2026-12-15 errorType=RuntimeError",
+        "{\"case\": \"failed-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {\"graph\": \"RuntimeError\"}}, \"ms\": 563, \"cpuMs\": 422, \"rssBytes\": 36741120}",
+        "{\"case\": \"model-error\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {\"graph\": \"RuntimeError\"}}, \"watermark\": {}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 9969, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"人物|验收人物|验收同事\\n属性|验收人物|职业|工程师\\n关系|主人|验收人物|同事\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 18562, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"人物|验收人物|验收同事\\n属性|验收人物|职业|工程师\\n关系|主人|验收人物|同事\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 27114, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"人物|验收人物|验收同事\\n属性|验收人物|职业|工程师\\n关系|主人|验收人物|同事\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 1519, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"无\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 162, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"无\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 17059, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 200, \"text\": \"验收摘要\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 8537, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 200, \"text\": \"验收摘要\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 71, \"maxTokens\": 8000, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 200, \"text\": \"验收摘要\"}",
+        "{\"case\": \"recovery-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": {\"chunks\": 3, \"facts\": 9, \"bad_lines\": 0, \"people_created\": [\"验收人物\"], \"people_updated\": [], \"relations_created\": 3, \"unresolved\": 0, \"merged_blocks\": 0, \"trimmed_prompts\": 0}, \"timeline\": [\"2026-12-15\"], \"errors\": {}}, \"ms\": 2156, \"cpuMs\": 1562, \"rssBytes\": 36933632}",
+        "{\"case\": \"recovered\", \"receipt\": {\"graph\": {\"chunks\": 3, \"facts\": 9, \"bad_lines\": 0, \"people_created\": [\"验收人物\"], \"people_updated\": [], \"relations_created\": 3, \"unresolved\": 0, \"merged_blocks\": 0, \"trimmed_prompts\": 0}, \"timeline\": [\"2026-12-15\"], \"errors\": {}}, \"watermark\": {\"ts\": 1797288304745, \"ids\": [\"tick-2\"]}, \"summary\": \"验收摘要\", \"summaryCalls\": 3}",
+        "{\"case\": \"graph-readback\", \"target\": \"真实 Plugins MCP\", \"input\": {\"tool\": \"graph_snapshot\"}, \"receipt\": {\"nodes\": [{\"id\": \"p3\", \"name\": \"验收人物\", \"aliases\": [\"验收同事\"], \"sources\": [{\"date\": \"2026-12-14\", \"note\": \"人物|验收人物|验收同事\"}, {\"date\": \"2026-12-14\", \"note\": \"属性|验收人物|职业|工程师\"}], \"updated_at\": 1797288307563, \"occupation\": \"工程师\"}], \"edges\": [{\"from\": \"p2\", \"to\": \"p3\", \"label\": \"同事\", \"updated_at\": 1797288307762, \"sources\": [{\"date\": \"2026-12-14\", \"note\": \"关系|主人|验收人物|同事\"}]}]}}",
+        "{\"passed\": true, \"noRepeat\": true}"
+      ]
+    },
+    {
+      "phase": "修复后",
+      "exitCode": 0,
+      "errorCode": null,
+      "timelineDate": "2026-12-15",
+      "graphDates": [
+        "2026-12-15"
+      ],
+      "rawLog": [
+        "{\"case\": \"initial-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {}}, \"ms\": 391, \"cpuMs\": 234, \"rssBytes\": 36315136}",
+        "{\"case\": \"idle-window\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {}}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"graph\", \"inputChars\": 9969, \"maxTokens\": 16384, \"http\": 503}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 503, \"text\": \"人物|验收人物|验收同事\\n属性|验收人物|职业|工程师\\n关系|主人|验收人物|同事\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"failed\", \"kind\": \"summary\", \"inputChars\": 17059, \"maxTokens\": 4000, \"http\": 503}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 503, \"text\": \"验收摘要\"}",
+        "时间线摘要失败：date=2026-12-15 errorType=RuntimeError",
+        "{\"case\": \"failed-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {\"graph\": \"RuntimeError\"}}, \"ms\": 547, \"cpuMs\": 422, \"rssBytes\": 36757504}",
+        "{\"case\": \"model-error\", \"receipt\": {\"graph\": null, \"timeline\": [], \"errors\": {\"graph\": \"RuntimeError\"}}, \"watermark\": {}}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 9969, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"人物|验收人物|验收同事\\n属性|验收人物|职业|工程师\\n关系|主人|验收人物|同事\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 18562, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"无\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 27072, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"无\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 1463, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"无\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"graph\", \"inputChars\": 78, \"maxTokens\": 16384, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"graph\", \"http\": 200, \"text\": \"无\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 17059, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 200, \"text\": \"验收摘要\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 8537, \"maxTokens\": 4000, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 200, \"text\": \"验收摘要\"}",
+        "{\"target\": \"回环 ModelHub 协议夹具\", \"model\": \"recovered\", \"kind\": \"summary\", \"inputChars\": 71, \"maxTokens\": 8000, \"http\": 200}",
+        "{\"case\": \"model-response\", \"kind\": \"summary\", \"http\": 200, \"text\": \"验收摘要\"}",
+        "{\"case\": \"recovery-tick\", \"target\": \"主动记忆处理与 Plugins MCP\", \"receipt\": {\"graph\": {\"chunks\": 3, \"facts\": 3, \"bad_lines\": 0, \"people_created\": [\"验收人物\"], \"people_updated\": [], \"relations_created\": 1, \"unresolved\": 0, \"merged_blocks\": 0, \"trimmed_prompts\": 0}, \"timeline\": [\"2026-12-15\"], \"errors\": {}}, \"ms\": 1469, \"cpuMs\": 1078, \"rssBytes\": 36921344}",
+        "{\"case\": \"recovered\", \"receipt\": {\"graph\": {\"chunks\": 3, \"facts\": 3, \"bad_lines\": 0, \"people_created\": [\"验收人物\"], \"people_updated\": [], \"relations_created\": 1, \"unresolved\": 0, \"merged_blocks\": 0, \"trimmed_prompts\": 0}, \"timeline\": [\"2026-12-15\"], \"errors\": {}}, \"watermark\": {\"ts\": 1797288343522, \"ids\": [\"tick-2\"]}, \"summary\": \"验收摘要\", \"summaryCalls\": 3}",
+        "{\"case\": \"graph-readback\", \"target\": \"真实 Plugins MCP\", \"input\": {\"tool\": \"graph_snapshot\"}, \"receipt\": {\"nodes\": [{\"id\": \"p3\", \"name\": \"验收人物\", \"aliases\": [\"验收同事\"], \"sources\": [{\"date\": \"2026-12-15\", \"note\": \"人物|验收人物|验收同事\"}, {\"date\": \"2026-12-15\", \"note\": \"属性|验收人物|职业|工程师\"}], \"updated_at\": 1797288345820, \"occupation\": \"工程师\"}], \"edges\": [{\"from\": \"p2\", \"to\": \"p3\", \"label\": \"同事\", \"updated_at\": 1797288345895, \"sources\": [{\"date\": \"2026-12-15\", \"note\": \"关系|主人|验收人物|同事\"}]}]}}",
+        "{\"passed\": true, \"noRepeat\": true}"
+      ]
+    }
+  ],
+  "scope": "真实主动图谱处理与独立 Plugins MCP，模型响应来自回环 HTTP 协议夹具。",
+  "fixtureChange": "复测限制夹具只分析当前块，避免跟随前文重复输出同一组事实。",
+  "verified": "人物、别名、职业与关系均通过记忆插件保存及读回。修复后节点和边的来源日期与时间线一致。",
+  "supplementary": "GraphTickTests 3 项通过。"
+}

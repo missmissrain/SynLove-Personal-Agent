@@ -29,7 +29,8 @@
     "sqliteMigrationRollback": "SQLite并发与迁移回滚实测20261215.json",
     "relayGitHubConnectivity": "更新分支构建与基线核验20261215.json",
     "musicUrlPlayback": "终端原生播放器URL回执修复实测20261215.json",
-    "musicStopQueue": "终端文件播放控制与队列清空实测20261215.json"
+    "musicStopQueue": "终端文件播放控制与队列清空实测20261215.json",
+    "graphEvidenceDay": "图谱实体写入与来源日期复测20261215.json"
   },
   "rows": [
     {
@@ -2138,9 +2139,10 @@
       "item": "`GraphTickService/GraphUpdater` 候选、分块、模型失败、图谱写入和水位",
       "status": "partial",
       "evidence": [
-        "主动记忆空闲检查与模型失败恢复实测20261215.json"
+        "主动记忆空闲检查与模型失败恢复实测20261215.json",
+        "图谱实体写入与来源日期复测20261215.json"
       ],
-      "note": "实际图谱调度经记忆 MCP 读取三块并推进复合水位，模型 503 时保留原水位。模型采用协议夹具，候选实体落库仍待验。"
+      "note": "实际图谱调度经记忆 MCP 读取三块并推进复合水位，模型 503 时保留原水位。回环模型回执驱动实体与关系落库，修复来源日期的 UTC 跨日偏差后读回正确。真实模型及长期定时运行待验。"
     },
     {
       "id": "O4-06",

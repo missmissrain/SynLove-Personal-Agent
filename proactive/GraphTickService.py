@@ -4,7 +4,6 @@
 """
 import os
 import time
-from datetime import datetime, timezone
 
 from proactive.GraphMemoryClient import GraphMemoryClient
 from proactive.GraphUpdater import GraphUpdater
@@ -34,7 +33,7 @@ class GraphTickService:
         rows = []
         for day in selected:
             data = self.memory.read_day(day["date"])
-            rows.extend(row for row in data.get("entries", [])
+            rows.extend({**row, "date": day["date"]} for row in data.get("entries", [])
                         if row.get("role") != "rehearsal" and row.get("session_id") != "rehearsal")
         fresh = [row for row in rows if int(row["ts"]) > since
                  or (int(row["ts"]) == since and row["id"] not in processed)]
@@ -47,7 +46,7 @@ class GraphTickService:
         ids = [row["id"] for row in rows if int(row["ts"]) == last]
         if not backfill and stamp - last < self.idle_ms:
             return None
-        records = [{"date": datetime.fromtimestamp(int(row["ts"]) / 1000, timezone.utc).date().isoformat(),
+        records = [{"date": row["date"],
                     "role": row["role"], "text": row["text"]} for row in fresh]
         result = self.updater.update(records, full_scan=backfill and request.get("fullScan") is True)
         self.memory.set_watermark(last, ids)
