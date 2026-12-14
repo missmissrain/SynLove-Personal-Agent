@@ -1,0 +1,263 @@
+{
+  "serverStack": {
+    "ok": true,
+    "scope": "isolated_process_smoke",
+    "artifactRoot": "G:\\SynLove-houtai\\repos\\refactor-acceptance-7b95969-52522ad8\\StackCoreHostAcceptance20261213\\34deed96886048919cdf1ada2362447f",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      }
+    },
+    "coreReadiness": {
+      "harness": true,
+      "conversation": true
+    },
+    "coreConversation": "real_cli_plugin_healthz",
+    "terminalFactsDependency": {
+      "probeExecuted": true,
+      "factsDownNewCommand": 503,
+      "factsDownPriorIdRecovered": true,
+      "factsRestartProbeExecuted": true
+    },
+    "samples": 4,
+    "observedSeconds": 37.62,
+    "terminalRelayConnected": true,
+    "stopped": {
+      "facts": true,
+      "console": true,
+      "proactive": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "resources": {
+    "gpu": "not sampled",
+    "memoryClientCpu": "sampled per invocation",
+    "serverCpuAndMemory": "not sampled"
+  },
+  "memory": [
+    {
+      "service": "isolated Plugins HTTP MCP",
+      "tool": "memory_append",
+      "input": {
+        "entry": {
+          "id": "63c84cdcab414ecebac88e71c9ca1089",
+          "role": "user",
+          "text": "VPS acceptance memory marker"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "ms": 109,
+      "cpuMs": 47
+    },
+    {
+      "service": "isolated Plugins HTTP MCP",
+      "tool": "memory_search",
+      "input": {
+        "keyword": "VPS acceptance memory marker"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "hits": [
+              {
+                "date": "2026-12-15",
+                "entry": {
+                  "id": "63c84cdcab414ecebac88e71c9ca1089",
+                  "role": "user",
+                  "text": "VPS acceptance memory marker",
+                  "ts": 1797266758772,
+                  "date": "2026-12-15"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "ms": 62,
+      "cpuMs": 47
+    },
+    {
+      "service": "isolated Plugins HTTP MCP",
+      "tool": "memory_append",
+      "input": {
+        "entry": {
+          "id": "63c84cdcab414ecebac88e71c9ca1089",
+          "role": "user",
+          "text": "VPS acceptance memory marker"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": false
+          }
+        }
+      },
+      "ms": 79,
+      "cpuMs": 47
+    },
+    {
+      "service": "isolated Plugins HTTP MCP",
+      "tool": "self_memory_recent",
+      "input": {
+        "limit": 2
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "最近 1 条（共 1 条，回看 30 天）：\n[12-15 00:45][other] 对方: VPS acceptance memory marker"
+            }
+          ],
+          "structuredContent": {
+            "text": "最近 1 条（共 1 条，回看 30 天）：\n[12-15 00:45][other] 对方: VPS acceptance memory marker"
+          }
+        }
+      },
+      "ms": 78,
+      "cpuMs": 47
+    },
+    {
+      "service": "isolated Plugins HTTP MCP",
+      "tool": "graph_ensure_center",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "updated": true
+          }
+        }
+      },
+      "ms": 62,
+      "cpuMs": 62
+    },
+    {
+      "service": "isolated Plugins HTTP MCP",
+      "tool": "graph_snapshot",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "nodes": [
+              {
+                "id": "p1",
+                "name": "欣爱",
+                "updated_at": 1797266759038
+              },
+              {
+                "id": "p2",
+                "name": "主人",
+                "updated_at": 1797266759038
+              }
+            ],
+            "edges": [
+              {
+                "from": "p1",
+                "to": "p2",
+                "label": "主人",
+                "kind": "address",
+                "updated_at": 1797266759038
+              },
+              {
+                "from": "p2",
+                "to": "p1",
+                "label": "欣爱",
+                "kind": "address",
+                "updated_at": 1797266759038
+              }
+            ]
+          }
+        }
+      },
+      "ms": 78,
+      "cpuMs": 47
+    },
+    {
+      "service": "isolated Plugins HTTP MCP",
+      "tool": "memory_search",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32602,
+          "message": "'keyword' is a required property\n\nFailed validating 'required' in schema:\n    {'type': 'object',\n     'required': ['keyword'],\n     'properties': {'keyword': {'type': 'string'},\n                    'limit': {'type': 'integer'},\n                    'from': {'type': 'string'},\n                    'to': {'type': 'string'},\n                    'userId': {'type': 'string'},\n                    'sessionId': {'type': 'string'}}}\n\nOn instance:\n    {}"
+        }
+      },
+      "ms": 47,
+      "cpuMs": 31
+    }
+  ],
+  "localStack": {
+    "portsReleased": true,
+    "log": "runtime/StackHostUpdate7b95969.log",
+    "status": "failed",
+    "reason": "Harness readiness timed out"
+  },
+  "logs": [
+    "runtime/StackHostServer7b95969.log",
+    "runtime/MemoryMcpLive7b95969.log"
+  ],
+  "source": "7b95969f16fdef95f304bedf24c1d23b99f435c4"
+}
