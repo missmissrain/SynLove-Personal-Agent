@@ -5,9 +5,9 @@
   "businessEvidenceMeaning": "At least one qualifying business scenario; entirely covered tool is not inferred",
   "count": {
     "tools": 47,
-    "withBusinessEvidence": 29,
+    "withBusinessEvidence": 30,
     "authPassed": 47,
-    "uncoveredBusiness": 18
+    "uncoveredBusiness": 17
   },
   "tools": [
     {
@@ -351,8 +351,8 @@
       "tool": "video_download",
       "action": "download",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_scenarios",
+      "businessEvidence": "视频下载MCP实测20261215.json"
     },
     {
       "plugin": "weather",

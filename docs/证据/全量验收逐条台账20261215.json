@@ -1,0 +1,2318 @@
+{
+  "source": "d6f74cfd0eec65eed6bc2dccbd52c760122d56e4",
+  "checklist": "docs/全面功能测试清单20261214.md",
+  "counts": {
+    "reviewed": 5,
+    "uncovered": 205,
+    "passed": 8,
+    "skipped": 1,
+    "partial": 7
+  },
+  "statusMeaning": {
+    "passed": "本行描述的场景已取得对应证据",
+    "reviewed": "只读基线审阅",
+    "failed": "已登记归属于本行且尚未关闭的失败",
+    "uncovered": "本索引尚无逐条核验的证据",
+    "partial": "已核验部分场景"
+  },
+  "historicalFailures": {
+    "notebook": "记事簿兼容修复与回归20261215.json",
+    "localHarness": "隔离宿主与记忆MCP验收20261215.json",
+    "androidPublish": "安卓VPS文件发布实测20261215.json"
+  },
+  "rows": [
+    {
+      "id": "MAIN-01",
+      "line": 13,
+      "section": "Main 功能基线审阅",
+      "subsection": "",
+      "item": "记录 Core、Plugins、Channels、Terminal & Relay、Models、Facts、Proactive、服务器控制台和安卓 GUI 的入口与职责。",
+      "status": "reviewed",
+      "evidence": [],
+      "note": "仅源码审阅，见 main 基线映射。"
+    },
+    {
+      "id": "MAIN-02",
+      "line": 14,
+      "section": "Main 功能基线审阅",
+      "subsection": "",
+      "item": "记录 crawler、music、windows、reminders、news、video、memory、weather 等插件或旧实现入口，并映射到 update 插件服务。",
+      "status": "reviewed",
+      "evidence": [],
+      "note": "仅源码审阅，见 main 基线映射。"
+    },
+    {
+      "id": "MAIN-03",
+      "line": 15,
+      "section": "Main 功能基线审阅",
+      "subsection": "",
+      "item": "记录语音、ASR/TTS、消息投递、设备控制、文件/OTA、远程 GUI、在场推理、屏幕观察、排期、维护、预演和技能沉淀能力。",
+      "status": "reviewed",
+      "evidence": [],
+      "note": "仅源码审阅，见 main 基线映射。"
+    },
+    {
+      "id": "MAIN-04",
+      "line": 16,
+      "section": "Main 功能基线审阅",
+      "subsection": "",
+      "item": "将 main 每项能力映射到本清单的 update 测试域，映射报告见 `docs/Main功能基线与Update测试映射20261214.md`。",
+      "status": "reviewed",
+      "evidence": [],
+      "note": "仅源码审阅，见 main 基线映射。"
+    },
+    {
+      "id": "MAIN-05",
+      "line": 17,
+      "section": "Main 功能基线审阅",
+      "subsection": "",
+      "item": "对没有可执行覆盖的能力标记为“未覆盖”，不得用相邻测试推定通过。",
+      "status": "reviewed",
+      "evidence": [],
+      "note": "仅源码审阅，见 main 基线映射。"
+    },
+    {
+      "id": "A-01",
+      "line": 21,
+      "section": "A. 分支与构建基线",
+      "subsection": "",
+      "item": "记录 `main` 的基线 SHA/入口审阅，以及 `update-20261130` 的 HEAD、工作区状态、Python/Node/JDK/Gradle 版本。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "A-02",
+      "line": 22,
+      "section": "A. 分支与构建基线",
+      "subsection": "",
+      "item": "检查 update 的私有配置、依赖锁文件、生成产物和环境变量，只记录配置是否齐备。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "A-03",
+      "line": 23,
+      "section": "A. 分支与构建基线",
+      "subsection": "",
+      "item": "Python UTF-8 编译、Node 语法检查、TypeScript 全量类型检查。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "A-04",
+      "line": 24,
+      "section": "A. 分支与构建基线",
+      "subsection": "",
+      "item": "Models、PC Terminal、Relay、Android 仓库分别核对 `update-20261130` 远端 SHA。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "A-05",
+      "line": 25,
+      "section": "A. 分支与构建基线",
+      "subsection": "",
+      "item": "架构扫描：数据归属、HTTP/SQL/进程/设备指令统一入口、GUI 边界、插件目录和旧实现删除。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-01",
+      "line": 29,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "`kernel/transport`：HTTP、TLS、证书固定、超时、大小限制、拒绝跳转、代理边界、流式传输。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-02",
+      "line": 30,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "`kernel/storage`：SQLite/WAL、事务、并发写、只读连接、迁移失败回滚。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-03",
+      "line": 31,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "`kernel/process`：启动、停止、锁、进程树回收、端口释放、重复启动和异常退出恢复。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-04",
+      "line": 32,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "`kernel/registry`：ServiceCatalog 地址唯一、端口一致、无隐藏回退、健康地址校验。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-05",
+      "line": 33,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "`kernel/terminal`：TerminalGateway 指令白名单、目标设备、Facts 准入和失败回执。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-06",
+      "line": 34,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "`kernel/diagnostics`：LogManager、TraceSpan、ResourceProbe、异常钩子、模块开关、日志轮转和脱敏。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-07",
+      "line": 35,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "Core `ObservationRecorder` 从旧路径兼容导入，轮次/模型/工具/用量/首 token 调用树完整。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "B-08",
+      "line": 36,
+      "section": "B. Kernel 基础设施",
+      "subsection": "",
+      "item": "Langfuse：默认关闭、环境变量密钥、批量发送、超时、队列满、远端失败降级、本地/Facts 仍可查询。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "C-01",
+      "line": 40,
+      "section": "C. Core 服务",
+      "subsection": "",
+      "item": "Harness 启动、健康检查、认证、会话创建/恢复/关闭。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "C-02",
+      "line": 41,
+      "section": "C. Core 服务",
+      "subsection": "",
+      "item": "主人格/子人格、提示词版本、思考强度、轮次和任务状态。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "C-03",
+      "line": 42,
+      "section": "C. Core 服务",
+      "subsection": "",
+      "item": "LLM 流式输出、首 token、工具调用、工具结果、取消、超时和错误传播。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "C-04",
+      "line": 43,
+      "section": "C. Core 服务",
+      "subsection": "",
+      "item": "通用任务：创建、进度、暂停、恢复、取消、重启后未知态和幂等。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "C-05",
+      "line": 44,
+      "section": "C. Core 服务",
+      "subsection": "",
+      "item": "Core 只经 HTTP/MCP 访问 Plugins、Facts、Models、Terminal、Channels。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "C-06",
+      "line": 45,
+      "section": "C. Core 服务",
+      "subsection": "",
+      "item": "无设备、无模型、Facts 停机、Plugins 停机时显式失败，不静默换路由。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-01",
+      "line": 49,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "PluginLoader：目录、`plugin.json`、能力声明、启停、版本和非法插件拒绝。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-02",
+      "line": 50,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "MCP 注册/发现/调用、权限、参数校验、错误回执、插件隔离和 Skill 读取。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-03",
+      "line": 51,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "crawler：网页抓取、RSS/RSSHub、失败重试、路径和网络边界。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-04",
+      "line": 52,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "windows：窗口枚举、激活、截图/操作权限和不可用回执。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-05",
+      "line": 53,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "reminders：CRUD、调度、领取、幂等、失败保留和重启恢复。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-06",
+      "line": 54,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "coding：Codex/OpenCode 版本、会话、续跑、交互任务、状态、取消、重启未知态和工作区边界。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-07",
+      "line": 55,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "news：采集、筛选、模型调用、定时、去重、持久投递、失败恢复和配置归属。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-08",
+      "line": 56,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "video：上传、ffmpeg、摘要替身、ZIP 下载、路径边界和失败清理。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-09",
+      "line": 57,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "memory：时间线、知识图谱、窗口、模型路由、长文本分块、写入失败和唯一仓储。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-10",
+      "line": 58,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "music：MCP 点歌参数、酷狗适配器、媒体地址/播放任务、TerminalGateway 路由、终端回执；真实播放单独标记。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-11",
+      "line": 59,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "weather：天气/地理编码、代理失败、缓存、插件服务调用和 Android 调用路径。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "D-12",
+      "line": 60,
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "subsection": "",
+      "item": "每个插件检查旧实现是否删除，禁止插件互相 import、反向调用人格或直连他人数据库。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "E-01",
+      "line": 64,
+      "section": "E. Channels 服务",
+      "subsection": "",
+      "item": "Weixin 入站、扫码/凭据、会话租约、媒体编码、出站队列和失败重试。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "E-02",
+      "line": 65,
+      "section": "E. Channels 服务",
+      "subsection": "",
+      "item": "QQ HTTP/WebSocket、令牌缓存、平台租约、入站、出站、重连和重复消息幂等。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "E-03",
+      "line": 66,
+      "section": "E. Channels 服务",
+      "subsection": "",
+      "item": "Voice：KWS、ASR 流式/回退、音频暂停/恢复、主人格确认文本、TTS 分段/流式、情绪提示词。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "E-04",
+      "line": 67,
+      "section": "E. Channels 服务",
+      "subsection": "",
+      "item": "通知统一经 NotificationRelay，先持久入队再确认 Facts；重启、超时、重复投递和过期任务。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "E-05",
+      "line": 68,
+      "section": "E. Channels 服务",
+      "subsection": "",
+      "item": "语音任务完整 trace：录音→ASR→Core→工具→回复文本→TTS→目标终端。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "E-06",
+      "line": 69,
+      "section": "E. Channels 服务",
+      "subsection": "",
+      "item": "外部平台真实发送只在隔离账号执行；无账号时使用真实协议夹具，不报告为真实发送通过。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "F-01",
+      "line": 73,
+      "section": "F. Facts 服务",
+      "subsection": "",
+      "item": "设备在线、lastSeen、租约、监听目标和在场结论唯一归属。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "F-02",
+      "line": 74,
+      "section": "F. Facts 服务",
+      "subsection": "",
+      "item": "StateRepository、QQ/微信状态、通知状态和 ObservationRepository 迁移/并发/恢复。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "F-03",
+      "line": 75,
+      "section": "F. Facts 服务",
+      "subsection": "",
+      "item": "Facts 停机时新设备指令拒绝；旧任务查询、Facts 重启和状态恢复。",
+      "status": "passed",
+      "evidence": [
+        "隔离宿主与记忆MCP验收20261215.json"
+      ],
+      "note": "隔离宿主验证 HTTP 503、旧回执和重启恢复。"
+    },
+    {
+      "id": "F-04",
+      "line": 76,
+      "section": "F. Facts 服务",
+      "subsection": "",
+      "item": "观测查询、调用树、趋势、评分、日志尾部、坏行/截断/远端缺口处理。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "F-05",
+      "line": 77,
+      "section": "F. Facts 服务",
+      "subsection": "",
+      "item": "不能由其他服务直接写在线结论或打开 Facts 数据库。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "G-01",
+      "line": 81,
+      "section": "G. Terminal & Relay",
+      "subsection": "",
+      "item": "设备注册、签名心跳、能力表、租约接管、重连和长期在线。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "G-02",
+      "line": 82,
+      "section": "G. Terminal & Relay",
+      "subsection": "",
+      "item": "Shell、控件树、截图、GUI 识别、鼠标键盘/触控、音频采集/播放和权限白名单。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "G-03",
+      "line": 83,
+      "section": "G. Terminal & Relay",
+      "subsection": "",
+      "item": "文件双工：流式、断点、摘要校验、大文件、并发方向独立、取消和超时。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "G-04",
+      "line": 84,
+      "section": "G. Terminal & Relay",
+      "subsection": "",
+      "item": "OTA：包校验、分片续传、安装触发、`installed` 回执、失败回滚和版本状态。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "G-05",
+      "line": 85,
+      "section": "G. Terminal & Relay",
+      "subsection": "",
+      "item": "VPS Hub/Node：TLS、认证、心跳、任务去重、媒体透传、端口回收和 Hub 重启。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "G-06",
+      "line": 86,
+      "section": "G. Terminal & Relay",
+      "subsection": "",
+      "item": "Windows/Android 终端守护：计划任务、前台服务、异常退出拉起、用户停用不擅自重启。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "G-07",
+      "line": 87,
+      "section": "G. Terminal & Relay",
+      "subsection": "",
+      "item": "酷狗播放任务从插件到 TerminalGateway、终端播放和结果回执的端到端链路。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "H-01",
+      "line": 91,
+      "section": "H. Models 服务",
+      "subsection": "",
+      "item": "ModelHub provider 路由、凭据隔离、默认模型、失败转移和模型生命周期。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "H-02",
+      "line": 92,
+      "section": "H. Models 服务",
+      "subsection": "",
+      "item": "LLM Responses/流式、ASR/流式 ASR、KWS、TTS/流式 TTS、取消和分段。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "H-03",
+      "line": 93,
+      "section": "H. Models 服务",
+      "subsection": "",
+      "item": "GPU 显存读取、等待、无 GPU、OOM、加载/卸载/释放和并发互斥。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "H-04",
+      "line": 94,
+      "section": "H. Models 服务",
+      "subsection": "",
+      "item": "外部模型真实协议测试与隔离替身分别记录，不把替身质量当真实模型质量。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "H-05",
+      "line": 95,
+      "section": "H. Models 服务",
+      "subsection": "",
+      "item": "模型调用的 trace、token、TTFT、耗时和资源占用进入统一观测。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "I-01",
+      "line": 99,
+      "section": "I. Proactive 服务",
+      "subsection": "",
+      "item": "在场推断：设备、蓝牙、摄像头、麦克风、媒体输出、位置和画像先验权重。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "I-02",
+      "line": 100,
+      "section": "I. Proactive 服务",
+      "subsection": "",
+      "item": "置信度衰减、用户明确指令覆盖、超时恢复、无法判断时询问。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "I-03",
+      "line": 101,
+      "section": "I. Proactive 服务",
+      "subsection": "",
+      "item": "监听目标选择、KWS 待命、ASR 唤醒、音频路由和目标终端切换。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "I-04",
+      "line": 102,
+      "section": "I. Proactive 服务",
+      "subsection": "",
+      "item": "屏幕观察、主动搭话、开口预算、静默观察和失败退避。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "I-05",
+      "line": 103,
+      "section": "I. Proactive 服务",
+      "subsection": "",
+      "item": "排期、维护、自迭代、预演和 SkillReview；禁止未经授权真实签到/外部操作。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "I-06",
+      "line": 104,
+      "section": "I. Proactive 服务",
+      "subsection": "",
+      "item": "画像只经 memory 插件存储，在场结论只写 Facts，主动投递只走 Channels。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "J-01",
+      "line": 108,
+      "section": "J. Console GUI 与 Android GUI",
+      "subsection": "",
+      "item": "Console 仅 HTTP 调服务；服务目录、健康、日志、观测、调用树、评分和错误状态。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "J-02",
+      "line": 109,
+      "section": "J. Console GUI 与 Android GUI",
+      "subsection": "",
+      "item": "Console 静态资源路径、越界访问、管理动作、窗口看护、托盘和退出。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "J-03",
+      "line": 110,
+      "section": "J. Console GUI 与 Android GUI",
+      "subsection": "",
+      "item": "Android 横屏两方向布局、息屏恢复欣爱、前台服务、权限和本机鉴权 HTTP。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "J-04",
+      "line": 111,
+      "section": "J. Console GUI 与 Android GUI",
+      "subsection": "",
+      "item": "控件树、截图、GUI 点击、输入、媒体播放器、天气/位置、WiFi/电量/时间卡片。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "J-05",
+      "line": 112,
+      "section": "J. Console GUI 与 Android GUI",
+      "subsection": "",
+      "item": "Android 终端直连 VPS、心跳、断网重连、OTA、文件传输、监听和 TTS 路由。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "J-06",
+      "line": 113,
+      "section": "J. Console GUI 与 Android GUI",
+      "subsection": "",
+      "item": "反向横屏物理传感器按历史明确豁免记录，不标记为通过。",
+      "status": "skipped",
+      "evidence": [],
+      "note": "用户明确要求跳过物理翻转测试，见当前会话。"
+    },
+    {
+      "id": "K-01",
+      "line": 117,
+      "section": "K. 跨服务真实闭环",
+      "subsection": "",
+      "item": "语音问“现在几点”：手机/PC KWS→ASR→Core→时间工具→TTS→目标终端。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "K-02",
+      "line": 118,
+      "section": "K. 跨服务真实闭环",
+      "subsection": "",
+      "item": "语音触发提醒：Core→reminders→Channels/Facts→到期投递→回执。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "K-03",
+      "line": 119,
+      "section": "K. 跨服务真实闭环",
+      "subsection": "",
+      "item": "点歌播放：music→酷狗适配器→TerminalGateway→目标终端→播放回执。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "K-04",
+      "line": 120,
+      "section": "K. 跨服务真实闭环",
+      "subsection": "",
+      "item": "远程截图：Proactive/Core→Terminal→截图→识别→GUI 动作→结果回 Core。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "K-05",
+      "line": 121,
+      "section": "K. 跨服务真实闭环",
+      "subsection": "",
+      "item": "模型失败转移：Models 故障→明确错误/备用 provider→trace 完整。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "K-06",
+      "line": 122,
+      "section": "K. 跨服务真实闭环",
+      "subsection": "",
+      "item": "任一服务重启、Facts 停机、Hub 断线、终端断线后，任务状态和幂等行为可解释恢复。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "L-01",
+      "line": 126,
+      "section": "L. 服务器隔离与恢复",
+      "subsection": "",
+      "item": "隔离工作区启动 7 个业务服务、2 个 GUI/宿主、Hub、Harness，连续存活观察。",
+      "status": "partial",
+      "evidence": [
+        "隔离宿主与记忆MCP验收20261215.json"
+      ],
+      "note": "服务器十个进程通过，安卓前端单独验收。"
+    },
+    {
+      "id": "L-02",
+      "line": 127,
+      "section": "L. 服务器隔离与恢复",
+      "subsection": "",
+      "item": "停止顺序、重复启动、端口回收、进程树无残留、日志无未处理异常。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "L-03",
+      "line": 128,
+      "section": "L. 服务器隔离与恢复",
+      "subsection": "",
+      "item": "源码版本回退/恢复、插件/模型/通知/设备分域恢复；明确未覆盖的业务状态。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "L-04",
+      "line": 129,
+      "section": "L. 服务器隔离与恢复",
+      "subsection": "",
+      "item": "记录 `main` 的只读功能基线和对应的 update 验收条目。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "M-01",
+      "line": 133,
+      "section": "M. 最终门槛",
+      "subsection": "",
+      "item": "update 全量 Python、Node、TypeScript、Models、PC、Android 回归通过。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "M-02",
+      "line": 134,
+      "section": "M. 最终门槛",
+      "subsection": "",
+      "item": "所有专项清单 A-L 有证据；没有“历史报告代替当前运行”。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "M-03",
+      "line": 135,
+      "section": "M. 最终门槛",
+      "subsection": "",
+      "item": "失败项有原始日志、修复提交、受影响范围重跑记录。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "M-04",
+      "line": 136,
+      "section": "M. 最终门槛",
+      "subsection": "",
+      "item": "生成最终 JSON 报告，包含通过、失败、跳过和未覆盖边界。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-01",
+      "line": 144,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(run)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-02",
+      "line": 145,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(resume)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-03",
+      "line": 146,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(start)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-04",
+      "line": 147,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(status)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-05",
+      "line": 148,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(cancel)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-06",
+      "line": 149,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(list_sessions)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-07",
+      "line": 150,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(recent_completed)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-08",
+      "line": 151,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(sessions)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-09",
+      "line": 152,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(messages)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-10",
+      "line": 153,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_codex.codex(interactive_start)`、`interactive_status`、`interactive_cancel`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-11",
+      "line": 154,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_opencode.opencode(run/resume/start/status/cancel)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-12",
+      "line": 155,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_opencode.opencode(list_sessions/stats/export/recent_completed/sessions/messages)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-13",
+      "line": 156,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`server_opencode.opencode(interactive_start/interactive_status/interactive_cancel)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-14",
+      "line": 157,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "`coding_dispatch.dispatch(start/status/result/cancel)`，覆盖 `skillReview` 和 `nightlyMaintenance`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N1-15",
+      "line": 158,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N1. coding",
+      "item": "Codex/OpenCode 工作区越界、超时、取消、插件重启未知态、重复 jobId 和附件领取",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N2-01",
+      "line": 162,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N2. crawler",
+      "item": "`crawler_fetch.raw` 的 `http` 模式",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N2-02",
+      "line": 163,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N2. crawler",
+      "item": "`crawler_fetch.raw` 的 `browser` 模式",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N2-03",
+      "line": 164,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N2. crawler",
+      "item": "`crawler_fetch.raw` 的摘要开关、条数上限和 2MiB 限制",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N2-04",
+      "line": 165,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N2. crawler",
+      "item": "`crawler_text.fetch` 正文提取、最大字符数和截断标记",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N2-05",
+      "line": 166,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N2. crawler",
+      "item": "`crawler_feed.feed` RSS、Atom、RSSHub 路由和条数限制",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N2-06",
+      "line": 167,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N2. crawler",
+      "item": "`crawler_render.render` 标题、正文、链接上限和浏览器退出",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N2-07",
+      "line": 168,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N2. crawler",
+      "item": "私网地址、重定向、非 HTTP 协议、超大响应、浏览器失败和 RSS 解析失败",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-01",
+      "line": 172,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`notebook_call.notebook_entries/notebook_append/notebook_get/notebook_recent`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-02",
+      "line": 173,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`notebook_call.notebook_search/notebook_unread/notebook_mark_mentioned`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-03",
+      "line": 174,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`notebook_call.notebook_state/notebook_set_state`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-04",
+      "line": 175,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`self_memory_recent` 的 limit/days/channel 过滤",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-05",
+      "line": 176,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`self_memory_search` 的关键词、天数和分页",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-06",
+      "line": 177,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`memory_append` 幂等、角色和预演角色隔离",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-07",
+      "line": 178,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`memory_days` 分页、空页和非法 offset",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-08",
+      "line": 179,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`memory_read` 摘要、记录开关和不存在日期",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-09",
+      "line": 180,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`memory_read_window` 闭开时间窗、分页和历史修改水位",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-10",
+      "line": 181,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`memory_search` 关键词、日期、用户和会话过滤",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-11",
+      "line": 182,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`memory_update_entry`、`memory_update_summary`、`memory_update_attachment`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-12",
+      "line": 183,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`graph_snapshot`、`graph_ensure_center`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-13",
+      "line": 184,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`graph_upsert_person`、`graph_upsert_edge` 幂等和冲突",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-14",
+      "line": 185,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`graph_mark_inference_researched` 日期/键校验",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-15",
+      "line": 186,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "`graph_watermark` 读取、提交、重复和回退",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N3-16",
+      "line": 187,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N3. memory",
+      "item": "数据损坏、并发写、备份恢复、附件路径和跨服务直连数据库拒绝",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-01",
+      "line": 191,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`music_search.search` 搜索、候选上限和无结果",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-02",
+      "line": 192,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`music_play.play` 搜索到播放任务的完整链路",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-03",
+      "line": 193,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`music_control.control(next/prev/pause/resume/stop)`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-04",
+      "line": 194,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`music_status.status` 空闲、播放中、暂停和错误状态",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-05",
+      "line": 195,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`kugou_search`、`kugou_fetch` 的质量选项 `128/320/flac`",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-06",
+      "line": 196,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`kugou_control` 的 play/pause/next/prev/stop",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-07",
+      "line": 197,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`kugou_status` 服务、登录、当前歌曲和错误状态",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-08",
+      "line": 198,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`kugou_playlists`、`kugou_playlist_tracks` 分页和空歌单",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-09",
+      "line": 199,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`kugou_play_playlist` 一次入队、顺序、去重和取消",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-10",
+      "line": 200,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "`kugou_login` 成功、凭据缺失、过期、失败回滚",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N4-11",
+      "line": 201,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N4. music",
+      "item": "音频文件传输、目标终端选择、播放回执、终端离线、版权/下载失败",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N5-01",
+      "line": 205,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N5. news",
+      "item": "`news_schedule.schedule` 新建、读取、修改、取消和幂等",
+      "status": "passed",
+      "evidence": [
+        "新闻计划与天气MCP实测20261215.json"
+      ],
+      "note": "实际创建、读取、修改、启停与重复删除。"
+    },
+    {
+      "id": "N5-02",
+      "line": 206,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N5. news",
+      "item": "`news_run.run` 采集、筛选、摘要、卡片生成和投递",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N5-03",
+      "line": 207,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N5. news",
+      "item": "RSSHub 失败、模型失败、重复日期、投递失败、重启续跑和目标配置归属",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N6-01",
+      "line": 211,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N6. reminders",
+      "item": "`remind_add.add` 时间、时区、重复规则、内容和稳定 ID",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N6-02",
+      "line": 212,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N6. reminders",
+      "item": "`remind_list.list` 分页、状态过滤和过期任务",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N6-03",
+      "line": 213,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N6. reminders",
+      "item": "`remind_delete.delete` 删除、重复删除、错误 ID",
+      "status": "passed",
+      "evidence": [
+        "提醒MCP动作实测20261215.json"
+      ],
+      "note": "删除、重复删除和非法 ID。"
+    },
+    {
+      "id": "N6-04",
+      "line": 214,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N6. reminders",
+      "item": "到期领取、并发领取、失败保留、重启恢复和 Channels 投递回执",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N7-01",
+      "line": 218,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N7. video",
+      "item": "`video_digest.digest` 上传、抽帧/音频、摘要替身、结果结构和超时",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N7-02",
+      "line": 219,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N7. video",
+      "item": "`video_download.download` URL 校验、ffmpeg、ZIP、清理和大小限制",
+      "status": "partial",
+      "evidence": [
+        "视频下载MCP实测20261215.json"
+      ],
+      "note": "公开 MP4 下载、附件回读和无效时长已实测。其他下载模式和失败清理待验证。"
+    },
+    {
+      "id": "N7-03",
+      "line": 220,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N7. video",
+      "item": "私网/越界路径、格式错误、模型失败、取消和临时文件回收",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N8-01",
+      "line": 224,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N8. weather",
+      "item": "`weather_forecast.forecast` 经纬度、温度、天气码、缓存和超时",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N8-02",
+      "line": 225,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N8. weather",
+      "item": "`weather_search.search` 地理编码、空结果、多结果和字符限制",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N8-03",
+      "line": 226,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N8. weather",
+      "item": "Open-Meteo/RSSHub 代理失败、HTTPS/HTTP 配置、Android 调用、服务停机",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N9-01",
+      "line": 230,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N9. windows",
+      "item": "`windows_tools.tools` 工具目录、能力白名单和无权限返回",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N9-02",
+      "line": 231,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N9. windows",
+      "item": "`windows_call.call` 窗口枚举、激活、截图、输入和结果回执",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "N9-03",
+      "line": 232,
+      "section": "N. 插件逐 action 台账",
+      "subsection": "N9. windows",
+      "item": "非法窗口、危险操作拦截、桌面锁定、进程退出和 GUI 服务不可用",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O1-01",
+      "line": 238,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O1. 在场与设备推断",
+      "item": "设备心跳、在线年龄、租约、媒体输出、蓝牙耳机、摄像头、麦克风、屏幕活动和位置采集",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O1-02",
+      "line": 239,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O1. 在场与设备推断",
+      "item": "工作日/时间段画像先验、历史使用频率和临时外出排除法",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O1-03",
+      "line": 240,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O1. 在场与设备推断",
+      "item": "多证据加权、置信度阈值、证据冲突、无设备和“可能外出”结论",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O1-04",
+      "line": 241,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O1. 在场与设备推断",
+      "item": "用户明确指定设备后立即生效；1 小时后权重衰减；继续定期推理而非永久租约",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O1-05",
+      "line": 242,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O1. 在场与设备推断",
+      "item": "推断过程交给统一 presence 子代理；结论只写 Facts；画像只写 memory",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O1-06",
+      "line": 243,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O1. 在场与设备推断",
+      "item": "设备断线、蓝牙断开、摄像头无权限、位置失败和 Facts 停机",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-01",
+      "line": 247,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "长时间监听目标维护，不依赖短租约",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-02",
+      "line": 248,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "KWS 常驻低功耗监测，命中后同时启动 ASR 和录音",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-03",
+      "line": 249,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "ASR 流式首字、终止判定、静音超时、冷启动预热和失败回退",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-04",
+      "line": 250,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "监听开始暂停系统音频，监听结束恢复原音频状态",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-05",
+      "line": 251,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "手机、电脑、耳机三类麦克风来源切换和无麦克风排除",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-06",
+      "line": 252,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "TTS 目标按媒体输出、蓝牙、摄像头、画像和用户指令选择",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-07",
+      "line": 253,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "无法判断时通过 QQ/文字询问；用户回答后持久偏好并按时间衰减",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-08",
+      "line": 254,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "语音文本先回确认，再并行执行 Agent，TTS 分段/流式首段提前回传",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O2-09",
+      "line": 255,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O2. 监听与语音路由",
+      "item": "全链路探针包含 KWS、ASR、Core、工具、TTS、网络和终端播放",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O3-01",
+      "line": 259,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O3. 主动屏幕和摄像头",
+      "item": "静默屏幕采样、变化检测、OCR/视觉识别和设备权限",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O3-02",
+      "line": 260,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O3. 主动屏幕和摄像头",
+      "item": "观察预算、冷却时间、重复画面去重和异常退避",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O3-03",
+      "line": 261,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O3. 主动屏幕和摄像头",
+      "item": "满足置信度时主动文字或 TTS 搭话；低置信度不打扰",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O3-04",
+      "line": 262,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O3. 主动屏幕和摄像头",
+      "item": "摄像头调用、用户隐私开关、无摄像头设备和采集失败",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O3-05",
+      "line": 263,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O3. 主动屏幕和摄像头",
+      "item": "截图→识别→GUI 控制→结果确认闭环",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-01",
+      "line": 267,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "ProactiveService 启停、tick、状态、健康、重复启动和停止等待",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-02",
+      "line": 268,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`ActivationRuntime` 开口预算、目标路由、投递失败恢复",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-03",
+      "line": 269,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`AudioRouteService/Policy/Store` 偏好、询问占位、媒体/蓝牙优先级和状态过期",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-04",
+      "line": 270,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`ListeningRouteService/PresenceRuntime` 监听来源、目标切换、关闭任一来源和重启",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-05",
+      "line": 271,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`GraphTickService/GraphUpdater` 候选、分块、模型失败、图谱写入和水位",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-06",
+      "line": 272,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`MemoryTickScheduler/TimelineSummaryService` 空闲窗口、摘要、长文本和失败恢复",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-07",
+      "line": 273,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`ProactiveResearcher/ResearchTick` 到期研究、搜索、记事簿、画像沉淀、跳过和幂等",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-08",
+      "line": 274,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`NotebookNudge/ProactiveDelivery` 节奏、最小间隔、卡片预算、投递和已发送状态",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-09",
+      "line": 275,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "`PluginSchedulerService` 插件 tick 超时、失败隔离和重启",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-10",
+      "line": 276,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "夜间维护、备份、源码校验、分支操作和失败保留",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "O4-11",
+      "line": 277,
+      "section": "O. 主动能力逐任务台账",
+      "subsection": "O4. 主动排期、维护和研究",
+      "item": "预演只生成经验/Skill，不执行真实签到、真实发送或不可逆平台动作",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "P-01",
+      "line": 281,
+      "section": "P. 主动能力跨链路场景",
+      "subsection": "",
+      "item": "“我在哪台设备前”：证据采集→presence 子代理→Facts 结论→监听目标",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "P-02",
+      "line": 282,
+      "section": "P. 主动能力跨链路场景",
+      "subsection": "",
+      "item": "“接下来用电脑语音聊”：用户指令→路由偏好→置信度衰减→重新推断",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "P-03",
+      "line": 283,
+      "section": "P. 主动能力跨链路场景",
+      "subsection": "",
+      "item": "“把语音发到天选”：ASR→Core→AudioRoute→Terminal→播放回执",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "P-04",
+      "line": 284,
+      "section": "P. 主动能力跨链路场景",
+      "subsection": "",
+      "item": "“提醒我明早签到”：Core→reminders→Facts 状态→到期 Channels；不执行真实签到",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "P-05",
+      "line": 285,
+      "section": "P. 主动能力跨链路场景",
+      "subsection": "",
+      "item": "“看一下大黄蜂屏幕”：Proactive→Terminal 截图→识别→主动回复",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "P-06",
+      "line": 286,
+      "section": "P. 主动能力跨链路场景",
+      "subsection": "",
+      "item": "“播放某首歌”：music→酷狗→文件流/播放→终端媒体回执",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "P-07",
+      "line": 287,
+      "section": "P. 主动能力跨链路场景",
+      "subsection": "",
+      "item": "终端、Facts、Models、Channels 任一服务重启后的任务恢复和 trace 连续性",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q1-01",
+      "line": 297,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q1 Core 与 MCP",
+      "item": "创建会话，发送普通对话，获得主人格真实回复和 trace。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q1-02",
+      "line": 298,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q1 Core 与 MCP",
+      "item": "提交后台任务，观察进度、工具调用、结果回传、总结和任务归档。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q1-03",
+      "line": 299,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q1 Core 与 MCP",
+      "item": "取消、暂停、恢复、超时、重启恢复各执行一次真实任务。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q1-04",
+      "line": 300,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q1 Core 与 MCP",
+      "item": "通过 MCP 逐项调用七个内核工具，记录输入、响应、错误码和耗时。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q1-05",
+      "line": 301,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q1 Core 与 MCP",
+      "item": "校验无权限工具、错误参数、重复请求和跨会话访问的真实拒绝结果。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q2-01",
+      "line": 305,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "crawler：真实抓取一个允许访问的页面，返回正文、来源和失败回执。",
+      "status": "passed",
+      "evidence": [
+        "抓取MCP动作实测20261215.json"
+      ],
+      "note": "实际公开页面正文、RSS 来源及失败回执。"
+    },
+    {
+      "id": "Q2-02",
+      "line": 306,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "windows：真实查询窗口、聚焦窗口、读取桌面状态并验证权限拒绝。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q2-03",
+      "line": 307,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "reminders：创建、查询、延期、取消一个隔离提醒，验证到期投递。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q2-04",
+      "line": 308,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "coding：提交一个只读代码分析任务，取得报告和任务状态。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q2-05",
+      "line": 309,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "news：抓取、筛选并生成一份隔离新闻摘要。",
+      "status": "passed",
+      "evidence": [
+        "新闻摘要MCP实测20261215.json"
+      ],
+      "note": "实际 Worker 调用隔离 HTTP 上游生成摘要。"
+    },
+    {
+      "id": "Q2-06",
+      "line": 310,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "video：提交一个可访问视频或测试媒体，取得摘要和失败回执。",
+      "status": "partial",
+      "evidence": [
+        "视频摘要MCP实测20261215.json"
+      ],
+      "note": "合成视频经过真实抽帧、转写接口和报表下载，模型为隔离响应。"
+    },
+    {
+      "id": "Q2-07",
+      "line": 311,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "memory：写入一条隔离记忆，查询、更新、删除并验证跨会话读取。",
+      "status": "partial",
+      "evidence": [
+        "记事簿兼容修复与回归20261215.json"
+      ],
+      "note": "写入、查回和更新已测，删除与跨会话场景待测。"
+    },
+    {
+      "id": "Q2-08",
+      "line": 312,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "music：搜索一首允许测试的歌曲，发起播放，验证文件流、终端播放回执和停止。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q2-09",
+      "line": 313,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "weather：请求位置天气、城市切换、超时和错误路径。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q2-10",
+      "line": 314,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q2 Plugins 全部插件",
+      "item": "每个插件通过 MCP 注册、发现、调用、鉴权、参数校验、超时和异常回传各执行一次。",
+      "status": "partial",
+      "evidence": [
+        "插件MCP逐工具覆盖索引20261215.json",
+        "插件MCP鉴权实测20261215.json"
+      ],
+      "note": "47 项鉴权通过，30 项具至少一个业务场景，子操作及故障场景见索引。"
+    },
+    {
+      "id": "Q3-01",
+      "line": 318,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q3 Channels 与 Models",
+      "item": "语音输入从 KWS、ASR、Core、工具、首段回复到 TTS 播放完成真实闭环。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q3-02",
+      "line": 319,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q3 Channels 与 Models",
+      "item": "文字输入经 QQ/微信隔离通道投递，验证来源、游标、失败和重试。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q3-03",
+      "line": 320,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q3 Channels 与 Models",
+      "item": "ASR 流式分段、TTS 流式分段、取消、超时、模型切换各执行一次。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q3-04",
+      "line": 321,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q3 Channels 与 Models",
+      "item": "音频路由到电脑、安卓机、蓝牙耳机各执行一次，核验播放回执。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q3-05",
+      "line": 322,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q3 Channels 与 Models",
+      "item": "ModelHub provider 路由、故障转移、GPU 占用和凭据缺失各执行一次。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q4-01",
+      "line": 326,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q4 Facts 与 Proactive",
+      "item": "设备心跳、在线结论、租约接管、掉线和恢复真实验证。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q4-02",
+      "line": 327,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q4 Facts 与 Proactive",
+      "item": "通过手机、蓝牙媒体、摄像头、屏幕和时间画像推断当前设备，保存证据。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q4-03",
+      "line": 328,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q4 Facts 与 Proactive",
+      "item": "监听目标切换、静默待命、KWS 唤醒和系统音频暂停恢复真实验证。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q4-04",
+      "line": 329,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q4 Facts 与 Proactive",
+      "item": "屏幕观察、截图识别、主动搭话、文字/TTS选择真实执行。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q4-05",
+      "line": 330,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q4 Facts 与 Proactive",
+      "item": "创建定时任务、到期触发、任务恢复、主动通知和技能沉淀真实验证。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q4-06",
+      "line": 331,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q4 Facts 与 Proactive",
+      "item": "夜间维护、预演和自迭代仅使用隔离任务，验证报告落盘。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q5-01",
+      "line": 335,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "服务器经 VPS 直接执行手机 shell，取得命令回执。",
+      "status": "passed",
+      "evidence": [
+        "安卓VPS真机兼容验收20261215.json"
+      ],
+      "note": "update 客户端经现役管理器取得真机命令回执。"
+    },
+    {
+      "id": "Q5-02",
+      "line": 336,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "服务器经 VPS 获取控件树、截图，并完成识别、点击、输入闭环。",
+      "status": "passed",
+      "evidence": [
+        "安卓VPS真机兼容验收20261215.json",
+        "安卓VPS坐标点击与输入复现20261215.json",
+        "安卓VPS输入修复与复验20261215.json"
+      ],
+      "note": "经现役管理器和 VPS 通过截图识别、坐标点击、控件树查找、输入和回读。独立终端服务对接列入终端全项。"
+    },
+    {
+      "id": "Q5-03",
+      "line": 337,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "文件流上传、下载、断点续传、摘要校验、大文件和取消真实验证。",
+      "status": "passed",
+      "evidence": [
+        "安卓VPS二进制文件续传实测20261215.json",
+        "安卓OTA69与文件发布修复验收20261215.json"
+      ],
+      "note": "小文件回读与取消，173 MB OTA 文件续传并核对摘要。"
+    },
+    {
+      "id": "Q5-04",
+      "line": 338,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "OTA 推送、安装、`installed` 回执、失败恢复和版本回滚真实验证。",
+      "status": "partial",
+      "evidence": [
+        "安卓OTA69与文件发布修复验收20261215.json",
+        "安卓VPS输入修复与复验20261215.json"
+      ],
+      "note": "69 与 70 版已安装并确认重连。8 MiB 传输窗口失败后 4 MiB 重跑通过，安装失败恢复及回滚待测。"
+    },
+    {
+      "id": "Q5-05",
+      "line": 339,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "Windows 终端和安卓终端分别验证守护、心跳、断线重连和重启恢复。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q5-06",
+      "line": 340,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "服务器控制台真实查询服务、设备、日志和任务状态，验证权限边界。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q5-07",
+      "line": 341,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "安卓 GUI 真实打开动作、媒体、电量、Wi-Fi、天气、时间、音频监测和设置。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q5-08",
+      "line": 342,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q5 Terminal、Relay 与 GUI",
+      "item": "横屏两个方向、息屏唤醒、后台恢复和前台服务恢复真实验证。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q6-01",
+      "line": 346,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q6 安全、资源与全链路证据",
+      "item": "每个真实任务记录 trace、日志、错误码、耗时、CPU、GPU、内存和进程变化。",
+      "status": "partial",
+      "evidence": [],
+      "note": "已修复 GPU 超时使资源日志中断，专项日志 runtime/DiagnosticsGpuTimeout20261215.log。端侧采样仍待补齐。"
+    },
+    {
+      "id": "Q6-02",
+      "line": 347,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q6 安全、资源与全链路证据",
+      "item": "鉴权失败、越权设备、路径越界、外部 URL、敏感日志和密钥脱敏真实验证。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q6-03",
+      "line": 348,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q6 安全、资源与全链路证据",
+      "item": "服务逐个重启，验证任务幂等、状态恢复、日志连续性和资源释放。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "Q6-04",
+      "line": 349,
+      "section": "Q. 真实任务验收规则",
+      "subsection": "Q6 安全、资源与全链路证据",
+      "item": "失败任务必须保留原始输入、回执和复现命令，修复后重跑并关联前后证据。",
+      "status": "uncovered",
+      "evidence": [],
+      "note": ""
+    }
+  ]
+}

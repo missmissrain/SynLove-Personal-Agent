@@ -1,0 +1,578 @@
+{
+  "androidSource": "754ec56",
+  "branch": "update-20261130",
+  "target": "sonyXperia5III",
+  "transport": "server via VPS; legacy terminal manager",
+  "reproduction": "安卓VPS坐标点击与输入复现20261215.json",
+  "rawImagesAndTrees": "isolated server acceptance directory, see receipt labels",
+  "resourceScope": "CPU sampled on server client",
+  "transferFailure": "8 MiB window returned IllegalStateException; 4 MiB rerun completed and receiver digest matched. Exact exception source remains open.",
+  "runs": [
+    {
+      "log": "runtime/PhoneOta70Transfer-Stream.log",
+      "sha256": "ec9fd6118445671050a672aeb3948e0ea4f359098aa0df94422ea1ade939fa91",
+      "receipts": [
+        {
+          "offset": 8388608,
+          "total": 173368979
+        },
+        {
+          "offset": 16777216,
+          "total": 173368979
+        },
+        {
+          "offset": 25165824,
+          "total": 173368979
+        },
+        {
+          "offset": 33554432,
+          "total": 173368979
+        },
+        {
+          "offset": 41943040,
+          "total": 173368979
+        },
+        {
+          "offset": 50331648,
+          "total": 173368979
+        },
+        {
+          "offset": 58720256,
+          "total": 173368979
+        },
+        {
+          "offset": 67108864,
+          "total": 173368979
+        },
+        {
+          "offset": 75497472,
+          "total": 173368979
+        },
+        {
+          "offset": 83886080,
+          "total": 173368979
+        },
+        {
+          "offset": 92274688,
+          "total": 173368979
+        },
+        {
+          "offset": 100663296,
+          "total": 173368979
+        },
+        {
+          "offset": 109051904,
+          "total": 173368979
+        },
+        {
+          "offset": 117440512,
+          "total": 173368979
+        },
+        {
+          "offset": 125829120,
+          "total": 173368979
+        },
+        {
+          "offset": 134217728,
+          "total": 173368979
+        },
+        {
+          "offset": 142606336,
+          "total": 173368979
+        },
+        {
+          "offset": 150994944,
+          "total": 173368979
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta70Transfer-Resume.log",
+      "sha256": "0d183687d7055b16eeeef0e486bb4da818f8b9f953a1c7c66b84ee30888f53b8",
+      "receipts": [
+        {
+          "uploadId": "b4043ad7954b191bd12d803c27d00987",
+          "confirmedOffset": 0
+        },
+        {
+          "offset": 4194304,
+          "total": 173368979
+        },
+        {
+          "offset": 8388608,
+          "total": 173368979
+        },
+        {
+          "offset": 12582912,
+          "total": 173368979
+        },
+        {
+          "offset": 16777216,
+          "total": 173368979
+        },
+        {
+          "offset": 20971520,
+          "total": 173368979
+        },
+        {
+          "offset": 25165824,
+          "total": 173368979
+        },
+        {
+          "offset": 29360128,
+          "total": 173368979
+        },
+        {
+          "offset": 33554432,
+          "total": 173368979
+        },
+        {
+          "offset": 37748736,
+          "total": 173368979
+        },
+        {
+          "offset": 41943040,
+          "total": 173368979
+        },
+        {
+          "offset": 46137344,
+          "total": 173368979
+        },
+        {
+          "offset": 50331648,
+          "total": 173368979
+        },
+        {
+          "offset": 54525952,
+          "total": 173368979
+        },
+        {
+          "offset": 58720256,
+          "total": 173368979
+        },
+        {
+          "offset": 62914560,
+          "total": 173368979
+        },
+        {
+          "offset": 67108864,
+          "total": 173368979
+        },
+        {
+          "offset": 71303168,
+          "total": 173368979
+        },
+        {
+          "offset": 75497472,
+          "total": 173368979
+        },
+        {
+          "offset": 79691776,
+          "total": 173368979
+        },
+        {
+          "offset": 83886080,
+          "total": 173368979
+        },
+        {
+          "offset": 88080384,
+          "total": 173368979
+        },
+        {
+          "offset": 92274688,
+          "total": 173368979
+        },
+        {
+          "offset": 96468992,
+          "total": 173368979
+        },
+        {
+          "offset": 100663296,
+          "total": 173368979
+        },
+        {
+          "offset": 104857600,
+          "total": 173368979
+        },
+        {
+          "offset": 109051904,
+          "total": 173368979
+        },
+        {
+          "offset": 113246208,
+          "total": 173368979
+        },
+        {
+          "offset": 117440512,
+          "total": 173368979
+        },
+        {
+          "offset": 121634816,
+          "total": 173368979
+        },
+        {
+          "offset": 125829120,
+          "total": 173368979
+        },
+        {
+          "offset": 130023424,
+          "total": 173368979
+        },
+        {
+          "offset": 134217728,
+          "total": 173368979
+        },
+        {
+          "offset": 138412032,
+          "total": 173368979
+        },
+        {
+          "offset": 142606336,
+          "total": 173368979
+        },
+        {
+          "offset": 146800640,
+          "total": 173368979
+        },
+        {
+          "offset": 150994944,
+          "total": 173368979
+        },
+        {
+          "offset": 155189248,
+          "total": 173368979
+        },
+        {
+          "offset": 159383552,
+          "total": 173368979
+        },
+        {
+          "offset": 163577856,
+          "total": 173368979
+        },
+        {
+          "offset": 167772160,
+          "total": 173368979
+        },
+        {
+          "offset": 171966464,
+          "total": 173368979
+        },
+        {
+          "offset": 173368979,
+          "total": 173368979
+        },
+        {
+          "ok": true,
+          "bytes": 173368979,
+          "sha256": "b4043ad7954b191bd12d803c27d009870cd7906f4ac0cb35fd4ba133eb50eb8d",
+          "verified": true,
+          "transport": "vps-binary-stream",
+          "elapsedSeconds": 92.98,
+          "installed": false
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta70Install.log",
+      "sha256": "7415d51af0aa18a0fe85197d725f8bcf941255e348666b05c66e8e18582afa2b",
+      "receipts": [
+        {
+          "awaitingUserTap": true,
+          "ok": true,
+          "ready": true,
+          "sha256": "b4043ad7954b191bd12d803c27d009870cd7906f4ac0cb35fd4ba133eb50eb8d",
+          "size": 173368979,
+          "source": "cached"
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta70Confirm.log",
+      "sha256": "c42465dbf9d92c5d4f789f50c1b2eadc3a3a8488c813b62e856b0fdc21403f28",
+      "receipts": [
+        {
+          "installerTreeVerified": true,
+          "app": "SynLove",
+          "confirmation": {
+            "action": "click",
+            "ok": true
+          },
+          "transport": "VPS gui.tree -> gui.action",
+          "installationCompleted": false
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta70Verify.log",
+      "sha256": "9c5e8e0a588bdc4b7173f16469b6358feeea05488f25a81750c460353a5f3f6d",
+      "receipts": [
+        {
+          "ok": true,
+          "bytes": 173368979,
+          "sha256": "b4043ad7954b191bd12d803c27d009870cd7906f4ac0cb35fd4ba133eb50eb8d",
+          "verified": true,
+          "transport": "vps-binary-stream",
+          "elapsedSeconds": 31.97,
+          "installed": false
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta70Status.log",
+      "sha256": "a2e6df26c54f7eef1e5e5f11d0045e4769fecb5c494e13af9fa00fbbf291530a",
+      "receipts": [
+        {
+          "id": "72ae8c16fcab4ec0b246f25454f65834",
+          "type": "update",
+          "input": {
+            "action": "status"
+          },
+          "target": "sonyXperia5III",
+          "receipt": {
+            "at": 1797271119.753,
+            "lastUpdateTime": 1797271118889,
+            "ok": true,
+            "source": "system-package-replaced",
+            "stage": "installed",
+            "versionCode": 70,
+            "versionName": "2.2.32"
+          },
+          "ms": 1687
+        },
+        {
+          "id": "921db4d0efd24288b75488b70aad3145",
+          "type": "probe",
+          "input": {},
+          "target": "sonyXperia5III",
+          "receipt": {
+            "batteryLevel": 100,
+            "batteryScale": 100,
+            "charging": true,
+            "interactive": true,
+            "locked": false,
+            "manufacturer": "Sony",
+            "model": "XQ-BQ72",
+            "ok": true,
+            "permissions": {
+              "audio": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.RECORD_AUDIO": true
+                }
+              },
+              "camera": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.CAMERA": true
+                }
+              },
+              "location": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.ACCESS_COARSE_LOCATION": true,
+                  "android.permission.ACCESS_FINE_LOCATION": true
+                }
+              },
+              "media": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.READ_MEDIA_IMAGES": true,
+                  "android.permission.READ_MEDIA_VIDEO": true
+                }
+              }
+            },
+            "platform": "Android 13",
+            "sdk": 33
+          },
+          "ms": 4516
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneInputVps20261215-After.log",
+      "sha256": "7e08824c0e90954874c27f4b13e4c5d5e2673ccc0e97d0e686072a0f3833617e",
+      "receipts": [
+        {
+          "id": "03534254711d4660a98d0d2fd024691e",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "home"
+          },
+          "label": "Phone70Home",
+          "receipt": {
+            "ok": true
+          },
+          "ms": 4000,
+          "cpuMs": 328
+        },
+        {
+          "id": "923e9dfcc5b643f6b60a9c7b37c61a5d",
+          "target": "sonyXperia5III",
+          "type": "tree",
+          "params": {
+            "maxDepth": 12,
+            "maxNodes": 150
+          },
+          "label": "Phone70BeforeTree",
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal",
+            "treeSha256": "c0fadbc084f482b26758fbee300de7506aeb90ffa4460087497a22f1c314107d"
+          },
+          "ms": 5516,
+          "cpuMs": 391
+        },
+        {
+          "id": "f9ebf428dbd14ab7ae44567493367318",
+          "target": "sonyXperia5III",
+          "type": "screen_capture",
+          "params": {
+            "maxWidth": 640,
+            "jpegQuality": 70
+          },
+          "label": "Phone70Before",
+          "receipt": {
+            "bytes": 11423,
+            "format": "jpeg",
+            "height": 274,
+            "ok": true,
+            "width": 640,
+            "sha256": "1a7af5f460a816b8a1abc208834a5e2b8ba4775ccc46d5ac6120872ae048dd91"
+          },
+          "ms": 4391,
+          "cpuMs": 281
+        },
+        {
+          "id": "54c8e48cee504b19b9a256857e7b4cb3",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "tap",
+            "x": 355,
+            "y": 638
+          },
+          "label": "Phone70WeatherTap",
+          "receipt": {
+            "action": "tap",
+            "ok": true
+          },
+          "ms": 4609,
+          "cpuMs": 328
+        },
+        {
+          "id": "a0495404082749f1b319c839d239184f",
+          "target": "sonyXperia5III",
+          "type": "tree",
+          "params": {
+            "maxDepth": 12,
+            "maxNodes": 150
+          },
+          "label": "Phone70WeatherTree",
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal",
+            "treeSha256": "28367ae430b897fb1e184acad5f0797b95cf72751fbfce016d324299a4bf9951"
+          },
+          "ms": 4391,
+          "cpuMs": 406
+        },
+        {
+          "id": "c17ad7d317a649d083491adb540083f9",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "input",
+            "viewId": "weather-query",
+            "text": "Hangzhou"
+          },
+          "label": "Phone70Input",
+          "receipt": {
+            "action": "input",
+            "ok": true
+          },
+          "ms": 4593,
+          "cpuMs": 312
+        },
+        {
+          "id": "81dc9149832648e68f4b4d6ee892bdaa",
+          "target": "sonyXperia5III",
+          "type": "tree",
+          "params": {
+            "maxDepth": 12,
+            "maxNodes": 150
+          },
+          "label": "Phone70AfterTree",
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal",
+            "treeSha256": "2eec15546c0ef055a980ac989545d7746db3d50f52afb90fa4ca5d3fd9abcae7"
+          },
+          "ms": 4469,
+          "cpuMs": 312
+        },
+        {
+          "id": "0c08d91370ec4a60987569c66974403a",
+          "target": "sonyXperia5III",
+          "type": "screen_capture",
+          "params": {
+            "maxWidth": 640,
+            "jpegQuality": 70
+          },
+          "label": "Phone70After",
+          "receipt": {
+            "bytes": 10917,
+            "format": "jpeg",
+            "height": 274,
+            "ok": true,
+            "width": 640,
+            "sha256": "4d950d282be5ab2700d5c0ffcf589775040e2a80335b8b2650f583b07ace1762"
+          },
+          "ms": 4485,
+          "cpuMs": 281
+        },
+        {
+          "id": "277275a7fbb942c6abf7bc41436bca4c",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "input",
+            "viewId": "weather-query",
+            "text": ""
+          },
+          "label": "Phone70Clear",
+          "receipt": {
+            "action": "input",
+            "ok": true
+          },
+          "ms": 4437,
+          "cpuMs": 359
+        },
+        {
+          "ok": true,
+          "readback": "Hangzhou",
+          "target": "sonyXperia5III"
+        },
+        {
+          "id": "7f69d4c0012248368b49e6b5069ab225",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "home"
+          },
+          "label": "Phone70Restore",
+          "receipt": {
+            "ok": true
+          },
+          "ms": 4641,
+          "cpuMs": 312
+        }
+      ]
+    }
+  ]
+}

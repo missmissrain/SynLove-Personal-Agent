@@ -1,0 +1,309 @@
+{
+  "source": "d6f74cfd0eec65eed6bc2dccbd52c760122d56e4",
+  "androidSource": "fb9479a",
+  "device": "sonyXperia5III",
+  "route": "server via VPS; legacy terminal manager",
+  "observations": {
+    "recognizedFromScreenshot": "欣爱设置与天气卡",
+    "displayBounds": [
+      0,
+      0,
+      2520,
+      1080
+    ],
+    "editableViewId": "weather-query",
+    "failure": "安卓端未授权从应用 UID 运行 am start。使用桌面天气搜索面板后，正确的控件 ID 和新文字组合仍返回控件未找到。"
+  },
+  "runs": [
+    {
+      "log": "runtime/PhoneSettingsVpsBefore20261215.log",
+      "sha256": "9170947a786820dffb70ec03d51716633ae66f67815d39e37295f45f9ae1eca4",
+      "receipts": [
+        {
+          "id": "99588d574c4a45edacc4ae0da7ff239a",
+          "target": "sonyXperia5III",
+          "type": "probe",
+          "params": {},
+          "receipt": {
+            "batteryLevel": 100,
+            "batteryScale": 100,
+            "charging": true,
+            "interactive": true,
+            "locked": false,
+            "manufacturer": "Sony",
+            "model": "XQ-BQ72",
+            "ok": true,
+            "permissions": {
+              "audio": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.RECORD_AUDIO": true
+                }
+              },
+              "camera": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.CAMERA": true
+                }
+              },
+              "location": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.ACCESS_COARSE_LOCATION": true,
+                  "android.permission.ACCESS_FINE_LOCATION": true
+                }
+              },
+              "media": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.READ_MEDIA_IMAGES": true,
+                  "android.permission.READ_MEDIA_VIDEO": true
+                }
+              }
+            },
+            "platform": "Android 13",
+            "sdk": 33
+          },
+          "ms": 2766,
+          "cpuMs": 188
+        },
+        {
+          "id": "6942cfcb9ad643d99aed2db66fb049ce",
+          "target": "sonyXperia5III",
+          "type": "cmd",
+          "params": {
+            "command": "am start -a android.settings.SETTINGS",
+            "timeoutSec": 10
+          },
+          "receipt": {
+            "exitCode": 255,
+            "ok": false,
+            "outputComplete": true,
+            "root": false,
+            "stdout": "Starting: Intent { act=android.settings.SETTINGS }\n\nException occurred while executing 'start':\njava.lang.SecurityException: Permission Denial: package=com.android.shell does not belong to uid=10288\n\tat com.android.server.wm.ActivityTaskManagerService.assertPackageMatchesCallingUid(ActivityTaskManagerService.java:2249)\n\tat com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1217)\n\tat com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1208)\n\tat com.android.server.am.ActivityManagerService.startActivityAsUserWithFeature(ActivityManagerService.java:3204)\n\tat com.android.server.am.ActivityManagerShellCommand.runStartActivity(ActivityManagerShellCommand.java:603)\n\tat com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:208)\n\tat com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)\n\tat android.os.ShellCommand.exec(ShellCommand.java:38)\n\tat com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:9643)\n\tat android.os.Binder.shellCommand(Binder.java:1049)\n\tat android.os.Binder.onTransact(Binder.java:877)\n\tat android.app.IActivityManager$Stub.onTransact(IActivityManager.java:4731)\n\tat com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2695)\n\tat android.os.Binder.execTransactInternal(Binder.java:1285)\n\tat android.os.Binder.execTransact(Binder.java:1244)\n",
+            "timedOut": false,
+            "timeoutMs": 10000
+          },
+          "ms": 4625,
+          "cpuMs": 281
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneHomeVps20261215.log",
+      "sha256": "470e7e5ace2043c81c83266050a8bb539462c2213a59f7527231e63c6554b27b",
+      "receipts": [
+        {
+          "id": "369dae73e6ad4df2a01c81d78ad72b14",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "home"
+          },
+          "receipt": {
+            "ok": true
+          },
+          "ms": 3594,
+          "cpuMs": 297
+        },
+        {
+          "id": "c12222955d5647af939b9bcac1e57cc5",
+          "target": "sonyXperia5III",
+          "type": "tree",
+          "params": {
+            "maxDepth": 8,
+            "maxNodes": 140
+          },
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal"
+          },
+          "ms": 4750,
+          "cpuMs": 312
+        },
+        {
+          "id": "9e04c2bad0aa4fcca160eecf00c7ea6a",
+          "target": "sonyXperia5III",
+          "type": "screen_capture",
+          "params": {
+            "maxWidth": 640,
+            "jpegQuality": 70
+          },
+          "receipt": {
+            "bytes": 11508,
+            "format": "jpeg",
+            "height": 274,
+            "ok": true,
+            "width": 640,
+            "sha256": "e0100d1e089830628969b5662de47a22c551ccd0fa4d2cd60c8fa68f958bfe26"
+          },
+          "ms": 4515,
+          "cpuMs": 391
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhonePanelVps20261215.log",
+      "sha256": "58148faa302a331f15006753bb8606e29fdcacc34ea13a54b82b7734751d6c73",
+      "receipts": [
+        {
+          "id": "d90034538b5d4e5796996fa994608b24",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "tap",
+            "x": 279,
+            "y": 905,
+            "durationMs": 80
+          },
+          "receipt": {
+            "action": "tap",
+            "ok": true
+          },
+          "ms": 2563,
+          "cpuMs": 219
+        },
+        {
+          "id": "e880fbc6a4be489d828e1897c45d7261",
+          "target": "sonyXperia5III",
+          "type": "tree",
+          "params": {
+            "maxDepth": 7,
+            "maxNodes": 100
+          },
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal"
+          },
+          "ms": 4391,
+          "cpuMs": 156
+        },
+        {
+          "id": "3ea9dfac08ad4804b2688987b85cdd4b",
+          "target": "sonyXperia5III",
+          "type": "screen_capture",
+          "params": {
+            "maxWidth": 640,
+            "jpegQuality": 70
+          },
+          "receipt": {
+            "bytes": 11558,
+            "format": "jpeg",
+            "height": 274,
+            "ok": true,
+            "width": 640,
+            "sha256": "c1ea9977762831c44146ed85760956bc3948438adb8e82fe6279c762d00efa8c"
+          },
+          "ms": 4578,
+          "cpuMs": 344
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneWeatherVps20261215.log",
+      "sha256": "0172e574dbcc50b369079fa27e21578a4707bca4e0c80f7de8df0dce346d0fcb",
+      "receipts": [
+        {
+          "id": "17295198fbec4fd1b956cd2c573dbd28",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "home"
+          },
+          "receipt": {
+            "ok": true
+          },
+          "ms": 2359,
+          "cpuMs": 203
+        },
+        {
+          "id": "564d926c76564e78ad91c5146dbe2a14",
+          "target": "sonyXperia5III",
+          "type": "gui",
+          "params": {
+            "action": "tap",
+            "x": 355,
+            "y": 638
+          },
+          "receipt": {
+            "action": "tap",
+            "ok": true
+          },
+          "ms": 4625,
+          "cpuMs": 281
+        },
+        {
+          "id": "9ddd046c416a40ffa849886e5c35664a",
+          "target": "sonyXperia5III",
+          "type": "tree",
+          "params": {
+            "maxDepth": 12,
+            "maxNodes": 150
+          },
+          "receipt": {
+            "ok": true,
+            "packageName": "com.synlove.androidterminal"
+          },
+          "ms": 4407,
+          "cpuMs": 312
+        },
+        {
+          "id": "5995e5aa26cf4cd3ae780d3d2156e012",
+          "target": "sonyXperia5III",
+          "type": "screen_capture",
+          "params": {
+            "maxWidth": 640,
+            "jpegQuality": 70
+          },
+          "receipt": {
+            "bytes": 10947,
+            "format": "jpeg",
+            "height": 274,
+            "ok": true,
+            "width": 640,
+            "sha256": "438bf49c43ffff9702094c6dac50126bcd174a5e95c402672b58ea08818c0cad"
+          },
+          "ms": 4531,
+          "cpuMs": 312
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneInputVps20261215-Before.log",
+      "sha256": "c31cb9f37feb25c906f9e77d50ba185ad8b693b77e44ca0c9e76deca8aa1455b",
+      "receipts": [
+        {
+          "id": "77731f1af2d54c649920452c1b04f05e",
+          "target": "sonyXperia5III",
+          "params": {
+            "action": "input",
+            "viewId": "weather-query",
+            "text": "Hangzhou"
+          },
+          "receipt": {
+            "error": "控件未找到",
+            "ok": false
+          },
+          "ms": 2797,
+          "cpuMs": 172
+        },
+        {
+          "id": "7529262bacc8475d992cfb0200163002",
+          "target": "sonyXperia5III",
+          "params": {
+            "action": "home"
+          },
+          "receipt": {
+            "ok": true
+          },
+          "ms": 4359,
+          "cpuMs": 328
+        }
+      ]
+    }
+  ]
+}

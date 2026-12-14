@@ -1,0 +1,105 @@
+{
+  "source": "d6f74cfd0eec65eed6bc2dccbd52c760122d56e4",
+  "target": "isolated Plugins MCP",
+  "runs": [
+    {
+      "log": "runtime/VideoDownloadAcceptance20261215.log",
+      "sha256": "d2f4c730c9a0dd5d0ff8245811868bad6ac26b388eb50cae61d5aff5c9dfbf94",
+      "receipts": [
+        {
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"fcad7f5c84124179889d656bf03848b3.mp4\", \"name\": \"flower-flower.mp4\"}]}"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "passed": false,
+          "ms": 3718,
+          "cpuMs": 1297
+        },
+        {
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "maxSeconds": -1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32602,
+              "message": "-1 is less than the minimum of 0\n\nFailed validating 'minimum' in schema['properties']['maxSeconds']:\n    {'type': 'integer', 'minimum': 0, 'maximum': 86400}\n\nOn instance['maxSeconds']:\n    -1"
+            }
+          },
+          "artifact": null,
+          "passed": true,
+          "ms": 47,
+          "cpuMs": 47
+        }
+      ]
+    },
+    {
+      "log": "runtime/VideoDownloadAcceptance20261215-Rerun.log",
+      "sha256": "3e37d46d90c0aa60efe3be03af6086f6344caf901d688f7fbb9705d12c8af9d8",
+      "receipts": [
+        {
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"c0c23a2877b043088ed7689f3a5a04ff.mp4\", \"name\": \"flower-flower.mp4\"}]}"
+                }
+              ]
+            }
+          },
+          "artifact": {
+            "bytes": 1128375,
+            "sha256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+            "mp4": true
+          },
+          "passed": true,
+          "ms": 3750,
+          "cpuMs": 1156
+        },
+        {
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "maxSeconds": -1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32602,
+              "message": "-1 is less than the minimum of 0\n\nFailed validating 'minimum' in schema['properties']['maxSeconds']:\n    {'type': 'integer', 'minimum': 0, 'maximum': 86400}\n\nOn instance['maxSeconds']:\n    -1"
+            }
+          },
+          "artifact": null,
+          "passed": true,
+          "ms": 32,
+          "cpuMs": 47
+        }
+      ]
+    }
+  ],
+  "firstRun": "下载已成功，验收脚本以 structuredContent 读取结果导致未执行回读，改用实际 MCP 文本回执后复跑。"
+}
