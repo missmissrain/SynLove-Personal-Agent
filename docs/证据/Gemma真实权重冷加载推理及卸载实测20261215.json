@@ -1,0 +1,174 @@
+{
+  "agentSource": "1924ec7",
+  "modelSource": "37cb628",
+  "scope": "服务器隔离的 update ModelHub 和 Gemma 服务。真实 Gemma 4 E4B Q4_K_M 权重，CPU 推理，1024 上下文。",
+  "resourceScope": "记录驱动进程 CPU、模型 token 耗时与清理后的宿主 GPU 读数。模型进程峰值 RSS 待测。",
+  "log": "runtime/GemmaAcceptance20261215.log",
+  "sha256": "63b9dc16052f9da4638d813c42014bc971a7eabccd147e75f066acb660e128cc",
+  "remoteRun": "GemmaAcceptance-cc98728c0f87486ebcba067665533f76",
+  "cleanup": {
+    "gpuAfter": [
+      "460, 6144"
+    ],
+    "sha256": "54e9c35285b0ec1e1e41ae7790fb1503e4f03a0fc0d08aa8e3991f2087a6730d",
+    "modelLoaded": true,
+    "log": "synlove-gemma/runtime/gemma-server.log",
+    "ownedProcessesAfter": 0
+  },
+  "rows": [
+    {
+      "case": "launch",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "POST",
+        "path": "/v1/gpu/load",
+        "body": {
+          "model": "gemma-acceptance"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "model": "gemma-acceptance",
+        "loaded": false,
+        "mode": "lazy",
+        "message": "该后端保持 API 常驻并按首个业务请求载入权重，ModelHub 不伪造一次推理请求。"
+      },
+      "ms": 6109,
+      "cpuMs": 62
+    },
+    {
+      "case": "inference",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "POST",
+        "path": "/v1/chat/completions",
+        "body": {
+          "model": "gemma-acceptance",
+          "messages": [
+            {
+              "role": "user",
+              "content": "What is 2+3? Answer with the number only."
+            }
+          ],
+          "max_tokens": 24,
+          "temperature": 0,
+          "stream": false
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "5"
+            }
+          }
+        ],
+        "created": 1797274035,
+        "model": "gemma-acceptance",
+        "system_fingerprint": "b12018-8956c769e",
+        "object": "chat.completion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 22,
+          "total_tokens": 24,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "id": "chatcmpl-r9I05YkfpguXsMktWAo12OPERIVnmzvF",
+        "timings": {
+          "cache_n": 0,
+          "prompt_n": 22,
+          "prompt_ms": 1577.039,
+          "prompt_per_token_ms": 71.68359090909091,
+          "prompt_per_second": 13.9501940028116,
+          "predicted_n": 2,
+          "predicted_ms": 136.111,
+          "predicted_per_token_ms": 136.111,
+          "predicted_per_second": 7.3469447730161415
+        }
+      },
+      "ms": 45657,
+      "cpuMs": 0
+    },
+    {
+      "case": "loaded",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "GET",
+        "path": "/internal/gpu/status",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "status": "ok",
+        "service": "llm",
+        "protocol": 1,
+        "ok": true,
+        "loaded": true,
+        "busy": false,
+        "idleSeconds": 0,
+        "keepAliveSeconds": 600.0
+      },
+      "ms": 0,
+      "cpuMs": 0
+    },
+    {
+      "case": "unload",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "POST",
+        "path": "/v1/gpu/unload",
+        "body": {
+          "model": "gemma-acceptance"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "model": "gemma-acceptance",
+        "reply": {
+          "httpStatus": 200,
+          "ok": true,
+          "loaded": false,
+          "busy": false,
+          "idleSeconds": 0.3,
+          "keepAliveSeconds": 600.0
+        }
+      },
+      "ms": 297,
+      "cpuMs": 16
+    },
+    {
+      "case": "unloaded",
+      "target": "isolated Gemma and ModelHub",
+      "input": {
+        "method": "GET",
+        "path": "/internal/gpu/status",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "status": "ok",
+        "service": "llm",
+        "protocol": 1,
+        "ok": true,
+        "loaded": false,
+        "busy": false,
+        "idleSeconds": 0.31,
+        "keepAliveSeconds": 600.0
+      },
+      "ms": 15,
+      "cpuMs": 0
+    },
+    {
+      "case": "process-cleanup",
+      "stopped": true
+    }
+  ]
+}
