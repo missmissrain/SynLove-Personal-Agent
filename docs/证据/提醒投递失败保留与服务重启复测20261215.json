@@ -1,0 +1,192 @@
+{
+  "source": "2e99f22",
+  "target": "隔离服务器 Plugins、Proactive、Channels 和 Facts",
+  "input": "MCP 新建一秒后到期的提醒。停止 Channels，重启插件服务后再恢复 Channels。",
+  "receipt": [
+    {
+      "case": "mcp",
+      "name": "remind_add",
+      "input": {
+        "text": "reminder-acceptance-b0c27c8816364c299cd794855616389d",
+        "inSeconds": 1
+      },
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已创建提醒 #1，下次触发：2026-12-15 04:05:11"
+            }
+          ]
+        }
+      },
+      "ms": 250,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "channels-down-tick",
+      "receipt": {
+        "ok": true,
+        "value": {
+          "plugins": {
+            "reminders": {
+              "ok": true,
+              "state": "skipped",
+              "reason": "busy"
+            },
+            "digest": {
+              "ok": true,
+              "state": "skipped",
+              "reason": "notDue"
+            }
+          },
+          "iteration": null,
+          "at": 1797278712.8596795
+        }
+      }
+    },
+    {
+      "case": "channels-down-tick",
+      "receipt": {
+        "ok": true,
+        "value": {
+          "plugins": {
+            "reminders": {
+              "ok": true,
+              "state": "skipped",
+              "reason": "busy"
+            },
+            "digest": {
+              "ok": true,
+              "state": "skipped",
+              "reason": "notDue"
+            }
+          },
+          "iteration": null,
+          "at": 1797278713.6672676
+        }
+      }
+    },
+    {
+      "case": "mcp",
+      "name": "remind_list",
+      "input": {},
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "#1 2026-12-15 04:05:11 一次性 reminder-acceptance-b0c27c8816364c299cd794855616389d"
+            }
+          ]
+        }
+      },
+      "ms": 94,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "offline-retained",
+      "notificationCount": 0,
+      "label": "reminder-acceptance-b0c27c8816364c299cd794855616389d"
+    },
+    {
+      "case": "mcp",
+      "name": "remind_list",
+      "input": {},
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "#1 2026-12-15 04:05:11 一次性 reminder-acceptance-b0c27c8816364c299cd794855616389d"
+            }
+          ]
+        }
+      },
+      "ms": 94,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "recovered",
+      "count": 1,
+      "receipt": [
+        {
+          "id": "98e2d18054b93c3e3972d2af243dbd99907edf88ed2670b374b94a81ca61a9d6",
+          "text": "reminder-acceptance-b0c27c8816364c299cd794855616389d",
+          "created": 1797278730.3216221
+        }
+      ],
+      "ms": 15578,
+      "tick": {
+        "ok": true,
+        "value": {
+          "plugins": {
+            "reminders": {
+              "ok": true,
+              "state": "accepted",
+              "key": "reminder-tick-59909291"
+            },
+            "digest": {
+              "ok": true,
+              "state": "skipped",
+              "reason": "notDue"
+            }
+          },
+          "iteration": null,
+          "at": 1797278731.3967383
+        }
+      },
+      "secondsAfterFailure": 18.72
+    },
+    {
+      "case": "mcp",
+      "name": "remind_list",
+      "input": {},
+      "http": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "（没有待触发的提醒）"
+            }
+          ]
+        }
+      },
+      "ms": 94,
+      "driverCpuMs": 0
+    }
+  ],
+  "errorCode": "Channels 进程故意停止，无 HTTP 回执。",
+  "scope": "停机期间提醒留在待触发列表，事实队列无同名通知。插件重启后同一提醒仍可查。Channels 恢复后约 15.6 秒由调度器入队一次，随后待触发列表清空。",
+  "resourceScope": "MCP 请求耗时与驱动进程 CPU 时间。四次服务健康采样覆盖 37.39 秒。",
+  "cleanup": {
+    "facts": true,
+    "console": true,
+    "channels": true,
+    "plugins": true,
+    "proactive": true,
+    "terminal": true,
+    "core": true,
+    "harness": true,
+    "modelhub": true,
+    "hub": true
+  },
+  "portReleased": true,
+  "remoteRun": "23d69df938b54f749eb609e728a86778",
+  "log": {
+    "path": "runtime/ReminderRecovery20261215.log",
+    "sha256": "34b98be000f52ab2d3f61e7a1550eaa72f8066b607445d0d98c27d0af0c9d3a6"
+  }
+}

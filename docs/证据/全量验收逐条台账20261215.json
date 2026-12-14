@@ -334,9 +334,10 @@
       "item": "reminders：CRUD、调度、领取、幂等、失败保留和重启恢复。",
       "status": "partial",
       "evidence": [
-        "提醒到期经主动调度入队实测20261215.json"
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
       ],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。"
     },
     {
       "id": "D-06",
@@ -863,9 +864,10 @@
       "item": "语音触发提醒：Core→reminders→Channels/Facts→到期投递→回执。",
       "status": "partial",
       "evidence": [
-        "提醒到期经主动调度入队实测20261215.json"
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
       ],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。"
     },
     {
       "id": "K-03",
@@ -1564,9 +1566,10 @@
       "item": "到期领取、并发领取、失败保留、重启恢复和 Channels 投递回执",
       "status": "partial",
       "evidence": [
-        "提醒到期经主动调度入队实测20261215.json"
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
       ],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。"
     },
     {
       "id": "N7-01",
@@ -1957,9 +1960,10 @@
       "item": "`PluginSchedulerService` 插件 tick 超时、失败隔离和重启",
       "status": "partial",
       "evidence": [
-        "提醒到期经主动调度入队实测20261215.json"
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
       ],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。"
     },
     {
       "id": "O4-10",
