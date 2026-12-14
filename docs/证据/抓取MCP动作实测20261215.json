@@ -1,0 +1,281 @@
+{
+  "checklist": "N2",
+  "sources": [
+    "57c54c6",
+    "7b95969"
+  ],
+  "runs": [
+    {
+      "log": "runtime/CrawlerMcp57c54c6.log",
+      "sha256": "a2f43c897b72be3595e0c8ba2155e6e2e84a7abc282c1ad9018513320cca613e",
+      "rows": [
+        {
+          "target": "isolated Plugins MCP and public upstream",
+          "tool": "crawler_fetch",
+          "input": {
+            "url": "https://example.com/",
+            "mode": "http"
+          },
+          "passed": true,
+          "ms": 1815,
+          "cpuMs": 297,
+          "receiptExcerpt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\"width=device-width,"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "target": "isolated Plugins MCP and public upstream",
+          "tool": "crawler_text",
+          "input": {
+            "url": "https://example.com/",
+            "maxChars": 24
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"url\": \"https://example.com/\", \"chars\": 171, \"text\": \"Example Domain This doma\", \"truncated\": true}"
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 1099,
+          "cpuMs": 297
+        },
+        {
+          "target": "isolated Plugins MCP and public upstream",
+          "tool": "crawler_feed",
+          "input": {
+            "route": "https://www.python.org/blogs/rss/",
+            "limit": 2
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "timed out"
+                }
+              ]
+            }
+          },
+          "passed": false,
+          "ms": 20328,
+          "cpuMs": 297
+        },
+        {
+          "target": "isolated Plugins MCP and public upstream",
+          "tool": "crawler_render",
+          "input": {
+            "url": "https://example.com/",
+            "limit": 1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "No module named 'playwright'"
+                }
+              ]
+            }
+          },
+          "passed": false,
+          "ms": 73,
+          "cpuMs": 62
+        }
+      ]
+    },
+    {
+      "log": "runtime/CrawlerMcpServer7b95969-Rerun.log",
+      "sha256": "0860332aa127c2e41ae88dfce9819cef440cbeede3f75d1a2deafb6f1fe887d2",
+      "rows": [
+        {
+          "source": "7b95969",
+          "target": "isolated server Plugins MCP",
+          "tool": "crawler_render",
+          "input": {
+            "url": "https://example.com/",
+            "limit": 1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)"
+                }
+              ]
+            }
+          },
+          "passed": false,
+          "ms": 3033,
+          "cpuMs": 234
+        },
+        {
+          "source": "7b95969",
+          "target": "isolated server Plugins MCP",
+          "tool": "crawler_fetch",
+          "input": {
+            "url": "https://example.com/",
+            "mode": "browser",
+            "summarize": false
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "网页抓取失败：目标站点TLS证书链未通过校验；没有关闭证书校验"
+                }
+              ]
+            }
+          },
+          "passed": false,
+          "ms": 1010,
+          "cpuMs": 94
+        },
+        {
+          "source": "7b95969",
+          "target": "isolated server Plugins MCP",
+          "tool": "crawler_feed",
+          "input": {
+            "route": "https://www.python.org/blogs/rss/",
+            "limit": 2
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "网页返回HTTP 404；不自动跟随跳转"
+                }
+              ]
+            }
+          },
+          "passed": false,
+          "ms": 564,
+          "cpuMs": 78
+        },
+        {
+          "source": "7b95969",
+          "target": "isolated server Plugins MCP",
+          "tool": "crawler_feed",
+          "input": {
+            "route": "https://www.w3.org/blog/feed/",
+            "limit": 2
+          },
+          "passed": true,
+          "ms": 2256,
+          "cpuMs": 78,
+          "receiptExcerpt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"url\": \"https://www.w3.org/blog/feed/\", \"items\": [{\"title\": \"W3C Newsletter - November 2026\", \"link\": \"https://www.w3.org/blog/20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "log": "runtime/CrawlerMcpServer7b95969-W3C.log",
+      "sha256": "a2fc2533210a9bbfffec8a1ffd6091461425017e43c8b4768d18c65cfa35868c",
+      "rows": [
+        {
+          "source": "7b95969",
+          "target": "isolated server Plugins MCP",
+          "tool": "crawler_render",
+          "input": {
+            "url": "https://www.w3.org/standards/",
+            "limit": 2
+          },
+          "receiptExcerpt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"title\": \"Web Standards | W3C\", \"text\": \"Skip to content\\n\\u65e5\\u672c\\u8a9e\\u30db\\u30fc\\u30e0\\u30da\\u30fc\\u30b8\\nJapanese website\\n\\u7b80\\u4f53\\u4e2d\\u6587\\u9996\\u9875\\nChinese website\\nVisit the W3C homepage\\nStandards & groups\\nGet involved\\nResources\\nNews & events\\nSupport us\\nAbou\", \"links\": [{\"title\": \"Skip to content\", \"url\": \"https://www.w3.org/standards/#main\", \"time\": \"\"}, {\"title\": \"\\u65e5\\u672c\\u8a9e\\u30db\\u30fc\\u30e0\\u30da\\u30fc\\u30b8\\nJapanese website\", \"url\": \"https://www.w3.org/ja/\", \"time\": \"\"}]}"
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 11508,
+          "cpuMs": 266
+        },
+        {
+          "source": "7b95969",
+          "target": "isolated server Plugins MCP",
+          "tool": "crawler_fetch",
+          "input": {
+            "url": "https://www.w3.org/standards/",
+            "mode": "browser",
+            "summarize": false
+          },
+          "receiptExcerpt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "来源：https://www.w3.org/standards/\n标题：Web Standards | W3C\nSkip to content\n日本語ホームページ\nJapanese website\n简体中文首页\nChinese website\nVisit the W3C homepage\nStandards & groups\nGet involved\nResources\nNews & events\nSupport us\nAbout\nSearch\nSign in\nHome\nWeb Standard"
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 7657,
+          "cpuMs": 234
+        }
+      ]
+    }
+  ],
+  "startupFailures": [
+    "runtime/CrawlerMcpServer7b95969.log",
+    "runtime/CrawlerAcceptanceDependency.log",
+    "runtime/CrawlerAcceptanceDependencyRetry.log"
+  ],
+  "remaining": [
+    "browser summary with model",
+    "Atom and RSSHub full flow",
+    "per-action authentication and outage",
+    "browser process resources"
+  ]
+}
