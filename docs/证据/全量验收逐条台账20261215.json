@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 144,
-    "partial": 63,
+    "uncovered": 138,
+    "partial": 69,
     "failed": 4,
     "passed": 9,
     "skipped": 1
@@ -401,9 +401,10 @@
       "evidence": [
         "酷狗MCP曲库与错误回执实测20261215.json",
         "酷狗MCP音频获取失败复现20261215.json",
-        "酷狗MCP上游错误回执修复复测20261215.json"
+        "酷狗MCP上游错误回执修复复测20261215.json",
+        "酷狗播放失败队列回滚实测20261215.json"
       ],
-      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 匿名音频地址解析失败，隔离上游日志出现 HTTP 502。 修复后同一曲目返回明确的 502，随后新搜索返回三个候选。播放地址依赖仍失败。"
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 匿名音频地址解析失败，隔离上游日志出现 HTTP 502。 修复后同一曲目返回明确的 502，随后新搜索返回三个候选。播放地址依赖仍失败。 测得上游失败后遗留队列，受控 502 复验已回滚。"
     },
     {
       "id": "D-11",
@@ -1430,9 +1431,10 @@
       "status": "failed",
       "evidence": [
         "酷狗MCP音频获取失败复现20261215.json",
-        "酷狗MCP上游错误回执修复复测20261215.json"
+        "酷狗MCP上游错误回执修复复测20261215.json",
+        "酷狗播放失败队列回滚实测20261215.json"
       ],
-      "note": "真实曲库已返回曲目；地址解析失败，上游日志出现 HTTP 502，文件与终端播放仍待复测。 修复后同一曲目返回明确的 502，随后新搜索返回三个候选。播放地址依赖仍失败。"
+      "note": "真实曲库已返回曲目；地址解析失败，上游日志出现 HTTP 502，文件与终端播放仍待复测。 修复后同一曲目返回明确的 502，随后新搜索返回三个候选。播放地址依赖仍失败。 真实上游先无法解析播放地址，随后两次搜索为空。受控 502 的队列回滚已通过。终端播放未通过。"
     },
     {
       "id": "N4-03",
@@ -1464,9 +1466,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`kugou_search`、`kugou_fetch` 的质量选项 `128/320/flac`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "note": "触发真实酷狗搜索及 128 码率下载，音频获取失败。"
     },
     {
       "id": "N4-06",
@@ -1474,9 +1478,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`kugou_control` 的 play/pause/next/prev/stop",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "note": "触发无所属播放的停止请求并收到失败回执。"
     },
     {
       "id": "N4-07",
@@ -1484,9 +1490,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`kugou_status` 服务、登录、当前歌曲和错误状态",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "note": "实测酷狗服务在线、匿名未登录及隔离配置缺少终端时的状态回执。"
     },
     {
       "id": "N4-08",
@@ -1494,9 +1502,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`kugou_playlists`、`kugou_playlist_tracks` 分页和空歌单",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "note": "实测匿名歌单返回空列表，查询测试歌单时返回未找到。"
     },
     {
       "id": "N4-09",
@@ -1504,9 +1514,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "`kugou_play_playlist` 一次入队、顺序、去重和取消",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "note": "实测指定不存在的歌单时点播失败。"
     },
     {
       "id": "N4-10",
@@ -1524,9 +1536,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N4. music",
       "item": "音频文件传输、目标终端选择、播放回执、终端离线、版权/下载失败",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "note": "实测没有可用播放地址，复测受控 HTTP 502 回执及队列恢复。"
     },
     {
       "id": "N5-01",

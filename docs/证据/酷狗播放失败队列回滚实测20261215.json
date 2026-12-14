@@ -1,0 +1,1387 @@
+{
+  "baseline": "b08fad2",
+  "outcome": "真实上游首次返回曲目但无法取得音频地址，失败后队列为 1。两次复跑返回空搜索；经真实 MCP 入口注入 502 时，修复后队列为 0。终端播放仍待验证。",
+  "resources": "真实上游运行记录调用方 CPU 时间；受控失败另记录进程内存。GPU 与终端音频资源未采集。",
+  "logs": {
+    "MusicQueueBefore20261215": {
+      "path": "runtime/MusicQueueBefore20261215.log",
+      "sha256": "80a2387a751198931d1db4b7d406455859fe064e87dfd36704cfba49db366f1a",
+      "rows": [
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, {\"name\": \"Gymnopedie No.1\", \"artist\": \"Maksim\", \"hash\": \"D0F17EE96B1645D00060A0F7ED433511\", \"album_id\": 983988, \"album_audio_id\": 4936522, \"duration\": 275}, {\"name\": \"Gymnopédie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)、Valentina Melilla\", \"hash\": \"0062246EE55DE36E8634F5F6B48C1E49\", \"album_id\": 171538751, \"album_audio_id\": 520662804, \"duration\": 184}]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 7015,
+          "cpuMs": 94
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_search",
+              "arguments": {
+                "keyword": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, {\"name\": \"Gymnopedie No.1\", \"artist\": \"Maksim\", \"hash\": \"D0F17EE96B1645D00060A0F7ED433511\", \"album_id\": 983988, \"album_audio_id\": 4936522, \"duration\": 275}, {\"name\": \"Gymnopédie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)、Valentina Melilla\", \"hash\": \"0062246EE55DE36E8634F5F6B48C1E49\", \"album_id\": 171538751, \"album_audio_id\": 520662804, \"duration\": 184}]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 3078,
+          "cpuMs": 94
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_fetch",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3,
+                "quality": "128"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "请求被冷却或失败"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 3407,
+          "cpuMs": 156
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "music_play",
+              "arguments": {
+                "query": "Gymnopedie No. 1"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"needs_auth\": false, \"error\": \"请求被冷却或失败\", \"quality\": \"320\", \"song\": {\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, \"status\": {\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 1, \"index\": 0}}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 93,
+          "cpuMs": 94
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Clair de lune Debussy",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "music_status",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 1, \"index\": 0}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 63,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_status",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 1, \"index\": 0, \"kugou\": {\"server\": true, \"auth\": false}}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 93,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_playlists",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_playlist_tracks",
+              "arguments": {
+                "playlist": "SynLove Acceptance Missing Playlist",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+              "name": "music_control",
+              "arguments": {
+                "action": "stop"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_control",
+              "arguments": {
+                "action": "stop"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 93,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_play_playlist",
+              "arguments": {
+                "playlist": "SynLove Acceptance Missing Playlist",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 31
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "error": {
+              "code": -32602,
+              "message": "31 is greater than the maximum of 30\n\nFailed validating 'maximum' in schema['properties']['limit']:\n    {'type': 'integer', 'minimum': 1, 'maximum': 30}\n\nOn instance['limit']:\n    31"
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 62
+        }
+      ]
+    },
+    "MusicQueueAfter20261215": {
+      "path": "runtime/MusicQueueAfter20261215.log",
+      "sha256": "2b8c4aaa40023a66b9a55fb537690b70235e1552257600cbff39f8b8336384d3",
+      "rows": [
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 1875,
+          "cpuMs": 94
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_search",
+              "arguments": {
+                "keyword": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 1094,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_fetch",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3,
+                "quality": "128"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没搜到这首歌"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "music_play",
+              "arguments": {
+                "query": "Gymnopedie No. 1"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有搜到：Gymnopedie No. 1"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Clair de lune Debussy",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 968,
+          "cpuMs": 94
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "music_status",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 63,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_status",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0, \"kugou\": {\"server\": true, \"auth\": false}}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 125,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_playlists",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_playlist_tracks",
+              "arguments": {
+                "playlist": "SynLove Acceptance Missing Playlist",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+              "name": "music_control",
+              "arguments": {
+                "action": "stop"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_control",
+              "arguments": {
+                "action": "stop"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_play_playlist",
+              "arguments": {
+                "playlist": "SynLove Acceptance Missing Playlist",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 31
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "error": {
+              "code": -32602,
+              "message": "31 is greater than the maximum of 30\n\nFailed validating 'maximum' in schema['properties']['limit']:\n    {'type': 'integer', 'minimum': 1, 'maximum': 30}\n\nOn instance['limit']:\n    31"
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 62
+        }
+      ]
+    },
+    "MusicQueueAfterRetry20261215": {
+      "path": "runtime/MusicQueueAfterRetry20261215.log",
+      "sha256": "7788e86bf56dc9941a53bac4fa84eacc3c651d2712c14ba8b05cca94362468d4",
+      "rows": [
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 1797,
+          "cpuMs": 94
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_search",
+              "arguments": {
+                "keyword": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_fetch",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3,
+                "quality": "128"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没搜到这首歌"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 109,
+          "cpuMs": 94
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "music_play",
+              "arguments": {
+                "query": "Gymnopedie No. 1"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有搜到：Gymnopedie No. 1"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 63,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Clair de lune Debussy",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "music_status",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 93,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_status",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0, \"kugou\": {\"server\": true, \"auth\": false}}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_playlists",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_playlist_tracks",
+              "arguments": {
+                "playlist": "SynLove Acceptance Missing Playlist",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+              "name": "music_control",
+              "arguments": {
+                "action": "stop"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 62,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_control",
+              "arguments": {
+                "action": "stop"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_play_playlist",
+              "arguments": {
+                "playlist": "SynLove Acceptance Missing Playlist",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有这个歌单：SynLove Acceptance Missing Playlist"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 31
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "error": {
+              "code": -32602,
+              "message": "31 is greater than the maximum of 30\n\nFailed validating 'maximum' in schema['properties']['limit']:\n    {'type': 'integer', 'minimum': 1, 'maximum': 30}\n\nOn instance['limit']:\n    31"
+            }
+          },
+          "artifact": null,
+          "ms": 62,
+          "cpuMs": 62
+        }
+      ]
+    },
+    "MusicQueueFaultAcceptance20261215": {
+      "path": "runtime/MusicQueueFaultAcceptance20261215.log",
+      "sha256": "66af672608e6865a505c9711ab25b21ac3d3311ffc27a6f2a587aa1bf086974b",
+      "rows": [
+        {
+          "target": "isolated Plugins HTTP and upstream 502",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Acceptance Song"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[{\"name\": \"Acceptance Song\", \"artist\": \"Acceptance Artist\", \"hash\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"album_id\": 0, \"album_audio_id\": 0, \"duration\": 0}]"
+                }
+              ]
+            }
+          },
+          "rssBytes": 33910784,
+          "ms": 156,
+          "cpuMs": 47
+        },
+        {
+          "target": "isolated Plugins HTTP and upstream 502",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "music_play",
+              "arguments": {
+                "query": "Acceptance Song"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "酷狗 API /song/url 返回 HTTP 502"
+                }
+              ]
+            }
+          },
+          "rssBytes": 34168832,
+          "ms": 94,
+          "cpuMs": 47
+        },
+        {
+          "target": "isolated Plugins HTTP and upstream 502",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "music_status",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "rssBytes": 34344960,
+          "ms": 62,
+          "cpuMs": 47
+        },
+        {
+          "target": "isolated Plugins HTTP and upstream 502",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "music_control",
+              "arguments": {
+                "action": "stop"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"error\": \"当前会话没有可控制的音乐\"}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "rssBytes": 34385920,
+          "ms": 47,
+          "cpuMs": 47
+        }
+      ]
+    }
+  }
+}

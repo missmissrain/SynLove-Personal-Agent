@@ -94,3 +94,25 @@ class TerminalMusicAdapterTests(unittest.TestCase):
             self.assertEqual(self.player.play([{"name": "首曲"}], refill=lambda: [{"name": "次曲"}])["name"], "首曲")
             self.assertEqual(self.player.next()["name"], "次曲")
             self.assertEqual(self.player.prev()["name"], "首曲")
+
+    def test_failed_replacement_preserves_owned_playback(self):
+        """无参数；新曲解析失败时，仍可控制上一首所属的播放。"""
+        self.player.state.update(queue=[{"name": "首曲"}], playbackId="owned")
+        for error in (RuntimeError("HTTP 502"), None):
+            with patch.object(self.player, "_play_current", side_effect=error,
+                              return_value={"ok": False, "error": "没有播放地址"}):
+                if error:
+                    with self.assertRaisesRegex(RuntimeError, "HTTP 502"):
+                        self.player.play([{"name": "次曲"}])
+                else:
+                    self.assertFalse(self.player.play([{"name": "次曲"}])["ok"])
+            self.assertEqual(self.player.current()["name"], "首曲")
+            self.assertEqual(self.player.state["playbackId"], "owned")
+
+    def test_pending_replacement_never_restores_old_playback_id(self):
+        """无参数；终端可能已收到新曲时，不将上一首标为当前播放。"""
+        self.player.state.update(queue=[{"name": "首曲"}], playbackId="owned")
+        with patch.object(self.player, "_play_current", return_value={"ok": False, "pending": True}):
+            self.assertTrue(self.player.play([{"name": "次曲"}])["pending"])
+        self.assertEqual(self.player.current()["name"], "次曲")
+        self.assertEqual(self.player.state["playbackId"], "")

@@ -190,10 +190,15 @@ class RemoteMusicPlayback(MusicQueue):
         remote = self._upload_only(path)
         if not remote:
             return {"ok": False, "error": "终端流式上传失败"}
-        return self.gateway.dispatch(self.config["target"], "music", {
-            "action": "play_file", "path": remote, "kind": "audio",
-            "duration": int(song.get("duration") or 0),
-            "volume": int(self.config.get("volume", 35)), "song": song}, wait_seconds=60, nested=True)
+        request = {"action": "play_file", "path": remote, "kind": "audio",
+                   "duration": int(song.get("duration") or 0),
+                   "volume": int(self.config.get("volume", 35)), "song": song}
+        try:
+            return self.gateway.dispatch(self.config["target"], "music", request,
+                                         wait_seconds=60, nested=True)
+        except RuntimeError:
+            self._watch_log("未收到终端播放回执")
+            return {"ok": False, "pending": True, "error": "未收到终端播放回执，请先查询状态"}
 
     def _watch_log(self, message):
         """message为文本；追加到 runtime/logs/music-watch.log，便于排查自动续播。"""

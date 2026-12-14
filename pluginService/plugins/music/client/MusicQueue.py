@@ -25,11 +25,21 @@ class MusicQueue:
         if not songs:
             raise ValueError("没有可播放的歌曲")
         with self._lock:
+            previous = self.state, self._refill, self._gen
             self._gen += 1
             self._refill = refill
             self.state = {"queue": list(songs), "index": max(0, min(start, len(songs)-1)),
                           "playbackId": "", "paused": False}
-        return self._play_current()
+            try:
+                result = self._play_current()
+            except Exception:
+                if not self.state.get("playbackId"):
+                    self.state, self._refill, self._gen = previous
+                raise
+            if (result.get("ok") is False and not result.get("pending")
+                    and not result.get("accepted") and not self.state.get("playbackId")):
+                self.state, self._refill, self._gen = previous
+            return result
 
     def current(self):
         """无参数；返回索引对应的曲目，空队列或越界返回None。"""
