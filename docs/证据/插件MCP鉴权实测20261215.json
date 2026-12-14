@@ -1,0 +1,1659 @@
+{
+  "branch": "update-20261130",
+  "source": "5115389d1419882780a4582d1b312c0b2c9709b2",
+  "scope": "isolated live HTTP MCP with no token and invalid token",
+  "log": "runtime/PluginMcpAuth5115389.log",
+  "logSha256": "f01f2008e9efc61ce9ebe57e8a230eb9096bc7da4e2207ee45e5621f8bc01212",
+  "summary": {
+    "tools": 47,
+    "rejections": 94,
+    "loadedPlugins": 0
+  },
+  "receipts": [
+    {
+      "plugin": "coding",
+      "action": "codex",
+      "test": {
+        "tool": "server_codex",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 41,
+          "method": "tools/call",
+          "params": {
+            "name": "server_codex",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 16,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "coding",
+      "action": "opencode",
+      "test": {
+        "tool": "server_opencode",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 42,
+          "method": "tools/call",
+          "params": {
+            "name": "server_opencode",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 16,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "coding",
+      "action": "dispatch",
+      "test": {
+        "tool": "coding_dispatch",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "method": "tools/call",
+          "params": {
+            "name": "coding_dispatch",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 35,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "crawler",
+      "action": "raw",
+      "test": {
+        "tool": "crawler_fetch",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "method": "tools/call",
+          "params": {
+            "name": "crawler_fetch",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "crawler",
+      "action": "fetch",
+      "test": {
+        "tool": "crawler_text",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 6,
+          "method": "tools/call",
+          "params": {
+            "name": "crawler_text",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 28,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "crawler",
+      "action": "feed",
+      "test": {
+        "tool": "crawler_feed",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "method": "tools/call",
+          "params": {
+            "name": "crawler_feed",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "crawler",
+      "action": "render",
+      "test": {
+        "tool": "crawler_render",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 5,
+          "method": "tools/call",
+          "params": {
+            "name": "crawler_render",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 19,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "notebook_call",
+      "test": {
+        "tool": "notebook_call",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 35,
+          "method": "tools/call",
+          "params": {
+            "name": "notebook_call",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 30,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "self_memory_recent",
+      "test": {
+        "tool": "self_memory_recent",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 39,
+          "method": "tools/call",
+          "params": {
+            "name": "self_memory_recent",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 3,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "self_memory_search",
+      "test": {
+        "tool": "self_memory_search",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 40,
+          "method": "tools/call",
+          "params": {
+            "name": "self_memory_search",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 28,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_append",
+      "test": {
+        "tool": "memory_append",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 21,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_append",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 16,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_days",
+      "test": {
+        "tool": "memory_days",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 22,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_days",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 2,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_read",
+      "test": {
+        "tool": "memory_read",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 23,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_read",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 26,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_read_window",
+      "test": {
+        "tool": "memory_read_window",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 24,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_read_window",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_search",
+      "test": {
+        "tool": "memory_search",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 25,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_search",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 4,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_update_entry",
+      "test": {
+        "tool": "memory_update_entry",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 27,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_update_entry",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 15,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_update_summary",
+      "test": {
+        "tool": "memory_update_summary",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 28,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_update_summary",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "memory_update_attachment",
+      "test": {
+        "tool": "memory_update_attachment",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 26,
+          "method": "tools/call",
+          "params": {
+            "name": "memory_update_attachment",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 42,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "graph_snapshot",
+      "test": {
+        "tool": "graph_snapshot",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 9,
+          "method": "tools/call",
+          "params": {
+            "name": "graph_snapshot",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 27,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "graph_ensure_center",
+      "test": {
+        "tool": "graph_ensure_center",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "method": "tools/call",
+          "params": {
+            "name": "graph_ensure_center",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 30,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "graph_upsert_person",
+      "test": {
+        "tool": "graph_upsert_person",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "method": "tools/call",
+          "params": {
+            "name": "graph_upsert_person",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 30,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "graph_mark_inference_researched",
+      "test": {
+        "tool": "graph_mark_inference_researched",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 8,
+          "method": "tools/call",
+          "params": {
+            "name": "graph_mark_inference_researched",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 4,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "graph_upsert_edge",
+      "test": {
+        "tool": "graph_upsert_edge",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "method": "tools/call",
+          "params": {
+            "name": "graph_upsert_edge",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 32,
+        "processCpuMs": 47
+      }
+    },
+    {
+      "plugin": "memory",
+      "action": "graph_watermark",
+      "test": {
+        "tool": "graph_watermark",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "method": "tools/call",
+          "params": {
+            "name": "graph_watermark",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 17,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "search",
+      "test": {
+        "tool": "music_search",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 31,
+          "method": "tools/call",
+          "params": {
+            "name": "music_search",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 30,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "play",
+      "test": {
+        "tool": "music_play",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 30,
+          "method": "tools/call",
+          "params": {
+            "name": "music_play",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "control",
+      "test": {
+        "tool": "music_control",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 29,
+          "method": "tools/call",
+          "params": {
+            "name": "music_control",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "status",
+      "test": {
+        "tool": "music_status",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 32,
+          "method": "tools/call",
+          "params": {
+            "name": "music_status",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_search",
+      "test": {
+        "tool": "kugou_search",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 19,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_search",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_fetch",
+      "test": {
+        "tool": "kugou_fetch",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_fetch",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_control",
+      "test": {
+        "tool": "kugou_control",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_control",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_status",
+      "test": {
+        "tool": "kugou_status",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 20,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_status",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 32,
+        "processCpuMs": 47
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_playlists",
+      "test": {
+        "tool": "kugou_playlists",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 18,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_playlists",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 16,
+        "processCpuMs": 31
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_playlist_tracks",
+      "test": {
+        "tool": "kugou_playlist_tracks",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 17,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_playlist_tracks",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_play_playlist",
+      "test": {
+        "tool": "kugou_play_playlist",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_play_playlist",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 29,
+        "processCpuMs": 16
+      }
+    },
+    {
+      "plugin": "music",
+      "action": "kugou_login",
+      "test": {
+        "tool": "kugou_login",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "method": "tools/call",
+          "params": {
+            "name": "kugou_login",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 18,
+        "processCpuMs": 47
+      }
+    },
+    {
+      "plugin": "news",
+      "action": "schedule",
+      "test": {
+        "tool": "news_schedule",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 34,
+          "method": "tools/call",
+          "params": {
+            "name": "news_schedule",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 15,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "news",
+      "action": "run",
+      "test": {
+        "tool": "news_run",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 33,
+          "method": "tools/call",
+          "params": {
+            "name": "news_run",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "reminders",
+      "action": "add",
+      "test": {
+        "tool": "remind_add",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 36,
+          "method": "tools/call",
+          "params": {
+            "name": "remind_add",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "reminders",
+      "action": "list",
+      "test": {
+        "tool": "remind_list",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 38,
+          "method": "tools/call",
+          "params": {
+            "name": "remind_list",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 30,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "reminders",
+      "action": "delete",
+      "test": {
+        "tool": "remind_delete",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 37,
+          "method": "tools/call",
+          "params": {
+            "name": "remind_delete",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 18,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "video",
+      "action": "digest",
+      "test": {
+        "tool": "video_digest",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 43,
+          "method": "tools/call",
+          "params": {
+            "name": "video_digest",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 28,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "video",
+      "action": "download",
+      "test": {
+        "tool": "video_download",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 44,
+          "method": "tools/call",
+          "params": {
+            "name": "video_download",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "weather",
+      "action": "forecast",
+      "test": {
+        "tool": "weather_forecast",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 45,
+          "method": "tools/call",
+          "params": {
+            "name": "weather_forecast",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 15,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "weather",
+      "action": "search",
+      "test": {
+        "tool": "weather_search",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 46,
+          "method": "tools/call",
+          "params": {
+            "name": "weather_search",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "windows",
+      "action": "tools",
+      "test": {
+        "tool": "windows_tools",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 48,
+          "method": "tools/call",
+          "params": {
+            "name": "windows_tools",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 16,
+        "processCpuMs": 0
+      }
+    },
+    {
+      "plugin": "windows",
+      "action": "call",
+      "test": {
+        "tool": "windows_call",
+        "target": "isolated Plugins MCP",
+        "input": {
+          "jsonrpc": "2.0",
+          "id": 47,
+          "method": "tools/call",
+          "params": {
+            "name": "windows_call",
+            "arguments": {}
+          }
+        },
+        "statuses": [
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          },
+          {
+            "status": 401,
+            "receipt": {
+              "ok": false,
+              "error": "插件服务鉴权失败"
+            }
+          }
+        ],
+        "elapsedMs": 31,
+        "processCpuMs": 0
+      }
+    }
+  ]
+}
