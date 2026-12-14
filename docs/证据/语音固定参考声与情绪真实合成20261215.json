@@ -1,0 +1,64 @@
+{
+  "source": "b24024b",
+  "modelSource": "3644ee0",
+  "target": "隔离 VoicePipeline → ServiceClient → Breeze INT8",
+  "firstError": {
+    "type": "ValueError",
+    "message": "tts.model 不能为空",
+    "reason": "隔离测试的 ServiceCatalog 缺少必填 model 字段"
+  },
+  "reference": {
+    "text": "你好，欣爱在这里。",
+    "sha256": "637ce5f14a264f844d366ba146db0817965b57ca32e8bc487729da397b4f1676"
+  },
+  "result": {
+    "case": "voice-fixed-reference",
+    "input": {
+      "text": "今天见到你真开心。",
+      "ttsEmotion": "happy"
+    },
+    "receipt": {
+      "ok": true,
+      "deviceId": "isolated",
+      "sessionId": "tts-acceptance",
+      "state": "replied",
+      "reply": "今天见到你真开心。",
+      "ttsEmotion": "happy",
+      "ttsPrompt": "happy",
+      "audioPath": "output-1797275737351.wav",
+      "audioFormat": "wav",
+      "timings": {
+        "ttsSeconds": 32.031,
+        "wakeCacheHit": false
+      }
+    },
+    "ms": 32047,
+    "audio": {
+      "rate": 24000,
+      "seconds": 1.52,
+      "nonsilent": true,
+      "sha256": "3c95c88ab11945a894cec9664175145b7404cfd1fe8dc82a62672e854561c485"
+    }
+  },
+  "unloaded": true,
+  "cleanedUp": true,
+  "resource": {
+    "vramFreeBeforeMiB": 5197,
+    "vramFreeAfterUnloadMiB": 5161
+  },
+  "scope": "使用验收合成样本作为固定参考。验证情绪字段与参考音真实进入合成，音色主观一致性、HTTP 语音网关和终端播放待验。",
+  "logs": [
+    {
+      "path": "runtime/BreezeVoice20261215.log",
+      "sha256": "d430202a57bcf2e0acde1d923e31a46211860d3bfcec1c184265e77d747ff53c"
+    },
+    {
+      "path": "runtime/BreezeVoiceRetry20261215.log",
+      "sha256": "d27b4eacaf55e375d518bf380a5909db694630ca488634e8752f24c87f272a39"
+    },
+    {
+      "path": "runtime/BreezeVoiceService20261215.log",
+      "sha256": "24c798f45b11c192292c63ee28d43f9ff84df3c59f4f7b73f230db1ce0aa350a"
+    }
+  ]
+}
