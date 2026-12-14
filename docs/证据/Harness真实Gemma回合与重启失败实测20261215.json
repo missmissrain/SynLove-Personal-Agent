@@ -1,0 +1,105 @@
+{
+  "source": "928a7b0",
+  "target": "服务器隔离 Harness 语音桥文本模式与 Gemma GGUF",
+  "settings": {
+    "model": "Gemma 4 E4B IT Q4_K_M",
+    "gpuLayers": 12,
+    "context": 8192
+  },
+  "initial": {
+    "input": {
+      "text": "Remember this code for the next message: BIRCH-472. Reply only YES.",
+      "mode": "text"
+    },
+    "errorCode": "TimeoutError",
+    "clientTimeoutMs": 120000,
+    "nativeModelReadySeconds": 100.86,
+    "run": "d59cfd06aa06437186ef66fa74abb80a"
+  },
+  "retry": {
+    "run": "09305d30f3e246c9a6574b39c45ca744",
+    "health": {
+      "ok": true,
+      "busy": false,
+      "providers": [
+        "deepseek-official",
+        "gemma-acceptance"
+      ],
+      "configuredProviders": [
+        "gemma-acceptance"
+      ]
+    },
+    "turns": [
+      {
+        "case": "voice-turn",
+        "input": {
+          "text": "Remember this code for the next message: BIRCH-472. Reply only YES.",
+          "mode": "text"
+        },
+        "http": 200,
+        "receipt": {
+          "ok": true,
+          "reply": "YES"
+        },
+        "ms": 28047,
+        "driverCpuMs": 0
+      },
+      {
+        "case": "voice-turn",
+        "input": {
+          "text": "What code did I ask you to remember? Reply with only that code.",
+          "mode": "text"
+        },
+        "http": 502,
+        "receipt": {
+          "ok": false,
+          "error": "主人格语音回合失败",
+          "errorStage": "generateReply",
+          "errorType": "Error"
+        },
+        "ms": 180375,
+        "driverCpuMs": 0
+      }
+    ],
+    "gpuUsedMiB": 1846,
+    "gpuUtilizationPercent": 0,
+    "promptTokens": 4459,
+    "promptEvalMs": 16094.68,
+    "nativeGeneratedTokens": 2,
+    "sessionFileBytes": 16801,
+    "cleanup": {
+      "harness": true,
+      "gemma": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "scope": "首轮作业加载后开始模型请求。复测第一轮成功，停止并重启 Harness 后续问在生成阶段等满三分钟并返回 502。会话恢复缺陷待进一步定位，音频和终端未联测。",
+  "logs": [
+    {
+      "path": "runtime/HarnessGemma20261215.log",
+      "sha256": "c83dd338f06b235c199fbc2fce0516fabed405022fa23e001885c94cec0ddb76"
+    },
+    {
+      "path": "runtime/HarnessGemmaTimeoutDetails20261215.log",
+      "sha256": "e322aadf424ab6eba653ca89fea7d49285d8c22c483684270e6e53a9ad082bb7"
+    },
+    {
+      "path": "runtime/HarnessGemmaNative20261215.log",
+      "sha256": "b1fde93ed405453200ccce4d8fd4bc6f586de64608ea7f2737da8d7b5ef81c20"
+    },
+    {
+      "path": "runtime/HarnessGemmaRetry20261215.log",
+      "sha256": "a166e3cb587d3743700efc433b1ec4349fbf6c84d10c404048ea390d8d0b96be"
+    },
+    {
+      "path": "runtime/HarnessGemmaRetryResources20261215.log",
+      "sha256": "2e3dc2a86536ed40f57f4cca5b53a8332cc7e5b8befa5025d654a0ab258c5ad1"
+    },
+    {
+      "path": "runtime/HarnessGemmaRetryDetails20261215.log",
+      "sha256": "b20c4a05df4d340556e764a3ce2d9acd54029b86f861374f9d0e3e651c7328df"
+    }
+  ]
+}
