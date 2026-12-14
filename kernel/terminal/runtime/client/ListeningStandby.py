@@ -84,10 +84,15 @@ class ListeningStandby:
                 "asrReady": self.asr_ready}
 
     def stop(self):
-        """无参数；停止监听线程和麦克风输入流。"""
-        self.stop_event.set()
-        self.capture.stop()
-        self.audio_pause_result = self.audio_pauser.resume()
+        """无参数；停止采音并尝试恢复系统音频，返回恢复失败回执供调用方重试。"""
+        with self.lock:
+            self.stop_event.set()
+            try:
+                self.capture.stop()
+            finally:
+                audio_result = self.audio_pause_result = self.audio_pauser.resume()
+        if not audio_result["ok"]:
+            return {"ok": False, "state": "stopped", "systemAudio": audio_result}
         return {"ok": True, "state": "stopped"}
 
     def status(self):

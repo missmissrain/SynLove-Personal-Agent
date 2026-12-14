@@ -1,0 +1,182 @@
+{
+  "source": "1247a56",
+  "scope": "真实监听运行时，麦克风和系统音频端点使用隔离夹具。",
+  "result": "启动采音失败后恢复音频。修复前停止采音后无法恢复音频时仍返回成功。修复后返回明确的失败状态，重试成功。采音关闭报错时仍尝试恢复音频。",
+  "logs": [
+    {
+      "path": "runtime/ListeningAudioRecoveryBefore20261215.log",
+      "sha256": "47315739dcb15e6fae181bd0abeedac6d87e5eb0ef1cedd71921e63e12df5054",
+      "rows": [
+        {
+          "case": "capture-start-failure",
+          "target": "隔离终端监听服务",
+          "input": "start",
+          "receipt": {
+            "ok": false,
+            "errorType": "OSError"
+          },
+          "muted": false,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 24428544
+        },
+        {
+          "case": "start",
+          "target": "隔离终端监听服务",
+          "input": "start",
+          "receipt": {
+            "ok": true,
+            "state": "armed",
+            "expiresAt": 0,
+            "asrReady": false
+          },
+          "muted": true,
+          "captureActive": true,
+          "ms": 0,
+          "cpuMs": 16,
+          "rssBytes": 24551424
+        },
+        {
+          "case": "stop",
+          "target": "隔离终端监听服务",
+          "input": "stop",
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          },
+          "muted": false,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 24551424
+        },
+        {
+          "case": "stop-restore-failure",
+          "target": "隔离终端监听服务",
+          "input": "stop",
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          },
+          "muted": true,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 24547328
+        },
+        {
+          "case": "stop-restore-retry",
+          "target": "隔离终端监听服务",
+          "input": "stop",
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          },
+          "muted": false,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 24543232
+        }
+      ]
+    },
+    {
+      "path": "runtime/ListeningAudioRecoveryAfter20261215.log",
+      "sha256": "e96d6382984a6ccf7ca42f98a4b2d90effe885a5f227c5667128b81fe385222a",
+      "rows": [
+        {
+          "case": "capture-start-failure",
+          "target": "隔离终端监听服务",
+          "input": "start",
+          "receipt": {
+            "ok": false,
+            "errorType": "OSError"
+          },
+          "muted": false,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 25092096
+        },
+        {
+          "case": "start",
+          "target": "隔离终端监听服务",
+          "input": "start",
+          "receipt": {
+            "ok": true,
+            "state": "armed",
+            "expiresAt": 0,
+            "asrReady": false
+          },
+          "muted": true,
+          "captureActive": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 25206784
+        },
+        {
+          "case": "stop",
+          "target": "隔离终端监听服务",
+          "input": "stop",
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          },
+          "muted": false,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 25206784
+        },
+        {
+          "case": "stop-restore-failure",
+          "target": "隔离终端监听服务",
+          "input": "stop",
+          "receipt": {
+            "ok": false,
+            "state": "stopped",
+            "systemAudio": {
+              "ok": false,
+              "state": "restoreFailed",
+              "errorType": "OSError"
+            }
+          },
+          "muted": true,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 25194496
+        },
+        {
+          "case": "stop-restore-retry",
+          "target": "隔离终端监听服务",
+          "input": "stop",
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          },
+          "muted": false,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 25194496
+        },
+        {
+          "case": "capture-stop-failure",
+          "target": "隔离终端监听服务",
+          "input": "stop",
+          "receipt": {
+            "ok": false,
+            "errorType": "OSError"
+          },
+          "muted": false,
+          "captureActive": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 25194496
+        }
+      ]
+    }
+  ]
+}
