@@ -1,0 +1,27 @@
+{
+  "source": "c7650a1",
+  "target": "隔离编码插件的原生进程监视器",
+  "input": "分别重放实际 Codex 文件操作失败和成功文本回合的原始日志。子进程均返回 0。",
+  "receipts": [
+    {
+      "state": "failed",
+      "ok": false,
+      "error": "Codex 的命令、文件修改或 MCP 工具调用均未成功",
+      "exitCode": 0,
+      "ms": 187
+    },
+    {
+      "state": "done",
+      "ok": true,
+      "error": null,
+      "exitCode": 0,
+      "ms": 172
+    }
+  ],
+  "regressionTests": 3,
+  "scope": "修复已明确被记录的回合失败，或全部工具调用失败时的状态。文件写入能力仍受本机运行时限制，待真实完成复测。",
+  "log": {
+    "path": "runtime/CodingOutcomeReplay20261215.log",
+    "sha256": "44c1f46673a8f39572c3d2370c6b8bbae8d910d80828b70d7499183e53d6e117"
+  }
+}

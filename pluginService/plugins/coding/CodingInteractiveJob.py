@@ -131,12 +131,15 @@ class CodingInteractiveJob:
                 self.running.pop(ident, None)
                 return
             try:
-                text, thread = self._result(ident, record["engine"])
+                text, thread, outcome_error = self._result(ident, record["engine"])
             except (OSError, ValueError) as error:
-                text, thread = "", None
+                text, thread, outcome_error = "", None, None
                 record["error"] = "编码结果日志读取失败：" + str(error)[:200]
                 code = code if code != 0 else 1
-            record.update(state="done" if code == 0 else "failed", text=text,
+            if outcome_error:
+                record["error"] = outcome_error
+            record.update(ok=code == 0 and not outcome_error,
+                          state="done" if code == 0 and not outcome_error else "failed", text=text,
                           exitCode=code, finishedAt=time.time())
             if code is None:
                 record["error"] = "编码任务超时，进程已终止"
@@ -146,27 +149,41 @@ class CodingInteractiveJob:
             self.running.pop(ident, None)
 
     def _result(self, ident, engine):
-        """ident/engine 为已完成任务；从受管日志提取最终答复和 Codex 会话编号。"""
+        """ident/engine 为已完成任务；从受管日志提取最终答复、Codex 会话编号和明确的执行失败。"""
         path = self.home / (ident + ".log")
         with path.open("rb") as source:
             source.seek(max(0, path.stat().st_size - 2_000_000))
             raw = source.read().decode("utf-8", "replace")
         raw = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", raw)
         if engine != "codex":
-            return "\n".join(raw.splitlines()[-15:])[-8000:].strip(), None
+            return "\n".join(raw.splitlines()[-15:])[-8000:].strip(), None, None
         thread, answer = None, ""
+        outcome_error = None
+        completed_tools = set()
         for line in raw.splitlines():
             try:
                 event = json.loads(line)
             except ValueError:
                 continue
+            if not isinstance(event, dict):
+                continue
+            if event.get("type") == "turn.failed":
+                outcome_error = "Codex 回合执行失败"
             if event.get("type") == "thread.started":
                 thread = event.get("thread_id") or thread
             if event.get("type") == "item.completed":
                 item = event.get("item") or {}
+                if not isinstance(item, dict):
+                    continue
+                if item.get("type") in ("command_execution", "file_change", "mcp_tool_call"):
+                    status = item.get("status")
+                    if status in ("completed", "failed"):
+                        completed_tools.add(status)
                 if item.get("type") == "agent_message" and isinstance(item.get("text"), str):
                     answer = item["text"]
-        return (answer or raw[-8000:])[-8000:].strip(), thread
+        if completed_tools == {"failed"} and outcome_error is None:
+            outcome_error = "Codex 的命令、文件修改或 MCP 工具调用均未成功"
+        return (answer or raw[-8000:])[-8000:].strip(), thread, outcome_error
 
     def _read(self, ident):
         """ident 为已校验任务编号；读取持久回执，缺失时显式报错。"""

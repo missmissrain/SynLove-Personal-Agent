@@ -2,6 +2,7 @@
 实现：临时目录中运行短命 Python 子进程，不访问真实编码模型或生产配置。
 注册参数：无；统一回归阶段由 unittest discover 执行。
 """
+import json
 import os
 import sys
 import tempfile
@@ -46,6 +47,26 @@ class CodingInteractiveJobTests(unittest.TestCase):
         self.assertIn("完成", state["text"])
         self.assertEqual(self.job.start("opencode", {"jobId": ident})["state"], "done")
         self.executor.build_command.assert_called_once()
+
+    def test_codex_zero_exit_with_failed_tools_reports_failed(self):
+        """无参数；Codex 回合结束但所有工具均失败时保留退出码并报告任务失败。"""
+        events = [
+            {"type": "item.completed", "item": {"type": "file_change", "status": "failed"}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "文件写入失败"}},
+            {"type": "turn.completed"},
+        ]
+        raw = "\n".join(json.dumps(event) for event in events)
+        self.executor.build_command.return_value = (
+            [sys.executable, "-X", "utf8", "-c", "import sys;print(sys.argv[1])", raw],
+            str(self.root),
+        )
+        ident = "c" * 32
+        self.job.start("codex", {"jobId": ident})
+        result = self._terminal(ident)
+        self.assertEqual(result["state"], "failed")
+        self.assertFalse(result["ok"])
+        self.assertEqual(result["exitCode"], 0)
+        self.assertIn("均未成功", result["error"])
 
     def test_cancel_terminates_only_original_job(self):
         """无参数；取消长任务后保留 cancelled 回执，不由监视线程改写为失败。"""
