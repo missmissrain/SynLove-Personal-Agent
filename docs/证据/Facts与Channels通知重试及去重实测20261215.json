@@ -1,0 +1,143 @@
+{
+  "source": "953f960",
+  "scope": "正式 Facts HTTP、持久仓储、Channels 通知消费者与 Node 连接器。QQ 平台地址使用隔离回环协议夹具；确认故障由验收脚本注入。",
+  "resourceScope": "验收宿主 CPU 与 RSS",
+  "log": "runtime/NotificationAcceptance20261215.log",
+  "sha256": "e5d5c31922c204db9cfdc16b4f8192e1119fb7e56d5b4161e6ae772605de41e6",
+  "rows": [
+    {
+      "case": "enqueue",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "text": "隔离验收通知",
+        "key": "notify-acceptance-retry"
+      },
+      "receipt": "7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea",
+      "ms": 16,
+      "cpuMs": 16,
+      "rssBytes": 34275328
+    },
+    {
+      "case": "duplicate",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "key": "notify-acceptance-retry"
+      },
+      "receipt": "7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea",
+      "ms": 31,
+      "cpuMs": 16,
+      "rssBytes": 34320384
+    },
+    {
+      "case": "ack-failure",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "id": "7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea"
+      },
+      "receipt": {
+        "accepted": 0,
+        "errors": [
+          "facts:OSError"
+        ]
+      },
+      "ms": 250,
+      "cpuMs": 47,
+      "rssBytes": 34775040
+    },
+    {
+      "case": "pending-after-failure",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "id": "7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea"
+      },
+      "receipt": [
+        {
+          "id": "7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea",
+          "text": "隔离验收通知",
+          "created": 1797272824.971798
+        }
+      ],
+      "ms": 32,
+      "cpuMs": 62,
+      "rssBytes": 34631680
+    },
+    {
+      "case": "retry",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "id": "7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea"
+      },
+      "receipt": {
+        "accepted": 1,
+        "errors": []
+      },
+      "ms": 62,
+      "cpuMs": 31,
+      "rssBytes": 34676736
+    },
+    {
+      "case": "persistent-outbox-id",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "reply": {
+          "text": "隔离验收通知",
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "dedupeKey": "backend-7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea"
+        }
+      },
+      "receipt": {
+        "id": "339edf69fc254230b8d8bebe1fe7c899",
+        "ok": true,
+        "value": {
+          "id": "51a48517-8761-4aec-a5b0-ebb2e7c64750"
+        }
+      },
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 34676736
+    },
+    {
+      "case": "delivery-receipt",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "id": "51a48517-8761-4aec-a5b0-ebb2e7c64750"
+      },
+      "receipt": {
+        "outbox": null,
+        "delivery": {
+          "status": "sent"
+        }
+      },
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 34869248
+    },
+    {
+      "case": "pending-after-ack",
+      "target": "isolated Facts and Channels",
+      "input": {
+        "id": "7fab89b0a0fb5102fc2ee28a8ad66479d9d27c117e3626a7297da48a45055dea"
+      },
+      "receipt": [],
+      "ms": 0,
+      "cpuMs": 31,
+      "rssBytes": 35041280
+    },
+    {
+      "case": "platform-capture",
+      "target": "isolated QQ HTTP fixture",
+      "receipt": [
+        {
+          "path": "/v2/users/fixture-user/messages",
+          "body": {
+            "content": "隔离验收通知",
+            "msg_type": 0
+          }
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 192,
+    "uncovered": 190,
     "failed": 4,
-    "partial": 16,
+    "partial": 18,
     "passed": 8,
     "skipped": 1
   },
@@ -424,9 +424,11 @@
       "section": "E. Channels 服务",
       "subsection": "",
       "item": "通知统一经 NotificationRelay，先持久入队再确认 Facts；重启、超时、重复投递和过期任务。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Facts与Channels通知重试及去重实测20261215.json"
+      ],
+      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。"
     },
     {
       "id": "E-05",
@@ -468,9 +470,11 @@
       "section": "F. Facts 服务",
       "subsection": "",
       "item": "StateRepository、QQ/微信状态、通知状态和 ObservationRepository 迁移/并发/恢复。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Facts与Channels通知重试及去重实测20261215.json"
+      ],
+      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。"
     },
     {
       "id": "F-03",
