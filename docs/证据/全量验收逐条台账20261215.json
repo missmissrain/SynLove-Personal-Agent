@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "uncovered": 86,
-    "partial": 96,
+    "uncovered": 85,
+    "partial": 97,
     "failed": 4,
     "passed": 33,
     "skipped": 1
@@ -30,7 +30,8 @@
     "relayGitHubConnectivity": "更新分支构建与基线核验20261215.json",
     "musicUrlPlayback": "终端原生播放器URL回执修复实测20261215.json",
     "musicStopQueue": "终端文件播放控制与队列清空实测20261215.json",
-    "graphEvidenceDay": "图谱实体写入与来源日期复测20261215.json"
+    "graphEvidenceDay": "图谱实体写入与来源日期复测20261215.json",
+    "localTransferReporting": "本机文件复制校验与并发回执实测20261215.json"
   },
   "rows": [
     {
@@ -654,9 +655,11 @@
       "section": "G. Terminal & Relay",
       "subsection": "",
       "item": "文件双工：流式、断点、摘要校验、大文件、并发方向独立、取消和超时。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "本机文件复制校验与并发回执实测20261215.json"
+      ],
+      "note": "本机真实流式复制 16 MiB 验证摘要、并发发布及暂存清理，修复了传输方式误报。VPS 双工、断点续传、取消和超时待验。"
     },
     {
       "id": "G-04",

@@ -130,11 +130,13 @@ class FileTransferService:
                 self.remaining_time(deadline)
                 dst.publish_file(temp, target_path, overwrite)
                 temp = None
+                transport = "local" if source == target == "local" else "ssh-sftp"
+                if any(getattr(endpoint, "transport", "") == "vps-binary-stream" for endpoint in (src, dst)):
+                    transport = "vps-binary-stream"
                 return {"ok": True, "source": source, "sourcePath": source_path,
                     "target": target, "targetPath": target_path, "bytes": size,
                     "sha256": digest, "verified": True,
-                    "transport": ("vps-binary-stream" if any(getattr(endpoint, "transport", "") ==
-                                  "vps-binary-stream" for endpoint in (src, dst)) else "ssh-sftp"),
+                    "transport": transport,
                     "overwritten": bool(overwrite and 'dest_info' in locals()),
                     "elapsedSeconds": round(time.monotonic() - started, 3),
                     "bytesPerSecond": round(size / max(.001, time.monotonic() - started))}

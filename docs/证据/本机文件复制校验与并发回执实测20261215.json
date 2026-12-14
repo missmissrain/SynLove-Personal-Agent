@@ -1,0 +1,38 @@
+{
+  "branch": "update-20261130",
+  "source": "8045895",
+  "scope": "隔离本机文件系统执行实际文件复制，输入为 16 MiB 合成二进制。",
+  "verified": "摘要错误未发布文件，并发向同一目标写入仅一个请求成功，暂存文件已清理。",
+  "correction": "本机端点的传输方式修正为 local。",
+  "remaining": "VPS 双工、断点续传、取消和超时待验。",
+  "runs": [
+    {
+      "exitCode": 1,
+      "errorCode": "WRONG_TRANSPORT_LABEL",
+      "rawLog": [
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"目标.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\"}, \"receipt\": {\"ok\": true, \"source\": \"local\", \"sourcePath\": \"源文件.bin\", \"target\": \"local\", \"targetPath\": \"目标.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\", \"verified\": true, \"transport\": \"ssh-sftp\", \"overwritten\": false, \"elapsedSeconds\": 0.047, \"bytesPerSecond\": 356962042}, \"ms\": 47, \"cpuMs\": 16, \"rssBytes\": 43450368}",
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"验证失败.bin\", \"bytes\": 16777216, \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\"}, \"receipt\": {\"errorCode\": \"ValueError\", \"message\": \"源文件 SHA-256 与交付回执不一致\"}, \"ms\": 31, \"cpuMs\": 16, \"rssBytes\": 43470848}",
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"并发.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\"}, \"receipt\": {\"ok\": true, \"source\": \"local\", \"sourcePath\": \"源文件.bin\", \"target\": \"local\", \"targetPath\": \"并发.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\", \"verified\": true, \"transport\": \"ssh-sftp\", \"overwritten\": false, \"elapsedSeconds\": 0.047, \"bytesPerSecond\": 356962042}, \"ms\": 47, \"cpuMs\": 31, \"rssBytes\": 43163648}",
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"并发.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\"}, \"receipt\": {\"errorCode\": \"FileExistsError\", \"message\": \"[WinError 183] 当文件已存在时，无法创建该文件。: '<开发仓>\\\\\\\\runtime\\\\\\\\FileTransfer-f635913c-330d-4c1a-a163-3dc0a6e49996\\\\\\\\并发.bin.synlove-380871ab6b274fccaa44d5f70b88be37.part' -> '<开发仓>\\\\\\\\runtime\\\\\\\\FileTransfer-f635913c-330d-4c1a-a163-3dc0a6e49996\\\\\\\\并发.bin'\"}, \"ms\": 47, \"cpuMs\": 31, \"rssBytes\": 43192320}",
+        "{\"verified\": true, \"actualTransport\": \"local\", \"reportedTransport\": \"ssh-sftp\", \"stagingFiles\": 0}",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\FileTransferAcceptance.py\", line 59, in <module>",
+        "    FileTransferAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\FileTransferAcceptance.py\", line 55, in run",
+        "    assert valid[\"transport\"]==\"local\"",
+        "AssertionError"
+      ]
+    },
+    {
+      "exitCode": 0,
+      "errorCode": null,
+      "rawLog": [
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"目标.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\"}, \"receipt\": {\"ok\": true, \"source\": \"local\", \"sourcePath\": \"源文件.bin\", \"target\": \"local\", \"targetPath\": \"目标.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\", \"verified\": true, \"transport\": \"local\", \"overwritten\": false, \"elapsedSeconds\": 0.063, \"bytesPerSecond\": 266305016}, \"ms\": 63, \"cpuMs\": 31, \"rssBytes\": 44302336}",
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"验证失败.bin\", \"bytes\": 16777216, \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\"}, \"receipt\": {\"errorCode\": \"ValueError\", \"message\": \"源文件 SHA-256 与交付回执不一致\"}, \"ms\": 31, \"cpuMs\": 16, \"rssBytes\": 44318720}",
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"并发.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\"}, \"receipt\": {\"ok\": true, \"source\": \"local\", \"sourcePath\": \"源文件.bin\", \"target\": \"local\", \"targetPath\": \"并发.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\", \"verified\": true, \"transport\": \"local\", \"overwritten\": false, \"elapsedSeconds\": 0.047, \"bytesPerSecond\": 356962043}, \"ms\": 47, \"cpuMs\": 31, \"rssBytes\": 43937792}",
+        "{\"case\": \"copy\", \"target\": \"本机文件端点\", \"input\": {\"source\": \"源文件.bin\", \"target\": \"并发.bin\", \"bytes\": 16777216, \"sha256\": \"5673abd9d9044951f02f2abefd8bb6386dfe1c6bed483de10731717c329237ec\"}, \"receipt\": {\"errorCode\": \"FileExistsError\", \"message\": \"[WinError 183] 当文件已存在时，无法创建该文件。: '<开发仓>\\\\\\\\runtime\\\\\\\\FileTransfer-5940db0b-f42c-4322-b484-4b59fbc2ba82\\\\\\\\并发.bin.synlove-e151fc0441f24e4eb306f8860a43a17c.part' -> '<开发仓>\\\\\\\\runtime\\\\\\\\FileTransfer-5940db0b-f42c-4322-b484-4b59fbc2ba82\\\\\\\\并发.bin'\"}, \"ms\": 62, \"cpuMs\": 31, \"rssBytes\": 43958272}",
+        "{\"verified\": true, \"actualTransport\": \"local\", \"reportedTransport\": \"local\", \"stagingFiles\": 0}"
+      ]
+    }
+  ]
+}
