@@ -1,0 +1,304 @@
+{
+  "androidSource": "8f4cdae",
+  "mainSource": "9db76dc",
+  "target": "sonyXperia5III",
+  "scope": "离线构建及单元测试通过，缓存 APK 经 VPS 二进制传输后，经系统安装器控件树确认并读到 installed。升级后经 VPS 进入天气面板、输入、回读、清除和返回桌面。真机缓存超时尚未注入。",
+  "transfer": {
+    "ok": true,
+    "bytes": 173369283,
+    "sha256": "6828bf39f44a3f9f607b3775994ab07d6356ee8095e6ddb254573582d5505630",
+    "verified": true,
+    "transport": "vps-binary-stream",
+    "elapsedSeconds": 95.72,
+    "installed": false
+  },
+  "transferErrors": [
+    {
+      "requestId": "d0e6df342b844c4280cc05a898df17de",
+      "error": "IllegalStateException",
+      "ok": false
+    }
+  ],
+  "install": [
+    {
+      "awaitingUserTap": true,
+      "ok": true,
+      "ready": true,
+      "sha256": "6828bf39f44a3f9f607b3775994ab07d6356ee8095e6ddb254573582d5505630",
+      "size": 173369283,
+      "source": "cached"
+    },
+    {
+      "installerTreeVerified": true,
+      "app": "SynLove",
+      "confirmation": {
+        "action": "click",
+        "ok": true
+      },
+      "transport": "VPS gui.tree -> gui.action",
+      "installationCompleted": false
+    },
+    {
+      "id": "2ef5048098724a989276c91d7fb52045",
+      "type": "update",
+      "receipt": {
+        "at": 1797280363.796,
+        "lastUpdateTime": 1797280362912,
+        "ok": true,
+        "source": "system-package-replaced",
+        "stage": "installed",
+        "versionCode": 71,
+        "versionName": "2.2.33"
+      },
+      "ms": 5375
+    },
+    {
+      "id": "1a7ff177869845248a4bcad05241c0a7",
+      "type": "probe",
+      "receipt": {
+        "batteryLevel": 100,
+        "batteryScale": 100,
+        "charging": true,
+        "interactive": true,
+        "locked": false,
+        "manufacturer": "Sony",
+        "model": "XQ-BQ72",
+        "ok": true,
+        "permissions": {
+          "audio": {
+            "allowed": true,
+            "available": true,
+            "system": {
+              "android.permission.RECORD_AUDIO": true
+            }
+          },
+          "camera": {
+            "allowed": true,
+            "available": true,
+            "system": {
+              "android.permission.CAMERA": true
+            }
+          },
+          "location": {
+            "allowed": true,
+            "available": true,
+            "system": {
+              "android.permission.ACCESS_COARSE_LOCATION": true,
+              "android.permission.ACCESS_FINE_LOCATION": true
+            }
+          },
+          "media": {
+            "allowed": true,
+            "available": true,
+            "system": {
+              "android.permission.READ_MEDIA_IMAGES": true,
+              "android.permission.READ_MEDIA_VIDEO": true
+            }
+          }
+        },
+        "platform": "Android 13",
+        "sdk": 33
+      },
+      "ms": 4500
+    }
+  ],
+  "ui": [
+    {
+      "id": "beead64428ff436e8b4fdbe63f1f1427",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71Home",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 2296,
+      "cpuMs": 203
+    },
+    {
+      "id": "4fa975ca373e43f48e695c49d430811d",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 12,
+        "maxNodes": 150
+      },
+      "label": "Phone71BeforeTree",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "af61109c41b264060465c7cb670a82e5a24a81e8c60b02fad42e3ed1f170467f"
+      },
+      "ms": 4422,
+      "cpuMs": 312
+    },
+    {
+      "id": "5450bc096716439dbf58e5635df184eb",
+      "target": "sonyXperia5III",
+      "type": "screen_capture",
+      "params": {
+        "maxWidth": 640,
+        "jpegQuality": 70
+      },
+      "label": "Phone71Before",
+      "receipt": {
+        "bytes": 11416,
+        "format": "jpeg",
+        "height": 274,
+        "ok": true,
+        "width": 640,
+        "sha256": "353721c3c6b0d304444eccdcbbc7cea010aa6a35cd4cca3fbe0b13825a1429ee"
+      },
+      "ms": 4469,
+      "cpuMs": 234
+    },
+    {
+      "id": "ff471787839e48ecbce843ee36c3f1ba",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 355,
+        "y": 638
+      },
+      "label": "Phone71WeatherTap",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4453,
+      "cpuMs": 344
+    },
+    {
+      "id": "8ffd91e039d44d7da3dcc63af94495d0",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 12,
+        "maxNodes": 150
+      },
+      "label": "Phone71WeatherTree",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "28367ae430b897fb1e184acad5f0797b95cf72751fbfce016d324299a4bf9951"
+      },
+      "ms": 4656,
+      "cpuMs": 375
+    },
+    {
+      "id": "ae915900e6f84f0a8853cc07b3525cc2",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "input",
+        "viewId": "weather-query",
+        "text": "Hangzhou"
+      },
+      "label": "Phone71Input",
+      "receipt": {
+        "action": "input",
+        "ok": true
+      },
+      "ms": 4485,
+      "cpuMs": 391
+    },
+    {
+      "id": "24c2cd891b7f4d3288e786b9aecbccbc",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 12,
+        "maxNodes": 150
+      },
+      "label": "Phone71AfterTree",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2eec15546c0ef055a980ac989545d7746db3d50f52afb90fa4ca5d3fd9abcae7"
+      },
+      "ms": 4594,
+      "cpuMs": 344
+    },
+    {
+      "id": "b0399057d69a41eb8f1291b64863ba92",
+      "target": "sonyXperia5III",
+      "type": "screen_capture",
+      "params": {
+        "maxWidth": 640,
+        "jpegQuality": 70
+      },
+      "label": "Phone71After",
+      "receipt": {
+        "bytes": 10896,
+        "format": "jpeg",
+        "height": 274,
+        "ok": true,
+        "width": 640,
+        "sha256": "c8d93825f7146a66ff4f785d3fb524732bb7254762257d8df38ea3d4966a72bd"
+      },
+      "ms": 4531,
+      "cpuMs": 281
+    },
+    {
+      "id": "1404931072e8429494087e18f7cfd3ec",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "input",
+        "viewId": "weather-query",
+        "text": ""
+      },
+      "label": "Phone71Clear",
+      "receipt": {
+        "action": "input",
+        "ok": true
+      },
+      "ms": 4453,
+      "cpuMs": 312
+    },
+    {
+      "ok": true,
+      "readback": "Hangzhou",
+      "target": "sonyXperia5III"
+    },
+    {
+      "id": "df08f3a2a70b4803b4f84d150611346b",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71Restore",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 4625,
+      "cpuMs": 344
+    }
+  ],
+  "logs": [
+    {
+      "path": "runtime/PhoneOta71Transfer.log",
+      "sha256": "cf7fabfb383a24bbac51b1c436813e8ebfe683b7af97cb81044fa8e224f81756"
+    },
+    {
+      "path": "runtime/PhoneOta71Install.log",
+      "sha256": "e427386153a309e0915c2f6d5803b240a7a141ba6b6e4c3977877b20791880a7"
+    },
+    {
+      "path": "runtime/PhoneOta71Confirm.log",
+      "sha256": "c42465dbf9d92c5d4f789f50c1b2eadc3a3a8488c813b62e856b0fdc21403f28"
+    },
+    {
+      "path": "runtime/PhoneOta71Status.log",
+      "sha256": "286e8693e89531b44a0363ce9cb35a4bedae73672aef6f032a71edacb31a659b"
+    },
+    {
+      "path": "runtime/PhoneWeather71.log",
+      "sha256": "67d81f35d9a4a03784166a543d5a56089fc3bfc1635cc1c22c78abe7b766cab8"
+    }
+  ]
+}
