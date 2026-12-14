@@ -49,8 +49,9 @@ class ServiceCatalog:
         self.watchdog = watchdog
         self.voice = None
         if registry is None:
+            local = self.root / "config" / "serviceConfig.json"
             self.path = Path(path or os.environ.get("SYNLOVE_SERVICE_CONFIG") or
-                             model_config(self.root, "serviceConfig.json"))
+                             (local if local.is_file() else model_config(self.root, "serviceConfig.json")))
             self.data = json.loads(self.path.read_text(encoding="utf-8-sig"))
             if self.data.get("version") != 1:
                 raise ValueError("serviceConfig.version 必须是 1")
