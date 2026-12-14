@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "uncovered": 87,
-    "partial": 95,
+    "uncovered": 86,
+    "partial": 96,
     "failed": 4,
     "passed": 33,
     "skipped": 1
@@ -147,9 +147,11 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "`kernel/transport`：HTTP、TLS、证书固定、超时、大小限制、拒绝跳转、代理边界、流式传输。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "公共HTTP与TLS传输实测20261215.json"
+      ],
+      "note": "真实回环 HTTP/TLS 完成 10 项，覆盖代理、重定向、超时、大小限制、流式摘要和私有 CA 信任及主机名检查。证书指纹固定与部署链路待验。"
     },
     {
       "id": "B-02",
