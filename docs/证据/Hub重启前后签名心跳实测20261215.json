@@ -1,0 +1,55 @@
+{
+  "branch": "update-20261130",
+  "source": "eeb90d1",
+  "scope": "真实隔离 Hub 和 TerminalRuntime，经 HTTP 提交签名心跳并验证服务器回签。",
+  "fixtureCorrection": "首轮夹具启动标识格式错误，返回终端报文拒绝。改用有效启动标识后通过。",
+  "remaining": "生产 VPS 及在途业务任务的恢复仍待验。",
+  "runs": [
+    {
+      "exitCode": 1,
+      "rawLog": [
+        "{\"case\": \"catalog-health\", \"target\": \"hub\", \"input\": {\"url\": \"http://127.0.0.1:4104/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"uptimeSeconds\": 1, \"nodes\": 0, \"capabilities\": [], \"tasks\": {\"total\": 0}, \"bufferedResults\": 0, \"bufferedBytes\": 0, \"bufferedLimit\": 536870912, \"subscribers\": 0}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 41054208}",
+        "{\"case\": \"catalog-health\", \"target\": \"modelhub\", \"input\": {\"url\": \"http://127.0.0.1:4102/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"protocol\": 1, \"gpu\": {\"ok\": true, \"devices\": [{\"index\": 0, \"name\": \"NVIDIA GeForce RTX 4070 Laptop GPU\", \"usedMiB\": 741, \"freeMiB\": 7208, \"totalMiB\": 8188, \"utilizationPercent\": 0}]}, \"memory\": {\"ok\": true, \"physicalTotalMiB\": 15585.09, \"availableRamMiB\": 2283.12, \"commitUsedMiB\": 21533.05, \"commitLimitMiB\": 40289.09, \"commitFreeMiB\": 18756.05, \"commitPeakMiB\": 42862.85}, \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 188, \"cpuMs\": 31, \"rssBytes\": 41836544}",
+        "{\"case\": \"catalog-health\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:4103/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"terminal\", \"protocol\": 1, \"owner\": \"terminalService\"}}, \"ms\": 0, \"cpuMs\": 16, \"rssBytes\": 41836544}",
+        "{\"case\": \"catalog-health\", \"target\": \"console\", \"input\": {\"url\": \"http://127.0.0.1:4105/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"protocol\": 1}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 41836544}",
+        "{\"case\": \"relay-registration\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:4103/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 42252, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": true, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"\"}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 41836544}",
+        "{\"case\": \"heartbeat-before\", \"target\": \"hub\", \"input\": {\"device\": \"relayHealthProbe\", \"capability\": \"device.probe\"}, \"receipt\": {\"submitHttp\": 202, \"taskId\": \"tsk_9a1a4e9d4c37a3c380\", \"state\": \"failed\", \"attempts\": 1, \"generation\": 1, \"error\": \"node_error: 终端报文拒绝：ValueError\"}, \"ms\": 47, \"cpuMs\": 0, \"rssBytes\": 41910272}",
+        "{\"case\": \"cleanup\", \"target\": \"console\", \"stopped\": true, \"exitCode\": 1}",
+        "{\"case\": \"cleanup\", \"target\": \"modelhub\", \"stopped\": true, \"exitCode\": 1}",
+        "{\"case\": \"cleanup\", \"target\": \"hub\", \"stopped\": true, \"exitCode\": 1}",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\HubHeartbeatRecoveryAcceptance.py\", line 197, in <module>",
+        "    RemainingHealthAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\HubHeartbeatRecoveryAcceptance.py\", line 134, in run",
+        "    assert before[\"state\"]==\"done\" and before[\"heartbeatOk\"] is True",
+        "AssertionError"
+      ],
+      "terminalErrorLog": {
+        "at": 1797287874.0279436,
+        "taskId": "tsk_9a1a4e9d4c37a3c380",
+        "error": "ValueError",
+        "message": "终端启动标识无效"
+      }
+    },
+    {
+      "exitCode": 0,
+      "rawLog": [
+        "{\"case\": \"catalog-health\", \"target\": \"hub\", \"input\": {\"url\": \"http://127.0.0.1:5573/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"uptimeSeconds\": 1, \"nodes\": 0, \"capabilities\": [], \"tasks\": {\"total\": 0}, \"bufferedResults\": 0, \"bufferedBytes\": 0, \"bufferedLimit\": 536870912, \"subscribers\": 0}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 41103360}",
+        "{\"case\": \"catalog-health\", \"target\": \"modelhub\", \"input\": {\"url\": \"http://127.0.0.1:5571/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"protocol\": 1, \"gpu\": {\"ok\": true, \"devices\": [{\"index\": 0, \"name\": \"NVIDIA GeForce RTX 4070 Laptop GPU\", \"usedMiB\": 741, \"freeMiB\": 7208, \"totalMiB\": 8188, \"utilizationPercent\": 0}]}, \"memory\": {\"ok\": true, \"physicalTotalMiB\": 15585.09, \"availableRamMiB\": 2255.34, \"commitUsedMiB\": 21549.43, \"commitLimitMiB\": 40289.09, \"commitFreeMiB\": 18739.67, \"commitPeakMiB\": 42862.85}, \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 266, \"cpuMs\": 31, \"rssBytes\": 41914368}",
+        "{\"case\": \"catalog-health\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:5572/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"terminal\", \"protocol\": 1, \"owner\": \"terminalService\"}}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 41947136}",
+        "{\"case\": \"catalog-health\", \"target\": \"console\", \"input\": {\"url\": \"http://127.0.0.1:5574/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"protocol\": 1}}, \"ms\": 31, \"cpuMs\": 0, \"rssBytes\": 41914368}",
+        "{\"case\": \"relay-registration\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:5572/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 34484, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": true, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"\"}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 41918464}",
+        "{\"case\": \"heartbeat-before\", \"target\": \"hub\", \"input\": {\"device\": \"relayHealthProbe\", \"capability\": \"device.probe\"}, \"receipt\": {\"submitHttp\": 202, \"taskId\": \"tsk_6091561a4c47e4d5b4\", \"state\": \"done\", \"attempts\": 1, \"generation\": 1, \"heartbeatOk\": true, \"commands\": 0}, \"ms\": 93, \"cpuMs\": 0, \"rssBytes\": 42078208}",
+        "{\"case\": \"hub-exit\", \"target\": \"hub\", \"input\": {\"pid\": 37728}, \"receipt\": {\"stopped\": true}, \"ms\": 235, \"cpuMs\": 0, \"rssBytes\": 42094592}",
+        "{\"case\": \"hub-offline\", \"target\": \"terminal\", \"input\": {\"GET\": \"http://127.0.0.1:5572/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 34484, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": false, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"ConnectionResetError\"}, \"ms\": 31, \"cpuMs\": 0, \"rssBytes\": 42094592}",
+        "{\"case\": \"hub-reconnect\", \"target\": \"terminal\", \"input\": {\"GET\": \"http://127.0.0.1:5572/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 34484, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": true, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"\"}, \"ms\": 1078, \"cpuMs\": 16, \"rssBytes\": 42131456}",
+        "{\"case\": \"hub-registration-after-restart\", \"target\": \"hub\", \"input\": {\"GET\": \"http://127.0.0.1:5573/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"uptimeSeconds\": 1, \"nodes\": 1, \"capabilities\": [{\"name\": \"terminal.connection\", \"nodes\": 1, \"capacity\": 16, \"load\": 0, \"priority\": 10}], \"tasks\": {\"total\": 0}, \"bufferedResults\": 0, \"bufferedBytes\": 0, \"bufferedLimit\": 536870912, \"subscribers\": 0}}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 42102784}",
+        "{\"case\": \"heartbeat-after\", \"target\": \"hub\", \"input\": {\"device\": \"relayHealthProbe\", \"capability\": \"device.probe\"}, \"receipt\": {\"submitHttp\": 202, \"taskId\": \"tsk_2c6080c73c3a75d550\", \"state\": \"done\", \"attempts\": 1, \"generation\": 1, \"heartbeatOk\": true, \"commands\": 0}, \"ms\": 93, \"cpuMs\": 0, \"rssBytes\": 42115072}",
+        "{\"case\": \"cleanup\", \"target\": \"console\", \"stopped\": true, \"exitCode\": 1}",
+        "{\"case\": \"cleanup\", \"target\": \"modelhub\", \"stopped\": true, \"exitCode\": 1}",
+        "{\"case\": \"cleanup\", \"target\": \"hub\", \"stopped\": true, \"exitCode\": 1}",
+        "{\"passed\": true, \"portsReleased\": [\"core\", \"modelhub\", \"terminal\", \"hub\", \"console\"]}"
+      ]
+    }
+  ]
+}
