@@ -99,6 +99,242 @@
           "cpuMs": 47
         }
       ]
+    },
+    {
+      "source": "01ae318",
+      "log": "runtime/VideoModesAcceptanceBefore.log",
+      "sha256": "83acbb3b9d082a7cbf17de6f6b8931870acc4c8adb60c7d15f92211696275cf8",
+      "receipts": [
+        {
+          "scenario": "audio",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://filesamples.com/samples/audio/mp3/sample1.mp3",
+            "audioOnly": true
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"796e65d2a3e24bbcbe1facb3f1418491.mp3\", \"name\": \"sample1-sample1.mp3\"}]}"
+                }
+              ]
+            }
+          },
+          "derivedMedia": {
+            "bytes": 1954212,
+            "sha256": "847f2d4ed5e6fb20463416396c021e8387442690ebb1df99e7b7c7b3bff277db",
+            "ffprobe": {
+              "programs": [],
+              "stream_groups": [],
+              "streams": [
+                {
+                  "codec_name": "mp3",
+                  "codec_type": "audio"
+                }
+              ],
+              "format": {
+                "duration": "122.093560"
+              }
+            }
+          },
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 19656,
+          "cpuMs": 1188
+        },
+        {
+          "scenario": "clip",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "maxSeconds": 1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"6103b6db0dd74241ba0ee6c7a92ed9a7.mp4\", \"name\": \"flower-flower.mp4\"}]}"
+                }
+              ]
+            }
+          },
+          "derivedMedia": {
+            "bytes": 293898,
+            "sha256": "cfc1de4531ad3728a8f6cdc00bb7e4c121cc7dc5462e8a4f860f4f663c292a87",
+            "ffprobe": {
+              "programs": [],
+              "stream_groups": [],
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio"
+                }
+              ],
+              "format": {
+                "duration": "1.067733"
+              }
+            }
+          },
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 2828,
+          "cpuMs": 312
+        },
+        {
+          "scenario": "missing",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/acceptance-missing.mp4"
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ERROR: [generic] Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
+                }
+              ]
+            }
+          },
+          "derivedMedia": null,
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 922,
+          "cpuMs": 266
+        }
+      ]
+    },
+    {
+      "source": "01ae318",
+      "log": "runtime/VideoModesAcceptanceFinal.log",
+      "sha256": "07bcf57d1cb1541e5ee0d5458fa713ac007caf48ac99926e3b6f60a11fb7c202",
+      "receipts": [
+        {
+          "scenario": "audio",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "audioOnly": true
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"6b6b3ff86f164621acfd15f52a696937.mp3\", \"name\": \"flower-flower.mp3\"}]}"
+                }
+              ]
+            }
+          },
+          "derivedMedia": {
+            "bytes": 122833,
+            "sha256": "0c26e836f10e18bebb632d76370c36556d20f461d384a606feb0a7ef26c1aad4",
+            "ffprobe": {
+              "programs": [],
+              "stream_groups": [],
+              "streams": [
+                {
+                  "codec_name": "mp3",
+                  "codec_type": "audio"
+                }
+              ],
+              "format": {
+                "duration": "5.056000"
+              }
+            }
+          },
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 3640,
+          "cpuMs": 1078
+        },
+        {
+          "scenario": "clip",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "maxSeconds": 1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"08e00f039d0543da99b92e7bb372d0f6.mp4\", \"name\": \"flower-flower.mp4\"}]}"
+                }
+              ]
+            }
+          },
+          "derivedMedia": {
+            "bytes": 293898,
+            "sha256": "cfc1de4531ad3728a8f6cdc00bb7e4c121cc7dc5462e8a4f860f4f663c292a87",
+            "ffprobe": {
+              "programs": [],
+              "stream_groups": [],
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio"
+                }
+              ],
+              "format": {
+                "duration": "1.067733"
+              }
+            }
+          },
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 2157,
+          "cpuMs": 328
+        },
+        {
+          "scenario": "missing",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/acceptance-missing.mp4"
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ERROR: [generic] Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
+                }
+              ]
+            }
+          },
+          "derivedMedia": null,
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 922,
+          "cpuMs": 250
+        }
+      ]
     }
   ],
   "firstRun": "下载已成功，验收脚本以 structuredContent 读取结果导致未执行回读，改用实际 MCP 文本回执后复跑。"
