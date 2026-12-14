@@ -1,0 +1,228 @@
+{
+  "source": "d72ab9e",
+  "dependency": "windows-mcp 0.8.5",
+  "runs": [
+    {
+      "path": "runtime/WindowsMcpAcceptanceDiscovery.log",
+      "sha256": "5c4abcf4759d1eb72cfa48f367d4bf2ae38711f10e54f3a7715c940022b063ac",
+      "rows": [
+        {
+          "operation": "anonymous ping",
+          "target": "real Windows MCP",
+          "http": 401
+        },
+        {
+          "target": "isolated plugin and real Windows MCP",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "tools": [
+              "App",
+              "DisplayInventory",
+              "PowerShell",
+              "FileSystem",
+              "Snapshot",
+              "Screenshot",
+              "Click",
+              "Type",
+              "Scroll",
+              "Move",
+              "Shortcut",
+              "Wait",
+              "WaitFor",
+              "Scrape",
+              "MultiSelect",
+              "MultiEdit",
+              "Clipboard",
+              "Process",
+              "Notification",
+              "Registry"
+            ],
+            "count": 20
+          },
+          "pid": 43164,
+          "ms": 156,
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 5029888,
+          "cpuMs": 47
+        }
+      ]
+    },
+    {
+      "path": "runtime/WindowsMcpAcceptanceTasks.log",
+      "sha256": "c62c739168c18866b352dcafa0352df3f4baa5d9a87a3a931ba78acc20562675",
+      "rows": [
+        {
+          "operation": "anonymous ping",
+          "target": "real Windows MCP",
+          "http": 401
+        },
+        {
+          "target": "isolated plugin and real Windows MCP",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "tools": [
+              "App",
+              "DisplayInventory",
+              "PowerShell",
+              "FileSystem",
+              "Snapshot",
+              "Screenshot",
+              "Click",
+              "Type",
+              "Scroll",
+              "Move",
+              "Shortcut",
+              "Wait",
+              "WaitFor",
+              "Scrape",
+              "MultiSelect",
+              "MultiEdit",
+              "Clipboard",
+              "Process",
+              "Notification",
+              "Registry"
+            ],
+            "count": 20
+          },
+          "pid": 1968,
+          "ms": 156,
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 5025792,
+          "cpuMs": 62
+        },
+        {
+          "operation": "Snapshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Snapshot",
+                "arguments": {
+                  "use_vision": false,
+                  "use_ui_tree": false
+                }
+              }
+            }
+          },
+          "passed": false,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": false,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsMcpAcceptance-b0f83a17cb674dc4bfddf314a7b12aea\\Snapshot.json",
+          "rawSha256": "119a135de2236a80af44dadfd54ac2fb12e95a3e99e636b1d6fba88865d4cfa3",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 5025792,
+          "ms": 125
+        },
+        {
+          "operation": "App",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "App",
+                "arguments": {
+                  "mode": "switch",
+                  "name": "SynLove Acceptance 4f9fb401"
+                }
+              }
+            }
+          },
+          "passed": false,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": false,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsMcpAcceptance-b0f83a17cb674dc4bfddf314a7b12aea\\App.json",
+          "rawSha256": "d68d3fcda4420de2ccec481f047511c3cf16c05591569107d16f0c20b55636a9",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 5025792,
+          "ms": 891
+        },
+        {
+          "operation": "Screenshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Screenshot",
+                "arguments": {
+                  "use_annotation": false
+                }
+              }
+            }
+          },
+          "passed": false,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": false,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsMcpAcceptance-b0f83a17cb674dc4bfddf314a7b12aea\\Screenshot.json",
+          "rawSha256": "277646eb07204bb04d30bca1a8d916ea4c04d8d7f036f47ffe74e8195f8e73ce",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 5025792,
+          "ms": 94
+        }
+      ]
+    },
+    {
+      "path": "runtime/WindowsMcpInputDesktop.log",
+      "sha256": "001b8460b9e0f6ca4883c0c35a806cdab2d1a00187915e6a91ee36875c55cd3e",
+      "rows": []
+    }
+  ],
+  "inputDesktop": {
+    "accessible": false,
+    "win32Error": 5
+  },
+  "observations": [
+    "发现 20 个真实工具，匿名请求返回 401。",
+    "窗口枚举未读到测试窗口。切换工具返回成功文本，但系统前台窗口未改变。",
+    "截图返回 screen grab failed。输入在测试窗口前台校验未通过后停止。"
+  ],
+  "scope": "Windows 实际回环服务经插件 MCP。原始桌面回执和堆栈在本地隔离目录。需要可访问的输入桌面复测。"
+}

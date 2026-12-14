@@ -3,10 +3,11 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 205,
+    "uncovered": 201,
+    "failed": 3,
     "passed": 8,
     "skipped": 1,
-    "partial": 7
+    "partial": 8
   },
   "statusMeaning": {
     "passed": "本行描述的场景已取得对应证据",
@@ -297,9 +298,11 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "windows：窗口枚举、激活、截图/操作权限和不可用回执。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "failed",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json"
+      ],
+      "note": "工具发现与匿名拒绝通过；实际桌面窗口未枚举到、切换未聚焦、抓屏失败。输入桌面 Win32 错误 5，待在可访问桌面上复测。"
     },
     {
       "id": "D-05",
@@ -1507,9 +1510,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N9. windows",
       "item": "`windows_tools.tools` 工具目录、能力白名单和无权限返回",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json"
+      ],
+      "note": "经真实上游发现 20 个工具，匿名返回 401，能力策略待验。"
     },
     {
       "id": "N9-02",
@@ -1517,9 +1522,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N9. windows",
       "item": "`windows_call.call` 窗口枚举、激活、截图、输入和结果回执",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "failed",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json"
+      ],
+      "note": "工具发现与匿名拒绝通过；实际桌面窗口未枚举到、切换未聚焦、抓屏失败。输入桌面 Win32 错误 5，待在可访问桌面上复测。"
     },
     {
       "id": "N9-03",
@@ -1979,9 +1986,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q2 Plugins 全部插件",
       "item": "windows：真实查询窗口、聚焦窗口、读取桌面状态并验证权限拒绝。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "failed",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json"
+      ],
+      "note": "工具发现与匿名拒绝通过；实际桌面窗口未枚举到、切换未聚焦、抓屏失败。输入桌面 Win32 错误 5，待在可访问桌面上复测。"
     },
     {
       "id": "Q2-03",

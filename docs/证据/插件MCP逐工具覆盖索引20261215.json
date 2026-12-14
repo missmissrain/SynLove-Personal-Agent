@@ -5,9 +5,9 @@
   "businessEvidenceMeaning": "At least one qualifying business scenario; entirely covered tool is not inferred",
   "count": {
     "tools": 47,
-    "withBusinessEvidence": 30,
+    "withBusinessEvidence": 32,
     "authPassed": 47,
-    "uncoveredBusiness": 17
+    "uncoveredBusiness": 15
   },
   "tools": [
     {
@@ -375,16 +375,16 @@
       "tool": "windows_tools",
       "action": "tools",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_scenarios",
+      "businessEvidence": "Windows插件MCP桌面实测20261215.json"
     },
     {
       "plugin": "windows",
       "tool": "windows_call",
       "action": "call",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_scenarios",
+      "businessEvidence": "Windows插件MCP桌面实测20261215.json"
     }
   ]
 }
