@@ -1,0 +1,80 @@
+{
+  "source": "4a62ad4",
+  "target": "服务器隔离 Harness 和真实 Gemma 4 E4B IT Q4_K_M",
+  "intervention": "首轮成功后从模型管理 HTTP 软卸载 Gemma，再重启 Harness 并发起追问。",
+  "turns": [
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "Remember this code for the next message: BIRCH-472. Reply only YES.",
+        "mode": "text"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "reply": "YES"
+      },
+      "ms": 19485,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "voice-turn",
+      "input": {
+        "text": "What code did I ask you to remember? Reply with only that code.",
+        "mode": "text"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "reply": "BIRCH-472"
+      },
+      "ms": 22156,
+      "driverCpuMs": 0
+    }
+  ],
+  "lifecycle": [
+    {
+      "case": "unload-before-restart",
+      "receipt": {
+        "ok": true,
+        "loaded": false,
+        "busy": false,
+        "idleSeconds": 0.28,
+        "keepAliveSeconds": 600.0
+      }
+    },
+    {
+      "case": "gpu-unload",
+      "receipt": {
+        "ok": true,
+        "loaded": false,
+        "busy": false,
+        "idleSeconds": 0.3,
+        "keepAliveSeconds": 600.0
+      }
+    }
+  ],
+  "resources": {
+    "promptTokens": 4485,
+    "generatedTokens": 7,
+    "nativePromptMs": 12926.57,
+    "nativeGenerateMs": 745.61,
+    "afterUnloadGpuUsedMiB": 427
+  },
+  "stack": {
+    "healthySamples": 4,
+    "observationSeconds": 37.55,
+    "portsReleased": true
+  },
+  "scope": "模型卸载后，真实推理验证历史恢复。保持驻留时资源准入等待仍属失败场景。",
+  "logs": [
+    {
+      "path": "runtime/HarnessGemmaWithUnload20261215.log",
+      "sha256": "a83672d6a9cc3390d8ccf4ea87b0b354979c09747cab64f25405a296842103fc"
+    },
+    {
+      "path": "runtime/HarnessGemmaWithUnloadResources20261215.log",
+      "sha256": "2ebb2f9ef0f6b7ab3c4e17cbb88031f3cfd940b3f079f329528d7fdc57f39752"
+    }
+  ]
+}
