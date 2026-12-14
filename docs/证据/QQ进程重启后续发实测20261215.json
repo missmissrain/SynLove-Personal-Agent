@@ -1,0 +1,143 @@
+{
+  "source": "c6472fd",
+  "target": "正式 Channels Node 和 Facts HTTP，隔离本机 QQ 平台模拟端",
+  "scope": "首次 HTTP 503 后在退避期间停止旧连接器并启动新进程。正式队列保留原任务和下一重试时间。",
+  "resourceScope": "验收宿主进程 CPU 与 RSS，记录了连接器新旧 PID 及旧进程退出码。",
+  "log": "runtime/QqRetryRestartAcceptance20261215.log",
+  "sha256": "c1d85243e85ff7b6e168981eaf541c615e38631003b546c9f4d025db82379ef2",
+  "rows": [
+    {
+      "input": {
+        "reply": {
+          "text": "隔离重试验收",
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "dedupeKey": "acceptance-retry-503"
+        }
+      },
+      "receipt": {
+        "id": "6db06ed4658f4b0083d77c26bdedec63",
+        "ok": true,
+        "value": {
+          "id": "9637185c-b62e-4022-a92b-6d36b0b3d35c"
+        }
+      },
+      "ms": 234
+    },
+    {
+      "id": "9637185c-b62e-4022-a92b-6d36b0b3d35c",
+      "receipt": {
+        "outbox": {
+          "id": "9637185c-b62e-4022-a92b-6d36b0b3d35c",
+          "text": "隔离重试验收",
+          "msg_id": null,
+          "attempt": 0,
+          "next_at": 0,
+          "status": "pending",
+          "error": null,
+          "created_at": 1797272985036,
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "sent_parts": []
+        },
+        "delivery": {
+          "status": "pending"
+        }
+      },
+      "ms": 234,
+      "cpuSeconds": 0.359375,
+      "rssBytes": 34648064
+    },
+    {
+      "id": "9637185c-b62e-4022-a92b-6d36b0b3d35c",
+      "receipt": {
+        "outbox": {
+          "id": "9637185c-b62e-4022-a92b-6d36b0b3d35c",
+          "text": "隔离重试验收",
+          "msg_id": null,
+          "attempt": 1,
+          "next_at": 1797272995065,
+          "status": "pending",
+          "error": "HTTP 503",
+          "created_at": 1797272985036,
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "sent_parts": []
+        },
+        "delivery": {
+          "status": "pending",
+          "error": "HTTP 503"
+        }
+      },
+      "ms": 328,
+      "cpuSeconds": 0.40625,
+      "rssBytes": 34500608
+    },
+    {
+      "case": "connector-restart",
+      "oldPid": 38828,
+      "oldExitCode": 1,
+      "newPid": 11804,
+      "receipt": {
+        "outbox": {
+          "id": "9637185c-b62e-4022-a92b-6d36b0b3d35c",
+          "text": "隔离重试验收",
+          "msg_id": null,
+          "attempt": 1,
+          "next_at": 1797272995065,
+          "status": "pending",
+          "error": "HTTP 503",
+          "created_at": 1797272985036,
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "sent_parts": []
+        },
+        "delivery": {
+          "status": "pending",
+          "error": "HTTP 503"
+        }
+      },
+      "ms": 594
+    },
+    {
+      "id": "9637185c-b62e-4022-a92b-6d36b0b3d35c",
+      "receipt": {
+        "outbox": null,
+        "delivery": {
+          "status": "sent"
+        }
+      },
+      "ms": 10906,
+      "cpuSeconds": 0.8125,
+      "rssBytes": 34578432
+    },
+    {
+      "target": "QQ loopback HTTP",
+      "platformStatuses": [
+        503,
+        200
+      ],
+      "sends": [
+        {
+          "path": "/v2/users/fixture-user/messages",
+          "body": {
+            "content": "隔离重试验收",
+            "msg_type": 0
+          }
+        },
+        {
+          "path": "/v2/users/fixture-user/messages",
+          "body": {
+            "content": "隔离重试验收",
+            "msg_type": 0
+          }
+        }
+      ],
+      "ms": 10906
+    }
+  ]
+}
