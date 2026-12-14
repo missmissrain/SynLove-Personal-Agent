@@ -1,0 +1,1575 @@
+{
+  "baseline": "756c6b3",
+  "target": "隔离 Facts HTTP 进程",
+  "result": "8 个并发子节写入完整合并，独立进程重启后恢复状态。修复前在场事实落盘失败仍返回 200，修复后在场与监听写入失败返回 503，存储恢复后更新可读。设备采集输入使用隔离预制观测。",
+  "auxiliaryTests": 31,
+  "logs": [
+    {
+      "path": "runtime/FactsRestartCurrent20261215.log",
+      "sha256": "4efe05dc86340f5adfdfd3236046eb400c56bd8c9777db349f715298798fb937",
+      "rows": [
+        {
+          "case": "write-presence",
+          "target": "isolated Facts HTTP",
+          "pid": 7744,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "value": {
+                "deviceId": "acceptance"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283150.0320058,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 29663232
+        },
+        {
+          "case": "write-listening",
+          "target": "isolated Facts HTTP",
+          "pid": 7744,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/listening",
+            "body": {
+              "value": {
+                "target": "acceptance",
+                "state": "listening"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "target": "acceptance",
+              "state": "listening",
+              "updatedAt": 1797283150.047478,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 29667328
+        },
+        {
+          "case": "device-before-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 7744,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283149.7211452,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283149.7211452,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 16,
+          "rssBytes": 29761536
+        },
+        {
+          "case": "process-exit",
+          "pid": 7744,
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "presence-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19932,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283150.0320058,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 29425664
+        },
+        {
+          "case": "listening-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19932,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/listening",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "target": "acceptance",
+              "state": "listening",
+              "updatedAt": 1797283150.047478,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 29425664
+        },
+        {
+          "case": "fresh-snapshot-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19932,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283149.7211452,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283149.7211452,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 29552640
+        },
+        {
+          "case": "snapshot-expired",
+          "target": "isolated Facts HTTP",
+          "pid": 19932,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 503,
+          "receipt": {
+            "ok": false,
+            "error": "终端状态查询失败"
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 29618176
+        },
+        {
+          "case": "process-exit",
+          "pid": 19932,
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "fresh-observation-recovery",
+          "target": "isolated Facts HTTP",
+          "pid": 38756,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283165.6353655,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283165.6353655,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 29650944
+        },
+        {
+          "case": "process-exit",
+          "pid": 38756,
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "path": "runtime/FactsDiskBefore20261215.log",
+      "sha256": "16eb66b8b37ab7f4dbe0254e06d8b88f7cf589884c77da4ba905d26e3fe774a7",
+      "rows": [
+        {
+          "case": "write-presence",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "value": {
+                "deviceId": "acceptance"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.2766016,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 29888512
+        },
+        {
+          "case": "write-listening",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/listening",
+            "body": {
+              "value": {
+                "target": "acceptance",
+                "state": "listening"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "target": "acceptance",
+              "state": "listening",
+              "updatedAt": 1797283214.2935593,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 29888512
+        },
+        {
+          "case": "device-before-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283213.9537435,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283213.9537435,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 30023680
+        },
+        {
+          "case": "section-0",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "0": 0
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.3161306,
+              "source": "api",
+              "activity": {
+                "0": 0
+              }
+            }
+          },
+          "passed": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 30187520
+        },
+        {
+          "case": "section-1",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "1": 1
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.3204124,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1
+              }
+            }
+          },
+          "passed": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 30183424
+        },
+        {
+          "case": "section-2",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "2": 2
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.3204124,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2
+              }
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 30183424
+        },
+        {
+          "case": "section-3",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "3": 3
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.3320582,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2,
+                "3": 3
+              }
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 30179328
+        },
+        {
+          "case": "section-5",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "5": 5
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.3400385,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2,
+                "3": 3,
+                "5": 5
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 30175232
+        },
+        {
+          "case": "section-4",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "4": 4
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.3490744,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2,
+                "3": 3,
+                "5": 5,
+                "4": 4
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 30154752
+        },
+        {
+          "case": "section-7",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "7": 7
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.3550725,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2,
+                "3": 3,
+                "5": 5,
+                "4": 4,
+                "7": 7
+              }
+            }
+          },
+          "passed": true,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 30121984
+        },
+        {
+          "case": "section-6",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "6": 6
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.360193,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2,
+                "3": 3,
+                "5": 5,
+                "4": 4,
+                "7": 7,
+                "6": 6
+              }
+            }
+          },
+          "passed": true,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 30089216
+        },
+        {
+          "case": "concurrent-sections",
+          "target": "isolated Facts HTTP",
+          "pid": 48000,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.360193,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2,
+                "3": 3,
+                "5": 5,
+                "4": 4,
+                "7": 7,
+                "6": 6
+              }
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 30089216
+        },
+        {
+          "case": "process-exit",
+          "pid": 48000,
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "presence-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19656,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283214.360193,
+              "source": "api",
+              "activity": {
+                "0": 0,
+                "1": 1,
+                "2": 2,
+                "3": 3,
+                "5": 5,
+                "4": 4,
+                "7": 7,
+                "6": 6
+              }
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 29626368
+        },
+        {
+          "case": "listening-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19656,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/listening",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "target": "acceptance",
+              "state": "listening",
+              "updatedAt": 1797283214.2935593,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 29626368
+        },
+        {
+          "case": "fresh-snapshot-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19656,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283213.9537435,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283213.9537435,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 29794304
+        },
+        {
+          "case": "snapshot-expired",
+          "target": "isolated Facts HTTP",
+          "pid": 19656,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 503,
+          "receipt": {
+            "ok": false,
+            "error": "终端状态查询失败"
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 29745152
+        },
+        {
+          "case": "process-exit",
+          "pid": 19656,
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "fresh-observation-recovery",
+          "target": "isolated Facts HTTP",
+          "pid": 42548,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283229.8997242,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283229.8997242,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 29810688
+        },
+        {
+          "case": "presence-disk-failure",
+          "target": "isolated Facts HTTP",
+          "pid": 42548,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "value": {
+                "deviceId": "rejected"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "rejected",
+              "updatedAt": 1797283230.225551,
+              "source": "api"
+            }
+          },
+          "passed": false,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 29822976
+        }
+      ]
+    },
+    {
+      "path": "runtime/FactsDiskAfter20261215.log",
+      "sha256": "84affd44fa6de80ba8acc2ac8ea0ce893d17c56b833b68501d644e81a96d4395",
+      "rows": [
+        {
+          "case": "write-presence",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "value": {
+                "deviceId": "acceptance"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283262.997705,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 29827072
+        },
+        {
+          "case": "write-listening",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/listening",
+            "body": {
+              "value": {
+                "target": "acceptance",
+                "state": "listening"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "target": "acceptance",
+              "state": "listening",
+              "updatedAt": 1797283263.0023456,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 0,
+          "cpuMs": 16,
+          "rssBytes": 29831168
+        },
+        {
+          "case": "device-before-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283262.7011461,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283262.7011461,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 29954048
+        },
+        {
+          "case": "section-1",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "1": 1
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0427651,
+              "source": "api",
+              "activity": {
+                "1": 1
+              }
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 16,
+          "rssBytes": 30117888
+        },
+        {
+          "case": "section-0",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "0": 0
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0511587,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0
+              }
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 31,
+          "rssBytes": 30113792
+        },
+        {
+          "case": "section-2",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "2": 2
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0582988,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 31,
+          "rssBytes": 30113792
+        },
+        {
+          "case": "section-3",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "3": 3
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0617414,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2,
+                "3": 3
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 31,
+          "rssBytes": 30105600
+        },
+        {
+          "case": "section-4",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "4": 4
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0727866,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2,
+                "3": 3,
+                "4": 4
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 30097408
+        },
+        {
+          "case": "section-6",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "6": 6
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0819821,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2,
+                "3": 3,
+                "4": 4,
+                "6": 6
+              }
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 16,
+          "rssBytes": 30085120
+        },
+        {
+          "case": "section-5",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "5": 5
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0886393,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2,
+                "3": 3,
+                "4": 4,
+                "6": 6,
+                "5": 5
+              }
+            }
+          },
+          "passed": true,
+          "ms": 47,
+          "cpuMs": 16,
+          "rssBytes": 30052352
+        },
+        {
+          "case": "section-7",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "section": "activity",
+              "values": {
+                "7": 7
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0957098,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2,
+                "3": 3,
+                "4": 4,
+                "6": 6,
+                "5": 5,
+                "7": 7
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 30019584
+        },
+        {
+          "case": "concurrent-sections",
+          "target": "isolated Facts HTTP",
+          "pid": 10840,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0957098,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2,
+                "3": 3,
+                "4": 4,
+                "6": 6,
+                "5": 5,
+                "7": 7
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 30019584
+        },
+        {
+          "case": "process-exit",
+          "pid": 10840,
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "presence-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19024,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "acceptance",
+              "updatedAt": 1797283263.0957098,
+              "source": "api",
+              "activity": {
+                "1": 1,
+                "0": 0,
+                "2": 2,
+                "3": 3,
+                "4": 4,
+                "6": 6,
+                "5": 5,
+                "7": 7
+              }
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 29671424
+        },
+        {
+          "case": "listening-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19024,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/listening",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "target": "acceptance",
+              "state": "listening",
+              "updatedAt": 1797283263.0023456,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 29671424
+        },
+        {
+          "case": "fresh-snapshot-after-restart",
+          "target": "isolated Facts HTTP",
+          "pid": 19024,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283262.7011461,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283262.7011461,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 29822976
+        },
+        {
+          "case": "snapshot-expired",
+          "target": "isolated Facts HTTP",
+          "pid": 19024,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 503,
+          "receipt": {
+            "ok": false,
+            "error": "终端状态查询失败"
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 29876224
+        },
+        {
+          "case": "process-exit",
+          "pid": 19024,
+          "exitCode": 0,
+          "passed": true
+        },
+        {
+          "case": "fresh-observation-recovery",
+          "target": "isolated Facts HTTP",
+          "pid": 35496,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/devices",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "checkedAt": 1797283278.6395175,
+              "devices": [
+                {
+                  "id": "acceptance",
+                  "enabled": true,
+                  "identityReady": true,
+                  "adapterSupported": true,
+                  "lastSeen": 1797283278.6385093,
+                  "leaseUntil": null,
+                  "online": true,
+                  "status": "online",
+                  "leaseActive": null
+                }
+              ]
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 16,
+          "rssBytes": 29880320
+        },
+        {
+          "case": "presence-disk-failure",
+          "target": "isolated Facts HTTP",
+          "pid": 35496,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "value": {
+                "deviceId": "rejected"
+              }
+            }
+          },
+          "http": 503,
+          "receipt": {
+            "ok": false,
+            "error": "事实写入失败"
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 16,
+          "rssBytes": 29937664
+        },
+        {
+          "case": "presence-disk-recovery",
+          "target": "isolated Facts HTTP",
+          "pid": 35496,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/presence",
+            "body": {
+              "value": {
+                "deviceId": "recovered"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "recovered",
+              "updatedAt": 1797283278.987049,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 29937664
+        },
+        {
+          "case": "presence-after-recovery",
+          "target": "isolated Facts HTTP",
+          "pid": 35496,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "recovered",
+              "updatedAt": 1797283278.987049,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 29937664
+        },
+        {
+          "case": "listening-disk-failure",
+          "target": "isolated Facts HTTP",
+          "pid": 35496,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/listening",
+            "body": {
+              "value": {
+                "deviceId": "rejected"
+              }
+            }
+          },
+          "http": 503,
+          "receipt": {
+            "ok": false,
+            "error": "事实写入失败"
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 29937664
+        },
+        {
+          "case": "listening-disk-recovery",
+          "target": "isolated Facts HTTP",
+          "pid": 35496,
+          "input": {
+            "method": "POST",
+            "path": "/v1/facts/listening",
+            "body": {
+              "value": {
+                "deviceId": "recovered"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "recovered",
+              "updatedAt": 1797283279.0410137,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 30003200
+        },
+        {
+          "case": "listening-after-recovery",
+          "target": "isolated Facts HTTP",
+          "pid": 35496,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/listening",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "deviceId": "recovered",
+              "updatedAt": 1797283279.0410137,
+              "source": "api"
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 30003200
+        },
+        {
+          "case": "process-exit",
+          "pid": 35496,
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

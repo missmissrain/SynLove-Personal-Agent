@@ -7,6 +7,7 @@ import json
 import threading
 import time
 from pathlib import Path
+from kernel.storage.AtomicJson import AtomicJson
 
 
 class PresenceFact:
@@ -60,14 +61,9 @@ class PresenceFact:
             return dict(data)
 
     def _write(self, value):
-        """value为要落盘的对象；临时文件 + 原子替换，失败静默不抛。"""
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            temp = self.path.with_suffix(".tmp")
-            temp.write_text(json.dumps(value, ensure_ascii=False, indent=2), "utf-8")
-            temp.replace(self.path)
-        except OSError:
-            pass
+        """value 为要落盘的对象；原子替换并向调用方报告写入失败。"""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        AtomicJson.write(self.path, value)
 
 
 _INSTANCES = {}

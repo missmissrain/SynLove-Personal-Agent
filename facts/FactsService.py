@@ -185,20 +185,8 @@ class FactsService:
                 if parsed.path == "/v1/facts/observations/score":
                     return self._observation("score", body)
                 source = str(body.get("source") or "api")[:40]
-                if parsed.path == "/v1/facts/presence":
-                    if isinstance(body.get("section"), str) and isinstance(body.get("values"), dict):
-                        value = service.presence.update_section(body["section"], body["values"],
-                                                                source=source)
-                    elif isinstance(body.get("value"), dict):
-                        value = service.presence.replace(body["value"], source=source)
-                    else:
-                        return self._reply(400, {"ok": False, "error": "缺少 value"})
-                    return self._reply(200, {"ok": True, "value": value})
-                if parsed.path == "/v1/facts/listening":
-                    if not isinstance(body.get("value"), dict):
-                        return self._reply(400, {"ok": False, "error": "缺少 value"})
-                    value = service.listening.replace(body["value"], source=source)
-                    return self._reply(200, {"ok": True, "value": value})
+                if parsed.path in ("/v1/facts/presence", "/v1/facts/listening"):
+                    return self._write_fact(parsed.path, body, source)
                 if parsed.path == "/v1/facts/services/check":
                     watchdog = getattr(service, "watchdog", None)
                     if watchdog is None:
@@ -209,6 +197,22 @@ class FactsService:
                 if parsed.path == "/v1/facts/channels/qq/events":
                     return self._channel_operation("events", body, "qq")
                 return self._reply(404, {"ok": False, "error": "未找到该事实"})
+
+            def _write_fact(self, path, body, source):
+                """path 为事实路由，body 和 source 为写入内容与来源；持久化后返回回执。"""
+                presence = path == "/v1/facts/presence"
+                store = service.presence if presence else service.listening
+                try:
+                    if presence and isinstance(body.get("section"), str) and isinstance(body.get("values"), dict):
+                        value = store.update_section(body["section"], body["values"], source=source)
+                    elif isinstance(body.get("value"), dict):
+                        value = store.replace(body["value"], source=source)
+                    else:
+                        return self._reply(400, {"ok": False, "error": "缺少 value"})
+                except OSError as error:
+                    LOG.error("事实写入失败 path=%s error=%s", path, type(error).__name__)
+                    return self._reply(503, {"ok": False, "error": "事实写入失败"})
+                return self._reply(200, {"ok": True, "value": value})
 
             def _desktop_opening(self, body):
                 """body 为固定开屏动作与会话；只接受本机服务调用并返回 Facts 决策。"""
