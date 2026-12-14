@@ -1,0 +1,390 @@
+{
+  "branch": "update-20261130",
+  "source": "2c8d63012deac9a55205d23ef6803cf719fdd738",
+  "authEvidence": "插件MCP鉴权实测20261215.json",
+  "businessEvidenceMeaning": "At least one qualifying business scenario; entirely covered tool is not inferred",
+  "count": {
+    "tools": 47,
+    "withBusinessEvidence": 29,
+    "authPassed": 47,
+    "uncoveredBusiness": 18
+  },
+  "tools": [
+    {
+      "plugin": "coding",
+      "tool": "server_codex",
+      "action": "codex",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "coding",
+      "tool": "server_opencode",
+      "action": "opencode",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "coding",
+      "tool": "coding_dispatch",
+      "action": "dispatch",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "crawler",
+      "tool": "crawler_fetch",
+      "action": "raw",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "抓取MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "crawler",
+      "tool": "crawler_text",
+      "action": "fetch",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "抓取MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "crawler",
+      "tool": "crawler_feed",
+      "action": "feed",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "抓取MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "crawler",
+      "tool": "crawler_render",
+      "action": "render",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "抓取MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "notebook_call",
+      "action": "notebook_call",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "self_memory_recent",
+      "action": "self_memory_recent",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "self_memory_search",
+      "action": "self_memory_search",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_append",
+      "action": "memory_append",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_days",
+      "action": "memory_days",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_read",
+      "action": "memory_read",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_read_window",
+      "action": "memory_read_window",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_search",
+      "action": "memory_search",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_update_entry",
+      "action": "memory_update_entry",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_update_summary",
+      "action": "memory_update_summary",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "memory_update_attachment",
+      "action": "memory_update_attachment",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_snapshot",
+      "action": "graph_snapshot",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_ensure_center",
+      "action": "graph_ensure_center",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_person",
+      "action": "graph_upsert_person",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_mark_inference_researched",
+      "action": "graph_mark_inference_researched",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_edge",
+      "action": "graph_upsert_edge",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_watermark",
+      "action": "graph_watermark",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "记事簿兼容修复与回归20261215.json"
+    },
+    {
+      "plugin": "music",
+      "tool": "music_search",
+      "action": "search",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "music_play",
+      "action": "play",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "music_control",
+      "action": "control",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "music_status",
+      "action": "status",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_search",
+      "action": "kugou_search",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_fetch",
+      "action": "kugou_fetch",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_control",
+      "action": "kugou_control",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_status",
+      "action": "kugou_status",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_playlists",
+      "action": "kugou_playlists",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_playlist_tracks",
+      "action": "kugou_playlist_tracks",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_play_playlist",
+      "action": "kugou_play_playlist",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "music",
+      "tool": "kugou_login",
+      "action": "kugou_login",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "news",
+      "tool": "news_schedule",
+      "action": "schedule",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "新闻计划与天气MCP实测20261215.json"
+    },
+    {
+      "plugin": "news",
+      "tool": "news_run",
+      "action": "run",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "新闻摘要MCP实测20261215.json"
+    },
+    {
+      "plugin": "reminders",
+      "tool": "remind_add",
+      "action": "add",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "提醒MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "reminders",
+      "tool": "remind_list",
+      "action": "list",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "提醒MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "reminders",
+      "tool": "remind_delete",
+      "action": "delete",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "提醒MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "video",
+      "tool": "video_digest",
+      "action": "digest",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "视频摘要MCP实测20261215.json"
+    },
+    {
+      "plugin": "video",
+      "tool": "video_download",
+      "action": "download",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "weather",
+      "tool": "weather_forecast",
+      "action": "forecast",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "新闻计划与天气MCP实测20261215.json"
+    },
+    {
+      "plugin": "weather",
+      "tool": "weather_search",
+      "action": "search",
+      "auth": "pass",
+      "business": "observed_scenarios",
+      "businessEvidence": "新闻计划与天气MCP实测20261215.json"
+    },
+    {
+      "plugin": "windows",
+      "tool": "windows_tools",
+      "action": "tools",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    },
+    {
+      "plugin": "windows",
+      "tool": "windows_call",
+      "action": "call",
+      "auth": "pass",
+      "business": "uncovered",
+      "businessEvidence": null
+    }
+  ]
+}
