@@ -1,0 +1,331 @@
+{
+  "source": "e1d8d37",
+  "target": "本机隔离 Core 和 Node 控制台 HTTP 进程",
+  "setupFailure": {
+    "http": 401,
+    "detail": "首轮夹具遗漏控制台启动所需的 Core 凭据环境变量名。补齐 SYNLOVE_CORE_API_KEY_ENV 后复测。"
+  },
+  "scope": "控制台经 Core 更新主/子角色档位。Core 重启后读回。真实 Harness 模型调用、任务状态变更与非空会话查询待验。",
+  "requests": [
+    {
+      "case": "startup",
+      "service": "core",
+      "pid": 33840,
+      "ms": 547
+    },
+    {
+      "case": "startup",
+      "service": "console",
+      "pid": 35596,
+      "ms": 516
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/reasoning",
+      "input": null,
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "controls": [
+          {
+            "key": "reasoning.presenter",
+            "label": "主 Agent 思考强度",
+            "kind": "select",
+            "value": "low",
+            "options": [
+              {
+                "value": "low",
+                "label": "低 · low"
+              },
+              {
+                "value": "medium",
+                "label": "中 · medium"
+              },
+              {
+                "value": "high",
+                "label": "高 · high"
+              },
+              {
+                "value": "xhigh",
+                "label": "很高 · xhigh"
+              },
+              {
+                "value": "max",
+                "label": "最高 · max"
+              }
+            ],
+            "help": "下一次模型调用生效；不影响正在生成的回复。模型不支持所选档位时使用该模型的默认设置。"
+          },
+          {
+            "key": "reasoning.worker",
+            "label": "子 Agent 思考强度",
+            "kind": "select",
+            "value": "low",
+            "options": [
+              {
+                "value": "low",
+                "label": "低 · low"
+              },
+              {
+                "value": "medium",
+                "label": "中 · medium"
+              },
+              {
+                "value": "high",
+                "label": "高 · high"
+              },
+              {
+                "value": "xhigh",
+                "label": "很高 · xhigh"
+              },
+              {
+                "value": "max",
+                "label": "最高 · max"
+              }
+            ],
+            "help": "下一次模型调用生效；不影响正在生成的回复。模型不支持所选档位时使用该模型的默认设置。"
+          }
+        ]
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/reasoning",
+      "input": null,
+      "headers": null,
+      "http": 401,
+      "receipt": {
+        "error": "unauthorized"
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/reasoning",
+      "input": null,
+      "headers": {
+        "Origin": "https://example.invalid"
+      },
+      "http": 403,
+      "receipt": {
+        "error": "cross-origin requests denied"
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/toggles",
+      "input": {
+        "key": "reasoning.presenter",
+        "value": "high"
+      },
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": "high",
+        "note": "已保存，下一次模型调用生效"
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/toggles",
+      "input": {
+        "key": "reasoning.worker",
+        "value": "medium"
+      },
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": "medium",
+        "note": "已保存，下一次模型调用生效"
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/core/reasoning",
+      "input": {
+        "role": "presenter",
+        "value": "invalid"
+      },
+      "headers": null,
+      "http": 400,
+      "receipt": {
+        "error": "invalid request"
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/tasks?operation=active_count",
+      "input": null,
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": 0
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/tasks?operation=invalid",
+      "input": null,
+      "headers": null,
+      "http": 400,
+      "receipt": {
+        "error": "invalid request"
+      },
+      "ms": 15,
+      "driverCpuMs": 16
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/session-transcript?since=1&until=2",
+      "input": null,
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": null
+      },
+      "ms": 32,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/session-transcript?since=2&until=1",
+      "input": null,
+      "headers": null,
+      "http": 400,
+      "receipt": {
+        "error": "invalid request"
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/shutdown",
+      "input": {},
+      "headers": null,
+      "http": 202,
+      "receipt": {
+        "ok": true
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/v1/core/reasoning",
+      "input": null,
+      "headers": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "controls": [
+          {
+            "key": "reasoning.presenter",
+            "label": "主 Agent 思考强度",
+            "kind": "select",
+            "value": "high",
+            "options": [
+              {
+                "value": "low",
+                "label": "低 · low"
+              },
+              {
+                "value": "medium",
+                "label": "中 · medium"
+              },
+              {
+                "value": "high",
+                "label": "高 · high"
+              },
+              {
+                "value": "xhigh",
+                "label": "很高 · xhigh"
+              },
+              {
+                "value": "max",
+                "label": "最高 · max"
+              }
+            ],
+            "help": "下一次模型调用生效；不影响正在生成的回复。模型不支持所选档位时使用该模型的默认设置。"
+          },
+          {
+            "key": "reasoning.worker",
+            "label": "子 Agent 思考强度",
+            "kind": "select",
+            "value": "medium",
+            "options": [
+              {
+                "value": "low",
+                "label": "低 · low"
+              },
+              {
+                "value": "medium",
+                "label": "中 · medium"
+              },
+              {
+                "value": "high",
+                "label": "高 · high"
+              },
+              {
+                "value": "xhigh",
+                "label": "很高 · xhigh"
+              },
+              {
+                "value": "max",
+                "label": "最高 · max"
+              }
+            ],
+            "help": "下一次模型调用生效；不影响正在生成的回复。模型不支持所选档位时使用该模型的默认设置。"
+          }
+        ]
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    }
+  ],
+  "resourceScope": "服务 PID、驱动进程 CPU 与请求耗时",
+  "logs": [
+    {
+      "path": "runtime/CoreHttpRetry20261215.log",
+      "sha256": "fa7cbfd9425575fe151a6b130b301c6fd9b83f337d3cab77da9246a4c9ec1ee6"
+    },
+    {
+      "path": "runtime/CoreHttp20261215.log",
+      "sha256": "da7ecec7497f5a2a966dbc8e5b15dc4a1bb6c5b073c47a2236f910ee0f68a466"
+    },
+    {
+      "path": "runtime/CoreHttp-494c04538885468a8681c5146c2b7235/runtime/kernel-logs/console.log",
+      "sha256": "a70336f977df1d1629f4dc0ed87867305302e9ccf6c98bc8b7219f34174bec1a"
+    },
+    {
+      "path": "runtime/CoreHttp-494c04538885468a8681c5146c2b7235/runtime/kernel-logs/core.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "runtime/CoreHttp-ade2d9b3ce9e44f4934262a4e146df90/runtime/kernel-logs/console.log",
+      "sha256": "f1d618344fa90ab414ef64624e5d78343fc2d9a79338d54d0569c427793ed056"
+    },
+    {
+      "path": "runtime/CoreHttp-ade2d9b3ce9e44f4934262a4e146df90/runtime/kernel-logs/core.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

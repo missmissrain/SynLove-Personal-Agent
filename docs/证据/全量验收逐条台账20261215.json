@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 173,
+    "uncovered": 171,
+    "partial": 37,
     "failed": 4,
-    "partial": 35,
     "passed": 8,
     "skipped": 1
   },
@@ -219,9 +219,11 @@
       "section": "C. Core 服务",
       "subsection": "",
       "item": "主人格/子人格、提示词版本、思考强度、轮次和任务状态。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Core控制台思考档位鉴权与重启实测20261215.json"
+      ],
+      "note": " 控制台 HTTP 实际更新主/子角色的思考档位，Core 重启后分别读回 high 和 medium。模型侧生效待验。"
     },
     {
       "id": "C-03",
@@ -239,9 +241,11 @@
       "section": "C. Core 服务",
       "subsection": "",
       "item": "通用任务：创建、进度、暂停、恢复、取消、重启后未知态和幂等。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Core控制台思考档位鉴权与重启实测20261215.json"
+      ],
+      "note": " Core 任务查询已实测空库计数与非法操作拒绝。任务执行和状态变更仍待验。"
     },
     {
       "id": "C-05",
@@ -767,9 +771,10 @@
       "item": "Console 静态资源路径、越界访问、管理动作、窗口看护、托盘和退出。",
       "status": "partial",
       "evidence": [
-        "控制台与真实Core目录启动实测20261215.json"
+        "控制台与真实Core目录启动实测20261215.json",
+        "Core控制台思考档位鉴权与重启实测20261215.json"
       ],
-      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。"
+      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。 控制台经鉴权 Core 实际保存主子角色思考档位，Core 重启后回读成功。"
     },
     {
       "id": "J-03",
