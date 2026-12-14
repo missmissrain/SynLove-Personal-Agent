@@ -27,12 +27,7 @@ class Plugin:
             raise ValueError("plugins 必须登记 timelineDir 和 graphDir")
         self.timeline_dir = self._directory(timeline)
         self.graph_dir = self._directory(graph)
-        # 测试或隔离部署未登记 notebookDir 时沿用插件自有 graph 目录，避免 ServiceCatalog
-        # 的通用 runtime/dsh 默认值在临时项目中偷偷创建第二个运行库。
-        notebook_value = cfg.get("notebookDir")
-        if not notebook_value or (not (self.root / "models").exists() and str(notebook_value).startswith("runtime/")):
-            notebook_value = str(Path(graph) / "notebook")
-        self.notebook_dir = self._directory(notebook_value)
+        self.notebook_dir = self._directory(cfg["notebookDir"])
         self.notebook = NotebookRepository(self.notebook_dir)
         self.timeline = TimelineRepository(self.timeline_dir)
         self.graph = GraphRepository(self.graph_dir)

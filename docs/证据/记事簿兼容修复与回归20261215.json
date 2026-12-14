@@ -1,0 +1,858 @@
+{
+  "baseline": "9c9d35a",
+  "initialFailure": {
+    "cause": "Explicit notebookDir replaced by path heuristic",
+    "error": "TypeError",
+    "test": "NotebookOwnershipTests.test_legacy_entries_and_nudge_state_round_trip"
+  },
+  "retest": {
+    "passed": 777,
+    "skipped": 1,
+    "failed": 0,
+    "pythonTotal": 778,
+    "memoryHttpPassed": 28
+  },
+  "logs": [
+    {
+      "sha256": "f53d4ee1f66ad84962376b96ce45c813cd5dd7b78d96fd67a185d3caed957ce5",
+      "path": "runtime/FullUpdatePython9c9d35a.log"
+    },
+    {
+      "sha256": "c4ad797b682d938218736c3189314265ae82723284269fa41c710325153547b2",
+      "path": "runtime/NotebookOwnershipRepair.log"
+    },
+    {
+      "sha256": "b822b0de334d62315a961a8962acea5c93588727eb4bab0cdf7cceaf6aead8c4",
+      "path": "runtime/FullUpdateNotebookRepair.log"
+    },
+    {
+      "sha256": "8a503fa823eb25d5d29961ec7fca62744c579213c4049643d3b6386501ef9b25",
+      "path": "runtime/MemoryActionsAfterRepair20261215.log"
+    }
+  ],
+  "receipts": [
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_append",
+      "input": {
+        "entry": {
+          "id": "acceptance",
+          "date": "2026-12-15",
+          "ts": 1797269726800,
+          "text": "before",
+          "role": "user",
+          "attachments": [
+            {
+              "id": "a"
+            }
+          ]
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "passed": true,
+      "ms": 113,
+      "cpuMs": 109
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_append",
+      "input": {
+        "entry": {
+          "id": "acceptance",
+          "date": "2026-12-15",
+          "ts": 1797269726800,
+          "text": "before",
+          "role": "user",
+          "attachments": [
+            {
+              "id": "a"
+            }
+          ]
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": false
+          }
+        }
+      },
+      "passed": true,
+      "ms": 73,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_days",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "days": [
+              {
+                "date": "2026-12-15",
+                "timezone": "Asia/Shanghai",
+                "entries": 1,
+                "user_entries": 1,
+                "assistant_entries": 0,
+                "updated_at": 1797269726912,
+                "first_ts": 1797269726800,
+                "last_ts": 1797269726800,
+                "lastTs": 1797269726800
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 74,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_update_entry",
+      "input": {
+        "date": "2026-12-15",
+        "entryId": "acceptance",
+        "patch": {
+          "text": "after marker"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "updated": true
+          }
+        }
+      },
+      "passed": true,
+      "ms": 70,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_update_attachment",
+      "input": {
+        "date": "2026-12-15",
+        "entryId": "acceptance",
+        "attachmentId": "a",
+        "description": "caption"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "updated": true
+          }
+        }
+      },
+      "passed": true,
+      "ms": 57,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_update_summary",
+      "input": {
+        "date": "2026-12-15",
+        "summary": "summary"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "updated": true
+          }
+        }
+      },
+      "passed": true,
+      "ms": 54,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_read",
+      "input": {
+        "date": "2026-12-15"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "date": "2026-12-15",
+            "summary": "summary",
+            "entries": [
+              {
+                "id": "acceptance",
+                "date": "2026-12-15",
+                "ts": 1797269726800,
+                "text": "after marker",
+                "role": "user",
+                "attachments": [
+                  {
+                    "id": "a",
+                    "description": "caption"
+                  }
+                ]
+              }
+            ],
+            "meta": {
+              "date": "2026-12-15",
+              "timezone": "Asia/Shanghai",
+              "entries": 1,
+              "user_entries": 1,
+              "assistant_entries": 0,
+              "updated_at": 1797269727174,
+              "first_ts": 1797269726800,
+              "last_ts": 1797269726800,
+              "summary_updated_at": 1797269727237
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 77,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_read_window",
+      "input": {
+        "since": 1797269726799,
+        "until": 1797269726801
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entries": [
+              {
+                "id": "acceptance",
+                "date": "2026-12-15",
+                "ts": 1797269726800,
+                "text": "after marker",
+                "role": "user",
+                "attachments": [
+                  {
+                    "id": "a",
+                    "description": "caption"
+                  }
+                ]
+              }
+            ],
+            "nextOffset": null
+          }
+        }
+      },
+      "passed": true,
+      "ms": 60,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "memory_search",
+      "input": {
+        "keyword": "after marker"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "hits": [
+              {
+                "date": "2026-12-15",
+                "entry": {
+                  "id": "acceptance",
+                  "date": "2026-12-15",
+                  "ts": 1797269726800,
+                  "text": "after marker",
+                  "role": "user",
+                  "attachments": [
+                    {
+                      "id": "a",
+                      "description": "caption"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 63,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "self_memory_search",
+      "input": {
+        "query": "after marker"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "找到 1 条包含「after marker」的记录（最近 30 天）：\n[12-15 01:35][other] 对方: after marker"
+            }
+          ],
+          "structuredContent": {
+            "text": "找到 1 条包含「after marker」的记录（最近 30 天）：\n[12-15 01:35][other] 对方: after marker"
+          }
+        }
+      },
+      "passed": true,
+      "ms": 64,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "self_memory_recent",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "最近 1 条（共 1 条，回看 30 天）：\n[12-15 01:35][other] 对方: after marker"
+            }
+          ],
+          "structuredContent": {
+            "text": "最近 1 条（共 1 条，回看 30 天）：\n[12-15 01:35][other] 对方: after marker"
+          }
+        }
+      },
+      "passed": true,
+      "ms": 52,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "graph_ensure_center",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "updated": true
+          }
+        }
+      },
+      "passed": true,
+      "ms": 71,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "graph_upsert_person",
+      "input": {
+        "person": {
+          "name": "主人",
+          "notes": "推断-样本：验证（高，2026-12，未调研）"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "person": {
+              "id": "p2",
+              "name": "主人",
+              "updated_at": 1797269727696,
+              "notes": "推断-样本：验证（高，2026-12，未调研）"
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 73,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "graph_upsert_edge",
+      "input": {
+        "edge": {
+          "from": "主人",
+          "to": "欣爱",
+          "label": "test"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "edge": {
+              "from": "p2",
+              "to": "p1",
+              "label": "test",
+              "updated_at": 1797269727774
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 77,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "graph_mark_inference_researched",
+      "input": {
+        "key": "样本",
+        "date": "2026-12-15"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "updated": true
+          }
+        }
+      },
+      "passed": true,
+      "ms": 59,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "graph_snapshot",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "nodes": [
+              {
+                "id": "p1",
+                "name": "欣爱",
+                "updated_at": 1797269727625
+              },
+              {
+                "id": "p2",
+                "name": "主人",
+                "updated_at": 1797269727836,
+                "notes": "推断-样本：验证（高，2026-12，已调研 2026-12-15）",
+                "sources": [
+                  {
+                    "date": "2026-12-15",
+                    "note": "推断研究"
+                  }
+                ]
+              }
+            ],
+            "edges": [
+              {
+                "from": "p1",
+                "to": "p2",
+                "label": "主人",
+                "kind": "address",
+                "updated_at": 1797269727625
+              },
+              {
+                "from": "p2",
+                "to": "p1",
+                "label": "欣爱",
+                "kind": "address",
+                "updated_at": 1797269727625
+              },
+              {
+                "from": "p2",
+                "to": "p1",
+                "label": "test",
+                "updated_at": 1797269727774
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 80,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "graph_watermark",
+      "input": {
+        "update": {
+          "ts": 1797269726800,
+          "ids": [
+            "acceptance"
+          ]
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "ts": 1797269726800,
+            "ids": [
+              "acceptance"
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 62,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "graph_watermark",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "ts": 1797269726800,
+            "ids": [
+              "acceptance"
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 60,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_append",
+        "params": {
+          "id": "n1",
+          "title": "case",
+          "summary": "marker"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entry": {
+              "id": "n1",
+              "topic_id": "",
+              "kind": "",
+              "title": "case",
+              "summary": "marker",
+              "sources": [],
+              "created_at": 1797269728075,
+              "fresh_hours": 96.0
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 50,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_get",
+        "params": {
+          "id": "n1"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entry": {
+              "id": "n1",
+              "topic_id": "",
+              "kind": "",
+              "title": "case",
+              "summary": "marker",
+              "sources": [],
+              "created_at": 1797269728075,
+              "fresh_hours": 96.0
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 53,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_entries",
+        "params": {}
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entries": [
+              {
+                "id": "n1",
+                "topic_id": "",
+                "kind": "",
+                "title": "case",
+                "summary": "marker",
+                "sources": [],
+                "created_at": 1797269728075,
+                "fresh_hours": 96.0
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 72,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_recent",
+        "params": {}
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entries": [
+              {
+                "id": "n1",
+                "topic_id": "",
+                "kind": "",
+                "title": "case",
+                "summary": "marker",
+                "sources": [],
+                "created_at": 1797269728075,
+                "fresh_hours": 96.0
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 52,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_search",
+        "params": {
+          "query": "marker"
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entries": [
+              {
+                "id": "n1",
+                "topic_id": "",
+                "kind": "",
+                "title": "case",
+                "summary": "marker",
+                "sources": [],
+                "created_at": 1797269728075,
+                "fresh_hours": 96.0
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 75,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_unread",
+        "params": {}
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 24,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entries": [
+              {
+                "id": "n1",
+                "topic_id": "",
+                "kind": "",
+                "title": "case",
+                "summary": "marker",
+                "sources": [],
+                "created_at": 1797269728075,
+                "fresh_hours": 96.0
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 50,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_mark_mentioned",
+        "params": {
+          "ids": [
+            "n1"
+          ]
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 25,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "updated": 1
+          }
+        }
+      },
+      "passed": true,
+      "ms": 52,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_unread",
+        "params": {}
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 26,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "entries": []
+          }
+        }
+      },
+      "passed": true,
+      "ms": 57,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_set_state",
+        "params": {
+          "patch": {
+            "last_nudge_at": 1797269726800
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 27,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "version": 1,
+            "next_nudge_at": 1797492928075,
+            "last_nudge_at": 1797269726800
+          }
+        }
+      },
+      "passed": true,
+      "ms": 64,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_state",
+        "params": {}
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 28,
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "version": 1,
+            "next_nudge_at": 1797492928075,
+            "last_nudge_at": 1797269726800
+          }
+        }
+      },
+      "passed": true,
+      "ms": 55,
+      "cpuMs": 47
+    }
+  ]
+}

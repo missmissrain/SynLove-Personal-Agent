@@ -19,7 +19,6 @@ class NotebookRepository:
     def __init__(self, directory):
         """directory 为服务所属记事簿目录；不在其他服务创建文件。"""
         self.directory = Path(directory).resolve()
-        self.directory.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.entries_path = self.directory / "entries.jsonl"
         self.state_path = self.directory / "state.json"
@@ -120,6 +119,7 @@ class NotebookRepository:
             raise ValueError("记事簿状态字段无效")
         with self.lock:
             state = {**self.state(), **patch, "version": 1}
+            self.directory.mkdir(parents=True, exist_ok=True)
             temp = self.state_path.with_suffix(".json.tmp")
             temp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
             temp.replace(self.state_path)
