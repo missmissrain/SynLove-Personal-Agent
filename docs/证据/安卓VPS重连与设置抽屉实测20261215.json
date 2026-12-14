@@ -1,0 +1,64 @@
+{
+  "target": "sonyXperia5III",
+  "transport": "现役终端管理器经 VPS",
+  "result": "设备探测、普通 Shell、控件树及设置抽屉开关通过。",
+  "failures": [
+    "首轮远端导入目录选错，改用已有隔离 checkout 后重跑。",
+    "普通应用 UID 的 dumpsys 版本查询退出码为 1。",
+    "首轮设置断言误以为抽屉打开后桌面按钮消失，改查抽屉专属控件后通过。"
+  ],
+  "runs": [
+    {
+      "log": "runtime/PhoneVpsAfterReconnect20261215.log",
+      "sha256": "2da26feb100e77f7aa2eb3be76838d4899d6b7af6f1f557cc47d4e843881dff4",
+      "raw": [
+        "Traceback (most recent call last):",
+        "  File \"<stdin>\", line 6, in <module>",
+        "ModuleNotFoundError: No module named 'kernel'"
+      ]
+    },
+    {
+      "log": "runtime/PhoneVpsAfterReconnectRetry20261215.log",
+      "sha256": "cfcc6b508f9a274cef9de8677c3080eeba03841f98ba15006a6216d7a4a0f781",
+      "raw": [
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"probe\", \"input\": {}, \"id\": \"d2befb140c2e4273a813ff1b231a12ca\", \"receipt\": {\"ok\": true, \"model\": \"XQ-BQ72\", \"interactive\": true, \"locked\": false, \"batteryLevel\": 100}, \"ms\": 3125, \"cpuMs\": 266}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"cmd\", \"input\": {\"command\": \"getprop ro.product.model\", \"timeoutSec\": 10}, \"id\": \"a61532a8956d404593fc4c61c7314aaf\", \"receipt\": {\"exitCode\": 0, \"ok\": true, \"outputComplete\": true, \"root\": false, \"stdout\": \"XQ-BQ72\\n\", \"timedOut\": false, \"timeoutMs\": 10000}, \"ms\": 4578, \"cpuMs\": 234}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 12, \"maxNodes\": 120}, \"id\": \"6947200c127546e982d7e11a1991d4a6\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeBytes\": 5290, \"treeSha256\": \"ed1999292fd23a67871b898c620ce5c41ac0424c43dbe7e8a32f211449ec39d9\"}, \"ms\": 4484, \"cpuMs\": 312}"
+      ]
+    },
+    {
+      "log": "runtime/PhoneVpsDashboardInventory20261215.log",
+      "sha256": "2cb97086dc72a4ac1f720dcb84bbd5ee6e36006bb2c613822ddfcf47b2e9d183",
+      "raw": [
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"cmd\", \"input\": {\"command\": \"dumpsys package com.synlove.androidterminal | grep -E 'versionCode=|versionName='\", \"timeoutSec\": 10}, \"id\": \"94fe130a198b415889b60cf4e1073281\", \"receipt\": {\"exitCode\": 1, \"ok\": false, \"outputComplete\": true, \"root\": false, \"stdout\": \"\", \"timedOut\": false, \"timeoutMs\": 10000}, \"ms\": 3328, \"cpuMs\": 312, \"pid\": 19924}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 15, \"maxNodes\": 240}, \"id\": \"9bd2109600e84f0f84ddbdf8abb93fdb\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeSha256\": \"3e9705d91c3be3edd15baa48e5638b316ef1b416e5d684b46e6d3b7528180b2c\", \"viewIds\": [\"all-action\", \"audio-monitor\", \"audio-state\", \"avatar\", \"battery-label\", \"battery-percent\", \"character\", \"desktop-clock\", \"device-status\", \"magic\", \"media-dock\", \"media-fullscreen\", \"media-progress\", \"media-toggle\", \"network-type\", \"notice-toggle\", \"orbit-back\", \"orbit-front\", \"orbit-tools\", \"quick-info\", \"search-action\", \"space\", \"speech-bubble\", \"speech-text\", \"system-settings\", \"toast\", \"weather-card\", \"wifi-name\"]}, \"ms\": 4391, \"cpuMs\": 250, \"pid\": 19924}"
+      ]
+    },
+    {
+      "log": "runtime/PhoneVpsSettingsRoundTrip20261215.log",
+      "sha256": "98aeb0e9d5e509602306cd13ad25f71e4dbf74839683907b66d91c5f1f695e96",
+      "raw": [
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 15, \"maxNodes\": 240}, \"id\": \"a2a98af9ce0249cbadc917cb812e5041\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeSha256\": \"3e9705d91c3be3edd15baa48e5638b316ef1b416e5d684b46e6d3b7528180b2c\"}, \"ms\": 2750, \"cpuMs\": 234, \"pid\": 4044}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"gui\", \"input\": {\"action\": \"tap\", \"x\": 369, \"y\": 903}, \"id\": \"d61b8389dbe74b86bdb6b163283ea6cc\", \"receipt\": {\"action\": \"tap\", \"ok\": true}, \"ms\": 4468, \"cpuMs\": 281, \"pid\": 4044}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 15, \"maxNodes\": 240}, \"id\": \"c6f1fd73ae0442b292c860fd55eb6c53\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeSha256\": \"f1e05f7b66433fdbc3aaadb0491ea1f7535e9551ef637f6330e16d2f29b29803\"}, \"ms\": 4657, \"cpuMs\": 328, \"pid\": 4044}",
+        "{\"settingsVisibleNodes\": [[\"space\", \"android.view.View\"], [\"quick-info\", \"android.view.View\"], [\"desktop-clock\", \"android.view.View\"], [\"weather-card\", \"android.widget.Button\"], [\"system-settings\", \"android.widget.Button\"], [\"orbit-back\", \"android.view.View\"], [\"character\", \"android.view.View\"], [\"avatar\", \"android.widget.TextView\"], [\"speech-bubble\", \"android.view.View\"], [\"speech-text\", \"android.widget.TextView\"], [\"media-dock\", \"android.view.View\"], [\"notice-toggle\", \"android.widget.ToggleButton\"], [\"media-toggle\", \"android.widget.Button\"], [\"media-progress\", \"android.widget.SeekBar\"], [\"media-fullscreen\", \"android.widget.Button\"], [\"orbit-front\", \"android.view.View\"], [\"orbit-tools\", \"android.view.View\"], [\"search-action\", \"android.widget.Button\"], [\"all-action\", \"android.widget.Button\"], [\"magic\", \"android.widget.Button\"], [\"device-status\", \"android.view.View\"], [\"audio-monitor\", \"android.widget.ToggleButton\"], [\"audio-state\", \"android.widget.TextView\"], [\"network-type\", \"android.widget.TextView\"], [\"wifi-name\", \"android.view.View\"], [\"battery-percent\", \"android.view.View\"], [\"battery-label\", \"android.widget.TextView\"], [\"toast\", \"android.view.View\"], [\"com.synlove.androidterminal:id/settings_drawer\", \"android.widget.ScrollView\"], [\"com.synlove.androidterminal:id/connection_status\", \"android.widget.TextView\"], [\"com.synlove.androidterminal:id/connection_detail\", \"android.widget.TextView\"], [\"com.synlove.androidterminal:id/connection_action\", \"android.widget.Button\"], [\"com.synlove.androidterminal:id/phone_permissions\", \"android.widget.Button\"], [\"com.synlove.androidterminal:id/notice_access\", \"android.widget.Button\"], [\"com.synlove.androidterminal:id/default_home\", \"android.widget.Button\"], [\"com.synlove.androidterminal:id/device_name\", \"android.widget.TextView\"], [\"com.synlove.androidterminal:id/device_model\", \"android.widget.TextView\"]]}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"gui\", \"input\": {\"action\": \"back\"}, \"id\": \"34021b11615543ed83157472d5795b46\", \"receipt\": {\"ok\": true}, \"ms\": 4515, \"cpuMs\": 297, \"pid\": 4044}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 15, \"maxNodes\": 240}, \"id\": \"20acf52e72af41099d5bc8e1e830844c\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeSha256\": \"4752ab99396260c57f363e0c1d399240af0a1c1f58022e96b99c11ee1f1de5a8\"}, \"ms\": 4375, \"cpuMs\": 312, \"pid\": 4044}",
+        "Traceback (most recent call last):",
+        "  File \"<stdin>\", line 42, in <module>",
+        "AssertionError"
+      ]
+    },
+    {
+      "log": "runtime/PhoneVpsSettingsRoundTripRetest20261215.log",
+      "sha256": "fe2923c7375258ef4113b646f2aecec48ff5f4d1eb0e5b670c1fa353af0930fa",
+      "raw": [
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 15, \"maxNodes\": 240}, \"id\": \"9b175f1605b34c9497fab636672484e2\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeSha256\": \"4752ab99396260c57f363e0c1d399240af0a1c1f58022e96b99c11ee1f1de5a8\", \"viewIds\": [\"space\", \"quick-info\", \"desktop-clock\", \"weather-card\", \"system-settings\", \"orbit-back\", \"character\", \"avatar\", \"speech-bubble\", \"speech-text\", \"media-dock\", \"notice-toggle\", \"media-toggle\", \"media-progress\", \"media-fullscreen\", \"orbit-front\", \"orbit-tools\", \"search-action\", \"all-action\", \"magic\", \"device-status\", \"audio-monitor\", \"audio-state\", \"network-type\", \"wifi-name\", \"battery-percent\", \"battery-label\", \"toast\"]}, \"ms\": 3766, \"cpuMs\": 297, \"pid\": 22380}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"gui\", \"input\": {\"action\": \"tap\", \"x\": 369, \"y\": 903}, \"id\": \"d553af0a95b249408323c4396da58caf\", \"receipt\": {\"action\": \"tap\", \"ok\": true}, \"ms\": 4531, \"cpuMs\": 281, \"pid\": 22380}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 15, \"maxNodes\": 240}, \"id\": \"3df2dc3f342b461e98fb513f8f599bc7\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeSha256\": \"2089caa99d3beb37d836f5cde285e95b77596e1f65520932b5d5fd3bacdea624\", \"viewIds\": [\"space\", \"quick-info\", \"desktop-clock\", \"weather-card\", \"system-settings\", \"orbit-back\", \"character\", \"avatar\", \"speech-bubble\", \"speech-text\", \"media-dock\", \"notice-toggle\", \"media-toggle\", \"media-progress\", \"media-fullscreen\", \"orbit-front\", \"orbit-tools\", \"search-action\", \"all-action\", \"magic\", \"device-status\", \"audio-monitor\", \"audio-state\", \"network-type\", \"wifi-name\", \"battery-percent\", \"battery-label\", \"toast\", \"com.synlove.androidterminal:id/settings_drawer\", \"com.synlove.androidterminal:id/connection_status\", \"com.synlove.androidterminal:id/connection_detail\", \"com.synlove.androidterminal:id/connection_action\", \"com.synlove.androidterminal:id/phone_permissions\", \"com.synlove.androidterminal:id/notice_access\", \"com.synlove.androidterminal:id/default_home\", \"com.synlove.androidterminal:id/device_name\", \"com.synlove.androidterminal:id/device_model\"]}, \"ms\": 5516, \"cpuMs\": 328, \"pid\": 22380}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"gui\", \"input\": {\"action\": \"back\"}, \"id\": \"c9c1ea519ed74230aa252695f883db18\", \"receipt\": {\"ok\": true}, \"ms\": 4500, \"cpuMs\": 312, \"pid\": 22380}",
+        "{\"device\": \"sonyXperia5III\", \"transport\": \"VPS\", \"kind\": \"tree\", \"input\": {\"maxDepth\": 15, \"maxNodes\": 240}, \"id\": \"d667e281be4140de8c65967cb19fba39\", \"receipt\": {\"ok\": true, \"packageName\": \"com.synlove.androidterminal\", \"treeSha256\": \"4752ab99396260c57f363e0c1d399240af0a1c1f58022e96b99c11ee1f1de5a8\", \"viewIds\": [\"space\", \"quick-info\", \"desktop-clock\", \"weather-card\", \"system-settings\", \"orbit-back\", \"character\", \"avatar\", \"speech-bubble\", \"speech-text\", \"media-dock\", \"notice-toggle\", \"media-toggle\", \"media-progress\", \"media-fullscreen\", \"orbit-front\", \"orbit-tools\", \"search-action\", \"all-action\", \"magic\", \"device-status\", \"audio-monitor\", \"audio-state\", \"network-type\", \"wifi-name\", \"battery-percent\", \"battery-label\", \"toast\"]}, \"ms\": 4672, \"cpuMs\": 312, \"pid\": 22380}"
+      ]
+    }
+  ]
+}

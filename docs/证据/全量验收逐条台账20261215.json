@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 33,
-    "uncovered": 83,
-    "partial": 99,
+    "uncovered": 82,
+    "partial": 100,
     "failed": 4,
     "skipped": 1
   },
@@ -2605,7 +2605,8 @@
       "item": "服务器经 VPS 直接执行手机 shell，取得命令回执。",
       "status": "passed",
       "evidence": [
-        "安卓VPS真机兼容验收20261215.json"
+        "安卓VPS真机兼容验收20261215.json",
+        "安卓VPS重连与设置抽屉实测20261215.json"
       ],
       "note": "update 客户端经现役管理器取得真机命令回执。"
     },
@@ -2619,7 +2620,8 @@
       "evidence": [
         "安卓VPS真机兼容验收20261215.json",
         "安卓VPS坐标点击与输入复现20261215.json",
-        "安卓VPS输入修复与复验20261215.json"
+        "安卓VPS输入修复与复验20261215.json",
+        "安卓VPS重连与设置抽屉实测20261215.json"
       ],
       "note": "经现役管理器和 VPS 通过截图识别、坐标点击、控件树查找、输入和回读。独立终端服务对接列入终端全项。"
     },
@@ -2675,9 +2677,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q5 Terminal、Relay 与 GUI",
       "item": "安卓 GUI 真实打开动作、媒体、电量、Wi-Fi、天气、时间、音频监测和设置。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "安卓VPS重连与设置抽屉实测20261215.json"
+      ],
+      "note": "VPS 真机打开及关闭设置抽屉，读取动作、媒体、时间、天气、音频、电量及 Wi-Fi 入口。其余模块的交互及数据变化待实测。"
     },
     {
       "id": "Q5-08",
