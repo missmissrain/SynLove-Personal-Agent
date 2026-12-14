@@ -1,0 +1,102 @@
+{
+  "baseSource": "3527348",
+  "candidateSha256": "f1865f32bc4e519030a4deee8801a4c68daaf399d34cc8f3e558d2d2e03140fc",
+  "before": "酷狗MCP音频获取失败复现20261215.json",
+  "log": "runtime/MusicAcceptance20261215-HttpErrorFix.log",
+  "sha256": "c457ec18275689feb27dfebffc3fda27b0204aeef5569f687b80165e24349389",
+  "result": "真实酷狗上游仍返回 502。MCP 回执保留状态码，冷却只影响失败的接口，新的曲目搜索成功。",
+  "rows": [
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_fetch",
+          "arguments": {
+            "query": "Gymnopedie No. 1",
+            "limit": 3,
+            "quality": "128"
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "酷狗 API /song/url 返回 HTTP 502"
+            }
+          ]
+        }
+      },
+      "artifact": null,
+      "ms": 3438,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "music_play",
+          "arguments": {
+            "query": "Gymnopedie No. 1"
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "酷狗 API /song/url 正在冷却，上次失败：酷狗 API /song/url 返回 HTTP 502"
+            }
+          ]
+        }
+      },
+      "artifact": null,
+      "ms": 78,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP and KuGouMusicApi",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "music_search",
+          "arguments": {
+            "query": "Clair de lune Debussy",
+            "limit": 3
+          }
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[{\"name\": \"Clair De Lune\", \"artist\": \"Nathalie Alesandra Low、De Bussy\", \"hash\": \"8D925D022FC4B7921ED10E640D6AAA27\", \"album_id\": 72984367, \"album_audio_id\": 244347212, \"duration\": 35}, {\"name\": \"Clair De Lune\", \"artist\": \"Debussy、Balashov CSN Orchestra\", \"hash\": \"3957F14EF2CD77CF7D70A4ABF1ABBFDA\", \"album_id\": 2373587, \"album_audio_id\": 7883331, \"duration\": 260}, {\"name\": \"Clair De Lune\", \"artist\": \"Debussy\", \"hash\": \"1C30925D78BE96A1397FEA8862C90CE5\", \"album_id\": 2305007, \"album_audio_id\": 8469718, \"duration\": 245}]"
+            }
+          ]
+        }
+      },
+      "artifact": null,
+      "ms": 1203,
+      "cpuMs": 94
+    }
+  ]
+}

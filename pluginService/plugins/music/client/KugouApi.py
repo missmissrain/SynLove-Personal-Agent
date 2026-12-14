@@ -21,6 +21,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from urllib.error import HTTPError
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
 from kernel.transport.HttpJson import JsonHttpClient, query_path, split_url
@@ -60,7 +61,7 @@ class KugouApi:
         self._lock = threading.Lock()
         self._last_request_at = 0.0
         self._cache = {}
-        self._cooldown_until = 0.0
+        self._request_failures = {}
         self._auth = {}
         self._auth_mtime = 0.0
         self._auth_broken_until = 0.0
@@ -146,9 +147,6 @@ class KugouApi:
                     # 登录 token 不可用时，带 token 反而会让免费歌也验证失败
                     self._auth_broken_until = time.time() + self.cooldown
                     data = self._request("/song/url", params, ttl=self.url_ttl, use_auth=False)
-                if data is None:
-                    last = {"ok": False, "needs_auth": False, "error": "请求被冷却或失败", "quality": level}
-                    continue
                 urls = data.get("url") or []
                 if isinstance(urls, str):
                     urls = [urls]
@@ -244,7 +242,8 @@ class KugouApi:
             "auth": bool(self._auth.get("token")),
             "userid": self._auth.get("userid", ""),
             "dfid": self._state.get("dfid", ""),
-            "cooldown": max(0.0, self._cooldown_until - time.time()),
+            "cooldown": max(0.0, max((end for end, _ in self._request_failures.values()),
+                                    default=0.0) - time.monotonic()),
         }
 
     # ── 请求与风控 ──────────────────────────────────────────────────────────
@@ -257,10 +256,8 @@ class KugouApi:
             cached = self._cache.get(key)
             if cached and now - cached[0] < ttl:
                 return cached[1]
-        if now < self._cooldown_until:
-            return None
         if not self.ensure_server():
-            return None
+            raise RuntimeError("酷狗 API 未就绪")
 
         self._load_auth()
         query = dict(params)
@@ -269,18 +266,20 @@ class KugouApi:
             query["cookie"] = cookie
 
         with self._lock:
+            failure = self._request_failures.get(path)
+            if failure and time.monotonic() < failure[0]:
+                raise RuntimeError(f"酷狗 API {path} 正在冷却，上次失败：{failure[1]}")
             wait = self.min_interval - (time.time() - self._last_request_at)
             if wait > 0:
                 time.sleep(wait)
             try:
                 data = self._http_get(path, query)
-            except Exception:
-                data = None
-            self._last_request_at = time.time()
-
-        if data is None:
-            self._cooldown_until = time.time() + self.cooldown
-            return None
+            except RuntimeError as error:
+                self._request_failures[path] = (time.monotonic() + self.cooldown, str(error))
+                raise
+            finally:
+                self._last_request_at = time.time()
+            self._request_failures.pop(path, None)
 
         # "本次请求需要验证"：登录 token 不可用时先退回 dfid-only；再不行才刷新 dfid
         if self._needs_verify(data):
@@ -304,7 +303,16 @@ class KugouApi:
             url += "&cookie=" + str(cookie)
         client = JsonHttpClient(self.base, token=None, timeout=30, limit=8 * 1024 * 1024,
                                 proxy=False, redirect=False, headers={"Accept": "application/json"})
-        return client.request_json("GET", url)
+        try:
+            result = client.request_json("GET", url)
+        except HTTPError as error:
+            with error:
+                raise RuntimeError(f"酷狗 API {path} 返回 HTTP {error.code}") from None
+        except (OSError, ValueError) as error:
+            raise RuntimeError(f"酷狗 API {path} 请求失败（{type(error).__name__}）") from None
+        if not isinstance(result, dict):
+            raise RuntimeError(f"酷狗 API {path} 返回无效 JSON 对象")
+        return result
 
     def _cookie_string(self, use_auth=True):
         """把登录凭据与 dfid 拼成 cookie；token 失效期间只用 dfid。"""
