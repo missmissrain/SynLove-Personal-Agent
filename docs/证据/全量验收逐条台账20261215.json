@@ -3,10 +3,10 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "uncovered": 94,
+    "uncovered": 93,
     "partial": 89,
     "failed": 4,
-    "passed": 32,
+    "passed": 33,
     "skipped": 1
   },
   "statusMeaning": {
@@ -311,9 +311,11 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "PluginLoader：目录、`plugin.json`、能力声明、启停、版本和非法插件拒绝。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "插件注册发现与技能读取实测20261215.json"
+      ],
+      "note": "实际 HTTP 服务完成 47 个工具声明的发现。禁用 crawler 后工具和资源消失，非法版本被拒，恢复清单后重新发现。"
     },
     {
       "id": "D-02",
@@ -324,9 +326,10 @@
       "status": "partial",
       "evidence": [
         "插件MCP鉴权实测20261215.json",
-        "插件MCP逐工具覆盖索引20261215.json"
+        "插件MCP逐工具覆盖索引20261215.json",
+        "插件注册发现与技能读取实测20261215.json"
       ],
-      "note": "隔离插件服务完成真实 MCP 调用和鉴权探测，插件隔离、Skill 读取和各 action 参数边界仍需逐项确认。"
+      "note": "统一入口返回 47 个工具与 5 份技能，技能逐份核对，兼容入口拒绝跨插件调用及读取，提醒真实读取成功，非法参数返回 -32602。各 action 的业务异常和参数矩阵按逐工具台账继续覆盖。"
     },
     {
       "id": "D-03",
