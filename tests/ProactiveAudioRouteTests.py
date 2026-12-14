@@ -76,3 +76,19 @@ class ProactiveAudioRouteTests(unittest.TestCase):
         self.assertEqual(status, 503)
         self.assertFalse(json.loads(raw)['ok'])
         self.terminal.enqueue.assert_not_called()
+
+    def test_capture_status_preserves_bluetooth_playback_evidence(self):
+        """无参数。采音状态加入同一快照，保留设备的蓝牙证据及采样时间。"""
+        device = self.terminal.list_devices.return_value[0]
+        device["capabilities"].append("audio.capture")
+        self.terminal.observe_audio.return_value = {"state": "armed"}
+        timestamp = time.time() - 2
+        self.terminal.observe_device.return_value["audio"].update(
+            bluetoothMediaOutput=True, sampledAt=timestamp)
+        self.terminal.list_devices.return_value = [device]
+        value = self.client.audio_route({"action": "resolve", "purpose": "initiative"})
+        self.assertEqual(value["route"]["reason"], "headphoneOutput")
+        self.assertEqual(value["route"]["target"], "a")
+        audio = self.routes.read_snapshot()[3]["a"]["audio"]
+        self.assertTrue(audio["listening"])
+        self.assertEqual(audio["sampledAt"], timestamp)

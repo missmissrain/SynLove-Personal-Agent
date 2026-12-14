@@ -64,11 +64,10 @@ class AudioRouteService:
                 if "audio.capture" in device.get("capabilities", []):
                     try:
                         audio = terminal.observe_audio(key)
-                        value["audio"] = {
-                            "available": True,
-                            "listening": audio.get("state") == "armed",
-                            "sampledAt": time.time(),
-                        }
+                        media = value.get("audio")
+                        if not isinstance(media, dict):
+                            media = {"available": True, "sampledAt": time.time()}
+                        value["audio"] = {**media, "listening": audio.get("state") == "armed"}
                     except (AttributeError, OSError, RuntimeError, ValueError):
                         pass
                 # 仅能采音的设备也要提供顶层采样时间，供在场推理判断新鲜度。

@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 112,
-    "partial": 76,
+    "uncovered": 109,
+    "partial": 79,
     "failed": 4,
     "passed": 28,
     "skipped": 1
@@ -1919,9 +1919,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O2. 监听与语音路由",
       "item": "TTS 目标按媒体输出、蓝牙、摄像头、画像和用户指令选择",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "音频路由蓝牙证据与偏好衰减实测20261215.json"
+      ],
+      "note": "实测蓝牙输出与采音并存、明确指定目标及离线。摄像头和画像组合待测。"
     },
     {
       "id": "O2-07",
@@ -1929,9 +1931,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O2. 监听与语音路由",
       "item": "无法判断时通过 QQ/文字询问；用户回答后持久偏好并按时间衰减",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "音频路由蓝牙证据与偏好衰减实测20261215.json"
+      ],
+      "note": "隔离 HTTP 实测偏好落盘、半程衰减与到期。真实 QQ 询问与用户回复待测。"
     },
     {
       "id": "O2-08",
@@ -2033,9 +2037,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`AudioRouteService/Policy/Store` 偏好、询问占位、媒体/蓝牙优先级和状态过期",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "音频路由蓝牙证据与偏好衰减实测20261215.json"
+      ],
+      "note": "修复采音状态覆盖蓝牙播放证据。实测显式偏好、蓝牙输出、目标离线及偏好过期。询问占位待测。"
     },
     {
       "id": "O4-04",

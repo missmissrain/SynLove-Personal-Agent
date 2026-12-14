@@ -1,0 +1,359 @@
+{
+  "source": "d5a78d4",
+  "scope": "实际主动服务与 Facts HTTP、真实偏好存储、隔离设备快照。衰减阶段经隔离存储写入时间戳触发。",
+  "result": "修复前，采音状态覆盖蓝牙播放证据。修复后，系统保留媒体采样时间并正确选中蓝牙目标。显式设备离线时选择文字路由，偏好置信度衰减至约 0.5，过期后恢复蓝牙路由。",
+  "logs": [
+    {
+      "phase": "Before",
+      "log": "runtime/AudioRouteBefore20261215.log",
+      "sha256": "389b5921e3238c2047a6699d2642d47dcd5827baabf4dec2da3f4daa2e6a280b",
+      "rows": [
+        {
+          "case": "bluetooth",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 0,
+                "reason": "noConfidentOutput",
+                "revision": 0,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 16,
+          "rssBytes": 33587200
+        },
+        {
+          "case": "explicit",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "set",
+            "target": "b",
+            "durationSeconds": 1
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797284269.9159918,
+                "revision": 1,
+                "origin": "explicitUserPreference"
+              },
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 1,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 15,
+          "cpuMs": 16,
+          "rssBytes": 33599488
+        },
+        {
+          "case": "offline",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTargetUnavailable",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797284269.9159918,
+                "revision": 1,
+                "expired": null
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 33665024
+        },
+        {
+          "case": "decay",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 0.49999,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797282468.947166,
+                "revision": 1,
+                "expired": null
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 16,
+          "rssBytes": 33656832
+        },
+        {
+          "case": "expired",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 0,
+                "reason": "noConfidentOutput",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": 1797280668.0036154,
+                "revision": 1,
+                "expired": true
+              }
+            }
+          },
+          "ms": 16,
+          "cpuMs": 16,
+          "rssBytes": 33665024
+        }
+      ]
+    },
+    {
+      "phase": "After",
+      "log": "runtime/AudioRouteAfter20261215.log",
+      "sha256": "5f9434850086f05ce3e2efebb7745aabbf4dd66f5123ef8d68dbc7b5c9a492a5",
+      "rows": [
+        {
+          "case": "bluetooth",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "a",
+                "confidence": 0.95,
+                "reason": "headphoneOutput",
+                "revision": 0,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              }
+            }
+          },
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 33501184
+        },
+        {
+          "case": "explicit",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "set",
+            "target": "b",
+            "durationSeconds": 1
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797284293.9304168,
+                "revision": 1,
+                "origin": "explicitUserPreference"
+              },
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 1,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 33460224
+        },
+        {
+          "case": "offline",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTargetUnavailable",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797284293.9304168,
+                "revision": 1,
+                "expired": null
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 0,
+          "rssBytes": 33521664
+        },
+        {
+          "case": "decay",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 0.499991,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797282492.9825401,
+                "revision": 1,
+                "expired": null
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 33546240
+        },
+        {
+          "case": "expired",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "a",
+                "confidence": 0.95,
+                "reason": "headphoneOutput",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": 1797280692.0195215,
+                "revision": 1,
+                "expired": true
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 33505280
+        }
+      ]
+    }
+  ]
+}
