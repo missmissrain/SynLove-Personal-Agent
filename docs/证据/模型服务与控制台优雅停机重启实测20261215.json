@@ -1,0 +1,42 @@
+{
+  "branch": "update-20261130",
+  "source": "13b51c1",
+  "modelsSource": "f71bfad",
+  "exitCode": 0,
+  "scope": "隔离真实 ModelHub 和控制台，调用各自 /shutdown。首次退出后复用原端口，复测健康与关闭回执。",
+  "remaining": "ModelHub 使用空模型登记，带活动模型的停机仍待验。Hub 在本轮由 ProcessManager 强制回收。",
+  "rawLogs": {
+    "driver": [
+      "{\"case\": \"catalog-health\", \"target\": \"hub\", \"input\": {\"url\": \"http://127.0.0.1:7052/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"uptimeSeconds\": 1, \"nodes\": 0, \"capabilities\": [], \"tasks\": {\"total\": 0}, \"bufferedResults\": 0, \"bufferedBytes\": 0, \"bufferedLimit\": 536870912, \"subscribers\": 0}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 40833024}",
+      "{\"case\": \"catalog-health\", \"target\": \"modelhub\", \"input\": {\"url\": \"http://127.0.0.1:7050/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"protocol\": 1, \"gpu\": {\"ok\": true, \"devices\": [{\"index\": 0, \"name\": \"NVIDIA GeForce RTX 4070 Laptop GPU\", \"usedMiB\": 741, \"freeMiB\": 7208, \"totalMiB\": 8188, \"utilizationPercent\": 0}]}, \"memory\": {\"ok\": true, \"physicalTotalMiB\": 15585.09, \"availableRamMiB\": 2312.75, \"commitUsedMiB\": 21506.94, \"commitLimitMiB\": 40289.09, \"commitFreeMiB\": 18782.15, \"commitPeakMiB\": 42862.85}, \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 359, \"cpuMs\": 31, \"rssBytes\": 41627648}",
+      "{\"case\": \"catalog-health\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:7051/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"terminal\", \"protocol\": 1, \"owner\": \"terminalService\"}}, \"ms\": 32, \"cpuMs\": 16, \"rssBytes\": 41631744}",
+      "{\"case\": \"catalog-health\", \"target\": \"console\", \"input\": {\"url\": \"http://127.0.0.1:7053/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"protocol\": 1}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 41631744}",
+      "{\"case\": \"relay-registration\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:7051/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 43596, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": true, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"\"}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 41664512}",
+      "{\"case\": \"graceful-stop\", \"target\": \"modelhub\", \"input\": {\"POST\": \"http://127.0.0.1:7050/shutdown\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"stoppedModels\": [], \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 41631744}",
+      "{\"case\": \"graceful-exit\", \"target\": \"modelhub\", \"input\": {\"pid\": 35188}, \"receipt\": {\"exitCode\": 0}, \"ms\": 516, \"cpuMs\": 0, \"rssBytes\": 41631744}",
+      "{\"case\": \"same-port-restart\", \"target\": \"modelhub\", \"input\": {\"GET\": \"http://127.0.0.1:7050/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"protocol\": 1, \"gpu\": {\"ok\": true, \"devices\": [{\"index\": 0, \"name\": \"NVIDIA GeForce RTX 4070 Laptop GPU\", \"usedMiB\": 741, \"freeMiB\": 7208, \"totalMiB\": 8188, \"utilizationPercent\": 0}]}, \"memory\": {\"ok\": true, \"physicalTotalMiB\": 15585.09, \"availableRamMiB\": 2330.48, \"commitUsedMiB\": 21497.11, \"commitLimitMiB\": 40289.09, \"commitFreeMiB\": 18791.98, \"commitPeakMiB\": 42862.85}, \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 875, \"cpuMs\": 16, \"rssBytes\": 41652224}",
+      "{\"case\": \"graceful-stop-after-restart\", \"target\": \"modelhub\", \"input\": {\"POST\": \"http://127.0.0.1:7050/shutdown\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"stoppedModels\": [], \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 41652224}",
+      "{\"case\": \"exit-after-restart\", \"target\": \"modelhub\", \"input\": {\"pid\": 11384}, \"receipt\": {\"exitCode\": 0}, \"ms\": 500, \"cpuMs\": 0, \"rssBytes\": 41652224}",
+      "{\"case\": \"graceful-stop\", \"target\": \"console\", \"input\": {\"POST\": \"http://127.0.0.1:7053/shutdown\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"stopping\": true}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 41652224}",
+      "{\"case\": \"graceful-exit\", \"target\": \"console\", \"input\": {\"pid\": 40676}, \"receipt\": {\"exitCode\": 0}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 41652224}",
+      "{\"case\": \"same-port-restart\", \"target\": \"console\", \"input\": {\"GET\": \"http://127.0.0.1:7053/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"protocol\": 1}}, \"ms\": 516, \"cpuMs\": 16, \"rssBytes\": 41656320}",
+      "{\"case\": \"graceful-stop-after-restart\", \"target\": \"console\", \"input\": {\"POST\": \"http://127.0.0.1:7053/shutdown\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"stopping\": true}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 41656320}",
+      "{\"case\": \"exit-after-restart\", \"target\": \"console\", \"input\": {\"pid\": 33120}, \"receipt\": {\"exitCode\": 0}, \"ms\": 16, \"cpuMs\": 16, \"rssBytes\": 41656320}",
+      "{\"case\": \"cleanup\", \"target\": \"console\", \"stopped\": true, \"exitCode\": 0}",
+      "{\"case\": \"cleanup\", \"target\": \"modelhub\", \"stopped\": true, \"exitCode\": 0}",
+      "{\"case\": \"cleanup\", \"target\": \"hub\", \"stopped\": true, \"exitCode\": 1}",
+      "{\"passed\": true, \"portsReleased\": [\"core\", \"modelhub\", \"terminal\", \"hub\", \"console\"]}"
+    ],
+    "hub": [],
+    "modelhub": [
+      "[2026-12-15 06:32:51] ModelHub 就绪：127.0.0.1:7050",
+      "[2026-12-15 06:32:52] ModelHub 就绪：127.0.0.1:7050"
+    ],
+    "console": [
+      "Agent 控制台已启动: http://127.0.0.1:7053",
+      "项目目录: <开发仓>\\runtime\\GracefulRestart-232c7cfa-3e41-4b3d-89ec-b8678604a369",
+      "Agent 控制台已启动: http://127.0.0.1:7053",
+      "项目目录: <开发仓>\\runtime\\GracefulRestart-232c7cfa-3e41-4b3d-89ec-b8678604a369"
+    ]
+  }
+}
