@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 37,
+    "passed": 38,
     "uncovered": 75,
-    "partial": 103,
+    "partial": 102,
     "failed": 4,
     "skipped": 1
   },
@@ -2199,11 +2199,12 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`ProactiveResearcher/ResearchTick` 到期研究、搜索、记事簿、画像沉淀、跳过和幂等",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "主动研究搜索记事簿与跳过实测20261215.json"
+        "主动研究搜索记事簿与跳过实测20261215.json",
+        "主动研究真实Gemma与公开搜索实测20261215.json"
       ],
-      "note": "真实 Proactive 和 Plugins 进程执行到期调度、Bing RSS、记事簿保存、画像标记、跳过和重复调度。模型计划和摘要使用 HTTP 夹具，实际模型研究待验。"
+      "note": "隔离实际进程完成 Gemma 查找计划、Bing RSS、真实摘要、记事簿和画像更新、预算记录及重复触发去重。主动跳过分支由单独 HTTP 夹具实测。"
     },
     {
       "id": "O4-08",
