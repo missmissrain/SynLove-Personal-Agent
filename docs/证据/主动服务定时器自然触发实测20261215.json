@@ -1,0 +1,476 @@
+{
+  "source": "e1d8d37",
+  "target": "隔离 Windows Proactive HTTP 进程",
+  "scope": "真实服务启动两次并正常退出。用两条本地子进程任务验证退出码与持久化。额外登记五秒间隔任务并由真实调度线程到期启动。实际预演、外部投递与终端动作播放待验。",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/v1/avatar/actions",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "current": {
+          "action": "基础动作",
+          "reason": "启动默认动作",
+          "requestId": 0,
+          "updatedAt": "2026-12-14T19:24:33.280623+00:00"
+        },
+        "defaultAction": "基础动作",
+        "selection": {
+          "mode": "ai-or-rule",
+          "instruction": "主模型可从actions.name中选择一个动作；未选择或选择无效时由规则选择，无法确定时使用基础动作。",
+          "transition": "动作视频自带前后0.65秒渐隐；连续请求至少间隔1.2秒，避免动作抖动。",
+          "doNotRepeat": true
+        },
+        "actions": 23
+      },
+      "ms": 0,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/avatar/action",
+      "input": {
+        "action": "双臂张开掌心朝上"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "action": "双臂张开掌心朝上",
+        "reason": "主模型明确选择",
+        "requestId": 1,
+        "updatedAt": "2026-12-14T19:24:33.460144+00:00",
+        "metadata": {
+          "name": "双臂张开掌心朝上",
+          "file": "action09.mp4",
+          "tags": [
+            "展示",
+            "选择",
+            "请看",
+            "给你"
+          ]
+        }
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/avatar/action",
+      "input": [],
+      "http": 400,
+      "receipt": {
+        "ok": false,
+        "error": "动作请求无效"
+      },
+      "ms": 0,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/settings",
+      "input": {
+        "key": "timeoutSec",
+        "value": "600"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "note": "自迭代设置已保存，下一轮生效"
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/settings",
+      "input": {
+        "key": "timeoutSec",
+        "value": "10"
+      },
+      "http": 400,
+      "receipt": {
+        "ok": false,
+        "error": "设置请求或配置格式无效"
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/jobs/unknown/run",
+      "input": {},
+      "http": 404,
+      "receipt": {
+        "ok": false,
+        "error": "'未登记的任务：unknown'"
+      },
+      "ms": 16,
+      "driverCpuMs": 16
+    },
+    {
+      "method": "POST",
+      "path": "/v1/jobs/acceptanceOk/run",
+      "input": {},
+      "http": 202,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "nextAt": 0,
+          "running": true,
+          "blocked": false,
+          "startedAt": 1797276273.553246,
+          "error": ""
+        }
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/jobs/acceptanceError/run",
+      "input": {},
+      "http": 202,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "nextAt": 0,
+          "running": true,
+          "blocked": false,
+          "startedAt": 1797276273.5683758,
+          "error": ""
+        }
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "phase": "initial",
+      "pid": 21764,
+      "jobs": [
+        {
+          "nextAt": 0,
+          "running": false,
+          "blocked": false,
+          "startedAt": 1797276273.5683758,
+          "error": "",
+          "finishedAt": 1797276273.6530006,
+          "seconds": 0.1,
+          "exitCode": 7,
+          "attempts": 0,
+          "name": "acceptanceError",
+          "description": "",
+          "schedule": {
+            "type": "manual"
+          },
+          "enabled": true
+        },
+        {
+          "nextAt": 0,
+          "running": false,
+          "blocked": false,
+          "startedAt": 1797276273.553246,
+          "error": "",
+          "finishedAt": 1797276273.6478963,
+          "seconds": 0.1,
+          "exitCode": 0,
+          "attempts": 0,
+          "name": "acceptanceOk",
+          "description": "",
+          "schedule": {
+            "type": "manual"
+          },
+          "enabled": true
+        },
+        {
+          "nextAt": 1797276283.5442638,
+          "running": false,
+          "blocked": false,
+          "startedAt": 1797276278.4504735,
+          "error": "",
+          "finishedAt": 1797276278.543137,
+          "seconds": 0.1,
+          "exitCode": 0,
+          "attempts": 0,
+          "name": "acceptanceTimer",
+          "description": "",
+          "schedule": {
+            "type": "interval",
+            "seconds": 5
+          },
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/shutdown",
+      "input": {},
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "proactive",
+        "protocol": 1
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/v1/avatar/actions",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "current": {
+          "action": "双臂张开掌心朝上",
+          "reason": "主模型明确选择",
+          "requestId": 1,
+          "updatedAt": "2026-12-14T19:24:33.460144+00:00"
+        },
+        "defaultAction": "基础动作",
+        "selection": {
+          "mode": "ai-or-rule",
+          "instruction": "主模型可从actions.name中选择一个动作；未选择或选择无效时由规则选择，无法确定时使用基础动作。",
+          "transition": "动作视频自带前后0.65秒渐隐；连续请求至少间隔1.2秒，避免动作抖动。",
+          "doNotRepeat": true
+        },
+        "actions": 23
+      },
+      "ms": 16,
+      "driverCpuMs": 16
+    },
+    {
+      "method": "GET",
+      "path": "/v1/settings",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": [
+          {
+            "key": "iteration.enabled",
+            "label": "夜间代码自迭代",
+            "kind": "bool",
+            "value": true,
+            "options": [],
+            "help": "下一轮任务生效"
+          },
+          {
+            "key": "iteration.skillEnabled",
+            "label": "Codex 自动沉淀 Skill",
+            "kind": "bool",
+            "value": true,
+            "options": [],
+            "help": "下一轮任务生效"
+          },
+          {
+            "key": "iteration.primaryDevice",
+            "label": "自迭代首选设备",
+            "kind": "select",
+            "value": "tianxuanLaptop",
+            "options": [
+              {
+                "value": "tianxuanLaptop",
+                "label": "天选笔记本"
+              },
+              {
+                "value": "server",
+                "label": "服务器"
+              }
+            ],
+            "help": "下一轮任务生效"
+          },
+          {
+            "key": "iteration.fallbackLocal",
+            "label": "天选离线时使用服务器 Codex",
+            "kind": "bool",
+            "value": true,
+            "options": [],
+            "help": "下一轮任务生效"
+          },
+          {
+            "key": "iteration.timeoutSec",
+            "label": "单项任务最长等待",
+            "kind": "select",
+            "value": 600,
+            "options": [
+              {
+                "value": 600,
+                "label": "10分钟"
+              },
+              {
+                "value": 900,
+                "label": "15分钟"
+              },
+              {
+                "value": 1800,
+                "label": "30分钟"
+              },
+              {
+                "value": 3600,
+                "label": "1小时"
+              }
+            ],
+            "help": "下一轮任务生效"
+          },
+          {
+            "key": "iteration.intervalDays",
+            "label": "代码维护周期",
+            "kind": "select",
+            "value": 3,
+            "options": [
+              {
+                "value": 1,
+                "label": "每天"
+              },
+              {
+                "value": 3,
+                "label": "每3天"
+              },
+              {
+                "value": 7,
+                "label": "每7天"
+              }
+            ],
+            "help": "下一轮任务生效"
+          },
+          {
+            "key": "iteration.maxRepositoriesPerRun",
+            "label": "每次维护仓库数",
+            "kind": "select",
+            "value": 0,
+            "options": [
+              {
+                "value": 0,
+                "label": "全部仓库"
+              },
+              {
+                "value": 1,
+                "label": "1个"
+              },
+              {
+                "value": 2,
+                "label": "2个"
+              },
+              {
+                "value": 3,
+                "label": "3个"
+              },
+              {
+                "value": 4,
+                "label": "4个"
+              }
+            ],
+            "help": "下一轮任务生效"
+          },
+          {
+            "key": "iteration.autoApply",
+            "label": "自动应用已验证更新",
+            "kind": "bool",
+            "value": true,
+            "options": [],
+            "help": "下一轮任务生效"
+          }
+        ]
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "phase": "restart",
+      "pid": 49048,
+      "jobs": [
+        {
+          "nextAt": 0,
+          "running": false,
+          "blocked": false,
+          "startedAt": 1797276273.5683758,
+          "error": "",
+          "finishedAt": 1797276273.6530006,
+          "seconds": 0.1,
+          "exitCode": 7,
+          "attempts": 0,
+          "name": "acceptanceError",
+          "description": "",
+          "schedule": {
+            "type": "manual"
+          },
+          "enabled": true
+        },
+        {
+          "nextAt": 0,
+          "running": false,
+          "blocked": false,
+          "startedAt": 1797276273.553246,
+          "error": "",
+          "finishedAt": 1797276273.6478963,
+          "seconds": 0.1,
+          "exitCode": 0,
+          "attempts": 0,
+          "name": "acceptanceOk",
+          "description": "",
+          "schedule": {
+            "type": "manual"
+          },
+          "enabled": true
+        },
+        {
+          "nextAt": 1797276283.5442638,
+          "running": false,
+          "blocked": false,
+          "startedAt": 1797276278.4504735,
+          "error": "",
+          "finishedAt": 1797276278.543137,
+          "seconds": 0.1,
+          "exitCode": 0,
+          "attempts": 0,
+          "name": "acceptanceTimer",
+          "description": "",
+          "schedule": {
+            "type": "interval",
+            "seconds": 5
+          },
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v1/shutdown",
+      "input": {},
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "proactive",
+        "protocol": 1
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    }
+  ],
+  "resourceScope": "记录服务 PID、驱动 CPU 时间和两个任务运行时长",
+  "logs": [
+    {
+      "path": "runtime/ProactiveTimer20261215.log",
+      "sha256": "2622a3d599916dca392fa8af741be6de6e35db5b121bcc7c03279f612529f040"
+    },
+    {
+      "path": "runtime/ProactiveTimer-5486f0edb59a487eadf0ff9b292636b9/runtime/initial.log",
+      "sha256": "a85f32053c8bbeaa70d6301f60adb13901e6117007c1971ec0f1f56053aa780b"
+    },
+    {
+      "path": "runtime/ProactiveTimer-5486f0edb59a487eadf0ff9b292636b9/runtime/iteration/logs/acceptanceError.log",
+      "sha256": "afb4fc8ecd942ea692ed37b1272b960ebe513ac18de1a59edaa17f60e482b77c"
+    },
+    {
+      "path": "runtime/ProactiveTimer-5486f0edb59a487eadf0ff9b292636b9/runtime/iteration/logs/acceptanceOk.log",
+      "sha256": "eced306234077ac141cb2baf84e87ddeec06e87715af38bfc721347455107946"
+    },
+    {
+      "path": "runtime/ProactiveTimer-5486f0edb59a487eadf0ff9b292636b9/runtime/iteration/logs/acceptanceTimer.log",
+      "sha256": "de739fb7e7c92231de067a37932ed0dc383261fe1150323e74bdf00afe2174d7"
+    }
+  ]
+}
