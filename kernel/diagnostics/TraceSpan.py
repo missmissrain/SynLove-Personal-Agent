@@ -15,18 +15,25 @@ class TraceSpan:
         self.manager = manager
         self.name = str(name)
         self.kind = str(kind)
-        self.trace_id = trace_id or uuid.uuid4().hex
+        self.trace_id = trace_id
         self.span_id = uuid.uuid4().hex[:16]
         self.task_id = task_id
         self.parent_span_id = None
-        self.started = time.monotonic()
+        self.started = None
         self.token = None
 
     def __enter__(self):
         """无参数；写入跨度开始事件并建立当前日志上下文。"""
-        self.parent_span_id = self.manager.context().get("spanId")
+        context = self.manager.context()
+        current_trace = context.get("traceId")
+        self.trace_id = self.trace_id or current_trace or uuid.uuid4().hex
+        same_trace = self.trace_id == current_trace
+        self.parent_span_id = context.get("spanId") if same_trace else None
+        self.task_id = self.task_id if self.task_id is not None else (context.get("taskId") if same_trace else None)
+        self.started = time.monotonic()
         self.token = self.manager.set_context(traceId=self.trace_id, spanId=self.span_id,
-                                              parentSpanId=self.parent_span_id, taskId=self.task_id)
+                                              parentSpanId=self.parent_span_id, taskId=self.task_id,
+                                              inherit=False)
         self.manager.emit(self.name, kind=self.kind, phase="start", name=self.name)
         return self
 
@@ -41,7 +48,9 @@ class TraceSpan:
         fields = {"name": self.name, "durationMs": duration, "status": status}
         if error is not None:
             fields["errorType"] = type(error).__name__
-        self.manager.emit(self.name, kind=self.kind, phase="end", **fields)
-        if self.token is not None:
-            self.manager.reset_context(self.token)
+        try:
+            self.manager.emit(self.name, kind=self.kind, phase="end", **fields)
+        finally:
+            if self.token is not None:
+                self.manager.reset_context(self.token)
         return False

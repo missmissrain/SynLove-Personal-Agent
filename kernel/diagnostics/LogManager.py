@@ -110,9 +110,9 @@ class LogManager:
         record.task_id = context.get("taskId", "-")
         return True
 
-    def set_context(self, **values):
-        """values 为 traceId/spanId/taskId 等脱敏上下文；返回可恢复的令牌。"""
-        current = dict(_CONTEXT.get())
+    def set_context(self, *, inherit=True, **values):
+        """inherit 控制是否继承当前上下文；values 为脱敏标识；返回恢复令牌。"""
+        current = dict(_CONTEXT.get()) if inherit else {}
         current.update({key: str(value) for key, value in values.items() if value is not None})
         return _CONTEXT.set(current)
 
@@ -133,6 +133,7 @@ class LogManager:
                   "kind": fields.pop("kind", "node"), "phase": fields.pop("phase", "event"),
                   "event": str(event), "source": self.service, "traceId": context.get("traceId"),
                   "spanId": context.get("spanId"), "parentSpanId": context.get("parentSpanId"),
+                  "taskId": context.get("taskId"),
                   **{key: value for key, value in fields.items() if self._safe(value)}}
         path = self.directory.parent / "observations.jsonl"
         try:
