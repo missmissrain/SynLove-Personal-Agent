@@ -275,7 +275,8 @@ class VoiceGateway:
                         try:
                             result = pipeline.process_audio(
                                 input_path, session_id, device_id,
-                                follow_up=self.headers.get("X-Follow-Up") == "1",
+                                follow_up=(self.headers.get("X-Follow-Up") == "1"
+                                           or self.headers.get("X-Wake-Hit") == "1"),
                                 on_event=on_event,
                             )
                             events.put({"type": "final", "result": self._json_voice_result(result)})

@@ -15,6 +15,7 @@ import wave
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from kernel.transport.HttpJson import JsonHttpClient
+from kernel.transport.BinaryHttpClient import BinaryHttpClient
 
 
 class VoiceMailbox:
@@ -32,7 +33,10 @@ class VoiceMailbox:
                      if gateway else None)
         self.lock = threading.RLock()
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="SynLoveVoice")
-        self.call = call or self._call_gateway
+        self.call = call
+        self.stream = (BinaryHttpClient(gateway, timeout=240,
+                                       headers={"Authorization": "Bearer " + token} if token else None)
+                       if gateway else None)
         self.follow = {}
         self.playback = playback
         for path in self.root.glob("*/*/job.json"):
@@ -145,11 +149,15 @@ class VoiceMailbox:
         start = time.monotonic()
         started = time.time()
         try:
-            try:
-                result = self.call(raw, job["device"], job["id"], job["followUp"],
-                                   job.get("wake", False))
-            except TypeError:
-                result = self.call(raw, job["device"], job["id"], job["followUp"])
+            early = {}
+            if self.call is None:
+                result = self._call_gateway(raw, job, early)
+            else:
+                try:
+                    result = self.call(raw, job["device"], job["id"], job["followUp"],
+                                       job.get("wake", False))
+                except TypeError:
+                    result = self.call(raw, job["device"], job["id"], job["followUp"])
             if result.get("ok") is not True:
                 raise RuntimeError(result.get("error", "语音网关失败"))
             timings = result.setdefault("timings", {})
@@ -159,7 +167,14 @@ class VoiceMailbox:
             audio = result.pop("audioBase64", None)
             segments = result.get("audioSegments") or []
             encoded = [item.pop("audioBase64", None) for item in segments]
-            if audio or any(encoded):
+            if early:
+                stage = "playback"
+                if set(early) != set(range(len(segments))):
+                    raise ValueError("分段播放回执不完整")
+                result.update(early[len(segments) - 1], audioBytes=0)
+                with self.lock:
+                    self.follow[job["device"]] = time.time() + 15
+            elif audio or any(encoded):
                 data = self._reply_audio(audio, encoded)
                 if len(data) > 8 * 1024 * 1024 or not data.startswith(b"RIFF"):
                     raise ValueError("播报音频格式无效")
@@ -212,17 +227,55 @@ class VoiceMailbox:
                     writer.writeframesraw(frames)
         return output.getvalue()
 
-    def _call_gateway(self, raw, device, ident, follow, wake=False):
-        """raw为WAV；device/ident标识真实设备与幂等任务；follow由播报回执决定，wake由KWS决定。"""
-        if self.http is None:
+    def _call_gateway(self, raw, job, early):
+        """raw 为录音，job 为上传状态，early 收集已确认播放的分段，避免最终回执重复投送。"""
+        if self.stream is None:
             raise RuntimeError("语音网关缺少ServiceCatalog.channels.voiceBaseURL")
-        response = self.http.request_bytes(
-            "POST", "/v1/voice/turn", raw, timeout=240,
-            limit=12 * 1024 * 1024, headers={
-                "Content-Type": "audio/wav", "X-Device-Id": device,
-                "X-Session-Id": ident, "X-Follow-Up": "1" if follow else "0",
-                "X-Wake-Hit": "1" if wake else "0"})
-        return json.loads(response)
+        device, ident = job["device"], job["id"]
+        headers = {"X-Device-Id": device, "X-Session-Id": ident,
+                   "X-Follow-Up": "1" if job["followUp"] else "0",
+                   "X-Wake-Hit": "1" if job.get("wake") else "0"}
+        remaining = 40 * 1024 * 1024
+        defer = False
+        with self.stream.open_response("/v1/voice/turn/stream", raw, "audio/wav", headers=headers,
+                                       accept_errors=True) as response:
+            if response.status == 404:
+                # 旧网关没有该路由，未执行语音轮次，可以用旧接口提交一次。
+                return json.loads(self.http.request_bytes("POST", "/v1/voice/turn", raw, timeout=240,
+                    headers={**headers, "Content-Type": "audio/wav"}))
+            if response.status != 200:
+                raise RuntimeError(f"语音网关 HTTP {response.status}")
+            while remaining > 0:
+                line = response.readline(remaining + 1)
+                if not line:
+                    break
+                remaining -= len(line)
+                if remaining < 0:
+                    raise ValueError("语音流响应超过上限")
+                event = json.loads(line)
+                kind = event.get("type")
+                if kind == "final":
+                    return event["result"]
+                if kind == "error":
+                    raise RuntimeError("语音网关处理失败")
+                if not self.playback or defer or kind not in ("ack_tts_ready", "reply_tts_segment"):
+                    continue
+                index = event.get("index") if kind == "reply_tts_segment" else None
+                if kind == "reply_tts_segment" and (type(index) is not int or index < 0):
+                    raise ValueError("回复音频段编号无效")
+                if index in early:
+                    continue
+                data = base64.b64decode(event["audioBase64"], validate=True)
+                if len(data) > 8 * 1024 * 1024 or not data.startswith(b"RIFF"):
+                    raise ValueError("播报音频格式无效")
+                key = hashlib.sha256(f"{ident}:{kind}:{index}".encode()).hexdigest()[:32]
+                routed = self.playback(device, key, data)
+                if index is not None:
+                    if routed.get("remotePlaybackCompleted"):
+                        early[index] = routed
+                    else:
+                        defer = True
+        raise RuntimeError("语音流缺少最终回执")
 
     def _save_job(self, folder, job):
         """folder/job为私有任务目录与元数据；原子落盘，音频不进入日志。"""

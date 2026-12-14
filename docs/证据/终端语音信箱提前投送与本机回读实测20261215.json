@@ -1,0 +1,344 @@
+{
+  "source": "cbce62b",
+  "target": "真实语音信箱与网关 HTTP，隔离模型和播放接收端",
+  "result": "隔离异机播放出口收到确认音频及三段回复。确认送达后主人格才返回，第二段合成前首段已送达，终态无重复音频。修复会话内同毫秒文件命名碰撞后，收音和播放同设备时可从原协议回读完整 WAV。",
+  "scope": "播放为隔离回执，物理设备、VPS链路与同设备提前播放仍待实测。",
+  "logs": [
+    {
+      "path": "runtime/VoiceMailboxEarly20261215.log",
+      "sha256": "3b7a175aae88e1b29af60e5fb3de54c2fa0d998afb870d7db516964d0e3cc5f1",
+      "rows": [
+        {
+          "target": "隔离语音信箱、网关及播放适配器",
+          "input": {
+            "device": "mic-fixture",
+            "id": "11111111111111111111111111111111",
+            "size": 80366,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          "queued": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "queued",
+            "received": 80366,
+            "result": null,
+            "error": ""
+          },
+          "receipt": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "done",
+            "received": 80366,
+            "result": {
+              "ok": true,
+              "deviceId": "mic-fixture",
+              "sessionId": "11111111111111111111111111111111",
+              "transcript": "欣爱，帮我记住今天开会",
+              "wake": true,
+              "keyword": "欣爱",
+              "command": "帮我记住今天开会",
+              "timings": {
+                "asrSeconds": 0.093,
+                "asrStreaming": false,
+                "agentSeconds": 0.016,
+                "ttsSeconds": 0.016,
+                "segmentCount": 3,
+                "gatewaySeconds": 0.125,
+                "gatewayRoundtripSeconds": 0.125,
+                "uploadSeconds": 0.096,
+                "queueSeconds": 0.006,
+                "serverTurnSeconds": 0.233
+              },
+              "index": 0,
+              "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+              "audioFormat": "wav",
+              "state": "replied",
+              "reply": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+              "ttsEmotion": "neutral",
+              "ttsPrompt": "neutral",
+              "audioPaths": [
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpq8hkxxza\\audio\\11111111111111111111111111111111\\output-1797285468142-56452975ff6342c1a8bb04ed5dcdb11e.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpq8hkxxza\\audio\\11111111111111111111111111111111\\output-1797285468148-f0539bc4e69d466986b026dcb97112f4.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpq8hkxxza\\audio\\11111111111111111111111111111111\\output-1797285468150-82d80c2856e143f0b5261fcf23e74c80.wav"
+              ],
+              "audioSegments": [
+                {
+                  "index": 0,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 1,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 2,
+                  "text": "这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                }
+              ],
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 0.125,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 0.093,
+                    "state": "ok"
+                  },
+                  "wake_accepted": {
+                    "elapsedSeconds": 0.093,
+                    "state": "ok"
+                  },
+                  "agent_ack_received": {
+                    "elapsedSeconds": 0.093,
+                    "state": "ok"
+                  },
+                  "agent_ack_tts_ready": {
+                    "elapsedSeconds": 0.093,
+                    "state": "ok"
+                  },
+                  "agent_reply_ready": {
+                    "elapsedSeconds": 0.109,
+                    "state": "ok"
+                  },
+                  "tts_first_segment": {
+                    "elapsedSeconds": 0.109,
+                    "state": "ok"
+                  },
+                  "tts_all_segments": {
+                    "elapsedSeconds": 0.125,
+                    "state": "ok"
+                  }
+                }
+              },
+              "remotePlaybackCompleted": true,
+              "playbackDeviceId": "speaker-fixture",
+              "audioBytes": 0
+            },
+            "error": ""
+          },
+          "playback": [
+            {
+              "device": "mic-fixture",
+              "id": "ee24af1efc3e3700ddef71f337d614c4",
+              "bytes": 80366,
+              "frames": 40160,
+              "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+            },
+            {
+              "device": "mic-fixture",
+              "id": "8dc2fabeaa481d3a6a12d6fef47d365d",
+              "bytes": 80366,
+              "frames": 40160,
+              "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+            },
+            {
+              "device": "mic-fixture",
+              "id": "85c21975688fa0457ff3005d7df83b8e",
+              "bytes": 80366,
+              "frames": 40160,
+              "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+            },
+            {
+              "device": "mic-fixture",
+              "id": "71043687ed9e87f3e9cf0eb272d2e3d6",
+              "bytes": 80366,
+              "frames": 40160,
+              "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+            }
+          ],
+          "ms": 313,
+          "cpuMs": 62,
+          "rssBytes": 34160640
+        }
+      ]
+    },
+    {
+      "path": "runtime/VoiceMailboxEarlyLocal20261215.log",
+      "sha256": "deb057e9933c45799c50ea87e3f86d5199aac081370bdcae0fec2500eace4b7e",
+      "rows": [
+        {
+          "target": "隔离语音信箱、网关及播放适配器",
+          "input": {
+            "device": "mic-fixture",
+            "id": "11111111111111111111111111111111",
+            "size": 80366,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          "queued": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "queued",
+            "received": 80366,
+            "result": null,
+            "error": ""
+          },
+          "receipt": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "failed",
+            "received": 80366,
+            "result": null,
+            "error": "语音处理失败：ValueError"
+          },
+          "playback": [],
+          "ms": 219,
+          "cpuMs": 94,
+          "rssBytes": 33878016
+        }
+      ]
+    },
+    {
+      "path": "runtime/VoiceMailboxEarlyLocalRetest20261215.log",
+      "sha256": "c603a1d7a66d49acc08e71afe8237191fe6200ead4429e034588818368f059fc",
+      "rows": [
+        {
+          "target": "隔离语音信箱、网关及播放适配器",
+          "input": {
+            "device": "mic-fixture",
+            "id": "11111111111111111111111111111111",
+            "size": 80366,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          "queued": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "queued",
+            "received": 80366,
+            "result": null,
+            "error": ""
+          },
+          "receipt": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "done",
+            "received": 80366,
+            "result": {
+              "ok": true,
+              "deviceId": "mic-fixture",
+              "sessionId": "11111111111111111111111111111111",
+              "transcript": "欣爱，帮我记住今天开会",
+              "wake": true,
+              "keyword": "欣爱",
+              "command": "帮我记住今天开会",
+              "timings": {
+                "asrSeconds": 0.312,
+                "asrStreaming": false,
+                "agentSeconds": 0.0,
+                "ttsSeconds": 0.032,
+                "segmentCount": 3,
+                "gatewaySeconds": 0.344,
+                "gatewayRoundtripSeconds": 0.36,
+                "uploadSeconds": 0.098,
+                "queueSeconds": 0.012,
+                "playbackRouteSeconds": 0.0,
+                "serverTurnSeconds": 0.472
+              },
+              "index": 0,
+              "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+              "audioFormat": "wav",
+              "state": "replied",
+              "reply": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+              "ttsEmotion": "neutral",
+              "ttsPrompt": "neutral",
+              "audioPaths": [
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpf6s3o0so\\audio\\11111111111111111111111111111111\\output-1797285467381-c9c41d7cafcf4a07b48f2b84b31ce4c6.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpf6s3o0so\\audio\\11111111111111111111111111111111\\output-1797285467390-f2c14f079e7f4d4d9f98329b50714d17.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmpf6s3o0so\\audio\\11111111111111111111111111111111\\output-1797285467403-bca7626bed4f4d3595b1a29c7ac9dc54.wav"
+              ],
+              "audioSegments": [
+                {
+                  "index": 0,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 1,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 2,
+                  "text": "这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                }
+              ],
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 0.344,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 0.312,
+                    "state": "ok"
+                  },
+                  "wake_accepted": {
+                    "elapsedSeconds": 0.312,
+                    "state": "ok"
+                  },
+                  "agent_ack_received": {
+                    "elapsedSeconds": 0.312,
+                    "state": "ok"
+                  },
+                  "agent_reply_ready": {
+                    "elapsedSeconds": 0.312,
+                    "state": "ok"
+                  },
+                  "agent_ack_tts_ready": {
+                    "elapsedSeconds": 0.312,
+                    "state": "ok"
+                  },
+                  "tts_first_segment": {
+                    "elapsedSeconds": 0.312,
+                    "state": "ok"
+                  },
+                  "tts_all_segments": {
+                    "elapsedSeconds": 0.344,
+                    "state": "ok"
+                  }
+                }
+              },
+              "audioBytes": 241004,
+              "audioSha256": "a45552639b6e3f5cca584e8240413c4737f83839a75c2c23ae210e2554558b3d"
+            },
+            "error": ""
+          },
+          "playback": [
+            {
+              "device": "mic-fixture",
+              "id": "ee24af1efc3e3700ddef71f337d614c4",
+              "bytes": 80366,
+              "frames": 40160,
+              "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+            },
+            {
+              "device": "mic-fixture",
+              "id": "8dc2fabeaa481d3a6a12d6fef47d365d",
+              "bytes": 80366,
+              "frames": 40160,
+              "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+            },
+            {
+              "device": "mic-fixture",
+              "id": "11111111111111111111111111111111",
+              "bytes": 241004,
+              "frames": 120480,
+              "sha256": "a45552639b6e3f5cca584e8240413c4737f83839a75c2c23ae210e2554558b3d"
+            }
+          ],
+          "ms": 547,
+          "cpuMs": 31,
+          "rssBytes": 33824768
+        }
+      ]
+    }
+  ]
+}

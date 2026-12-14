@@ -6,6 +6,7 @@
 
 import re
 import time
+import uuid
 from pathlib import Path
 
 
@@ -31,6 +32,6 @@ class VoiceAudioStore:
         safe_suffix = suffix if re.fullmatch(r"\.[A-Za-z0-9]{1,8}", suffix or "") else ".audio"
         folder = self.root / safe_session
         folder.mkdir(parents=True, exist_ok=True)
-        path = folder / f"{prefix}-{int(time.time() * 1000)}{safe_suffix}"
+        path = folder / f"{prefix}-{int(time.time() * 1000)}-{uuid.uuid4().hex}{safe_suffix}"
         path.write_bytes(bytes(data))
         return path
