@@ -1,0 +1,540 @@
+{
+  "source": "38f2391",
+  "target": "正式微信状态 RPC、Facts HTTP 和独立 SQLite 仓储",
+  "scope": "停止 HTTP 宿主后重新装配并复用仓储。通过查询的 now 参数验证退避边界，发送失败与分段回执均由验收输入触发。",
+  "resourceScope": "验收宿主 CPU 与 RSS",
+  "log": "runtime/WeixinOutboxAcceptance20261215.log",
+  "sha256": "428db100aaefdf50b7ac3ce9540a111ba5e36eeedb2b486a7f4cbb42697d813a",
+  "rows": [
+    {
+      "case": "enqueue",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "enqueue",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_enqueue_outbox",
+            "arguments": {
+              "input": {
+                "session_id": "fixture-session",
+                "user_id": "fixture-user",
+                "kind": "reply",
+                "text": "分段一\n分段二",
+                "client_id": "outbox-acceptance"
+              }
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "enqueue",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "outbox": {
+                "outbound_id": "fixture-session:1",
+                "session_id": "fixture-session",
+                "user_id": "fixture-user",
+                "sequence": 1,
+                "kind": "reply",
+                "text": "分段一\n分段二",
+                "client_id": "outbox-acceptance",
+                "status": "pending",
+                "attempt": 0,
+                "created_at": 1797273209271,
+                "sent_parts": []
+              }
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 16,
+      "rssBytes": 29872128
+    },
+    {
+      "case": "duplicate",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "duplicate",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_enqueue_outbox",
+            "arguments": {
+              "input": {
+                "session_id": "fixture-session",
+                "user_id": "fixture-user",
+                "kind": "reply",
+                "text": "分段一\n分段二",
+                "client_id": "outbox-acceptance"
+              }
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "duplicate",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "outbox": {
+                "outbound_id": "fixture-session:1",
+                "session_id": "fixture-session",
+                "user_id": "fixture-user",
+                "sequence": 1,
+                "kind": "reply",
+                "text": "分段一\n分段二",
+                "client_id": "outbox-acceptance",
+                "status": "pending",
+                "attempt": 0,
+                "created_at": 1797273209271,
+                "sent_parts": []
+              }
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29970432
+    },
+    {
+      "case": "send-start",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "send-start",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_mark_outbox_sending",
+            "arguments": {
+              "outboundId": "fixture-session:1"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "send-start",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 0,
+      "rssBytes": 29716480
+    },
+    {
+      "case": "part-zero",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "part-zero",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_mark_outbox_part_sent",
+            "arguments": {
+              "outboundId": "fixture-session:1",
+              "index": 0
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "part-zero",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 47,
+      "cpuMs": 16,
+      "rssBytes": 29724672
+    },
+    {
+      "case": "part-zero-repeated",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "part-zero-repeated",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_mark_outbox_part_sent",
+            "arguments": {
+              "outboundId": "fixture-session:1",
+              "index": 0
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "part-zero-repeated",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 16,
+      "rssBytes": 29724672
+    },
+    {
+      "case": "failure",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "failure",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_mark_outbox_failed",
+            "arguments": {
+              "outboundId": "fixture-session:1",
+              "status": "failed_retryable",
+              "error": "fixture HTTP 503",
+              "nextRetryAt": 1797273299213
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "failure",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 32,
+      "cpuMs": 0,
+      "rssBytes": 29724672
+    },
+    {
+      "case": "before-retry",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "before-retry",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_next_outbox",
+            "arguments": {
+              "sessionId": "fixture-session",
+              "now": 1797273299212
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "before-retry",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "outbox": null
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 16,
+      "rssBytes": 29888512
+    },
+    {
+      "case": "retry-due",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "retry-due",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_next_outbox",
+            "arguments": {
+              "sessionId": "fixture-session",
+              "now": 1797273299213
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "retry-due",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "outbox": {
+                "outbound_id": "fixture-session:1",
+                "session_id": "fixture-session",
+                "user_id": "fixture-user",
+                "sequence": 1,
+                "kind": "reply",
+                "text": "分段一\n分段二",
+                "client_id": "outbox-acceptance",
+                "status": "failed_retryable",
+                "attempt": 1,
+                "next_retry_at": 1797273299213,
+                "last_error": "fixture HTTP 503",
+                "created_at": 1797273209271,
+                "sent_parts": [
+                  0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 16,
+      "rssBytes": 29839360
+    },
+    {
+      "case": "retry-start",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "retry-start",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_mark_outbox_sending",
+            "arguments": {
+              "outboundId": "fixture-session:1"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "retry-start",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 29736960
+    },
+    {
+      "case": "part-one",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "part-one",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_mark_outbox_part_sent",
+            "arguments": {
+              "outboundId": "fixture-session:1",
+              "index": 1
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "part-one",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 32,
+      "cpuMs": 16,
+      "rssBytes": 29736960
+    },
+    {
+      "case": "complete",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "complete",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_mark_outbox_sent",
+            "arguments": {
+              "outboundId": "fixture-session:1"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "complete",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 16,
+      "rssBytes": 29741056
+    },
+    {
+      "case": "final-state",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "final-state",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_get_outbox",
+            "arguments": {
+              "outboundId": "fixture-session:1"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "final-state",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "outbox": {
+                "outbound_id": "fixture-session:1",
+                "session_id": "fixture-session",
+                "user_id": "fixture-user",
+                "sequence": 1,
+                "kind": "reply",
+                "text": "分段一\n分段二",
+                "client_id": "outbox-acceptance",
+                "status": "sent",
+                "attempt": 2,
+                "next_retry_at": 1797273299213,
+                "created_at": 1797273209271,
+                "sent_at": 1797273209992,
+                "sent_parts": [
+                  0,
+                  1
+                ]
+              }
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29818880
+    },
+    {
+      "case": "pending-empty",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "pending-empty",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_list_pending_outbox",
+            "arguments": {}
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "pending-empty",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "outbox": []
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29978624
+    }
+  ]
+}
