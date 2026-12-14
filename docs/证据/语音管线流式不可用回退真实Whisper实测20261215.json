@@ -1,0 +1,99 @@
+{
+  "agentSource": "5152e48",
+  "modelSource": "37cb628",
+  "target": "服务器隔离 VoicePipeline 和真实 Whisper HTTP",
+  "scope": "正式语音处理方法直接接收合成 WAV，流式端口未提供监听。已验证返回的完整识别和唤醒判断。测试直接调用管线，语音 HTTP 网关、麦克风、Core 和 TTS 仍待联测。",
+  "resourceScope": "管线耗时与驱动进程 CPU",
+  "remoteRun": "VoiceAsrFallback-8f26c921f03c4720a500edbf18a1479d",
+  "rawServiceLog": "runtime/kernel-logs/asr-acceptance.log",
+  "log": "runtime/VoiceAsrFallback20261215.log",
+  "sha256": "b8c7466b5abf675ec04bce19ae1bcbc12cc2ac9fcaf269bee5095a74a584e666",
+  "rows": [
+    {
+      "case": "streaming-unavailable-whisper-fallback",
+      "target": "isolated VoicePipeline and Whisper",
+      "input": {
+        "phrase": "今天的天气很好",
+        "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+        "streamingURL": "ws://127.0.0.1:54167",
+        "streamingEnabled": true
+      },
+      "receipt": {
+        "ok": true,
+        "deviceId": "fixture",
+        "sessionId": "asr-fallback-acceptance",
+        "transcript": "今天的天气很好",
+        "wake": false,
+        "keyword": "",
+        "command": "今天的天气很好",
+        "timings": {
+          "asrSeconds": 9.047,
+          "asrStreaming": false
+        },
+        "state": "waiting_for_wake_word",
+        "latencyProbe": {
+          "name": "voice_turn",
+          "totalSeconds": 9.047,
+          "stages": {
+            "recording_uploaded": {
+              "elapsedSeconds": 0.0,
+              "state": "ok"
+            },
+            "asr_final": {
+              "elapsedSeconds": 9.047,
+              "state": "ok"
+            }
+          }
+        }
+      },
+      "ms": 9078,
+      "cpuMs": 62,
+      "asrPid": 19892
+    },
+    {
+      "case": "lifecycle",
+      "cold": {
+        "ok": true,
+        "service": "asr",
+        "protocol": 1,
+        "loaded": false,
+        "device": "",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "busy": false,
+        "idleSeconds": 0.43,
+        "keepAliveSeconds": 600.0
+      },
+      "hot": {
+        "ok": true,
+        "service": "asr",
+        "protocol": 1,
+        "loaded": true,
+        "device": "cpu",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "busy": false,
+        "idleSeconds": 0.09,
+        "keepAliveSeconds": 600.0
+      },
+      "unload": {
+        "ok": true,
+        "loaded": false,
+        "busy": false
+      },
+      "final": {
+        "ok": true,
+        "service": "asr",
+        "protocol": 1,
+        "loaded": false,
+        "device": "",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "busy": false,
+        "idleSeconds": 0.15,
+        "keepAliveSeconds": 600.0
+      }
+    },
+    {
+      "case": "cleanup",
+      "ok": true
+    }
+  ]
+}

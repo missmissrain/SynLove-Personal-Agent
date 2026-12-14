@@ -424,9 +424,10 @@
       "evidence": [
         "端侧KWS真实模型漏检修复复测20261215.json",
         "Whisper真实权重冷暖转写与卸载实测20261215.json",
-        "流式ASR真实模型句尾回执修复复测20261215.json"
+        "流式ASR真实模型句尾回执修复复测20261215.json",
+        "语音管线流式不可用回退真实Whisper实测20261215.json"
       ],
-      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。"
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。"
     },
     {
       "id": "E-04",
@@ -626,9 +627,10 @@
         "Gemma真实权重冷加载推理及卸载实测20261215.json",
         "Gemma真实GPU分层加载与并发实测20261215.json",
         "Whisper真实权重冷暖转写与卸载实测20261215.json",
-        "流式ASR真实模型句尾回执修复复测20261215.json"
+        "流式ASR真实模型句尾回执修复复测20261215.json",
+        "语音管线流式不可用回退真实Whisper实测20261215.json"
       ],
-      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。 PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。"
+      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。 PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。"
     },
     {
       "id": "H-03",
