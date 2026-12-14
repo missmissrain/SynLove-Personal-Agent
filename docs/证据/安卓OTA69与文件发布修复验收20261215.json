@@ -1,0 +1,248 @@
+{
+  "androidSource": "fb9479a",
+  "branch": "update-20261130",
+  "target": "sonyXperia5III",
+  "transport": "server via VPS",
+  "runs": [
+    {
+      "log": "runtime/PhoneOta69Transfer.log",
+      "sha256": "d4d2f0384c4ced3de481caf8c29b3fe347bf727e08e9a78d3876f9e9c0aa3bb1",
+      "receipts": [
+        {
+          "phase": "resume-after-connection-close",
+          "confirmedOffset": 1048576
+        },
+        {
+          "ok": true,
+          "bytes": 173368979,
+          "sha256": "f316021998b23e6413eec2684d7a3e84b0e0a9ba9ff79f8ebbd61020abec45d2",
+          "verified": true,
+          "transport": "vps-binary-stream",
+          "elapsedSeconds": 93.0,
+          "installed": false
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta69Install.log",
+      "sha256": "3906e72d073a9653a67f1329cb1c69acb745b08e72dc7592b2d4ac64c2d12d65",
+      "receipts": [
+        {
+          "awaitingUserTap": true,
+          "ok": true,
+          "ready": true,
+          "sha256": "f316021998b23e6413eec2684d7a3e84b0e0a9ba9ff79f8ebbd61020abec45d2",
+          "size": 173368979,
+          "source": "cached"
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta69Confirm.log",
+      "sha256": "c42465dbf9d92c5d4f789f50c1b2eadc3a3a8488c813b62e856b0fdc21403f28",
+      "receipts": [
+        {
+          "installerTreeVerified": true,
+          "app": "SynLove",
+          "confirmation": {
+            "action": "click",
+            "ok": true
+          },
+          "transport": "VPS gui.tree -> gui.action",
+          "installationCompleted": false
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta69Verify.log",
+      "sha256": "ab071b7f4f93c8af6e19e74a301d7b9d3b739b7f443ad01113781a22aa275f66",
+      "receipts": [
+        {
+          "probe": {
+            "ok": true,
+            "interactive": true,
+            "locked": false,
+            "sdk": 33,
+            "permissions": {
+              "audio": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.RECORD_AUDIO": true
+                }
+              },
+              "camera": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.CAMERA": true
+                }
+              },
+              "location": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.ACCESS_COARSE_LOCATION": true,
+                  "android.permission.ACCESS_FINE_LOCATION": true
+                }
+              },
+              "media": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.READ_MEDIA_IMAGES": true,
+                  "android.permission.READ_MEDIA_VIDEO": true
+                }
+              }
+            },
+            "pending": null,
+            "error": null
+          },
+          "installed": {
+            "versionCode": 69,
+            "versionName": "2.2.31",
+            "build": "synlove-ui-v21",
+            "connected": true
+          },
+          "update": {
+            "ok": true,
+            "stage": "installed",
+            "error": null,
+            "pending": null
+          }
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneOta69DefaultPublish.log",
+      "sha256": "a0f5860939d92e5d6e382a03b0cc3b3a8f25c654dce70bbee6cd1c7df20def0a",
+      "receipts": [
+        {
+          "device": "sonyXperia5III",
+          "input": {
+            "action": "begin",
+            "path": "/data/user/0/com.synlove.androidterminal/cache/Acceptance-77cad79ff023467ab791608659ed4fd8.bin",
+            "uploadId": "77cad79ff023467ab791608659ed4fd8"
+          },
+          "inputBytes": 0,
+          "receipt": {
+            "dataBytes": 0,
+            "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ok": true,
+            "requestId": "6625575c5d984c418c11dab2faa29f67",
+            "staged": 0,
+            "uploadId": "77cad79ff023467ab791608659ed4fd8"
+          },
+          "ms": 187,
+          "cpuMs": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "device": "sonyXperia5III",
+          "input": {
+            "action": "write",
+            "uploadId": "77cad79ff023467ab791608659ed4fd8",
+            "offset": 0
+          },
+          "inputBytes": 32768,
+          "receipt": {
+            "bytes": 32768,
+            "dataBytes": 0,
+            "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ok": true,
+            "requestId": "ff1b3b98d8d34f9aab65946126b9251f"
+          },
+          "ms": 157,
+          "cpuMs": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "device": "sonyXperia5III",
+          "input": {
+            "action": "begin",
+            "path": "/data/user/0/com.synlove.androidterminal/cache/Acceptance-77cad79ff023467ab791608659ed4fd8.bin",
+            "uploadId": "77cad79ff023467ab791608659ed4fd8"
+          },
+          "inputBytes": 0,
+          "receipt": {
+            "dataBytes": 0,
+            "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ok": true,
+            "requestId": "86098031124744eb9bd506af8c3b9b4e",
+            "staged": 32768,
+            "uploadId": "77cad79ff023467ab791608659ed4fd8"
+          },
+          "ms": 109,
+          "cpuMs": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "device": "sonyXperia5III",
+          "input": {
+            "action": "write",
+            "uploadId": "77cad79ff023467ab791608659ed4fd8",
+            "offset": 32768
+          },
+          "inputBytes": 32768,
+          "receipt": {
+            "bytes": 32768,
+            "dataBytes": 0,
+            "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ok": true,
+            "requestId": "08d9003e493742e6a343d23ab00c2061"
+          },
+          "ms": 141,
+          "cpuMs": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "device": "sonyXperia5III",
+          "input": {
+            "action": "commit",
+            "uploadId": "77cad79ff023467ab791608659ed4fd8",
+            "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+          },
+          "inputBytes": 0,
+          "receipt": {
+            "bytes": 65536,
+            "dataBytes": 0,
+            "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "ok": true,
+            "requestId": "22e5360ea1c54dc08818921874d70001",
+            "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+          },
+          "ms": 188,
+          "cpuMs": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "device": "sonyXperia5III",
+          "input": {
+            "action": "read",
+            "path": "/data/user/0/com.synlove.androidterminal/cache/Acceptance-77cad79ff023467ab791608659ed4fd8.bin",
+            "size": 65536
+          },
+          "inputBytes": 0,
+          "receipt": {
+            "bytes": 65536,
+            "dataBytes": 65536,
+            "dataSha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2",
+            "eof": true,
+            "ok": true,
+            "requestId": "87820c8c05ec40119e3a63525ba5a396",
+            "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+          },
+          "ms": 109,
+          "cpuMs": 0,
+          "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    "rollback",
+    "overwrite refusal on existing file on device",
+    "concurrent traffic",
+    "device and VPS resources"
+  ]
+}
