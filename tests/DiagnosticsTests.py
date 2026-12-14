@@ -3,15 +3,31 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from kernel.diagnostics.LogManager import LogManager
 from kernel.diagnostics.ResourceProbe import ResourceProbe
 from kernel.diagnostics.TraceSpan import TraceSpan
+from kernel.process.ProcessLaunch import ProcessTimeout
 from services.LogBus import bind, manager as get_manager
 
 
 class DiagnosticsTests(unittest.TestCase):
     """验证日志模块的关键行为。"""
+
+    def test_gpu_timeout_does_not_break_resource_recording(self):
+        """无参数；显卡查询超时时仍落盘进程采样和 GPU 不可用状态。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manager = LogManager(root, "test")
+            try:
+                probe = ResourceProbe(manager)
+                with patch.object(probe.process_manager, "run", side_effect=ProcessTimeout("nvidia-smi", .8)):
+                    probe.finish("gpu.timeout")
+                row = json.loads((root / "runtime/observations.jsonl").read_text(encoding="utf-8"))
+                self.assertEqual(json.loads(row["resource"])["gpu"], {"state": "unavailable"})
+            finally:
+                manager.close()
 
     def test_trace_and_resource_write_redacted_jsonl(self):
         """无参数；验证 trace/span、资源和敏感文本过滤。"""

@@ -8,6 +8,7 @@ import json
 import time
 from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
+from kernel.process.ProcessLaunch import ProcessTimeout
 
 
 class ResourceProbe:
@@ -48,7 +49,7 @@ class ResourceProbe:
                 if len(parts) == 4:
                     rows.append({"index": parts[0], "usedMiB": float(parts[1]), "totalMiB": float(parts[2]), "utilization": float(parts[3])})
             return {"state": "ok", "devices": rows}
-        except (OSError, ValueError, RuntimeError):
+        except (OSError, ValueError, RuntimeError, ProcessTimeout):
             return {"state": "unavailable"}
 
     def finish(self, event, **fields):
