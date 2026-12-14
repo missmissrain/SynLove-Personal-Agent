@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "uncovered": 99,
-    "partial": 84,
+    "uncovered": 94,
+    "partial": 89,
     "failed": 4,
     "passed": 32,
     "skipped": 1
@@ -321,9 +321,12 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "MCP 注册/发现/调用、权限、参数校验、错误回执、插件隔离和 Skill 读取。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "插件MCP鉴权实测20261215.json",
+        "插件MCP逐工具覆盖索引20261215.json"
+      ],
+      "note": "隔离插件服务完成真实 MCP 调用和鉴权探测，插件隔离、Skill 读取和各 action 参数边界仍需逐项确认。"
     },
     {
       "id": "D-03",
@@ -331,9 +334,12 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "crawler：网页抓取、RSS/RSSHub、失败重试、路径和网络边界。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "网页摘要路由与浏览器退出实测20261215.json"
+      ],
+      "note": "真实网页、浏览器、RSS 与 Atom 夹具及超限回执已有实测，RSSHub 线上转发和失败重试边界待验。"
     },
     {
       "id": "D-04",
@@ -380,9 +386,12 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "news：采集、筛选、模型调用、定时、去重、持久投递、失败恢复和配置归属。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "新闻计划与天气MCP实测20261215.json",
+        "新闻摘要依赖故障重启与去重实测20261215.json"
+      ],
+      "note": "计划、依赖停机重启与去重有实测，真实模型和持久投递链路待验。"
     },
     {
       "id": "D-08",
@@ -390,9 +399,12 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "video：上传、ffmpeg、摘要替身、ZIP 下载、路径边界和失败清理。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "视频下载MCP实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "note": "下载及处理路径已有隔离实测，路径边界和异常后的文件清理仍待验。"
     },
     {
       "id": "D-09",
@@ -400,9 +412,12 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "memory：时间线、知识图谱、窗口、模型路由、长文本分块、写入失败和唯一仓储。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
+      ],
+      "note": "时间线、记事簿、图谱与过滤已有隔离 MCP 实测，模型路由、长文本分块、仓储和故障回滚待验。"
     },
     {
       "id": "D-10",
