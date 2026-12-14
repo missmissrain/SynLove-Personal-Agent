@@ -1,0 +1,21 @@
+{
+  "source": "bffc4ff",
+  "branch": "update-20261130",
+  "exitCode": 0,
+  "scope": "真实 ActivationRuntime 单轮执行与状态恢复。终端、模型和 Channels 上游采用隔离夹具。",
+  "verified": "通道忙碌时保持静默。通道拒绝投递时返回错误并保留预算。新建实例读取原状态后仍受每日预算限制。",
+  "remaining": "真实目标终端播放以及通道恢复后的成功投递待验。",
+  "rawLog": [
+    "127.0.0.1 - - [15/Dec/2026 06:57:20] \"GET /v1/activity HTTP/1.1\" 200 -",
+    "{\"case\": \"busy-channel\", \"target\": \"ActivationRuntime\", \"input\": {\"busy\": true}, \"receipt\": {\"updatedAt\": 1797289040.8405087, \"status\": {\"enabled\": true, \"state\": \"quietOrCooldown\", \"lastCheckAt\": 1797289040.8209746, \"presence\": {\"observedAt\": 1797289040.815819, \"state\": \"present\"}}, \"chatsToday\": 0, \"lastChat\": 0, \"modelCallsThisHour\": 0, \"lastDecision\": null}, \"ms\": 31, \"cpuMs\": 0, \"rssBytes\": 28995584}",
+    "127.0.0.1 - - [15/Dec/2026 06:57:20] \"GET /v1/activity HTTP/1.1\" 200 -",
+    "127.0.0.1 - - [15/Dec/2026 06:57:20] \"GET /health HTTP/1.1\" 200 -",
+    "127.0.0.1 - - [15/Dec/2026 06:57:20] \"GET /v1/activity HTTP/1.1\" 200 -",
+    "{\"case\": \"delivery-rejected\", \"target\": \"ActivationRuntime\", \"input\": {\"channel\": \"qq\"}, \"receipt\": {\"errorCode\": \"RuntimeError\", \"message\": \"消息层返回失败：fixture_delivery_failed\"}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 29167616}",
+    "127.0.0.1 - - [15/Dec/2026 06:57:20] \"POST /v1/initiative HTTP/1.1\" 200 -",
+    "{\"case\": \"submitted\", \"receipt\": {\"mode\": \"qq\", \"text\": \"隔离验收消息\", \"emotion\": \"neutral\", \"deviceId\": \"fixture-pc\", \"ident\": \"02861279150546dc845a51550ff6e1f0\", \"expiresAt\": 1797289130.859488, \"route\": {\"mode\": \"qq\", \"reason\": \"文字更适合内容\"}}}",
+    "127.0.0.1 - - [15/Dec/2026 06:57:20] \"GET /v1/activity HTTP/1.1\" 200 -",
+    "{\"case\": \"budget-after-restart\", \"target\": \"ActivationRuntime\", \"input\": {\"dailyBudget\": 1}, \"receipt\": {\"updatedAt\": 1797289040.8871925, \"status\": {\"enabled\": true, \"state\": \"quietOrCooldown\", \"lastCheckAt\": 1797289040.8676267, \"presence\": {\"observedAt\": 1797289040.8666298, \"state\": \"present\"}}, \"chatsToday\": 1, \"lastChat\": 1797289040.8583539, \"modelCallsThisHour\": 1, \"lastDecision\": null}, \"ms\": 31, \"cpuMs\": 0, \"rssBytes\": 29167616}",
+    "{\"passed\": true, \"deliveryAttempts\": 1}"
+  ]
+}
