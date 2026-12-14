@@ -1,0 +1,12 @@
+{
+  "target": "现役终端管理器的 sonyXperia5III 与 androidGateway",
+  "scope": "约 24 秒内每隔 12 秒采样。设备标识由脚本过滤，原始回执保留平台、状态和时间。",
+  "result": "安卓三次均在线且 lastSeen 持续更新。大黄蜂三次均离线。守护、断线重连和重启恢复待验。",
+  "log": "runtime/PhoneVpsHeartbeatWindow20261215.log",
+  "sha256": "1393001397274140d3501057ede06e0c3aaac14f1420526eae2a7702b82bed96",
+  "raw": [
+    "{\"at\": \"2026-12-14T23:25:45.097037+00:00\", \"target\": \"terminal manager\", \"input\": \"GET /v1/devices\", \"receipt\": {\"ok\": true, \"devices\": [{\"platform\": \"Windows\", \"transport\": \"direct\", \"lastSeen\": 1797210525.66525, \"online\": false, \"status\": \"offline\"}, {\"platform\": \"Android 13\", \"transport\": \"direct\", \"lastSeen\": 1797290744.090764, \"online\": true, \"status\": \"online\"}]}, \"ms\": 16, \"cpuMs\": 16, \"pid\": 18152}",
+    "{\"at\": \"2026-12-14T23:25:57.109957+00:00\", \"target\": \"terminal manager\", \"input\": \"GET /v1/devices\", \"receipt\": {\"ok\": true, \"devices\": [{\"platform\": \"Windows\", \"transport\": \"direct\", \"lastSeen\": 1797210525.66525, \"online\": false, \"status\": \"offline\"}, {\"platform\": \"Android 13\", \"transport\": \"direct\", \"lastSeen\": 1797290754.3030431, \"online\": true, \"status\": \"online\"}]}, \"ms\": 16, \"cpuMs\": 0, \"pid\": 18152}",
+    "{\"at\": \"2026-12-14T23:26:09.140423+00:00\", \"target\": \"terminal manager\", \"input\": \"GET /v1/devices\", \"receipt\": {\"ok\": true, \"devices\": [{\"platform\": \"Windows\", \"transport\": \"direct\", \"lastSeen\": 1797210525.66525, \"online\": false, \"status\": \"offline\"}, {\"platform\": \"Android 13\", \"transport\": \"direct\", \"lastSeen\": 1797290767.9796035, \"online\": true, \"status\": \"online\"}]}, \"ms\": 15, \"cpuMs\": 0, \"pid\": 18152}"
+  ]
+}

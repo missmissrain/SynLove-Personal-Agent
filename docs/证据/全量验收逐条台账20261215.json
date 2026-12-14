@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 33,
-    "uncovered": 82,
-    "partial": 100,
+    "uncovered": 81,
+    "partial": 101,
     "failed": 4,
     "skipped": 1
   },
@@ -2657,9 +2657,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q5 Terminal、Relay 与 GUI",
       "item": "Windows 终端和安卓终端分别验证守护、心跳、断线重连和重启恢复。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "终端心跳抽样与大黄蜂离线20261215.json"
+      ],
+      "note": "服务器端约 24 秒内观测到安卓心跳持续推进。大黄蜂同窗口离线。守护、断线重连与重启恢复待实测。"
     },
     {
       "id": "Q5-06",
