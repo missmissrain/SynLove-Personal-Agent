@@ -4,7 +4,7 @@
   "exitCode": 0,
   "scope": "真实 Plugins HTTP 和 Python 登录助手进程，上游由回环酷狗协议夹具响应。",
   "resources": "CPU 与 RSS 来自插件 HTTP 进程。",
-  "fixtureLimits": "协议夹具提供测试 PNG 与虚构账号，真实扫码、二维码过期和进程回收仍待实测。",
+  "fixtureLimits": "协议夹具提供测试 PNG 与虚构账号。真实扫码、二维码自然过期及过期后的进程退出仍待实测。",
   "rawLogSha256": "ef9aea4e0a2e64858f88e122db02d146711182f7133d2db824f6b2e21d7aba24",
   "logEvents": [
     {
@@ -91,5 +91,10 @@
       "savedAuthPreserved": true,
       "staleImageRemoved": true
     }
-  ]
+  ],
+  "processCheck": {
+    "source": "Windows Win32_Process，按本轮隔离目录及登录助手名称过滤",
+    "observedAt": "验收结束后",
+    "remaining": 0
+  }
 }
