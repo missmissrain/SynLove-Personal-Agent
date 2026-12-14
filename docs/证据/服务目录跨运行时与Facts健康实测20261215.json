@@ -1,0 +1,101 @@
+{
+  "branch": "update-20261130",
+  "source": "ebff95a",
+  "exitCode": 0,
+  "scope": "真实 Facts HTTP 服务和 Node 进程，使用隔离服务目录。",
+  "checks": "Python 端口等于实际监听端口，守护健康地址采用服务目录登记，Node 缺少地址时显式失败，Facts 停机后关闭监听。",
+  "remaining": "逐个服务核验实际部署的注册地址和健康接口。",
+  "logEvents": [
+    {
+      "case": "python-node-projection",
+      "target": "Node 服务目录",
+      "input": {
+        "baseURL": "http://127.0.0.1:8199/v1"
+      },
+      "receipt": {
+        "exitCode": 0,
+        "stdout": "\"http://127.0.0.1:8199/v1\"\n",
+        "stderr": []
+      },
+      "ms": 63,
+      "cpuMs": 0,
+      "rssBytes": 28303360
+    },
+    {
+      "case": "missing-node-address",
+      "target": "Node 服务目录",
+      "input": {
+        "service": "facts"
+      },
+      "receipt": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": [
+          "<开发仓>/kernel/registry/ServiceCatalog.js:14",
+          "    if (!base_url) throw new Error(`${service} 缺少服务目录注入地址`);",
+          "                         ^",
+          "",
+          "Error: facts 缺少服务目录注入地址",
+          "    at service_config (<开发仓>/kernel/registry/ServiceCatalog.js:14:26)",
+          "    at <开发仓>/runtime/ServiceCatalog-51960280-1e12-4503-8af6-2ae501e8c64d/[eval1]:1:132",
+          "    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)",
+          "    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:268:26)",
+          "    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:265:20)",
+          "    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)",
+          "",
+          "Node.js v24.14.0"
+        ]
+      },
+      "ms": 47,
+      "cpuMs": 0,
+      "rssBytes": 28401664
+    },
+    {
+      "case": "registered-health",
+      "target": "Facts 服务",
+      "input": {
+        "url": "http://127.0.0.1:8199/v1/health"
+      },
+      "receipt": {
+        "ok": true,
+        "service": "facts",
+        "protocol": 1
+      },
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 28594176
+    },
+    {
+      "case": "invalid-managed-endpoint",
+      "target": "Python 服务目录",
+      "input": {
+        "scheme": "https"
+      },
+      "receipt": {
+        "errorCode": "ValueError",
+        "message": "facts 本机托管服务使用 http://回环地址:端口/v1；代理地址请设 external"
+      },
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 28594176
+    },
+    {
+      "case": "registered-health-after-shutdown",
+      "target": "Facts 服务",
+      "input": {
+        "url": "http://127.0.0.1:8199/v1/health"
+      },
+      "receipt": {
+        "errorCode": "URLError",
+        "message": "<urlopen error timed out>"
+      },
+      "ms": 2031,
+      "cpuMs": 0,
+      "rssBytes": 28536832
+    },
+    {
+      "passed": true,
+      "listenerExited": true
+    }
+  ]
+}
