@@ -7,8 +7,9 @@
     "tools": 47,
     "withBusinessEvidence": 45,
     "authPassed": 47,
-    "uncoveredBusiness": 1,
-    "withErrorScenariosOnly": 1
+    "uncoveredBusiness": 0,
+    "withErrorScenariosOnly": 1,
+    "withProtocolFixtureOnly": 1
   },
   "tools": [
     {
@@ -296,8 +297,8 @@
       "tool": "kugou_login",
       "action": "kugou_login",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_protocol_fixture",
+      "businessEvidence": "酷狗登录MCP扫码协议与凭据保留实测20261215.json"
     },
     {
       "plugin": "news",

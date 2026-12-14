@@ -1,0 +1,95 @@
+{
+  "source": "802c544",
+  "branch": "update-20261130",
+  "exitCode": 0,
+  "scope": "真实 Plugins HTTP 和 Python 登录助手进程，上游由回环酷狗协议夹具响应。",
+  "resources": "CPU 与 RSS 来自插件 HTTP 进程。",
+  "fixtureLimits": "协议夹具提供测试 PNG 与虚构账号，真实扫码、二维码过期和进程回收仍待实测。",
+  "rawLogSha256": "ef9aea4e0a2e64858f88e122db02d146711182f7133d2db824f6b2e21d7aba24",
+  "logEvents": [
+    {
+      "case": "upstream",
+      "log": "\"GET /login/qr/key HTTP/1.1\" 200 -"
+    },
+    {
+      "case": "upstream",
+      "log": "\"GET /login/qr/check?key=acceptance-key HTTP/1.1\" 200 -"
+    },
+    {
+      "case": "scan-confirmed",
+      "target": "隔离 Plugins /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "scan-confirmed",
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_login",
+          "arguments": {}
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "scan-confirmed",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "二维码已生成：<隔离目录>/runtime/kugou-login-qr.png\n用酷狗 App 扫码并确认。"
+            }
+          ]
+        }
+      },
+      "httpStatus": 200,
+      "errorCode": null,
+      "ms": 605.79,
+      "cpuMs": 62.5,
+      "rssBytes": 34115584
+    },
+    {
+      "case": "artifact",
+      "pngBytes": 68,
+      "initialAuthAbsent": true,
+      "savedFixtureIdentity": true
+    },
+    {
+      "case": "upstream",
+      "log": "\"GET /login/qr/key HTTP/1.1\" 200 -"
+    },
+    {
+      "case": "new-qr-rejected",
+      "target": "隔离 Plugins /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "new-qr-rejected",
+        "method": "tools/call",
+        "params": {
+          "name": "kugou_login",
+          "arguments": {}
+        }
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "new-qr-rejected",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "二维码生成失败或超时"
+            }
+          ]
+        }
+      },
+      "httpStatus": 200,
+      "errorCode": null,
+      "ms": 591.06,
+      "cpuMs": 46.88,
+      "rssBytes": 34439168
+    },
+    {
+      "passed": true,
+      "savedAuthPreserved": true,
+      "staleImageRemoved": true
+    }
+  ]
+}
