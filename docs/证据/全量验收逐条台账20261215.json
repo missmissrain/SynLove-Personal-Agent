@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 178,
+    "uncovered": 176,
     "failed": 4,
-    "partial": 30,
+    "partial": 32,
     "passed": 8,
     "skipped": 1
   },
@@ -750,9 +750,11 @@
       "section": "J. Console GUI 与 Android GUI",
       "subsection": "",
       "item": "Console 仅 HTTP 调服务；服务目录、健康、日志、观测、调用树、评分和错误状态。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "控制台与真实Core目录启动实测20261215.json"
+      ],
+      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。"
     },
     {
       "id": "J-02",
@@ -760,9 +762,11 @@
       "section": "J. Console GUI 与 Android GUI",
       "subsection": "",
       "item": "Console 静态资源路径、越界访问、管理动作、窗口看护、托盘和退出。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "控制台与真实Core目录启动实测20261215.json"
+      ],
+      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。"
     },
     {
       "id": "J-03",

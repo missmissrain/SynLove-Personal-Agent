@@ -1,0 +1,47 @@
+{
+  "source": "a6d2d5c",
+  "target": "隔离 Core 和 Node 控制台 HTTP",
+  "scope": "独立回环端口和配置。请求首页、脚本和缺失资源。Core 停止后重启控制台，启动被拒绝。浏览器交互、日志与调用树仍待验。",
+  "requests": [
+    {
+      "case": "startup",
+      "service": "console",
+      "pid": 42672,
+      "ms": 532
+    },
+    {
+      "route": "/",
+      "http": 200,
+      "bytes": 29696,
+      "ms": 15,
+      "driverCpuMs": 16,
+      "sha256": "0cecae713506032ae8b3779f0925434a48527c1d0bee1ee257273f35befea966"
+    },
+    {
+      "route": "/app.js",
+      "http": 200,
+      "bytes": 52311,
+      "ms": 47,
+      "driverCpuMs": 0,
+      "sha256": "19ec51e7716a4b6497c6f5f06c43f3068d0b318eee6648e7406de71e73a7f2e6"
+    },
+    {
+      "route": "/acceptance-missing.js",
+      "http": 404,
+      "bytes": 21,
+      "ms": 16,
+      "driverCpuMs": 0,
+      "sha256": "51d0a9e3bd9ffc25483790aaffe7a3597e642edd040dddb16aafc324e6e922ed"
+    },
+    {
+      "case": "missing-core",
+      "consoleExit": 1
+    }
+  ],
+  "logs": [
+    {
+      "path": "runtime\\ConsoleAcceptance20261215.log",
+      "sha256": "03cd9bd1311fd742b172c7ce5dad599b9de8b44ed668db75f33254a20b9cebc9"
+    }
+  ]
+}
