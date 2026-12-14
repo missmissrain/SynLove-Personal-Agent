@@ -17,9 +17,11 @@ class AudioPlaybackProtocol:
         self.command_result = command_result
 
     def route_to(self, target, ident, raw, not_after=None, guard=None, require_active=True):
-        """target/ident/raw 为目标、任务 ID 与音频；not_after/guard 限制播放时机。"""
+        """target/ident/raw 为目标、任务 ID 与音频；not_after/guard 限制上传及播放时机。"""
         if not_after is not None and time.time() >= not_after:
             raise TimeoutError("主动语音已经过期")
+        if guard and not guard():
+            raise TimeoutError("状态改变，取消主动语音上传")
         deadline = time.monotonic() + 180
         pending = [self._queue_command(target, ident, "begin", {
             "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()

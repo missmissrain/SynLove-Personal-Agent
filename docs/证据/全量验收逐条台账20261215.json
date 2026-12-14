@@ -31,7 +31,8 @@
     "musicUrlPlayback": "终端原生播放器URL回执修复实测20261215.json",
     "musicStopQueue": "终端文件播放控制与队列清空实测20261215.json",
     "graphEvidenceDay": "图谱实体写入与来源日期复测20261215.json",
-    "localTransferReporting": "本机文件复制校验与并发回执实测20261215.json"
+    "localTransferReporting": "本机文件复制校验与并发回执实测20261215.json",
+    "initiativeStaleUpload": "主动语音上传前路由校验实测20261215.json"
   },
   "rows": [
     {
@@ -2120,9 +2121,10 @@
       "evidence": [
         "主动开口预算与通道拒绝实测20261215.json",
         "主动文字投递通道恢复实测20261215.json",
-        "主动语音路由复核与播放回执实测20261215.json"
+        "主动语音路由复核与播放回执实测20261215.json",
+        "主动语音上传前路由校验实测20261215.json"
       ],
-      "note": "实际单轮验证忙碌静默、文字路由、通道拒绝、持久预算与重建实例后不重复投递。真实通道恢复及音频设备待验。 真实 Channels HTTP 和 NotificationRelay 验证拒绝与恢复。推进冷却并调整验收预算后，新请求入队，隔离 QQ 发送器返回 textQueued。 实际 Channels 与 PC 播放协议验证路由改变时抑制 play，路由一致时产生 played 回执。使用静音 WAV 和测试播放接收器。"
+      "note": "实际单轮验证忙碌静默、文字路由、通道拒绝、持久预算与重建实例后不重复投递。真实通道恢复及音频设备待验。 真实 Channels HTTP 和 NotificationRelay 验证拒绝与恢复。推进冷却并调整验收预算后，新请求入队，隔离 QQ 发送器返回 textQueued。 实际 Channels 与 PC 播放协议验证路由改变时抑制 play，路由一致时产生 played 回执。使用静音 WAV 和测试播放接收器。 上传前已失效的路由在任何分块入队前拦截，保留播前复核。上传途中失效的暂存回收待验。"
     },
     {
       "id": "O4-03",
