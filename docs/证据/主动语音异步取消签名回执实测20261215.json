@@ -1,0 +1,33 @@
+{
+  "source": "e4e895f",
+  "branch": "update-20261130",
+  "exitCode": 0,
+  "scope": "实际 Channels、TerminalGateway、终端管理 HTTP、持久指令队列和 PC 音频执行器。隔离终端线程提交签名心跳，路由与合成使用夹具，设备输出以 WAV 摘要验证。",
+  "verified": "上传中路由改变后，原设备异步收到停止指令，删除暂存并以签名心跳回传 stopped。稳定路由通过 WAV 校验后返回 spoken。",
+  "remaining": "实体 PC 和安卓、实际 VPS 传输、物理音频输出待验。",
+  "rawLog": [
+    "127.0.0.1 - - [15/Dec/2026 07:06:50] \"POST /v1/activation/route HTTP/1.1\" 200 -",
+    "{\"case\": \"route-query\", \"input\": {\"deviceId\": \"source-pc\"}, \"receipt\": {\"mode\": \"tts\", \"target\": \"fixture-new\", \"revision\": 2, \"reason\": \"fixture\"}}",
+    "{\"case\": \"stale-route\", \"target\": \"实际 Channels 和播放协议\", \"input\": {\"mode\": \"tts\", \"text\": \"语音验收\", \"deviceId\": \"source-pc\", \"ident\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"expiresAt\": 1797289620.294791, \"route\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}, \"receipt\": {\"http\": 500, \"body\": {\"ok\": false, \"error\": \"TimeoutError\"}}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 38510592}",
+    "{\"case\": \"route-query\", \"input\": {\"deviceId\": \"source-pc\"}, \"receipt\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}",
+    "127.0.0.1 - - [15/Dec/2026 07:06:50] \"POST /v1/activation/route HTTP/1.1\" 200 -",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"begin\", \"inputId\": \"630f1640d7695865abf62ba761cc8840\", \"receipt\": {\"ok\": true, \"state\": \"uploading\"}}",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"f067f37bb5845a1fa882558f81c08285\", \"receipt\": {\"ok\": true, \"received\": 16384}}",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"65b096ba044156889cb5a2a1520973ca\", \"receipt\": {\"ok\": true, \"received\": 32044}}",
+    "127.0.0.1 - - [15/Dec/2026 07:06:50] \"POST /v1/activation/route HTTP/1.1\" 200 -",
+    "{\"case\": \"route-query\", \"input\": {\"deviceId\": \"source-pc\"}, \"receipt\": {\"mode\": \"tts\", \"target\": \"fixture-new\", \"revision\": 2, \"reason\": \"fixture\"}}",
+    "{\"case\": \"route-changed-during-upload\", \"target\": \"实际 Channels 和播放协议\", \"input\": {\"mode\": \"tts\", \"text\": \"语音验收\", \"deviceId\": \"source-pc\", \"ident\": \"cccccccccccccccccccccccccccccccc\", \"expiresAt\": 1797289620.3143175, \"route\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}, \"receipt\": {\"http\": 500, \"body\": {\"ok\": false, \"error\": \"TimeoutError\"}}, \"ms\": 359, \"cpuMs\": 141, \"rssBytes\": 38985728}",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"stop\", \"inputId\": \"d537a92b6598539aad5cb1926c496c3c\", \"receipt\": {\"ok\": true, \"state\": \"stopped\"}}",
+    "{\"case\": \"stop-signed-ack\", \"target\": \"fixture-pc\", \"receipt\": {\"id\": \"d537a92b6598539aad5cb1926c496c3c\", \"state\": \"done\", \"result\": {\"ok\": true, \"state\": \"stopped\"}}}",
+    "127.0.0.1 - - [15/Dec/2026 07:06:50] \"POST /v1/activation/route HTTP/1.1\" 200 -",
+    "{\"case\": \"route-query\", \"input\": {\"deviceId\": \"source-pc\"}, \"receipt\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"begin\", \"inputId\": \"e2ffebd432755b12b523b4710261c4e8\", \"receipt\": {\"ok\": true, \"state\": \"uploading\"}}",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"f4ab27f1db555b4ba4bdd33eec910d20\", \"receipt\": {\"ok\": true, \"received\": 16384}}",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"f1861798123e58c796d8f05f143ffd88\", \"receipt\": {\"ok\": true, \"received\": 32044}}",
+    "127.0.0.1 - - [15/Dec/2026 07:06:50] \"POST /v1/activation/route HTTP/1.1\" 200 -",
+    "{\"case\": \"route-query\", \"input\": {\"deviceId\": \"source-pc\"}, \"receipt\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}",
+    "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"play\", \"inputId\": \"ba08faa513c754da965d2e5f25ea1c4e\", \"receipt\": {\"ok\": true, \"state\": \"played\", \"durationMillis\": 1000}}",
+    "{\"case\": \"stable-route\", \"target\": \"实际 Channels 和播放协议\", \"input\": {\"mode\": \"tts\", \"text\": \"语音验收\", \"deviceId\": \"source-pc\", \"ident\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"expiresAt\": 1797289620.701649, \"route\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"value\": {\"state\": \"spoken\", \"channel\": \"tts\", \"outputDevice\": \"fixture-pc\"}}}, \"ms\": 500, \"cpuMs\": 62, \"rssBytes\": 39096320}",
+    "{\"passed\": true, \"played\": 1, \"preflightUploads\": 0, \"midflightUploads\": 2, \"midflightStageRemoved\": true, \"receivedSha256\": \"643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc\"}"
+  ]
+}
