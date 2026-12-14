@@ -4,9 +4,9 @@
   "counts": {
     "reviewed": 5,
     "uncovered": 121,
-    "partial": 73,
+    "partial": 72,
     "failed": 4,
-    "passed": 22,
+    "passed": 23,
     "skipped": 1
   },
   "statusMeaning": {
@@ -562,12 +562,13 @@
       "section": "F. Facts 服务",
       "subsection": "",
       "item": "观测查询、调用树、趋势、评分、日志尾部、坏行/截断/远端缺口处理。",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
         "整栈终端依赖修复与Facts停机复测20261215.json",
-        "控制台观测趋势与日志尾部实测20261215.json"
+        "控制台观测趋势与日志尾部实测20261215.json",
+        "Facts观测截断坏行与同步恢复实测20261215.json"
       ],
-      "note": " 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。 控制台经 Facts 实测调用树、重复事件去重、评分及趋势平均分。超过 512 KiB 的日志尾部、缺失日志与未知日志名回执通过。观测坏行和远端缺口仍待测。"
+      "note": "实际 Facts 到控制台链路已验证调用树、趋势、评分、日志尾部。隔离故障实测坏行、读取截断、远端缺口和 HTTP 503。调用和评分仍可读，恢复后保留缺口提示。"
     },
     {
       "id": "F-05",

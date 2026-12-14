@@ -1,0 +1,800 @@
+{
+  "source": "d2978a7",
+  "targets": [
+    "Core",
+    "Facts",
+    "Console",
+    "隔离观测协议夹具"
+  ],
+  "result": "读取到坏行和截断时给出缺口提示。远端协议夹具返回 503 时，本地调用和评分仍可读。恢复后游标继续且保留历史缺口。",
+  "log": "runtime/ObservationGap20261215.log",
+  "sha256": "08be414c0a3e45feec8e2022fa80d6da883005a20467e644e18e46111c534a50",
+  "rows": [
+    {
+      "case": "startup",
+      "service": "core",
+      "pid": 33416,
+      "ms": 531
+    },
+    {
+      "case": "startup",
+      "service": "facts",
+      "pid": 28872,
+      "ms": 516
+    },
+    {
+      "case": "startup",
+      "service": "console",
+      "pid": 45604,
+      "ms": 531
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "dd9cd58f496e4d68811befbb00af5395",
+          "at": "2026-12-14T21:25:16.053233+00:00",
+          "kind": "turn",
+          "phase": "start",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "4ce63a8afdc1429583c0648712430e0a",
+          "spanId": "e3e6b438d4734cff",
+          "parentSpanId": null,
+          "name": "acceptance.turn"
+        }
+      },
+      "http": 403,
+      "receipt": {
+        "error": "观测写入鉴权失败"
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "dd9cd58f496e4d68811befbb00af5395",
+          "at": "2026-12-14T21:25:16.053233+00:00",
+          "kind": "turn",
+          "phase": "start",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "4ce63a8afdc1429583c0648712430e0a",
+          "spanId": "e3e6b438d4734cff",
+          "parentSpanId": null,
+          "name": "acceptance.turn"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "dd9cd58f496e4d68811befbb00af5395",
+        "inserted": true
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "0ff4e3d3f263485c8215ef84c534f8e2",
+          "at": "2026-12-14T21:25:16.053233+00:00",
+          "kind": "model",
+          "phase": "start",
+          "event": "acceptance.model",
+          "source": "acceptance",
+          "traceId": "4ce63a8afdc1429583c0648712430e0a",
+          "spanId": "593e72dd3233430a",
+          "parentSpanId": "e3e6b438d4734cff",
+          "name": "acceptance.model"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "0ff4e3d3f263485c8215ef84c534f8e2",
+        "inserted": true
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "29c267a72a93475a84c1386b7432eda9",
+          "at": "2026-12-14T21:25:16.132103+00:00",
+          "kind": "node",
+          "phase": "event",
+          "event": "acceptance.model.resources",
+          "source": "acceptance",
+          "traceId": "4ce63a8afdc1429583c0648712430e0a",
+          "spanId": "593e72dd3233430a",
+          "parentSpanId": "e3e6b438d4734cff",
+          "resource": "{\"pid\":42152,\"cpuSeconds\":0.0,\"elapsedSeconds\":0.0,\"rssBytes\":27152384,\"gpu\":{\"state\":\"ok\",\"devices\":[{\"index\":\"0\",\"usedMiB\":741.0,\"totalMiB\":8188.0,\"utilization\":3.0}]}}"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "29c267a72a93475a84c1386b7432eda9",
+        "inserted": true
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "ecb49ceacf874676aad6f006b05edd6c",
+          "at": "2026-12-14T21:25:16.132103+00:00",
+          "kind": "model",
+          "phase": "end",
+          "event": "acceptance.model",
+          "source": "acceptance",
+          "traceId": "4ce63a8afdc1429583c0648712430e0a",
+          "spanId": "593e72dd3233430a",
+          "parentSpanId": "e3e6b438d4734cff",
+          "name": "acceptance.model",
+          "durationMs": 78.0,
+          "status": "ok"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "ecb49ceacf874676aad6f006b05edd6c",
+        "inserted": true
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "4713797ce65b40bc95c92f921dfeb6c7",
+          "at": "2026-12-14T21:25:16.133103+00:00",
+          "kind": "turn",
+          "phase": "end",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "4ce63a8afdc1429583c0648712430e0a",
+          "spanId": "e3e6b438d4734cff",
+          "parentSpanId": null,
+          "name": "acceptance.turn",
+          "durationMs": 78.0,
+          "status": "ok"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "4713797ce65b40bc95c92f921dfeb6c7",
+        "inserted": true
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "dd9cd58f496e4d68811befbb00af5395",
+          "at": "2026-12-14T21:25:16.053233+00:00",
+          "kind": "turn",
+          "phase": "start",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "4ce63a8afdc1429583c0648712430e0a",
+          "spanId": "e3e6b438d4734cff",
+          "parentSpanId": null,
+          "name": "acceptance.turn"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "dd9cd58f496e4d68811befbb00af5395",
+        "inserted": false
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/observations/detail?traceId=4ce63a8afdc1429583c0648712430e0a",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "traceId": "4ce63a8afdc1429583c0648712430e0a",
+        "spans": [
+          {
+            "spanId": "593e72dd3233430a",
+            "status": "ok",
+            "traceId": "4ce63a8afdc1429583c0648712430e0a",
+            "kind": "model",
+            "phase": "end",
+            "at": "2026-12-14T21:25:16.132103+00:00",
+            "parentSpanId": "e3e6b438d4734cff",
+            "name": "acceptance.model",
+            "event": "acceptance.model",
+            "eventId": "ecb49ceacf874676aad6f006b05edd6c",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T21:25:16.053233+00:00",
+            "durationMs": 78,
+            "endedAt": "2026-12-14T21:25:16.132103+00:00",
+            "partial": false
+          },
+          {
+            "spanId": "e3e6b438d4734cff",
+            "status": "ok",
+            "traceId": "4ce63a8afdc1429583c0648712430e0a",
+            "kind": "turn",
+            "phase": "end",
+            "at": "2026-12-14T21:25:16.133103+00:00",
+            "name": "acceptance.turn",
+            "event": "acceptance.turn",
+            "eventId": "4713797ce65b40bc95c92f921dfeb6c7",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T21:25:16.053233+00:00",
+            "durationMs": 78,
+            "endedAt": "2026-12-14T21:25:16.133103+00:00",
+            "partial": false
+          }
+        ],
+        "truncatedSpans": false,
+        "events": [
+          {
+            "traceId": "4ce63a8afdc1429583c0648712430e0a",
+            "kind": "node",
+            "phase": "event",
+            "at": "2026-12-14T21:25:16.132103+00:00",
+            "spanId": "593e72dd3233430a",
+            "parentSpanId": "e3e6b438d4734cff",
+            "event": "acceptance.model.resources",
+            "eventId": "29c267a72a93475a84c1386b7432eda9",
+            "source": "acceptance",
+            "resource": {
+              "pid": 42152,
+              "rssBytes": 27152384,
+              "cpuSeconds": 0,
+              "elapsedSeconds": 0,
+              "gpu": {
+                "state": "ok",
+                "deviceCount": 1
+              }
+            }
+          }
+        ],
+        "health": {
+          "malformed": 1,
+          "truncated": true,
+          "droppedEvents": 0,
+          "historical": 0,
+          "remote": {
+            "state": "disabled",
+            "note": "远端观测未启用"
+          }
+        }
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/observations/score",
+      "input": {
+        "traceId": "4ce63a8afdc1429583c0648712430e0a",
+        "spanId": "593e72dd3233430a",
+        "score": 4,
+        "note": "验收评分"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true
+      },
+      "ms": 32,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/observations/detail?traceId=4ce63a8afdc1429583c0648712430e0a",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "traceId": "4ce63a8afdc1429583c0648712430e0a",
+        "spans": [
+          {
+            "spanId": "593e72dd3233430a",
+            "status": "ok",
+            "traceId": "4ce63a8afdc1429583c0648712430e0a",
+            "kind": "model",
+            "phase": "end",
+            "at": "2026-12-14T21:25:16.132103+00:00",
+            "parentSpanId": "e3e6b438d4734cff",
+            "name": "acceptance.model",
+            "event": "acceptance.model",
+            "eventId": "ecb49ceacf874676aad6f006b05edd6c",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T21:25:16.053233+00:00",
+            "durationMs": 78,
+            "endedAt": "2026-12-14T21:25:16.132103+00:00",
+            "partial": false,
+            "score": {
+              "traceId": "4ce63a8afdc1429583c0648712430e0a",
+              "spanId": "593e72dd3233430a",
+              "score": 4,
+              "note": "验收评分",
+              "updatedAt": "2026-12-14T21:25:16.343Z"
+            }
+          },
+          {
+            "spanId": "e3e6b438d4734cff",
+            "status": "ok",
+            "traceId": "4ce63a8afdc1429583c0648712430e0a",
+            "kind": "turn",
+            "phase": "end",
+            "at": "2026-12-14T21:25:16.133103+00:00",
+            "name": "acceptance.turn",
+            "event": "acceptance.turn",
+            "eventId": "4713797ce65b40bc95c92f921dfeb6c7",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T21:25:16.053233+00:00",
+            "durationMs": 78,
+            "endedAt": "2026-12-14T21:25:16.133103+00:00",
+            "partial": false
+          }
+        ],
+        "truncatedSpans": false,
+        "events": [
+          {
+            "traceId": "4ce63a8afdc1429583c0648712430e0a",
+            "kind": "node",
+            "phase": "event",
+            "at": "2026-12-14T21:25:16.132103+00:00",
+            "spanId": "593e72dd3233430a",
+            "parentSpanId": "e3e6b438d4734cff",
+            "event": "acceptance.model.resources",
+            "eventId": "29c267a72a93475a84c1386b7432eda9",
+            "source": "acceptance",
+            "resource": {
+              "pid": 42152,
+              "rssBytes": 27152384,
+              "cpuSeconds": 0,
+              "elapsedSeconds": 0,
+              "gpu": {
+                "state": "ok",
+                "deviceCount": 1
+              }
+            }
+          }
+        ],
+        "health": {
+          "malformed": 1,
+          "truncated": true,
+          "droppedEvents": 0,
+          "historical": 0,
+          "remote": {
+            "state": "disabled",
+            "note": "远端观测未启用"
+          }
+        }
+      },
+      "ms": 0,
+      "driverCpuMs": 0
+    },
+    {
+      "target": "isolated remote observations fixture",
+      "input": "/observations?after=",
+      "http": 200,
+      "receipt": {
+        "events": [],
+        "cursor": "first",
+        "gap": true
+      },
+      "mode": "gap"
+    },
+    {
+      "method": "GET",
+      "path": "/api/observations/trends?days=1",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "summary": {
+          "calls": 1,
+          "sessions": 0,
+          "errors": 0,
+          "errorRate": 0,
+          "cancelled": 0,
+          "incomplete": 0,
+          "toolCalls": 0,
+          "toolErrorRate": null,
+          "p95Ms": 78,
+          "totalTokens": 0,
+          "costs": {},
+          "unpricedCalls": 1,
+          "rated": 1,
+          "averageScore": 4,
+          "unclosed": 0
+        },
+        "baseline": {
+          "calls": 0,
+          "sessions": 0,
+          "errors": 0,
+          "errorRate": null,
+          "cancelled": 0,
+          "incomplete": 0,
+          "toolCalls": 0,
+          "toolErrorRate": null,
+          "p95Ms": null,
+          "totalTokens": 0,
+          "costs": {},
+          "unpricedCalls": 0,
+          "rated": 0,
+          "averageScore": null
+        },
+        "warnings": [
+          "观测数据存在缺口，趋势只代表已采集样本",
+          "模型样本不足，暂不判断执行回归",
+          "人工评分不足，回答质量暂不可判断"
+        ],
+        "thresholds": {
+          "maxReadBytes": 4096,
+          "maxRecords": 50000,
+          "trendDays": 7,
+          "minimumSamples": 20,
+          "errorRateWarning": 0.1,
+          "toolErrorRateWarning": 0.15,
+          "scoreWarning": 3,
+          "minimumScores": 5,
+          "retainedFiles": 4,
+          "errorRateIncreaseWarning": 0.05,
+          "latencyRatioWarning": 1.5,
+          "costRatioWarning": 1.5
+        },
+        "health": {
+          "malformed": 1,
+          "truncated": true,
+          "droppedEvents": 0,
+          "historical": 0,
+          "remote": {
+            "state": "ok",
+            "gap": true,
+            "note": "已连接；曾出现远端缓存缺口，历史可能不完整",
+            "lastAt": "2026-12-14T21:25:16.390Z"
+          }
+        },
+        "daily": [
+          {
+            "date": "2026-12-15",
+            "calls": 1,
+            "sessions": 0,
+            "errors": 0,
+            "errorRate": 0,
+            "cancelled": 0,
+            "incomplete": 0,
+            "toolCalls": 0,
+            "toolErrorRate": null,
+            "p95Ms": 78,
+            "totalTokens": 0,
+            "costs": {},
+            "unpricedCalls": 1,
+            "rated": 1,
+            "averageScore": 4
+          }
+        ],
+        "versions": [
+          {
+            "systemVariants": 0,
+            "calls": 1,
+            "sessions": 0,
+            "errors": 0,
+            "errorRate": 0,
+            "cancelled": 0,
+            "incomplete": 0,
+            "toolCalls": 0,
+            "toolErrorRate": null,
+            "p95Ms": 78,
+            "totalTokens": 0,
+            "costs": {},
+            "unpricedCalls": 1,
+            "rated": 1,
+            "averageScore": 4
+          }
+        ]
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "target": "isolated remote observations fixture",
+      "input": "/observations?after=first",
+      "http": 503,
+      "receipt": {
+        "events": [],
+        "cursor": "first",
+        "gap": false
+      },
+      "mode": "down"
+    },
+    {
+      "method": "GET",
+      "path": "/api/observations/trends?days=1",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "summary": {
+          "calls": 1,
+          "sessions": 0,
+          "errors": 0,
+          "errorRate": 0,
+          "cancelled": 0,
+          "incomplete": 0,
+          "toolCalls": 0,
+          "toolErrorRate": null,
+          "p95Ms": 78,
+          "totalTokens": 0,
+          "costs": {},
+          "unpricedCalls": 1,
+          "rated": 1,
+          "averageScore": 4,
+          "unclosed": 0
+        },
+        "baseline": {
+          "calls": 0,
+          "sessions": 0,
+          "errors": 0,
+          "errorRate": null,
+          "cancelled": 0,
+          "incomplete": 0,
+          "toolCalls": 0,
+          "toolErrorRate": null,
+          "p95Ms": null,
+          "totalTokens": 0,
+          "costs": {},
+          "unpricedCalls": 0,
+          "rated": 0,
+          "averageScore": null
+        },
+        "warnings": [
+          "观测数据存在缺口，趋势只代表已采集样本",
+          "模型样本不足，暂不判断执行回归",
+          "人工评分不足，回答质量暂不可判断"
+        ],
+        "thresholds": {
+          "maxReadBytes": 4096,
+          "maxRecords": 50000,
+          "trendDays": 7,
+          "minimumSamples": 20,
+          "errorRateWarning": 0.1,
+          "toolErrorRateWarning": 0.15,
+          "scoreWarning": 3,
+          "minimumScores": 5,
+          "retainedFiles": 4,
+          "errorRateIncreaseWarning": 0.05,
+          "latencyRatioWarning": 1.5,
+          "costRatioWarning": 1.5
+        },
+        "health": {
+          "malformed": 1,
+          "truncated": true,
+          "droppedEvents": 0,
+          "historical": 0,
+          "remote": {
+            "state": "error",
+            "gap": true,
+            "note": "远端观测 HTTP 503"
+          }
+        },
+        "daily": [
+          {
+            "date": "2026-12-15",
+            "calls": 1,
+            "sessions": 0,
+            "errors": 0,
+            "errorRate": 0,
+            "cancelled": 0,
+            "incomplete": 0,
+            "toolCalls": 0,
+            "toolErrorRate": null,
+            "p95Ms": 78,
+            "totalTokens": 0,
+            "costs": {},
+            "unpricedCalls": 1,
+            "rated": 1,
+            "averageScore": 4
+          }
+        ],
+        "versions": [
+          {
+            "systemVariants": 0,
+            "calls": 1,
+            "sessions": 0,
+            "errors": 0,
+            "errorRate": 0,
+            "cancelled": 0,
+            "incomplete": 0,
+            "toolCalls": 0,
+            "toolErrorRate": null,
+            "p95Ms": 78,
+            "totalTokens": 0,
+            "costs": {},
+            "unpricedCalls": 1,
+            "rated": 1,
+            "averageScore": 4
+          }
+        ]
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "target": "isolated remote observations fixture",
+      "input": "/observations?after=first",
+      "http": 200,
+      "receipt": {
+        "events": [],
+        "cursor": "second",
+        "gap": false
+      },
+      "mode": "recovered"
+    },
+    {
+      "method": "GET",
+      "path": "/api/observations/trends?days=1",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "summary": {
+          "calls": 1,
+          "sessions": 0,
+          "errors": 0,
+          "errorRate": 0,
+          "cancelled": 0,
+          "incomplete": 0,
+          "toolCalls": 0,
+          "toolErrorRate": null,
+          "p95Ms": 78,
+          "totalTokens": 0,
+          "costs": {},
+          "unpricedCalls": 1,
+          "rated": 1,
+          "averageScore": 4,
+          "unclosed": 0
+        },
+        "baseline": {
+          "calls": 0,
+          "sessions": 0,
+          "errors": 0,
+          "errorRate": null,
+          "cancelled": 0,
+          "incomplete": 0,
+          "toolCalls": 0,
+          "toolErrorRate": null,
+          "p95Ms": null,
+          "totalTokens": 0,
+          "costs": {},
+          "unpricedCalls": 0,
+          "rated": 0,
+          "averageScore": null
+        },
+        "warnings": [
+          "观测数据存在缺口，趋势只代表已采集样本",
+          "模型样本不足，暂不判断执行回归",
+          "人工评分不足，回答质量暂不可判断"
+        ],
+        "thresholds": {
+          "maxReadBytes": 4096,
+          "maxRecords": 50000,
+          "trendDays": 7,
+          "minimumSamples": 20,
+          "errorRateWarning": 0.1,
+          "toolErrorRateWarning": 0.15,
+          "scoreWarning": 3,
+          "minimumScores": 5,
+          "retainedFiles": 4,
+          "errorRateIncreaseWarning": 0.05,
+          "latencyRatioWarning": 1.5,
+          "costRatioWarning": 1.5
+        },
+        "health": {
+          "malformed": 1,
+          "truncated": true,
+          "droppedEvents": 0,
+          "historical": 0,
+          "remote": {
+            "state": "ok",
+            "gap": true,
+            "note": "已连接；曾出现远端缓存缺口，历史可能不完整",
+            "lastAt": "2026-12-14T21:25:26.892Z"
+          }
+        },
+        "daily": [
+          {
+            "date": "2026-12-15",
+            "calls": 1,
+            "sessions": 0,
+            "errors": 0,
+            "errorRate": 0,
+            "cancelled": 0,
+            "incomplete": 0,
+            "toolCalls": 0,
+            "toolErrorRate": null,
+            "p95Ms": 78,
+            "totalTokens": 0,
+            "costs": {},
+            "unpricedCalls": 1,
+            "rated": 1,
+            "averageScore": 4
+          }
+        ],
+        "versions": [
+          {
+            "systemVariants": 0,
+            "calls": 1,
+            "sessions": 0,
+            "errors": 0,
+            "errorRate": 0,
+            "cancelled": 0,
+            "incomplete": 0,
+            "toolCalls": 0,
+            "toolErrorRate": null,
+            "p95Ms": 78,
+            "totalTokens": 0,
+            "costs": {},
+            "unpricedCalls": 1,
+            "rated": 1,
+            "averageScore": 4
+          }
+        ]
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/logs?name=harness&lines=2",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "name": "harness 运行日志",
+        "path": "harness-run.log",
+        "exists": true,
+        "text": "验收行一\r\n验收行二\r\n"
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/logs?name=opencode",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "name": "opencode server",
+        "path": "opencode-server.log",
+        "exists": false,
+        "text": ""
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/logs?name=unknown",
+      "input": null,
+      "http": 400,
+      "receipt": {
+        "error": "未知日志"
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    }
+  ]
+}
