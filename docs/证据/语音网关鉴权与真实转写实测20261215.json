@@ -1,0 +1,148 @@
+{
+  "source": "6f00a33",
+  "target": "Windows 服务器隔离 VoiceGateway 和 Whisper small",
+  "scope": "普通 HTTP 与 NDJSON 路由的鉴权、真实语音转写和未命中唤醒词回执。禁用流式 ASR 端口后回退 Whisper。麦克风采集、主人格确认事件和客户端播放另需实际链路。",
+  "rows": [
+    {
+      "case": "voice-http",
+      "input": {
+        "route": "/v1/voice/turn",
+        "authenticated": false,
+        "phrase": "今天的天气很好",
+        "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "http": 401,
+      "receipt": [
+        {
+          "ok": false,
+          "error": "鉴权失败"
+        }
+      ],
+      "ms": 16,
+      "gatewayCpuMs": 0,
+      "asrPid": 21312
+    },
+    {
+      "case": "voice-http",
+      "input": {
+        "route": "/v1/voice/turn",
+        "authenticated": true,
+        "phrase": "今天的天气很好",
+        "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "http": 200,
+      "receipt": [
+        {
+          "ok": true,
+          "deviceId": "acceptance-fixture",
+          "sessionId": "voice-gateway-http",
+          "transcript": "今天的天气很好",
+          "wake": false,
+          "keyword": "",
+          "command": "今天的天气很好",
+          "timings": {
+            "asrSeconds": 7.844,
+            "asrStreaming": false
+          },
+          "state": "waiting_for_wake_word",
+          "latencyProbe": {
+            "name": "voice_turn",
+            "totalSeconds": 7.844,
+            "stages": {
+              "recording_uploaded": {
+                "elapsedSeconds": 0.0,
+                "state": "ok"
+              },
+              "asr_final": {
+                "elapsedSeconds": 7.844,
+                "state": "ok"
+              }
+            }
+          }
+        }
+      ],
+      "ms": 7844,
+      "gatewayCpuMs": 78,
+      "asrPid": 21312
+    },
+    {
+      "case": "voice-http",
+      "input": {
+        "route": "/v1/voice/turn/stream",
+        "authenticated": false,
+        "phrase": "今天的天气很好",
+        "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "http": 401,
+      "receipt": [
+        {
+          "ok": false,
+          "error": "鉴权失败"
+        }
+      ],
+      "ms": 0,
+      "gatewayCpuMs": 0,
+      "asrPid": 21312
+    },
+    {
+      "case": "voice-http",
+      "input": {
+        "route": "/v1/voice/turn/stream",
+        "authenticated": true,
+        "phrase": "今天的天气很好",
+        "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "http": 200,
+      "receipt": [
+        {
+          "type": "final",
+          "result": {
+            "ok": true,
+            "deviceId": "acceptance-fixture",
+            "sessionId": "voice-gateway-http",
+            "transcript": "今天的天气很好",
+            "wake": false,
+            "keyword": "",
+            "command": "今天的天气很好",
+            "timings": {
+              "asrSeconds": 3.969,
+              "asrStreaming": false
+            },
+            "state": "waiting_for_wake_word",
+            "latencyProbe": {
+              "name": "voice_turn",
+              "totalSeconds": 3.969,
+              "stages": {
+                "recording_uploaded": {
+                  "elapsedSeconds": 0.0,
+                  "state": "ok"
+                },
+                "asr_final": {
+                  "elapsedSeconds": 3.969,
+                  "state": "ok"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "ms": 3969,
+      "gatewayCpuMs": 16,
+      "asrPid": 21312
+    }
+  ],
+  "cleanup": {
+    "modelUnloaded": true,
+    "processStopped": true
+  },
+  "logs": [
+    {
+      "path": "runtime/VoiceGateway20261215.log",
+      "sha256": "ba7fadd0f02b838c98cb18400b99534a2a10a2bed352e8baabf357fd96cc510e"
+    },
+    {
+      "path": "runtime/VoiceGatewayAsr20261215.log",
+      "sha256": "8ce0e8dc9cdc6902f92a58633c62cc63e80ed11b4037acb1229fe9da24bf4778"
+    }
+  ]
+}

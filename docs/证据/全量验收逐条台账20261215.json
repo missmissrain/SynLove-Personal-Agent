@@ -427,9 +427,10 @@
         "Whisper真实权重冷暖转写与卸载实测20261215.json",
         "流式ASR真实模型句尾回执修复复测20261215.json",
         "语音管线流式不可用回退真实Whisper实测20261215.json",
-        "语音固定参考声与情绪真实合成20261215.json"
+        "语音固定参考声与情绪真实合成20261215.json",
+        "语音网关鉴权与真实转写实测20261215.json"
       ],
-      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。"
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。 隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。"
     },
     {
       "id": "E-04",
@@ -452,8 +453,10 @@
       "subsection": "",
       "item": "语音任务完整 trace：录音→ASR→Core→工具→回复文本→TTS→目标终端。",
       "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "evidence": [
+        "语音网关鉴权与真实转写实测20261215.json"
+      ],
+      "note": " 隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。"
     },
     {
       "id": "E-06",
