@@ -1,0 +1,400 @@
+{
+  "mainSource": "fe85234",
+  "androidBase": "8f4cdae",
+  "target": "Sony Xperia 经 VPS",
+  "input": "在天气面板搜索 Hangzhou",
+  "patch": "对齐 Android 中继任务提交和轮询路径，去掉重复的 /v1。2.2.34 为带改动的本机验收构建。",
+  "outcome": "v71 和 v72 的真机搜索均失败。v72 已确认安装，控件树在等待后显示联网查询失败。",
+  "build": "assembleDebug 成功，Gradle 单元测试工作进程缺 GradleWorkerMain，未取得本轮单测通过证据。",
+  "reproduction": [
+    {
+      "id": "c84c0fd8f86346aeb8e96da6c9136778",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71CityHome",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 1844,
+      "cpuMs": 125
+    },
+    {
+      "id": "73efc92e48684d6a9339fec8f19d7274",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityBaseline",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "28367ae430b897fb1e184acad5f0797b95cf72751fbfce016d324299a4bf9951"
+      },
+      "ms": 4672,
+      "cpuMs": 312
+    },
+    {
+      "id": "92f076e91d924ddca7aaf3840ce69d44",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "input",
+        "viewId": "weather-query",
+        "text": "Hangzhou"
+      },
+      "label": "Phone71CityInput",
+      "receipt": {
+        "action": "input",
+        "ok": true
+      },
+      "ms": 4484,
+      "cpuMs": 312
+    },
+    {
+      "id": "039f11ef6d1a425990289617d57674a4",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityForm",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2eec15546c0ef055a980ac989545d7746db3d50f52afb90fa4ca5d3fd9abcae7"
+      },
+      "ms": 4719,
+      "cpuMs": 312
+    },
+    {
+      "id": "b13f9fc3dc7e40049b06df9cc90dafa5",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 1664,
+        "y": 530
+      },
+      "label": "Phone71CitySearch",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4562,
+      "cpuMs": 328
+    },
+    {
+      "id": "76e95458eb3b4b6cbe1a25e8bab4748d",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityResults0",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2e0c2a56567c020406f6ab32c8725851a1466c15096263370522e8975b30c49b"
+      },
+      "ms": 4547,
+      "cpuMs": 312
+    },
+    {
+      "id": "e8aef1d5c35b4f96afc6f60ec7ca9f4b",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityResults1",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2e0c2a56567c020406f6ab32c8725851a1466c15096263370522e8975b30c49b"
+      },
+      "ms": 4516,
+      "cpuMs": 328
+    },
+    {
+      "id": "a7279a697ac24fdd98e68f106324fef1",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityResults2",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2e0c2a56567c020406f6ab32c8725851a1466c15096263370522e8975b30c49b"
+      },
+      "ms": 4640,
+      "cpuMs": 312
+    },
+    {
+      "searchError": "查询失败，请检查网络后重试。"
+    },
+    {
+      "id": "0edca682c6ee4ca298d2fe8be87213f1",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71CityRestore",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 4516,
+      "cpuMs": 328
+    }
+  ],
+  "transfer": [
+    {
+      "ok": true,
+      "bytes": 173369283,
+      "sha256": "0e92a5c8ca32fd0b8301809fa4d652b3cf1dcfa93cc0432f29ab1402feffff86",
+      "verified": true,
+      "transport": "vps-binary-stream",
+      "elapsedSeconds": 93.56,
+      "installed": false
+    },
+    {
+      "awaitingUserTap": true,
+      "ok": true,
+      "ready": true,
+      "sha256": "0e92a5c8ca32fd0b8301809fa4d652b3cf1dcfa93cc0432f29ab1402feffff86",
+      "size": 173369283,
+      "source": "cached"
+    }
+  ],
+  "install": [
+    {
+      "installerTreeVerified": true,
+      "app": "SynLove",
+      "confirmation": {
+        "action": "click",
+        "ok": true
+      },
+      "transport": "VPS gui.tree -> gui.action",
+      "installationCompleted": false
+    }
+  ],
+  "retry": [
+    {
+      "at": 1797281047.745,
+      "lastUpdateTime": 1797281046821,
+      "ok": true,
+      "source": "system-package-replaced",
+      "stage": "installed",
+      "versionCode": 72,
+      "versionName": "2.2.34"
+    },
+    {
+      "id": "b324a823965a40f39a84829ae35d2b89",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71CityHome",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 4531,
+      "cpuMs": 297
+    },
+    {
+      "id": "f711f53a3f8e412e96a0d5ac633eef7f",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityBaseline",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "af61109c41b264060465c7cb670a82e5a24a81e8c60b02fad42e3ed1f170467f"
+      },
+      "ms": 4500,
+      "cpuMs": 297
+    },
+    {
+      "id": "8321d14d68ff46eaa20b3ebe30da5022",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 355,
+        "y": 638
+      },
+      "label": "Phone71CityOpen",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4641,
+      "cpuMs": 375
+    },
+    {
+      "id": "8e32c6683fea4896af92a76ccce41783",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "input",
+        "viewId": "weather-query",
+        "text": "Hangzhou"
+      },
+      "label": "Phone71CityInput",
+      "receipt": {
+        "action": "input",
+        "ok": true
+      },
+      "ms": 4297,
+      "cpuMs": 281
+    },
+    {
+      "id": "f606b99f4886457baf22fcc4b7225276",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityForm",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2eec15546c0ef055a980ac989545d7746db3d50f52afb90fa4ca5d3fd9abcae7"
+      },
+      "ms": 4531,
+      "cpuMs": 359
+    },
+    {
+      "id": "5d992852fcb6489b887a5c59615cd28c",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "tap",
+        "x": 1664,
+        "y": 530
+      },
+      "label": "Phone71CitySearch",
+      "receipt": {
+        "action": "tap",
+        "ok": true
+      },
+      "ms": 4688,
+      "cpuMs": 328
+    },
+    {
+      "id": "21eee4b3c2974e4781394cc8b48160af",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityResults0",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "a7b02866c6cd29175e9020b888bb5d8e37dfe1222fd9f3a8642ff63ba6f14c89"
+      },
+      "ms": 4468,
+      "cpuMs": 250
+    },
+    {
+      "id": "a3d67d8ae4da4eeabae5564a4fd2a45f",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityResults1",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "a7b02866c6cd29175e9020b888bb5d8e37dfe1222fd9f3a8642ff63ba6f14c89"
+      },
+      "ms": 4454,
+      "cpuMs": 406
+    },
+    {
+      "id": "2915b6d2ca4d44dc90ff6628a3d26cbd",
+      "target": "sonyXperia5III",
+      "type": "tree",
+      "params": {
+        "maxDepth": 15,
+        "maxNodes": 260
+      },
+      "label": "Phone71CityResults2",
+      "receipt": {
+        "ok": true,
+        "packageName": "com.synlove.androidterminal",
+        "treeSha256": "2e0c2a56567c020406f6ab32c8725851a1466c15096263370522e8975b30c49b"
+      },
+      "ms": 4484,
+      "cpuMs": 266
+    },
+    {
+      "searchError": "查询失败，请检查网络后重试。"
+    },
+    {
+      "id": "1c095ddf68d34b85b58bcf6ff36bb786",
+      "target": "sonyXperia5III",
+      "type": "gui",
+      "params": {
+        "action": "home"
+      },
+      "label": "Phone71CityRestore",
+      "receipt": {
+        "ok": true
+      },
+      "ms": 4516,
+      "cpuMs": 328
+    }
+  ],
+  "logs": [
+    {
+      "path": "runtime/PhoneWeatherCity20261215.log",
+      "sha256": "47992eb7bf917998c6c8b239eaadd05e0cae722cd7c83655871eca93da98d6a6"
+    },
+    {
+      "path": "runtime/PhoneWeatherCityRetry20261215.log",
+      "sha256": "fa5c8a64fa5b27acf9a94510e035f189051d7e8c264a8fc41601613294030fe4"
+    },
+    {
+      "path": "runtime/PhoneOta72Transfer.log",
+      "sha256": "cf33b384867e3e89fd10189bff489fd7453e248b42616042617ae2d295667bb1"
+    },
+    {
+      "path": "runtime/PhoneOta72Confirm.log",
+      "sha256": "c42465dbf9d92c5d4f789f50c1b2eadc3a3a8488c813b62e856b0fdc21403f28"
+    },
+    {
+      "path": "runtime/PhoneWeatherCity72.log",
+      "sha256": "78cb351bfcf089eb2a117bd0d214380c4ad5d77e57e61d9908945cebcf448758"
+    },
+    {
+      "path": "runtime/WeatherRelayGradle.log",
+      "sha256": "ebf7573970f100d16d8a464f901fbba1f5249e20c089ea8c0941e02e7186f38b"
+    },
+    {
+      "path": "runtime/WeatherRelay72Build.log",
+      "sha256": "dfb0a334f956a254030d218e279050403eeb10956f42af2462f9622698c728eb"
+    }
+  ]
+}
