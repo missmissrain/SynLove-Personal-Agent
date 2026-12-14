@@ -41,12 +41,12 @@ class SystemAudioPause:
             if self.snapshot is None:
                 return {"ok": True, "state": "already_resumed"}
             snapshot = self.snapshot
-            self.snapshot = None
             try:
                 if self.backend is not None:
                     self.backend.resume(snapshot)
                 else:
                     self._set_mute(bool(snapshot.get("muted", False)))
+                self.snapshot = None
                 return {"ok": True, "state": "resumed"}
             except Exception as error:
                 return {"ok": False, "state": "restoreFailed",

@@ -1,0 +1,239 @@
+{
+  "source": "faca993",
+  "scope": "真实终端播放接收器和系统音频暂停逻辑，隔离播放器及音频端点",
+  "result": "播放成功和报错后均重新隔离系统音频。原实现在恢复接口报错时丢弃快照，重试误报已恢复。修复后保留快照，重试恢复到原静音状态。",
+  "logs": [
+    {
+      "path": "runtime/AudioFocusBefore20261215.log",
+      "sha256": "5ab085392cae8c08d90f3ac27e5f07adbcb89f34bbc161110dcb9a05379c69ad",
+      "rows": [
+        {
+          "case": "listen-start",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "paused"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22507520
+        },
+        {
+          "case": "play",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "played",
+            "durationMillis": 2510
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        },
+        {
+          "case": "listen-stop",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "resumed"
+          },
+          "muted": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        },
+        {
+          "case": "listen-start",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "paused"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        },
+        {
+          "case": "play-error",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": false,
+            "errorType": "OSError"
+          },
+          "muted": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        },
+        {
+          "case": "listen-stop",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "resumed"
+          },
+          "muted": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        },
+        {
+          "case": "listen-start",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "paused"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        },
+        {
+          "case": "restore-failure",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": false,
+            "state": "restoreFailed",
+            "errorType": "OSError"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        },
+        {
+          "case": "restore-retry",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "already_resumed"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22630400
+        }
+      ]
+    },
+    {
+      "path": "runtime/AudioFocusAfter20261215.log",
+      "sha256": "58cbb24892ce693a7839bb09b4210fdcd9981f3df916d390aa1bb1ddef2ece57",
+      "rows": [
+        {
+          "case": "listen-start",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "paused"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 22929408
+        },
+        {
+          "case": "play",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "played",
+            "durationMillis": 2510
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        },
+        {
+          "case": "listen-stop",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "resumed"
+          },
+          "muted": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        },
+        {
+          "case": "listen-start",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "paused"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        },
+        {
+          "case": "play-error",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": false,
+            "errorType": "OSError"
+          },
+          "muted": true,
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        },
+        {
+          "case": "listen-stop",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "resumed"
+          },
+          "muted": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        },
+        {
+          "case": "listen-start",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "paused"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        },
+        {
+          "case": "restore-failure",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": false,
+            "state": "restoreFailed",
+            "errorType": "OSError"
+          },
+          "muted": true,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        },
+        {
+          "case": "restore-retry",
+          "target": "终端 AudioPlayback 与隔离系统音频端点",
+          "receipt": {
+            "ok": true,
+            "state": "resumed"
+          },
+          "muted": false,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 23126016
+        }
+      ]
+    }
+  ]
+}
