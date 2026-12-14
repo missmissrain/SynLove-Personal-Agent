@@ -1,0 +1,31 @@
+{
+  "source": "da9d3c2",
+  "branch": "update-20261130",
+  "scope": "真实 PC WAV 执行器与实际暂存磁盘，播放器使用记录摘要的测试接收器。",
+  "verified": "过期播放指令被拒且清除暂存及元数据。另一条有效指令返回 played，重复指令未再次触发播放。",
+  "remaining": "实体终端经 VPS 接收过期指令待验。",
+  "runs": [
+    {
+      "exitCode": 1,
+      "rawLog": [
+        "{\"case\": \"expired-play\", \"target\": \"PC AudioPlayback\", \"input\": {\"action\": \"play\", \"audioId\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"notAfter\": 1}, \"receipt\": {\"errorCode\": \"ValueError\", \"message\": \"播音已经过期\"}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 26435584}",
+        "{\"case\": \"valid-play\", \"target\": \"PC AudioPlayback\", \"input\": {\"audioId\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"receipt\": {\"ok\": true, \"state\": \"played\", \"durationMillis\": 500}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 26447872}",
+        "{\"expiredFiles\": [\".json\", \".wav\"], \"validPlaybackCalls\": 1, \"passed\": false}",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\AudioExpiryAcceptance.py\", line 45, in <module>",
+        "    AudioExpiryAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\AudioExpiryAcceptance.py\", line 41, in run",
+        "    assert not left",
+        "AssertionError"
+      ]
+    },
+    {
+      "exitCode": 0,
+      "rawLog": [
+        "{\"case\": \"expired-play\", \"target\": \"PC AudioPlayback\", \"input\": {\"action\": \"play\", \"audioId\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"notAfter\": 1}, \"receipt\": {\"errorCode\": \"ValueError\", \"message\": \"播音已经过期\"}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 26963968}",
+        "{\"case\": \"valid-play\", \"target\": \"PC AudioPlayback\", \"input\": {\"audioId\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"}, \"receipt\": {\"ok\": true, \"state\": \"played\", \"durationMillis\": 500}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 26972160}",
+        "{\"expiredFiles\": [], \"validPlaybackCalls\": 1, \"passed\": true}"
+      ]
+    }
+  ]
+}

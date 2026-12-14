@@ -37,8 +37,7 @@ class AudioPlayback:
                 meta = json.loads(path.read_text("utf-8"))
                 if meta["state"] != "uploading":
                     return {"ok": True, "state": meta["state"]}
-                audio.unlink(missing_ok=True)
-                path.unlink()
+                self._discard_upload(path, audio)
             return {"ok": True, "state": "stopped"}
         if action == "begin":
             size, sha = args.get("size"), args.get("sha256", "")
@@ -78,8 +77,13 @@ class AudioPlayback:
         if action != "play":
             raise ValueError("未知语音播放操作")
         expires = args.get("notAfter")
-        if expires is not None and (type(expires) not in (int, float) or time.time() >= expires):
-            raise ValueError("播音已经过期")
+        if expires is not None:
+            if type(expires) not in (int, float):
+                raise ValueError("播音已经过期")
+            if time.time() >= expires:
+                if meta["state"] == "uploading":
+                    self._discard_upload(path, audio)
+                raise ValueError("播音已经过期")
         if args.get("requireActive") is True:
             from kernel.terminal.runtime.client.DesktopState import DesktopState
             state = DesktopState().read_state()
@@ -106,6 +110,12 @@ class AudioPlayback:
         self._save_meta(path, meta)
         audio.unlink()
         return {"ok": True, "state": "played", "durationMillis": round(duration * 1000)}
+
+    @staticmethod
+    def _discard_upload(path, audio):
+        """path 和 audio 为尚未播放的会话元数据及音频文件，先删除音频再删除记录。"""
+        audio.unlink(missing_ok=True)
+        path.unlink()
 
     def _play_with_audio_focus(self, raw):
         """raw为已核验WAV；播放TTS时临时恢复系统音频，结束后重新隔离外部播放。"""
