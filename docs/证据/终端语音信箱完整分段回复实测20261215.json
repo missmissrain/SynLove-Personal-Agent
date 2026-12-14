@@ -1,0 +1,261 @@
+{
+  "source": "8d43416",
+  "target": "实际语音信箱及 HTTP 网关，播放接收端与模型使用隔离夹具",
+  "result": "三段回复此前只送出第一段。修复后播放出口一次收到包含全部三个音频段的 WAV，终端回执不再夹带 Base64 分段数据。",
+  "scope": "验证现有终端协议的完整回复。语音信箱仍在最终回复就绪后发起播放，确认音频与首段的提前播放待验证。",
+  "logs": [
+    {
+      "path": "runtime/VoiceMailboxDelivery20261215.log",
+      "sha256": "2179501f3d1057de10ac84266a1c53a41c50ff72bb6c64b2dc0e328a628a2045",
+      "rows": [
+        {
+          "target": "隔离语音信箱、网关及播放适配器",
+          "input": {
+            "device": "mic-fixture",
+            "id": "11111111111111111111111111111111",
+            "size": 80366,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          "queued": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "queued",
+            "received": 80366,
+            "result": null,
+            "error": ""
+          },
+          "receipt": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "done",
+            "received": 80366,
+            "result": {
+              "ok": true,
+              "deviceId": "mic-fixture",
+              "sessionId": "11111111111111111111111111111111",
+              "transcript": "欣爱，帮我记住今天开会",
+              "wake": true,
+              "keyword": "欣爱",
+              "command": "帮我记住今天开会",
+              "timings": {
+                "asrSeconds": 0.156,
+                "asrStreaming": false,
+                "agentSeconds": 0.0,
+                "ttsSeconds": 0.015,
+                "segmentCount": 3,
+                "gatewaySeconds": 0.171,
+                "gatewayRoundtripSeconds": 0.219,
+                "uploadSeconds": 0.085,
+                "queueSeconds": 0.0,
+                "playbackRouteSeconds": 0.0,
+                "serverTurnSeconds": 0.297
+              },
+              "index": 0,
+              "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+              "audioFormat": "wav",
+              "state": "replied",
+              "reply": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+              "ttsEmotion": "neutral",
+              "ttsPrompt": "neutral",
+              "audioPaths": [
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp0l1kx1l2\\audio\\11111111111111111111111111111111\\output-1797285193321.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp0l1kx1l2\\audio\\11111111111111111111111111111111\\output-1797285193322.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp0l1kx1l2\\audio\\11111111111111111111111111111111\\output-1797285193324.wav"
+              ],
+              "audioSegments": [
+                {
+                  "index": 0,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 1,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 2,
+                  "text": "这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                }
+              ],
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 0.171,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 0.156,
+                    "state": "ok"
+                  },
+                  "wake_accepted": {
+                    "elapsedSeconds": 0.156,
+                    "state": "ok"
+                  },
+                  "agent_reply_ready": {
+                    "elapsedSeconds": 0.156,
+                    "state": "ok"
+                  },
+                  "tts_first_segment": {
+                    "elapsedSeconds": 0.156,
+                    "state": "ok"
+                  },
+                  "tts_all_segments": {
+                    "elapsedSeconds": 0.171,
+                    "state": "ok"
+                  }
+                }
+              },
+              "audioBytes": 0,
+              "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+              "remotePlaybackCompleted": true,
+              "playbackDeviceId": "speaker-fixture"
+            },
+            "error": ""
+          },
+          "playback": [
+            {
+              "device": "mic-fixture",
+              "id": "11111111111111111111111111111111",
+              "bytes": 80366,
+              "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+            }
+          ],
+          "ms": 344,
+          "cpuMs": 31,
+          "rssBytes": 33898496
+        }
+      ]
+    },
+    {
+      "path": "runtime/VoiceMailboxDeliveryRetest20261215.log",
+      "sha256": "515855ddfb15a674482698794b6885b38b1b635fe5374a1643c7734814b9d03c",
+      "rows": [
+        {
+          "target": "隔离语音信箱、网关及播放适配器",
+          "input": {
+            "device": "mic-fixture",
+            "id": "11111111111111111111111111111111",
+            "size": 80366,
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+          },
+          "queued": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "queued",
+            "received": 80366,
+            "result": null,
+            "error": ""
+          },
+          "receipt": {
+            "ok": true,
+            "id": "11111111111111111111111111111111",
+            "state": "done",
+            "received": 80366,
+            "result": {
+              "ok": true,
+              "deviceId": "mic-fixture",
+              "sessionId": "11111111111111111111111111111111",
+              "transcript": "欣爱，帮我记住今天开会",
+              "wake": true,
+              "keyword": "欣爱",
+              "command": "帮我记住今天开会",
+              "timings": {
+                "asrSeconds": 0.078,
+                "asrStreaming": false,
+                "agentSeconds": 0.0,
+                "ttsSeconds": 0.0,
+                "segmentCount": 3,
+                "gatewaySeconds": 0.094,
+                "gatewayRoundtripSeconds": 0.11,
+                "uploadSeconds": 0.081,
+                "queueSeconds": 0.008,
+                "playbackRouteSeconds": 0.0,
+                "serverTurnSeconds": 0.19
+              },
+              "index": 0,
+              "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+              "audioFormat": "wav",
+              "state": "replied",
+              "reply": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+              "ttsEmotion": "neutral",
+              "ttsPrompt": "neutral",
+              "audioPaths": [
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp0auo9rlu\\audio\\11111111111111111111111111111111\\output-1797285233146.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp0auo9rlu\\audio\\11111111111111111111111111111111\\output-1797285233147.wav",
+                "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\tmp0auo9rlu\\audio\\11111111111111111111111111111111\\output-1797285233149.wav"
+              ],
+              "audioSegments": [
+                {
+                  "index": 0,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 1,
+                  "text": "这是需要先返回的第一部分结果。这是需要先返回的第一部分结果。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                },
+                {
+                  "index": 2,
+                  "text": "这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。这是后续处理得到的第二部分。",
+                  "audioFormat": "wav"
+                }
+              ],
+              "latencyProbe": {
+                "name": "voice_turn",
+                "totalSeconds": 0.094,
+                "stages": {
+                  "recording_uploaded": {
+                    "elapsedSeconds": 0.0,
+                    "state": "ok"
+                  },
+                  "asr_final": {
+                    "elapsedSeconds": 0.078,
+                    "state": "ok"
+                  },
+                  "wake_accepted": {
+                    "elapsedSeconds": 0.078,
+                    "state": "ok"
+                  },
+                  "agent_reply_ready": {
+                    "elapsedSeconds": 0.078,
+                    "state": "ok"
+                  },
+                  "tts_first_segment": {
+                    "elapsedSeconds": 0.078,
+                    "state": "ok"
+                  },
+                  "tts_all_segments": {
+                    "elapsedSeconds": 0.078,
+                    "state": "ok"
+                  }
+                }
+              },
+              "audioBytes": 0,
+              "audioSha256": "a45552639b6e3f5cca584e8240413c4737f83839a75c2c23ae210e2554558b3d",
+              "remotePlaybackCompleted": true,
+              "playbackDeviceId": "speaker-fixture"
+            },
+            "error": ""
+          },
+          "playback": [
+            {
+              "device": "mic-fixture",
+              "id": "11111111111111111111111111111111",
+              "bytes": 241004,
+              "frames": 120480,
+              "sha256": "a45552639b6e3f5cca584e8240413c4737f83839a75c2c23ae210e2554558b3d"
+            }
+          ],
+          "ms": 203,
+          "cpuMs": 31,
+          "rssBytes": 33931264
+        }
+      ]
+    }
+  ]
+}

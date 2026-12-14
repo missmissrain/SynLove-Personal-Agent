@@ -157,8 +157,10 @@ class VoiceMailbox:
             timings["uploadSeconds"] = round(job.get("committed", job["created"]) - job["created"], 3)
             timings["queueSeconds"] = round(started - job.get("committed", job["created"]), 3)
             audio = result.pop("audioBase64", None)
-            if audio:
-                data = base64.b64decode(audio, validate=True)
+            segments = result.get("audioSegments") or []
+            encoded = [item.pop("audioBase64", None) for item in segments]
+            if audio or any(encoded):
+                data = self._reply_audio(audio, encoded)
                 if len(data) > 8 * 1024 * 1024 or not data.startswith(b"RIFF"):
                     raise ValueError("播报音频格式无效")
                 (folder / "reply.wav").write_bytes(data)
@@ -182,6 +184,33 @@ class VoiceMailbox:
             job.update(state="failed", error=message)
         with self.lock:
             self._save_job(folder, job)
+
+    def _reply_audio(self, audio, segments):
+        """audio 为旧版单段，segments 为按序回复段。返回供现有终端协议读取的一个 WAV。"""
+        if len(segments) < 2 or not any(segments):
+            return base64.b64decode(next((part for part in segments if part), audio), validate=True)
+        if not all(segments):
+            raise ValueError("回复音频段不完整")
+        output = io.BytesIO()
+        total = 0
+        params = None
+        with wave.open(output, "wb") as writer:
+            for encoded in segments:
+                with wave.open(io.BytesIO(base64.b64decode(encoded, validate=True)), "rb") as reader:
+                    current = (reader.getnchannels(), reader.getsampwidth(), reader.getframerate())
+                    if params is None:
+                        params = current
+                        writer.setparams((*params, 0, "NONE", "not compressed"))
+                    if current != params:
+                        raise ValueError("回复音频段采样格式不一致")
+                    frames = reader.readframes(reader.getnframes())
+                    if len(frames) != reader.getnframes() * current[0] * current[1]:
+                        raise ValueError("回复音频段已截断")
+                    total += len(frames)
+                    if total > 8 * 1024 * 1024 - 44:
+                        raise ValueError("回复音频超出播放上限")
+                    writer.writeframesraw(frames)
+        return output.getvalue()
 
     def _call_gateway(self, raw, device, ident, follow, wake=False):
         """raw为WAV；device/ident标识真实设备与幂等任务；follow由播报回执决定，wake由KWS决定。"""
