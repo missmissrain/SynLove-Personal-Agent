@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "uncovered": 91,
-    "partial": 91,
+    "uncovered": 90,
+    "partial": 92,
     "failed": 4,
     "passed": 33,
     "skipped": 1
@@ -182,9 +182,10 @@
       "item": "`kernel/registry`：ServiceCatalog 地址唯一、端口一致、无隐藏回退、健康地址校验。",
       "status": "partial",
       "evidence": [
-        "服务目录跨运行时与Facts健康实测20261215.json"
+        "服务目录跨运行时与Facts健康实测20261215.json",
+        "五个业务服务登记健康与回收实测20261215.json"
       ],
-      "note": "实际 Facts 监听端口、守护健康地址和 Node 注入地址一致。缺少地址和非法托管端点被拒，停机后探测超时且服务套接字已关闭。各服务部署地址逐项待验。"
+      "note": "实际 Facts 监听端口、守护健康地址和 Node 注入地址一致。缺少地址和非法托管端点被拒，停机后探测超时且服务套接字已关闭。各服务部署地址逐项待验。 Core、Plugins、Channels、Facts 和 Proactive 的实际 HTTP 健康地址与端口登记一致。终端与中继、模型、控制台和实际部署地址待逐项核验。"
     },
     {
       "id": "B-05",
@@ -996,9 +997,11 @@
       "section": "L. 服务器隔离与恢复",
       "subsection": "",
       "item": "停止顺序、重复启动、端口回收、进程树无残留、日志无未处理异常。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "五个业务服务登记健康与回收实测20261215.json"
+      ],
+      "note": "已验证五个隔离 HTTP 服务按顺序关闭监听和线程。独立进程树、重复启动和其余服务待验。"
     },
     {
       "id": "L-03",

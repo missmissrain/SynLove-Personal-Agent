@@ -1,0 +1,87 @@
+{
+  "branch": "update-20261130",
+  "source": "6d21d51",
+  "scope": "真实隔离 HTTP 服务监听和健康入口，运行在同一验收进程。Core 测试 HTTP 宿主存活。",
+  "fixtureFailures": "首次缺少提示词，第二次缺少记忆目录登记，均属于验收配置。最终复测等待主动服务首轮运行。",
+  "runs": [
+    {
+      "phase": "首次配置",
+      "exitCode": 0,
+      "rawLog": [
+        "{\"case\": \"catalog-health\", \"target\": \"facts\", \"input\": {\"url\": \"http://127.0.0.1:5246/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1}}, \"ms\": 0, \"cpuMs\": 16, \"rssBytes\": 53784576}",
+        "主动研究 tick 失败",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\proactive\\ProactiveResearchTick.py\", line 86, in _loop",
+        "    self.run_once()",
+        "  File \"<开发仓>\\proactive\\ProactiveResearchTick.py\", line 56, in run_once",
+        "    self._runtime()",
+        "  File \"<开发仓>\\proactive\\ProactiveResearchTick.py\", line 45, in _runtime",
+        "    self.researcher = ProactiveResearcher(self.root, self.gateway, self.state)",
+        "  File \"<开发仓>\\proactive\\ProactiveResearcher.py\", line 32, in __init__",
+        "    self.plan_guidance = (self.root / \"prompts\" / \"InferenceResearch.md\").read_text(encoding=\"utf-8\")",
+        "  File \"D:\\py39\\lib\\pathlib.py\", line 1266, in read_text",
+        "    with self.open(mode='r', encoding=encoding, errors=errors) as f:",
+        "  File \"D:\\py39\\lib\\pathlib.py\", line 1252, in open",
+        "    return io.open(self, mode, buffering, encoding, errors, newline,",
+        "  File \"D:\\py39\\lib\\pathlib.py\", line 1120, in _opener",
+        "    return self._accessor.open(self, flags, mode)",
+        "FileNotFoundError: [Errno 2] No such file or directory: '<开发仓>\\\\runtime\\\\ServiceHealth-830c1229-5fef-4a23-a3b6-43144f40a745\\\\prompts\\\\InferenceResearch.md'",
+        "{\"case\": \"catalog-health\", \"target\": \"plugins\", \"input\": {\"url\": \"http://127.0.0.1:5247/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"plugins\", \"protocol\": 1, \"count\": 9}}, \"ms\": 31, \"cpuMs\": 47, \"rssBytes\": 37609472}",
+        "{\"case\": \"catalog-health\", \"target\": \"channels\", \"input\": {\"url\": \"http://127.0.0.1:5248/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"channels\", \"protocol\": 1}}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 37715968}",
+        "{\"case\": \"catalog-health\", \"target\": \"core\", \"input\": {\"url\": \"http://127.0.0.1:5249/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"core\", \"protocol\": 1, \"busy\": false}}, \"ms\": 16, \"cpuMs\": 47, \"rssBytes\": 39084032}",
+        "{\"case\": \"catalog-health\", \"target\": \"proactive\", \"input\": {\"url\": \"http://127.0.0.1:5250/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 300, \"pluginSchedules\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909576\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"researchTick\": {\"lastResult\": null, \"lastError\": {\"type\": \"FileNotFoundError\", \"at\": 1797287296.5309322}}, \"memoryTick\": {\"lastResult\": {\"at\": 1797287296.5406764, \"completed\": false, \"timelineDays\": 0, \"graphUpdated\": false}, \"lastError\": {\"at\": 1797287296.5406764, \"errors\": {\"graph\": \"FileNotFoundError\", \"timeline\": \"FileNotFoundError\"}}}, \"iteration\": null, \"jobs\": [], \"lastError\": null}}, \"ms\": 16, \"cpuMs\": 16, \"rssBytes\": 38957056}",
+        "{\"case\": \"shutdown\", \"target\": \"proactive\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"core\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"channels\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"plugins\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"facts\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"passed\": true, \"services\": [\"facts\", \"plugins\", \"channels\", \"core\", \"proactive\"]}"
+      ]
+    },
+    {
+      "phase": "补入提示词",
+      "exitCode": 0,
+      "rawLog": [
+        "{\"case\": \"catalog-health\", \"target\": \"facts\", \"input\": {\"url\": \"http://127.0.0.1:5283/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 36155392}",
+        "{\"case\": \"catalog-health\", \"target\": \"plugins\", \"input\": {\"url\": \"http://127.0.0.1:5284/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"plugins\", \"protocol\": 1, \"count\": 9}}, \"ms\": 47, \"cpuMs\": 94, \"rssBytes\": 37851136}",
+        "{\"case\": \"catalog-health\", \"target\": \"channels\", \"input\": {\"url\": \"http://127.0.0.1:5285/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"channels\", \"protocol\": 1}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 38006784}",
+        "{\"case\": \"catalog-health\", \"target\": \"core\", \"input\": {\"url\": \"http://127.0.0.1:5286/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"core\", \"protocol\": 1, \"busy\": false}}, \"ms\": 0, \"cpuMs\": 31, \"rssBytes\": 38076416}",
+        "{\"case\": \"catalog-health\", \"target\": \"proactive\", \"input\": {\"url\": \"http://127.0.0.1:5287/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 300, \"pluginSchedules\": null, \"researchTick\": {\"lastResult\": null, \"lastError\": null}, \"memoryTick\": {\"lastResult\": null, \"lastError\": null}, \"iteration\": null, \"jobs\": [], \"lastError\": null}}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 38076416}",
+        "主动研究 tick 失败",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\proactive\\ProactiveResearchTick.py\", line 86, in _loop",
+        "    self.run_once()",
+        "  File \"<开发仓>\\proactive\\ProactiveResearchTick.py\", line 60, in run_once",
+        "    person = self.gateway.graph()",
+        "  File \"<开发仓>\\proactive\\ProactiveResearchGateway.py\", line 35, in graph",
+        "    value = self.memory.call(\"graph_snapshot\", {})",
+        "  File \"<开发仓>\\pluginService\\client\\MemoryClient.py\", line 43, in call",
+        "    raise RuntimeError(next((item[\"text\"] for item in result.get(\"content\", []) if \"text\" in item),",
+        "RuntimeError: plugins 必须登记 timelineDir 和 graphDir",
+        "{\"case\": \"shutdown\", \"target\": \"proactive\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"core\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"channels\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"plugins\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"facts\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"passed\": true, \"services\": [\"facts\", \"plugins\", \"channels\", \"core\", \"proactive\"]}"
+      ]
+    },
+    {
+      "phase": "补齐记忆目录并等待首轮调度",
+      "exitCode": 0,
+      "rawLog": [
+        "{\"case\": \"catalog-health\", \"target\": \"facts\", \"input\": {\"url\": \"http://127.0.0.1:5482/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1}}, \"ms\": 0, \"cpuMs\": 31, \"rssBytes\": 35500032}",
+        "{\"case\": \"catalog-health\", \"target\": \"plugins\", \"input\": {\"url\": \"http://127.0.0.1:5483/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"plugins\", \"protocol\": 1, \"count\": 9}}, \"ms\": 47, \"cpuMs\": 156, \"rssBytes\": 37756928}",
+        "{\"case\": \"catalog-health\", \"target\": \"channels\", \"input\": {\"url\": \"http://127.0.0.1:5484/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"channels\", \"protocol\": 1}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 37761024}",
+        "{\"case\": \"catalog-health\", \"target\": \"core\", \"input\": {\"url\": \"http://127.0.0.1:5485/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"core\", \"protocol\": 1, \"busy\": false}}, \"ms\": 31, \"cpuMs\": 31, \"rssBytes\": 37978112}",
+        "{\"case\": \"catalog-health\", \"target\": \"proactive\", \"input\": {\"url\": \"http://127.0.0.1:5486/v1/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 300, \"pluginSchedules\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909578\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"researchTick\": {\"lastResult\": {\"ok\": true, \"research\": {\"status\": \"cold_start\"}, \"delivery\": {\"status\": \"empty\"}, \"nudge\": {\"status\": \"no_rhythm\"}, \"at\": 1797287345770}, \"lastError\": null}, \"memoryTick\": {\"lastResult\": {\"at\": 1797287346.1505413, \"completed\": true, \"timelineDays\": 0, \"graphUpdated\": false}, \"lastError\": null}, \"iteration\": null, \"jobs\": [], \"lastError\": null}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 39358464}",
+        "{\"case\": \"shutdown\", \"target\": \"proactive\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"core\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"channels\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"plugins\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"case\": \"shutdown\", \"target\": \"facts\", \"listenerClosed\": true, \"workerExited\": true}",
+        "{\"passed\": true, \"services\": [\"facts\", \"plugins\", \"channels\", \"core\", \"proactive\"]}"
+      ]
+    }
+  ]
+}
