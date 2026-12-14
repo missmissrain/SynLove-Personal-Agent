@@ -1,0 +1,70 @@
+{
+  "branch": "update-20261130",
+  "source": "f28e37c",
+  "modelsSource": "f71bfad",
+  "scope": "真实独立 ModelHub、Hub 和控制台进程，实际 Core HTTP 和 TerminalRuntime。全部使用本机临时端口及隔离配置。",
+  "fixtureCorrection": "首轮未在隔离终端清单预登记本机测试设备，启动被拒绝。预登记后同样流程通过。",
+  "resources": "驱动记录请求耗时及所在进程 CPU/RSS，ModelHub 健康原始回执含 GPU 和内存数据。",
+  "shutdown": "TerminalRuntime 与 Core 执行关闭流程。三个独立子进程使用 ProcessManager 强制回收，退出码 1，五个端口均无法重新连接。",
+  "remaining": "实际部署地址、独立子进程的优雅关闭和重复启动，模型推理与生产 VPS 中继分别验收。",
+  "runs": [
+    {
+      "exitCode": 1,
+      "errorCode": "FIXTURE_DEVICE_UNREGISTERED",
+      "rawLogs": {
+        "driver": [
+          "{\"case\": \"cleanup\", \"target\": \"console\", \"stopped\": true, \"exitCode\": 1}",
+          "{\"case\": \"cleanup\", \"target\": \"modelhub\", \"stopped\": true, \"exitCode\": 1}",
+          "{\"case\": \"cleanup\", \"target\": \"hub\", \"stopped\": true, \"exitCode\": 1}",
+          "Traceback (most recent call last):",
+          "  File \"<开发仓>\\runtime\\RemainingHealthAcceptance.py\", line 131, in <module>",
+          "    RemainingHealthAcceptance().run(Path(sys.argv[1]).resolve())",
+          "  File \"<开发仓>\\runtime\\RemainingHealthAcceptance.py\", line 79, in run",
+          "    assert terminal.start_runtime()",
+          "  File \"<开发仓>\\terminalService\\TerminalRuntime.py\", line 62, in start_runtime",
+          "    self.local = ServerLocalDevice(self.manager, host)",
+          "  File \"<开发仓>\\terminalService\\ServerLocalDevice.py\", line 25, in __init__",
+          "    manager.store.register_local_identity(self.ident, manager.identity.public_key())",
+          "  File \"<开发仓>\\terminalService\\fleetService\\DeviceStore.py\", line 457, in register_local_identity",
+          "    row = self.get_device(ident)",
+          "  File \"<开发仓>\\terminalService\\fleetService\\DeviceStore.py\", line 174, in get_device",
+          "    raise ValueError(\"设备未登记或已停用\")",
+          "ValueError: 设备未登记或已停用"
+        ],
+        "hub": [],
+        "console": [
+          "Agent 控制台已启动: http://127.0.0.1:8202",
+          "项目目录: <开发仓>\\runtime\\RemainingHealth-31f23679-0d40-45ab-98a5-6fb02a770345"
+        ],
+        "modelhub": [
+          "[2026-12-15 06:31:09] ModelHub 就绪：127.0.0.1:8199"
+        ]
+      }
+    },
+    {
+      "exitCode": 0,
+      "errorCode": null,
+      "rawLogs": {
+        "driver": [
+          "{\"case\": \"catalog-health\", \"target\": \"hub\", \"input\": {\"url\": \"http://127.0.0.1:6941/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"uptimeSeconds\": 1, \"nodes\": 1, \"capabilities\": [{\"name\": \"terminal.connection\", \"nodes\": 1, \"capacity\": 16, \"load\": 0, \"priority\": 10}], \"tasks\": {\"total\": 0}, \"bufferedResults\": 0, \"bufferedBytes\": 0, \"bufferedLimit\": 536870912, \"subscribers\": 0}}, \"ms\": 16, \"cpuMs\": 16, \"rssBytes\": 41664512}",
+          "{\"case\": \"catalog-health\", \"target\": \"modelhub\", \"input\": {\"url\": \"http://127.0.0.1:6939/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"modelhub\", \"protocol\": 1, \"gpu\": {\"ok\": true, \"devices\": [{\"index\": 0, \"name\": \"NVIDIA GeForce RTX 4070 Laptop GPU\", \"usedMiB\": 741, \"freeMiB\": 7208, \"totalMiB\": 8188, \"utilizationPercent\": 0}]}, \"memory\": {\"ok\": true, \"physicalTotalMiB\": 15585.09, \"availableRamMiB\": 2252.01, \"commitUsedMiB\": 21557.12, \"commitLimitMiB\": 40289.09, \"commitFreeMiB\": 18731.98, \"commitPeakMiB\": 42862.85}, \"outboundNode\": {\"configured\": false, \"running\": null, \"errorType\": null}}}, \"ms\": 282, \"cpuMs\": 16, \"rssBytes\": 41627648}",
+          "{\"case\": \"catalog-health\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:6940/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"terminal\", \"protocol\": 1, \"owner\": \"terminalService\"}}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 41635840}",
+          "{\"case\": \"catalog-health\", \"target\": \"console\", \"input\": {\"url\": \"http://127.0.0.1:6942/health\"}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"service\": \"console\", \"protocol\": 1}}, \"ms\": 0, \"cpuMs\": 16, \"rssBytes\": 41701376}",
+          "{\"case\": \"relay-registration\", \"target\": \"terminal\", \"input\": {\"url\": \"http://127.0.0.1:6940/v1/health\"}, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\", \"pid\": 41132, \"owner\": \"terminalService\", \"hostDeviceId\": \"remainingHealthFixture\", \"relayConnected\": true, \"outboundNodeRunning\": null, \"notificationsConfigured\": true, \"relayError\": \"\"}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 41734144}",
+          "{\"case\": \"cleanup\", \"target\": \"console\", \"stopped\": true, \"exitCode\": 1}",
+          "{\"case\": \"cleanup\", \"target\": \"modelhub\", \"stopped\": true, \"exitCode\": 1}",
+          "{\"case\": \"cleanup\", \"target\": \"hub\", \"stopped\": true, \"exitCode\": 1}",
+          "{\"passed\": true, \"portsReleased\": [\"core\", \"modelhub\", \"terminal\", \"hub\", \"console\"]}"
+        ],
+        "hub": [],
+        "console": [
+          "Agent 控制台已启动: http://127.0.0.1:6942",
+          "项目目录: <开发仓>\\runtime\\RemainingHealth-b7ea16e0-e0b1-4ca4-8ba6-045d4504b685"
+        ],
+        "modelhub": [
+          "[2026-12-15 06:31:29] ModelHub 就绪：127.0.0.1:6939"
+        ]
+      }
+    }
+  ]
+}
