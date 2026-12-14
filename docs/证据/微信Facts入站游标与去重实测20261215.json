@@ -1,0 +1,387 @@
+{
+  "source": "9d87d3a",
+  "target": "正式微信状态 RPC、Facts HTTP 和独立 SQLite 仓储",
+  "scope": "输入为合成微信入站消息。HTTP 宿主停止后重新装配仓储，使用同一隔离数据根。平台侧收发仍待验收。",
+  "resourceScope": "验收宿主 CPU 与 RSS",
+  "log": "runtime/WeixinFactsAcceptance20261215.log",
+  "sha256": "18eb5405fb1ee825390c188a466a2acd0e108fcc35f1fe1b1d5ff76581739b68",
+  "rows": [
+    {
+      "case": "first",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "first",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_put_delivery",
+            "arguments": {
+              "record": {
+                "delivery_id": "delivery-acceptance",
+                "user_id": "fixture-user",
+                "payload": {
+                  "text": "隔离微信消息"
+                }
+              }
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "first",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "first": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 32,
+      "cpuMs": 0,
+      "rssBytes": 29487104
+    },
+    {
+      "case": "duplicate",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "duplicate",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_put_delivery",
+            "arguments": {
+              "record": {
+                "delivery_id": "delivery-acceptance",
+                "user_id": "fixture-user",
+                "payload": {
+                  "text": "隔离微信消息"
+                }
+              }
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "duplicate",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "first": false
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 29491200
+    },
+    {
+      "case": "routing",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "routing",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_update_delivery",
+            "arguments": {
+              "deliveryId": "delivery-acceptance",
+              "status": "routing"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "routing",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 32,
+      "cpuMs": 16,
+      "rssBytes": 29491200
+    },
+    {
+      "case": "advance-cursor",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "advance-cursor",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_set_cursor",
+            "arguments": {
+              "cursor": "fixture-cursor"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "advance-cursor",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 29491200
+    },
+    {
+      "case": "cursor-recovered",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "cursor-recovered",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_get_cursor",
+            "arguments": {}
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "cursor-recovered",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "cursor": "fixture-cursor"
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 0,
+      "rssBytes": 29593600
+    },
+    {
+      "case": "routing-recovered",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "routing-recovered",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_get_delivery",
+            "arguments": {
+              "deliveryId": "delivery-acceptance"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "routing-recovered",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "delivery": {
+                "delivery_id": "delivery-acceptance",
+                "user_id": "fixture-user",
+                "session_id": null,
+                "status": "routing",
+                "received_at": 1797273119979,
+                "injected_at": null,
+                "last_error": null,
+                "attempt": 0,
+                "context_token": null,
+                "payload_json": "{\"text\": \"隔离微信消息\"}",
+                "payload": {
+                  "text": "隔离微信消息"
+                }
+              }
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 16,
+      "rssBytes": 29605888
+    },
+    {
+      "case": "replay-original-operation",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "first",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_put_delivery",
+            "arguments": {
+              "record": {
+                "delivery_id": "delivery-acceptance",
+                "user_id": "fixture-user",
+                "payload": {
+                  "text": "隔离微信消息"
+                }
+              }
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "first",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "first": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29605888
+    },
+    {
+      "case": "request-id-conflict",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "first",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_put_delivery",
+            "arguments": {
+              "record": {
+                "delivery_id": "delivery-acceptance",
+                "user_id": "different-fixture",
+                "payload": {
+                  "text": "隔离微信消息"
+                }
+              }
+            }
+          }
+        }
+      },
+      "http": 400,
+      "receipt": {
+        "ok": false,
+        "error": "通道参数无效"
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 29618176
+    },
+    {
+      "case": "injected",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "injected",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_update_delivery",
+            "arguments": {
+              "deliveryId": "delivery-acceptance",
+              "status": "injected"
+            }
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "injected",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "updated": true
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 29622272
+    },
+    {
+      "case": "unfinished-empty",
+      "target": "isolated Weixin Facts HTTP",
+      "input": {
+        "requestId": "unfinished-empty",
+        "message": {
+          "id": 1,
+          "method": "tools/call",
+          "params": {
+            "name": "state_list_unfinished_deliveries",
+            "arguments": {}
+          }
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "id": "unfinished-empty",
+        "state": "done",
+        "result": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "structuredContent": {
+              "deliveries": []
+            }
+          }
+        }
+      },
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 16,
+      "rssBytes": 29777920
+    }
+  ]
+}
