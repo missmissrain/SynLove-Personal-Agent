@@ -7,6 +7,7 @@ import os
 import re
 import time
 from pathlib import Path
+from threading import Lock
 from pluginService.plugins.reminders.ReminderRepository import ReminderRepository
 from pluginService.plugins.reminders.ReminderScheduler import ReminderScheduler
 
@@ -24,6 +25,7 @@ class Plugin:
         self.clock = clock or time.time
         self.config = config or {}
         self.root = root
+        self._delivery_lock = Lock()
 
     def capabilities(self):
         """无参数；返回插件提供的能力名。"""
@@ -31,7 +33,8 @@ class Plugin:
 
     def fire_due(self, sender=None):
         """sender 为投递适配器；扫描并推进到期提醒，返回成功数量。"""
-        return ReminderScheduler(self.repo, sender, self.clock).fire_due()
+        with self._delivery_lock:
+            return ReminderScheduler(self.repo, sender, self.clock).fire_due()
 
     def handle(self, action, payload):
         """action 为应用动作；payload 为参数；内部迁移桥动作不注册为 MCP 工具。"""
@@ -52,11 +55,18 @@ class Plugin:
             text = "\n".join(f"#{row[0]} {row[2]} "
                              f"{'每天 ' + row[3] if row[3] else '一次性'} {row[1]}"
                              for row in self.repo.pending()) or "（没有待触发的提醒）"
-        elif action == "delete":
+        elif action in ("delete", "reschedule"):
             key = payload.get("id")
             if isinstance(key, bool) or not isinstance(key, int) or key < 1:
                 raise ValueError("提醒ID必须为正整数")
-            text = "已删除" if self.repo.remove(key) else "没找到该提醒"
+            with self._delivery_lock:
+                if action == "delete":
+                    text = "已删除" if self.repo.remove(key) else "没找到该提醒"
+                else:
+                    when, daily = self._schedule(payload, self.clock())
+                    if not self.repo.reschedule(key, when, daily):
+                        raise ValueError("没找到待触发的提醒")
+                    text = f"已调整提醒 #{key}，下次触发：{when}"
         else:
             raise ValueError("未知提醒动作：" + str(action))
         return {"content": [{"type": "text", "text": text}]}
@@ -64,12 +74,18 @@ class Plugin:
     def add(self, payload):
         """payload 含 text 及三选一时间；严格校验后保存，返回主键和下次时间。"""
         text = payload.get("text")
-        at, daily, seconds = (payload.get(key) for key in ("at", "dailyAt", "inSeconds"))
         if not isinstance(text, str) or not text.strip() or len(text) > 4000:
             raise ValueError("提醒内容必须为1至4000个字符")
+        now = self.clock()
+        when, daily = self._schedule(payload, now)
+        created = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now))
+        return self.repo.add(text, when, daily, created), when
+
+    def _schedule(self, payload, now):
+        """payload 指定一种时间规则，now 为当前时间戳。返回下次触发时间与每日规则。"""
+        at, daily, seconds = (payload.get(key) for key in ("at", "dailyAt", "inSeconds"))
         if sum(value is not None for value in (at, daily, seconds)) != 1:
             raise ValueError("at、dailyAt、inSeconds必须且只能选择一个")
-        now = self.clock()
         if seconds is not None:
             if isinstance(seconds, bool) or not isinstance(seconds, int) or not 1 <= seconds <= 31536000:
                 raise ValueError("相对提醒时间必须为1至31536000秒的整数")
@@ -88,5 +104,4 @@ class Plugin:
             when = date + " " + daily + ":00"
             if time.mktime(time.strptime(when, "%Y-%m-%d %H:%M:%S")) <= now:
                 when = time.strftime("%Y-%m-%d", time.localtime(now + 86400)) + " " + daily + ":00"
-        return self.repo.add(text, when, daily, time.strftime("%Y-%m-%d %H:%M:%S",
-                                                            time.localtime(now))), when
+        return when, daily

@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 35,
-    "uncovered": 78,
+    "passed": 36,
+    "uncovered": 77,
     "partial": 102,
     "failed": 4,
     "skipped": 1
@@ -2396,9 +2396,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q2 Plugins 全部插件",
       "item": "reminders：创建、查询、延期、取消一个隔离提醒，验证到期投递。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "提醒延期取消与到期入队实测20261215.json"
+      ],
+      "note": "实际 MCP 创建、查询、延期和取消，Proactive 到期触发后经 Channels 入 Facts 一次。"
     },
     {
       "id": "Q2-04",
@@ -2485,9 +2487,10 @@
       "status": "partial",
       "evidence": [
         "插件MCP逐工具覆盖索引20261215.json",
-        "插件MCP鉴权实测20261215.json"
+        "插件MCP鉴权实测20261215.json",
+        "提醒延期取消与到期入队实测20261215.json"
       ],
-      "note": "47 项鉴权通过，30 项具至少一个业务场景，子操作及故障场景见索引。"
+      "note": "48 项 MCP 鉴权通过，46 项具实际业务回执，另有 1 项错误场景、1 项协议夹具。子操作及故障覆盖见索引。"
     },
     {
       "id": "Q3-01",

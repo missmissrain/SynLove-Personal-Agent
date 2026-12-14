@@ -52,7 +52,7 @@ class ReminderPluginTests(unittest.TestCase):
         result = PluginMcp(app).handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
                                        allowed_plugin="reminders")
         self.assertEqual({item["name"] for item in result["result"]["tools"]},
-                         {"remind_add", "remind_list", "remind_delete"})
+                         {"remind_add", "remind_list", "remind_reschedule", "remind_delete"})
         self.assertEqual(app.invoke("reminders", "snapshot", {}),
                          {"total": 0, "rows": [], "events": []})
         self.assertFalse(self.path.exists())

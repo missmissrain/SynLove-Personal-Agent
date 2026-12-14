@@ -13,6 +13,13 @@
     {"name": "remind_list", "action": "list", "resultMode": "mcp",
       "description": "列出待处理提醒。",
       "inputSchema": {"type": "object", "properties": {}, "additionalProperties": false}},
+    {"name": "remind_reschedule", "action": "reschedule", "resultMode": "mcp",
+      "description": "调整待触发提醒的时间，保留 ID 和正文。at、dailyAt、inSeconds 三选一。",
+      "inputSchema": {"type": "object", "properties": {
+        "id": {"type": "integer", "minimum": 1},
+        "at": {"type": "string"}, "dailyAt": {"type": "string"},
+        "inSeconds": {"type": "integer", "minimum": 1, "maximum": 31536000}
+      }, "required": ["id"], "additionalProperties": false}},
     {"name": "remind_delete", "action": "delete", "resultMode": "mcp",
       "description": "按正整数 ID 删除提醒。",
       "inputSchema": {"type": "object", "properties": {"id": {"type": "integer", "minimum": 1}},

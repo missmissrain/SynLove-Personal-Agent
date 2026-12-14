@@ -1,0 +1,145 @@
+{
+  "base": "5313f0b",
+  "target": "隔离 Plugins、Proactive、Channels、Facts 独立进程",
+  "before": "MCP remind_reschedule 返回 -32602，延期入口缺失。",
+  "after": "创建和查询后延期，ID 与正文保持。旧到期点无通知，新到期后经 Channels 在 Facts 入队一次。取消的第二条未入队，重复 tick 不增加通知，已完成提醒拒绝延期。无令牌请求返回 401。",
+  "scope": "实际服务进程和持久队列，使用隔离本地账号配置。没有外部账号投递回执。",
+  "reproduction": "从 update 创建新 git archive 快照，PYTHONPATH 指向快照，以 D:/py39/python.exe -X utf8 runtime/ReminderRescheduleAcceptance.py <快照> 运行。",
+  "runs": [
+    {
+      "stage": "Baseline",
+      "path": "runtime/ReminderRescheduleBaseline20261215.log",
+      "sha256": "e6bdd2ba7066bf6658ec05a847bffcf52bc8c58d3004da258f593f76dbe7b848",
+      "raw": [
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_add\", \"arguments\": {\"text\": \"reschedule-acceptance\", \"inSeconds\": 4}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已创建提醒 #1，下次触发：2026-12-15 07:39:05\"}]}}, \"ms\": 94, \"cpuMs\": 94, \"pid\": 18560, \"rssBytes\": 33411072}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_list\", \"arguments\": {}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"#1 2026-12-15 07:39:05 一次性 reschedule-acceptance\"}]}}, \"ms\": 62, \"cpuMs\": 47, \"pid\": 18560, \"rssBytes\": 33439744}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_reschedule\", \"arguments\": {\"id\": 1, \"inSeconds\": 10}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"error\": {\"code\": -32602, \"message\": \"'remind_reschedule'\"}}, \"ms\": 47, \"cpuMs\": 31, \"pid\": 18560, \"rssBytes\": 33439744}",
+        "Traceback (most recent call last):",
+        "  File \"<工作区>\\runtime\\ReminderRescheduleAcceptance.py\", line 117, in <module>",
+        "    ReminderRescheduleAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<工作区>\\runtime\\ReminderRescheduleAcceptance.py\", line 63, in run",
+        "    assert f\"#{ident}\" in self.mcp(\"remind_reschedule\",{\"id\":ident,\"inSeconds\":10})",
+        "  File \"<工作区>\\runtime\\ReminderRescheduleAcceptance.py\", line 97, in mcp",
+        "    assert \"error\" not in value and bool(result.get(\"isError\"))==expect_error, value",
+        "AssertionError: {'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32602, 'message': \"'remind_reschedule'\"}}"
+      ],
+      "serviceLogs": [
+        {
+          "path": "runtime/ReminderReschedule-8e01e52d5f164c8f9feada4787d0cd83/runtime/channels.log",
+          "sha256": "ac4ccddcc535f792fad841886569f17596ceaba188578f38942be42530fcaa50"
+        },
+        {
+          "path": "runtime/ReminderReschedule-8e01e52d5f164c8f9feada4787d0cd83/runtime/facts.log",
+          "sha256": "87151940c6a693f631ad7af06a8f5c022e59012717a4166aa172206cab96daa5"
+        },
+        {
+          "path": "runtime/ReminderReschedule-8e01e52d5f164c8f9feada4787d0cd83/runtime/plugins.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "runtime/ReminderReschedule-8e01e52d5f164c8f9feada4787d0cd83/runtime/proactive.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "stage": "After",
+      "path": "runtime/ReminderRescheduleAfter20261215.log",
+      "sha256": "1c56a7b00e702a6edf5d6c7e8341e9f5b4be9e4fd7be8f3f205f91cbe6414c64",
+      "raw": [
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_add\", \"arguments\": {\"text\": \"reschedule-acceptance\", \"inSeconds\": 4}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已创建提醒 #1，下次触发：2026-12-15 07:39:20\"}]}}, \"ms\": 78, \"cpuMs\": 94, \"pid\": 12552, \"rssBytes\": 34127872}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_list\", \"arguments\": {}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"#1 2026-12-15 07:39:20 一次性 reschedule-acceptance\"}]}}, \"ms\": 78, \"cpuMs\": 62, \"pid\": 12552, \"rssBytes\": 33931264}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_reschedule\", \"arguments\": {\"id\": 1, \"inSeconds\": 10}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已调整提醒 #1，下次触发：2026-12-15 07:39:26\"}]}}, \"ms\": 63, \"cpuMs\": 47, \"pid\": 12552, \"rssBytes\": 33931264}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_list\", \"arguments\": {}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"#1 2026-12-15 07:39:26 一次性 reschedule-acceptance\"}]}}, \"ms\": 78, \"cpuMs\": 47, \"pid\": 12552, \"rssBytes\": 33931264}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_add\", \"arguments\": {\"text\": \"cancel-acceptance\", \"inSeconds\": 5}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已创建提醒 #2，下次触发：2026-12-15 07:39:21\"}]}}, \"ms\": 78, \"cpuMs\": 47, \"pid\": 12552, \"rssBytes\": 33931264}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_delete\", \"arguments\": {\"id\": 2}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已删除\"}]}}, \"ms\": 47, \"cpuMs\": 47, \"pid\": 12552, \"rssBytes\": 33935360}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909718\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291561.9166715, \"jobs\": []}, \"at\": 1797291561.9166715}}, \"ms\": 62, \"cpuMs\": 0, \"pid\": 48440, \"rssBytes\": 28770304}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 63, \"cpuMs\": 16, \"pid\": 45376, \"rssBytes\": 31064064}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909718\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291567.410784, \"jobs\": []}, \"at\": 1797291567.410784}}, \"ms\": 63, \"cpuMs\": 0, \"pid\": 48440, \"rssBytes\": 28774400}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 15, \"cpuMs\": 0, \"pid\": 45376, \"rssBytes\": 31080448}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909718\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291568.4905813, \"jobs\": []}, \"at\": 1797291568.4905813}}, \"ms\": 63, \"cpuMs\": 0, \"pid\": 48440, \"rssBytes\": 28778496}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 31, \"cpuMs\": 0, \"pid\": 45376, \"rssBytes\": 31080448}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909718\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291569.5710356, \"jobs\": []}, \"at\": 1797291569.5710356}}, \"ms\": 31, \"cpuMs\": 16, \"pid\": 48440, \"rssBytes\": 28852224}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 15, \"cpuMs\": 0, \"pid\": 45376, \"rssBytes\": 31080448}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909719\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291570.6722484, \"jobs\": []}, \"at\": 1797291570.6722484}}, \"ms\": 78, \"cpuMs\": 0, \"pid\": 48440, \"rssBytes\": 28852224}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 16, \"cpuMs\": 0, \"pid\": 45376, \"rssBytes\": 31105024}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909719\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291571.7538748, \"jobs\": []}, \"at\": 1797291571.7538748}}, \"ms\": 47, \"cpuMs\": 0, \"pid\": 48440, \"rssBytes\": 28852224}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": [{\"id\": \"d3cd1d560452f7bcbf04cc5258612c8102c754f88765edc0c34533d954f7d5b3\", \"text\": \"reschedule-acceptance\", \"created\": 1797291570.7048976}]}}, \"ms\": 16, \"cpuMs\": 16, \"pid\": 45376, \"rssBytes\": 31096832}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909719\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291571.8087144, \"jobs\": []}, \"at\": 1797291571.8087144}}, \"ms\": 47, \"cpuMs\": 31, \"pid\": 48440, \"rssBytes\": 28852224}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": [{\"id\": \"d3cd1d560452f7bcbf04cc5258612c8102c754f88765edc0c34533d954f7d5b3\", \"text\": \"reschedule-acceptance\", \"created\": 1797291570.7048976}]}}, \"ms\": 15, \"cpuMs\": 0, \"pid\": 45376, \"rssBytes\": 31096832}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_list\", \"arguments\": {}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"（没有待触发的提醒）\"}]}}, \"ms\": 47, \"cpuMs\": 47, \"pid\": 12552, \"rssBytes\": 33992704}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_reschedule\", \"arguments\": {\"id\": 1, \"inSeconds\": 20}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"没找到待触发的提醒\"}]}}, \"ms\": 63, \"cpuMs\": 62, \"pid\": 12552, \"rssBytes\": 33992704}",
+        "{\"passed\": true, \"reminderId\": 1, \"cancelledId\": 2}"
+      ],
+      "serviceLogs": [
+        {
+          "path": "runtime/ReminderReschedule-7de956a127284194b0d35ddd066ba9c0/runtime/channels.log",
+          "sha256": "a9eaba0c07f7ab169f425f15e7e789132893411e59886bf80a61fbcc83d862ff"
+        },
+        {
+          "path": "runtime/ReminderReschedule-7de956a127284194b0d35ddd066ba9c0/runtime/facts.log",
+          "sha256": "b708c09aa07a15c924dc92973f4fa199d5514558524713677361ba3315d25f9a"
+        },
+        {
+          "path": "runtime/ReminderReschedule-7de956a127284194b0d35ddd066ba9c0/runtime/plugins.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "runtime/ReminderReschedule-7de956a127284194b0d35ddd066ba9c0/runtime/proactive.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "stage": "Auth",
+      "path": "runtime/ReminderRescheduleAuth20261215.log",
+      "sha256": "2191a795e8b1d58fc084b785fc7a771a4f0857ca41d74b169a8ac85a273e7856",
+      "raw": [
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_reschedule\", \"arguments\": {\"id\": 1, \"inSeconds\": 10}}}}, \"http\": 401, \"receipt\": {\"ok\": false, \"error\": \"插件服务鉴权失败\"}, \"ms\": 15, \"cpuMs\": 31, \"pid\": 13080, \"rssBytes\": 33484800}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_add\", \"arguments\": {\"text\": \"reschedule-acceptance\", \"inSeconds\": 4}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已创建提醒 #1，下次触发：2026-12-15 07:40:18\"}]}}, \"ms\": 94, \"cpuMs\": 109, \"pid\": 13080, \"rssBytes\": 34418688}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_list\", \"arguments\": {}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"#1 2026-12-15 07:40:18 一次性 reschedule-acceptance\"}]}}, \"ms\": 62, \"cpuMs\": 62, \"pid\": 13080, \"rssBytes\": 34439168}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_reschedule\", \"arguments\": {\"id\": 1, \"inSeconds\": 10}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已调整提醒 #1，下次触发：2026-12-15 07:40:24\"}]}}, \"ms\": 47, \"cpuMs\": 47, \"pid\": 13080, \"rssBytes\": 34439168}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_list\", \"arguments\": {}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"#1 2026-12-15 07:40:24 一次性 reschedule-acceptance\"}]}}, \"ms\": 63, \"cpuMs\": 47, \"pid\": 13080, \"rssBytes\": 34439168}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_add\", \"arguments\": {\"text\": \"cancel-acceptance\", \"inSeconds\": 5}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已创建提醒 #2，下次触发：2026-12-15 07:40:20\"}]}}, \"ms\": 78, \"cpuMs\": 62, \"pid\": 13080, \"rssBytes\": 34439168}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_delete\", \"arguments\": {\"id\": 2}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已删除\"}]}}, \"ms\": 78, \"cpuMs\": 47, \"pid\": 13080, \"rssBytes\": 34443264}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909720\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291620.1938689, \"jobs\": []}, \"at\": 1797291620.1938689}}, \"ms\": 31, \"cpuMs\": 16, \"pid\": 30344, \"rssBytes\": 28487680}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 32, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30474240}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909720\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291625.746741, \"jobs\": []}, \"at\": 1797291625.746741}}, \"ms\": 62, \"cpuMs\": 16, \"pid\": 30344, \"rssBytes\": 28487680}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 16, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30339072}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909720\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291626.819029, \"jobs\": []}, \"at\": 1797291626.819029}}, \"ms\": 31, \"cpuMs\": 0, \"pid\": 30344, \"rssBytes\": 28487680}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 31, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30339072}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909720\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291627.89233, \"jobs\": []}, \"at\": 1797291627.89233}}, \"ms\": 47, \"cpuMs\": 31, \"pid\": 30344, \"rssBytes\": 28553216}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 31, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30339072}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909720\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291628.9814484, \"jobs\": []}, \"at\": 1797291628.9814484}}, \"ms\": 47, \"cpuMs\": 16, \"pid\": 30344, \"rssBytes\": 28553216}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 15, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30339072}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909721\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291630.0370464, \"jobs\": []}, \"at\": 1797291630.0370464}}, \"ms\": 32, \"cpuMs\": 16, \"pid\": 30344, \"rssBytes\": 28553216}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": []}}, \"ms\": 31, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30547968}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909721\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291631.10887, \"jobs\": []}, \"at\": 1797291631.10887}}, \"ms\": 47, \"cpuMs\": 0, \"pid\": 30344, \"rssBytes\": 28553216}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": [{\"id\": \"00f0b2eb0db1a8838c3debca2e1752b139961ddd10633b2d2190b0999328953b\", \"text\": \"reschedule-acceptance\", \"created\": 1797291630.0577574}]}}, \"ms\": 0, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30355456}",
+        "{\"target\": \"proactive\", \"input\": {\"method\": \"POST\", \"route\": \"/v1/tick\", \"body\": {}}, \"http\": 200, \"receipt\": {\"ok\": true, \"value\": {\"plugins\": {\"reminders\": {\"ok\": true, \"state\": \"accepted\", \"key\": \"reminder-tick-59909721\"}, \"digest\": {\"ok\": true, \"state\": \"skipped\", \"reason\": \"notDue\"}}, \"iteration\": {\"updatedAt\": 1797291631.1641958, \"jobs\": []}, \"at\": 1797291631.1641958}}, \"ms\": 47, \"cpuMs\": 0, \"pid\": 30344, \"rssBytes\": 28553216}",
+        "{\"target\": \"facts\", \"input\": {\"method\": \"GET\", \"route\": \"/v1/facts/notifications\", \"body\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"items\": [{\"id\": \"00f0b2eb0db1a8838c3debca2e1752b139961ddd10633b2d2190b0999328953b\", \"text\": \"reschedule-acceptance\", \"created\": 1797291630.0577574}]}}, \"ms\": 31, \"cpuMs\": 0, \"pid\": 27592, \"rssBytes\": 30359552}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_list\", \"arguments\": {}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"（没有待触发的提醒）\"}]}}, \"ms\": 31, \"cpuMs\": 47, \"pid\": 13080, \"rssBytes\": 34504704}",
+        "{\"target\": \"plugins\", \"input\": {\"method\": \"POST\", \"route\": \"/mcp\", \"body\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"method\": \"tools/call\", \"params\": {\"name\": \"remind_reschedule\", \"arguments\": {\"id\": 1, \"inSeconds\": 20}}}}, \"http\": 200, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"没找到待触发的提醒\"}]}}, \"ms\": 109, \"cpuMs\": 78, \"pid\": 13080, \"rssBytes\": 34504704}",
+        "{\"passed\": true, \"reminderId\": 1, \"cancelledId\": 2}"
+      ],
+      "serviceLogs": [
+        {
+          "path": "runtime/ReminderReschedule-c8c8d4fe6c494989a65738789afb5113/runtime/channels.log",
+          "sha256": "9a836b637337352b56c101db88317fd75f050ced92d2fd591fe8f2c779bee4ef"
+        },
+        {
+          "path": "runtime/ReminderReschedule-c8c8d4fe6c494989a65738789afb5113/runtime/facts.log",
+          "sha256": "387deb8da68379314f81e48c45b8363933f61c129bf8b061624b8238dbdbcecd"
+        },
+        {
+          "path": "runtime/ReminderReschedule-c8c8d4fe6c494989a65738789afb5113/runtime/plugins.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "runtime/ReminderReschedule-c8c8d4fe6c494989a65738789afb5113/runtime/proactive.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ]
+}

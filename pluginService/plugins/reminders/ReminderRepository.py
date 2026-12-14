@@ -44,6 +44,14 @@ class ReminderRepository:
         with self.db.session() as conn:
             return conn.execute("DELETE FROM reminders WHERE id=?", (key,)).rowcount > 0
 
+    def reschedule(self, key, next_at, daily):
+        """key 为待触发提醒 ID，next_at/daily 为已校验的新规则。返回是否更新。"""
+        if not self.path.is_file():
+            return False
+        with self.db.session() as conn:
+            return conn.execute("UPDATE reminders SET next_at=?,daily_at=? WHERE id=? AND status='pending'",
+                                (next_at, daily, key)).rowcount > 0
+
     def complete(self, key, now, next_at=None):
         """key/now 为成功投递记录与时间；next_at 有值时推进每日提醒，否则标完成。"""
         with self.db.session() as conn:

@@ -4,9 +4,9 @@
   "authEvidence": "插件MCP鉴权实测20261215.json",
   "businessEvidenceMeaning": "At least one qualifying business scenario; entirely covered tool is not inferred",
   "count": {
-    "tools": 47,
-    "withBusinessEvidence": 45,
-    "authPassed": 47,
+    "tools": 48,
+    "withBusinessEvidence": 46,
+    "authPassed": 48,
     "uncoveredBusiness": 0,
     "withErrorScenariosOnly": 1,
     "withProtocolFixtureOnly": 1
@@ -331,6 +331,15 @@
       "auth": "pass",
       "business": "observed_scenarios",
       "businessEvidence": "提醒MCP动作实测20261215.json"
+    },
+    {
+      "plugin": "reminders",
+      "tool": "remind_reschedule",
+      "action": "reschedule",
+      "auth": "pass",
+      "authEvidence": "提醒延期取消与到期入队实测20261215.json",
+      "business": "observed_scenarios",
+      "businessEvidence": "提醒延期取消与到期入队实测20261215.json"
     },
     {
       "plugin": "reminders",
