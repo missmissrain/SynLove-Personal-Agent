@@ -1,0 +1,283 @@
+{
+  "source": "f4f12f6",
+  "target": "本机隔离 Plugins 与原生 Codex CLI",
+  "scope": "实际模型文本回合、原生进程取消与状态回读成功。独立工作区文件写入任务仍失败。",
+  "fileFailure": {
+    "cause": "本机 Codex 运行时的进程配置服务不可用，文件补丁也被工作区沙箱拒绝。",
+    "rpcError": -32000,
+    "result": "CLI 退出码为 0，任务显示 done，预期文件不存在。"
+  },
+  "writeTask": [
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "workspace": "fixture",
+        "action": "interactive_start",
+        "timeoutSec": 120,
+        "prompt": "In the current workspace, create acceptance.txt containing exactly SYNLOVE-CODING-OK. Verify the file contents and finish. Only change this file."
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "6be5c351ef7346a9a9cdfe78e0763a3d",
+          "ok": true
+        }
+      },
+      "ms": 109,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "6be5c351ef7346a9a9cdfe78e0763a3d"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "done",
+          "jobId": "6be5c351ef7346a9a9cdfe78e0763a3d",
+          "ok": true,
+          "exitCode": 0
+        }
+      },
+      "ms": 63,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "artifact",
+      "exists": false,
+      "value": null,
+      "jobState": "done"
+    },
+    {
+      "case": "cleanup",
+      "stopped": true
+    }
+  ],
+  "textAndCancel": [
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "workspace": "fixture",
+        "action": "interactive_start",
+        "timeoutSec": 120,
+        "prompt": "Reply with exactly SYNLOVE-CODING-OK. Do not use tools."
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "9989de4580fe4f1f94f84dc8565dce54",
+          "ok": true
+        }
+      },
+      "ms": 125,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "9989de4580fe4f1f94f84dc8565dce54"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "9989de4580fe4f1f94f84dc8565dce54",
+          "ok": true
+        }
+      },
+      "ms": 62,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "9989de4580fe4f1f94f84dc8565dce54"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "9989de4580fe4f1f94f84dc8565dce54",
+          "ok": true
+        }
+      },
+      "ms": 63,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "9989de4580fe4f1f94f84dc8565dce54"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "9989de4580fe4f1f94f84dc8565dce54",
+          "ok": true
+        }
+      },
+      "ms": 62,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "9989de4580fe4f1f94f84dc8565dce54"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "9989de4580fe4f1f94f84dc8565dce54",
+          "ok": true
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "9989de4580fe4f1f94f84dc8565dce54"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "9989de4580fe4f1f94f84dc8565dce54",
+          "ok": true
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "9989de4580fe4f1f94f84dc8565dce54"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "done",
+          "jobId": "9989de4580fe4f1f94f84dc8565dce54",
+          "ok": true,
+          "exitCode": 0
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "artifact",
+      "exists": true,
+      "value": true,
+      "jobState": "done"
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "workspace": "fixture",
+        "action": "interactive_start",
+        "timeoutSec": 120,
+        "prompt": "Reply with exactly SYNLOVE-CODING-OK. Do not use tools."
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "running",
+          "jobId": "5a6f228b98694663860e9366403a756e",
+          "ok": true
+        }
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_cancel",
+        "jobId": "5a6f228b98694663860e9366403a756e"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "cancelled",
+          "jobId": "5a6f228b98694663860e9366403a756e",
+          "ok": true,
+          "error": "用户取消任务"
+        }
+      },
+      "ms": 312,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "mcp",
+      "engine": "codex",
+      "input": {
+        "action": "interactive_status",
+        "jobId": "5a6f228b98694663860e9366403a756e"
+      },
+      "http": 200,
+      "receipt": {
+        "result": {
+          "state": "cancelled",
+          "jobId": "5a6f228b98694663860e9366403a756e",
+          "ok": true,
+          "error": "用户取消任务"
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 0
+    },
+    {
+      "case": "cleanup",
+      "stopped": true
+    }
+  ],
+  "resourceScope": "记录 MCP 请求耗时和驱动进程 CPU 时间。",
+  "logs": [
+    {
+      "path": "runtime/CodingTask20261215.log",
+      "sha256": "848d125605db048bc1f0d2812369634b814ebcfb1d67b10dde65a0da119c5872"
+    },
+    {
+      "path": "runtime/CodingLifecycle20261215.log",
+      "sha256": "9677f95b06c7374ca0463842109c5a33cb4118bb78c19dfdf3e9dfa0d3dda574"
+    },
+    {
+      "path": "runtime/CodingTask-157fe007c51647288814049b55fef07e/runtime/codingInteractive/6be5c351ef7346a9a9cdfe78e0763a3d.log",
+      "sha256": "3bcde4635828b2e1756d820e1191c99b904b45fc4f048ae02d71de0ab7b3bfb8"
+    },
+    {
+      "path": "runtime/CodingLifecycle-371d69016cec46d593c45ae4ee02b61c/runtime/codingInteractive/5a6f228b98694663860e9366403a756e.log",
+      "sha256": "a97fe96f448ecb5c713700a727ee14b24a87206da97210dde9f1644a8c6733ea"
+    },
+    {
+      "path": "runtime/CodingLifecycle-371d69016cec46d593c45ae4ee02b61c/runtime/codingInteractive/9989de4580fe4f1f94f84dc8565dce54.log",
+      "sha256": "2082df7654ecb8bd525df2e821463ea65b32ca975fcd3404c9cd57a57f259a56"
+    }
+  ]
+}

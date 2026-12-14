@@ -22,7 +22,8 @@
     "androidPublish": "安卓VPS文件发布实测20261215.json",
     "breezeTimeout": "Breeze真实权重合成与超时复测20261215.json",
     "terminalDependency": "整栈终端依赖修复与Facts停机复测20261215.json",
-    "harnessGemmaRestart": "Harness真实Gemma回合与重启失败实测20261215.json"
+    "harnessGemmaRestart": "Harness真实Gemma回合与重启失败实测20261215.json",
+    "codingWorkspaceWrite": "Codex插件真实回合取消与产物失败实测20261215.json"
   },
   "rows": [
     {
@@ -353,9 +354,10 @@
       "item": "coding：Codex/OpenCode 版本、会话、续跑、交互任务、状态、取消、重启未知态和工作区边界。",
       "status": "partial",
       "evidence": [
-        "编码插件原生版本与工作区边界实测20261215.json"
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "Codex插件真实回合取消与产物失败实测20261215.json"
       ],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 Codex 真实文本回合、取消及状态回读成功。写入任务因本机运行时和沙箱问题未生成产物，CLI 仍退出 0。"
     },
     {
       "id": "D-07",
@@ -1102,9 +1104,10 @@
       "item": "`server_codex.codex(interactive_start)`、`interactive_status`、`interactive_cancel`",
       "status": "partial",
       "evidence": [
-        "编码插件原生版本与工作区边界实测20261215.json"
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "Codex插件真实回合取消与产物失败实测20261215.json"
       ],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 Codex 真实文本回合、取消及状态回读成功。写入任务因本机运行时和沙箱问题未生成产物，CLI 仍退出 0。"
     },
     {
       "id": "N1-11",
