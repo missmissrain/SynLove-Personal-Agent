@@ -1,0 +1,411 @@
+{
+  "source": "896536b",
+  "target": "本机隔离终端管理器与 Facts HTTP",
+  "offlineSeconds": 2,
+  "scope": "一次性 Windows 测试身份经正式 TerminalManager 入口验签，Facts 经本机 HTTP 读写。切换使用显式释放租约。自然租约过期、物理设备与 VPS 通路需单独验收。",
+  "resourceScope": "同一验收宿主的 CPU 和驻留内存",
+  "log": "runtime/FactsAcceptance20261215.log",
+  "sha256": "f9d119814c1110ee93dbc8a3e52544d21d4f3b0aca48c14c6749642f3bbd0cb1",
+  "rows": [
+    {
+      "case": "paired-no-heartbeat",
+      "target": "factsAcceptance",
+      "input": {
+        "GET": "/v1/facts/devices"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "service": "facts",
+          "protocol": 1,
+          "value": {
+            "checkedAt": 1797272415.54911,
+            "devices": [
+              {
+                "id": "factsAcceptance",
+                "name": "Facts Acceptance",
+                "kind": "windows",
+                "platform": "",
+                "transport": "direct",
+                "parentId": "",
+                "enabled": true,
+                "lastSeen": 0.0,
+                "leaseUntil": 0.0,
+                "identityReady": true,
+                "adapterSupported": true,
+                "capabilities": [],
+                "settings": {},
+                "online": false,
+                "status": "offline",
+                "leaseActive": false
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 37003264
+    },
+    {
+      "case": "signed-heartbeat",
+      "target": "factsAcceptance",
+      "input": {
+        "op": "heartbeat",
+        "bootId": "2cd0b66fbcee40d7afe5e064bd3153b2",
+        "capabilities": [
+          "probe"
+        ],
+        "platform": "Windows"
+      },
+      "receipt": {
+        "accepted": [],
+        "acceptedResults": [],
+        "commands": [],
+        "ok": true,
+        "settings": {}
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 37011456
+    },
+    {
+      "case": "device-online",
+      "target": "factsAcceptance",
+      "input": {
+        "GET": "/v1/facts/devices"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "service": "facts",
+          "protocol": 1,
+          "value": {
+            "checkedAt": 1797272415.5649216,
+            "devices": [
+              {
+                "id": "factsAcceptance",
+                "name": "Facts Acceptance",
+                "kind": "windows",
+                "platform": "Windows",
+                "transport": "direct",
+                "parentId": "",
+                "enabled": true,
+                "lastSeen": 1797272415.562656,
+                "leaseUntil": 1797272505.562656,
+                "identityReady": true,
+                "adapterSupported": true,
+                "capabilities": [
+                  "probe"
+                ],
+                "settings": {},
+                "online": true,
+                "status": "online",
+                "leaseActive": true
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 16,
+      "rssBytes": 37031936
+    },
+    {
+      "case": "second-instance-conflict",
+      "target": "factsAcceptance",
+      "input": {
+        "op": "heartbeat",
+        "bootId": "cd1dad9b54b04b91b4b0e073ab9dd574",
+        "capabilities": [
+          "probe"
+        ],
+        "platform": "Windows"
+      },
+      "receipt": {
+        "conflict": true,
+        "error": "设备已有活动实例",
+        "ok": false
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 37044224
+    },
+    {
+      "case": "heartbeat-expired",
+      "target": "factsAcceptance",
+      "input": {
+        "GET": "/v1/facts/devices"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "service": "facts",
+          "protocol": 1,
+          "value": {
+            "checkedAt": 1797272417.7539995,
+            "devices": [
+              {
+                "id": "factsAcceptance",
+                "name": "Facts Acceptance",
+                "kind": "windows",
+                "platform": "Windows",
+                "transport": "direct",
+                "parentId": "",
+                "enabled": true,
+                "lastSeen": 1797272415.562656,
+                "leaseUntil": 1797272505.562656,
+                "identityReady": true,
+                "adapterSupported": true,
+                "capabilities": [
+                  "probe"
+                ],
+                "settings": {},
+                "online": false,
+                "status": "offline",
+                "leaseActive": true
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 32,
+      "cpuMs": 0,
+      "rssBytes": 37085184
+    },
+    {
+      "case": "attempt-write-device-fact",
+      "target": "factsAcceptance",
+      "input": {
+        "POST": "/v1/facts/devices"
+      },
+      "receipt": {
+        "http": 404,
+        "body": {
+          "ok": false,
+          "error": "未找到该事实"
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 37064704
+    },
+    {
+      "case": "old-lease-released",
+      "target": "factsAcceptance",
+      "input": {
+        "GET": "/v1/facts/devices"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "service": "facts",
+          "protocol": 1,
+          "value": {
+            "checkedAt": 1797272417.7940106,
+            "devices": [
+              {
+                "id": "factsAcceptance",
+                "name": "Facts Acceptance",
+                "kind": "windows",
+                "platform": "Windows",
+                "transport": "direct",
+                "parentId": "",
+                "enabled": true,
+                "lastSeen": 0.0,
+                "leaseUntil": 0.0,
+                "identityReady": true,
+                "adapterSupported": true,
+                "capabilities": [
+                  "probe"
+                ],
+                "settings": {},
+                "online": false,
+                "status": "offline",
+                "leaseActive": false
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 37097472
+    },
+    {
+      "case": "second-instance-recovery",
+      "target": "factsAcceptance",
+      "input": {
+        "op": "heartbeat",
+        "bootId": "cd1dad9b54b04b91b4b0e073ab9dd574",
+        "capabilities": [
+          "probe"
+        ],
+        "platform": "Windows"
+      },
+      "receipt": {
+        "accepted": [],
+        "acceptedResults": [],
+        "commands": [],
+        "ok": true,
+        "settings": {}
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 37097472
+    },
+    {
+      "case": "device-recovered",
+      "target": "factsAcceptance",
+      "input": {
+        "GET": "/v1/facts/devices"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "service": "facts",
+          "protocol": 1,
+          "value": {
+            "checkedAt": 1797272417.8165655,
+            "devices": [
+              {
+                "id": "factsAcceptance",
+                "name": "Facts Acceptance",
+                "kind": "windows",
+                "platform": "Windows",
+                "transport": "direct",
+                "parentId": "",
+                "enabled": true,
+                "lastSeen": 1797272417.8146307,
+                "leaseUntil": 1797272507.8146307,
+                "identityReady": true,
+                "adapterSupported": true,
+                "capabilities": [
+                  "probe"
+                ],
+                "settings": {},
+                "online": true,
+                "status": "online",
+                "leaseActive": true
+              }
+            ]
+          }
+        }
+      },
+      "passed": true,
+      "ms": 15,
+      "cpuMs": 0,
+      "rssBytes": 37101568
+    },
+    {
+      "case": "presence-write",
+      "target": "factsAcceptance",
+      "input": {
+        "value": {
+          "deviceId": "factsAcceptance"
+        },
+        "source": "acceptance"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "value": {
+            "deviceId": "factsAcceptance",
+            "updatedAt": 1797272417.840996,
+            "source": "acceptance"
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 37105664
+    },
+    {
+      "case": "presence-read",
+      "target": "factsAcceptance",
+      "input": {
+        "GET": "/v1/facts/presence"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "value": {
+            "deviceId": "factsAcceptance",
+            "updatedAt": 1797272417.840996,
+            "source": "acceptance"
+          }
+        }
+      },
+      "passed": true,
+      "ms": 16,
+      "cpuMs": 0,
+      "rssBytes": 37146624
+    },
+    {
+      "case": "listening-write",
+      "target": "factsAcceptance",
+      "input": {
+        "value": {
+          "target": "factsAcceptance",
+          "state": "listening"
+        },
+        "source": "acceptance"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "value": {
+            "target": "factsAcceptance",
+            "state": "listening",
+            "updatedAt": 1797272417.8634322,
+            "source": "acceptance"
+          }
+        }
+      },
+      "passed": true,
+      "ms": 0,
+      "cpuMs": 16,
+      "rssBytes": 37146624
+    },
+    {
+      "case": "listening-read",
+      "target": "factsAcceptance",
+      "input": {
+        "GET": "/v1/facts/listening"
+      },
+      "receipt": {
+        "http": 200,
+        "body": {
+          "ok": true,
+          "value": {
+            "target": "factsAcceptance",
+            "state": "listening",
+            "updatedAt": 1797272417.8634322,
+            "source": "acceptance"
+          }
+        }
+      },
+      "passed": true,
+      "ms": 31,
+      "cpuMs": 0,
+      "rssBytes": 37117952
+    }
+  ]
+}
