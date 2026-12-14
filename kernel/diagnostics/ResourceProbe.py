@@ -5,8 +5,9 @@
 """
 import os
 import json
-import subprocess
 import time
+from pathlib import Path
+from kernel.process.ProcessManager import ProcessManager
 
 
 class ResourceProbe:
@@ -18,6 +19,7 @@ class ResourceProbe:
         self.pid = int(pid or os.getpid())
         self.started = time.monotonic()
         self.cpu_start = time.process_time()
+        self.process_manager = ProcessManager(Path(__file__).resolve().parents[2])
 
     def snapshot(self):
         """无参数；返回当前进程 CPU 时间、内存和可选 GPU 快照。"""
@@ -34,19 +36,19 @@ class ResourceProbe:
     def _gpu(self):
         """无参数；读取 nvidia-smi 的显存摘要，驱动不可用时返回 unavailable。"""
         try:
-            completed = subprocess.run(
+            completed = self.process_manager.run(
                 ["nvidia-smi", "--query-gpu=index,memory.used,memory.total,utilization.gpu",
-                 "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=0.8,
-                check=False)
+                 "--format=csv,noheader,nounits"], timeout=0.8, check=False)
             if completed.returncode != 0:
                 return {"state": "unavailable"}
             rows = []
-            for line in completed.stdout.splitlines():
+            output = completed.stdout.decode("utf-8", errors="replace") if isinstance(completed.stdout, bytes) else str(completed.stdout)
+            for line in output.splitlines():
                 parts = [item.strip() for item in line.split(",")]
                 if len(parts) == 4:
                     rows.append({"index": parts[0], "usedMiB": float(parts[1]), "totalMiB": float(parts[2]), "utilization": float(parts[3])})
             return {"state": "ok", "devices": rows}
-        except (OSError, subprocess.SubprocessError, ValueError):
+        except (OSError, ValueError, RuntimeError):
             return {"state": "unavailable"}
 
     def finish(self, event, **fields):
