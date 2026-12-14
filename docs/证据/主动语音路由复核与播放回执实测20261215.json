@@ -1,0 +1,88 @@
+{
+  "source": "8a11f18",
+  "branch": "update-20261130",
+  "runs": [
+    {
+      "exitCode": 1,
+      "rawLog": [
+        "Exception in thread Thread-1:",
+        "Traceback (most recent call last):",
+        "  File \"D:\\py39\\lib\\threading.py\", line 980, in _bootstrap_inner",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\InitiativeVoiceAcceptance.py\", line 116, in <module>",
+        "    self.run()",
+        "  File \"D:\\py39\\lib\\threading.py\", line 917, in run",
+        "    InitiativeVoiceAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\InitiativeVoiceAcceptance.py\", line 76, in run",
+        "    self._target(*self._args, **self._kwargs)",
+        "  File \"D:\\py39\\lib\\socketserver.py\", line 232, in serve_forever",
+        "    channels=GatewayService(root,port=0)",
+        "  File \"<开发仓>\\channels\\GatewayService.py\", line 51, in __init__",
+        "    ready = selector.select(poll_interval)",
+        "  File \"D:\\py39\\lib\\selectors.py\", line 324, in select",
+        "    self.channels = ChannelRegistry(root)",
+        "  File \"<开发仓>\\channels\\ChannelRegistry.py\", line 20, in __init__",
+        "    r, w, _ = self._select(self._readers, self._writers, [], timeout)",
+        "  File \"D:\\py39\\lib\\selectors.py\", line 315, in _select",
+        "    \"weixin\": WeixinChannel(self.root),",
+        "  File \"<开发仓>\\channels\\WeixinChannel.py\", line 15, in __init__",
+        "    r, w, x = select.select(r, w, w, timeout)",
+        "OSError: [WinError 10038] 在一个非套接字上尝试了一个操作。",
+        "    self.facts = FactsClient(root=root)",
+        "  File \"<开发仓>\\facts\\FactsClient.py\", line 17, in __init__",
+        "    registry = ServiceCatalog(root=root) if root is not None else ServiceCatalog()",
+        "  File \"<开发仓>\\kernel\\registry\\ServiceCatalog.py\", line 54, in __init__",
+        "    (local if local.is_file() else model_config(self.root, \"serviceConfig.json\")))",
+        "  File \"<开发仓>\\kernel\\registry\\ProjectPaths.py\", line 31, in model_config",
+        "    path = model_config_dir(root) / name",
+        "  File \"<开发仓>\\kernel\\registry\\ProjectPaths.py\", line 26, in model_config_dir",
+        "    return production_root(root) / \"models\" / \"config\"",
+        "  File \"<开发仓>\\kernel\\registry\\ProjectPaths.py\", line 18, in production_root",
+        "    raise FileNotFoundError(\"无法从 %s 定位生产根目录（需同时包含 repos 与 models）\" % path)",
+        "FileNotFoundError: 无法从 <开发仓>\\runtime\\InitiativeVoice-28cf5123-8d99-416a-abf5-78f0b40656b1 定位生产根目录（需同时包含 repos 与 models）"
+      ]
+    },
+    {
+      "exitCode": 1,
+      "rawLog": [
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"begin\", \"inputId\": \"063bf4cea6865ebbb6cbadc93b7b5d20\", \"receipt\": {\"ok\": true, \"state\": \"uploading\"}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"ecd06dd035fe52949babcab5efb2c2f3\", \"receipt\": {\"ok\": true, \"received\": 16384}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"00ce0f24c75b5b6db8ec9cd0ccc598da\", \"receipt\": {\"ok\": true, \"received\": 32044}}",
+        "{\"case\": \"stale-route\", \"target\": \"实际 Channels 和播放协议\", \"input\": {\"mode\": \"tts\", \"text\": \"语音验收\", \"deviceId\": \"source-pc\", \"ident\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"expiresAt\": 1797289263.0894945, \"route\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}, \"receipt\": {\"http\": 500, \"body\": {\"ok\": false, \"error\": \"TimeoutError\"}}, \"ms\": 47, \"cpuMs\": 16, \"rssBytes\": 29388800}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"begin\", \"inputId\": \"e2ffebd432755b12b523b4710261c4e8\", \"receipt\": {\"ok\": true, \"state\": \"uploading\"}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"f4ab27f1db555b4ba4bdd33eec910d20\", \"receipt\": {\"ok\": true, \"received\": 16384}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"f1861798123e58c796d8f05f143ffd88\", \"receipt\": {\"ok\": true, \"received\": 32044}}",
+        "{\"case\": \"stable-route\", \"target\": \"实际 Channels 和播放协议\", \"input\": {\"mode\": \"tts\", \"text\": \"语音验收\", \"deviceId\": \"source-pc\", \"ident\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"expiresAt\": 1797289263.1349952, \"route\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}, \"receipt\": {\"http\": 500, \"body\": {\"ok\": false, \"error\": \"TimeoutError\"}}, \"ms\": 31, \"cpuMs\": 16, \"rssBytes\": 29491200}",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\InitiativeVoiceAcceptance.py\", line 117, in <module>",
+        "    InitiativeVoiceAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\InitiativeVoiceAcceptance.py\", line 104, in run",
+        "    assert valid[\"http\"]==200 and valid[\"body\"][\"value\"][\"state\"]==\"spoken\"",
+        "AssertionError"
+      ]
+    },
+    {
+      "exitCode": 0,
+      "rawLog": [
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"begin\", \"inputId\": \"063bf4cea6865ebbb6cbadc93b7b5d20\", \"receipt\": {\"ok\": true, \"state\": \"uploading\"}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"ecd06dd035fe52949babcab5efb2c2f3\", \"receipt\": {\"ok\": true, \"received\": 16384}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"00ce0f24c75b5b6db8ec9cd0ccc598da\", \"receipt\": {\"ok\": true, \"received\": 32044}}",
+        "127.0.0.1 - - [15/Dec/2026 07:01:18] \"POST /v1/activation/route HTTP/1.1\" 200 -",
+        "{\"case\": \"route-query\", \"input\": {\"deviceId\": \"source-pc\"}, \"receipt\": {\"mode\": \"tts\", \"target\": \"fixture-new\", \"revision\": 2, \"reason\": \"fixture\"}}",
+        "{\"case\": \"stale-route\", \"target\": \"实际 Channels 和播放协议\", \"input\": {\"mode\": \"tts\", \"text\": \"语音验收\", \"deviceId\": \"source-pc\", \"ident\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"expiresAt\": 1797289287.9998503, \"route\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}, \"receipt\": {\"http\": 500, \"body\": {\"ok\": false, \"error\": \"TimeoutError\"}}, \"ms\": 32, \"cpuMs\": 16, \"rssBytes\": 29741056}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"begin\", \"inputId\": \"e2ffebd432755b12b523b4710261c4e8\", \"receipt\": {\"ok\": true, \"state\": \"uploading\"}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"f4ab27f1db555b4ba4bdd33eec910d20\", \"receipt\": {\"ok\": true, \"received\": 16384}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"write\", \"inputId\": \"f1861798123e58c796d8f05f143ffd88\", \"receipt\": {\"ok\": true, \"received\": 32044}}",
+        "127.0.0.1 - - [15/Dec/2026 07:01:18] \"POST /v1/activation/route HTTP/1.1\" 200 -",
+        "{\"case\": \"route-query\", \"input\": {\"deviceId\": \"source-pc\"}, \"receipt\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}",
+        "{\"case\": \"terminal-command\", \"target\": \"fixture-pc\", \"action\": \"play\", \"inputId\": \"ba08faa513c754da965d2e5f25ea1c4e\", \"receipt\": {\"ok\": true, \"state\": \"played\", \"durationMillis\": 1000}}",
+        "{\"case\": \"stable-route\", \"target\": \"实际 Channels 和播放协议\", \"input\": {\"mode\": \"tts\", \"text\": \"语音验收\", \"deviceId\": \"source-pc\", \"ident\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"expiresAt\": 1797289288.0371535, \"route\": {\"mode\": \"tts\", \"target\": \"fixture-pc\", \"revision\": 1, \"reason\": \"fixture\"}}, \"receipt\": {\"http\": 200, \"body\": {\"ok\": true, \"value\": {\"state\": \"spoken\", \"channel\": \"tts\", \"outputDevice\": \"fixture-pc\"}}}, \"ms\": 78, \"cpuMs\": 0, \"rssBytes\": 29843456}",
+        "{\"passed\": true, \"played\": 1, \"receivedSha256\": \"643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc\"}"
+      ]
+    }
+  ],
+  "scope": "实际 Channels HTTP、ProactiveClient、AudioPlaybackClient 和 PC WAV 执行器。采用回环路由、终端队列夹具及静音 WAV。播放由记录摘要的测试接收器代替。",
+  "fixtureCorrection": "初次缺少隔离服务目录，第二次缺少路由客户端超时配置。补齐后两个场景均已运行。",
+  "verified": "目标和路由版本改变后停止于播放前，记录 HTTP 500 TimeoutError，无 play 指令。路由一致时实际 WAV 执行器返回 played，Channels 返回 spoken。",
+  "remaining": "物理扬声器和实际跨设备队列链路待验。"
+}
