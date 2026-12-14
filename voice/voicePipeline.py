@@ -21,6 +21,9 @@ from voice.LatencyProbe import LatencyProbe
 from voice.ReplySegmenter import ReplySegmenter
 from concurrent.futures import ThreadPoolExecutor
 import threading
+from kernel.diagnostics.LogManager import LogManager
+from kernel.diagnostics.TraceSpan import TraceSpan
+from kernel.diagnostics.ResourceProbe import ResourceProbe
 
 
 class VoicePipeline:
@@ -39,6 +42,7 @@ class VoicePipeline:
         self.cache = cache if cache is not None else WakeReplyCache()
         self.wake_replies = self.cache.catalog
         self.segmenter = ReplySegmenter()
+        self.diagnostics = LogManager(Path(__file__).resolve().parents[1], "voice")
 
     def _wav_frames(self, path, chunk_ms=600):
         """path 为 WAV 文件；返回 (采样率, 帧生成器)，非 16k 单声道时返回 (0, None)。"""
@@ -100,7 +104,13 @@ class VoicePipeline:
         probe.mark("recording_uploaded")
         start = time.monotonic()
         asr_cfg = self.registry.get_service("asr")
-        asr, asr_streaming = self._transcribe(path, asr_cfg)
+        trace = TraceSpan(self.diagnostics, "voice.turn", kind="turn", task_id=str(session_id))
+        trace.__enter__()
+        asr_probe = ResourceProbe(self.diagnostics)
+        with TraceSpan(self.diagnostics, "voice.asr", kind="transport", trace_id=trace.trace_id,
+                       task_id=str(session_id)):
+            asr, asr_streaming = self._transcribe(path, asr_cfg)
+        asr_probe.finish("voice.asr.resources", durationMs=round((time.monotonic() - start) * 1000, 3))
         probe.mark("asr_final")
         timings = {"asrSeconds": round(time.monotonic() - start, 3),
                    "asrStreaming": asr_streaming}
@@ -122,6 +132,7 @@ class VoicePipeline:
         if not wake["wake"]:
             result["state"] = "waiting_for_wake_word"
             result["latencyProbe"] = probe.snapshot()
+            trace.__exit__(None, None, None)
             return result
         probe.mark("wake_accepted")
         command = wake["command"]
@@ -144,9 +155,11 @@ class VoicePipeline:
                 timings["agentSeconds"] = 0
             else:
                 mark = time.monotonic()
-                answer = self._ask_agent(command, session_id, on_ack=(
-                    lambda event, elapsed: self._handle_agent_ack(
-                        event, elapsed, session_id, device_id, probe, on_event)))
+                with TraceSpan(self.diagnostics, "voice.core", kind="model", trace_id=trace.trace_id,
+                               task_id=str(session_id)):
+                    answer = self._ask_agent(command, session_id, on_ack=(
+                        lambda event, elapsed: self._handle_agent_ack(
+                            event, elapsed, session_id, device_id, probe, on_event)))
                 timings["agentSeconds"] = round(time.monotonic() - mark, 3)
                 reply = answer["text"]
                 tts_prompt = answer["ttsPrompt"]
@@ -157,14 +170,17 @@ class VoicePipeline:
                     probe.mark("tts_prewarm", "ok")
                 except Exception:
                     probe.mark("tts_prewarm", "fallback")
-        spoken = self.process_reply_segments(
-            {"text": reply, "ttsEmotion": tts_prompt},
-            session_id, device_id, probe=probe,
-        )
+        with TraceSpan(self.diagnostics, "voice.tts", kind="transport", trace_id=trace.trace_id,
+                       task_id=str(session_id)):
+            spoken = self.process_reply_segments(
+                {"text": reply, "ttsEmotion": tts_prompt},
+                session_id, device_id, probe=probe,
+            )
         timings.update(spoken.pop("timings"))
         result.update(spoken)
         timings["gatewaySeconds"] = round(time.monotonic() - start, 3)
         result["latencyProbe"] = probe.snapshot()
+        trace.__exit__(None, None, None)
         return result
 
     def process_reply_segments(self, reply, session_id="default", device_id="local", probe=None):

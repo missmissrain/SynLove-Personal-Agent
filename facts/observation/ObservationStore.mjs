@@ -85,6 +85,21 @@ export class ObservationStore {
       if (typeof record[key] === 'string') out[key] = record[key].slice(0, 200)
     }
     for (const key of ['promptVersion', 'toolsVersion', 'personaVersion']) if (/^[a-f0-9]{64}$/.test(record[key] ?? '')) out[key] = record[key]
+    if (typeof record.resource === 'string' && record.resource.length <= 4096) {
+      try {
+        const resource = JSON.parse(record.resource)
+        if (resource && typeof resource === 'object' && !Array.isArray(resource)) {
+          out.resource = {}
+          for (const key of ['pid', 'rssBytes', 'cpuSeconds', 'elapsedSeconds']) {
+            if (Number.isFinite(resource[key]) && resource[key] >= 0) out.resource[key] = resource[key]
+          }
+          if (resource.gpu && typeof resource.gpu === 'object') {
+            out.resource.gpu = { state: String(resource.gpu.state ?? 'unavailable').slice(0, 20) }
+            if (Array.isArray(resource.gpu.devices)) out.resource.gpu.deviceCount = resource.gpu.devices.length
+          }
+        }
+      } catch { /* 资源字段损坏时丢弃，不影响主观测。 */ }
+    }
     for (const key of ['turn', 'step', 'durationMs', 'ttftMs', 'attempts', 'generation', 'droppedEvents']) {
       if (typeof record[key] === 'number' && Number.isFinite(record[key]) && record[key] >= 0) out[key] = record[key]
     }

@@ -1,0 +1,13 @@
+{
+  "level": "INFO",
+  "disabledModules": [],
+  "modules": {},
+  "langfuse": {
+    "enabled": false,
+    "baseURL": "https://cloud.langfuse.com",
+    "publicKeyEnv": "LANGFUSE_PUBLIC_KEY",
+    "secretKeyEnv": "LANGFUSE_SECRET_KEY",
+    "timeoutSeconds": 2,
+    "maxQueue": 2048
+  }
+}
