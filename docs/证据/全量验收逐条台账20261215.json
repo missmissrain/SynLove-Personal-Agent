@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 36,
+    "passed": 37,
     "uncovered": 75,
-    "partial": 104,
+    "partial": 103,
     "failed": 4,
     "skipped": 1
   },
@@ -2211,11 +2211,12 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`NotebookNudge/ProactiveDelivery` 节奏、最小间隔、卡片预算、投递和已发送状态",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "主动播报冷却与通道恢复实测20261215.json"
+        "主动播报冷却与通道恢复实测20261215.json",
+        "主动播报Gemma真实推理与通道恢复实测20261215.json"
       ],
-      "note": "实际 HTTP 验证画像睡眠、冷却、每轮一张卡片及至多三条记事、Channels 停机恢复、Facts 持久入队与入队后的状态推进。文案用模型协议夹具，真实模型生成和外部送达待验。"
+      "note": "隔离实测睡眠、冷却、单张卡片及三条记事上限。通过真实 Gemma 生成提醒，验证 Channels 停机保持待办、恢复后持久入队并标记发送、重复 tick 无新增。第三方账号送达在通道专项验收。"
     },
     {
       "id": "O4-09",
