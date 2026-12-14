@@ -5,6 +5,7 @@
 import argparse
 import json
 import logging
+import os
 import re
 import threading
 import time
@@ -94,7 +95,12 @@ class ProactiveService:
             self.activation = ActivationRuntime(self.root, registry=self.registry, routes=self.presence.routes)
         self.presence.start()
         self.activation.start()
-        self.research.start()
+        # 隔离宿主没有服务目录时不启动研究线程，避免后台线程在测试项目根中
+        # 猜测生产模型配置并打印无意义异常；生产部署可显式开启或提供本地目录。
+        research_enabled = os.environ.get("DSH_PROACTIVE_RESEARCH_ENABLED", "1") != "0"
+        if research_enabled and ((self.root / "config" / "serviceConfig.json").is_file()
+                                 or (self.root / "models").is_dir()):
+            self.research.start()
         self.memory.start()
         self.stop_event.clear()
         self.thread = threading.Thread(target=self._loop, daemon=True, name="SynLoveProactive")
