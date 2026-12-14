@@ -3,10 +3,10 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 136,
-    "partial": 70,
+    "uncovered": 121,
+    "partial": 77,
     "failed": 4,
-    "passed": 10,
+    "passed": 18,
     "skipped": 1
   },
   "statusMeaning": {
@@ -1256,9 +1256,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`notebook_call.notebook_entries/notebook_append/notebook_get/notebook_recent`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "实测新增、按 ID 查询、列表及最近条目。"
     },
     {
       "id": "N3-02",
@@ -1266,9 +1268,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`notebook_call.notebook_search/notebook_unread/notebook_mark_mentioned`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "关键词命中，标记提及后未读列表变为空。"
     },
     {
       "id": "N3-03",
@@ -1276,9 +1280,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`notebook_call.notebook_state/notebook_set_state`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "更新最后提醒时间并读回相同毫秒值。"
     },
     {
       "id": "N3-04",
@@ -1286,9 +1292,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`self_memory_recent` 的 limit/days/channel 过滤",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "实测最近项包含刚更新的时间线内容，组合过滤待测。"
     },
     {
       "id": "N3-05",
@@ -1296,9 +1304,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`self_memory_search` 的关键词、天数和分页",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "实测关键词检索，日期与分页组合待测。"
     },
     {
       "id": "N3-06",
@@ -1306,9 +1316,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_append` 幂等、角色和预演角色隔离",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "实测用户和助手追加及重复 ID 去重，预演角色隔离待测。"
     },
     {
       "id": "N3-07",
@@ -1316,9 +1328,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_days` 分页、空页和非法 offset",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "两日期倒序分页、越过尾页为空、负 offset 返回 -32602。"
     },
     {
       "id": "N3-08",
@@ -1326,9 +1340,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_read` 摘要、记录开关和不存在日期",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "实测摘要与附件描述、关闭记录及不存在日期。"
     },
     {
       "id": "N3-09",
@@ -1336,9 +1352,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_read_window` 闭开时间窗、分页和历史修改水位",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "闭开时间窗、两页游标及末页均已实测，历史修改后的游标行为待测。"
     },
     {
       "id": "N3-10",
@@ -1346,9 +1364,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_search` 关键词、日期、用户和会话过滤",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "关键词命中，用户、会话及日期组合过滤待测。"
     },
     {
       "id": "N3-11",
@@ -1356,9 +1376,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`memory_update_entry`、`memory_update_summary`、`memory_update_attachment`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "更新文本、摘要和附件描述后均读回新值。"
     },
     {
       "id": "N3-12",
@@ -1366,9 +1388,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`graph_snapshot`、`graph_ensure_center`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "创建图谱中心，读取含已调研标记的图谱快照。"
     },
     {
       "id": "N3-13",
@@ -1376,9 +1400,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`graph_upsert_person`、`graph_upsert_edge` 幂等和冲突",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "实测人物和关系写入，幂等与冲突待测。"
     },
     {
       "id": "N3-14",
@@ -1386,9 +1412,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`graph_mark_inference_researched` 日期/键校验",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "有效日期和推断键可写入，错误参数待测。"
     },
     {
       "id": "N3-15",
@@ -1396,9 +1424,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "`graph_watermark` 读取、提交、重复和回退",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "note": "实测提交、读取、同时间戳 ID 合并和旧时间戳回退拒绝。"
     },
     {
       "id": "N3-16",
