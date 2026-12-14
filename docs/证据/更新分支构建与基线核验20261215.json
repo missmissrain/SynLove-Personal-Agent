@@ -1,0 +1,68 @@
+{
+  "branch": "update-20261130",
+  "head": "5b45cb611b27911d54ba1bdce05222f2e017177a",
+  "main": {
+    "baseline": "83061c186053b12631754625884cf7dc108f249b",
+    "mode": "只读"
+  },
+  "workspace": "clean",
+  "versions": {
+    "python": "3.9.20",
+    "node": "24.14.0",
+    "java": "17.0.12",
+    "gradle": "8.7"
+  },
+  "commands": {
+    "Syntax": "compile 及 node --check 遍历 git ls-files",
+    "Typecheck": "npm --prefix backend run typecheck",
+    "Architecture": "python tools/CheckArchitecture.py"
+  },
+  "rawLogs": {
+    "Syntax": "{\"counts\": {\".mjs\": 100, \".js\": 1953, \".cjs\": 12, \".py\": 657}, \"errors\": [], \"ms\": 122593}",
+    "Typecheck": "> synlove-backend@1.1.0 typecheck\n> tsc --noEmit -p tsconfig.json",
+    "Architecture": "{\n  \"violations\": [],\n  \"count\": 0\n}"
+  },
+  "exitCodes": {
+    "Syntax": 0,
+    "Typecheck": 0,
+    "Architecture": 0
+  },
+  "elapsedMs": {
+    "Syntax": 122593,
+    "Typecheck": 7710,
+    "Architecture": 2462
+  },
+  "remoteRefs": [
+    {
+      "target": "Android",
+      "exitCode": 0,
+      "elapsedMs": 20821,
+      "rawLog": "c1f0d05b067a6c78c6ac1c674f83f04867501ea3\trefs/heads/update-20261130"
+    },
+    {
+      "target": "Models",
+      "exitCode": 0,
+      "elapsedMs": 1199,
+      "rawLog": "f71bfadf40c0aa286d2cf16fb458bf927c8f4cc6\trefs/heads/update-20261130"
+    },
+    {
+      "target": "PC",
+      "exitCode": 0,
+      "elapsedMs": 1751,
+      "rawLog": "eaa3d2162df2794e260759e6d39498b8f7e2938c\trefs/heads/update-20261130"
+    },
+    {
+      "target": "Relay",
+      "exitCode": 0,
+      "elapsedMs": 2311,
+      "rawLog": "2f21facdd9cefc292e96cba38a526d04f84aaf8e\trefs/heads/update-20261130"
+    }
+  ],
+  "relayFirstAttempt": {
+    "exitCode": 128,
+    "elapsedMs": 21141,
+    "rawLog": "fatal: unable to access 'https://github.com/missmissrain/synlove-relay.git/': Failed to connect to github.com port 443 after 21064 ms: Could not connect to server",
+    "recovery": "经现有 GitHub 代理重新查询成功"
+  },
+  "scope": "构建与静态架构检查的辅助证据。"
+}

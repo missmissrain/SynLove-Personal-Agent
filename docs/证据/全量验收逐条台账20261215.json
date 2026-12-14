@@ -2,11 +2,11 @@
   "source": "d6f74cfd0eec65eed6bc2dccbd52c760122d56e4",
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
-    "reviewed": 5,
-    "uncovered": 104,
-    "partial": 83,
+    "reviewed": 6,
+    "uncovered": 99,
+    "partial": 84,
     "failed": 4,
-    "passed": 29,
+    "passed": 32,
     "skipped": 1
   },
   "statusMeaning": {
@@ -26,7 +26,8 @@
     "codingWorkspaceWrite": "Codex插件真实回合取消与产物失败实测20261215.json",
     "androidWeatherCache": "安卓天气卡缓存串城与异步覆盖修复20261215.json",
     "whisperWakeTranscript": "端侧唤醒与真实Whisper联动实测20261215.json",
-    "sqliteMigrationRollback": "SQLite并发与迁移回滚实测20261215.json"
+    "sqliteMigrationRollback": "SQLite并发与迁移回滚实测20261215.json",
+    "relayGitHubConnectivity": "更新分支构建与基线核验20261215.json"
   },
   "rows": [
     {
@@ -85,9 +86,11 @@
       "section": "A. 分支与构建基线",
       "subsection": "",
       "item": "记录 `main` 的基线 SHA/入口审阅，以及 `update-20261130` 的 HEAD、工作区状态、Python/Node/JDK/Gradle 版本。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "note": "只读核对 main 映射和 SHA，现场核对 update 干净工作树及四项工具版本。"
     },
     {
       "id": "A-02",
@@ -105,9 +108,11 @@
       "section": "A. 分支与构建基线",
       "subsection": "",
       "item": "Python UTF-8 编译、Node 语法检查、TypeScript 全量类型检查。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "note": "657 个 Python、2065 个 Node 文件的语法检查和后端 TypeScript 类型检查通过。"
     },
     {
       "id": "A-04",
@@ -115,9 +120,11 @@
       "section": "A. 分支与构建基线",
       "subsection": "",
       "item": "Models、PC Terminal、Relay、Android 仓库分别核对 `update-20261130` 远端 SHA。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "note": "四个配套仓库均取得远端引用。Relay 直连失败后经现有 GitHub 代理复测通过。"
     },
     {
       "id": "A-05",
@@ -125,9 +132,11 @@
       "section": "A. 分支与构建基线",
       "subsection": "",
       "item": "架构扫描：数据归属、HTTP/SQL/进程/设备指令统一入口、GUI 边界、插件目录和旧实现删除。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "note": "运行仓库架构扫描返回 0 项违规。各服务运行时的数据归属和旧实现逐项迁移仍依独立验收。"
     },
     {
       "id": "B-01",
@@ -985,9 +994,11 @@
       "section": "L. 服务器隔离与恢复",
       "subsection": "",
       "item": "记录 `main` 的只读功能基线和对应的 update 验收条目。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "reviewed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "note": "已有 main 只读能力映射与 update 测试域。"
     },
     {
       "id": "M-01",
