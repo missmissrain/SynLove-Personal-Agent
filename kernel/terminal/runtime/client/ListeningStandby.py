@@ -216,9 +216,14 @@ class ListeningStandby:
         text = self._transcribe_audio(raw, audio.getvalue())
         if text is None:
             return
-        if self.wake_word not in text:
+        if self.wake_word in text:
+            command = text.split(self.wake_word, 1)[1]
+        elif fallback and self.wake_word == "欣爱" and text.startswith(("欣愛", "心愛", "心爱")):
+            # Whisper 可能把句首称呼转成繁体或同音字。仅在默认称呼的能量回退中接受。
+            command = text[2:]
+        else:
             return
-        command = text.split(self.wake_word, 1)[1].strip()
+        command = command.lstrip(" ，,、。.!！?？:：")
         if fallback and self.on_wake_started:
             self.on_wake_started({"wakeWord": self.wake_word, "score": 0.0, "backend": "fallback"})
         if self.on_wake:

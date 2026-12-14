@@ -1,0 +1,261 @@
+{
+  "branch": "update-20261130",
+  "baseline": "377a1aa",
+  "input": "预录合成普通话 PCM，16 kHz 单声道，按 20 ms 分帧送入 PC 实际监听线程",
+  "models": [
+    "Sherpa ONNX Zipformer WenetSpeech",
+    "Faster Whisper small CPU"
+  ],
+  "resourceScope": "cpuMs 和 rssBytes 来自端侧监听进程。Whisper 子进程模型加载和转写耗时见服务日志。",
+  "scope": "PC 隔离线程和回环真实 Whisper。物理麦克风、安卓、VPS 对话和长期待命待验。",
+  "runs": [
+    {
+      "phase": "修复前",
+      "exitCode": 1,
+      "cases": [
+        {
+          "case": "ordinary",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 136320
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "asr",
+                "at": 140,
+                "bytes": 89600,
+                "text": "今天的天氣很好",
+                "backend": "whisper",
+                "ms": 3703
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 4031,
+          "cpuMs": 78,
+          "rssBytes": 89440256,
+          "errorCode": null
+        },
+        {
+          "case": "keyword",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 100800
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "wake-start",
+                "at": 105,
+                "backend": "sherpa"
+              },
+              {
+                "event": "submitted",
+                "at": 135,
+                "frames": 9600,
+                "rate": 16000,
+                "command": ""
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 125,
+          "cpuMs": 78,
+          "rssBytes": 112074752,
+          "errorCode": null
+        },
+        {
+          "case": "fallback-confirmed",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "b01c54abec16089fc773c6bd8464ef4bd7a49b98971bec35d17d65d6271468c5",
+            "pcmBytes": 163196
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "asr",
+                "at": 182,
+                "bytes": 116480,
+                "text": "心愛 今天的天氣很好",
+                "backend": "whisper",
+                "ms": 2625
+              }
+            ]
+          },
+          "passed": false,
+          "ms": 2844,
+          "cpuMs": 0,
+          "rssBytes": 107020288,
+          "errorCode": "WAKE_TRANSCRIPT_MISMATCH"
+        }
+      ],
+      "rawLog": [
+        "{'ok': True, 'service': 'asr', 'protocol': 1, 'loaded': False, 'device': '', 'model': '<用户目录>/.cache\\\\huggingface\\\\hub\\\\models--Systran--faster-whisper-small\\\\snapshots\\\\536b0662742c02347bc0e980a01041f333bce120', 'busy': False, 'idleSeconds': 0.35, 'keepAliveSeconds': 600.0}",
+        "{\"case\": \"ordinary\", \"target\": \"实际端侧监听线程\", \"input\": {\"sha256\": \"aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90\", \"pcmBytes\": 136320}, \"receipt\": {\"start\": {\"ok\": true, \"state\": \"armed\", \"expiresAt\": 0, \"asrReady\": false}, \"events\": [{\"event\": \"asr\", \"at\": 140, \"bytes\": 89600, \"text\": \"今天的天氣很好\", \"backend\": \"whisper\", \"ms\": 3703}]}, \"passed\": true, \"ms\": 4031, \"cpuMs\": 78, \"rssBytes\": 89440256}",
+        "{\"case\": \"keyword\", \"target\": \"实际端侧监听线程\", \"input\": {\"sha256\": \"7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad\", \"pcmBytes\": 100800}, \"receipt\": {\"start\": {\"ok\": true, \"state\": \"armed\", \"expiresAt\": 0, \"asrReady\": false}, \"events\": [{\"event\": \"wake-start\", \"at\": 105, \"backend\": \"sherpa\"}, {\"event\": \"submitted\", \"at\": 135, \"frames\": 9600, \"rate\": 16000, \"command\": \"\"}]}, \"passed\": true, \"ms\": 125, \"cpuMs\": 78, \"rssBytes\": 112074752}",
+        "{\"case\": \"fallback-confirmed\", \"target\": \"实际端侧监听线程\", \"input\": {\"sha256\": \"b01c54abec16089fc773c6bd8464ef4bd7a49b98971bec35d17d65d6271468c5\", \"pcmBytes\": 163196}, \"receipt\": {\"start\": {\"ok\": true, \"state\": \"armed\", \"expiresAt\": 0, \"asrReady\": false}, \"events\": [{\"event\": \"asr\", \"at\": 182, \"bytes\": 116480, \"text\": \"心愛 今天的天氣很好\", \"backend\": \"whisper\", \"ms\": 2625}]}, \"passed\": false, \"ms\": 2844, \"cpuMs\": 0, \"rssBytes\": 107020288}",
+        "Traceback (most recent call last):",
+        "  File \"<开发仓>\\runtime\\RunListeningWakeAcceptance.py\", line 45, in <module>",
+        "    ListeningWakeAcceptance().run(root, Path(\"G:/SynLove-models/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01\"), origin + \"/v1/audio/transcriptions\")",
+        "  File \"<开发仓>\\runtime\\ListeningWakeAcceptance.py\", line 93, in run",
+        "    assert all(outcomes)",
+        "AssertionError"
+      ]
+    },
+    {
+      "phase": "修复后",
+      "exitCode": 0,
+      "cases": [
+        {
+          "case": "ordinary",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 136320
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "asr",
+                "at": 140,
+                "bytes": 89600,
+                "text": "今天的天氣很好",
+                "backend": "whisper",
+                "ms": 3609
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 3953,
+          "cpuMs": 125,
+          "rssBytes": 89595904,
+          "errorCode": null
+        },
+        {
+          "case": "keyword",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 100800
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "wake-start",
+                "at": 105,
+                "backend": "sherpa"
+              },
+              {
+                "event": "submitted",
+                "at": 135,
+                "frames": 9600,
+                "rate": 16000,
+                "command": ""
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 125,
+          "cpuMs": 47,
+          "rssBytes": 111984640,
+          "errorCode": null
+        },
+        {
+          "case": "fallback-confirmed",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "b01c54abec16089fc773c6bd8464ef4bd7a49b98971bec35d17d65d6271468c5",
+            "pcmBytes": 163196
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "asr",
+                "at": 182,
+                "bytes": 116480,
+                "text": "心愛 今天的天氣很好",
+                "backend": "whisper",
+                "ms": 2625
+              },
+              {
+                "event": "wake-start",
+                "at": 182,
+                "backend": "fallback"
+              },
+              {
+                "event": "submitted",
+                "at": 182,
+                "frames": 58240,
+                "rate": 16000,
+                "command": "今天的天氣很好"
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 2704,
+          "cpuMs": 16,
+          "rssBytes": 102838272,
+          "errorCode": null
+        }
+      ],
+      "rawLog": [
+        "{'ok': True, 'service': 'asr', 'protocol': 1, 'loaded': False, 'device': '', 'model': '<用户目录>/.cache\\\\huggingface\\\\hub\\\\models--Systran--faster-whisper-small\\\\snapshots\\\\536b0662742c02347bc0e980a01041f333bce120', 'busy': False, 'idleSeconds': 0.37, 'keepAliveSeconds': 600.0}",
+        "{\"case\": \"ordinary\", \"target\": \"实际端侧监听线程\", \"input\": {\"sha256\": \"aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90\", \"pcmBytes\": 136320}, \"receipt\": {\"start\": {\"ok\": true, \"state\": \"armed\", \"expiresAt\": 0, \"asrReady\": false}, \"events\": [{\"event\": \"asr\", \"at\": 140, \"bytes\": 89600, \"text\": \"今天的天氣很好\", \"backend\": \"whisper\", \"ms\": 3609}]}, \"passed\": true, \"ms\": 3953, \"cpuMs\": 125, \"rssBytes\": 89595904}",
+        "{\"case\": \"keyword\", \"target\": \"实际端侧监听线程\", \"input\": {\"sha256\": \"7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad\", \"pcmBytes\": 100800}, \"receipt\": {\"start\": {\"ok\": true, \"state\": \"armed\", \"expiresAt\": 0, \"asrReady\": false}, \"events\": [{\"event\": \"wake-start\", \"at\": 105, \"backend\": \"sherpa\"}, {\"event\": \"submitted\", \"at\": 135, \"frames\": 9600, \"rate\": 16000, \"command\": \"\"}]}, \"passed\": true, \"ms\": 125, \"cpuMs\": 47, \"rssBytes\": 111984640}",
+        "{\"case\": \"fallback-confirmed\", \"target\": \"实际端侧监听线程\", \"input\": {\"sha256\": \"b01c54abec16089fc773c6bd8464ef4bd7a49b98971bec35d17d65d6271468c5\", \"pcmBytes\": 163196}, \"receipt\": {\"start\": {\"ok\": true, \"state\": \"armed\", \"expiresAt\": 0, \"asrReady\": false}, \"events\": [{\"event\": \"asr\", \"at\": 182, \"bytes\": 116480, \"text\": \"心愛 今天的天氣很好\", \"backend\": \"whisper\", \"ms\": 2625}, {\"event\": \"wake-start\", \"at\": 182, \"backend\": \"fallback\"}, {\"event\": \"submitted\", \"at\": 182, \"frames\": 58240, \"rate\": 16000, \"command\": \"今天的天氣很好\"}]}, \"passed\": true, \"ms\": 2704, \"cpuMs\": 16, \"rssBytes\": 102838272}"
+      ]
+    }
+  ],
+  "whisperLog": [
+    "[2026-12-15 06:08:09] whisper 服务启动：端口 10120 模型 <用户目录>/.cache\\huggingface\\hub\\models--Systran--faster-whisper-small\\snapshots\\536b0662742c02347bc0e980a01041f333bce120 device=cpu 统一串行，保温600.0s后软卸载",
+    "[2026-12-15 06:08:10] 加载 faster-whisper 模型 <用户目录>/.cache\\huggingface\\hub\\models--Systran--faster-whisper-small\\snapshots\\536b0662742c02347bc0e980a01041f333bce120（device=cpu）…",
+    "[2026-12-15 06:08:11] 模型就绪，用时 0.7s",
+    "[2026-12-15 06:08:14] 转写完成：tmpjwo7t38g.wav 用时 2.6s 字数 7 语言 zh",
+    "[2026-12-15 06:08:18] 转写完成：tmpl0mkcv_y.wav 用时 2.6s 字数 10 语言 zh",
+    "[2026-12-15 06:08:45] whisper 服务启动：端口 12406 模型 <用户目录>/.cache\\huggingface\\hub\\models--Systran--faster-whisper-small\\snapshots\\536b0662742c02347bc0e980a01041f333bce120 device=cpu 统一串行，保温600.0s后软卸载",
+    "[2026-12-15 06:08:47] 加载 faster-whisper 模型 <用户目录>/.cache\\huggingface\\hub\\models--Systran--faster-whisper-small\\snapshots\\536b0662742c02347bc0e980a01041f333bce120（device=cpu）…",
+    "[2026-12-15 06:08:47] 模型就绪，用时 0.7s",
+    "[2026-12-15 06:08:50] 转写完成：tmpu7etemuk.wav 用时 2.5s 字数 7 语言 zh",
+    "[2026-12-15 06:08:54] 转写完成：tmpt5n0cgk2.wav 用时 2.6s 字数 10 语言 zh"
+  ]
+}
