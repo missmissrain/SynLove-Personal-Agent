@@ -1,0 +1,231 @@
+{
+  "source": "e58aab8",
+  "target": "实际 Proactive HTTP，Channels 协议夹具",
+  "result": "队列入口返回 503 时主动服务报告失败，冷却期间不重复提交。恢复后实际提交一次并取得 queued 回执，同一待答问题去重。明确设置设备后清除待答状态。",
+  "scope": "通过隔离状态推进冷却时间，使用结构化设置模拟用户回答。真实 QQ 收发另待验证。",
+  "log": "runtime/AudioRouteClarificationRetest20261215.log",
+  "sha256": "8f863b659c4140c1149b176a828ef72b5c4a94e51cdde8868aa5423418c467eb",
+  "rows": [
+    {
+      "case": "notification-protocol",
+      "target": "隔离 Channels HTTP",
+      "input": {
+        "text": "这次语音发到哪台设备？你可以告诉我“把语音发到天选”或“发到大黄蜂”，我会暂时记住，并继续推测你的位置；也可以说“先用文字”。",
+        "key": "audioRouteQuestion:000aa2b550934abc84b568376148c80e"
+      },
+      "http": 503,
+      "receipt": {
+        "ok": false,
+        "error": "fixture offline"
+      }
+    },
+    {
+      "case": "failed",
+      "target": "隔离 Proactive HTTP /v1/audio/route",
+      "input": {
+        "action": "resolve",
+        "purpose": "initiative",
+        "askIfUncertain": true
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "route": {
+            "mode": "qq",
+            "target": null,
+            "confidence": 0,
+            "reason": "noConfidentOutput",
+            "revision": 0,
+            "needsTarget": true
+          },
+          "preference": {
+            "mode": "auto",
+            "target": null,
+            "expiresAt": null,
+            "revision": 0,
+            "expired": null
+          },
+          "clarification": {
+            "asked": false,
+            "channel": "qq",
+            "state": "failed",
+            "errorType": "RuntimeError"
+          }
+        }
+      },
+      "ms": 31,
+      "cpuMs": 16,
+      "rssBytes": 33738752
+    },
+    {
+      "case": "failure-cooldown",
+      "target": "隔离 Proactive HTTP /v1/audio/route",
+      "input": {
+        "action": "resolve",
+        "purpose": "initiative",
+        "askIfUncertain": true
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "route": {
+            "mode": "qq",
+            "target": null,
+            "confidence": 0,
+            "reason": "noConfidentOutput",
+            "revision": 0,
+            "needsTarget": true
+          },
+          "preference": {
+            "mode": "auto",
+            "target": null,
+            "expiresAt": null,
+            "revision": 0,
+            "expired": null
+          },
+          "clarification": {
+            "asked": false
+          }
+        }
+      },
+      "ms": 32,
+      "cpuMs": 31,
+      "rssBytes": 33710080
+    },
+    {
+      "case": "notification-protocol",
+      "target": "隔离 Channels HTTP",
+      "input": {
+        "text": "这次语音发到哪台设备？你可以告诉我“把语音发到天选”或“发到大黄蜂”，我会暂时记住，并继续推测你的位置；也可以说“先用文字”。",
+        "key": "audioRouteQuestion:0fe1609ec4264ebba191596eb74f24f4"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "channels",
+        "protocol": 1,
+        "value": {
+          "ok": true,
+          "state": "queued",
+          "id": "35278065d6b68ce347cc2a5950379b195e35caa4ff5c37f1b5d8038eb6a1e96e"
+        }
+      }
+    },
+    {
+      "case": "retry",
+      "target": "隔离 Proactive HTTP /v1/audio/route",
+      "input": {
+        "action": "resolve",
+        "purpose": "initiative",
+        "askIfUncertain": true
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "route": {
+            "mode": "qq",
+            "target": null,
+            "confidence": 0,
+            "reason": "noConfidentOutput",
+            "revision": 0,
+            "needsTarget": true
+          },
+          "preference": {
+            "mode": "auto",
+            "target": null,
+            "expiresAt": null,
+            "revision": 0,
+            "expired": null
+          },
+          "clarification": {
+            "asked": true,
+            "channel": "qq",
+            "state": "queued"
+          }
+        }
+      },
+      "ms": 78,
+      "cpuMs": 0,
+      "rssBytes": 33808384
+    },
+    {
+      "case": "pending-dedup",
+      "target": "隔离 Proactive HTTP /v1/audio/route",
+      "input": {
+        "action": "resolve",
+        "purpose": "initiative",
+        "askIfUncertain": true
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "route": {
+            "mode": "qq",
+            "target": null,
+            "confidence": 0,
+            "reason": "noConfidentOutput",
+            "revision": 0,
+            "needsTarget": true
+          },
+          "preference": {
+            "mode": "auto",
+            "target": null,
+            "expiresAt": null,
+            "revision": 0,
+            "expired": null
+          },
+          "clarification": {
+            "asked": false
+          }
+        }
+      },
+      "ms": 62,
+      "cpuMs": 0,
+      "rssBytes": 33812480
+    },
+    {
+      "case": "explicit-answer",
+      "target": "隔离 Proactive HTTP /v1/audio/route",
+      "input": {
+        "action": "set",
+        "target": "b"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "value": {
+          "ok": true,
+          "preference": {
+            "mode": "tts",
+            "target": "b",
+            "expiresAt": 1797288027.3848512,
+            "revision": 1,
+            "origin": "explicitUserPreference"
+          },
+          "route": {
+            "mode": "tts",
+            "target": "b",
+            "confidence": 1,
+            "reason": "explicitTarget",
+            "revision": 1,
+            "needsTarget": false
+          },
+          "clarification": {
+            "asked": false
+          }
+        }
+      },
+      "ms": 47,
+      "cpuMs": 0,
+      "rssBytes": 33861632
+    }
+  ]
+}
