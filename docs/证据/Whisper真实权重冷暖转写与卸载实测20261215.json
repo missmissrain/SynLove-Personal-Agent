@@ -1,0 +1,116 @@
+{
+  "agentKernelSource": "1924ec7",
+  "modelSource": "37cb628",
+  "target": "服务器隔离 Whisper HTTP",
+  "scope": "Faster Whisper 1.2.1 和已缓存的真实 small 权重。两次经 ServiceClient multipart 上传合成普通话，CPU 转写。模型成功卸载并确认进程退出。流式 ASR 与服务进程资源采样待验。",
+  "remoteRun": "AsrAcceptance-edc9a3da57394f74975690e12f00cf37",
+  "rawServiceLog": "runtime/kernel-logs/asr-acceptance.log",
+  "log": "runtime/AsrAcceptance20261215.log",
+  "sha256": "c14c201fb61af87031bdb6ee46f5e20fb0a786fc692bb2f48aa3af09cfcc6132",
+  "cleanup": {
+    "processAlive": false,
+    "sha256": "ae78433d8ad1aad2aeac37ba1cfcdb59781194c37443417a92ed1cd0436f4a71",
+    "bytes": 678
+  },
+  "rows": [
+    {
+      "case": "transcription",
+      "target": "isolated Whisper HTTP",
+      "pass": 1,
+      "input": {
+        "phrase": "今天的天气很好",
+        "language": "zh",
+        "vadFilter": false,
+        "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "receipt": {
+        "ok": true,
+        "text": "今天的天气很好",
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 1.8,
+            "text": "今天的天气很好"
+          }
+        ],
+        "device": "cpu",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "language": "zh"
+      },
+      "ms": 9016,
+      "pid": 12888
+    },
+    {
+      "case": "transcription",
+      "target": "isolated Whisper HTTP",
+      "pass": 2,
+      "input": {
+        "phrase": "今天的天气很好",
+        "language": "zh",
+        "vadFilter": false,
+        "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90"
+      },
+      "receipt": {
+        "ok": true,
+        "text": "今天的天气很好",
+        "segments": [
+          {
+            "start": 0.0,
+            "end": 1.8,
+            "text": "今天的天气很好"
+          }
+        ],
+        "device": "cpu",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "language": "zh"
+      },
+      "ms": 1906,
+      "pid": 12888
+    },
+    {
+      "case": "lifecycle",
+      "cold": {
+        "ok": true,
+        "service": "asr",
+        "protocol": 1,
+        "loaded": false,
+        "device": "",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "busy": false,
+        "idleSeconds": 0.37,
+        "keepAliveSeconds": 600.0
+      },
+      "hot": {
+        "ok": true,
+        "service": "asr",
+        "protocol": 1,
+        "loaded": true,
+        "device": "cpu",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "busy": false,
+        "idleSeconds": 0.01,
+        "keepAliveSeconds": 600.0
+      },
+      "unload": {
+        "ok": true,
+        "loaded": false,
+        "busy": false
+      },
+      "final": {
+        "ok": true,
+        "service": "asr",
+        "protocol": 1,
+        "loaded": false,
+        "device": "",
+        "model": "536b0662742c02347bc0e980a01041f333bce120",
+        "busy": false,
+        "idleSeconds": 0.08,
+        "keepAliveSeconds": 600.0
+      }
+    },
+    {
+      "case": "cleanup",
+      "ok": true
+    }
+  ]
+}
