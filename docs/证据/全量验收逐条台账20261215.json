@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 36,
-    "uncovered": 77,
-    "partial": 102,
+    "uncovered": 76,
+    "partial": 103,
     "failed": 4,
     "skipped": 1
   },
@@ -2199,9 +2199,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`ProactiveResearcher/ResearchTick` 到期研究、搜索、记事簿、画像沉淀、跳过和幂等",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动研究搜索记事簿与跳过实测20261215.json"
+      ],
+      "note": "真实 Proactive 和 Plugins 进程执行到期调度、Bing RSS、记事簿保存、画像标记、跳过和重复调度。模型计划和摘要使用 HTTP 夹具，实际模型研究待验。"
     },
     {
       "id": "O4-08",

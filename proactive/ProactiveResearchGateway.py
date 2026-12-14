@@ -3,6 +3,7 @@
 注册参数：root 为项目根；registry 为可注入 ServiceCatalog；默认各地址由服务目录读取。
 """
 import hashlib
+import json
 from urllib.parse import urlencode
 
 from kernel.registry.ServiceCatalog import ServiceCatalog
@@ -70,6 +71,14 @@ class ProactiveResearchGateway:
         if reply.get("isError"):
             raise RuntimeError("公开搜索失败")
         value = reply.get("structuredContent")
+        if value is None:
+            content = reply.get("content")
+            if (isinstance(content, list) and len(content) == 1
+                    and isinstance(content[0], dict) and content[0].get("type") == "text"):
+                try:
+                    value = json.loads(content[0].get("text", ""))
+                except (TypeError, ValueError):
+                    raise RuntimeError("抓取插件返回的搜索结果无效") from None
         if not isinstance(value, dict) or not isinstance(value.get("items"), list):
             raise RuntimeError("抓取插件返回的搜索结果无效")
         return value["items"]
