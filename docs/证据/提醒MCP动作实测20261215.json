@@ -1,0 +1,139 @@
+{
+  "remaining": [
+    "scheduled delivery and restart in this run",
+    "per-tool authentication and dependency failures",
+    "host memory and GPU samples"
+  ],
+  "source": "558e5fc1050c013ac1bddbc339f40224f5bd44e3",
+  "logSha256": "99e8f9fcca1e767850d00f4f7ac75d4b82f40fb8401603db994b2d579fd21f46",
+  "receipts": [
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "remind_add",
+      "input": {
+        "text": "acceptance-reminder",
+        "inSeconds": 600
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已创建提醒 #1，下次触发：2026-12-15 01:01:03"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 88,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "remind_list",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "#1 2026-12-15 01:01:03 一次性 acceptance-reminder"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 73,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "remind_delete",
+      "input": {
+        "id": 1
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已删除"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 85,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "remind_list",
+      "input": {},
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "（没有待触发的提醒）"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 74,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "remind_delete",
+      "input": {
+        "id": 1
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "没找到该提醒"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 75,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "remind_delete",
+      "input": {
+        "id": 0
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32602,
+          "message": "0 is less than the minimum of 1\n\nFailed validating 'minimum' in schema['properties']['id']:\n    {'type': 'integer', 'minimum': 1}\n\nOn instance['id']:\n    0"
+        }
+      },
+      "passed": true,
+      "ms": 46,
+      "cpuMs": 47
+    }
+  ],
+  "log": "runtime/ReminderMcpActions558e5fc.log",
+  "checklist": "N6",
+  "target": "isolated Plugins MCP"
+}
