@@ -1,0 +1,304 @@
+{
+  "source": "3527348",
+  "upstream": "5d6c9f7",
+  "target": "服务器隔离 Plugins 与 KuGouMusicApi",
+  "summary": "匿名搜歌的三个候选正常返回。提前执行获取后已定位到曲目，但解析播放地址失败。隔离 API 日志出现 HTTP 502，MCP 回执仅显示冷却或失败。未生成音频文件，未配置播放设备。",
+  "runs": [
+    {
+      "log": "runtime/MusicAcceptance20261215-Fetch.log",
+      "sha256": "12ad500181a11c80771c832b547baf57b9e2aad3ed061bdaef494173ccf665d8",
+      "rows": [
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, {\"name\": \"Gymnopedie No.1\", \"artist\": \"Maksim\", \"hash\": \"D0F17EE96B1645D00060A0F7ED433511\", \"album_id\": 983988, \"album_audio_id\": 4936522, \"duration\": 275}, {\"name\": \"Gymnopédie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)、Valentina Melilla\", \"hash\": \"0062246EE55DE36E8634F5F6B48C1E49\", \"album_id\": 171538751, \"album_audio_id\": 520662804, \"duration\": 184}]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 1859,
+          "cpuMs": 109
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 31
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "error": {
+              "code": -32602,
+              "message": "31 is greater than the maximum of 30\n\nFailed validating 'maximum' in schema['properties']['limit']:\n    {'type': 'integer', 'minimum': 1, 'maximum': 30}\n\nOn instance['limit']:\n    31"
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_fetch",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 1,
+                "quality": "128"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没搜到这首歌"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 78,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+              "name": "music_play",
+              "arguments": {
+                "query": "Gymnopedie No. 1"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没有搜到：Gymnopedie No. 1"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 94,
+          "cpuMs": 78
+        }
+      ]
+    },
+    {
+      "log": "runtime/MusicAcceptance20261215-FetchRerun.log",
+      "sha256": "a6e3556a679e14ad3882c40253ab8fba3cede73dd21678386b1b66ef2e8e1945",
+      "rows": [
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, {\"name\": \"Gymnopedie No.1\", \"artist\": \"Maksim\", \"hash\": \"D0F17EE96B1645D00060A0F7ED433511\", \"album_id\": 983988, \"album_audio_id\": 4936522, \"duration\": 275}, {\"name\": \"Gymnopédie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)、Valentina Melilla\", \"hash\": \"0062246EE55DE36E8634F5F6B48C1E49\", \"album_id\": 171538751, \"album_audio_id\": 520662804, \"duration\": 184}]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 1812,
+          "cpuMs": 125
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 1
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "[{\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}]"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 1281,
+          "cpuMs": 78
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "kugou_fetch",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 3,
+                "quality": "128"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "请求被冷却或失败"
+                }
+              ]
+            }
+          },
+          "artifact": null,
+          "ms": 3453,
+          "cpuMs": 125
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "music_play",
+              "arguments": {
+                "query": "Gymnopedie No. 1"
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"ok\": false, \"needs_auth\": false, \"error\": \"请求被冷却或失败\", \"quality\": \"320\", \"song\": {\"name\": \"Gymnopedie No.1\", \"artist\": \"Erik Satie (埃里克·萨蒂)\", \"hash\": \"AE960469ACCE4194C69FC044B75A4100\", \"album_id\": 35949133, \"album_audio_id\": 18448819, \"duration\": 209}, \"status\": {\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 1, \"index\": 0}}"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "artifact": null,
+          "ms": 62,
+          "cpuMs": 62
+        },
+        {
+          "target": "isolated Plugins MCP and KuGouMusicApi",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {
+              "name": "music_search",
+              "arguments": {
+                "query": "Gymnopedie No. 1",
+                "limit": 31
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "error": {
+              "code": -32602,
+              "message": "31 is greater than the maximum of 30\n\nFailed validating 'maximum' in schema['properties']['limit']:\n    {'type': 'integer', 'minimum': 1, 'maximum': 30}\n\nOn instance['limit']:\n    31"
+            }
+          },
+          "artifact": null,
+          "ms": 93,
+          "cpuMs": 62
+        }
+      ]
+    }
+  ],
+  "upstreamDiagnostics": {
+    "sha256": "6419781a3dd41f3f4701b2c05c54c10e603fbc062694be6e90593530819c0090",
+    "matches": [
+      {
+        "count": 2,
+        "type": "/search"
+      },
+      {
+        "count": 3,
+        "type": "/song/url"
+      },
+      {
+        "count": 1,
+        "type": "status: 502"
+      }
+    ],
+    "log": "MusicAcceptance-cb06bf1a087a452d8f7de4beb3e94952/Plugins/runtime/kugou-api.log"
+  }
+}

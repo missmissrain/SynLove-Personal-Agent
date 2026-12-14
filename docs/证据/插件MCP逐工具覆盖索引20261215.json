@@ -5,9 +5,9 @@
   "businessEvidenceMeaning": "At least one qualifying business scenario; entirely covered tool is not inferred",
   "count": {
     "tools": 47,
-    "withBusinessEvidence": 41,
+    "withBusinessEvidence": 43,
     "authPassed": 47,
-    "uncoveredBusiness": 6
+    "uncoveredBusiness": 4
   },
   "tools": [
     {
@@ -215,8 +215,8 @@
       "tool": "music_play",
       "action": "play",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_scenarios",
+      "businessEvidence": "酷狗MCP音频获取失败复现20261215.json"
     },
     {
       "plugin": "music",
@@ -247,8 +247,8 @@
       "tool": "kugou_fetch",
       "action": "kugou_fetch",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_scenarios",
+      "businessEvidence": "酷狗MCP音频获取失败复现20261215.json"
     },
     {
       "plugin": "music",
