@@ -1,0 +1,26 @@
+{
+  "source": "d4e2f82",
+  "branch": "update-20261130",
+  "exitCode": 0,
+  "scope": "真实 StreamFileClient 与 PC 二进制文件执行器，经回环 HTTP 中继协议夹具传输。夹具在首个数据窗口落盘后延迟回执。",
+  "verified": "客户端返回未确认的请求编号，首个数据窗口只执行一次。查询暂存进度后从 90000 字节继续，提交的 194000 字节文件与预期 SHA-256 一致。",
+  "remaining": "实际跨设备和生产 VPS 超时条件下的恢复待验。脚本显式调用查询及续传步骤。",
+  "rawLog": [
+    "{\"case\": \"terminal-operation\", \"action\": \"begin\", \"bytes\": 0, \"requestId\": \"5b3e8744e6a74d7699c49c235496abb7\", \"receipt\": {\"ok\": true, \"uploadId\": \"11111111111111111111111111111111\"}}",
+    "{\"case\": \"http-log\", \"message\": \"\\\"POST /v1/tasks HTTP/1.1\\\" 202 -\"}",
+    "{\"case\": \"begin\", \"target\": \"回环中继与 PC 文件执行器\", \"input\": {\"action\": \"begin\", \"bytes\": 0, \"timeoutSeconds\": 3, \"offset\": null}, \"receipt\": {\"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"5b3e8744e6a74d7699c49c235496abb7\", \"uploadId\": \"11111111111111111111111111111111\"}, \"ms\": 31, \"cpuMs\": 16, \"rssBytes\": 42897408}",
+    "{\"case\": \"terminal-operation\", \"action\": \"write\", \"bytes\": 90000, \"requestId\": \"3e0133733104410c8aff3aabd190c68f\", \"receipt\": {\"ok\": true, \"bytes\": 90000}}",
+    "{\"case\": \"lost-write-ack\", \"target\": \"回环中继与 PC 文件执行器\", \"input\": {\"action\": \"write\", \"bytes\": 90000, \"timeoutSeconds\": 0.25, \"offset\": 0}, \"receipt\": {\"errorCode\": \"OSError\", \"message\": \"文件数据请求未确认；请求编号：3e0133733104410c8aff3aabd190c68f；不要重复写入\"}, \"ms\": 282, \"cpuMs\": 0, \"rssBytes\": 43405312}",
+    "{\"case\": \"terminal-operation\", \"action\": \"stat\", \"bytes\": 0, \"requestId\": \"16f20c76ea814cd699a13e85e208b7d7\", \"receipt\": {\"ok\": true, \"mode\": 33206, \"bytes\": 90000, \"mtime\": 1797288904.3590987}}",
+    "{\"case\": \"http-log\", \"message\": \"\\\"POST /v1/tasks HTTP/1.1\\\" 202 -\"}",
+    "{\"case\": \"stat-before-resume\", \"target\": \"回环中继与 PC 文件执行器\", \"input\": {\"action\": \"stat\", \"bytes\": 0, \"timeoutSeconds\": 3, \"offset\": null}, \"receipt\": {\"bytes\": 90000, \"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"mode\": 33206, \"mtime\": 1797288904.3590987, \"ok\": true, \"requestId\": \"16f20c76ea814cd699a13e85e208b7d7\"}, \"ms\": 15, \"cpuMs\": 0, \"rssBytes\": 43409408}",
+    "{\"case\": \"terminal-operation\", \"action\": \"write\", \"bytes\": 104000, \"requestId\": \"008138b25379423f91c724ec57d32037\", \"receipt\": {\"ok\": true, \"bytes\": 104000}}",
+    "{\"case\": \"http-log\", \"message\": \"\\\"POST /v1/tasks HTTP/1.1\\\" 202 -\"}",
+    "{\"case\": \"resume-at-confirmed-offset\", \"target\": \"回环中继与 PC 文件执行器\", \"input\": {\"action\": \"write\", \"bytes\": 104000, \"timeoutSeconds\": 3, \"offset\": 90000}, \"receipt\": {\"bytes\": 104000, \"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"008138b25379423f91c724ec57d32037\"}, \"ms\": 32, \"cpuMs\": 16, \"rssBytes\": 43311104}",
+    "{\"case\": \"terminal-operation\", \"action\": \"commit\", \"bytes\": 0, \"requestId\": \"9a086b8e028c409dbba6a28849d354ae\", \"receipt\": {\"ok\": true, \"sha256\": \"14c659ab943a5a1693071c930ccbd2a574864acafd95fc67759cb3970d78666e\", \"bytes\": 194000}}",
+    "{\"case\": \"http-log\", \"message\": \"\\\"POST /v1/tasks HTTP/1.1\\\" 202 -\"}",
+    "{\"case\": \"commit\", \"target\": \"回环中继与 PC 文件执行器\", \"input\": {\"action\": \"commit\", \"bytes\": 0, \"timeoutSeconds\": 3, \"offset\": null}, \"receipt\": {\"bytes\": 194000, \"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"9a086b8e028c409dbba6a28849d354ae\", \"sha256\": \"14c659ab943a5a1693071c930ccbd2a574864acafd95fc67759cb3970d78666e\"}, \"ms\": 46, \"cpuMs\": 16, \"rssBytes\": 43671552}",
+    "{\"passed\": true, \"fileBytes\": 194000, \"sha256\": \"14c659ab943a5a1693071c930ccbd2a574864acafd95fc67759cb3970d78666e\", \"firstWindowRequestCount\": 1}",
+    "{\"case\": \"http-log\", \"message\": \"\\\"POST /v1/tasks HTTP/1.1\\\" 202 -\"}"
+  ]
+}
