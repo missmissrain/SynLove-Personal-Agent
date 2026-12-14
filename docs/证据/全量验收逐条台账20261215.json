@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 176,
+    "uncovered": 173,
     "failed": 4,
-    "partial": 32,
+    "partial": 35,
     "passed": 8,
     "skipped": 1
   },
@@ -730,9 +730,11 @@
       "section": "I. Proactive 服务",
       "subsection": "",
       "item": "排期、维护、自迭代、预演和 SkillReview；禁止未经授权真实签到/外部操作。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动服务动作与任务回执重启恢复实测20261215.json"
+      ],
+      "note": " 主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。"
     },
     {
       "id": "I-06",
@@ -784,9 +786,11 @@
       "section": "J. Console GUI 与 Android GUI",
       "subsection": "",
       "item": "控件树、截图、GUI 点击、输入、媒体播放器、天气/位置、WiFi/电量/时间卡片。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动服务动作与任务回执重启恢复实测20261215.json"
+      ],
+      "note": " 主动服务列出 23 个注册动作，明确选中双臂张开并在重启后保留动作编号。播放端需真机验收。"
     },
     {
       "id": "J-05",
@@ -1827,9 +1831,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "ProactiveService 启停、tick、状态、健康、重复启动和停止等待",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动服务动作与任务回执重启恢复实测20261215.json"
+      ],
+      "note": " 主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。"
     },
     {
       "id": "O4-02",
