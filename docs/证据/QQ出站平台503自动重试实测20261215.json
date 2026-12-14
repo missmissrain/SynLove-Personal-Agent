@@ -1,0 +1,116 @@
+{
+  "source": "a60e0d8",
+  "target": "正式 Channels Node 和 Facts HTTP，隔离本机 QQ 平台模拟端",
+  "scope": "模拟端按顺序返回 HTTP 503 和 200。生产出站队列使用实际时钟计算退避并自动重试。",
+  "resourceScope": "验收宿主进程 CPU 与 RSS",
+  "log": "runtime/QqRetryAcceptance20261215.log",
+  "sha256": "ec776b9f4be9b7ba3be1c670151ceeec0dccbf9dcb302b6d4a6046e2c62eb78d",
+  "rows": [
+    {
+      "input": {
+        "reply": {
+          "text": "隔离重试验收",
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "dedupeKey": "acceptance-retry-503"
+        }
+      },
+      "receipt": {
+        "id": "21d9bc123a324cb1b28d08df7d1b0cae",
+        "ok": true,
+        "value": {
+          "id": "a84df502-0422-400b-9702-8b2afde41f62"
+        }
+      },
+      "ms": 219
+    },
+    {
+      "id": "a84df502-0422-400b-9702-8b2afde41f62",
+      "receipt": {
+        "outbox": {
+          "id": "a84df502-0422-400b-9702-8b2afde41f62",
+          "text": "隔离重试验收",
+          "msg_id": null,
+          "attempt": 0,
+          "next_at": 0,
+          "status": "pending",
+          "error": null,
+          "created_at": 1797272900506,
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "sent_parts": []
+        },
+        "delivery": {
+          "status": "pending"
+        }
+      },
+      "ms": 219,
+      "cpuSeconds": 0.296875,
+      "rssBytes": 34615296
+    },
+    {
+      "id": "a84df502-0422-400b-9702-8b2afde41f62",
+      "receipt": {
+        "outbox": {
+          "id": "a84df502-0422-400b-9702-8b2afde41f62",
+          "text": "隔离重试验收",
+          "msg_id": null,
+          "attempt": 1,
+          "next_at": 1797272910537,
+          "status": "pending",
+          "error": "HTTP 503",
+          "created_at": 1797272900506,
+          "target": {
+            "userOpenid": "fixture-user"
+          },
+          "sent_parts": []
+        },
+        "delivery": {
+          "status": "pending",
+          "error": "HTTP 503"
+        }
+      },
+      "ms": 313,
+      "cpuSeconds": 0.296875,
+      "rssBytes": 34463744
+    },
+    {
+      "id": "a84df502-0422-400b-9702-8b2afde41f62",
+      "receipt": {
+        "outbox": null,
+        "delivery": {
+          "status": "sent"
+        }
+      },
+      "ms": 10375,
+      "cpuSeconds": 0.703125,
+      "rssBytes": 34484224
+    },
+    {
+      "target": "QQ loopback HTTP",
+      "platformStatuses": [
+        503,
+        200
+      ],
+      "sends": [
+        {
+          "path": "/v2/users/fixture-user/messages",
+          "body": {
+            "content": "隔离重试验收",
+            "msg_type": 0
+          }
+        },
+        {
+          "path": "/v2/users/fixture-user/messages",
+          "body": {
+            "content": "隔离重试验收",
+            "msg_type": 0
+          }
+        }
+      ],
+      "ms": 10375
+    }
+  ]
+}

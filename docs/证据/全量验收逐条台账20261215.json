@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 190,
+    "uncovered": 189,
     "failed": 4,
-    "partial": 18,
+    "partial": 19,
     "passed": 8,
     "skipped": 1
   },
@@ -404,9 +404,11 @@
       "section": "E. Channels 服务",
       "subsection": "",
       "item": "QQ HTTP/WebSocket、令牌缓存、平台租约、入站、出站、重连和重复消息幂等。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "QQ出站平台503自动重试实测20261215.json"
+      ],
+      "note": "QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。"
     },
     {
       "id": "E-03",
@@ -426,9 +428,10 @@
       "item": "通知统一经 NotificationRelay，先持久入队再确认 Facts；重启、超时、重复投递和过期任务。",
       "status": "partial",
       "evidence": [
-        "Facts与Channels通知重试及去重实测20261215.json"
+        "Facts与Channels通知重试及去重实测20261215.json",
+        "QQ出站平台503自动重试实测20261215.json"
       ],
-      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。"
+      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。 QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。"
     },
     {
       "id": "E-05",
@@ -472,9 +475,10 @@
       "item": "StateRepository、QQ/微信状态、通知状态和 ObservationRepository 迁移/并发/恢复。",
       "status": "partial",
       "evidence": [
-        "Facts与Channels通知重试及去重实测20261215.json"
+        "Facts与Channels通知重试及去重实测20261215.json",
+        "QQ出站平台503自动重试实测20261215.json"
       ],
-      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。"
+      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。 QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。"
     },
     {
       "id": "F-03",
