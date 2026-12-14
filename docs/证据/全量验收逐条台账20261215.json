@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 34,
-    "uncovered": 80,
-    "partial": 101,
+    "passed": 35,
+    "uncovered": 78,
+    "partial": 102,
     "failed": 4,
     "skipped": 1
   },
@@ -729,9 +729,10 @@
         "ModelHub自动故障转移与冷却实测20261215.json",
         "ModelHub缺失权重与显存状态实测20261215.json",
         "Gemma真实权重冷加载推理及卸载实测20261215.json",
-        "Gemma真实GPU分层加载与并发实测20261215.json"
+        "Gemma真实GPU分层加载与并发实测20261215.json",
+        "模型故障转移追踪与缺凭据实测20261215.json"
       ],
-      "note": "已实测真实网关按登记配置完成自动故障转移和冷却，并检查凭据注入与浏览器拒绝。模型生命周期和真实推理待验。 缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。"
+      "note": "已实测真实网关按登记配置完成自动故障转移和冷却，并检查凭据注入与浏览器拒绝。模型生命周期和真实推理待验。 缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 本轮 Models 缺凭据直接返回 400，未触发到上游的请求。"
     },
     {
       "id": "H-02",
@@ -985,9 +986,11 @@
       "section": "K. 跨服务真实闭环",
       "subsection": "",
       "item": "模型失败转移：Models 故障→明确错误/备用 provider→trace 完整。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "模型故障转移追踪与缺凭据实测20261215.json"
+      ],
+      "note": "实际网关与 Models HTTP 经协议夹具完成主候选故障、缺凭据、备用成功和冷却。任务、故障转移、候选跨度正确关联。Models 进程内部与真实外部 provider 的追踪传播待验。"
     },
     {
       "id": "K-06",
@@ -2532,9 +2535,12 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q3 Channels 与 Models",
       "item": "ModelHub provider 路由、故障转移、GPU 占用和凭据缺失各执行一次。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "模型故障转移追踪与缺凭据实测20261215.json",
+        "Gemma真实GPU分层加载与并发实测20261215.json"
+      ],
+      "note": "实测 provider 路由、故障转移和缺凭据拒绝，读取本机真实 GPU 状态。上游故障使用 HTTP 夹具，Gemma 实际模型的 GPU 推理及释放另有原始证据。"
     },
     {
       "id": "Q4-01",

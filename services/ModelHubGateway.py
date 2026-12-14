@@ -10,8 +10,17 @@ import copy
 import hashlib
 import re
 import time
+from functools import lru_cache
+from pathlib import Path
 
+from kernel.diagnostics import LogManager, TraceSpan
 from kernel.transport.HttpJson import JsonHttpClient, split_url
+
+
+@lru_cache(maxsize=1)
+def _diagnostics():
+    """无参数。返回进程共享的模型网关日志管理器。"""
+    return LogManager(Path(__file__).resolve().parents[1], "modelhub-gateway")
 
 
 class ModelHubGateway:
@@ -100,32 +109,44 @@ class ModelHubGateway:
         """prompt/text/raw 为输入；before_request 控制预算，validate 校验输出，max_tokens 限制生成。"""
         if max_tokens is not None and (type(max_tokens) is not int or not 1 <= max_tokens <= 32768):
             raise ValueError("模型输出预算无效")
+        with TraceSpan(_diagnostics(), "modelhub.failover", kind="transport") as span:
+            return self._infer_candidates(span, prompt, text, raw, before_request, validate, max_tokens)
+
+    def _infer_candidates(self, span, prompt, text, raw, before_request, validate, max_tokens):
+        """span 为候选组跨度，其他参数分别为模型输入、预算回调、结果校验及输出上限。"""
+        self.last_errors = []
         config = self.failover()
         rows = [config.get("default") or {}]
         if config.get("enabled"):
             rows += [dict(zip(("provider", "model"), item.split("/", 1)))
                      for item in config.get("order") or [] if "/" in item]
-        self.last_errors = []
         seen = set()
         for row in rows:
             name, model = row["provider"], row["model"]
             identity = (name, model)
-            if identity in seen or self.cooldowns.get(identity, 0) > time.monotonic():
+            if identity in seen:
+                continue
+            if self.cooldowns.get(identity, 0) > time.monotonic():
+                span.mark("modelhub.candidate.cooldown", provider=name, model=model)
                 continue
             seen.add(identity)
             if before_request is not None and not before_request():
                 break
+            candidate = TraceSpan(span.manager, "modelhub.candidate", kind="model")
             try:
-                options = {"max_tokens": max_tokens} if max_tokens is not None else {}
-                value = self.infer(name, model, prompt, text, raw, **options)["text"]
-                if not isinstance(value, str) or not value.strip():
-                    raise ValueError("模型返回空文本")
-                return {"value": validate(value) if validate else value,
-                        "provider": name, "model": model}
+                with candidate:
+                    candidate.mark("modelhub.candidate.request", provider=name, model=model)
+                    options = {"max_tokens": max_tokens} if max_tokens is not None else {}
+                    value = self.infer(name, model, prompt, text, raw, **options)["text"]
+                    if not isinstance(value, str) or not value.strip():
+                        raise ValueError("模型返回空文本")
+                    return {"value": validate(value) if validate else value,
+                            "provider": name, "model": model}
             except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
-                self.last_errors.append({"provider": name, "model": model,
-                                         "errorType": type(error).__name__,
-                                         "httpStatus": getattr(error, "code", None)})
+                failure = {"provider": name, "model": model, "errorType": type(error).__name__,
+                           "httpStatus": getattr(error, "code", None)}
+                self.last_errors.append(failure)
+                span.mark("modelhub.candidate.rejected", candidateSpanId=candidate.span_id, **failure)
                 self.cooldowns[identity] = time.monotonic() + 600
         raise RuntimeError("模型候选暂无可用结果")
 
