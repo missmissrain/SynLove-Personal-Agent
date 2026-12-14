@@ -1,0 +1,55 @@
+{
+  "branch": "update-20261130",
+  "source": "7826167",
+  "androidSource": "043c602",
+  "scope": "安卓本机 Gradle 回归与 APK 构建。AudioSinkTest 模拟 Context 并对真实临时缓存执行 begin/stop。",
+  "results": {
+    "initialGradleExit": 1,
+    "finalGradleExit": 0,
+    "cleanupRegressionPassed": true,
+    "debugApkBuilt": true
+  },
+  "fixtureCorrection": "默认 Gradle 缓存的测试子进程缺少 GradleWorkerMain。切换到本机现有验收缓存后通过。",
+  "remaining": "MediaPlayer 平台错误和实际通过 VPS 发出 stop 的真机验收仍待执行。",
+  "logExcerpts": {
+    "initial": [
+      "> Task :app:testDebugUnitTest",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "> Task :app:testDebugUnitTest FAILED",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "����: �Ҳ������޷��������� worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "ԭ��: java.lang.ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "Execution failed for task ':app:testDebugUnitTest'.",
+      "BUILD FAILED in 7s"
+    ],
+    "final": [
+      "> Task :app:testDebugUnitTest",
+      "> Task :app:assembleDebug UP-TO-DATE",
+      "BUILD SUCCESSFUL in 7s"
+    ]
+  }
+}
