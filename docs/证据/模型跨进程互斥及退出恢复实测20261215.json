@@ -1,0 +1,143 @@
+{
+  "agentSource": "cb810f5",
+  "modelSource": "37cb628",
+  "target": "本机 Windows 隔离调度目录",
+  "scope": "独立 LLM 和 TTS 测试进程调用正式共享调度器。持锁期间以事件保留执行槽，模型权重未装载。分别验证正常退出和强制终止持锁进程。",
+  "resourceScope": "跟随进程 CPU 和 RSS、系统内存快照",
+  "log": "runtime/ModelSlotAcceptance20261215.log",
+  "sha256": "62fbcfb7cadb98d6bf2ff71014ea4203365a9db56f5f410f86ca4672855c685a",
+  "rows": [
+    {
+      "case": "normal",
+      "target": "production GpuCoordinator on Windows",
+      "input": {
+        "ownerModel": "llm",
+        "followerModel": "tts",
+        "ownerPid": 452,
+        "followerPid": 21496
+      },
+      "receipt": {
+        "queued": {
+          "active": {
+            "requestId": "7db65620a27841a3a7f9a9dd09dd2fbf",
+            "model": "llm",
+            "pid": 452,
+            "active": true,
+            "phase": "running",
+            "updatedAt": 1797274377.6504276,
+            "memory": {
+              "ok": true,
+              "physicalTotalMiB": 15585.09,
+              "availableRamMiB": 2546.29,
+              "commitUsedMiB": 21440.81,
+              "commitLimitMiB": 40289.09,
+              "commitFreeMiB": 18848.28,
+              "commitPeakMiB": 42862.85
+            }
+          },
+          "waiting": [
+            {
+              "requestId": "f2bf5ed5700e4f5bb047b8a2131cc2f6",
+              "model": "tts",
+              "pid": 21496,
+              "queuedAt": 1797274377.8520215
+            }
+          ],
+          "waitingCount": 1
+        },
+        "resumed": {
+          "active": {
+            "requestId": "f2bf5ed5700e4f5bb047b8a2131cc2f6",
+            "model": "tts",
+            "pid": 21496,
+            "active": true,
+            "phase": "running",
+            "updatedAt": 1797274378.2810974,
+            "memory": {
+              "ok": true,
+              "physicalTotalMiB": 15585.09,
+              "availableRamMiB": 2546.14,
+              "commitUsedMiB": 21430.98,
+              "commitLimitMiB": 40289.09,
+              "commitFreeMiB": 18858.12,
+              "commitPeakMiB": 42862.85
+            }
+          },
+          "waiting": [],
+          "waitingCount": 0
+        },
+        "ownerExitCode": 0
+      },
+      "ms": 875,
+      "rssBytes": 25477120,
+      "cpuSeconds": 0.203125,
+      "passed": true
+    },
+    {
+      "case": "terminated",
+      "target": "production GpuCoordinator on Windows",
+      "input": {
+        "ownerModel": "llm",
+        "followerModel": "tts",
+        "ownerPid": 13076,
+        "followerPid": 12920
+      },
+      "receipt": {
+        "queued": {
+          "active": {
+            "requestId": "bc89af2bea504ff59e0758f4dc84a49d",
+            "model": "llm",
+            "pid": 13076,
+            "active": true,
+            "phase": "running",
+            "updatedAt": 1797274378.5156255,
+            "memory": {
+              "ok": true,
+              "physicalTotalMiB": 15585.09,
+              "availableRamMiB": 2554.68,
+              "commitUsedMiB": 21423.62,
+              "commitLimitMiB": 40289.09,
+              "commitFreeMiB": 18865.47,
+              "commitPeakMiB": 42862.85
+            }
+          },
+          "waiting": [
+            {
+              "requestId": "a205a2b707074c758f2de5f6a8a877a7",
+              "model": "tts",
+              "pid": 12920,
+              "queuedAt": 1797274378.7338886
+            }
+          ],
+          "waitingCount": 1
+        },
+        "resumed": {
+          "active": {
+            "requestId": "a205a2b707074c758f2de5f6a8a877a7",
+            "model": "tts",
+            "pid": 12920,
+            "active": true,
+            "phase": "running",
+            "updatedAt": 1797274379.0850701,
+            "memory": {
+              "ok": true,
+              "physicalTotalMiB": 15585.09,
+              "availableRamMiB": 2543.76,
+              "commitUsedMiB": 21427.16,
+              "commitLimitMiB": 40289.09,
+              "commitFreeMiB": 18861.94,
+              "commitPeakMiB": 42862.85
+            }
+          },
+          "waiting": [],
+          "waitingCount": 0
+        },
+        "ownerExitCode": -15
+      },
+      "ms": 797,
+      "rssBytes": 25505792,
+      "cpuSeconds": 0.1875,
+      "passed": true
+    }
+  ]
+}
