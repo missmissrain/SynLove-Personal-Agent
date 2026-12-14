@@ -1,0 +1,189 @@
+{
+  "agentSource": "ea4cd5d",
+  "modelSource": "37cb628",
+  "scope": "隔离 ModelHub HTTP，使用缺失的本地权重路径与真实 NVIDIA 探针。验证就绪状态、加载拒绝、卸载接口缺失和失败后状态。",
+  "resourceScope": "验收宿主 CPU、RSS 和 GPU 使用量",
+  "log": "runtime/ModelLifecycleAcceptance20261215.log",
+  "sha256": "ea88e15aff4f4e1fce8fa59dee78f16351afd4d5dfbdb3201884fdba391e601d",
+  "rows": [
+    {
+      "case": "not-ready",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "GET",
+        "path": "/v1/readiness?service=llm",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": false,
+        "service": "modelhub",
+        "protocol": 1,
+        "modelService": "llm",
+        "available": false,
+        "models": [
+          {
+            "name": "missing-model",
+            "service": "llm",
+            "enabled": true,
+            "healthUrl": "http://127.0.0.1:9076/health",
+            "weightPaths": [
+              "MissingWeights.gguf"
+            ],
+            "launch": {
+              "pythonEnv": "SYNLOVE_ACCEPTANCE_MODEL_PYTHON",
+              "script": "StartFixture.py",
+              "args": [
+                "{model}"
+              ],
+              "modelPaths": [
+                "MissingWeights.gguf"
+              ]
+            },
+            "weights": [],
+            "weightCount": 0,
+            "weightBytes": 0,
+            "weightsReady": false,
+            "serviceOnline": false,
+            "loaded": false,
+            "health": {
+              "httpStatus": 0,
+              "ok": false,
+              "error": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+            }
+          }
+        ]
+      },
+      "ms": 2047,
+      "cpuMs": 0,
+      "rssBytes": 28676096,
+      "passed": true
+    },
+    {
+      "case": "missing-weights",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/v1/gpu/load",
+        "body": {
+          "model": "missing-model"
+        }
+      },
+      "http": 409,
+      "receipt": {
+        "ok": false,
+        "model": "missing-model",
+        "error": "受管模型权重不存在"
+      },
+      "ms": 4094,
+      "cpuMs": 0,
+      "rssBytes": 28778496,
+      "passed": true
+    },
+    {
+      "case": "missing-unload-interface",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/v1/gpu/unload",
+        "body": {
+          "model": "missing-model"
+        }
+      },
+      "http": 409,
+      "receipt": {
+        "ok": false,
+        "error": "模型未配置安全卸载接口"
+      },
+      "ms": 0,
+      "cpuMs": 0,
+      "rssBytes": 28778496,
+      "passed": true
+    },
+    {
+      "case": "gpu-and-state",
+      "target": "isolated ModelHub HTTP",
+      "input": {
+        "method": "GET",
+        "path": "/v1/gpu/status",
+        "body": null
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true,
+        "service": "modelhub",
+        "protocol": 1,
+        "uptimeSeconds": 8.21,
+        "gpu": {
+          "ok": true,
+          "devices": [
+            {
+              "index": 0,
+              "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+              "usedMiB": 741,
+              "freeMiB": 7208,
+              "totalMiB": 8188,
+              "utilizationPercent": 0
+            }
+          ]
+        },
+        "memory": {
+          "ok": true,
+          "physicalTotalMiB": 15585.09,
+          "availableRamMiB": 2478.09,
+          "commitUsedMiB": 21586.23,
+          "commitLimitMiB": 40289.09,
+          "commitFreeMiB": 18702.86,
+          "commitPeakMiB": 42862.85
+        },
+        "scheduler": {
+          "active": {},
+          "waiting": [],
+          "waitingCount": 0
+        },
+        "lease": null,
+        "models": [
+          {
+            "name": "missing-model",
+            "service": "llm",
+            "enabled": true,
+            "healthUrl": "http://127.0.0.1:9076/health",
+            "weightPaths": [
+              "MissingWeights.gguf"
+            ],
+            "launch": {
+              "pythonEnv": "SYNLOVE_ACCEPTANCE_MODEL_PYTHON",
+              "script": "StartFixture.py",
+              "args": [
+                "{model}"
+              ],
+              "modelPaths": [
+                "MissingWeights.gguf"
+              ]
+            },
+            "weights": [],
+            "weightCount": 0,
+            "weightBytes": 0,
+            "weightsReady": false,
+            "serviceOnline": false,
+            "loaded": false,
+            "health": {
+              "httpStatus": 0,
+              "ok": false,
+              "error": "URLError: <urlopen error [WinError 10061] 由于目标计算机积极拒绝，无法连接。>"
+            }
+          }
+        ],
+        "outboundNode": {
+          "configured": false,
+          "running": null,
+          "errorType": null
+        }
+      },
+      "ms": 2515,
+      "cpuMs": 16,
+      "rssBytes": 29057024,
+      "passed": true
+    }
+  ]
+}

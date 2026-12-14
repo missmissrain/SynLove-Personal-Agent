@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 185,
+    "uncovered": 184,
     "failed": 4,
-    "partial": 23,
+    "partial": 24,
     "passed": 8,
     "skipped": 1
   },
@@ -602,9 +602,10 @@
       "status": "partial",
       "evidence": [
         "ModelHub双路由与SSE代理实测20261215.json",
-        "ModelHub自动故障转移与冷却实测20261215.json"
+        "ModelHub自动故障转移与冷却实测20261215.json",
+        "ModelHub缺失权重与显存状态实测20261215.json"
       ],
-      "note": "已实测真实网关按登记配置完成自动故障转移和冷却，并检查凭据注入与浏览器拒绝。模型生命周期和真实推理待验。"
+      "note": "已实测真实网关按登记配置完成自动故障转移和冷却，并检查凭据注入与浏览器拒绝。模型生命周期和真实推理待验。 缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。"
     },
     {
       "id": "H-02",
@@ -624,9 +625,11 @@
       "section": "H. Models 服务",
       "subsection": "",
       "item": "GPU 显存读取、等待、无 GPU、OOM、加载/卸载/释放和并发互斥。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "ModelHub缺失权重与显存状态实测20261215.json"
+      ],
+      "note": "缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。"
     },
     {
       "id": "H-04",
