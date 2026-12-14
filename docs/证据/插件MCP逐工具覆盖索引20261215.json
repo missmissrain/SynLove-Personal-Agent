@@ -5,9 +5,10 @@
   "businessEvidenceMeaning": "At least one qualifying business scenario; entirely covered tool is not inferred",
   "count": {
     "tools": 47,
-    "withBusinessEvidence": 43,
+    "withBusinessEvidence": 45,
     "authPassed": 47,
-    "uncoveredBusiness": 4
+    "uncoveredBusiness": 1,
+    "withErrorScenariosOnly": 1
   },
   "tools": [
     {
@@ -15,24 +16,24 @@
       "tool": "server_codex",
       "action": "codex",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_scenarios",
+      "businessEvidence": "Codex插件真实回合取消与产物失败实测20261215.json"
     },
     {
       "plugin": "coding",
       "tool": "server_opencode",
       "action": "opencode",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_scenarios",
+      "businessEvidence": "编码插件原生版本与工作区边界实测20261215.json"
     },
     {
       "plugin": "coding",
       "tool": "coding_dispatch",
       "action": "dispatch",
       "auth": "pass",
-      "business": "uncovered",
-      "businessEvidence": null
+      "business": "observed_error_scenarios",
+      "businessEvidence": "编码派发MCP缺失任务实测20261215.json"
     },
     {
       "plugin": "crawler",

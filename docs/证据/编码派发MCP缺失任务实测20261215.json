@@ -1,0 +1,14 @@
+{
+  "branch": "update-20261130",
+  "source": "63f1134",
+  "exitCode": 0,
+  "scope": "使用隔离真实 Plugins HTTP 服务执行编码派发的四种操作。缺失任务或提示词均得到 isError 回执，未创建任务。",
+  "logSha256": "f3390c52465cb38ff251f39a4c0cb248c4d506a1b3426509f0fdf9fb376316f3",
+  "rawLog": [
+    "{\"case\": \"missing-status\", \"target\": \"隔离 Plugins /mcp\", \"input\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-status\", \"method\": \"tools/call\", \"params\": {\"name\": \"coding_dispatch\", \"arguments\": {\"purpose\": \"skillReview\", \"settings\": {\"engine\": \"codex\"}, \"jobId\": \"11111111111111111111111111111111\", \"operation\": \"status\"}}}, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-status\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"任务不存在：11111111111111111111111111111111\"}]}}, \"httpStatus\": 200, \"errorCode\": null, \"ms\": 97.94, \"cpuMs\": 62.5, \"rssBytes\": 33980416}",
+    "{\"case\": \"missing-result\", \"target\": \"隔离 Plugins /mcp\", \"input\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-result\", \"method\": \"tools/call\", \"params\": {\"name\": \"coding_dispatch\", \"arguments\": {\"purpose\": \"skillReview\", \"settings\": {\"engine\": \"codex\"}, \"jobId\": \"11111111111111111111111111111111\", \"operation\": \"result\"}}}, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-result\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"任务不存在：11111111111111111111111111111111\"}]}}, \"httpStatus\": 200, \"errorCode\": null, \"ms\": 58.09, \"cpuMs\": 46.88, \"rssBytes\": 34287616}",
+    "{\"case\": \"missing-cancel\", \"target\": \"隔离 Plugins /mcp\", \"input\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-cancel\", \"method\": \"tools/call\", \"params\": {\"name\": \"coding_dispatch\", \"arguments\": {\"purpose\": \"skillReview\", \"settings\": {\"engine\": \"codex\"}, \"jobId\": \"11111111111111111111111111111111\", \"operation\": \"cancel\"}}}, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-cancel\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"任务不存在：11111111111111111111111111111111\"}]}}, \"httpStatus\": 200, \"errorCode\": null, \"ms\": 55.22, \"cpuMs\": 46.88, \"rssBytes\": 34312192}",
+    "{\"case\": \"missing-prompt\", \"target\": \"隔离 Plugins /mcp\", \"input\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-prompt\", \"method\": \"tools/call\", \"params\": {\"name\": \"coding_dispatch\", \"arguments\": {\"purpose\": \"skillReview\", \"settings\": {}, \"operation\": \"start\"}}}, \"receipt\": {\"jsonrpc\": \"2.0\", \"id\": \"missing-prompt\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"编码提示词为空或过长\"}]}}, \"httpStatus\": 200, \"errorCode\": null, \"ms\": 56.33, \"cpuMs\": 62.5, \"rssBytes\": 34254848}",
+    "{\"passed\": true, \"operations\": 4, \"createdJobs\": 0}"
+  ]
+}
