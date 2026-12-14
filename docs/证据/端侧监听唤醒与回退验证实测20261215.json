@@ -1,0 +1,222 @@
+{
+  "source": "d17f0fe",
+  "target": "PC 端侧实际监听线程及 Sherpa ONNX 权重",
+  "scope": "合成录音输入，回退 ASR 使用受控转写回执。",
+  "result": "普通话语音此前经能量回退直接触发预热并提交。修复后先核对回退转写是否包含唤醒词。真实 KWS 命中在提交前触发回调，随后 30 帧静音结束录音。旧过期参数未中止本次监听。",
+  "logs": [
+    {
+      "path": "runtime/ListeningWakeBefore20261215.log",
+      "sha256": "7224c4e3594716212c2a439101a3f7c50bf04c879fa687529bd905b8ad202399",
+      "rows": [
+        {
+          "case": "ordinary",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 136320
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "wake-start",
+                "at": 37,
+                "backend": "fallback"
+              },
+              {
+                "event": "submitted",
+                "at": 140,
+                "frames": 25600,
+                "rate": 16000,
+                "command": ""
+              }
+            ]
+          },
+          "passed": false,
+          "ms": 203,
+          "cpuMs": 109,
+          "rssBytes": 88231936
+        },
+        {
+          "case": "keyword",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 100800
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "wake-start",
+                "at": 105,
+                "backend": "sherpa"
+              },
+              {
+                "event": "submitted",
+                "at": 135,
+                "frames": 9600,
+                "rate": 16000,
+                "command": ""
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 111144960
+        },
+        {
+          "case": "fallback-confirmed",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 136320
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "wake-start",
+                "at": 37,
+                "backend": "fallback"
+              },
+              {
+                "event": "submitted",
+                "at": 140,
+                "frames": 25600,
+                "rate": 16000,
+                "command": ""
+              }
+            ]
+          },
+          "passed": false,
+          "ms": 63,
+          "cpuMs": 16,
+          "rssBytes": 101658624
+        }
+      ]
+    },
+    {
+      "path": "runtime/ListeningWakeAfter20261215.log",
+      "sha256": "23b93c827d8628cd1345fe47f4575828d816404dbaca5ba3208efe91534e08cc",
+      "rows": [
+        {
+          "case": "ordinary",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 136320
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "asr",
+                "at": 140,
+                "bytes": 89600
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 281,
+          "cpuMs": 125,
+          "rssBytes": 88526848
+        },
+        {
+          "case": "keyword",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 100800
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "wake-start",
+                "at": 105,
+                "backend": "sherpa"
+              },
+              {
+                "event": "submitted",
+                "at": 135,
+                "frames": 9600,
+                "rate": 16000,
+                "command": ""
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 109,
+          "cpuMs": 47,
+          "rssBytes": 111104000
+        },
+        {
+          "case": "fallback-confirmed",
+          "target": "实际端侧监听线程",
+          "input": {
+            "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 136320
+          },
+          "receipt": {
+            "start": {
+              "ok": true,
+              "state": "armed",
+              "expiresAt": 0,
+              "asrReady": false
+            },
+            "events": [
+              {
+                "event": "asr",
+                "at": 140,
+                "bytes": 89600
+              },
+              {
+                "event": "wake-start",
+                "at": 140,
+                "backend": "fallback"
+              },
+              {
+                "event": "submitted",
+                "at": 140,
+                "frames": 44800,
+                "rate": 16000,
+                "command": "，天气怎么样"
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 78,
+          "cpuMs": 16,
+          "rssBytes": 101588992
+        }
+      ]
+    }
+  ]
+}

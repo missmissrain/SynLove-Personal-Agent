@@ -118,6 +118,8 @@ class ListeningStandby:
         silent = 0
         recording = False
         voice_frames = 0
+        fallback = False
+        pre_roll_bytes = 0
         pre_roll = deque(maxlen=max(1, int(self.pre_roll_seconds / 0.02)))
         while not self.stop_event.is_set():
             frame = self.capture.read(0.05)
@@ -134,12 +136,15 @@ class ListeningStandby:
                         hit = True
                         signal = {"score": 0.0, "backend": "fallback"}
                 if hit:
-                    if signal.get("backend") == "fallback":
+                    fallback = signal.get("backend") == "fallback"
+                    if fallback:
                         self.spotter.reset()
                     recording = True
                     active = list(pre_roll)
+                    pre_roll_bytes = sum(map(len, active))
                     silent = 0
-                    if self.on_wake_started:
+                    voice_frames = 0
+                    if self.on_wake_started and not fallback:
                         self.on_wake_started({
                             "wakeWord": self.wake_word,
                             "score": signal.get("score", 0),
@@ -154,12 +159,14 @@ class ListeningStandby:
                 silent += 1
                 active.append(frame)
                 if silent >= self.silence_frames:
-                    self._recognize(b"".join(active))
+                    self._recognize(b"".join(active), fallback, pre_roll_bytes)
                     active, silent, recording = [], 0, False
+                    pre_roll.clear()
                     self.spotter.reset()
             if len(active) > 500:
-                self._recognize(b"".join(active))
+                self._recognize(b"".join(active), fallback, pre_roll_bytes)
                 active, silent, recording = [], 0, False
+                pre_roll.clear()
                 self.spotter.reset()
         self.capture.stop()
 
@@ -183,18 +190,17 @@ class ListeningStandby:
         except Exception:
             return False
 
-    def _recognize(self, raw):
-        """raw为短时PCM；调用本机ASR并在命中唤醒词后通知上层。"""
+    def _recognize(self, raw, fallback, pre_roll_bytes):
+        """raw 为短时 PCM，fallback 表示能量触发，pre_roll_bytes 为命中前缓冲字节数。"""
         audio = io.BytesIO()
         with wave.open(audio, "wb") as writer:
             writer.setnchannels(1)
             writer.setsampwidth(2)
             writer.setframerate(16000)
             writer.writeframes(raw)
-        if not self.verify_wake:
+        if not self.verify_wake and not fallback:
             # KWS 已判定唤醒：去掉唤醒词预录段，直接交给流式 ASR 出命令文本。
-            cut = min(len(raw), int(self.pre_roll_seconds * 16000 * 2))
-            trimmed = raw[cut:]
+            trimmed = raw[pre_roll_bytes:]
             if len(trimmed) < 6400:
                 trimmed = raw[-6400:]
             out = io.BytesIO()
@@ -213,6 +219,8 @@ class ListeningStandby:
         if self.wake_word not in text:
             return
         command = text.split(self.wake_word, 1)[1].strip()
+        if fallback and self.on_wake_started:
+            self.on_wake_started({"wakeWord": self.wake_word, "score": 0.0, "backend": "fallback"})
         if self.on_wake:
             self.on_wake({"text": text, "command": command, "wake": True,
                           "audio": audio.getvalue()})
