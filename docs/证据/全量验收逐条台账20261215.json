@@ -3,10 +3,10 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 105,
+    "uncovered": 104,
     "partial": 83,
     "failed": 4,
-    "passed": 28,
+    "passed": 29,
     "skipped": 1
   },
   "statusMeaning": {
@@ -25,7 +25,8 @@
     "harnessGemmaRestart": "Harness真实Gemma回合与重启失败实测20261215.json",
     "codingWorkspaceWrite": "Codex插件真实回合取消与产物失败实测20261215.json",
     "androidWeatherCache": "安卓天气卡缓存串城与异步覆盖修复20261215.json",
-    "whisperWakeTranscript": "端侧唤醒与真实Whisper联动实测20261215.json"
+    "whisperWakeTranscript": "端侧唤醒与真实Whisper联动实测20261215.json",
+    "sqliteMigrationRollback": "SQLite并发与迁移回滚实测20261215.json"
   },
   "rows": [
     {
@@ -144,9 +145,11 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "`kernel/storage`：SQLite/WAL、事务、并发写、只读连接、迁移失败回滚。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "SQLite并发与迁移回滚实测20261215.json"
+      ],
+      "note": "真实 SQLite 文件验证 WAL、8 个并发工作线程、写事务回滚、只读拒写及迁移批次原子回滚。修复前后回执均已保留。"
     },
     {
       "id": "B-03",

@@ -1,0 +1,80 @@
+{
+  "branch": "update-20261130",
+  "baseline": "c3338bc",
+  "runs": [
+    {
+      "phase": "修复前",
+      "exitCode": 1,
+      "errorCode": "MIGRATION_SCHEMA_LEAK",
+      "result": {
+        "input": {
+          "concurrentInserts": 64,
+          "workers": 8,
+          "migration": [
+            "CREATE TABLE temporary_schema(value INTEGER)",
+            "INVALID STATEMENT"
+          ]
+        },
+        "target": "隔离 SQLite 文件",
+        "receipt": {
+          "journalMode": "wal",
+          "rollbackTrigger": "验收触发回滚",
+          "rowsAfterRollback": 64,
+          "readOnly": {
+            "code": 8,
+            "message": "attempt to write a readonly database"
+          },
+          "migrationError": {
+            "code": 1,
+            "message": "near \"INVALID\": syntax error"
+          },
+          "survivingSchema": [
+            [
+              "temporary_schema"
+            ]
+          ]
+        },
+        "passed": false,
+        "ms": 453,
+        "cpuMs": 47,
+        "rssBytes": 22384640
+      },
+      "rawLog": "{\"input\": {\"concurrentInserts\": 64, \"workers\": 8, \"migration\": [\"CREATE TABLE temporary_schema(value INTEGER)\", \"INVALID STATEMENT\"]}, \"target\": \"隔离 SQLite 文件\", \"receipt\": {\"journalMode\": \"wal\", \"rollbackTrigger\": \"验收触发回滚\", \"rowsAfterRollback\": 64, \"readOnly\": {\"code\": 8, \"message\": \"attempt to write a readonly database\"}, \"migrationError\": {\"code\": 1, \"message\": \"near \\\"INVALID\\\": syntax error\"}, \"survivingSchema\": [[\"temporary_schema\"]]}, \"passed\": false, \"ms\": 453, \"cpuMs\": 47, \"rssBytes\": 22384640}"
+    },
+    {
+      "phase": "修复后",
+      "exitCode": 0,
+      "errorCode": null,
+      "result": {
+        "input": {
+          "concurrentInserts": 64,
+          "workers": 8,
+          "migration": [
+            "CREATE TABLE temporary_schema(value INTEGER)",
+            "INVALID STATEMENT"
+          ]
+        },
+        "target": "隔离 SQLite 文件",
+        "receipt": {
+          "journalMode": "wal",
+          "rollbackTrigger": "验收触发回滚",
+          "rowsAfterRollback": 64,
+          "readOnly": {
+            "code": 8,
+            "message": "attempt to write a readonly database"
+          },
+          "migrationError": {
+            "code": 1,
+            "message": "near \"INVALID\": syntax error"
+          },
+          "survivingSchema": []
+        },
+        "passed": true,
+        "ms": 609,
+        "cpuMs": 109,
+        "rssBytes": 22511616
+      },
+      "rawLog": "{\"input\": {\"concurrentInserts\": 64, \"workers\": 8, \"migration\": [\"CREATE TABLE temporary_schema(value INTEGER)\", \"INVALID STATEMENT\"]}, \"target\": \"隔离 SQLite 文件\", \"receipt\": {\"journalMode\": \"wal\", \"rollbackTrigger\": \"验收触发回滚\", \"rowsAfterRollback\": 64, \"readOnly\": {\"code\": 8, \"message\": \"attempt to write a readonly database\"}, \"migrationError\": {\"code\": 1, \"message\": \"near \\\"INVALID\\\": syntax error\"}, \"survivingSchema\": []}, \"passed\": true, \"ms\": 609, \"cpuMs\": 109, \"rssBytes\": 22511616}"
+    }
+  ]
+}

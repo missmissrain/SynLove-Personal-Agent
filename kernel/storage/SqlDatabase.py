@@ -66,8 +66,9 @@ class SqlDatabase:
             connection.close()
 
     def migrate(self, statements):
-        """statements 为幂等建表语句；逐条执行，返回执行条数。"""
+        """statements 为幂等迁移语句；整批在同一事务中执行，成功时返回条数。"""
         with self.session() as connection:
+            connection.execute("BEGIN")
             for statement in statements:
                 connection.execute(statement)
         return len(statements)
