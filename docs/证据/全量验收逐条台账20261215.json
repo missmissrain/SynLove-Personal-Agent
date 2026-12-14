@@ -3,10 +3,10 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 138,
-    "partial": 69,
+    "uncovered": 136,
+    "partial": 70,
     "failed": 4,
-    "passed": 9,
+    "passed": 10,
     "skipped": 1
   },
   "statusMeaning": {
@@ -1582,9 +1582,10 @@
       "item": "`remind_add.add` 时间、时区、重复规则、内容和稳定 ID",
       "status": "partial",
       "evidence": [
-        "提醒到期经主动调度入队实测20261215.json"
+        "提醒到期经主动调度入队实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
       ],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
+      "note": "真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 创建相对、绝对及每日提醒，复读 ID 一致。显式时区参数被拒绝。"
     },
     {
       "id": "N6-02",
@@ -1594,9 +1595,10 @@
       "item": "`remind_list.list` 分页、状态过滤和过期任务",
       "status": "partial",
       "evidence": [
-        "提醒到期经主动调度入队实测20261215.json"
+        "提醒到期经主动调度入队实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
       ],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。"
+      "note": "真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 实测待触发列表、重复读取和删除后的空列表，分页及状态过滤参数被拒绝。"
     },
     {
       "id": "N6-03",
@@ -1606,9 +1608,10 @@
       "item": "`remind_delete.delete` 删除、重复删除、错误 ID",
       "status": "passed",
       "evidence": [
-        "提醒MCP动作实测20261215.json"
+        "提醒MCP动作实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
       ],
-      "note": "删除、重复删除和非法 ID。"
+      "note": "删除、重复删除和非法 ID。 新增三条不同时间规则的提醒，重复删除及无效 ID 复测通过。"
     },
     {
       "id": "N6-04",
@@ -1629,9 +1632,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N7. video",
       "item": "`video_digest.digest` 上传、抽帧/音频、摘要替身、结果结构和超时",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "note": "实际上传视频，经抽帧、音频与模型替身生成并回读 ZIP，摘要超时待测。"
     },
     {
       "id": "N7-02",
@@ -1641,9 +1646,10 @@
       "item": "`video_download.download` URL 校验、ffmpeg、ZIP、清理和大小限制",
       "status": "partial",
       "evidence": [
-        "视频下载MCP实测20261215.json"
+        "视频下载MCP实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
       ],
-      "note": "公开 MP4 下载回读、AAC 转 MP3、限时 1 秒输出实际 1.068 秒、无效时长拒绝、上游 HTTP 404 与临时目录清理已实测。下载产物为媒体附件，ZIP 证据归 video_digest。下载大小边界待核验。"
+      "note": "公开 MP4 下载回读、AAC 转 MP3、限时 1 秒输出实际 1.068 秒、无效时长拒绝、上游 HTTP 404 与临时目录清理已实测。下载产物为媒体附件，ZIP 证据归 video_digest。下载大小边界待核验。 复测默认代理连接拒绝，测试进程对样例域名直连后通过 MP3 转码、限时裁剪和 HTTP 404 清理。下载大小限制待测。"
     },
     {
       "id": "N7-03",
@@ -1651,9 +1657,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N7. video",
       "item": "私网/越界路径、格式错误、模型失败、取消和临时文件回收",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "note": "上游 HTTP 404 后临时下载目录清空。其余失败分支待测。"
     },
     {
       "id": "N8-01",
@@ -1674,13 +1682,14 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N8. weather",
       "item": "`weather_search.search` 地理编码、空结果、多结果和字符限制",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
         "新闻计划与天气MCP实测20261215.json",
         "安卓天气真机搜索失败与中继路径复测20261215.json",
-        "安卓天气VPS真机复验20261215.json"
+        "安卓天气VPS真机复验20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
       ],
-      "note": " 已经实际向上游查询杭州并返回多个地点，隔离无匹配词返回空结果。字符限制待验。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。"
+      "note": "已经实际向上游查询杭州并返回多个地点，隔离无匹配词返回空结果。字符限制待验。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 实测真实多城市、空结果、空白与超长名称。无令牌 HTTP 401，跨插件入口 MCP -32602。"
     },
     {
       "id": "N8-03",

@@ -1,0 +1,1208 @@
+{
+  "source": "a42976d",
+  "mainReadOnly": "83061c1",
+  "results": {
+    "weather": "真实 Open-Meteo 返回多城市与空结果，字符限制及无权限回执均验证。",
+    "reminders": "创建相对、绝对及每日提醒，复读 ID 一致，删除后为空。分页、状态过滤和显式时区未提供，main 基线工具也未声明这些参数。",
+    "video": "默认代理拒绝连接。仅在测试进程为样例域名设置 NO_PROXY 后转码与限时裁剪成功，上游 404 后清理完成。此前视频摘要实测使用模型替身并校验报告 ZIP，摘要超时仍待覆盖。"
+  },
+  "logs": [
+    {
+      "path": "runtime/PluginWeatherReminder20261215.log",
+      "sha256": "dafe777650984f23420d5d52a6591e29db6193ff76fe227e2041ee12c17c3fac",
+      "rows": [
+        {
+          "case": "multi-city",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "Hangzhou"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"results\": [{\"name\": \"杭州\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.29365, \"longitude\": 120.16142}, {\"name\": \"杭州\", \"admin1\": \"四川\", \"country\": \"中国\", \"latitude\": 30.06517, \"longitude\": 102.19527}, {\"name\": \"杭州萧山国际机场\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.2295, \"longitude\": 120.43445}]}"
+                }
+              ]
+            }
+          },
+          "ms": 1375,
+          "cpuMs": 312,
+          "rssBytes": 38055936
+        },
+        {
+          "case": "empty-cities",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "synloveqxzvrjbtm809761"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"results\": []}"
+                }
+              ]
+            }
+          },
+          "ms": 1547,
+          "cpuMs": 266,
+          "rssBytes": 38617088
+        },
+        {
+          "case": "empty-query",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": ""
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "error": {
+              "code": -32602,
+              "message": "'' should be non-empty\n\nFailed validating 'minLength' in schema['properties']['name']:\n    {'type': 'string', 'minLength': 1, 'maxLength': 80}\n\nOn instance['name']:\n    ''"
+            }
+          },
+          "ms": 47,
+          "cpuMs": 31,
+          "rssBytes": 38731776
+        },
+        {
+          "case": "too-long",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "error": {
+              "code": -32602,
+              "message": "'杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州' is too long\n\nFailed validating 'maxLength' in schema['properties']['name']:\n    {'type': 'string', 'minLength': 1, 'maxLength': 80}\n\nOn instance['name']:\n    '杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州'"
+            }
+          },
+          "ms": 47,
+          "cpuMs": 47,
+          "rssBytes": 38862848
+        },
+        {
+          "case": "whitespace-query",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "  "
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "城市名必须为 1 至 80 个字符"
+                }
+              ]
+            }
+          },
+          "ms": 62,
+          "cpuMs": 47,
+          "rssBytes": 38891520
+        },
+        {
+          "case": "unauthenticated",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "Hangzhou"
+              }
+            }
+          },
+          "http": 401,
+          "receipt": {
+            "ok": false,
+            "error": "插件服务鉴权失败"
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 38871040
+        },
+        {
+          "case": "wrong-plugin",
+          "target": "隔离 Plugins HTTP /mcp/video",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "Hangzhou"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "error": {
+              "code": -32602,
+              "message": "此入口不能调用其他插件"
+            }
+          },
+          "ms": 63,
+          "cpuMs": 62,
+          "rssBytes": 38895616
+        }
+      ]
+    },
+    {
+      "path": "runtime/PluginWeatherReminderRetest20261215.log",
+      "sha256": "7d677bbb95b4d1460c99ab5d43d5c3eb84fc5cd45405debf7831614f03000baf",
+      "rows": [
+        {
+          "case": "multi-city",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "Hangzhou"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"results\": [{\"name\": \"杭州\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.29365, \"longitude\": 120.16142}, {\"name\": \"杭州\", \"admin1\": \"四川\", \"country\": \"中国\", \"latitude\": 30.06517, \"longitude\": 102.19527}, {\"name\": \"杭州萧山国际机场\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.2295, \"longitude\": 120.43445}]}"
+                }
+              ]
+            }
+          },
+          "ms": 1328,
+          "cpuMs": 281,
+          "rssBytes": 38092800
+        },
+        {
+          "case": "empty-cities",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "synloveqxzvrjbtm809761"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"results\": []}"
+                }
+              ]
+            }
+          },
+          "ms": 1406,
+          "cpuMs": 266,
+          "rssBytes": 38379520
+        },
+        {
+          "case": "empty-query",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": ""
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "error": {
+              "code": -32602,
+              "message": "'' should be non-empty\n\nFailed validating 'minLength' in schema['properties']['name']:\n    {'type': 'string', 'minLength': 1, 'maxLength': 80}\n\nOn instance['name']:\n    ''"
+            }
+          },
+          "ms": 79,
+          "cpuMs": 47,
+          "rssBytes": 38592512
+        },
+        {
+          "case": "too-long",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "error": {
+              "code": -32602,
+              "message": "'杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州' is too long\n\nFailed validating 'maxLength' in schema['properties']['name']:\n    {'type': 'string', 'minLength': 1, 'maxLength': 80}\n\nOn instance['name']:\n    '杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州杭州'"
+            }
+          },
+          "ms": 46,
+          "cpuMs": 47,
+          "rssBytes": 38719488
+        },
+        {
+          "case": "whitespace-query",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "  "
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "城市名必须为 1 至 80 个字符"
+                }
+              ]
+            }
+          },
+          "ms": 47,
+          "cpuMs": 47,
+          "rssBytes": 38686720
+        },
+        {
+          "case": "unauthenticated",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "Hangzhou"
+              }
+            }
+          },
+          "http": 401,
+          "receipt": {
+            "ok": false,
+            "error": "插件服务鉴权失败"
+          },
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 38723584
+        },
+        {
+          "case": "wrong-plugin",
+          "target": "隔离 Plugins HTTP /mcp/video",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "method": "tools/call",
+            "params": {
+              "name": "weather_search",
+              "arguments": {
+                "name": "Hangzhou"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "error": {
+              "code": -32602,
+              "message": "此入口不能调用其他插件"
+            }
+          },
+          "ms": 62,
+          "cpuMs": 47,
+          "rssBytes": 38744064
+        },
+        {
+          "case": "relative",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_add",
+              "arguments": {
+                "text": "验收提醒-relative",
+                "inSeconds": 140
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "已创建提醒 #1，下次触发：2026-12-15 05:14:32"
+                }
+              ]
+            }
+          },
+          "ms": 79,
+          "cpuMs": 78,
+          "rssBytes": 39813120
+        },
+        {
+          "case": "absolute",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_add",
+              "arguments": {
+                "text": "验收提醒-absolute",
+                "at": "2026-12-16 05:12"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "已创建提醒 #2，下次触发：2026-12-16 05:12:00"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "cpuMs": 47,
+          "rssBytes": 39763968
+        },
+        {
+          "case": "daily",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_add",
+              "arguments": {
+                "text": "验收提醒-daily",
+                "dailyAt": "06:37"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "已创建提醒 #3，下次触发：2026-12-15 06:37:00"
+                }
+              ]
+            }
+          },
+          "ms": 62,
+          "cpuMs": 47,
+          "rssBytes": 39813120
+        },
+        {
+          "case": "time-conflict",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_add",
+              "arguments": {
+                "text": "验收无效提醒",
+                "inSeconds": 10,
+                "dailyAt": "06:37"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "at、dailyAt、inSeconds必须且只能选择一个"
+                }
+              ]
+            }
+          },
+          "ms": 47,
+          "cpuMs": 47,
+          "rssBytes": 39890944
+        },
+        {
+          "case": "past-time",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_add",
+              "arguments": {
+                "text": "验收无效提醒",
+                "at": "2000-01-01 06:37"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "提醒时间必须为有效的未来日期"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "cpuMs": 62,
+          "rssBytes": 39837696
+        },
+        {
+          "case": "invalid-daily",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_add",
+              "arguments": {
+                "text": "验收无效提醒",
+                "dailyAt": "25:00"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "每日时间必须为HH:MM"
+                }
+              ]
+            }
+          },
+          "ms": 47,
+          "cpuMs": 62,
+          "rssBytes": 39837696
+        },
+        {
+          "case": "explicit-timezone",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_add",
+              "arguments": {
+                "text": "验收无效提醒",
+                "at": "2026-12-16 05:12+08:00"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "一次性时间必须为YYYY-MM-DD HH:MM"
+                }
+              ]
+            }
+          },
+          "ms": 94,
+          "cpuMs": 62,
+          "rssBytes": 39895040
+        },
+        {
+          "case": "read-list-0",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 15,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_list",
+              "arguments": {}
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 15,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "#1 2026-12-15 05:14:32 一次性 验收提醒-relative\n#3 2026-12-15 06:37:00 每天 06:37 验收提醒-daily\n#2 2026-12-16 05:12:00 一次性 验收提醒-absolute"
+                }
+              ]
+            }
+          },
+          "ms": 47,
+          "cpuMs": 47,
+          "rssBytes": 39858176
+        },
+        {
+          "case": "read-list-1",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 16,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_list",
+              "arguments": {}
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 16,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "#1 2026-12-15 05:14:32 一次性 验收提醒-relative\n#3 2026-12-15 06:37:00 每天 06:37 验收提醒-daily\n#2 2026-12-16 05:12:00 一次性 验收提醒-absolute"
+                }
+              ]
+            }
+          },
+          "ms": 62,
+          "cpuMs": 62,
+          "rssBytes": 39858176
+        },
+        {
+          "case": "list-limit",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 17,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_list",
+              "arguments": {
+                "limit": 1
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 17,
+            "error": {
+              "code": -32602,
+              "message": "Additional properties are not allowed ('limit' was unexpected)\n\nFailed validating 'additionalProperties' in schema:\n    {'type': 'object', 'properties': {}, 'additionalProperties': False}\n\nOn instance:\n    {'limit': 1}"
+            }
+          },
+          "ms": 47,
+          "cpuMs": 62,
+          "rssBytes": 39915520
+        },
+        {
+          "case": "list-state",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 18,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_list",
+              "arguments": {
+                "status": "pending"
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 18,
+            "error": {
+              "code": -32602,
+              "message": "Additional properties are not allowed ('status' was unexpected)\n\nFailed validating 'additionalProperties' in schema:\n    {'type': 'object', 'properties': {}, 'additionalProperties': False}\n\nOn instance:\n    {'status': 'pending'}"
+            }
+          },
+          "ms": 31,
+          "cpuMs": 31,
+          "rssBytes": 39862272
+        },
+        {
+          "case": "delete",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 19,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_delete",
+              "arguments": {
+                "id": 1
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 19,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "已删除"
+                }
+              ]
+            }
+          },
+          "ms": 63,
+          "cpuMs": 47,
+          "rssBytes": 39866368
+        },
+        {
+          "case": "delete",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_delete",
+              "arguments": {
+                "id": 2
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "已删除"
+                }
+              ]
+            }
+          },
+          "ms": 47,
+          "cpuMs": 47,
+          "rssBytes": 39866368
+        },
+        {
+          "case": "delete",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_delete",
+              "arguments": {
+                "id": 3
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "已删除"
+                }
+              ]
+            }
+          },
+          "ms": 62,
+          "cpuMs": 62,
+          "rssBytes": 39866368
+        },
+        {
+          "case": "delete-retry",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_delete",
+              "arguments": {
+                "id": 1
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "没找到该提醒"
+                }
+              ]
+            }
+          },
+          "ms": 94,
+          "cpuMs": 62,
+          "rssBytes": 39923712
+        },
+        {
+          "case": "delete-invalid",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_delete",
+              "arguments": {
+                "id": 0
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "error": {
+              "code": -32602,
+              "message": "0 is less than the minimum of 1\n\nFailed validating 'minimum' in schema['properties']['id']:\n    {'type': 'integer', 'minimum': 1}\n\nOn instance['id']:\n    0"
+            }
+          },
+          "ms": 78,
+          "cpuMs": 47,
+          "rssBytes": 39874560
+        },
+        {
+          "case": "list-after-delete",
+          "target": "隔离 Plugins HTTP /mcp",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "method": "tools/call",
+            "params": {
+              "name": "remind_list",
+              "arguments": {}
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "（没有待触发的提醒）"
+                }
+              ]
+            }
+          },
+          "ms": 63,
+          "cpuMs": 47,
+          "rssBytes": 39931904
+        }
+      ]
+    },
+    {
+      "path": "runtime/VideoModesCurrent20261215.log",
+      "sha256": "c4bdbc5be5f88187c5b85ff0b220b7bb67d7b998e95be6aab8f2938b40b30926",
+      "rows": [
+        {
+          "scenario": "audio",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "audioOnly": true
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ERROR: [generic] Unable to download webpage: ('Cannot connect to proxy.', NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x00000216550BBEB0>: Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。')) (caused by ProxyError(\"('Cannot connect to proxy.', NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x00000216550BBEB0>: Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。'))\")); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+                }
+              ]
+            }
+          },
+          "derivedMedia": null,
+          "remainingStages": 0,
+          "passed": false,
+          "ms": 3813,
+          "cpuMs": 1172
+        },
+        {
+          "scenario": "clip",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "maxSeconds": 1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ERROR: [generic] Unable to download webpage: ('Cannot connect to proxy.', NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x00000216562571C0>: Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。')) (caused by ProxyError(\"('Cannot connect to proxy.', NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x00000216562571C0>: Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。'))\")); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+                }
+              ]
+            }
+          },
+          "derivedMedia": null,
+          "remainingStages": 0,
+          "passed": false,
+          "ms": 2344,
+          "cpuMs": 297
+        },
+        {
+          "scenario": "missing",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/acceptance-missing.mp4"
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ERROR: [generic] Unable to download webpage: ('Cannot connect to proxy.', NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x00000216562673D0>: Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。')) (caused by ProxyError(\"('Cannot connect to proxy.', NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x00000216562673D0>: Failed to establish a new connection: [WinError 10061] 由于目标计算机积极拒绝，无法连接。'))\")); please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U"
+                }
+              ]
+            }
+          },
+          "derivedMedia": null,
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 2297,
+          "cpuMs": 250
+        }
+      ]
+    },
+    {
+      "path": "runtime/VideoModesDirect20261215.log",
+      "sha256": "dc3319072024f936dd92ed6f05893dbdca543091671e87969de89d294ec9ec9d",
+      "rows": [
+        {
+          "scenario": "audio",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "audioOnly": true
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"85c8610d541b4b92aeda162e151c4cfb.mp3\", \"name\": \"flower-flower.mp3\"}]}"
+                }
+              ]
+            }
+          },
+          "derivedMedia": {
+            "bytes": 122833,
+            "sha256": "0c26e836f10e18bebb632d76370c36556d20f461d384a606feb0a7ef26c1aad4",
+            "ffprobe": {
+              "programs": [],
+              "stream_groups": [],
+              "streams": [
+                {
+                  "codec_name": "mp3",
+                  "codec_type": "audio"
+                }
+              ],
+              "format": {
+                "duration": "5.056000"
+              }
+            }
+          },
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 4203,
+          "cpuMs": 1156
+        },
+        {
+          "scenario": "clip",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+            "maxSeconds": 1
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"files\": [{\"id\": \"0236413190064b7f989058c47dcc0c77.mp4\", \"name\": \"flower-flower.mp4\"}]}"
+                }
+              ]
+            }
+          },
+          "derivedMedia": {
+            "bytes": 293898,
+            "sha256": "cfc1de4531ad3728a8f6cdc00bb7e4c121cc7dc5462e8a4f860f4f663c292a87",
+            "ffprobe": {
+              "programs": [],
+              "stream_groups": [],
+              "streams": [
+                {
+                  "codec_name": "h264",
+                  "codec_type": "video"
+                },
+                {
+                  "codec_name": "aac",
+                  "codec_type": "audio"
+                }
+              ],
+              "format": {
+                "duration": "1.067733"
+              }
+            }
+          },
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 2156,
+          "cpuMs": 281
+        },
+        {
+          "scenario": "missing",
+          "target": "isolated Plugins MCP",
+          "input": {
+            "url": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/acceptance-missing.mp4"
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ERROR: [generic] Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)"
+                }
+              ]
+            }
+          },
+          "derivedMedia": null,
+          "remainingStages": 0,
+          "passed": true,
+          "ms": 891,
+          "cpuMs": 281
+        }
+      ]
+    },
+    {
+      "path": "runtime/VideoDigestMcpCompatibility20261215.log",
+      "sha256": "05ab170b9eec9a45874ad9eaa5afde948efc9a3bc5edb41a0630dde60ab857ff",
+      "rows": [
+        {
+          "input": {
+            "name": "video_digest",
+            "arguments": {
+              "pathOrUrl": "artifact:dd4edc34e8d64ff8afba3d5bae8bded3.mp4",
+              "frames": 2,
+              "language": "en"
+            }
+          },
+          "mediaBytes": 54111,
+          "upload": {
+            "ok": true,
+            "id": "dd4edc34e8d64ff8afba3d5bae8bded3.mp4"
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "synthetic summary"
+                },
+                {
+                  "type": "text",
+                  "text": "报表文件ID：00e8a57c2b364441bc4721f97f4f83fe.zip"
+                }
+              ],
+              "artifacts": [
+                {
+                  "id": "00e8a57c2b364441bc4721f97f4f83fe.zip",
+                  "name": "report.zip"
+                }
+              ]
+            }
+          },
+          "modelCalls": [
+            {
+              "path": "/v1/audio/transcriptions",
+              "bytes": 66063
+            },
+            {
+              "path": "/v1/chat/completions",
+              "bytes": 42069
+            },
+            {
+              "path": "/v1/chat/completions",
+              "bytes": 493
+            }
+          ],
+          "elapsedMs": 2285,
+          "cpuMs": 1312
+        },
+        {
+          "passed": true,
+          "files": [
+            "report.md",
+            "images/1.jpg"
+          ],
+          "zipBytes": 26185,
+          "sha256": "c1dde1f7f2bb4edc19d352f35a049ce03761a491f15fa2d2d7d0857e66eb811e"
+        }
+      ]
+    }
+  ]
+}
