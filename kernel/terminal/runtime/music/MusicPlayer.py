@@ -95,6 +95,7 @@ class MusicPlayer:
             elif action == "enqueue_file":
                 self.enqueue_file(data)
             elif action == "stop":
+                self.queue.clear()
                 self.stop_playback()
             elif action in ("pause", "resume"):
                 self.set_paused(action == "pause")
