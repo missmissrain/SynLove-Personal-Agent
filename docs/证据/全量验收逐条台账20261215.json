@@ -3,10 +3,10 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 121,
-    "partial": 72,
+    "uncovered": 114,
+    "partial": 76,
     "failed": 4,
-    "passed": 23,
+    "passed": 26,
     "skipped": 1
   },
   "statusMeaning": {
@@ -1192,9 +1192,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "`crawler_fetch.raw` 的 `http` 模式",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "note": "真实抓取 W3C 页面并读回 HTML 标题。"
     },
     {
       "id": "N2-02",
@@ -1202,9 +1204,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "`crawler_fetch.raw` 的 `browser` 模式",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "note": "真实启动 Edge，浏览器模式关闭摘要时返回 W3C 页面标题和正文。"
     },
     {
       "id": "N2-03",
@@ -1212,9 +1216,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "`crawler_fetch.raw` 的摘要开关、条数上限和 2MiB 限制",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "note": "关闭摘要通过，RSSHub 测试端的 2MiB+1 响应被通用抓取器拒绝。模型摘要和 raw 条数参数待测。"
     },
     {
       "id": "N2-04",
@@ -1222,9 +1228,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "`crawler_text.fetch` 正文提取、最大字符数和截断标记",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "note": "W3C 正文共 4727 字符，返回 32 字符并标记截断。"
     },
     {
       "id": "N2-05",
@@ -1232,9 +1240,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "`crawler_feed.feed` RSS、Atom、RSSHub 路由和条数限制",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "note": "配置内 RSSHub 协议夹具验证 RSS、Atom 解析和 RSS 条数限制。现役 RSSHub 路由待验。"
     },
     {
       "id": "N2-06",
@@ -1242,9 +1252,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "`crawler_render.render` 标题、正文、链接上限和浏览器退出",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "note": "浏览器返回实际 W3C 标题、正文和两个链接。浏览器进程退出尚未独立取证。"
     },
     {
       "id": "N2-07",
@@ -1252,9 +1264,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N2. crawler",
       "item": "私网地址、重定向、非 HTTP 协议、超大响应、浏览器失败和 RSS 解析失败",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "note": "实测配置内订阅源响应超过 2MiB 时返回错误。其余子项待验。"
     },
     {
       "id": "N3-01",
