@@ -1,0 +1,258 @@
+{
+  "remaining": [
+    "news_run and actual delivery",
+    "weather Android relay and upstream outage",
+    "service CPU/GPU samples"
+  ],
+  "receipts": [
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "news_schedule",
+      "input": {
+        "action": "set",
+        "time": "09:25"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": \"09:25\", \"enabled\": true, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 100,
+      "cpuMs": 94
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "news_schedule",
+      "input": {
+        "action": "get"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": \"09:25\", \"enabled\": true, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 57,
+      "cpuMs": 47
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "news_schedule",
+      "input": {
+        "action": "disable"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": \"09:25\", \"enabled\": false, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 58,
+      "cpuMs": 78
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "news_schedule",
+      "input": {
+        "action": "enable"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": \"09:25\", \"enabled\": true, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 79,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "news_schedule",
+      "input": {
+        "action": "set",
+        "time": "09:40"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": \"09:40\", \"enabled\": true, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 79,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "news_schedule",
+      "input": {
+        "action": "delete"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": null, \"enabled\": false, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 78,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "news_schedule",
+      "input": {
+        "action": "delete"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": null, \"enabled\": false, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 76,
+      "cpuMs": 62
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "weather_forecast",
+      "input": {
+        "latitude": 30.274,
+        "longitude": 120.155
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"current\": {\"temperature_2m\": 4.2, \"weather_code\": 3}, \"daily\": {\"temperature_2m_min\": [2.3], \"temperature_2m_max\": [6.2]}}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 1357,
+      "cpuMs": 312
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "weather_search",
+      "input": {
+        "name": "Hangzhou"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"results\": [{\"name\": \"杭州\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.29365, \"longitude\": 120.16142}, {\"name\": \"杭州\", \"admin1\": \"四川\", \"country\": \"中国\", \"latitude\": 30.06517, \"longitude\": 102.19527}, {\"name\": \"杭州萧山国际机场\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.2295, \"longitude\": 120.43445}]}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 1522,
+      "cpuMs": 281
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "weather_search",
+      "input": {
+        "name": "UnknownLocationSynLoveFixture"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"results\": []}"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "ms": 2461,
+      "cpuMs": 312
+    },
+    {
+      "target": "isolated Plugins MCP",
+      "tool": "weather_forecast",
+      "input": {
+        "latitude": 91,
+        "longitude": 120
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "error": {
+          "code": -32602,
+          "message": "91 is greater than the maximum of 90\n\nFailed validating 'maximum' in schema['properties']['latitude']:\n    {'type': 'number', 'minimum': -90, 'maximum': 90}\n\nOn instance['latitude']:\n    91"
+        }
+      },
+      "passed": true,
+      "ms": 64,
+      "cpuMs": 47
+    }
+  ],
+  "checklist": [
+    "N5",
+    "N8"
+  ],
+  "source": "1c17328429439dcd2b81517da85cfe1a97952b3c",
+  "log": "runtime/WeatherNewsMcp1c17328.log",
+  "logSha256": "76cee8d51ed80775f733bb4c683b4484f54e2408cdb80a2a2ec632e9d0055d98"
+}
