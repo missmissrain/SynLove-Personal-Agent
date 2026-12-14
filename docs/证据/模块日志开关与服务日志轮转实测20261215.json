@@ -1,0 +1,74 @@
+{
+  "branch": "update-20261130",
+  "source": "d232d2c",
+  "runs": [
+    {
+      "exitCode": 1,
+      "errorCode": "LOG_SWITCH_BYPASSED",
+      "receipt": {
+        "defaultDebugWritten": true,
+        "disabledModuleWritten": true,
+        "enabledVerboseWritten": true,
+        "disabledServiceWritten": true,
+        "disabledObservationWritten": false,
+        "rotationFiles": {
+          "fixture.log": 681,
+          "fixture.log.1": 681,
+          "fixture.log.2": 731
+        }
+      },
+      "rawLog": [
+        "2026-12-15 07:16:34 DEBUG [fixture] [trace=- span=- task=-] synlove:29 DROP_DEFAULT",
+        "2026-12-15 07:16:34 ERROR [fixture] [trace=- span=- task=-] synlove.noisy:30 DROP_DISABLED_MODULE",
+        "2026-12-15 07:16:34 DEBUG [fixture] [trace=- span=- task=-] synlove.verbose:31 KEEP_VERBOSE",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:16:34 ERROR [muted] [trace=- span=- task=-] synlove:38 DROP_DISABLED_SERVICE",
+        "Traceback (most recent call last):",
+        "{\"case\": \"log-switch-and-rotate\", \"target\": \"本机统一日志管理器\", \"input\": {\"disabledModules\": [\"synlove.noisy\", \"muted\"], \"verbose\": \"DEBUG\", \"rotateBytes\": 800}, \"receipt\": {\"defaultDebugWritten\": true, \"disabledModuleWritten\": true, \"enabledVerboseWritten\": true, \"disabledServiceWritten\": true, \"disabledObservationWritten\": false, \"rotationFiles\": {\"fixture.log\": 681, \"fixture.log.1\": 681, \"fixture.log.2\": 731}}, \"ms\": 32, \"cpuMs\": 16, \"rssBytes\": 26943488}",
+        "  File \"<开发仓>\\runtime\\LogSwitchAcceptance.py\", line 58, in <module>",
+        "    LogSwitchAcceptance().run(Path(sys.argv[1]).resolve())",
+        "  File \"<开发仓>\\runtime\\LogSwitchAcceptance.py\", line 54, in run",
+        "    assert not any(result[k] for k in (\"defaultDebugWritten\",\"disabledModuleWritten\",\"disabledServiceWritten\",\"disabledObservationWritten\"))",
+        "AssertionError"
+      ]
+    },
+    {
+      "exitCode": 0,
+      "errorCode": null,
+      "receipt": {
+        "defaultDebugWritten": false,
+        "disabledModuleWritten": false,
+        "enabledVerboseWritten": true,
+        "disabledServiceWritten": false,
+        "disabledObservationWritten": false,
+        "rotationFiles": {
+          "fixture.log": 454,
+          "fixture.log.1": 681,
+          "fixture.log.2": 774
+        }
+      },
+      "rawLog": [
+        "2026-12-15 07:17:05 DEBUG [fixture] [trace=- span=- task=-] synlove.verbose:31 KEEP_VERBOSE",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-3 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-4 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-5 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-6 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2026-12-15 07:17:05 INFO  [fixture] [trace=- span=- task=-] synlove:33 ROTATE-7 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "{\"case\": \"log-switch-and-rotate\", \"target\": \"本机统一日志管理器\", \"input\": {\"disabledModules\": [\"synlove.noisy\", \"muted\"], \"verbose\": \"DEBUG\", \"rotateBytes\": 800}, \"receipt\": {\"defaultDebugWritten\": false, \"disabledModuleWritten\": false, \"enabledVerboseWritten\": true, \"disabledServiceWritten\": false, \"disabledObservationWritten\": false, \"rotationFiles\": {\"fixture.log\": 454, \"fixture.log.1\": 681, \"fixture.log.2\": 774}}, \"ms\": 16, \"cpuMs\": 16, \"rssBytes\": 27119616}"
+      ]
+    }
+  ],
+  "scope": "统一 Python 日志管理器运行实测，输出到独立目录，使用 800 字节轮转阈值。",
+  "verified": "模块与服务日志开关作用于标准日志处理器，模块 DEBUG 覆盖生效，服务日志生成轮转文件。DiagnosticsTests 三项通过。",
+  "remaining": "集中总日志的容量治理和真实语音全链路观察仍需单独验收。"
+}

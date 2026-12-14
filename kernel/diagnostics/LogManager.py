@@ -60,10 +60,11 @@ class LogManager:
     def enabled(self, module, level="INFO"):
         """module 为模块名；level 为日志级别；返回该模块是否应记录。"""
         disabled = self.config.get("disabledModules", [])
-        if isinstance(disabled, list) and str(module) in disabled:
+        if isinstance(disabled, list) and (self.service in disabled or str(module) in disabled):
             return False
         levels = self.config.get("modules", {})
-        configured = levels.get(str(module), self.config.get("level", self.default_level)) \
+        default = self.config.get("level", self.default_level)
+        configured = levels.get(str(module), levels.get(self.service, default)) \
             if isinstance(levels, dict) else self.default_level
         order = {"DEBUG": 10, "INFO": 20, "WARNING": 30, "ERROR": 40, "CRITICAL": 50}
         return order.get(str(level).upper(), 20) >= order.get(str(configured).upper(), 20)
@@ -99,7 +100,9 @@ class LogManager:
             return logger
 
     def _context_filter(self, record):
-        """record 为日志记录；补齐链路字段和服务字段。"""
+        """record 为标准日志记录。过滤关闭的模块并为保留条目补齐链路字段。"""
+        if not self.enabled(record.name, record.levelname):
+            return False
         context = _CONTEXT.get()
         record.service = self.service
         record.trace_id = context.get("traceId", "-")
