@@ -26,7 +26,15 @@ class Plugin:
         if data.get("url"):
             self.url = str(data["url"])
         else:
-            base_url = ServiceCatalog(root=self.root).get_service("windows")["baseURL"]
+            # 临时项目和隔离测试使用项目自身登记的 serviceConfig，避免强制寻找生产根。
+            local_catalog = self.root / "config" / "serviceConfig.json"
+            if local_catalog.is_file():
+                catalog = json.loads(local_catalog.read_text("utf-8-sig"))
+                base_url = catalog.get("services", {}).get("windows", {}).get("baseURL")
+                if not base_url:
+                    raise ValueError("Windows 服务未登记 baseURL")
+            else:
+                base_url = ServiceCatalog(root=self.root).get_service("windows")["baseURL"]
             self.url = str(base_url).rstrip("/") + "/mcp"
         self.token = str(data.get("token") or "")
         endpoint = urlsplit(self.url)
