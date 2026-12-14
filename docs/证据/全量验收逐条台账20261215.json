@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 160,
-    "partial": 48,
+    "uncovered": 158,
+    "partial": 50,
     "failed": 4,
     "passed": 8,
     "skipped": 1
@@ -183,9 +183,11 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "`kernel/diagnostics`：LogManager、TraceSpan、ResourceProbe、异常钩子、模块开关、日志轮转和脱敏。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "统一日志资源与Langfuse降级实测20261215.json"
+      ],
+      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。"
     },
     {
       "id": "B-07",
@@ -203,9 +205,11 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "Langfuse：默认关闭、环境变量密钥、批量发送、超时、队列满、远端失败降级、本地/Facts 仍可查询。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "统一日志资源与Langfuse降级实测20261215.json"
+      ],
+      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。"
     },
     {
       "id": "C-01",

@@ -26,13 +26,53 @@ class ResourceProbe:
         """无参数；返回当前进程 CPU 时间、内存和可选 GPU 快照。"""
         result = {"pid": self.pid, "cpuSeconds": round(time.process_time() - self.cpu_start, 6),
                   "elapsedSeconds": round(time.monotonic() - self.started, 6)}
-        try:
-            import resource
-            result["rssBytes"] = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * (1024 if os.name != "nt" else 1)
-        except (ImportError, OSError):
-            result["rssBytes"] = None
+        result["rssBytes"] = self._rss()
         result["gpu"] = self._gpu()
         return result
+
+    def _rss(self):
+        """无参数；采集当前进程的峰值驻留内存，单位字节。"""
+        if self.pid != os.getpid():
+            return None
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+
+            class ProcessMemoryCounters(ctypes.Structure):
+                """Windows PROCESS_MEMORY_COUNTERS 的 ABI 布局。"""
+
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("page_fault_count", wintypes.DWORD),
+                    ("peak_working_set", ctypes.c_size_t),
+                    ("working_set", ctypes.c_size_t),
+                    ("quota_peak_paged_pool", ctypes.c_size_t),
+                    ("quota_paged_pool", ctypes.c_size_t),
+                    ("quota_peak_non_paged_pool", ctypes.c_size_t),
+                    ("quota_non_paged_pool", ctypes.c_size_t),
+                    ("pagefile_usage", ctypes.c_size_t),
+                    ("peak_pagefile_usage", ctypes.c_size_t),
+                ]
+
+            counters = ProcessMemoryCounters()
+            counters.cb = ctypes.sizeof(counters)
+            get_process = ctypes.windll.kernel32.GetCurrentProcess
+            get_process.restype = wintypes.HANDLE
+            get_memory = ctypes.windll.psapi.GetProcessMemoryInfo
+            get_memory.argtypes = [
+                wintypes.HANDLE, ctypes.POINTER(ProcessMemoryCounters), wintypes.DWORD
+            ]
+            get_memory.restype = wintypes.BOOL
+            if get_memory(get_process(), ctypes.byref(counters), counters.cb):
+                return counters.peak_working_set
+            return None
+        try:
+            import resource
+
+            rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            return int(rss) * (1 if os.sys.platform == "darwin" else 1024)
+        except (ImportError, OSError):
+            return None
 
     def _gpu(self):
         """无参数；读取 nvidia-smi 的显存摘要，驱动不可用时返回 unavailable。"""

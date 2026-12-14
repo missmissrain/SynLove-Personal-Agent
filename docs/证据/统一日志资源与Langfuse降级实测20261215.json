@@ -1,0 +1,88 @@
+{
+  "source": "1f96a46",
+  "target": "本机 Windows 日志模块和隔离 Langfuse ingestion HTTP 接收端",
+  "input": "嵌套语音/ASR跨度、ValueError、40条突发记录、模拟接收端超时并返回503。",
+  "before": {
+    "pid": 35244,
+    "cpuSeconds": 0.0,
+    "elapsedSeconds": 0.0,
+    "rssBytes": null,
+    "gpu": {
+      "state": "ok",
+      "devices": [
+        {
+          "index": "0",
+          "usedMiB": 741.0,
+          "totalMiB": 8188.0,
+          "utilization": 1.0
+        }
+      ]
+    }
+  },
+  "after": [
+    {
+      "case": "batch",
+      "count": 6,
+      "http": 200,
+      "resource": {
+        "pid": 27412,
+        "cpuSeconds": 0.0,
+        "elapsedSeconds": 0.0,
+        "rssBytes": 26738688,
+        "gpu": {
+          "state": "ok",
+          "devices": [
+            {
+              "index": "0",
+              "usedMiB": 741.0,
+              "totalMiB": 8188.0,
+              "utilization": 0.0
+            }
+          ]
+        }
+      },
+      "ms": 563
+    },
+    {
+      "case": "timeout-and-backpressure",
+      "queueFull": true,
+      "localCount": 47,
+      "burstMs": 0,
+      "child": {
+        "eventId": "8f318ad09e334681a85207176f4d4ca4",
+        "at": "2026-12-14T20:09:25.505292+00:00",
+        "kind": "node",
+        "phase": "end",
+        "event": "acceptance.asr",
+        "source": "diagnostic-acceptance",
+        "traceId": "3a9663a854fe43a09dd1508eec6d4458",
+        "spanId": "f2435f2764fa41db",
+        "parentSpanId": "673e8299efea4d0f",
+        "name": "acceptance.asr",
+        "durationMs": 297.0,
+        "status": "error",
+        "errorType": "ValueError"
+      }
+    }
+  ],
+  "fixtureCorrection": "首轮断言错误地要求全部事件进入单个批次。按累计实际接收量复测。",
+  "scope": "确认默认关闭、模块开关、环境变量凭据、HTTP 批量接收、队列满时保留本地记录以及 Windows 进程峰值驻留内存。真实 Langfuse 实例接收、轮转和 Facts 查询仍待验。",
+  "logs": [
+    {
+      "path": "runtime/Diagnostics20261215.log",
+      "sha256": "447f7a35e7e83fdaf9062574b6e4626f54109d5f7c90a3e2450f65694aa732c5"
+    },
+    {
+      "path": "runtime/DiagnosticsRetry20261215.log",
+      "sha256": "2de6e14160e8d9fbf7eed988331e08b2fef6329da7ca1ae879d1d135a91ec452"
+    },
+    {
+      "path": "runtime/DiagnosticsRss20261215.log",
+      "sha256": "7c118b7c34669eb4782647ec7278c0e638fe72f1ebffbe35c0ca4b1dbfc8664b"
+    },
+    {
+      "path": "runtime/DiagnosticsAcceptance-1407657d65c74c12b975315089768588/runtime/observations.jsonl",
+      "sha256": "1de0faa32fe030c72eb9d364a253bb6d4805be9313eb86f01650f52036570d43"
+    }
+  ]
+}
