@@ -1,0 +1,17 @@
+{
+  "source": "87385be",
+  "branch": "update-20261130",
+  "exitCode": 0,
+  "scope": "实际 ActivationRuntime 经过 GatewayService HTTP、InitiativeExecutor 和 NotificationRelay。终端画面、模型决策和 QQ 发送器使用隔离夹具。",
+  "verified": "首次被拒后保留预算，新建主动实例未重复投递。测试推进冷却时间并提高当日预算后，新的观察生成独立投递编号，回执为 textQueued。",
+  "remaining": "实际 QQ 账号送达和语音设备播放待验。",
+  "rawLog": [
+    "127.0.0.1 - - [15/Dec/2026 06:58:47] \"GET /health HTTP/1.1\" 200 -",
+    "{\"case\": \"delivery-rejected\", \"target\": \"ActivationRuntime\", \"input\": {\"channel\": \"qq\"}, \"receipt\": {\"errorCode\": \"RuntimeError\", \"message\": \"消息层投递失败：HTTPError\"}, \"ms\": 47, \"cpuMs\": 0, \"rssBytes\": 30097408}",
+    "{\"case\": \"submitted\", \"receipt\": {\"channel\": \"qq\", \"text\": \"隔离验收消息\", \"meta\": {\"deliveryId\": \"4a87a0690c6849138c0d32610105e568\", \"deliveryExpiry\": 1797289217.5522506, \"kind\": \"text\"}}}",
+    "{\"case\": \"budget-after-restart\", \"target\": \"ActivationRuntime\", \"input\": {\"dailyBudget\": 1}, \"receipt\": {\"updatedAt\": 1797289127.6018305, \"status\": {\"enabled\": true, \"state\": \"quietOrCooldown\", \"lastCheckAt\": 1797289127.5751846, \"presence\": {\"observedAt\": 1797289127.5751846, \"state\": \"present\"}}, \"chatsToday\": 1, \"lastChat\": 1797289127.5522506, \"modelCallsThisHour\": 1, \"lastDecision\": null}, \"ms\": 16, \"cpuMs\": 0, \"rssBytes\": 30130176}",
+    "127.0.0.1 - - [15/Dec/2026 06:58:47] \"GET /health HTTP/1.1\" 200 -",
+    "{\"case\": \"channels-recovered\", \"target\": \"ActivationRuntime\", \"input\": {\"fixtureElapsedCooldown\": true}, \"receipt\": {\"updatedAt\": 1797289127.6658897, \"status\": {\"enabled\": true, \"state\": \"textQueued\", \"lastCheckAt\": 1797289127.6018305, \"presence\": {\"observedAt\": 1797289127.5751846, \"state\": \"present\"}, \"activeDevices\": [\"fixture-pc\"], \"chatsToday\": 1, \"modelCallsThisHour\": 1, \"suggestedMode\": \"qq\", \"audioRoute\": {\"mode\": \"qq\", \"reason\": \"文字更适合内容\"}, \"channel\": \"qq\"}, \"chatsToday\": 2, \"lastChat\": 1797289127.6504853, \"modelCallsThisHour\": 2, \"lastDecision\": {\"speak\": true, \"confidence\": 0.95, \"modality\": \"text\", \"topicKey\": \"fixture-frame-2\", \"text\": \"隔离验收消息\", \"emotion\": \"neutral\"}}, \"ms\": 78, \"cpuMs\": 0, \"rssBytes\": 30142464}",
+    "{\"passed\": true, \"deliveryAttempts\": 2, \"successfulReceipt\": \"textQueued\"}"
+  ]
+}
