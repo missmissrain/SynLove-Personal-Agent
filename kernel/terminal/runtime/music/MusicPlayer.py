@@ -104,11 +104,12 @@ class MusicPlayer:
             return self.get_status()
 
     def start_playback(self, data):
-        """data 包含 url、可选 song 和 volume；验证通过后替换自己持有的播放器。"""
+        """data 包含 url 和可选 song、volume、duration；验证通过后替换播放器。"""
         self.validate_url(data.get("url"))
         volume = data.get("volume", self.config.get("volume", 35))
         if type(volume) is not int or not 0 <= volume <= 100:
-            self._diag("raise volume 必须是0至100整数 path=%s kind=%s volume=%s" % (value, data.get("kind"), data.get("volume"))); raise ValueError("volume 必须是0至100整数")
+            raise ValueError("volume 必须是0至100整数")
+        duration = int(data.get("duration") or 0)
         self.stop_playback()
         args = [self.ffplay, "-nodisp", "-autoexit", "-loglevel", "info", "-stats",
                 "-protocol_whitelist", "http,https,tcp,tls,crypto",
@@ -117,7 +118,7 @@ class MusicPlayer:
         song = data.get("song") if isinstance(data.get("song"), dict) else {}
         self.state = {"playing": True, "paused": False, "playbackId": uuid.uuid4().hex,
                       "position": 0.0, "pid": self.proc.pid, "volume": volume,
-                      "duration": duration, "kind": kind,
+                      "duration": duration, "kind": "audio",
                       "song": {name: str(song.get(name, ""))[:160] for name in ("name", "artist")},
                       "startedAt": time.time(), "exitCode": None}
         threading.Thread(target=self.read_progress, args=(self.proc,), daemon=True).start()

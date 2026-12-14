@@ -1,0 +1,138 @@
+{
+  "source": "a926e45",
+  "branch": "update-20261130",
+  "runs": [
+    {
+      "phase": "修复前",
+      "exitCode": 1,
+      "records": [
+        {
+          "input": {
+            "action": "play",
+            "requestId": "acceptance--1",
+            "url": "http://127.0.0.1:1580/audio.wav",
+            "volume": -1,
+            "duration": 8,
+            "song": {
+              "name": "Acceptance WAV"
+            }
+          },
+          "target": "本机原生 ffplay",
+          "receipt": {
+            "error": "NameError",
+            "message": "name 'value' is not defined"
+          },
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27090944,
+          "ffplayRssBytes": null
+        },
+        {
+          "input": {
+            "action": "play",
+            "requestId": "acceptance-0",
+            "url": "http://127.0.0.1:1580/audio.wav",
+            "volume": 0,
+            "duration": 8,
+            "song": {
+              "name": "Acceptance WAV"
+            }
+          },
+          "target": "本机原生 ffplay",
+          "receipt": {
+            "error": "NameError",
+            "message": "name 'duration' is not defined"
+          },
+          "ms": 516,
+          "cpuMs": 16,
+          "rssBytes": 27537408,
+          "ffplayRssBytes": 2600960
+        },
+        {
+          "case": "cleanup",
+          "playing": false
+        }
+      ],
+      "rawLog": [
+        "{\"input\": {\"action\": \"play\", \"requestId\": \"acceptance--1\", \"url\": \"http://127.0.0.1:1580/audio.wav\", \"volume\": -1, \"duration\": 8, \"song\": {\"name\": \"Acceptance WAV\"}}, \"target\": \"本机原生 ffplay\", \"receipt\": {\"error\": \"NameError\", \"message\": \"name 'value' is not defined\"}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 27090944, \"ffplayRssBytes\": null}",
+        "{\"input\": {\"action\": \"play\", \"requestId\": \"acceptance-0\", \"url\": \"http://127.0.0.1:1580/audio.wav\", \"volume\": 0, \"duration\": 8, \"song\": {\"name\": \"Acceptance WAV\"}}, \"target\": \"本机原生 ffplay\", \"receipt\": {\"error\": \"NameError\", \"message\": \"name 'duration' is not defined\"}, \"ms\": 516, \"cpuMs\": 16, \"rssBytes\": 27537408, \"ffplayRssBytes\": 2600960}",
+        "{\"case\": \"cleanup\", \"playing\": false}"
+      ]
+    },
+    {
+      "phase": "修复后",
+      "exitCode": 0,
+      "records": [
+        {
+          "input": {
+            "action": "play",
+            "requestId": "acceptance--1",
+            "url": "http://127.0.0.1:9105/audio.wav",
+            "volume": -1,
+            "duration": 8,
+            "song": {
+              "name": "Acceptance WAV"
+            }
+          },
+          "target": "本机原生 ffplay",
+          "receipt": {
+            "error": "ValueError",
+            "message": "volume 必须是0至100整数"
+          },
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27570176,
+          "ffplayRssBytes": null
+        },
+        {
+          "input": {
+            "action": "play",
+            "requestId": "acceptance-0",
+            "url": "http://127.0.0.1:9105/audio.wav",
+            "volume": 0,
+            "duration": 8,
+            "song": {
+              "name": "Acceptance WAV"
+            }
+          },
+          "target": "本机原生 ffplay",
+          "receipt": {
+            "ok": true,
+            "playing": true,
+            "paused": false,
+            "playbackId": "e7850d88e05b422fb8e152729e3bb087",
+            "position": 0.07,
+            "pid": 45556,
+            "volume": 0,
+            "duration": 8,
+            "kind": "audio",
+            "song": {
+              "name": "Acceptance WAV",
+              "artist": ""
+            },
+            "startedAt": 1797286972.089505,
+            "exitCode": null,
+            "queue": 0
+          },
+          "ms": 313,
+          "cpuMs": 16,
+          "rssBytes": 27947008,
+          "ffplayRssBytes": 17874944
+        },
+        {
+          "case": "cleanup",
+          "playing": false
+        }
+      ],
+      "rawLog": [
+        "{\"input\": {\"action\": \"play\", \"requestId\": \"acceptance--1\", \"url\": \"http://127.0.0.1:9105/audio.wav\", \"volume\": -1, \"duration\": 8, \"song\": {\"name\": \"Acceptance WAV\"}}, \"target\": \"本机原生 ffplay\", \"receipt\": {\"error\": \"ValueError\", \"message\": \"volume 必须是0至100整数\"}, \"ms\": 0, \"cpuMs\": 0, \"rssBytes\": 27570176, \"ffplayRssBytes\": null}",
+        "127.0.0.1 - - [15/Dec/2026 06:22:52] \"GET /audio.wav HTTP/1.1\" 200 -",
+        "{\"input\": {\"action\": \"play\", \"requestId\": \"acceptance-0\", \"url\": \"http://127.0.0.1:9105/audio.wav\", \"volume\": 0, \"duration\": 8, \"song\": {\"name\": \"Acceptance WAV\"}}, \"target\": \"本机原生 ffplay\", \"receipt\": {\"ok\": true, \"playing\": true, \"paused\": false, \"playbackId\": \"e7850d88e05b422fb8e152729e3bb087\", \"position\": 0.07, \"pid\": 45556, \"volume\": 0, \"duration\": 8, \"kind\": \"audio\", \"song\": {\"name\": \"Acceptance WAV\", \"artist\": \"\"}, \"startedAt\": 1797286972.089505, \"exitCode\": null, \"queue\": 0}, \"ms\": 313, \"cpuMs\": 16, \"rssBytes\": 27947008, \"ffplayRssBytes\": 17874944}",
+        "{\"case\": \"cleanup\", \"playing\": false}"
+      ]
+    }
+  ],
+  "scope": "实际本机终端播放器入口与原生 ffplay。播放回环 WAV 时，测试脚本只允许该夹具 URL，并将 SDL 输出设为 dummy。",
+  "verified": "拒绝无效音量、返回播放 ID 及音频时钟、重复同一指令保持原播放 ID、停止进程。",
+  "remaining": "酷狗真实曲目解析、文件上传、跨设备播放及物理输出仍待验收。"
+}
