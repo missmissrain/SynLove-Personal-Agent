@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 168,
-    "partial": 40,
+    "uncovered": 166,
+    "partial": 42,
     "failed": 4,
     "passed": 8,
     "skipped": 1
@@ -20,7 +20,8 @@
     "notebook": "记事簿兼容修复与回归20261215.json",
     "localHarness": "隔离宿主与记忆MCP验收20261215.json",
     "androidPublish": "安卓VPS文件发布实测20261215.json",
-    "breezeTimeout": "Breeze真实权重合成与超时复测20261215.json"
+    "breezeTimeout": "Breeze真实权重合成与超时复测20261215.json",
+    "terminalDependency": "整栈终端依赖修复与Facts停机复测20261215.json"
   },
   "rows": [
     {
@@ -149,9 +150,11 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "`kernel/process`：启动、停止、锁、进程树回收、端口释放、重复启动和异常退出恢复。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "整栈终端依赖修复与Facts停机复测20261215.json"
+      ],
+      "note": " 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。"
     },
     {
       "id": "B-04",
@@ -269,9 +272,10 @@
       "item": "无设备、无模型、Facts 停机、Plugins 停机时显式失败，不静默换路由。",
       "status": "partial",
       "evidence": [
-        "Harness会话启动鉴权与模型缺失实测20261215.json"
+        "Harness会话启动鉴权与模型缺失实测20261215.json",
+        "整栈终端依赖修复与Facts停机复测20261215.json"
       ],
-      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。"
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。"
     },
     {
       "id": "D-01",
@@ -527,9 +531,11 @@
       "section": "F. Facts 服务",
       "subsection": "",
       "item": "观测查询、调用树、趋势、评分、日志尾部、坏行/截断/远端缺口处理。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "整栈终端依赖修复与Facts停机复测20261215.json"
+      ],
+      "note": " 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。"
     },
     {
       "id": "F-05",
@@ -595,9 +601,10 @@
       "item": "VPS Hub/Node：TLS、认证、心跳、任务去重、媒体透传、端口回收和 Hub 重启。",
       "status": "partial",
       "evidence": [
-        "PC终端独立包签名心跳与重复派单实测20261215.json"
+        "PC终端独立包签名心跳与重复派单实测20261215.json",
+        "整栈终端依赖修复与Facts停机复测20261215.json"
       ],
-      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。"
+      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。"
     },
     {
       "id": "G-06",

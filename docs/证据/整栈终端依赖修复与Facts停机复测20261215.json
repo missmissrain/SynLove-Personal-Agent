@@ -1,0 +1,105 @@
+{
+  "source": "1d3ff9e",
+  "change": "requirements.txt 增加 websocket-client==1.8.0",
+  "target": "服务器独立验收目录的 Core、Plugins、Channels、Models、Terminal、Facts、Proactive、控制台及回环中继",
+  "scope": "基于保留的隔离服务器源码，使用修订后的依赖清单安装到独立目录。模型 provider 保持未配置的夹具，未联测 Android 或公网 VPS。",
+  "initialError": {
+    "type": "ModuleNotFoundError",
+    "module": "websocket",
+    "stage": "TerminalRuntime 启动"
+  },
+  "tasks": [
+    {
+      "input": "隔离设备 probe，依次执行 Facts 正常、停机、重启",
+      "result": {
+        "probeExecuted": true,
+        "factsDownNewCommand": 503,
+        "factsDownPriorIdRecovered": true,
+        "factsRestartProbeExecuted": true
+      },
+      "errorCode": "facts_unavailable"
+    }
+  ],
+  "result": {
+    "ok": true,
+    "scope": "isolated_process_smoke",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      }
+    },
+    "coreReadiness": {
+      "harness": true,
+      "conversation": true
+    },
+    "coreConversation": "real_cli_plugin_healthz",
+    "terminalFactsDependency": {
+      "probeExecuted": true,
+      "factsDownNewCommand": 503,
+      "factsDownPriorIdRecovered": true,
+      "factsRestartProbeExecuted": true
+    },
+    "samples": 4,
+    "observedSeconds": 37.69,
+    "terminalRelayConnected": true,
+    "stopped": {
+      "facts": true,
+      "console": true,
+      "proactive": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "run": "7e1480563ecd4a1dbd7daa02bdc37802",
+  "resourceScope": "四次健康采样覆盖 37.69 秒，确认所有受管进程停止和端口释放，未采样 CPU 与内存。",
+  "logs": [
+    {
+      "path": "runtime/TerminalDependencyStack20261215.log",
+      "sha256": "4b11b3cfb193a0e279dd40e62292f8db271577278b6a5921c20495899a458d39"
+    },
+    {
+      "path": "runtime/TerminalDependencyInstall20261215.log",
+      "sha256": "86f71b9d9492eec25945d6fd6b77dfbbe346ee2db58891d573117a3c3a21eec1"
+    },
+    {
+      "path": "runtime/HarnessStackDetails20261215.log",
+      "sha256": "7feb8568a241073f6b28bf637669a8438360b4a94179bb5a2610d584986dcdb1"
+    }
+  ]
+}
