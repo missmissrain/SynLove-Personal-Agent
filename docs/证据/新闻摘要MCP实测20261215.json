@@ -1,0 +1,124 @@
+{
+  "source": "0571baf30e452706eb2ed994c8982b2e02bbdba9",
+  "checklist": "N5",
+  "log": "runtime/NewsDigestMcp0571baf.log",
+  "logSha256": "4a637a377f71337e6e7bc03c4a749c8a29c9170b4947ca3017b0dfe25fc1e0a9",
+  "scope": "real plugin worker and HTTP, isolated RSS/model/notification endpoints",
+  "receipts": [
+    {
+      "case": "preview",
+      "input": {
+        "dry_run": true,
+        "limit": 1
+      },
+      "target": "isolated Plugins MCP",
+      "upstreamCalls": [
+        "/feed",
+        "/v1/chat/completions"
+      ],
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[2026-12-15 01:28:19] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 01:28:19] 源「fixture」共 1 条，其中新出现 1 条\r\n[筛选] 完成：20 字，用时 0.2s\r\n[2026-12-15 01:28:19] 生成消息（20 字）：Transit test summary\r\n[2026-12-15 01:28:19] --dry-run：不发送\r\n"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "elapsedMs": 794,
+      "clientCpuMs": 94
+    },
+    {
+      "case": "delivery-error",
+      "input": {
+        "dry_run": false,
+        "limit": 1
+      },
+      "target": "isolated Plugins MCP",
+      "upstreamCalls": [
+        "/feed",
+        "/v1/chat/completions",
+        "/v1/notifications"
+      ],
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "新闻摘要失败：[2026-12-15 01:28:19] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 01:28:19] 源「fixture」共 1 条，其中新出现 1 条\r\n[筛选] 完成：20 字，用时 0.3s\r\n[2026-12-15 01:28:20] 生成消息（20 字）：Transit test summary\r\n[2026-12-15 01:28:20] 运行失败：RuntimeError: 服务返回HTTP 503\r\n"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "elapsedMs": 623,
+      "clientCpuMs": 62
+    },
+    {
+      "case": "delivery-retry",
+      "input": {
+        "dry_run": false,
+        "limit": 1
+      },
+      "target": "isolated Plugins MCP",
+      "upstreamCalls": [
+        "/feed",
+        "/v1/chat/completions",
+        "/v1/notifications"
+      ],
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[2026-12-15 01:28:20] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 01:28:20] 源「fixture」共 1 条，其中新出现 1 条\r\n[筛选] 完成：20 字，用时 0.2s\r\n[2026-12-15 01:28:20] 生成消息（20 字）：Transit test summary\r\n[2026-12-15 01:28:20] 推送结果：{'ok': True, 'state': 'queued', 'id': '318201338274e19f36cb3b152a6bc3f690f35d711bafb3b81efbcd961cf9005a', 'detail': '结果已持久入队，等待通道接收'}\r\n[2026-12-15 01:28:20] 总用时 0.3s，累计 (1, 1, 1)\r\n"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "elapsedMs": 606,
+      "clientCpuMs": 78
+    },
+    {
+      "case": "dedup",
+      "input": {
+        "dry_run": false,
+        "limit": 1
+      },
+      "target": "isolated Plugins MCP",
+      "upstreamCalls": [
+        "/feed"
+      ],
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "[2026-12-15 01:28:21] 源「fixture」开始采集（limit=1）\r\n[2026-12-15 01:28:21] 源「fixture」共 1 条，其中新出现 0 条\r\n[2026-12-15 01:28:21] 没有新内容，跳过推送\r\n"
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "elapsedMs": 357,
+      "clientCpuMs": 62
+    }
+  ],
+  "remaining": [
+    "real model and platform delivery",
+    "isolated service restart",
+    "worker and GPU resources"
+  ]
+}
