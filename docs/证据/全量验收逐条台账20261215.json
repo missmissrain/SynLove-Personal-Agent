@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 182,
+    "uncovered": 178,
     "failed": 4,
-    "partial": 26,
+    "partial": 30,
     "passed": 8,
     "skipped": 1
   },
@@ -452,7 +452,7 @@
       "section": "E. Channels 服务",
       "subsection": "",
       "item": "语音任务完整 trace：录音→ASR→Core→工具→回复文本→TTS→目标终端。",
-      "status": "uncovered",
+      "status": "partial",
       "evidence": [
         "语音网关鉴权与真实转写实测20261215.json"
       ],
@@ -539,9 +539,11 @@
       "section": "G. Terminal & Relay",
       "subsection": "",
       "item": "设备注册、签名心跳、能力表、租约接管、重连和长期在线。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "PC终端独立包签名心跳与重复派单实测20261215.json"
+      ],
+      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。"
     },
     {
       "id": "G-02",
@@ -549,9 +551,11 @@
       "section": "G. Terminal & Relay",
       "subsection": "",
       "item": "Shell、控件树、截图、GUI 识别、鼠标键盘/触控、音频采集/播放和权限白名单。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "PC终端独立包签名心跳与重复派单实测20261215.json"
+      ],
+      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。"
     },
     {
       "id": "G-03",
@@ -579,9 +583,11 @@
       "section": "G. Terminal & Relay",
       "subsection": "",
       "item": "VPS Hub/Node：TLS、认证、心跳、任务去重、媒体透传、端口回收和 Hub 重启。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "PC终端独立包签名心跳与重复派单实测20261215.json"
+      ],
+      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。"
     },
     {
       "id": "G-06",

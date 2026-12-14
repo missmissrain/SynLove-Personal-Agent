@@ -1,0 +1,41 @@
+{
+  "source": "8e82bf6",
+  "deviceSource": "eaa3d21",
+  "target": "本机隔离 Windows PC 终端客户端与签名中继夹具",
+  "input": {
+    "command": "echo standalone-pass >> <验收目录>/ExecutionCount.txt",
+    "submission": "同一签名命令重复派送"
+  },
+  "result": {
+    "ok": true,
+    "zipFiles": 85,
+    "zipSha256": "86f8cd874c5c319ccd8a45ea4597b2a89d07ecaf3760d99f555c3d977eac34c6",
+    "isolatedPython": true,
+    "mainAdjacent": false,
+    "moduleProvenance": "package_only",
+    "scope": "standalone_release_cli_signed_loopback_no_real_devices",
+    "signedHeartbeats": 4,
+    "executionCount": 1,
+    "resultAcknowledged": true,
+    "clientConnected": true,
+    "stopped": true,
+    "portReleased": true
+  },
+  "errorCode": null,
+  "runMs": 11582,
+  "resourceScope": "独立 Python 进程和回环端口，CPU 与内存本轮未采样",
+  "logs": [
+    {
+      "path": "runtime/TerminalStandalone20261215.log",
+      "sha256": "b8a5dd1688d70fc4d09f61b93602f25990542fe99394337a7f68bec6d7d98aad"
+    },
+    {
+      "path": "runtime/StandaloneAcceptance/TerminalStandalone-1797275933118662100/独立发布验收.json",
+      "sha256": "c1407dd3b22168d41422a8e4d916962a442a04f7dd2f55ae5aadba8832869f10"
+    },
+    {
+      "path": "runtime/StandaloneAcceptance/TerminalStandalone-1797275933118662100/客户端日志.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
