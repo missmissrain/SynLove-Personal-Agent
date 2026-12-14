@@ -185,9 +185,10 @@
       "item": "`kernel/diagnostics`：LogManager、TraceSpan、ResourceProbe、异常钩子、模块开关、日志轮转和脱敏。",
       "status": "partial",
       "evidence": [
-        "统一日志资源与Langfuse降级实测20261215.json"
+        "统一日志资源与Langfuse降级实测20261215.json",
+        "Facts观测写入去重与控制台追踪评分实测20261215.json"
       ],
-      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。"
+      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。 Facts 经鉴权接收探针跨度与资源事件，控制台读回父子跨度与资源。"
     },
     {
       "id": "B-07",
@@ -207,9 +208,10 @@
       "item": "Langfuse：默认关闭、环境变量密钥、批量发送、超时、队列满、远端失败降级、本地/Facts 仍可查询。",
       "status": "partial",
       "evidence": [
-        "统一日志资源与Langfuse降级实测20261215.json"
+        "统一日志资源与Langfuse降级实测20261215.json",
+        "Facts观测写入去重与控制台追踪评分实测20261215.json"
       ],
-      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。"
+      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。 使用实际 Facts 和控制台接口查询本地产生的观测。"
     },
     {
       "id": "C-01",
@@ -791,9 +793,10 @@
       "item": "Console 仅 HTTP 调服务；服务目录、健康、日志、观测、调用树、评分和错误状态。",
       "status": "partial",
       "evidence": [
-        "控制台与真实Core目录启动实测20261215.json"
+        "控制台与真实Core目录启动实测20261215.json",
+        "Facts观测写入去重与控制台追踪评分实测20261215.json"
       ],
-      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。"
+      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。 控制台实际查询调用树、资源探针，并提交和读回模型跨度评分。"
     },
     {
       "id": "J-02",

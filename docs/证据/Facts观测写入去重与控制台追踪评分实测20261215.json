@@ -1,0 +1,409 @@
+{
+  "source": "191ccee",
+  "target": "本机隔离 Core、Facts、Node 控制台进程",
+  "scope": "LogManager 生成隔离任务的两个跨度与资源事件，经真实 Facts HTTP 写入，在控制台读取父子关系、资源和模型跨度评分。跨度来自验收任务。",
+  "initialFailure": "服务器旧隔离快照缺 kernel.diagnostics，切换为从当前 update 导出本机隔离快照。",
+  "requests": [
+    {
+      "case": "startup",
+      "service": "core",
+      "pid": 42576,
+      "ms": 531
+    },
+    {
+      "case": "startup",
+      "service": "facts",
+      "pid": 43092,
+      "ms": 1016
+    },
+    {
+      "case": "startup",
+      "service": "console",
+      "pid": 2180,
+      "ms": 531
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "e89dc5f11aba431b8c779cc2632afda5",
+          "at": "2026-12-14T20:12:08.762177+00:00",
+          "kind": "turn",
+          "phase": "start",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+          "spanId": "7f0cd282d6a44cf3",
+          "parentSpanId": null,
+          "name": "acceptance.turn"
+        }
+      },
+      "http": 403,
+      "receipt": {
+        "error": "观测写入鉴权失败"
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "e89dc5f11aba431b8c779cc2632afda5",
+          "at": "2026-12-14T20:12:08.762177+00:00",
+          "kind": "turn",
+          "phase": "start",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+          "spanId": "7f0cd282d6a44cf3",
+          "parentSpanId": null,
+          "name": "acceptance.turn"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "e89dc5f11aba431b8c779cc2632afda5",
+        "inserted": true
+      },
+      "ms": 31,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "c7d55852bb1a446bb65944eb8f87cf9d",
+          "at": "2026-12-14T20:12:08.763195+00:00",
+          "kind": "model",
+          "phase": "start",
+          "event": "acceptance.model",
+          "source": "acceptance",
+          "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+          "spanId": "efa7b2bb34264b7c",
+          "parentSpanId": "7f0cd282d6a44cf3",
+          "name": "acceptance.model"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "c7d55852bb1a446bb65944eb8f87cf9d",
+        "inserted": true
+      },
+      "ms": 32,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "588933012791436fa59a66912d6d31a6",
+          "at": "2026-12-14T20:12:08.906725+00:00",
+          "kind": "node",
+          "phase": "event",
+          "event": "acceptance.model.resources",
+          "source": "acceptance",
+          "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+          "spanId": "efa7b2bb34264b7c",
+          "parentSpanId": "7f0cd282d6a44cf3",
+          "resource": "{\"pid\":46356,\"cpuSeconds\":0.0,\"elapsedSeconds\":0.0,\"rssBytes\":25415680,\"gpu\":{\"state\":\"ok\",\"devices\":[{\"index\":\"0\",\"usedMiB\":741.0,\"totalMiB\":8188.0,\"utilization\":0.0}]}}"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "588933012791436fa59a66912d6d31a6",
+        "inserted": true
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "2c0785c064eb426fbd8bc81ae05323ed",
+          "at": "2026-12-14T20:12:08.907727+00:00",
+          "kind": "model",
+          "phase": "end",
+          "event": "acceptance.model",
+          "source": "acceptance",
+          "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+          "spanId": "efa7b2bb34264b7c",
+          "parentSpanId": "7f0cd282d6a44cf3",
+          "name": "acceptance.model",
+          "durationMs": 141.0,
+          "status": "ok"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "2c0785c064eb426fbd8bc81ae05323ed",
+        "inserted": true
+      },
+      "ms": 15,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "7c488c6561ee477391240b8fc06b440c",
+          "at": "2026-12-14T20:12:08.907727+00:00",
+          "kind": "turn",
+          "phase": "end",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+          "spanId": "7f0cd282d6a44cf3",
+          "parentSpanId": null,
+          "name": "acceptance.turn",
+          "durationMs": 141.0,
+          "status": "ok"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "7c488c6561ee477391240b8fc06b440c",
+        "inserted": true
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/v1/facts/observations/events",
+      "input": {
+        "record": {
+          "eventId": "e89dc5f11aba431b8c779cc2632afda5",
+          "at": "2026-12-14T20:12:08.762177+00:00",
+          "kind": "turn",
+          "phase": "start",
+          "event": "acceptance.turn",
+          "source": "acceptance",
+          "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+          "spanId": "7f0cd282d6a44cf3",
+          "parentSpanId": null,
+          "name": "acceptance.turn"
+        }
+      },
+      "http": 200,
+      "receipt": {
+        "eventId": "e89dc5f11aba431b8c779cc2632afda5",
+        "inserted": false
+      },
+      "ms": 47,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "GET",
+      "path": "/api/observations/detail?traceId=c5b0796bd2ef470c98db4dfa70dcf369",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+        "spans": [
+          {
+            "spanId": "7f0cd282d6a44cf3",
+            "status": "ok",
+            "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+            "kind": "turn",
+            "phase": "end",
+            "at": "2026-12-14T20:12:08.907727+00:00",
+            "name": "acceptance.turn",
+            "event": "acceptance.turn",
+            "eventId": "7c488c6561ee477391240b8fc06b440c",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T20:12:08.762177+00:00",
+            "durationMs": 141,
+            "endedAt": "2026-12-14T20:12:08.907727+00:00",
+            "partial": false
+          },
+          {
+            "spanId": "efa7b2bb34264b7c",
+            "status": "ok",
+            "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+            "kind": "model",
+            "phase": "end",
+            "at": "2026-12-14T20:12:08.907727+00:00",
+            "parentSpanId": "7f0cd282d6a44cf3",
+            "name": "acceptance.model",
+            "event": "acceptance.model",
+            "eventId": "2c0785c064eb426fbd8bc81ae05323ed",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T20:12:08.763195+00:00",
+            "durationMs": 141,
+            "endedAt": "2026-12-14T20:12:08.907727+00:00",
+            "partial": false
+          }
+        ],
+        "truncatedSpans": false,
+        "events": [
+          {
+            "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+            "kind": "node",
+            "phase": "event",
+            "at": "2026-12-14T20:12:08.906725+00:00",
+            "spanId": "efa7b2bb34264b7c",
+            "parentSpanId": "7f0cd282d6a44cf3",
+            "event": "acceptance.model.resources",
+            "eventId": "588933012791436fa59a66912d6d31a6",
+            "source": "acceptance",
+            "resource": {
+              "pid": 46356,
+              "rssBytes": 25415680,
+              "cpuSeconds": 0,
+              "elapsedSeconds": 0,
+              "gpu": {
+                "state": "ok",
+                "deviceCount": 1
+              }
+            }
+          }
+        ],
+        "health": {
+          "malformed": 0,
+          "truncated": false,
+          "droppedEvents": 0,
+          "historical": 0,
+          "remote": {
+            "state": "disabled",
+            "note": "远端观测未启用"
+          }
+        }
+      },
+      "ms": 78,
+      "driverCpuMs": 0
+    },
+    {
+      "method": "POST",
+      "path": "/api/observations/score",
+      "input": {
+        "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+        "spanId": "efa7b2bb34264b7c",
+        "score": 4,
+        "note": "验收评分"
+      },
+      "http": 200,
+      "receipt": {
+        "ok": true
+      },
+      "ms": 31,
+      "driverCpuMs": 16
+    },
+    {
+      "method": "GET",
+      "path": "/api/observations/detail?traceId=c5b0796bd2ef470c98db4dfa70dcf369",
+      "input": null,
+      "http": 200,
+      "receipt": {
+        "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+        "spans": [
+          {
+            "spanId": "7f0cd282d6a44cf3",
+            "status": "ok",
+            "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+            "kind": "turn",
+            "phase": "end",
+            "at": "2026-12-14T20:12:08.907727+00:00",
+            "name": "acceptance.turn",
+            "event": "acceptance.turn",
+            "eventId": "7c488c6561ee477391240b8fc06b440c",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T20:12:08.762177+00:00",
+            "durationMs": 141,
+            "endedAt": "2026-12-14T20:12:08.907727+00:00",
+            "partial": false
+          },
+          {
+            "spanId": "efa7b2bb34264b7c",
+            "status": "ok",
+            "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+            "kind": "model",
+            "phase": "end",
+            "at": "2026-12-14T20:12:08.907727+00:00",
+            "parentSpanId": "7f0cd282d6a44cf3",
+            "name": "acceptance.model",
+            "event": "acceptance.model",
+            "eventId": "2c0785c064eb426fbd8bc81ae05323ed",
+            "source": "acceptance",
+            "startedAt": "2026-12-14T20:12:08.763195+00:00",
+            "durationMs": 141,
+            "endedAt": "2026-12-14T20:12:08.907727+00:00",
+            "partial": false,
+            "score": {
+              "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+              "spanId": "efa7b2bb34264b7c",
+              "score": 4,
+              "note": "验收评分",
+              "updatedAt": "2026-12-14T20:12:09.219Z"
+            }
+          }
+        ],
+        "truncatedSpans": false,
+        "events": [
+          {
+            "traceId": "c5b0796bd2ef470c98db4dfa70dcf369",
+            "kind": "node",
+            "phase": "event",
+            "at": "2026-12-14T20:12:08.906725+00:00",
+            "spanId": "efa7b2bb34264b7c",
+            "parentSpanId": "7f0cd282d6a44cf3",
+            "event": "acceptance.model.resources",
+            "eventId": "588933012791436fa59a66912d6d31a6",
+            "source": "acceptance",
+            "resource": {
+              "pid": 46356,
+              "rssBytes": 25415680,
+              "cpuSeconds": 0,
+              "elapsedSeconds": 0,
+              "gpu": {
+                "state": "ok",
+                "deviceCount": 1
+              }
+            }
+          }
+        ],
+        "health": {
+          "malformed": 0,
+          "truncated": false,
+          "droppedEvents": 0,
+          "historical": 0,
+          "remote": {
+            "state": "disabled",
+            "note": "远端观测未启用"
+          }
+        }
+      },
+      "ms": 16,
+      "driverCpuMs": 0
+    }
+  ],
+  "logs": [
+    {
+      "path": "runtime/ObservationConsole20261215.log",
+      "sha256": "6b43a84ead83d7ea70db8cdad84a2e0de5cacd7c340eb698d9f9989c5be07916"
+    },
+    {
+      "path": "runtime/ObservationStack20261215.log",
+      "sha256": "3f52c57086a51f67f63fee62a27fc55d183df9f3a1677433b5082afb0ee363a7"
+    },
+    {
+      "path": "runtime/ObservationConsole-799bede42cad416facc3fb2a9d4ee535/runtime/logs/all.log",
+      "sha256": "06efd9464df0f7eba8447ac910797e999103c9d56b36313c2b6e11799bb5a952"
+    },
+    {
+      "path": "runtime/ObservationConsole-799bede42cad416facc3fb2a9d4ee535/runtime/logs/facts.log",
+      "sha256": "06efd9464df0f7eba8447ac910797e999103c9d56b36313c2b6e11799bb5a952"
+    },
+    {
+      "path": "runtime/ObservationConsole-799bede42cad416facc3fb2a9d4ee535/diagnostics/observations.jsonl",
+      "sha256": "f43a72baad43b548377b882ea682264f22f5f28291f64b3955d14a67ef5ec09c"
+    }
+  ]
+}
