@@ -38,6 +38,21 @@ class PluginServiceRuntimeTests(unittest.TestCase):
                     PluginService(root, port=0)
             self.assertFalse((root / "runtime").exists())
 
+    def test_default_credential_name_does_not_require_authentication(self):
+        """无参数；未显式登记鉴权的回环服务保留原有启动行为。"""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "services.json"
+            path.write_text(json.dumps({"version": 1, "services": {"plugins": {
+                "management": "external"}}}), encoding="utf-8")
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(path),
+                                         "SYNLOVE_PLUGINS_API_KEY": ""}):
+                service = PluginService(root, port=0)
+                try:
+                    self.assertEqual(service.token, "")
+                finally:
+                    service.schedule.close()
+
     def test_real_http_health_mcp_and_shutdown(self):
         """无参数；真实插件服务同一实例提供健康、工具目录与受控停止。"""
         root = Path(__file__).resolve().parents[1]

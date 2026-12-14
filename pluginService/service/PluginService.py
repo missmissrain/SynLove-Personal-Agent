@@ -26,15 +26,18 @@ class PluginService:
         if host is not None and host not in ("127.0.0.1", "localhost"):
             raise ValueError("插件 MCP 当前仅开放本机；远程接入须先配置统一鉴权")
         registry = None
+        declared = {}
         try:
             registry = ServiceCatalog(root=root)
             cfg = registry.get_service("plugins")
+            declared = registry.data["services"].get("plugins", {})
         except FileNotFoundError:
             if port is None:
                 raise
             cfg = {}
         self.token = ServiceCredential.resolve_key(cfg)
-        if (cfg.get("apiKeyEnv") or cfg.get("apiKeyRef")) and not self.token:
+        # 服务目录为所有服务提供默认环境变量名，只有显式登记才要求必须提供凭据。
+        if (declared.get("apiKeyEnv") or declared.get("apiKeyRef")) and not self.token:
             raise ValueError("插件服务已配置鉴权，但缺少访问凭据")
         self.files = ArtifactStore(Path(root) / "runtime" / "pluginService" / "files")
         if registry is not None:

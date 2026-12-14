@@ -1,0 +1,72 @@
+{
+  "baseline": "ebec93dfd62c625f783b37d6aea2439fab64b4b4",
+  "pluginServiceSha256": "1f3aabac686a630688aaa40a5b52a444713856462a209294a6bb928594d46fd2",
+  "scope": "real video digest HTTP and archive with isolated model responses",
+  "log": "runtime/VideoDigestMcpCompatibility20261215.log",
+  "logSha256": "05ab170b9eec9a45874ad9eaa5afde948efc9a3bc5edb41a0630dde60ab857ff",
+  "initialFailure": "runtime/VideoDigestMcpEbec93d.log",
+  "receipts": [
+    {
+      "input": {
+        "name": "video_digest",
+        "arguments": {
+          "pathOrUrl": "artifact:dd4edc34e8d64ff8afba3d5bae8bded3.mp4",
+          "frames": 2,
+          "language": "en"
+        }
+      },
+      "mediaBytes": 54111,
+      "upload": {
+        "ok": true,
+        "id": "dd4edc34e8d64ff8afba3d5bae8bded3.mp4"
+      },
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "synthetic summary"
+            },
+            {
+              "type": "text",
+              "text": "报表文件ID：00e8a57c2b364441bc4721f97f4f83fe.zip"
+            }
+          ],
+          "artifacts": [
+            {
+              "id": "00e8a57c2b364441bc4721f97f4f83fe.zip",
+              "name": "report.zip"
+            }
+          ]
+        }
+      },
+      "modelCalls": [
+        {
+          "path": "/v1/audio/transcriptions",
+          "bytes": 66063
+        },
+        {
+          "path": "/v1/chat/completions",
+          "bytes": 42069
+        },
+        {
+          "path": "/v1/chat/completions",
+          "bytes": 493
+        }
+      ],
+      "elapsedMs": 2285,
+      "cpuMs": 1312
+    },
+    {
+      "passed": true,
+      "files": [
+        "report.md",
+        "images/1.jpg"
+      ],
+      "zipBytes": 26185,
+      "sha256": "c1dde1f7f2bb4edc19d352f35a049ce03761a491f15fa2d2d7d0857e66eb811e"
+    }
+  ]
+}
