@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 5,
-    "uncovered": 184,
+    "uncovered": 182,
     "failed": 4,
-    "partial": 24,
+    "partial": 26,
     "passed": 8,
     "skipped": 1
   },
@@ -420,9 +420,11 @@
       "section": "E. Channels 服务",
       "subsection": "",
       "item": "Voice：KWS、ASR 流式/回退、音频暂停/恢复、主人格确认文本、TTS 分段/流式、情绪提示词。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "端侧KWS真实模型漏检修复复测20261215.json"
+      ],
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。"
     },
     {
       "id": "E-04",
@@ -615,9 +617,10 @@
       "item": "LLM Responses/流式、ASR/流式 ASR、KWS、TTS/流式 TTS、取消和分段。",
       "status": "partial",
       "evidence": [
-        "ModelHub双路由与SSE代理实测20261215.json"
+        "ModelHub双路由与SSE代理实测20261215.json",
+        "端侧KWS真实模型漏检修复复测20261215.json"
       ],
-      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。"
+      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。 PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。"
     },
     {
       "id": "H-03",
@@ -1660,9 +1663,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O2. 监听与语音路由",
       "item": "KWS 常驻低功耗监测，命中后同时启动 ASR 和录音",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "端侧KWS真实模型漏检修复复测20261215.json"
+      ],
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。"
     },
     {
       "id": "O2-03",

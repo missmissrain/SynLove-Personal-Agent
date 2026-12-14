@@ -1,0 +1,281 @@
+{
+  "sourceBefore": "b7dfd15",
+  "scope": "正式 PC KeywordSpotter，两个本地 sherpa ONNX 模型，CPU 推理。音频为 Windows 合成普通话和静音；直接分帧，没有麦克风输入。",
+  "diagnosticLog": "runtime/KwsDecodeDiagnostic20261215.log",
+  "regressionLog": "runtime/KwsTerminalRegression20261215.log",
+  "result": "修复前两个模型均未报告合成唤醒词。逐步解码确认命中出现在窗口处理过程中。修复后同一输入均命中，普通话对照和静音未触发。",
+  "runs": [
+    {
+      "fixed": false,
+      "log": "runtime/KwsRealAcceptance20261215.log",
+      "sha256": "bb0bea5f800ff5ab722ca625a24849b2df54f7678102f5e1b6dd5425b9c03951",
+      "rows": [
+        {
+          "phase": "init",
+          "backend": "sherpa",
+          "model": "sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01",
+          "ms": 999.01
+        },
+        {
+          "case": "wake",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "欣爱",
+            "audioSha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 92800,
+            "expectedHit": true
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": false,
+          "ms": 655.08,
+          "cpuMs": 343.75,
+          "rssBytes": 92905472
+        },
+        {
+          "case": "other",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "今天的天气很好",
+            "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 128320,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 422.83,
+          "cpuMs": 421.88,
+          "rssBytes": 92905472
+        },
+        {
+          "case": "quiet",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "静音",
+            "audioSha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+            "pcmBytes": 112000,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 1.07,
+          "cpuMs": 0.0,
+          "rssBytes": 92905472
+        }
+      ]
+    },
+    {
+      "fixed": true,
+      "log": "runtime/KwsRealAcceptance20261215-Fixed.log",
+      "sha256": "3790f702d3becb0dd241bdd027e79ab0276dba26376eda7712714a121a025d97",
+      "rows": [
+        {
+          "phase": "init",
+          "backend": "sherpa",
+          "model": "sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01",
+          "ms": 865.39
+        },
+        {
+          "case": "wake",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "欣爱",
+            "audioSha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 92800,
+            "expectedHit": true
+          },
+          "receipt": {
+            "hits": [
+              {
+                "hit": true,
+                "score": 1.0,
+                "backend": "sherpa",
+                "atAudioMs": 2120,
+                "keyword": "欣爱"
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 189.96,
+          "cpuMs": 187.5,
+          "rssBytes": 92872704
+        },
+        {
+          "case": "other",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "今天的天气很好",
+            "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 128320,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 505.99,
+          "cpuMs": 515.62,
+          "rssBytes": 93265920
+        },
+        {
+          "case": "quiet",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "静音",
+            "audioSha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+            "pcmBytes": 112000,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 1.18,
+          "cpuMs": 0.0,
+          "rssBytes": 93265920
+        }
+      ]
+    },
+    {
+      "fixed": false,
+      "log": "runtime/KwsRealAcceptanceBilingual20261215.log",
+      "sha256": "b52f0c67d8451b2a02c7fc54243c8557c8ef99ad5b8c9edad45fdbc441d0be32",
+      "rows": [
+        {
+          "phase": "init",
+          "backend": "sherpa",
+          "model": "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20",
+          "ms": 799.71
+        },
+        {
+          "case": "wake",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "欣爱",
+            "audioSha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 92800,
+            "expectedHit": true
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": false,
+          "ms": 347.08,
+          "cpuMs": 328.12,
+          "rssBytes": 92291072
+        },
+        {
+          "case": "other",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "今天的天气很好",
+            "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 128320,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 376.99,
+          "cpuMs": 375.0,
+          "rssBytes": 92291072
+        },
+        {
+          "case": "quiet",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "静音",
+            "audioSha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+            "pcmBytes": 112000,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 1.08,
+          "cpuMs": 0.0,
+          "rssBytes": 92291072
+        }
+      ]
+    },
+    {
+      "fixed": true,
+      "log": "runtime/KwsRealAcceptanceBilingual20261215-Fixed.log",
+      "sha256": "c72a7a63734c151cfc13c1e947ef39a0303049f480e33ec18287fb61753c7523",
+      "rows": [
+        {
+          "phase": "init",
+          "backend": "sherpa",
+          "model": "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20",
+          "ms": 839.74
+        },
+        {
+          "case": "wake",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "欣爱",
+            "audioSha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+            "pcmBytes": 92800,
+            "expectedHit": true
+          },
+          "receipt": {
+            "hits": [
+              {
+                "hit": true,
+                "score": 1.0,
+                "backend": "sherpa",
+                "atAudioMs": 2120,
+                "keyword": "欣爱"
+              }
+            ]
+          },
+          "passed": true,
+          "ms": 197.86,
+          "cpuMs": 140.62,
+          "rssBytes": 92512256
+        },
+        {
+          "case": "other",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "今天的天气很好",
+            "audioSha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+            "pcmBytes": 128320,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 482.08,
+          "cpuMs": 484.38,
+          "rssBytes": 92512256
+        },
+        {
+          "case": "quiet",
+          "target": "端侧 KeywordSpotter",
+          "input": {
+            "phrase": "静音",
+            "audioSha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+            "pcmBytes": 112000,
+            "expectedHit": false
+          },
+          "receipt": {
+            "hits": []
+          },
+          "passed": true,
+          "ms": 1.07,
+          "cpuMs": 0.0,
+          "rssBytes": 92512256
+        }
+      ]
+    }
+  ]
+}

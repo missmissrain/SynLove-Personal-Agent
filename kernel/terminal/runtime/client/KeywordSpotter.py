@@ -121,7 +121,12 @@ class KeywordSpotter:
                                        part.astype(np.float32) / 32768.0)
                 while self.spotter.is_ready(stream):
                     self.spotter.decode_stream(stream)
-            result = self.spotter.get_result(stream)
+                    # 命中只在当前解码步可见，继续解码可能清空该结果。
+                    result = self.spotter.get_result(stream)
+                    if result:
+                        break
+                if result:
+                    break
         finally:
             try:
                 stream.release()
