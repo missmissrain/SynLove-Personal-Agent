@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 43,
-    "uncovered": 52,
-    "partial": 118,
+    "uncovered": 51,
+    "partial": 119,
     "failed": 6,
     "skipped": 1
   },
@@ -1090,9 +1090,11 @@
       "section": "M. 最终门槛",
       "subsection": "",
       "item": "update 全量 Python、Node、TypeScript、Models、PC、Android 回归通过。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "当前更新分支六套综合回归20261215.json"
+      ],
+      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。"
     },
     {
       "id": "M-02",

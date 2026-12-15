@@ -1,0 +1,28 @@
+✖ <隔离目录>\personal-agent\tests\BusinessRelayTests.mjs (578.5824ms)
+✖ src：微信QQ复用Core唯一宿主且微信旧出口退役 (81.3107ms)
+✖ src：任务根目录服从Core且关闭后同作用域可重新装配 (33.5379ms)
+✖ 十五分钟前的入站凭据仍用于后台通知，平台成功才标sent (595.5648ms)
+✖ 通知拒收不阻塞正常回复；新凭据自动补发，旧凭据不反复重试 (259.0577ms)
+✖ 带凭据的ret=-2先退避，不立即断言会话关闭 (292.7696ms)
+✖ 正式任务通知不会被过期清理或待发条数上限删除 (342.4565ms)
+ℹ tests 145
+ℹ suites 0
+ℹ pass 138
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6102.3686
+✖ failing tests:
+✖ <隔离目录>\personal-agent\tests\BusinessRelayTests.mjs (578.5824ms)
+✖ src：微信QQ复用Core唯一宿主且微信旧出口退役 (81.3107ms)
+  SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript parameter property is not supported in strip-only mode
+    code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'
+✖ src：任务根目录服从Core且关闭后同作用域可重新装配 (33.5379ms)
+  SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript parameter property is not supported in strip-only mode
+    code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'
+✖ 十五分钟前的入站凭据仍用于后台通知，平台成功才标sent (595.5648ms)
+✖ 通知拒收不阻塞正常回复；新凭据自动补发，旧凭据不反复重试 (259.0577ms)
+✖ 带凭据的ret=-2先退避，不立即断言会话关闭 (292.7696ms)
+✖ 正式任务通知不会被过期清理或待发条数上限删除 (342.4565ms)
+ACCEPTANCE_EXIT=1

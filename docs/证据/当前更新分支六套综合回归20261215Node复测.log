@@ -1,0 +1,20 @@
+✖ <隔离目录>\personal-agent\tests\BusinessRelayTests.mjs (215.117ms)
+✖ <隔离目录>\personal-agent\tests\RemoteControlMcpTest.mjs (1326.4068ms)
+✖ 探活只提交一次并查询同一指令结果 (7.1494ms)
+✖ 预登记仅转发登记字段，不能声明在线或注入公钥 (41.5488ms)
+✖ 网关拒绝或跳转不标成功，不跳往其他路径 (33.168ms)
+ℹ tests 148
+ℹ suites 0
+ℹ pass 143
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4301.4096
+✖ failing tests:
+✖ <隔离目录>\personal-agent\tests\BusinessRelayTests.mjs (215.117ms)
+✖ <隔离目录>\personal-agent\tests\RemoteControlMcpTest.mjs (1326.4068ms)
+✖ 探活只提交一次并查询同一指令结果 (7.1494ms)
+✖ 预登记仅转发登记字段，不能声明在线或注入公钥 (41.5488ms)
+✖ 网关拒绝或跳转不标成功，不跳往其他路径 (33.168ms)
+ACCEPTANCE_EXIT=1

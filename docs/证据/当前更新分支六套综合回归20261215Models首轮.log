@@ -1,0 +1,9 @@
+ModuleNotFoundError: No module named 'kernel'
+ERROR: CloudGatewayTests (unittest.loader._FailedTest)
+ModuleNotFoundError: No module named 'kernel'
+FAIL: test_install_cli_switches_explicit_runtime (DeviceDatabaseMigrationTests.DeviceDatabaseMigrationTests)
+FAIL: test_interrupted_cutover_blocks_start_and_recovers_backup (DeviceDatabaseMigrationTests.DeviceDatabaseMigrationTests)
+FAIL: test_real_cross_process_exclusion_and_crash_release (GpuResidencyTests.GpuResidencyTests)
+Ran 65 tests in 20.167s
+FAILED (failures=3, errors=1)
+ACCEPTANCE_EXIT=1

@@ -1,0 +1,249 @@
+{
+  "revisions": {
+    "personal-agent": "965b116",
+    "backend-service": "f71bfad",
+    "terminal-pc": "a823bae",
+    "android": "beaff77"
+  },
+  "target": "当前 update-20261130 独立 Git 快照，PC 快照叠加本次已推送的测试修订。",
+  "results": {
+    "Python": {
+      "tests": 810,
+      "skipped": 1
+    },
+    "Node": {
+      "tests": 207,
+      "skipped": 0
+    },
+    "TypeScript": {
+      "exitCode": 0
+    },
+    "Models": {
+      "tests": 65,
+      "skipped": 0
+    },
+    "PC": {
+      "tests": 128,
+      "skipped": 1,
+      "reason": "文件流集成用例只在明确配置的本机测试 VPS 运行。"
+    },
+    "Android": {
+      "Debug": {
+        "counts": {
+          "tests": 50,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "reports": [
+          {
+            "file": "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml",
+            "sha256": "d8b1308c5a63233ef37249e0aeb6d3de278ed788a1f221985543a932ec959db6"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.AudioSinkTest.xml",
+            "sha256": "00e7aaef7eab8b5743f7a6e09ad34278acf0e8f217263d5af038ebe9d7c3f469"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.BootReceiverTest.xml",
+            "sha256": "9e7449445661c5e2bfdcfc021cb5ad45d9813fa01aa39d1ac0bae1e6efc4d7ec"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ConnectionStateTest.xml",
+            "sha256": "ce4691e1043af7ab1ae614ce4ccaa65be7965c3434e7a2e997343b7dbba42436"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml",
+            "sha256": "c3912bc5bdf158e3f840e2e6787487b1f52686c4cd04eb2aa3380d9da608ecff"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml",
+            "sha256": "0fafa20b9b5a5c0a30be7b64a57291a826a1eaafa72e7e4a69f781149df960a1"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml",
+            "sha256": "583c298212d818daee012bf63e3e8ec6d9afbed976d2c24bf3d98840819b4d2e"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml",
+            "sha256": "c7f32e0aac6a6b4e1122f323412849c6030a80619908566a2a9a79643e906e17"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml",
+            "sha256": "5635cd46648e665fd9ba0daee8a21d67bdd7ddc42f101c040ce3a7017b9bb244"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.MediaSliceTest.xml",
+            "sha256": "29485c5d6989e94220ee851f9a97b5d601577a52880306a5d861a81bcff8faac"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml",
+            "sha256": "bf24f884f1b65026a3cc3483cf4684689f436bf0e580ac06dedf3ed33111ad4f"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ProcessManagerTest.xml",
+            "sha256": "5ceeb65a0b5231cf96d486db262c9f6137bc258209314c86d0f4c4e0cbae7f3a"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.TerminalForegroundLifecycleTest.xml",
+            "sha256": "ff84497a5c69778fa7b69b83b0b1b0eb1ca4df3c34d11a00df63db695aff67bc"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.UpdateStateTest.xml",
+            "sha256": "cee503cad360a7c4a6c53ea7508f651dd89bc1604e728d9f893d00ccc2ebfa71"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml",
+            "sha256": "62e56748e3f5940b9f87f160e0cacc6ef0251a58176e7a7633068005defb5e38"
+          }
+        ]
+      },
+      "Release": {
+        "counts": {
+          "tests": 50,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "reports": [
+          {
+            "file": "TEST-com.synlove.androidterminal.AndroidFileTransferTest.xml",
+            "sha256": "fa16f75b20cd63d57d16889874c6f080e8a9f2d9e8aa375209aff665441ab381"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.AudioSinkTest.xml",
+            "sha256": "1b8af491108da7edd823713a6c95e1726f44141a1b8330600a42d6d672c7d189"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.BootReceiverTest.xml",
+            "sha256": "17d19335264b318eccbae09729ecfd866ead346bccd5c1dacbe98a35294cb998"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ConnectionStateTest.xml",
+            "sha256": "cd9044e215cbc5c99344de5ffd9166521b66f1409986518b2156d84903229047"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.DesktopConnectionControllerTest.xml",
+            "sha256": "e88fddc3a06ef9c9810fb0a901e1fbaede894c82b6bc76f3d9678e48eb2266da"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.HttpBodyStreamTest.xml",
+            "sha256": "29c4f946189c1ddf094e80c6cb23fdc12472ad7649d7f02bb759386df5dcf82a"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.LocalTerminalApiTest.xml",
+            "sha256": "ea3e556861946e7ad77a5c9be7275824b35859cb6e2df070f454f493a5bc6d2c"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ManualListeningLifecycleTest.xml",
+            "sha256": "cc6806fc9046e1c79efa9f204b13e21cf447b31267354ef78c9d6641264ae872"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ManualListeningStateTest.xml",
+            "sha256": "b8437e79692331988754a92757ffc69d151aa332e81d92172473e5b007def896"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.MediaSliceTest.xml",
+            "sha256": "edbce2cfe92916b1791962ebfe67179cc647bce7fbd29e1afd775d26522f300d"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.PhonePermissionsTest.xml",
+            "sha256": "60fba420dbf2ba79719f825dce3d633876dd7cf11c17113359755e20bd126365"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.ProcessManagerTest.xml",
+            "sha256": "e2fa52c88f0f7d7d65a6f5acac8c5fdd1bbfa1ce1a88a86128070e3b981df5b6"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.TerminalForegroundLifecycleTest.xml",
+            "sha256": "40355c09bf1dc2ddf322f218a0edecb30c823957ab1a64854fd66ddb8ce4abb0"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.UpdateStateTest.xml",
+            "sha256": "04e7900f2be6b5677d72e5865bbdc95ed74c65d2d36951d522d8e66ff4f4c540"
+          },
+          {
+            "file": "TEST-com.synlove.androidterminal.WeatherServiceClientTest.xml",
+            "sha256": "389c3d57a7dc07df3452cfef761c262fd708b238c8cb84d12f70abd0112e3a9b"
+          }
+        ]
+      }
+    }
+  },
+  "commands": {
+    "Python/Models/PC": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p '*Test*.py'",
+    "Node": "node --experimental-transform-types --test --test-concurrency=1 <测试文件>",
+    "TypeScript": "node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "Android": "gradlew.bat --offline --no-daemon testDebugUnitTest testReleaseUnitTest"
+  },
+  "retries": "Node 复测加入明确的 Python 解释器、TypeScript 运行开关及重新构建的中继产物。Models 复测加入主仓共享 kernel 路径及子进程 UTF-8。Android 复测使用英文 Gradle 缓存。PC 修正过期与锁屏用例共享同一已清理暂存文件的问题。",
+  "scope": "软件回归结果。真机、真实平台和模型业务覆盖仍按逐条台账判断。仓内提供核验摘要，完整原始运行日志留在本机 runtime。",
+  "logs": {
+    "Python": {
+      "record": "当前更新分支六套综合回归20261215Python.log",
+      "exitCode": 0,
+      "sourceSha256": "536acc2e21edfdd1ad0d1219609cde8a742904d50b85ecff39da507be23a5f33",
+      "excerptSha256": "0fc2765a34c1601f2a04a387277ab433dd2d8d0a4a1df106b79886119d761a60"
+    },
+    "Node首轮": {
+      "record": "当前更新分支六套综合回归20261215Node首轮.log",
+      "exitCode": 1,
+      "sourceSha256": "17896cc11e3af724cf6f1aa0eb482419f1f20fa92dfcc9ac82af8ac66f5547c4",
+      "excerptSha256": "276504060d1eb190aa0d71ceaa5649a68c13ed8bd43ff1e50c6d94f73a491daf"
+    },
+    "Node复测": {
+      "record": "当前更新分支六套综合回归20261215Node复测.log",
+      "exitCode": 1,
+      "sourceSha256": "c8b2c318499eb4d40f47e004a37a9ac255b9e37e4238360d48dece6cbb88d325",
+      "excerptSha256": "736f15e157d7a7dba0bea04f5483eb49cdf1099b5bd6ae27ab82f529e96f1d02"
+    },
+    "Node": {
+      "record": "当前更新分支六套综合回归20261215Node.log",
+      "exitCode": 0,
+      "sourceSha256": "5b11def5889487946034c3722f6008323930d4a6caf73d03636c371c5b3b8f57",
+      "excerptSha256": "227a01e3d2f2829c02552d22ce81d93f521347874545278178c28901c4e6cc35"
+    },
+    "TypeScript": {
+      "record": "当前更新分支六套综合回归20261215TypeScript.log",
+      "exitCode": 0,
+      "sourceSha256": "c42779c9b64768810e4b0d40927cd38c8009759b1f98dc3010246231bf888e72",
+      "excerptSha256": "cc360c9ac8bddca361ce96096bb7b17abff8001d14145ec265dabe13621ddcf7"
+    },
+    "Models首轮": {
+      "record": "当前更新分支六套综合回归20261215Models首轮.log",
+      "exitCode": 1,
+      "sourceSha256": "fcab9d3efb25ffe66befdfa6b7eadaa17044b1820d6ea1576105b7b4413a3b30",
+      "excerptSha256": "ec3554833ecdd03f29dddd883a55abfdb6c254d0b90bb7ec26eb2019448b649c"
+    },
+    "Models": {
+      "record": "当前更新分支六套综合回归20261215Models.log",
+      "exitCode": 0,
+      "sourceSha256": "6948933fc41f5358c2c884aeab194bb33c2aad55e40866e00558813889410031",
+      "excerptSha256": "3c44bf27d41605b590c3e649b473d01ec66db8212a88088ca6a3e599e210ddff"
+    },
+    "PC首轮": {
+      "record": "当前更新分支六套综合回归20261215PC首轮.log",
+      "exitCode": 1,
+      "sourceSha256": "1c5b24dc0854c8b74ffa2433de3bc255ba2caffceed77ec0ae24e07f9bdef0a6",
+      "excerptSha256": "b19e3a9452eb232205247f6481399167caa89ddaa6f15ad7c30ab6213fae53ab"
+    },
+    "PC": {
+      "record": "当前更新分支六套综合回归20261215PC.log",
+      "exitCode": 0,
+      "sourceSha256": "d1509360e21c647af44a78ddb14dd1f995fc647c95212eddbf57db58b9ae7ebc",
+      "excerptSha256": "b1b328a4d37460920791f163e218323e22f2248467a18a04c11998e66b3f6059"
+    },
+    "Android首轮": {
+      "record": "当前更新分支六套综合回归20261215Android首轮.log",
+      "exitCode": 1,
+      "sourceSha256": "5aac01666de90beda5e8a2c69904bbcd11b2314993b8278654ec781617edf16a",
+      "excerptSha256": "82a1bdd717775f900165b0fae03c7f06a6f4084ebc150426016788f8c782ca4c"
+    },
+    "Android": {
+      "record": "当前更新分支六套综合回归20261215Android.log",
+      "exitCode": 0,
+      "sourceSha256": "c0030c4d8ce107a6521d0aa261ccf33668696af1674af649fb608c0eb68dd67b",
+      "excerptSha256": "1aebb068464708ed435f73db52bc43acf632e271e159a8fa80e3729f61542b15"
+    }
+  }
+}
