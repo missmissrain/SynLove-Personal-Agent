@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 56,
-    "uncovered": 42,
-    "partial": 118,
+    "passed": 58,
+    "uncovered": 38,
+    "partial": 120,
     "skipped": 1,
     "failed": 3
   },
@@ -838,9 +838,11 @@
       "section": "I. Proactive 服务",
       "subsection": "",
       "item": "置信度衰减、用户明确指令覆盖、超时恢复、无法判断时询问。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json"
+      ],
+      "note": "路线偏好衰减、明确设置、Facts 断开与恢复、无法判断时的协议入队与去重均已实际运行。"
     },
     {
       "id": "I-03",
@@ -1980,9 +1982,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O1. 在场与设备推断",
       "item": "用户明确指定设备后立即生效；1 小时后权重衰减；继续定期推理而非永久租约",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json"
+      ],
+      "note": "默认一小时保持权重，90 分钟降至约 0.5，衰减完成后改选。相同证据在在场决定过期时重新触发推理，紧邻一拍不重复。设备和模型回包为受控输入。"
     },
     {
       "id": "O1-05",
@@ -2002,9 +2006,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O1. 在场与设备推断",
       "item": "设备断线、蓝牙断开、摄像头无权限、位置失败和 Facts 停机",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json"
+      ],
+      "note": "已证实设备失联时不投送，模拟蓝牙输出改变时改选。实际 Facts HTTP 停机返回 503，同数据根恢复后回用事实。摄像头及定位失败待验。"
     },
     {
       "id": "O2-01",
@@ -2338,9 +2344,11 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "“接下来用电脑语音聊”：用户指令→路由偏好→置信度衰减→重新推断",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json"
+      ],
+      "note": "明确设置电脑为语音目标后的实际 API 状态、自动衰减和重新选路已实测，自然语言经 Core 调用待验。"
     },
     {
       "id": "P-03",

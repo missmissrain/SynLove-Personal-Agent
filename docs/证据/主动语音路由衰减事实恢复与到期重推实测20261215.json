@@ -1,0 +1,801 @@
+{
+  "branch": "update-20261130",
+  "source": "1826ed5",
+  "scope": "实际 Proactive 与 Facts HTTP 及其状态仓储。设备观测与 Channels 入队使用隔离夹具，在场推理用 ModelHub 回环协议提供受控答复。偏好表的时间边界通过验收时钟和隔离状态时间戳推进。",
+  "verified": "授权默认保持 3600 秒，90 分钟时约 0.5，衰减结束后随设备观测自动改选。设备离线时请求澄清，Channels 协议失败回退、冷却、待答去重及明确答复均验证。Facts 停机返回 503，同数据根另起服务后恢复。相同设备证据在旧在场决定过期后再发起推理一轮，下一拍不重复。",
+  "limits": "澄清仅到协议夹具，终端蓝牙证据来自夹具。隔离宿主未提供主动研究配置，启动时独立研究循环记录配置缺失。",
+  "regression": {
+    "Proactive": 35,
+    "Presence": 15
+  },
+  "runs": [
+    {
+      "log": "AudioRouteTransitionFixed20261215.log",
+      "sha256": "ed4795ad926d8e69065571fb86c32c46f51ae25409d376a85762df0a2ca67387",
+      "receipts": [
+        {
+          "case": "automatic-bluetooth-a",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "a",
+                "confidence": 0.95,
+                "reason": "headphoneOutput",
+                "revision": 0,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 33570816
+        },
+        {
+          "case": "explicit-default-hour",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "set",
+            "target": "b"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797339565.7961752,
+                "revision": 1,
+                "origin": "explicitUserPreference"
+              },
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 1,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 16,
+          "cpuMs": 16,
+          "rssBytes": 33587200
+        },
+        {
+          "case": "held-59m",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 1,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797336025.810176,
+                "revision": 1,
+                "expired": null
+              }
+            }
+          },
+          "ms": 15,
+          "cpuMs": 0,
+          "rssBytes": 33636352
+        },
+        {
+          "case": "decay-90m",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 0.499997,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797334165.824174,
+                "revision": 1,
+                "expired": null
+              }
+            }
+          },
+          "ms": 32,
+          "cpuMs": 31,
+          "rssBytes": 33587200
+        },
+        {
+          "case": "auto-after-120m",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "a",
+                "confidence": 0.95,
+                "reason": "headphoneOutput",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": 1797332364.857088,
+                "revision": 1,
+                "expired": true
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 33587200
+        },
+        {
+          "case": "new-bluetooth-output",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 0.95,
+                "reason": "headphoneOutput",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": 1797332364.857088,
+                "revision": 1,
+                "expired": true
+              }
+            }
+          },
+          "ms": 16,
+          "cpuMs": 47,
+          "rssBytes": 33640448
+        },
+        {
+          "case": "device-disconnected",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 0,
+                "reason": "noConfidentOutput",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": 1797332364.857088,
+                "revision": 1,
+                "expired": true
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 33603584
+        },
+        {
+          "case": "facts-output",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "a",
+                "confidence": 0.98,
+                "reason": "presenceTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": 1797332364.857088,
+                "revision": 1,
+                "expired": true
+              }
+            }
+          },
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 33701888
+        },
+        {
+          "case": "facts-unreachable",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 503,
+          "receipt": {
+            "ok": false,
+            "errorType": "RuntimeError"
+          },
+          "target": "Proactive and stopped Facts",
+          "ms": 2047,
+          "rssBytes": 33656832
+        },
+        {
+          "case": "facts-recovered",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "a",
+                "confidence": 0.98,
+                "reason": "presenceTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": 1797332364.857088,
+                "revision": 1,
+                "expired": true
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 0,
+          "rssBytes": 33701888
+        }
+      ]
+    },
+    {
+      "log": "AudioRouteClarificationCurrent20261215.log",
+      "sha256": "516509fb809737ce4b2fea8bfc2d6c9d6887ad40f1f719c9a4c78bb050123372",
+      "receipts": [
+        {
+          "case": "notification-protocol",
+          "target": "隔离 Channels HTTP",
+          "input": {
+            "text": "这次语音发到哪台设备？你可以告诉我“把语音发到天选”或“发到大黄蜂”，我会暂时记住，并继续推测你的位置；也可以说“先用文字”。",
+            "key": "audioRouteQuestion:5ddc4590e78647ad8a96786f2e2f1b82"
+          },
+          "http": 503,
+          "receipt": {
+            "ok": false,
+            "error": "fixture offline"
+          }
+        },
+        {
+          "case": "failed",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative",
+            "askIfUncertain": true
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 0,
+                "reason": "noConfidentOutput",
+                "revision": 0,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              },
+              "clarification": {
+                "asked": false,
+                "channel": "qq",
+                "state": "failed",
+                "errorType": "RuntimeError"
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 33972224
+        },
+        {
+          "case": "failure-cooldown",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative",
+            "askIfUncertain": true
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 0,
+                "reason": "noConfidentOutput",
+                "revision": 0,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 0,
+          "rssBytes": 33923072
+        },
+        {
+          "case": "notification-protocol",
+          "target": "隔离 Channels HTTP",
+          "input": {
+            "text": "这次语音发到哪台设备？你可以告诉我“把语音发到天选”或“发到大黄蜂”，我会暂时记住，并继续推测你的位置；也可以说“先用文字”。",
+            "key": "audioRouteQuestion:472c47ef6d5c4004b40a13fa636345fd"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "channels",
+            "protocol": 1,
+            "value": {
+              "ok": true,
+              "state": "queued",
+              "id": "5c015a7c3903e9fe33f0c7601e14e3dd3c917d44ee43ca26204b180defe3f934"
+            }
+          }
+        },
+        {
+          "case": "retry",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative",
+            "askIfUncertain": true
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 0,
+                "reason": "noConfidentOutput",
+                "revision": 0,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              },
+              "clarification": {
+                "asked": true,
+                "channel": "qq",
+                "state": "queued"
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 33976320
+        },
+        {
+          "case": "pending-dedup",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative",
+            "askIfUncertain": true
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 0,
+                "reason": "noConfidentOutput",
+                "revision": 0,
+                "needsTarget": true
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 33976320
+        },
+        {
+          "case": "explicit-answer",
+          "target": "隔离 Proactive HTTP /v1/audio/route",
+          "input": {
+            "action": "set",
+            "target": "b"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797339578.36544,
+                "revision": 1,
+                "origin": "explicitUserPreference"
+              },
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 1,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 33927168
+        }
+      ]
+    },
+    {
+      "log": "PresenceRenewalStable20261215.log",
+      "sha256": "9de31786994021ec5f5c7fa4a976081badf72db21ec8e648d2103d3d1b322824",
+      "receipts": [
+        {
+          "target": "ModelHub loopback fixture",
+          "path": "/v1/config/infer",
+          "input": {
+            "now": {
+              "localTime": "20:00",
+              "weekday": 1,
+              "scheduleBand": "unknown"
+            },
+            "profileSchedule": [],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenDevices": [
+              "fixturePc"
+            ],
+            "currentListenTarget": "fixturePc",
+            "devices": [
+              {
+                "id": "fixturePc",
+                "online": true,
+                "platform": "",
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true
+              }
+            ],
+            "otherDevices": [],
+            "drift": {
+              "score": 1.0,
+              "reasons": [
+                {
+                  "code": "noBaseline",
+                  "weight": 1.0,
+                  "detail": "首次推理，无历史基线"
+                }
+              ]
+            },
+            "lastDecision": {
+              "target": null,
+              "confidence": null,
+              "reason": null,
+              "activity": null
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "target": null,
+            "confidence": 0.96,
+            "activity": "awayFromComputers",
+            "reasonCode": "away",
+            "reasoning": "受控观测判定离开电脑"
+          }
+        },
+        {
+          "target": "PresenceRuntime and Facts HTTP",
+          "input": {
+            "action": "refresh"
+          },
+          "receipt": {
+            "ok": true,
+            "changed": true,
+            "current": {
+              "state": "uncertain",
+              "updatedAt": 1797336031.2950468,
+              "target": null,
+              "confidence": 0.96,
+              "reason": "agent:awayFromComputers"
+            },
+            "latestInference": {
+              "state": "uncertain",
+              "target": null,
+              "confidence": 0.96,
+              "reason": "agent:awayFromComputers",
+              "source": "agent",
+              "activity": "awayFromComputers"
+            },
+            "presence": {
+              "updatedAt": 1797336031.291479,
+              "state": "away",
+              "activity": "awayFromComputers",
+              "target": null,
+              "confidence": 0.96,
+              "reason": "agent:awayFromComputers",
+              "listenTarget": null,
+              "ttsTarget": null,
+              "speak": false,
+              "channel": "qq",
+              "shouldPush": true,
+              "expiresAt": 1797336209.2403314,
+              "source": "listeningRouter"
+            }
+          },
+          "commands": [
+            [
+              "fixturePc",
+              "listening_start"
+            ],
+            [
+              "fixturePc",
+              "listening_stop"
+            ]
+          ],
+          "ms": 2117,
+          "cpuMs": 16,
+          "rssBytes": 29888512
+        },
+        {
+          "case": "read-away",
+          "target": "isolated Facts HTTP",
+          "pid": 5492,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "updatedAt": 1797336031.291479,
+              "state": "away",
+              "activity": "awayFromComputers",
+              "target": null,
+              "confidence": 0.96,
+              "reason": "agent:awayFromComputers",
+              "listenTarget": null,
+              "ttsTarget": null,
+              "speak": false,
+              "channel": "qq",
+              "shouldPush": true,
+              "expiresAt": 1797336209.2403314,
+              "source": "listeningRouter"
+            }
+          },
+          "passed": true,
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 30179328
+        },
+        {
+          "target": "ModelHub loopback fixture",
+          "path": "/v1/config/infer",
+          "input": {
+            "now": {
+              "localTime": "20:02",
+              "weekday": 1,
+              "scheduleBand": "unknown"
+            },
+            "profileSchedule": [],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenDevices": [
+              "fixturePc"
+            ],
+            "currentListenTarget": null,
+            "devices": [
+              {
+                "id": "fixturePc",
+                "online": true,
+                "platform": "",
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true
+              }
+            ],
+            "otherDevices": [],
+            "drift": {
+              "score": 1.0,
+              "reasons": [
+                {
+                  "code": "decisionExpired",
+                  "weight": 1.0,
+                  "detail": "上一份 agent 决策已过期或不存在"
+                }
+              ]
+            },
+            "lastDecision": {
+              "target": null,
+              "confidence": 0.96,
+              "reason": "agent:away",
+              "activity": "awayFromComputers"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "target": null,
+            "confidence": 0.96,
+            "activity": "awayFromComputers",
+            "reasonCode": "away",
+            "reasoning": "受控观测判定离开电脑"
+          }
+        },
+        {
+          "case": "decision-renewed",
+          "clock": [
+            1797336025.0181777,
+            1797336146.0181777,
+            1797336147.0181777
+          ],
+          "calls": 2,
+          "retrigger": {
+            "score": 1.0,
+            "reasons": [
+              {
+                "code": "decisionExpired",
+                "weight": 1.0,
+                "detail": "上一份 agent 决策已过期或不存在"
+              }
+            ]
+          },
+          "passed": true
+        },
+        {
+          "case": "process-exit",
+          "pid": 5492,
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
