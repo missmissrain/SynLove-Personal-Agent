@@ -9,6 +9,7 @@ import shutil
 from pathlib import Path
 from kernel.process.ProcessManager import ProcessManager
 from kernel.registry.ServiceCatalog import ServiceCatalog
+from pluginService.plugins.coding.CodexRunOutput import CodexRunOutput
 from pluginService.plugins.coding.CodingSessionCatalog import CodingSessionCatalog
 from pluginService.plugins.coding.OpenCodeCommand import OpenCodeCommand
 
@@ -108,11 +109,15 @@ class CodexExecutor:
         result = self._run(command, cwd, min(3600, max(30, int(args.get("timeoutSec") or 1700))))
         text = (result.stdout + result.stderr).decode("utf-8", errors="replace")[-20000:]
         text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", text)
+        _, _, error = CodexRunOutput.parse(result.stdout.decode("utf-8", errors="replace")) \
+            if engine == "codex" else (None, None, None)
         if result.returncode:
             text = f"编码失败，退出码{result.returncode}；" + text
+        elif error:
+            text = error + "\n" + text
+        ok = result.returncode == 0 and error is None
         return {"content": [{"type": "text", "text": text}],
-                "structuredContent": {"ok": result.returncode == 0, "text": text},
-                "isError": result.returncode != 0}
+                "structuredContent": {"ok": ok, "text": text}, "isError": not ok}
 
     def build_command(self, engine, args):
         """engine/args 为编码引擎及 run/resume 参数；返回唯一 CLI 命令与已登记工作区。"""

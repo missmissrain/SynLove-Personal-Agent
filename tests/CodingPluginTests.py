@@ -131,6 +131,20 @@ class CodingPluginTests(unittest.TestCase):
                 self.executor.execute("opencode", {"action": action})
                 self.assertEqual(self.manager.run.call_args.args[0], ["opencode.exe"] + suffix)
 
+    def test_codex_zero_exit_with_failed_tools_reports_error(self):
+        """无参数。同步入口保留原生零退出码时的回合业务失败。"""
+        rows = [
+            {"type": "item.completed", "item": {"type": "command_execution", "status": "failed"}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": "无法读取源码"}},
+            {"type": "turn.completed"},
+        ]
+        self.manager.run.return_value.stdout = "\n".join(map(json.dumps, rows)).encode("utf-8")
+        args = {"action": "run", "workspace": "test", "prompt": "读取文件"}
+        value = self.executor.execute("codex", args)
+        self.assertTrue(value["isError"])
+        self.assertFalse(value["structuredContent"]["ok"])
+        self.assertIn("工具调用均未成功", value["structuredContent"]["text"])
+
     def test_native_failure_and_timeout_are_visible(self):
         """无参数；非零退出码和超时均保留失败，MCP 不伪装为成功。"""
         self.manager.run.return_value.returncode = 7

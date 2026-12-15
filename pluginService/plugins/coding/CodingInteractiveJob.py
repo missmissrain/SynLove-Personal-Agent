@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
+from pluginService.plugins.coding.CodexRunOutput import CodexRunOutput
 
 
 class CodingInteractiveJob:
@@ -157,33 +158,7 @@ class CodingInteractiveJob:
         raw = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", raw)
         if engine != "codex":
             return "\n".join(raw.splitlines()[-15:])[-8000:].strip(), None, None
-        thread, answer = None, ""
-        outcome_error = None
-        completed_tools = set()
-        for line in raw.splitlines():
-            try:
-                event = json.loads(line)
-            except ValueError:
-                continue
-            if not isinstance(event, dict):
-                continue
-            if event.get("type") == "turn.failed":
-                outcome_error = "Codex 回合执行失败"
-            if event.get("type") == "thread.started":
-                thread = event.get("thread_id") or thread
-            if event.get("type") == "item.completed":
-                item = event.get("item") or {}
-                if not isinstance(item, dict):
-                    continue
-                if item.get("type") in ("command_execution", "file_change", "mcp_tool_call"):
-                    status = item.get("status")
-                    if status in ("completed", "failed"):
-                        completed_tools.add(status)
-                if item.get("type") == "agent_message" and isinstance(item.get("text"), str):
-                    answer = item["text"]
-        if completed_tools == {"failed"} and outcome_error is None:
-            outcome_error = "Codex 的命令、文件修改或 MCP 工具调用均未成功"
-        return (answer or raw[-8000:])[-8000:].strip(), thread, outcome_error
+        return CodexRunOutput.parse(raw)
 
     def _read(self, ident):
         """ident 为已校验任务编号；读取持久回执，缺失时显式报错。"""

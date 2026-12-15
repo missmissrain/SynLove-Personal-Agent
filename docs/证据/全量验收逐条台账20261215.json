@@ -35,7 +35,8 @@
     "initiativeStaleUpload": "主动语音上传前路由校验实测20261215.json",
     "androidExpiredVoiceStage": "安卓过期语音清理与播放错误回执20261215.json",
     "pcExpiredVoiceStage": "PC过期语音暂存清理实测20261215.json",
-    "logModuleSwitch": "模块日志开关与服务日志轮转实测20261215.json"
+    "logModuleSwitch": "模块日志开关与服务日志轮转实测20261215.json",
+    "codexSyncOutcome": "Codex同步MCP错误回执修复复测20261215.json"
   },
   "rows": [
     {
@@ -2437,9 +2438,10 @@
       "item": "coding：提交一个只读代码分析任务，取得报告和任务状态。",
       "status": "failed",
       "evidence": [
-        "Codex只读源码任务失败复现20261215.json"
+        "Codex只读源码任务失败复现20261215.json",
+        "Codex同步MCP错误回执修复复测20261215.json"
       ],
-      "note": "真实 MCP 已接单。Windows 应用运行时供应服务不可用，原生 CLI 无法读取隔离源码。插件透传失败，未取得报告。"
+      "note": "真实 MCP 已接单。Windows 应用运行时供应服务不可用，原生 CLI 无法读取隔离源码。插件透传失败，未取得报告。 桌面版 CLI 0.177.4 复现同一运行时问题。同步 MCP 原先误报成功，修复后同一任务返回业务失败。"
     },
     {
       "id": "Q2-05",

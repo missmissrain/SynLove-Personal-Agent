@@ -1,0 +1,30 @@
+{
+  "sourceBefore": "fa4e00e",
+  "sourceAfter": "本提交",
+  "target": "隔离 Plugins HTTP MCP server_codex.run，桌面原生 CLI 0.177.4",
+  "command": "D:/py39/python.exe -X utf8 runtime/CodingSyncAcceptance.py <隔离源码根> <原生Codex路径> <原生Codex路径>",
+  "expected": "运行时读取工具均失败时 MCP 返回业务失败",
+  "environmentError": "Windows app runtime provisioning service is unavailable",
+  "result": "相同只读任务在修复前误报成功，修复后返回 ok=false。运行时供应服务故障仍待处理。",
+  "auxiliaryTests": "Coding*Tests.py 21 项通过",
+  "logs": [
+    {
+      "file": "Codex同步MCP错误回执修复复测20261215Before.log",
+      "sourceSha256": "2546ef219c9c36d1c5de6e04ca8ec18ff6853ba102dbbb77c4d28ffed7cb08c1",
+      "archivedSha256": "a0fdf698670d2622c7bfbdccf4411b42b6f9123df9f2e654d9bff37d9c45338a",
+      "http": 200,
+      "ok": true,
+      "ms": 23375,
+      "driverCpuMs": 0
+    },
+    {
+      "file": "Codex同步MCP错误回执修复复测20261215After.log",
+      "sourceSha256": "31898a5cfadd8475604c6fc99cce4cc90f20eaa5cd826dc385b06b2c4411620a",
+      "archivedSha256": "76921fff5c500efba29f9fe2e0b056e9117af32135b681af34f93170e2c0b877",
+      "http": 200,
+      "ok": false,
+      "ms": 22079,
+      "driverCpuMs": 0
+    }
+  ]
+}
