@@ -1,0 +1,41 @@
+{
+  "source": "a2c21d3",
+  "target": "本机隔离 Plugins 的 server_codex MCP 与原生 CLI",
+  "command": "D:/py39/python.exe -X utf8 runtime/CodingReadOnlyAcceptance.py <隔离工作区> <Codex原生CLI路径> <Codex原生CLI路径>",
+  "exitCode": 1,
+  "fixture": "queue.py 定义 drain，遇到 None 返回空列表。任务要求实际读取文件且只读。工作区文件内容校验通过。",
+  "result": "Windows app runtime provisioning service 不可用，Shell 与 Node 都未能读取源码。任务回执正确标为 failed。",
+  "resourceScope": "每次 MCP 请求记录驱动 CPU 和耗时，原生 CLI 记录模型用量。",
+  "terminalReceipt": {
+    "case": "mcp",
+    "engine": "codex",
+    "input": {
+      "action": "interactive_status",
+      "jobId": "a5e545abf85142f2a5534178f46505d6"
+    },
+    "http": 200,
+    "receipt": {
+      "result": {
+        "state": "failed",
+        "jobId": "a5e545abf85142f2a5534178f46505d6",
+        "ok": false,
+        "exitCode": 0,
+        "error": "Codex 的命令、文件修改或 MCP 工具调用均未成功"
+      }
+    },
+    "ms": 78,
+    "driverCpuMs": 16
+  },
+  "rawLogs": [
+    {
+      "file": "Codex只读源码任务失败复现20261215MCP.log",
+      "originalSha256": "7baa8c86b3be689d43240098efc0c18af42f5e21874577744584b9da9f2a7a79",
+      "archivedSha256": "a05c00dd0922277d69ced3dd25fe524f121f87b6a3246663bf1bbed32142d26f"
+    },
+    {
+      "file": "Codex只读源码任务失败复现20261215原生CLI.log",
+      "originalSha256": "4f50849d218ba286aa9b8421e187106b2b382e68ae98f8a341054009b4a907c3",
+      "archivedSha256": "70a21b65762834d05dbf1874fac9779814b153571db3fdafb347fe16ffdfda1e"
+    }
+  ]
+}

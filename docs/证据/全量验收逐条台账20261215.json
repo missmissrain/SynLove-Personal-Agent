@@ -4,9 +4,9 @@
   "counts": {
     "reviewed": 6,
     "passed": 43,
-    "uncovered": 66,
+    "uncovered": 65,
     "partial": 106,
-    "failed": 4,
+    "failed": 5,
     "skipped": 1
   },
   "statusMeaning": {
@@ -2435,9 +2435,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q2 Plugins 全部插件",
       "item": "coding：提交一个只读代码分析任务，取得报告和任务状态。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "failed",
+      "evidence": [
+        "Codex只读源码任务失败复现20261215.json"
+      ],
+      "note": "真实 MCP 已接单。Windows 应用运行时供应服务不可用，原生 CLI 无法读取隔离源码。插件透传失败，未取得报告。"
     },
     {
       "id": "Q2-05",
