@@ -7,6 +7,7 @@ import json
 import time
 from pathlib import Path
 from facts.FactsClient import facts_client
+from proactive.AudioRoutePolicy import AudioRoutePolicy
 from screenInitiative.PresenceInference import PresenceInference
 from voiceRouting.ListeningPolicy import ListeningPolicy
 
@@ -84,7 +85,12 @@ class ListeningRouteService:
         action = body.get("action", "status")
         if action == "stop":
             current = self._read()
-            self._stop_target(current.get("target"))
+            target = current.get("target")
+            if not self._stop_target(target):
+                value = {**current, "state": "stopUnconfirmed", "updatedAt": time.time(),
+                         "reason": "listeningStopNotConfirmed"}
+                self._write(value)
+                return {"ok": False, **value}
             value = {"state": "stopped", "updatedAt": time.time(), "target": None}
             self._write(value)
             return {"ok": True, **value}
@@ -99,12 +105,9 @@ class ListeningRouteService:
                 try:
                     terminal = self.route_service.get_terminal(
                         self.route_service.load_config())
-                    value["commandId"] = terminal.enqueue(
-                        route["target"], "listening_start", expiresAt=time.time() + 240)
-                except AttributeError:
-                    # 纯推理测试适配器没有命令通道，不影响位置选择测试。
-                    value["commandId"] = None
-                except (OSError, RuntimeError, ValueError) as exc:
+                    receipt = terminal.control_listening(route["target"], True)
+                    value["commandId"] = receipt.get("commandId")
+                except (AttributeError, OSError, RuntimeError, ValueError) as exc:
                     value = {"state": "captureUnavailable", "updatedAt": time.time(),
                              "target": None, "confidence": route["confidence"],
                              "reason": "listeningCommandFailed:" + type(exc).__name__}
@@ -183,11 +186,18 @@ class ListeningRouteService:
             playable = "audio.playback" in caps
             speak = bool(playable and allowed)
             proactive = bool(speak and float(route.get("confidence") or 0) >= 0.62)
+            output = target if speak else None
+            if output is None:
+                alternative = AudioRoutePolicy(cfg).choose_route(target, "initiative", {},
+                                                                  devices, states, now)
+                if alternative["mode"] == "tts":
+                    output = alternative["target"]
+                    speak = proactive = True
             return {"updatedAt": now, "state": "resolved", "activity": activity,
                     "target": target, "confidence": float(route.get("confidence") or 0),
                     "reason": route.get("reason", ""),
                     "listenTarget": target if "audio.capture" in caps else None,
-                    "ttsTarget": target if speak else None,
+                    "ttsTarget": output,
                     "speak": speak, "proactiveSpeak": proactive,
                     "channel": "tts" if speak else "qq",
                     "shouldPush": True, "expiresAt": now + 180}
@@ -210,11 +220,12 @@ class ListeningRouteService:
         return None
 
     def _stop_target(self, target):
-        """target为旧待命设备；发送停止命令，失败时只保留位置状态。"""
+        """target 为旧待命设备；返回终端是否确认解除远程待命。"""
         if not target:
-            return
+            return True
         try:
             terminal = self.route_service.get_terminal(self.route_service.load_config())
-            terminal.enqueue(target, "listening_stop", expiresAt=time.time() + 30)
+            terminal.control_listening(target, False)
         except (AttributeError, OSError, RuntimeError, ValueError):
-            return
+            return False
+        return True

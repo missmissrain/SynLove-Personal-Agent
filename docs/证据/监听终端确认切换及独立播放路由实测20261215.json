@@ -1,0 +1,1112 @@
+{
+  "branch": "update-20261130",
+  "baseline": "0a9435f",
+  "target": "实际 Proactive、Facts HTTP 与 TerminalGateway，PC/安卓终端用隔离协议实现各自回执",
+  "before": "主动服务调用不存在的适配器方法并捕获异常，错误报告 armed，回环终端未收到启动指令。",
+  "result": "只有设备确认后才登记待命。PC 停止后切换安卓，安卓成功回执再由活跃状态确认。无麦克风的播放目标不接收监听指令，耳机媒体输出与采音端独立。权限拒绝返回 captureUnavailable，停止失败保留目标并返回 stopUnconfirmed。",
+  "limits": "终端协议回执为夹具，设备决策为受控输入，未连接物理耳机、麦克风或播放 TTS。",
+  "tests": {
+    "Proactive": 35,
+    "AudioRouting": 21,
+    "ScreenInitiative": 6
+  },
+  "runs": [
+    {
+      "log": "ListeningSwitchBefore20261215.log",
+      "sha256": "342a10ebc86ea06438c4c1abc1c9a3ca90199413f7c0e2ab730a34bbffcaf4cb",
+      "rows": [
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "4d5949c47e2c4f12b96e7a747d2ef0f3"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336650.8480742,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336650.8480742,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "335a47befa3849099c688406700a3341"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "d5f22d19564a4e11a9ea18110bdff333"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336650.8492603,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336650.8492603,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "9d3790930c934d3fbf45004512474635"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          }
+        },
+        {
+          "target": "Proactive HTTP listening",
+          "input": {
+            "action": "start"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "state": "armed",
+              "target": "pc",
+              "confidence": 0.94,
+              "reason": "controlled evidence",
+              "source": "agent",
+              "activity": null,
+              "updatedAt": 1797336650.8890996,
+              "expiresAt": null,
+              "commandId": null,
+              "presence": {
+                "updatedAt": 1797336650.8830957,
+                "state": "resolved",
+                "activity": "unknown",
+                "target": "pc",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "listenTarget": "pc",
+                "ttsTarget": null,
+                "speak": false,
+                "proactiveSpeak": false,
+                "channel": "qq",
+                "shouldPush": true,
+                "expiresAt": 1797336830.8582149,
+                "source": "listeningRouter"
+              }
+            }
+          },
+          "ms": 94,
+          "cpuMs": 47,
+          "rssBytes": 34910208
+        }
+      ]
+    },
+    {
+      "log": "ListeningSwitchConfirmed20261215.log",
+      "sha256": "e2ca66322d12e1cfd3e2456683ffd62a6fa18ae40511b7c323782b4a8df23d92",
+      "rows": [
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "365acce876b1478ca86779be62c453dd"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "ace15587e8244f59b044faf16b3e1ac0"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.7890987,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.7890987,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "eaa5b50dd4424b81baaf855410fa4c22"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.790097,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.790097,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "2f3c7188d95545b29a5a4b6ecbaea1fb"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_start",
+              "params": {},
+              "id": "6f56d64c96494e5eb1faea24c405541c"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "armed"
+          }
+        },
+        {
+          "target": "Proactive HTTP listening",
+          "input": {
+            "action": "start"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "state": "armed",
+              "target": "pc",
+              "confidence": 0.94,
+              "reason": "controlled evidence",
+              "source": "agent",
+              "activity": null,
+              "updatedAt": 1797336622.8315637,
+              "expiresAt": null,
+              "commandId": null,
+              "presence": {
+                "updatedAt": 1797336622.826567,
+                "state": "resolved",
+                "activity": "unknown",
+                "target": "pc",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "listenTarget": "pc",
+                "ttsTarget": "headphones",
+                "speak": true,
+                "proactiveSpeak": true,
+                "channel": "tts",
+                "shouldPush": true,
+                "expiresAt": 1797336802.8105595,
+                "source": "listeningRouter"
+              }
+            }
+          },
+          "ms": 93,
+          "cpuMs": 47,
+          "rssBytes": 34238464
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "10998e51794640a088bf8cc3f40ceb37"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.8930926,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.8930926,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "771fe79bcb6041d2ba30c4ff8629de7c"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "a92c18979af24a12a708214fa63efff8"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.895608,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.895608,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "579cc8dcb0ca4ccd80db46c87733ed0e"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "armed"
+          }
+        },
+        {
+          "target": "Proactive HTTP audio/route",
+          "input": {
+            "action": "resolve",
+            "purpose": "initiative"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "route": {
+                "mode": "tts",
+                "target": "headphones",
+                "confidence": 0.94,
+                "reason": "presenceTarget",
+                "revision": 0,
+                "needsTarget": false
+              },
+              "preference": {
+                "mode": "auto",
+                "target": null,
+                "expiresAt": null,
+                "revision": 0,
+                "expired": null
+              }
+            }
+          },
+          "ms": 63,
+          "cpuMs": 16,
+          "rssBytes": 34336768
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "349617d3451b489d8fa715e484bd9e44"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.9411356,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.9411356,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "bd79fef7ed6d4047bb99561f7969b6fc"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.9421358,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.9421358,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "5b4e714e524d4f9287ee93054eb8eed8"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "1232de5b00f74a4a8f9aab9057e338ff"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "armed"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "9e6a2c0182e2476ca8e2d2e221d86995"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.9611359,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.9611359,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "fb9f4df4e59b4fab8c3f4b85e6d96f4d"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "381f702f41a14f72885d9d2875e0d81c"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336622.9631362,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336622.9631362,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "c3e38db9b55544dc844c2c756651fa46"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "armed"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_stop",
+              "params": {},
+              "id": "a6bb447c43ec4cb7925f8a87cfae9fa6"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "74a13c9ca2a34510b06b46d0f1197e4f"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336623.033149,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336623.033149,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "86c6ce7566bd4ec39cc2bd765b86154a"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "c3719d820d444b77aea9ccc20fdfa748"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336623.035149,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336623.035149,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "b506a43eef5b43d0bcad40c35062d7d1"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_start",
+              "params": {},
+              "id": "262f4a998b1840fa83990585b454c3d1"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "cf72a1a8eef74f52b18c609947260b7e"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": true,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "Proactive HTTP listening",
+          "input": {
+            "action": "refresh"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "changed": true,
+              "current": {
+                "ok": true,
+                "state": "armed",
+                "target": "phone",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "source": "agent",
+                "activity": null,
+                "updatedAt": 1797336623.0666683,
+                "expiresAt": null,
+                "commandId": null
+              },
+              "latestInference": {
+                "state": "resolved",
+                "target": "phone",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "source": "agent",
+                "activity": null
+              },
+              "presence": {
+                "updatedAt": 1797336623.0596578,
+                "state": "resolved",
+                "activity": "unknown",
+                "target": "phone",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "listenTarget": "phone",
+                "ttsTarget": "headphones",
+                "speak": true,
+                "proactiveSpeak": true,
+                "channel": "tts",
+                "shouldPush": true,
+                "expiresAt": 1797336803.0436583,
+                "source": "listeningRouter"
+              }
+            }
+          },
+          "ms": 234,
+          "cpuMs": 109,
+          "rssBytes": 34414592
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "1a98b92bbe1c4ddab74deca13499c64e"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336623.196639,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336623.196639,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "b4aecb93c57148e8bcb5eb7ce62563e5"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": true,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "78e220322ad843829950e379fefb8824"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336623.1986513,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336623.1986513,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "291fdb76c3634c34a6e44ffe729cb2e4"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_stop",
+              "params": {},
+              "id": "6dd0dac7752e4c34b7154604e1f1e4c0"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": false,
+            "reason": "stop unavailable"
+          }
+        },
+        {
+          "target": "Proactive HTTP listening",
+          "input": {
+            "action": "stop"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": false,
+              "state": "stopUnconfirmed",
+              "target": "phone",
+              "confidence": 0.94,
+              "reason": "listeningStopNotConfirmed",
+              "source": "listeningRouter",
+              "activity": null,
+              "updatedAt": 1797336623.2637274,
+              "expiresAt": null,
+              "commandId": null,
+              "presence": {
+                "updatedAt": 1797336623.0596578,
+                "state": "resolved",
+                "activity": "unknown",
+                "target": "phone",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "listenTarget": "phone",
+                "ttsTarget": "headphones",
+                "speak": true,
+                "proactiveSpeak": true,
+                "channel": "tts",
+                "shouldPush": true,
+                "expiresAt": 1797336803.0436583,
+                "source": "listeningRouter"
+              }
+            }
+          },
+          "ms": 63,
+          "cpuMs": 16,
+          "rssBytes": 34439168
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_stop",
+              "params": {},
+              "id": "914996e61f904411bbea14e83e36449d"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false
+          }
+        },
+        {
+          "target": "Proactive HTTP listening",
+          "input": {
+            "action": "stop"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "state": "stopped",
+              "updatedAt": 1797336623.3546672,
+              "target": null,
+              "presence": {
+                "updatedAt": 1797336623.0596578,
+                "state": "resolved",
+                "activity": "unknown",
+                "target": "phone",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "listenTarget": "phone",
+                "ttsTarget": "headphones",
+                "speak": true,
+                "proactiveSpeak": true,
+                "channel": "tts",
+                "shouldPush": true,
+                "expiresAt": 1797336803.0436583,
+                "source": "listeningRouter"
+              }
+            }
+          },
+          "ms": 125,
+          "cpuMs": 78,
+          "rssBytes": 34394112
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "bc6c077b93ff42e2a1410d2c2b28c9b6"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336623.4176598,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336623.4176598,
+              "available": true,
+              "bluetoothMediaOutput": false
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "b73a177d996d4e5595dde3e57195b01e"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "等待说出欣爱"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "headphones",
+            "command": {
+              "type": "screen_observe",
+              "params": {
+                "action": "status"
+              },
+              "id": "30d4d73f20d3439e80276dcb14f68dc9"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "sampledAt": 1797336623.4206622,
+            "locked": false,
+            "idleSeconds": 0,
+            "audio": {
+              "sampledAt": 1797336623.4206622,
+              "available": true,
+              "bluetoothMediaOutput": true
+            }
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "pc",
+            "command": {
+              "type": "listening_status",
+              "params": {},
+              "id": "897d5b9f6b504b98bff0336d0afed4e6"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "state": "stopped"
+          }
+        },
+        {
+          "target": "terminal fixture",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "type": "listening_start",
+              "params": {},
+              "id": "73da3d9e8a9d4024bcf517897606298b"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": false,
+            "reason": "microphone denied"
+          }
+        },
+        {
+          "target": "Proactive HTTP listening",
+          "input": {
+            "action": "start"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "ok": true,
+              "state": "captureUnavailable",
+              "updatedAt": 1797336623.4924636,
+              "target": null,
+              "confidence": 0.94,
+              "reason": "listeningCommandFailed:RuntimeError",
+              "presence": {
+                "updatedAt": 1797336623.4451728,
+                "state": "resolved",
+                "activity": "unknown",
+                "target": "phone",
+                "confidence": 0.94,
+                "reason": "controlled evidence",
+                "listenTarget": "phone",
+                "ttsTarget": "headphones",
+                "speak": true,
+                "proactiveSpeak": true,
+                "channel": "tts",
+                "shouldPush": true,
+                "expiresAt": 1797336803.4286666,
+                "source": "listeningRouter"
+              }
+            }
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 34508800
+        },
+        {
+          "passed": true,
+          "commands": [
+            [
+              "pc",
+              "listening_start"
+            ],
+            [
+              "pc",
+              "listening_stop"
+            ],
+            [
+              "phone",
+              "listening_start"
+            ],
+            [
+              "phone",
+              "listening_stop"
+            ],
+            [
+              "phone",
+              "listening_stop"
+            ],
+            [
+              "phone",
+              "listening_start"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -67,7 +67,8 @@ class AudioRouteService:
                         media = value.get("audio")
                         if not isinstance(media, dict):
                             media = {"available": True, "sampledAt": time.time()}
-                        value["audio"] = {**media, "listening": audio.get("state") == "armed"}
+                        value["audio"] = {**media, "listening": (
+                            audio.get("state") == "armed" or audio.get("active") is True)}
                     except (AttributeError, OSError, RuntimeError, ValueError):
                         pass
                 # 仅能采音的设备也要提供顶层采样时间，供在场推理判断新鲜度。

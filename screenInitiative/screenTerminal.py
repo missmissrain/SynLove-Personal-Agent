@@ -41,6 +41,25 @@ class ScreenTerminal:
             raise RuntimeError("终端当前无法提供采音状态")
         return reply
 
+    def control_listening(self, device, enabled):
+        """device 为配置中的采音终端，enabled 决定启动或停止，返回设备实际确认回执。"""
+        allowed = self.config.get("listenDevices") or self.config["devices"]
+        if device not in allowed:
+            raise ValueError("设备没有监听授权")
+        action = "listening_start" if enabled else "listening_stop"
+        expected = "armed" if enabled else "stopped"
+        reply = self.gateway.dispatch(device, action, wait_seconds=15, nested=True)
+        if reply.get("ok") is True:
+            state = reply.get("state")
+            if state == expected:
+                return reply
+            if state is None:
+                # 安卓端持有独立的本机和远程监听意愿，停止远程后本机可能仍在采音。
+                if not enabled or self.observe_audio(device).get("active") is True:
+                    return reply
+        detail = reply.get("error") or reply.get("reason") or reply.get("state") or "pending"
+        raise RuntimeError("终端未确认监听状态：" + str(detail))
+
     def read_frame(self, device):
         """device为白名单设备；分块校验内存图像并释放，失败不返回残缺帧。"""
         meta = self.observe_device(device, {"action": "capture"})
