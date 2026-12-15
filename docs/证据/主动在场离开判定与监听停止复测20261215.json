@@ -1,0 +1,194 @@
+{
+  "sourceBefore": "d72b63d",
+  "sourceAfter": "本提交",
+  "command": "D:/py39/python.exe -X utf8 runtime/PresenceAwayAcceptance.py <隔离数据根>",
+  "scope": "运行生产 PresenceRuntime 与真实 Facts 进程，ModelHub HTTP 回包与终端输入和指令接收使用回环夹具。",
+  "result": "离开判定在有效期内优先于规则，从设备监听切换到 away。原待命设备只收到一次停止请求。有效期结束后判定不再返回。",
+  "auxiliary": "21 项 Presence 辅助单测通过",
+  "logs": [
+    {
+      "file": "主动在场离开判定与监听停止复测20261215Before.log",
+      "sourceSha256": "106a25524e79c2a6617748585998e4c3cd1e59d69e1a5a6e5f73e9966b09cdf1",
+      "archiveSha256": "aafdb4dd0f8613e5192040c6bde12fbaff2acb87903b1108a5e6e1a385494b1a",
+      "state": "resolved",
+      "stopCommands": 0,
+      "factsRead": {
+        "case": "read-away",
+        "target": "isolated Facts HTTP",
+        "pid": 49016,
+        "input": {
+          "method": "GET",
+          "path": "/v1/facts/presence",
+          "body": null
+        },
+        "http": 200,
+        "receipt": {
+          "ok": true,
+          "value": {
+            "updatedAt": 1797295363.6980796,
+            "state": "resolved",
+            "activity": "atDevice",
+            "target": "fixturePc",
+            "confidence": 0.9,
+            "reason": "recentInput",
+            "listenTarget": "fixturePc",
+            "ttsTarget": null,
+            "speak": false,
+            "proactiveSpeak": false,
+            "channel": "qq",
+            "shouldPush": true,
+            "expiresAt": 1797295541.6501937,
+            "source": "listeningRouter"
+          }
+        },
+        "passed": false,
+        "ms": 15,
+        "cpuMs": 0,
+        "rssBytes": 30543872
+      },
+      "refresh": {
+        "target": "PresenceRuntime and Facts HTTP",
+        "input": {
+          "action": "refresh"
+        },
+        "receipt": {
+          "ok": true,
+          "changed": false,
+          "current": {
+            "state": "armed",
+            "target": "fixturePc",
+            "confidence": 0.9,
+            "reason": "recentInput",
+            "updatedAt": 1797295363.7023346,
+            "expiresAt": null,
+            "commandId": "1"
+          },
+          "latestInference": {
+            "state": "resolved",
+            "target": "fixturePc",
+            "confidence": 0.9,
+            "reason": "recentInput"
+          },
+          "presence": {
+            "updatedAt": 1797295363.6980796,
+            "state": "resolved",
+            "activity": "atDevice",
+            "target": "fixturePc",
+            "confidence": 0.9,
+            "reason": "recentInput",
+            "listenTarget": "fixturePc",
+            "ttsTarget": null,
+            "speak": false,
+            "proactiveSpeak": false,
+            "channel": "qq",
+            "shouldPush": true,
+            "expiresAt": 1797295541.6501937,
+            "source": "listeningRouter"
+          }
+        },
+        "commands": [
+          [
+            "fixturePc",
+            "listening_start"
+          ]
+        ],
+        "ms": 2107,
+        "cpuMs": 0,
+        "rssBytes": 30523392
+      }
+    },
+    {
+      "file": "主动在场离开判定与监听停止复测20261215After.log",
+      "sourceSha256": "2b1a9a0a96c5bcbaaf9a9fe42260d4c8dea86c073424af499b7506975c455e24",
+      "archiveSha256": "2b1a9a0a96c5bcbaaf9a9fe42260d4c8dea86c073424af499b7506975c455e24",
+      "state": "away",
+      "stopCommands": 1,
+      "factsRead": {
+        "case": "read-away",
+        "target": "isolated Facts HTTP",
+        "pid": 26080,
+        "input": {
+          "method": "GET",
+          "path": "/v1/facts/presence",
+          "body": null
+        },
+        "http": 200,
+        "receipt": {
+          "ok": true,
+          "value": {
+            "updatedAt": 1797295418.2809806,
+            "state": "away",
+            "activity": "awayFromComputers",
+            "target": null,
+            "confidence": 0.96,
+            "reason": "agent:awayFromComputers",
+            "listenTarget": null,
+            "ttsTarget": null,
+            "speak": false,
+            "channel": "qq",
+            "shouldPush": true,
+            "expiresAt": 1797295596.238251,
+            "source": "listeningRouter"
+          }
+        },
+        "passed": true,
+        "ms": 16,
+        "cpuMs": 0,
+        "rssBytes": 30507008
+      },
+      "refresh": {
+        "target": "PresenceRuntime and Facts HTTP",
+        "input": {
+          "action": "refresh"
+        },
+        "receipt": {
+          "ok": true,
+          "changed": true,
+          "current": {
+            "state": "uncertain",
+            "updatedAt": 1797295418.2859702,
+            "target": null,
+            "confidence": 0.96,
+            "reason": "agent:awayFromComputers"
+          },
+          "latestInference": {
+            "state": "uncertain",
+            "target": null,
+            "confidence": 0.96,
+            "reason": "agent:awayFromComputers",
+            "source": "agent",
+            "activity": "awayFromComputers"
+          },
+          "presence": {
+            "updatedAt": 1797295418.2809806,
+            "state": "away",
+            "activity": "awayFromComputers",
+            "target": null,
+            "confidence": 0.96,
+            "reason": "agent:awayFromComputers",
+            "listenTarget": null,
+            "ttsTarget": null,
+            "speak": false,
+            "channel": "qq",
+            "shouldPush": true,
+            "expiresAt": 1797295596.238251,
+            "source": "listeningRouter"
+          }
+        },
+        "commands": [
+          [
+            "fixturePc",
+            "listening_start"
+          ],
+          [
+            "fixturePc",
+            "listening_stop"
+          ]
+        ],
+        "ms": 2127,
+        "cpuMs": 31,
+        "rssBytes": 30478336
+      }
+    }
+  ]
+}

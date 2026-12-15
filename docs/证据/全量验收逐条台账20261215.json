@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 43,
-    "uncovered": 65,
-    "partial": 106,
+    "uncovered": 60,
+    "partial": 111,
     "failed": 5,
     "skipped": 1
   },
@@ -36,7 +36,8 @@
     "androidExpiredVoiceStage": "安卓过期语音清理与播放错误回执20261215.json",
     "pcExpiredVoiceStage": "PC过期语音暂存清理实测20261215.json",
     "logModuleSwitch": "模块日志开关与服务日志轮转实测20261215.json",
-    "codexSyncOutcome": "Codex同步MCP错误回执修复复测20261215.json"
+    "codexSyncOutcome": "Codex同步MCP错误回执修复复测20261215.json",
+    "presenceAwayDecision": "主动在场离开判定与监听停止复测20261215.json"
   },
   "rows": [
     {
@@ -813,9 +814,11 @@
       "section": "I. Proactive 服务",
       "subsection": "",
       "item": "在场推断：设备、蓝牙、摄像头、麦克风、媒体输出、位置和画像先验权重。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "note": "已有生产在场运行时、模型 HTTP 回包与 Facts 写入联动证据。终端输入为夹具，多模态真机待验。"
     },
     {
       "id": "I-02",
@@ -1917,9 +1920,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O1. 在场与设备推断",
       "item": "多证据加权、置信度阈值、证据冲突、无设备和“可能外出”结论",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "note": "模型回包与近期设备操作冲突时，离开电脑结论写入 Facts 并停止监听目标。模型使用回环夹具，其他冲突场景待验。"
     },
     {
       "id": "O1-04",
@@ -1937,9 +1942,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O1. 在场与设备推断",
       "item": "推断过程交给统一 presence 子代理；结论只写 Facts；画像只写 memory",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "note": "实际在场推理调用通过 ModelHub HTTP，结论经 Facts HTTP 写入。模型推理结果用受控回包，画像读写和完整子代理链仍待验。"
     },
     {
       "id": "O1-06",
@@ -2171,9 +2178,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "`ListeningRouteService/PresenceRuntime` 监听来源、目标切换、关闭任一来源和重启",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "note": "已验收监听启动、离开判定导致旧目标退出，以及重复停止去重。终端指令回执使用夹具，跨设备与重启待验。"
     },
     {
       "id": "O4-05",
@@ -2267,9 +2276,11 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "“我在哪台设备前”：证据采集→presence 子代理→Facts 结论→监听目标",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "note": "已得到在场推理→Facts→监听路由的运行证据。终端采集和模型回包使用夹具，仍需真实输入及完整话轮。"
     },
     {
       "id": "P-02",

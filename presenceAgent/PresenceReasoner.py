@@ -41,7 +41,8 @@ class PresenceReasoner:
         """now为当前秒；返回未过期的决策，过期或失败返回 None。"""
         now = time.time() if now is None else now
         value = self.decision or {}
-        if value.get("target") and float(value.get("expiresAt") or 0) > now:
+        actionable = value.get("target") or value.get("activity") == "awayFromComputers"
+        if actionable and float(value.get("expiresAt") or 0) > now:
             return value
         return None
 

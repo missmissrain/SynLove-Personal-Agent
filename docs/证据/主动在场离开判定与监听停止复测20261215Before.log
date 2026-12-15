@@ -1,0 +1,23 @@
+INFO:synlove.facts:GET /health -> 200
+INFO:synlove.facts:POST /v1/facts/presence -> 200
+INFO:synlove.facts:POST /v1/facts/listening -> 200
+INFO:synlove.facts:GET /v1/facts/presence -> 200
+127.0.0.1 - - [15/Dec/2026 08:42:41] "GET /v1/config/failover HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 08:42:41] "POST /v1/config/infer HTTP/1.1" 200 -
+{"target": "ModelHub loopback fixture", "path": "/v1/config/infer", "input": {"now": {"localTime": null, "weekday": null, "scheduleBand": null}, "profileSchedule": [], "places": [], "personPlace": {}, "listenDevices": ["fixturePc"], "currentListenTarget": null, "devices": [{"id": "fixturePc", "online": true, "idleSeconds": 1}], "otherDevices": [], "drift": {"score": 1}, "lastDecision": {"target": null, "confidence": null, "reason": null, "activity": null}}, "http": 200, "receipt": {"target": null, "confidence": 0.96, "activity": "awayFromComputers", "reasonCode": "away", "reasoning": "受控观测判定离开电脑"}}
+INFO:synlove.facts:GET /v1/facts/listening -> 200
+INFO:synlove.facts:POST /v1/facts/presence -> 200
+INFO:synlove.facts:GET /v1/facts/presence -> 200
+{"target": "PresenceRuntime and Facts HTTP", "input": {"action": "refresh"}, "receipt": {"ok": true, "changed": false, "current": {"state": "armed", "target": "fixturePc", "confidence": 0.9, "reason": "recentInput", "updatedAt": 1797295363.7023346, "expiresAt": null, "commandId": "1"}, "latestInference": {"state": "resolved", "target": "fixturePc", "confidence": 0.9, "reason": "recentInput"}, "presence": {"updatedAt": 1797295363.6980796, "state": "resolved", "activity": "atDevice", "target": "fixturePc", "confidence": 0.9, "reason": "recentInput", "listenTarget": "fixturePc", "ttsTarget": null, "speak": false, "proactiveSpeak": false, "channel": "qq", "shouldPush": true, "expiresAt": 1797295541.6501937, "source": "listeningRouter"}}, "commands": [["fixturePc", "listening_start"]], "ms": 2107, "cpuMs": 0, "rssBytes": 30523392}
+INFO:synlove.facts:GET /v1/facts/presence -> 200
+{"case": "read-away", "target": "isolated Facts HTTP", "pid": 49016, "input": {"method": "GET", "path": "/v1/facts/presence", "body": null}, "http": 200, "receipt": {"ok": true, "value": {"updatedAt": 1797295363.6980796, "state": "resolved", "activity": "atDevice", "target": "fixturePc", "confidence": 0.9, "reason": "recentInput", "listenTarget": "fixturePc", "ttsTarget": null, "speak": false, "proactiveSpeak": false, "channel": "qq", "shouldPush": true, "expiresAt": 1797295541.6501937, "source": "listeningRouter"}}, "passed": false, "ms": 15, "cpuMs": 0, "rssBytes": 30543872}
+INFO:synlove.facts:POST /v1/shutdown -> 200
+{"case": "process-exit", "pid": 49016, "exitCode": 0, "passed": true}
+Traceback (most recent call last):
+  File "<源码根>\runtime\PresenceAwayAcceptance.py", line 100, in <module>
+    PresenceAcceptance().run(Path(sys.argv[1]).resolve())
+  File "<源码根>\runtime\PresenceAwayAcceptance.py", line 88, in run
+    facts.request("read-away","GET","/v1/facts/presence",200,
+  File "<源码根>\runtime\FactsRestartAcceptance.py", line 48, in request
+    assert passed,label
+AssertionError: read-away

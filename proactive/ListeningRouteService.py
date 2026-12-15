@@ -57,11 +57,12 @@ class ListeningRouteService:
             return {"state": "resolved", "target": target,
                     "confidence": float(decision.get("confidence") or 0),
                     "reason": str(decision.get("reason") or "agent"),
-                    "source": "agent"}
+                    "source": "agent", "activity": decision.get("activity")}
         if decision.get("activity") == "awayFromComputers":
             return {"state": "uncertain", "target": None, "confidence":
                     float(decision.get("confidence") or 0),
-                    "reason": "agent:awayFromComputers", "source": "agent"}
+                    "reason": "agent:awayFromComputers", "source": "agent",
+                    "activity": "awayFromComputers"}
         return None
 
     def _capture_targets(self):
@@ -115,6 +116,8 @@ class ListeningRouteService:
             target = current.get("target")
             # 监听目标切换时，同时清理仍处于active的旧终端，避免历史手动启动把手机固定住。
             active_targets = self._capture_targets()
+            if current.get("state") == "armed":
+                active_targets.append(target)
             self._stop_targets(item for item in active_targets if item != route.get("target"))
             if current.get("state") == "armed" and route.get("state") == "resolved":
                 if target == route.get("target"):
@@ -126,11 +129,7 @@ class ListeningRouteService:
                         self._write(value)
                     return {"ok": True, "changed": False, "current": value,
                             "latestInference": route}
-                self._stop_target(target)
-            elif current.get("state") == "armed":
-                self._stop_target(target)
             if route.get("state") != "resolved":
-                self._stop_targets(self._capture_targets())
                 value = {"state": "uncertain", "updatedAt": time.time(),
                          "target": None, "confidence": route.get("confidence", 0),
                          "reason": route.get("reason", "presenceUncertain")}
@@ -162,13 +161,17 @@ class ListeningRouteService:
         by_id = {item["id"]: item for item in devices}
         target = route.get("target")
         caps = by_id.get(target, {}).get("capabilities", []) if target else []
-        activity = str(inference.get("activity") or "unknown")
-        away = (inference.get("state") == "inferred"
-                and activity == "awayFromComputers")
+        if route.get("source") == "agent":
+            activity = route.get("activity") or "unknown"
+            away = activity == "awayFromComputers"
+        else:
+            activity = str(inference.get("activity") or "unknown")
+            away = inference.get("state") == "inferred" and activity == "awayFromComputers"
         if away:
+            evidence = route if route.get("source") == "agent" else inference
             return {"updatedAt": now, "state": "away", "activity": activity,
-                    "target": None, "confidence": float(inference.get("confidence") or 0),
-                    "reason": "awayFromComputers", "listenTarget": None, "ttsTarget": None,
+                    "target": None, "confidence": float(evidence.get("confidence") or 0),
+                    "reason": route.get("reason") if route.get("source") == "agent" else "awayFromComputers", "listenTarget": None, "ttsTarget": None,
                     "speak": False, "channel": "qq", "shouldPush": True,
                     "expiresAt": now + 180}
         if route.get("state") == "resolved" and target:

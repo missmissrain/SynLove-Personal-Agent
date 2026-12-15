@@ -1,0 +1,17 @@
+INFO:synlove.facts:GET /health -> 200
+INFO:synlove.facts:POST /v1/facts/presence -> 200
+INFO:synlove.facts:POST /v1/facts/listening -> 200
+INFO:synlove.facts:GET /v1/facts/presence -> 200
+127.0.0.1 - - [15/Dec/2026 08:43:36] "GET /v1/config/failover HTTP/1.1" 200 -
+127.0.0.1 - - [15/Dec/2026 08:43:36] "POST /v1/config/infer HTTP/1.1" 200 -
+{"target": "ModelHub loopback fixture", "path": "/v1/config/infer", "input": {"now": {"localTime": null, "weekday": null, "scheduleBand": null}, "profileSchedule": [], "places": [], "personPlace": {}, "listenDevices": ["fixturePc"], "currentListenTarget": null, "devices": [{"id": "fixturePc", "online": true, "idleSeconds": 1}], "otherDevices": [], "drift": {"score": 1}, "lastDecision": {"target": null, "confidence": null, "reason": null, "activity": null}}, "http": 200, "receipt": {"target": null, "confidence": 0.96, "activity": "awayFromComputers", "reasonCode": "away", "reasoning": "受控观测判定离开电脑"}}
+INFO:synlove.facts:GET /v1/facts/listening -> 200
+INFO:synlove.facts:POST /v1/facts/presence -> 200
+INFO:synlove.facts:POST /v1/facts/listening -> 200
+INFO:synlove.facts:GET /v1/facts/presence -> 200
+{"target": "PresenceRuntime and Facts HTTP", "input": {"action": "refresh"}, "receipt": {"ok": true, "changed": true, "current": {"state": "uncertain", "updatedAt": 1797295418.2859702, "target": null, "confidence": 0.96, "reason": "agent:awayFromComputers"}, "latestInference": {"state": "uncertain", "target": null, "confidence": 0.96, "reason": "agent:awayFromComputers", "source": "agent", "activity": "awayFromComputers"}, "presence": {"updatedAt": 1797295418.2809806, "state": "away", "activity": "awayFromComputers", "target": null, "confidence": 0.96, "reason": "agent:awayFromComputers", "listenTarget": null, "ttsTarget": null, "speak": false, "channel": "qq", "shouldPush": true, "expiresAt": 1797295596.238251, "source": "listeningRouter"}}, "commands": [["fixturePc", "listening_start"], ["fixturePc", "listening_stop"]], "ms": 2127, "cpuMs": 31, "rssBytes": 30478336}
+INFO:synlove.facts:GET /v1/facts/presence -> 200
+{"case": "read-away", "target": "isolated Facts HTTP", "pid": 26080, "input": {"method": "GET", "path": "/v1/facts/presence", "body": null}, "http": 200, "receipt": {"ok": true, "value": {"updatedAt": 1797295418.2809806, "state": "away", "activity": "awayFromComputers", "target": null, "confidence": 0.96, "reason": "agent:awayFromComputers", "listenTarget": null, "ttsTarget": null, "speak": false, "channel": "qq", "shouldPush": true, "expiresAt": 1797295596.238251, "source": "listeningRouter"}}, "passed": true, "ms": 16, "cpuMs": 0, "rssBytes": 30507008}
+{"case": "expired-away", "passed": true}
+INFO:synlove.facts:POST /v1/shutdown -> 200
+{"case": "process-exit", "pid": 26080, "exitCode": 0, "passed": true}
