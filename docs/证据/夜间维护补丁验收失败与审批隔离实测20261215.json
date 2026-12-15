@@ -1,0 +1,166 @@
+{
+  "source": "f73fbcb",
+  "target": "隔离夜间维护、两个 Git 工作区和真实校验子进程",
+  "command": "D:/py39/python.exe -X utf8 runtime/MaintenanceAcceptance.py <新建隔离根>",
+  "input": "经编码协议领取单文件隔离补丁，将常量从 1 改为 2。分别运行预期值为 2 和 9 的真实校验。",
+  "result": "校验通过后写入待审批和轮次报告，重复启动跳过。校验失败返回退出码 1，报告及校验日志留存，未创建待审批记录。两个 fork 均恢复原提交和干净状态。",
+  "scope": "Core 查询、通道探针与编码任务及附件响应均使用本地回环协议夹具。实际调用 Codex、技能复盘、真实预演、确认后的分支应用及外部通知待验。",
+  "resourceScope": "记录校验发起驱动 CPU 与 RSS、HTTP 协议日志及耗时。",
+  "records": {
+    "pass": {
+      "case": "pass",
+      "target": "隔离夜间维护",
+      "input": {
+        "testExpectedValue": 2
+      },
+      "receipt": {
+        "exitCode": 0,
+        "stdout": [
+          "{\"ok\": true, \"round\": \"20261215-144359\", \"report\": \"本轮自迭代完成，已在 fork 工作区生成待确认补丁，生产代码没动。\\n· personal-agent：1 个文件（Example.py）\\n  改了什么：Update fixture constant\\n\\n要更新实例吗？回复「更新实例」我就合并、推 GitHub 并重启；回「不要」我就丢弃这些分支。\", \"results\": [{\"name\": \"personal-agent\", \"state\": \"patch_ready\", \"files\": [\"Example.py\"], \"headline\": \"Update fixture constant\", \"device\": \"loopback\", \"jobId\": \"acceptance-job\", \"fork\": \"<隔离维护根>\\\\pass\\\\fork\\\\personal-agent\"}]}"
+        ],
+        "stderr": ""
+      },
+      "ms": 1328,
+      "cpuMs": 47,
+      "rssBytes": 28168192
+    },
+    "pass-replay": {
+      "case": "pass-replay",
+      "target": "isolated maintenance",
+      "input": {},
+      "receipt": {
+        "exitCode": 0,
+        "stdout": [
+          "{\"ok\": true, \"skipped\": \"pending_approval\", \"pendingRound\": \"20261215-144359\"}"
+        ],
+        "stderr": ""
+      },
+      "ms": 281,
+      "cpuMs": 0,
+      "rssBytes": 28192768
+    },
+    "pass-artifacts": {
+      "case": "pass-artifacts",
+      "receipt": {
+        "ok": true,
+        "round": "20261215-144359",
+        "report": "本轮自迭代完成，已在 fork 工作区生成待确认补丁，生产代码没动。\n· personal-agent：1 个文件（Example.py）\n  改了什么：Update fixture constant\n\n要更新实例吗？回复「更新实例」我就合并、推 GitHub 并重启；回「不要」我就丢弃这些分支。",
+        "results": [
+          {
+            "name": "personal-agent",
+            "state": "patch_ready",
+            "files": [
+              "Example.py"
+            ],
+            "headline": "Update fixture constant",
+            "device": "loopback",
+            "jobId": "acceptance-job",
+            "fork": "<隔离维护根>\\pass\\fork\\personal-agent"
+          }
+        ]
+      },
+      "pending": true,
+      "processCalls": [
+        {
+          "tool": "coding_dispatch",
+          "operation": "start",
+          "purpose": "nightlyMaintenance"
+        },
+        {
+          "tool": "coding_dispatch",
+          "operation": "status",
+          "purpose": "nightlyMaintenance"
+        },
+        {
+          "tool": "coding_dispatch",
+          "operation": "result",
+          "purpose": "nightlyMaintenance"
+        },
+        {
+          "tool": "attachment",
+          "sha256": "60ef2121570fe1ff81cb20805f184fc0cd0e8c8febef8248b9b88590a5bf46bd"
+        }
+      ],
+      "checkLog": "2\n",
+      "originalCommit": "b61c13edd470cdd65566e7444dd709129125de29",
+      "clean": true
+    },
+    "fail": {
+      "case": "fail",
+      "target": "隔离夜间维护",
+      "input": {
+        "testExpectedValue": 9
+      },
+      "receipt": {
+        "exitCode": 1,
+        "stdout": [
+          "{\"ok\": false, \"round\": \"20261215-144401\", \"report\": \"本轮没有改动：· personal-agent：失败（维护补丁未通过验收，未生成待确认轮次）\", \"results\": [{\"name\": \"personal-agent\", \"state\": \"failed\", \"error\": \"维护补丁未通过验收，未生成待确认轮次\"}]}"
+        ],
+        "stderr": ""
+      },
+      "ms": 1312,
+      "cpuMs": 0,
+      "rssBytes": 28213248
+    },
+    "fail-replay": {
+      "case": "fail-replay",
+      "target": "isolated maintenance",
+      "input": {},
+      "receipt": {
+        "exitCode": 0,
+        "stdout": [
+          "{\"ok\": true, \"skipped\": \"interval\", \"nextAfterDays\": 3}"
+        ],
+        "stderr": ""
+      },
+      "ms": 281,
+      "cpuMs": 16,
+      "rssBytes": 28217344
+    },
+    "fail-artifacts": {
+      "case": "fail-artifacts",
+      "receipt": {
+        "ok": false,
+        "round": "20261215-144401",
+        "report": "本轮没有改动：· personal-agent：失败（维护补丁未通过验收，未生成待确认轮次）",
+        "results": [
+          {
+            "name": "personal-agent",
+            "state": "failed",
+            "error": "维护补丁未通过验收，未生成待确认轮次"
+          }
+        ]
+      },
+      "pending": false,
+      "processCalls": [
+        {
+          "tool": "coding_dispatch",
+          "operation": "start",
+          "purpose": "nightlyMaintenance"
+        },
+        {
+          "tool": "coding_dispatch",
+          "operation": "status",
+          "purpose": "nightlyMaintenance"
+        },
+        {
+          "tool": "coding_dispatch",
+          "operation": "result",
+          "purpose": "nightlyMaintenance"
+        },
+        {
+          "tool": "attachment",
+          "sha256": "60ef2121570fe1ff81cb20805f184fc0cd0e8c8febef8248b9b88590a5bf46bd"
+        }
+      ],
+      "checkLog": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nAssertionError\n2\n",
+      "originalCommit": "b61c13edd470cdd65566e7444dd709129125de29",
+      "clean": true
+    }
+  },
+  "archive": {
+    "filename": "夜间维护补丁验收失败与审批隔离实测20261215.log",
+    "sourceSha256": "9492747f8526ae44b33615510a10df415e9fbe152952d7554693d7a6875f2bc9",
+    "archivedSha256": "819cbad372709491d849352eb87bd1bed99e99d39ed24527d2f7779a2146e290"
+  }
+}

@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 43,
-    "uncovered": 55,
-    "partial": 115,
+    "uncovered": 52,
+    "partial": 118,
     "failed": 6,
     "skipped": 1
   },
@@ -1274,9 +1274,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`coding_dispatch.dispatch(start/status/result/cancel)`，覆盖 `skillReview` 和 `nightlyMaintenance`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "夜间维护补丁验收失败与审批隔离实测20261215.json"
+      ],
+      "note": "真实维护客户端发出 nightlyMaintenance start/status/result，下载并校验补丁，编码服务端使用回环协议夹具；真实调度、取消及 skillReview 待验。"
     },
     {
       "id": "N1-15",
@@ -2272,9 +2274,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "夜间维护、备份、源码校验、分支操作和失败保留",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "夜间维护补丁验收失败与审批隔离实测20261215.json"
+      ],
+      "note": "真实维护 Git 校验、回滚工作区、审批闸门及失败档案已验。编码端使用协议夹具，备份、分支应用与真实模型维护仍待验。"
     },
     {
       "id": "O4-11",
@@ -2674,9 +2678,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q4 Facts 与 Proactive",
       "item": "夜间维护、预演和自迭代仅使用隔离任务，验证报告落盘。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "夜间维护补丁验收失败与审批隔离实测20261215.json"
+      ],
+      "note": "完成隔离夜间维护的补丁校验与轮次报告落盘。编码模型、独立预演和自迭代应用待验。"
     },
     {
       "id": "Q5-01",
