@@ -1,0 +1,1090 @@
+{
+  "branch": "update-20261130",
+  "source": "172be9f",
+  "target": "真实编码 MCP → TerminalGateway → 隔离本机终端 → 原生 Codex CLI",
+  "input": "隔离 queue.py 包含随机常量。提交提示要求模型读取文件并返回常量及函数行为，另以 30 秒上限实测超时。",
+  "result": "服务成功领取与落盘摘要一致的产物。报告明确说明 Windows 沙箱启动和只读重试审批请求失败，未返回文件中的随机值。独立任务触达超时，最终回执为 failed 并注明 codex任务超时。",
+  "runs": [
+    {
+      "log": "AsyncFileRead-3b918db64abf4a1e91959f3212165f88.log",
+      "sha256": "fa3ad997726c27eef4c32954896bb60aeba0fd0f15c3dbf87720484e91a9f2d7",
+      "rows": [
+        {
+          "input": {
+            "action": "start",
+            "prompt": "Read the actual file queue.py in this workspace. Report the exact PROBE constant value and what drain([1,None]) returns and why. Do not edit files.",
+            "workspace": "fixture",
+            "timeoutSec": 85
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "queued",
+            "device": "server",
+            "engine": "codex"
+          },
+          "ms": 219,
+          "cpuMs": 78,
+          "rssBytes": 31547392
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "queued",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 171,
+          "cpuMs": 62,
+          "rssBytes": 31510528
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31576064
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 109,
+          "rssBytes": 31678464
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31678464
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 62,
+          "rssBytes": 31682560
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 94,
+          "rssBytes": 31682560
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 47,
+          "rssBytes": 31682560
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 78,
+          "rssBytes": 31682560
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 109,
+          "rssBytes": 31682560
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 297,
+          "cpuMs": 62,
+          "rssBytes": 31686656
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31686656
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 47,
+          "rssBytes": 31686656
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31686656
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 78,
+          "rssBytes": 31686656
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 78,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 94,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 297,
+          "cpuMs": 109,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 78,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 47,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 297,
+          "cpuMs": 94,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 78,
+          "rssBytes": 31731712
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 78,
+          "rssBytes": 31735808
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 78,
+          "rssBytes": 31735808
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 78,
+          "rssBytes": 31735808
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31735808
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 296,
+          "cpuMs": 78,
+          "rssBytes": 31735808
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31674368
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31674368
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31674368
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 157,
+          "cpuMs": 78,
+          "rssBytes": 31674368
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31674368
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 78,
+          "rssBytes": 31674368
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "df64533caa7e0a5ac15ab5c24e74f263",
+            "state": "done",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 62,
+          "rssBytes": 31674368
+        },
+        {
+          "summary": "I couldn’t read the workspace’s `queue.py`. The Windows sandbox runtime failed to start, and the approval request for a read-only retry failed. I can’t verify the exact `PROBE` value or explain what `drain([1, None])` returns. No files were edited.",
+          "matchedChallenge": false,
+          "archiveInputSha256": "b68f2cf8ab08d1c4ac0c6c6a03ad6081e3143fa48fd1d3b0ed934edf5ac18fe0",
+          "resultSha256": "16420ea462399722c0b1c41487ca9fe0c5f6936a4b379524c8139346da185153",
+          "comparedArtifact": true,
+          "originalUnchanged": true
+        },
+        {
+          "cleanup": "plugins",
+          "pid": 11804,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "facts",
+          "pid": 29612,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "terminal",
+          "pid": 24336,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "log": "AsyncTimeout-33d5dd3545f74774b7b0151323bd7d27.log",
+      "sha256": "bee9343af1e5046c683555ae14776f31aec9e01d2fdeb958990627316c117b1c",
+      "rows": [
+        {
+          "input": {
+            "action": "start",
+            "prompt": "Read the actual file queue.py in this workspace. Report the exact PROBE constant value and what drain([1,None]) returns and why. Do not edit files.",
+            "workspace": "fixture",
+            "timeoutSec": 30
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "queued",
+            "device": "server",
+            "engine": "codex"
+          },
+          "ms": 187,
+          "cpuMs": 78,
+          "rssBytes": 31322112
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "queued",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 157,
+          "cpuMs": 62,
+          "rssBytes": 31272960
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 78,
+          "rssBytes": 31326208
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 157,
+          "cpuMs": 94,
+          "rssBytes": 31428608
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31428608
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 78,
+          "rssBytes": 31436800
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 47,
+          "rssBytes": 31436800
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31481856
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 62,
+          "rssBytes": 31485952
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 47,
+          "rssBytes": 31485952
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 62,
+          "rssBytes": 31485952
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 62,
+          "rssBytes": 31514624
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31543296
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 78,
+          "rssBytes": 31543296
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 47,
+          "rssBytes": 31543296
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 140,
+          "cpuMs": 78,
+          "rssBytes": 31588352
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 94,
+          "rssBytes": 31588352
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "8da6f6f10ca70392efadb011f56c4de7",
+            "state": "failed",
+            "device": "server",
+            "engine": "codex",
+            "error": "codex任务超时"
+          },
+          "ms": 157,
+          "cpuMs": 62,
+          "rssBytes": 31592448
+        },
+        {
+          "timeoutVerified": true
+        },
+        {
+          "cleanup": "plugins",
+          "pid": 23144,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "facts",
+          "pid": 4252,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "terminal",
+          "pid": 30716,
+          "exitCode": 1
+        }
+      ]
+    }
+  ]
+}
