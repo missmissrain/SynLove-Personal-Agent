@@ -1,0 +1,173 @@
+{
+  "branch": "update-20261130",
+  "target": "sonyXperia5III",
+  "route": "隔离验收服务端客户端 → VPS 二进制中继 → 安卓终端应用缓存",
+  "setup": "从现役管理接口确认设备在线和 file.stream 能力，使用验收设备清单快照校验设备签名。仅对本次随机路径操作。",
+  "input": "0 到 255 的字节序列重复 256 次，共 64 KiB",
+  "preflightFailure": {
+    "httpStatus": 404,
+    "path": "GET /v1/device-identity/sonyXperia5III",
+    "description": "现役管理器未提供新版本的设备身份接口，切换至隔离设备清单快照后复测。",
+    "sha256": "b1657ed70e5203d28b8702e63deba9d29ec3084168fc180e38dab8fb815fac2d"
+  },
+  "receipts": [
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "begin",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e",
+        "path": "cache/AcceptanceAbort-6bef42a66cf94066ad059b0b280ad27e.bin"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "f72afbd11e8e480383457fae5ba17274",
+        "staged": 0,
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e"
+      },
+      "readSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 250,
+      "cpuMs": 0
+    },
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "write",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e",
+        "offset": 0
+      },
+      "inputBytes": 65536,
+      "receipt": {
+        "bytes": 65536,
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "662b5e5086164b7785c45f45015265a7"
+      },
+      "readSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 953,
+      "cpuMs": 16
+    },
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "begin",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e",
+        "path": "cache/AcceptanceAbort-6bef42a66cf94066ad059b0b280ad27e.bin"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "5c820e820f0c4fad90bd08c5296adbd4",
+        "staged": 65536,
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e"
+      },
+      "readSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 235,
+      "cpuMs": 0
+    },
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "read",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e",
+        "offset": 0,
+        "size": 65536
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "bytes": 65536,
+        "dataBytes": 65536,
+        "dataSha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2",
+        "eof": true,
+        "ok": true,
+        "requestId": "189435429ffc48c9b1d18f67297de839",
+        "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+      },
+      "readSha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2",
+      "ms": 984,
+      "cpuMs": 16
+    },
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "abort",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "6a5abc00cc1a4d07993fd05e8cc166ac"
+      },
+      "readSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 312,
+      "cpuMs": 0
+    },
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "progress",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "error": "上传会话不存在",
+        "ok": false,
+        "requestId": "b3eb9db8784b482aa573db6c40988ca9"
+      },
+      "readSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 204,
+      "cpuMs": 0
+    },
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "begin",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e",
+        "path": "cache/AcceptanceAbort-6bef42a66cf94066ad059b0b280ad27e.bin"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "d34d1fa2096247ed960646c7d12217ae",
+        "staged": 0,
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e"
+      },
+      "readSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 203,
+      "cpuMs": 0
+    },
+    {
+      "target": "sonyXperia5III",
+      "params": {
+        "action": "abort",
+        "uploadId": "6bef42a66cf94066ad059b0b280ad27e"
+      },
+      "inputBytes": 0,
+      "receipt": {
+        "dataBytes": 0,
+        "dataSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "ok": true,
+        "requestId": "e9d15e2891b34281b8f669e11d84702d"
+      },
+      "readSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "ms": 140,
+      "cpuMs": 0
+    }
+  ],
+  "elapsedRequestMs": 3281,
+  "clientCpuMs": 32,
+  "rawLogSha256": "24ce124877e75b26a9db45c3b0aac85c0a9de0730abc0507ce068c4cf9dd4f02",
+  "rawLog": "{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"begin\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\", \"path\": \"cache/AcceptanceAbort-6bef42a66cf94066ad059b0b280ad27e.bin\"}, \"inputBytes\": 0, \"receipt\": {\"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"f72afbd11e8e480383457fae5ba17274\", \"staged\": 0, \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\"}, \"readSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ms\": 250, \"cpuMs\": 0}\r\n{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"write\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\", \"offset\": 0}, \"inputBytes\": 65536, \"receipt\": {\"bytes\": 65536, \"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"662b5e5086164b7785c45f45015265a7\"}, \"readSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ms\": 953, \"cpuMs\": 16}\r\n{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"begin\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\", \"path\": \"cache/AcceptanceAbort-6bef42a66cf94066ad059b0b280ad27e.bin\"}, \"inputBytes\": 0, \"receipt\": {\"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"5c820e820f0c4fad90bd08c5296adbd4\", \"staged\": 65536, \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\"}, \"readSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ms\": 235, \"cpuMs\": 0}\r\n{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"read\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\", \"offset\": 0, \"size\": 65536}, \"inputBytes\": 0, \"receipt\": {\"bytes\": 65536, \"dataBytes\": 65536, \"dataSha256\": \"7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2\", \"eof\": true, \"ok\": true, \"requestId\": \"189435429ffc48c9b1d18f67297de839\", \"sha256\": \"7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2\"}, \"readSha256\": \"7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2\", \"ms\": 984, \"cpuMs\": 16}\r\n{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"abort\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\"}, \"inputBytes\": 0, \"receipt\": {\"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"6a5abc00cc1a4d07993fd05e8cc166ac\"}, \"readSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ms\": 312, \"cpuMs\": 0}\r\n{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"progress\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\"}, \"inputBytes\": 0, \"receipt\": {\"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"error\": \"\\u4e0a\\u4f20\\u4f1a\\u8bdd\\u4e0d\\u5b58\\u5728\", \"ok\": false, \"requestId\": \"b3eb9db8784b482aa573db6c40988ca9\"}, \"readSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ms\": 204, \"cpuMs\": 0}\r\n{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"begin\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\", \"path\": \"cache/AcceptanceAbort-6bef42a66cf94066ad059b0b280ad27e.bin\"}, \"inputBytes\": 0, \"receipt\": {\"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"d34d1fa2096247ed960646c7d12217ae\", \"staged\": 0, \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\"}, \"readSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ms\": 203, \"cpuMs\": 0}\r\n{\"target\": \"sonyXperia5III\", \"params\": {\"action\": \"abort\", \"uploadId\": \"6bef42a66cf94066ad059b0b280ad27e\"}, \"inputBytes\": 0, \"receipt\": {\"dataBytes\": 0, \"dataSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ok\": true, \"requestId\": \"e9d15e2891b34281b8f669e11d84702d\"}, \"readSha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"ms\": 140, \"cpuMs\": 0}\r\nPASS\r\n",
+  "remaining": "安卓端传输写入成功后发生回执超时的对账仍需要独立实测。"
+}
