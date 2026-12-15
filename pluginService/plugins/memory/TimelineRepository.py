@@ -58,8 +58,14 @@ class TimelineRepository:
                 if item["role"] == "rehearsal":
                     self._rehearsal_index(date, current)
                 return False
-            with target.open("a", encoding="utf-8", newline="\n") as handle:
-                handle.write(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\n")
+            body = (json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+            with target.open("a+b") as handle:
+                if handle.seek(0, os.SEEK_END):
+                    handle.seek(-1, os.SEEK_END)
+                    if handle.read(1) != b"\n":
+                        # 保留损坏行原字节，为下一条有效记录补齐边界。
+                        body = b"\n" + body
+                handle.write(body)
             self.summary_state(date, False)
             if item["role"] == "rehearsal":
                 self._rehearsal_index(date, current + [item])

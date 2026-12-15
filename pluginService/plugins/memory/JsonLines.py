@@ -13,13 +13,14 @@ class JsonLines:
             return []
         result = []
         try:
-            for line in path.read_text(encoding="utf-8").splitlines():
-                try:
-                    value = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if isinstance(value, dict):
-                    result.append(value)
+            with path.open("rb") as handle:
+                for line in handle:
+                    try:
+                        value = json.loads(line.decode("utf-8"))
+                    except (json.JSONDecodeError, UnicodeDecodeError):
+                        continue
+                    if isinstance(value, dict):
+                        result.append(value)
         except OSError:
             return []
         return result

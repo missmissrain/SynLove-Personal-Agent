@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 43,
-    "uncovered": 56,
-    "partial": 114,
+    "uncovered": 55,
+    "partial": 115,
     "failed": 6,
     "skipped": 1
   },
@@ -40,7 +40,8 @@
     "presenceAwayDecision": "主动在场离开判定与监听停止复测20261215.json",
     "coreReminderToolMount": "Core自然语言提醒工具未挂载失败实测20261215.json",
     "gemmaReminderFalseConfirmation": "真实Gemma自然语言提醒误报实测20261215.json",
-    "sourceRollbackWindowsPath": "四仓源码回退与恢复宿主实测20261215.json"
+    "sourceRollbackWindowsPath": "四仓源码回退与恢复宿主实测20261215.json",
+    "memoryTimelineCorruptTail": "时间线损坏行与并发写入及离线恢复实测20261215.json"
   },
   "rows": [
     {
@@ -1066,9 +1067,10 @@
         "模型跨进程互斥及退出恢复实测20261215.json",
         "QQ进程重启后续发实测20261215.json",
         "终端网关白名单与Facts故障恢复实测20261215.json",
-        "Hub重启任务状态与新请求实测20261215.json"
+        "Hub重启任务状态与新请求实测20261215.json",
+        "时间线损坏行与并发写入及离线恢复实测20261215.json"
       ],
-      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。 旧版真实宿主在健康采样前注入故障，回退器保留失败码，并恢复全部当前源码。现有分域证据已纳入记忆插件重启、模型调度锁回收、QQ 通知重试、终端与 Facts 恢复及 Hub 新任务。真实模型负载下的分域恢复、在途任务对账与业务数据版本回退仍待验。"
+      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。 旧版真实宿主在健康采样前注入故障，回退器保留失败码，并恢复全部当前源码。现有分域证据已纳入记忆插件重启、模型调度锁回收、QQ 通知重试、终端与 Facts 恢复及 Hub 新任务。真实模型负载下的分域恢复、在途任务对账与业务数据版本回退仍待验。 时间线已另测离线快照恢复及 MCP 原记录读回。"
     },
     {
       "id": "L-04",
@@ -1563,9 +1565,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N3. memory",
       "item": "数据损坏、并发写、备份恢复、附件路径和跨服务直连数据库拒绝",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "时间线损坏行与并发写入及离线恢复实测20261215.json"
+      ],
+      "note": "真实 MCP 验证时间线并发写入、重复 ID、截断行、坏编码、越界日期拒绝和离线备份恢复。附件路径和跨服务直连数据库拒绝待单独验收。"
     },
     {
       "id": "N4-01",

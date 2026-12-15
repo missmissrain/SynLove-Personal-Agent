@@ -69,6 +69,20 @@ class HarnessMemoryOwnershipTests(unittest.TestCase):
             self.assertEqual(timeline.search('检索词', 1, start='2020-02-01', end='2020-02-02')[0]['date'], '2020-02-02')
             self.assertEqual(before, {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in days.iterdir()})
 
+    def test_append_after_corrupt_jsonl_keeps_old_and_new_records(self):
+        """无参数；验证坏编码和无换行截断记录不会影响其他有效记录。"""
+        with TemporaryDirectory() as folder:
+            timeline = TimelineRepository(folder)
+            day = '2026-12-15'
+            first = {'id': 'before', 'date': day, 'ts': 1000, 'role': 'user', 'text': '旧记录'}
+            self.assertTrue(timeline.append_entry(first))
+            path = Path(folder) / 'days' / (day + '.jsonl')
+            original = path.read_bytes() + b'\xffbroken\n{"id":"truncated"'
+            path.write_bytes(original)
+            self.assertTrue(timeline.append_entry({**first, 'id': 'after'}))
+            self.assertEqual([row['id'] for row in timeline.read_day(day)['entries']], ['before', 'after'])
+            self.assertTrue(path.read_bytes().startswith(original + b'\n'))
+
     def test_thousand_entry_idempotency_and_default_reasoning_policy(self):
         """千条追加及重放无丢失重复；默认不新增推理文本，显式保留开关仍可使用。"""
         with TemporaryDirectory() as folder, patch.dict(os.environ, {'DSH_TIMELINE_PERSIST_REASONING': '0'}):

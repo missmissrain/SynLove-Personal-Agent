@@ -1,0 +1,41 @@
+{
+  "revisionBefore": "4e6f4a6",
+  "revisionAfter": "本提交",
+  "target": "隔离 Plugins 真实进程和 MCP HTTP",
+  "command": "D:/py39/python.exe -X utf8 runtime/MemoryIntegrityAcceptance.py <新建隔离数据根>",
+  "inputs": "16 个并发提交含 4 次重复，越界日期，截断 JSON 行、无效 UTF-8 行、停机快照和恢复。",
+  "failure": "截断的行尾缺换行，下一次追加报告 written=true，MCP 读回却缺少新记录。",
+  "result": "12 个不同 ID 各保留一次。首次越界日期返回业务错误。修复后追加的条目可读，夹在文件中的损坏行不影响完整条目。停止插件后恢复时间线快照，摘要哈希及 12 个原 ID 均一致。",
+  "scope": "只覆盖时间线所属文件和离线恢复。附件路径、跨服务直连库和其他记忆数据的损坏恢复有待各自验收。",
+  "auxiliaryTests": "HarnessMemoryOwnershipTests.py 5 项通过，含 Core 源码与构建产物走所属记忆插件。",
+  "measurement": "逐次 MCP 请求记录请求耗时以及验收驱动进程的 CPU 与 RSS。附插件进程 PID 和正常关停回执。",
+  "logs": {
+    "Before": {
+      "file": "时间线损坏行与并发写入及离线恢复实测20261215Before.log",
+      "exitCode": 1,
+      "originalSha256": "79f31774f04f38319b35309bad9d2c04caa7c52e18d4f0704d1152174816cb85",
+      "archiveSha256": "5f484ffa29ae921474e51e279b8c2d84618a6bec6015dfb8a953c149664ce31c",
+      "receipt": {
+        "date": "2026-12-15",
+        "timezone": "Asia/Shanghai",
+        "entries": 12,
+        "user_entries": 12,
+        "assistant_entries": 0,
+        "updated_at": 1797316794388,
+        "first_ts": 1797294600000,
+        "last_ts": 1797294600000
+      }
+    },
+    "After": {
+      "file": "时间线损坏行与并发写入及离线恢复实测20261215After.log",
+      "exitCode": 0,
+      "originalSha256": "47b6e29bcf2d3e6d230139ecbe20a411707936129f72ac63a500de941bbea9c4",
+      "archiveSha256": "9acc9d11054e9079c6fed0f9bf7eb7ece572462d794aa62fc922d88dd171ba60",
+      "receipt": {
+        "passed": true,
+        "restoredCount": 12,
+        "sha256": "6a0e04bd39a6ba8d8c6affff1e67db8017941a78da0ab9271c2208c280adc923"
+      }
+    }
+  }
+}
