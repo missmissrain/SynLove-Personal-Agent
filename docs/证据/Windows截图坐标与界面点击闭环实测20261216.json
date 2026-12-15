@@ -1,0 +1,271 @@
+{
+  "branch": "update-20261130",
+  "beforeRevision": "2a98a28ad3afaaff5024034b3baba06b14c2f6da",
+  "target": "隔离 Windows 交互桌面，正式 Terminal、Facts、Plugins HTTP 与 Windows MCP",
+  "driver": "tools/acceptance/VisualClickAcceptance.py <独立运行目录> <Windows MCP Python>",
+  "changes": "先按显式 DPI 感知截取桌面，再在回执返回原始范围、缩放图像尺寸。区分本机执行和签名中继。",
+  "result": "基线可以回传 PNG，像素与桌面坐标不能按预期对应，识别门槛拒绝输入。修复后 2560×1440 桌面缩放为 1280×720，按原图信息换算，真实输入点击一次。操作接收端计数为 1，第二次截图在同一位置读到预期新颜色。",
+  "scope": "Windows 本机终端 HTTP 执行，截图识别使用确定性像素检测。没有覆盖 Core 模型决策、大黄蜂远程路由或安卓 VPS 真机闭环。",
+  "privacy": "只保留测试控件区域的摘要。已检查不残留全屏截图和临时文件。",
+  "tests": {
+    "TerminalHostTests": 3,
+    "TerminalProbeTests": 5,
+    "TerminalFactsAdmissionTests": 6,
+    "TerminalArtifactsTests": 4,
+    "WindowsPluginTests": 9,
+    "ScreenInitiativeTests": 6,
+    "architectureViolations": 0
+  },
+  "patchSha256": {
+    "before": "68edb56f95390aa1e99879e785f91424e7fa2710e5c8eeb4d38851b09fa8e39c",
+    "after": "9cde9031e228341d8e4b4e9c3136ea7545cc7ac14bc54b2f865540294b45d709"
+  },
+  "logs": [
+    {
+      "name": "VisualClickDiagnose20261216.log",
+      "sha256": "ebeff09f60654f917d4ef845ee1de6d6e6495064580e828095d13eeb5234306e",
+      "rows": [
+        {
+          "phase": "before",
+          "input": {
+            "target": "visualAcceptanceHost"
+          },
+          "receipt": {
+            "ok": true,
+            "source": "visualAcceptanceHost",
+            "target": "local",
+            "bytes": 183164,
+            "sha256": "b7a9f3d4a5ba016850826a64a686554dada1505cfa9a63bde6819a6034a4e097",
+            "verified": true,
+            "format": "png",
+            "transport": "signed-relay",
+            "elapsedSeconds": 0.97
+          },
+          "localScreenGeometry": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "ms": 969,
+          "cpuMs": 328,
+          "rssBytes": 48058368
+        },
+        {
+          "phase": "before-recognition-diagnostics",
+          "pngSize": [
+            1280,
+            720
+          ],
+          "cropBox": [
+            75,
+            75,
+            296,
+            213
+          ],
+          "matchingPixels": 54,
+          "candidate": [
+            167,
+            137,
+            221,
+            138
+          ]
+        }
+      ]
+    },
+    {
+      "name": "VisualClickFinal20261216.log",
+      "sha256": "896639f1d7e429c912f7778daf452dd5a2d824b9ac79200e2a76caa689a67caa",
+      "rows": [
+        {
+          "phase": "before",
+          "input": {
+            "target": "visualAcceptanceHost"
+          },
+          "receipt": {
+            "ok": true,
+            "source": "visualAcceptanceHost",
+            "target": "local",
+            "bytes": 146783,
+            "sha256": "1248058600267011f042f11be2c9f8cd40bd1d18812a704cd3906c6f01eea808",
+            "verified": true,
+            "format": "png",
+            "transport": "local",
+            "elapsedSeconds": 1.16,
+            "geometry": {
+              "imageHeight": 720,
+              "width": 2560,
+              "imageWidth": 1280,
+              "y": 0,
+              "x": 0,
+              "height": 1440
+            }
+          },
+          "localScreenGeometry": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "ms": 1157,
+          "cpuMs": 375,
+          "rssBytes": 47529984
+        },
+        {
+          "phase": "before-recognition-diagnostics",
+          "pngSize": [
+            1280,
+            720
+          ],
+          "cropBox": [
+            75,
+            75,
+            296,
+            213
+          ],
+          "matchingPixels": 2460,
+          "candidate": [
+            86,
+            66,
+            168,
+            96
+          ]
+        },
+        {
+          "phase": "before-recognized",
+          "imageBox": [
+            86,
+            66,
+            168,
+            96
+          ],
+          "point": [
+            404,
+            312
+          ],
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "phase": "click",
+          "target": "isolated Windows MCP window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Click",
+                "arguments": {
+                  "loc": [
+                    404,
+                    312
+                  ],
+                  "button": "left",
+                  "clicks": 1
+                }
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "_meta": {
+                "fastmcp": {
+                  "wrap_result": true
+                }
+              },
+              "content": [
+                {
+                  "text": "Single left clicked at (404,312).",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "structuredContent": {
+                "result": "Single left clicked at (404,312)."
+              }
+            }
+          },
+          "ms": 703
+        },
+        {
+          "phase": "after",
+          "input": {
+            "target": "visualAcceptanceHost"
+          },
+          "receipt": {
+            "ok": true,
+            "source": "visualAcceptanceHost",
+            "target": "local",
+            "bytes": 147047,
+            "sha256": "0faa7dc14bb3031db1225d4f6c0e67a91cedf693b7affcb636e00746212018d0",
+            "verified": true,
+            "format": "png",
+            "transport": "local",
+            "elapsedSeconds": 1.19,
+            "geometry": {
+              "imageHeight": 720,
+              "width": 2560,
+              "imageWidth": 1280,
+              "y": 0,
+              "x": 0,
+              "height": 1440
+            }
+          },
+          "localScreenGeometry": [
+            0,
+            0,
+            2560,
+            1440
+          ],
+          "ms": 1187,
+          "cpuMs": 172,
+          "rssBytes": 49258496
+        },
+        {
+          "phase": "after-recognition-diagnostics",
+          "pngSize": [
+            1280,
+            720
+          ],
+          "cropBox": [
+            75,
+            75,
+            296,
+            213
+          ],
+          "matchingPixels": 2460,
+          "candidate": [
+            86,
+            66,
+            168,
+            96
+          ]
+        },
+        {
+          "phase": "after-recognized",
+          "imageBox": [
+            86,
+            66,
+            168,
+            96
+          ],
+          "point": [
+            404,
+            312
+          ],
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "phase": "verified",
+          "clickCount": 1,
+          "target": "visualAcceptanceHost"
+        }
+      ]
+    }
+  ]
+}

@@ -39,10 +39,12 @@ class ScreenCaptureTransfer:
             if not device or device.get("online") is not True or "screen.capture" not in device.get("capabilities", []):
                 raise ValueError("目标设备当前没有可用的截图能力")
             config = TerminalServerConfig(self.server_root)
-            stream = "file.stream" in device.get("capabilities", []) and config.path.is_file()
+            server = config.read() if config.path.is_file() else None
+            stream = "file.stream" in device.get("capabilities", []) and server is not None
+            local = server is not None and target == (server.get("hostDeviceId") or "server")
             if stream:
                 from terminalService.fileTransfer.StreamFileClient import StreamFileClient
-                client = StreamFileClient(config.read(),
+                client = StreamFileClient(server,
                     device_info=lambda ident: self.lookup_device_info(ident))
                 try:
                     meta = client.execute_file(target, {"action": "capture"},
@@ -85,10 +87,14 @@ class ScreenCaptureTransfer:
             self.remaining_time(deadline)
             temp.replace(final)
             temp = None
-            return {"ok": True, "source": target, "sourcePath": path, "target": "local",
+            transport = "vps-binary-stream" if stream else "local" if local else "signed-relay"
+            result = {"ok": True, "source": target, "sourcePath": path, "target": "local",
                     "targetPath": str(final), "bytes": size, "sha256": digest, "verified": True,
-                    "format": "png", "transport": "vps-binary-stream" if stream else "signed-relay",
+                    "format": "png", "transport": transport,
                     "elapsedSeconds": round(time.monotonic() - started, 2)}
+            if "geometry" in meta:
+                result["geometry"] = meta["geometry"]
+            return result
         except Exception as exc:
             code = "SCREEN_" + phase.upper() + ("_TIMEOUT" if isinstance(exc, TimeoutError) else "_FAILED")
             return {"ok": False, "stage": phase, "errorCode": code,

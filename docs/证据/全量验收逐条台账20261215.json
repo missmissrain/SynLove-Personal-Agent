@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 60,
-    "uncovered": 24,
-    "partial": 133,
+    "uncovered": 22,
+    "partial": 135,
     "skipped": 1,
     "failed": 2
   },
@@ -43,7 +43,8 @@
     "sourceRollbackWindowsPath": "四仓源码回退与恢复宿主实测20261215.json",
     "memoryTimelineCorruptTail": "时间线损坏行与并发写入及离线恢复实测20261215.json",
     "windowsMcpSessionRecovery": "Windows插件无效窗口与MCP重启恢复实测20261216.json",
-    "rehearsalJournalIdempotency": "预演记账故障恢复与安卓VPS提示词实测20261216.json"
+    "rehearsalJournalIdempotency": "预演记账故障恢复与安卓VPS提示词实测20261216.json",
+    "windowsScreenDpiCoordinateMismatch": "Windows截图坐标与界面点击闭环实测20261216.json"
   },
   "rows": [
     {
@@ -1013,9 +1014,11 @@
       "section": "K. 跨服务真实闭环",
       "subsection": "",
       "item": "远程截图：Proactive/Core→Terminal→截图→识别→GUI 动作→结果回 Core。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Windows截图坐标与界面点击闭环实测20261216.json"
+      ],
+      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。"
     },
     {
       "id": "K-05",
@@ -2210,9 +2213,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O3. 主动屏幕和摄像头",
       "item": "截图→识别→GUI 控制→结果确认闭环",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Windows截图坐标与界面点击闭环实测20261216.json"
+      ],
+      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。"
     },
     {
       "id": "O4-01",

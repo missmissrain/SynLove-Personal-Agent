@@ -6,6 +6,7 @@ screen_enabled为独立屏幕观察授权，默认False，不由远控开关自�
 import os
 import base64
 import hashlib
+import json
 import threading
 import time
 import uuid
@@ -138,7 +139,7 @@ class CommandExecutor:
             "timedOut":timed_out,"remoteMayStillRun":timed_out,"stdout":text,"truncated":truncated[0]}
 
     def capture_screen(self):
-        """无参数；在当前交互桌面截取虚拟屏幕，保存到受控文件目录并返回校验元数据。"""
+        """无参数；截取虚拟桌面并返回物理坐标范围、缩放后的 PNG 尺寸及摘要。"""
         if os.name != "nt" or self.files is None:
             return {"ok": False, "error": "当前终端不支持桌面截图"}
         folder = self.files.root / "screenshots"
@@ -146,6 +147,10 @@ class CommandExecutor:
         path = folder / (uuid.uuid4().hex + ".png")
         encoded_path = base64.b64encode(str(path).encode("utf-16-le")).decode("ascii")
         script = (
+            "$ErrorActionPreference = 'Stop'; "
+            'Add-Type -Name ScreenCaptureNative -Namespace SynLove -MemberDefinition '
+            """'[System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetProcessDPIAware();'; """
+            "[void][SynLove.ScreenCaptureNative]::SetProcessDPIAware(); "
             "Add-Type -AssemblyName System.Drawing; "
             "Add-Type -AssemblyName System.Windows.Forms; "
             "$p=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('" + encoded_path + "')); "
@@ -156,12 +161,14 @@ class CommandExecutor:
             "$w=[Math]::Min(1280,$raw.Width);$h=[int]($raw.Height*$w/$raw.Width); "
             "$i=New-Object Drawing.Bitmap($w,$h);$g=[Drawing.Graphics]::FromImage($i); "
             "$g.DrawImage($raw,0,0,$w,$h);$i.Save($p,[Drawing.Imaging.ImageFormat]::Png); "
-            "$g.Dispose();$rg.Dispose();$i.Dispose();$raw.Dispose();"
+            "$g.Dispose();$rg.Dispose();$i.Dispose();$raw.Dispose(); "
+            "@{x=$b.X;y=$b.Y;width=$b.Width;height=$b.Height;imageWidth=$w;imageHeight=$h} | ConvertTo-Json -Compress;"
         )
         process = run_hidden(["powershell.exe", "-NoProfile", "-NonInteractive",
             "-ExecutionPolicy", "Bypass", "-Command", script], capture_output=True, timeout=35)
         if process.returncode != 0 or not path.is_file():
             return {"ok": False, "error": "桌面截图失败"}
+        geometry = json.loads(process.stdout)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         return {"ok": True, "path": str(path), "bytes": path.stat().st_size,
-            "sha256": digest, "format": "png"}
+            "sha256": digest, "format": "png", "geometry": geometry}
