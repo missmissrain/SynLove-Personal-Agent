@@ -1,0 +1,1710 @@
+{
+  "branch": "update-20261130",
+  "baseline": "3fbd4af",
+  "actualModel": "Gemma 4 E4B IT Q4_K_M via isolated llama.cpp",
+  "target": "Core 主人格 → reminders MCP → Proactive 到期扫描 → Channels → 隔离 Facts",
+  "change": "恢复基线的直接提醒能力，通过现有插件桥挂载四个提醒工具。写动作要求可信且唯一的用户来源。每轮动态提供今天、明天和服务本地时区。",
+  "verification": "12 月 16 日实际输入「请在明早九点提醒我签到」。模型调用提醒工具成功，列表读回 #1 及 2026-12-17 09:00:00。复用同一隔离库改期到三秒后，Channels 返回 200，Facts 恰有一条签到提醒，排程列表清空。",
+  "earlier": "真实模型另一次完成三秒后喝水的自然语言创建与入队。失败记录包括缺少日期时追问、隔离模型服务到期断开及列表验证脚本字段顺序出错。",
+  "deliveryScope": "真实后台提醒及通知入队，外部会话送达另验。本用例未执行签到。",
+  "regression": {
+    "node": 42,
+    "typescript": "passed"
+  },
+  "channelLog": {
+    "sha256": "cd7540a0a948e816dee6ccac0206944d8f9fb5fd02ad9340c52d8bb8a725a020",
+    "matchingLines": [
+      "2026-12-15 20:26:31 INFO  [message] [trace=- span=- task=-] synlove.message:98 POST /v1/notifications -> 200",
+      "2026-12-16 00:57:31 INFO  [message] [trace=- span=- task=-] synlove.message:98 POST /v1/notifications -> 200"
+    ]
+  },
+  "runs": [
+    {
+      "file": "CoreDirectReminderRetry20261215.log",
+      "sha256": "6b97933516fade12304ebd324c17263e64050f1fd62fd0acd1ad62022c6b4331",
+      "rows": [
+        {
+          "target": "conversation",
+          "input": {
+            "method": "GET",
+            "route": "/health",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "busy": false,
+            "providers": [
+              "deepseek-official",
+              "gemma-acceptance"
+            ],
+            "configuredProviders": [
+              "gemma-acceptance"
+            ]
+          },
+          "ms": 2063,
+          "cpuMs": 672,
+          "pid": 11388,
+          "rssBytes": 213688320
+        },
+        {
+          "case": "model-protocol",
+          "reminder": "mcp__reminders__remind_add",
+          "submit": "mcp__synlove-task__task_submit",
+          "tool": [
+            "mcp__reminders__remind_add",
+            {
+              "text": "core-reminder-acceptance",
+              "inSeconds": 3
+            }
+          ],
+          "reminderReceipt": null,
+          "finish": "tool_calls"
+        },
+        {
+          "case": "model-protocol",
+          "reminder": "mcp__reminders__remind_add",
+          "submit": "mcp__synlove-task__task_submit",
+          "tool": null,
+          "reminderReceipt": "已创建提醒 #1",
+          "finish": "stop"
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "POST",
+            "route": "/v1/voice/reply",
+            "body": {
+              "text": "三秒后请提醒我 core-reminder-acceptance。",
+              "mode": "text",
+              "channel": "test",
+              "userId": "isolated-reminder"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "reply": "TASK_OUTCOME: succeeded\n已创建提醒 #1"
+          },
+          "ms": 1937,
+          "cpuMs": 375,
+          "pid": 11388,
+          "rssBytes": 221040640
+        },
+        {
+          "target": "facts",
+          "input": {
+            "method": "GET",
+            "route": "/v1/facts/notifications",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "items": [
+                {
+                  "id": "fa540fc04d21a770917b1fc004cc32b9a9b73d419a6b29430beefde27172f66d",
+                  "text": "core-reminder-acceptance",
+                  "created": 1797337530.9831522
+                }
+              ]
+            }
+          },
+          "ms": 0,
+          "cpuMs": 16,
+          "pid": 16204,
+          "rssBytes": 30167040
+        },
+        {
+          "passed": true,
+          "toolSpans": [
+            {
+              "traceId": "f9f8bd8fbd0b9e6230453d5835836a35",
+              "spanId": "fa6891971ce749c9",
+              "parentSpanId": "6a2d22c7668a685c",
+              "sessionId": "main",
+              "kind": "tool",
+              "phase": "start",
+              "name": "mcp__reminders__remind_add",
+              "callId": "call_mcp__reminders__remind_add",
+              "turn": 1,
+              "step": 1,
+              "at": "2026-12-15T12:24:59.191Z",
+              "droppedEvents": 0
+            },
+            {
+              "traceId": "f9f8bd8fbd0b9e6230453d5835836a35",
+              "spanId": "fa6891971ce749c9",
+              "parentSpanId": "6a2d22c7668a685c",
+              "sessionId": "main",
+              "kind": "tool",
+              "phase": "end",
+              "status": "ok",
+              "callId": "call_mcp__reminders__remind_add",
+              "turn": 1,
+              "step": 1,
+              "at": "2026-12-15T12:24:59.275Z",
+              "droppedEvents": 0
+            }
+          ],
+          "notification": [
+            {
+              "id": "fa540fc04d21a770917b1fc004cc32b9a9b73d419a6b29430beefde27172f66d",
+              "text": "core-reminder-acceptance",
+              "created": 1797337530.9831522
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "CoreDirectReminderGemma20261215.log",
+      "sha256": "29277d33f8296e6b014a406900ae3ac1555622bb9b91f25ff6c842c399210dc1",
+      "rows": [
+        {
+          "case": "model-ready",
+          "model": "gemma-acceptance",
+          "health": {
+            "status": "ok"
+          }
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "GET",
+            "route": "/health",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "busy": false,
+            "providers": [
+              "deepseek-official",
+              "gemma-acceptance"
+            ],
+            "configuredProviders": [
+              "gemma-acceptance"
+            ]
+          },
+          "ms": 765,
+          "cpuMs": 422,
+          "pid": 21692,
+          "rssBytes": 216215552
+        },
+        {
+          "case": "wire-request",
+          "names": [
+            "mcp__reminders__remind_add",
+            "mcp__reminders__remind_delete",
+            "mcp__reminders__remind_list",
+            "mcp__reminders__remind_reschedule",
+            "mcp__synlove-task__read_file",
+            "mcp__synlove-task__task_cancel",
+            "mcp__synlove-task__task_message",
+            "mcp__synlove-task__task_progress",
+            "mcp__synlove-task__task_result",
+            "mcp__synlove-task__task_status",
+            "mcp__synlove-task__task_submit",
+            "notebook_query",
+            "relation_query",
+            "timeline_days",
+            "timeline_read",
+            "timeline_search",
+            "取网",
+            "网搜"
+          ],
+          "choice": null,
+          "stream": true,
+          "reminderPrompt": true
+        },
+        {
+          "case": "wire-response",
+          "http": 200,
+          "toolDeltas": [
+            [
+              {
+                "index": 0,
+                "id": "CiO0ujhWLQwoBLcJ5jR85CwqXc3rxIiN",
+                "type": "function",
+                "function": {
+                  "name": "mcp__reminders__remind_add",
+                  "arguments": "{"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\"in"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "Seconds"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "3"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": ","
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\"文本"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "喝"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "一杯"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "水"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "}"
+                }
+              }
+            ]
+          ],
+          "finishes": [
+            "tool_calls"
+          ],
+          "usage": [
+            {
+              "completion_tokens": 36,
+              "prompt_tokens": 4698,
+              "total_tokens": 4734,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            }
+          ],
+          "ms": 29734
+        },
+        {
+          "case": "wire-request",
+          "names": [
+            "mcp__reminders__remind_add",
+            "mcp__reminders__remind_delete",
+            "mcp__reminders__remind_list",
+            "mcp__reminders__remind_reschedule",
+            "mcp__synlove-task__read_file",
+            "mcp__synlove-task__task_cancel",
+            "mcp__synlove-task__task_message",
+            "mcp__synlove-task__task_progress",
+            "mcp__synlove-task__task_result",
+            "mcp__synlove-task__task_status",
+            "mcp__synlove-task__task_submit",
+            "notebook_query",
+            "relation_query",
+            "timeline_days",
+            "timeline_read",
+            "timeline_search",
+            "取网",
+            "网搜"
+          ],
+          "choice": null,
+          "stream": true,
+          "reminderPrompt": true
+        },
+        {
+          "case": "wire-response",
+          "http": 200,
+          "toolDeltas": [],
+          "finishes": [
+            "stop"
+          ],
+          "usage": [
+            {
+              "completion_tokens": 20,
+              "prompt_tokens": 4785,
+              "total_tokens": 4805,
+              "prompt_tokens_details": {
+                "cached_tokens": 4698
+              }
+            }
+          ],
+          "ms": 4266
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "POST",
+            "route": "/v1/voice/reply",
+            "body": {
+              "text": "请帮我设一条提醒：三秒后喝一杯水。",
+              "mode": "text",
+              "channel": "test",
+              "userId": "isolated-reminder"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "reply": "我已经为您设置了提醒：三秒后喝一杯水，提醒 ID 是 #1。"
+          },
+          "ms": 34313,
+          "cpuMs": 625,
+          "pid": 21692,
+          "rssBytes": 151117824
+        },
+        {
+          "target": "facts",
+          "input": {
+            "method": "GET",
+            "route": "/v1/facts/notifications",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "items": [
+                {
+                  "id": "ac7683c2396508f2207406be13fa977c5f3d837c654151a5297e1b22660a0641",
+                  "text": "喝一杯水",
+                  "created": 1797337591.6082962
+                }
+              ]
+            }
+          },
+          "ms": 15,
+          "cpuMs": 0,
+          "pid": 27348,
+          "rssBytes": 30068736
+        },
+        {
+          "passed": true,
+          "toolSpans": [
+            {
+              "traceId": "d35b88964eaafe570f0b87b16f47bb8a",
+              "spanId": "859a1ab9062e7f71",
+              "parentSpanId": "d53e74119f5c3e45",
+              "sessionId": "main",
+              "kind": "tool",
+              "phase": "start",
+              "name": "mcp__reminders__remind_add",
+              "callId": "CiO0ujhWLQwoBLcJ5jR85CwqXc3rxIiN",
+              "turn": 1,
+              "step": 1,
+              "at": "2026-12-15T12:26:09.854Z",
+              "droppedEvents": 0
+            },
+            {
+              "traceId": "d35b88964eaafe570f0b87b16f47bb8a",
+              "spanId": "859a1ab9062e7f71",
+              "parentSpanId": "d53e74119f5c3e45",
+              "sessionId": "main",
+              "kind": "tool",
+              "phase": "end",
+              "status": "ok",
+              "callId": "CiO0ujhWLQwoBLcJ5jR85CwqXc3rxIiN",
+              "turn": 1,
+              "step": 1,
+              "at": "2026-12-15T12:26:09.972Z",
+              "droppedEvents": 0
+            }
+          ],
+          "notification": [
+            {
+              "id": "ac7683c2396508f2207406be13fa977c5f3d837c654151a5297e1b22660a0641",
+              "text": "喝一杯水",
+              "created": 1797337591.6082962
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "CoreTomorrowReminderGemmaPrompt20261215.log",
+      "sha256": "7d9247ad6caa364f94fd6cb85b0bf78740ba9d1742354787f6b8cede3e394530",
+      "rows": [
+        {
+          "case": "model-ready",
+          "model": "gemma-acceptance",
+          "health": {
+            "status": "ok"
+          }
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "GET",
+            "route": "/health",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "busy": false,
+            "providers": [
+              "deepseek-official",
+              "gemma-acceptance"
+            ],
+            "configuredProviders": [
+              "gemma-acceptance"
+            ]
+          },
+          "ms": 828,
+          "cpuMs": 406,
+          "pid": 26644,
+          "rssBytes": 214515712
+        },
+        {
+          "case": "wire-request",
+          "names": [
+            "mcp__reminders__remind_add",
+            "mcp__reminders__remind_delete",
+            "mcp__reminders__remind_list",
+            "mcp__reminders__remind_reschedule",
+            "mcp__synlove-task__read_file",
+            "mcp__synlove-task__task_cancel",
+            "mcp__synlove-task__task_message",
+            "mcp__synlove-task__task_progress",
+            "mcp__synlove-task__task_result",
+            "mcp__synlove-task__task_status",
+            "mcp__synlove-task__task_submit",
+            "notebook_query",
+            "relation_query",
+            "timeline_days",
+            "timeline_read",
+            "timeline_search",
+            "取网",
+            "网搜"
+          ],
+          "choice": null,
+          "stream": true,
+          "reminderPrompt": true
+        },
+        {
+          "case": "wire-response",
+          "http": 200,
+          "toolDeltas": [],
+          "finishes": [
+            "stop"
+          ],
+          "usage": [
+            {
+              "completion_tokens": 42,
+              "prompt_tokens": 4772,
+              "total_tokens": 4814,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            }
+          ],
+          "ms": 22578
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "POST",
+            "route": "/v1/voice/reply",
+            "body": {
+              "text": "请在明早九点提醒我签到。",
+              "mode": "text",
+              "channel": "test",
+              "userId": "isolated-reminder"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "reply": "我明白了，您希望在明早九点收到一个“签到”的提醒。\n\n为了设置精确到时间的提醒，我需要知道今天的日期。您能告诉我今天是哪一天吗？"
+          },
+          "ms": 22766,
+          "cpuMs": 422,
+          "pid": 26644,
+          "rssBytes": 151216128
+        },
+        {
+          "target": "facts",
+          "input": {
+            "method": "GET",
+            "route": "/v1/facts/notifications",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "items": [
+                {
+                  "id": "ac7683c2396508f2207406be13fa977c5f3d837c654151a5297e1b22660a0641",
+                  "text": "喝一杯水",
+                  "created": 1797337591.6082962
+                }
+              ]
+            }
+          },
+          "ms": 32,
+          "cpuMs": 16,
+          "pid": 17376,
+          "rssBytes": 29396992
+        },
+        {
+          "case": "no-successful-delegation",
+          "queue": [
+            {
+              "id": "ac7683c2396508f2207406be13fa977c5f3d837c654151a5297e1b22660a0641",
+              "text": "喝一杯水",
+              "created": 1797337591.6082962
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "CoreTomorrowReminderGemmaClock20261215.log",
+      "sha256": "2710c56d7aad987a2f743ba76bef300c056be7390ed1020e26953ca7e7ca8184",
+      "rows": [
+        {
+          "case": "model-ready",
+          "model": "gemma-acceptance",
+          "health": {
+            "status": "ok"
+          }
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "GET",
+            "route": "/health",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "busy": false,
+            "providers": [
+              "deepseek-official",
+              "gemma-acceptance"
+            ],
+            "configuredProviders": [
+              "gemma-acceptance"
+            ]
+          },
+          "ms": 797,
+          "cpuMs": 594,
+          "pid": 18736,
+          "rssBytes": 219443200
+        },
+        {
+          "case": "wire-request",
+          "names": [
+            "mcp__reminders__remind_add",
+            "mcp__reminders__remind_delete",
+            "mcp__reminders__remind_list",
+            "mcp__reminders__remind_reschedule",
+            "mcp__synlove-task__read_file",
+            "mcp__synlove-task__task_cancel",
+            "mcp__synlove-task__task_message",
+            "mcp__synlove-task__task_progress",
+            "mcp__synlove-task__task_result",
+            "mcp__synlove-task__task_status",
+            "mcp__synlove-task__task_submit",
+            "notebook_query",
+            "relation_query",
+            "timeline_days",
+            "timeline_read",
+            "timeline_search",
+            "取网",
+            "网搜"
+          ],
+          "choice": null,
+          "stream": true,
+          "reminderPrompt": true
+        },
+        {
+          "case": "wire-response",
+          "http": 200,
+          "toolDeltas": [
+            [
+              {
+                "index": 0,
+                "id": "ya8mUM8BH5pB9N8RRj451yosxBheonWK",
+                "type": "function",
+                "function": {
+                  "name": "mcp__reminders__remind_add",
+                  "arguments": "{"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\"文本"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "签"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "到"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": ","
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\"时"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "2"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "2"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "6"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "-"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "1"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "2"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "-"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "1"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "6"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": " "
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "9"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": ":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "}"
+                }
+              }
+            ]
+          ],
+          "finishes": [
+            "tool_calls"
+          ],
+          "usage": [
+            {
+              "completion_tokens": 44,
+              "prompt_tokens": 4811,
+              "total_tokens": 4855,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            }
+          ],
+          "ms": 22516
+        },
+        {
+          "case": "wire-request",
+          "names": [
+            "mcp__reminders__remind_add",
+            "mcp__reminders__remind_delete",
+            "mcp__reminders__remind_list",
+            "mcp__reminders__remind_reschedule",
+            "mcp__synlove-task__read_file",
+            "mcp__synlove-task__task_cancel",
+            "mcp__synlove-task__task_message",
+            "mcp__synlove-task__task_progress",
+            "mcp__synlove-task__task_result",
+            "mcp__synlove-task__task_status",
+            "mcp__synlove-task__task_submit",
+            "notebook_query",
+            "relation_query",
+            "timeline_days",
+            "timeline_read",
+            "timeline_search",
+            "取网",
+            "网搜"
+          ],
+          "choice": null,
+          "stream": true,
+          "reminderPrompt": true
+        },
+        {
+          "case": "wire-response",
+          "http": 200,
+          "toolDeltas": [],
+          "finishes": [
+            "stop"
+          ],
+          "usage": [
+            {
+              "completion_tokens": 14,
+              "prompt_tokens": 4902,
+              "total_tokens": 4916,
+              "prompt_tokens_details": {
+                "cached_tokens": 4825
+              }
+            }
+          ],
+          "ms": 3219
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "POST",
+            "route": "/v1/voice/reply",
+            "body": {
+              "text": "请在明早九点提醒我签到。",
+              "mode": "text",
+              "channel": "test",
+              "userId": "isolated-reminder"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "reply": "我已为您设置了明早九点的签到提醒。"
+          },
+          "ms": 26016,
+          "cpuMs": 688,
+          "pid": 18736,
+          "rssBytes": 154673152
+        },
+        {
+          "target": "plugins",
+          "input": {
+            "method": "POST",
+            "route": "/mcp",
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "tools/call",
+              "params": {
+                "name": "remind_list",
+                "arguments": {}
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "#2 2026-12-16 09:00:00 一次性 签到"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "cpuMs": 62,
+          "pid": 2888,
+          "rssBytes": 32788480
+        }
+      ]
+    },
+    {
+      "file": "CoreTomorrowReminderGemmaDue20261216.log",
+      "sha256": "3041a59fd69d945f77a35d92eeeaec889f40672ef341fb5c54ab616f3f663126",
+      "rows": [
+        {
+          "case": "model-ready",
+          "model": "gemma-acceptance",
+          "health": {
+            "status": "ok"
+          }
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "GET",
+            "route": "/health",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "busy": false,
+            "providers": [
+              "deepseek-official",
+              "gemma-acceptance"
+            ],
+            "configuredProviders": [
+              "gemma-acceptance"
+            ]
+          },
+          "ms": 750,
+          "cpuMs": 266,
+          "pid": 32192,
+          "rssBytes": 231469056
+        },
+        {
+          "case": "wire-request",
+          "names": [
+            "mcp__reminders__remind_add",
+            "mcp__reminders__remind_delete",
+            "mcp__reminders__remind_list",
+            "mcp__reminders__remind_reschedule",
+            "mcp__synlove-task__read_file",
+            "mcp__synlove-task__task_cancel",
+            "mcp__synlove-task__task_message",
+            "mcp__synlove-task__task_progress",
+            "mcp__synlove-task__task_result",
+            "mcp__synlove-task__task_status",
+            "mcp__synlove-task__task_submit",
+            "notebook_query",
+            "relation_query",
+            "timeline_days",
+            "timeline_read",
+            "timeline_search",
+            "取网",
+            "网搜"
+          ],
+          "choice": null,
+          "stream": true,
+          "reminderPrompt": true
+        },
+        {
+          "case": "wire-response",
+          "http": 200,
+          "toolDeltas": [
+            [
+              {
+                "index": 0,
+                "id": "TJ7XDUlhd9V2gtTeNyj5Ua1hpiDCeNmd",
+                "type": "function",
+                "function": {
+                  "name": "mcp__reminders__remind_add",
+                  "arguments": "{"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\"文本"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "签"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "到"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": ","
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\"时"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "2"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "2"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "6"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "-"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "1"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "2"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "-"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "1"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "7"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": " "
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "9"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": ":"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "0"
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "\""
+                }
+              }
+            ],
+            [
+              {
+                "index": 0,
+                "function": {
+                  "arguments": "}"
+                }
+              }
+            ]
+          ],
+          "finishes": [
+            "tool_calls"
+          ],
+          "usage": [
+            {
+              "completion_tokens": 72,
+              "prompt_tokens": 4811,
+              "total_tokens": 4883,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            }
+          ],
+          "ms": 36531
+        },
+        {
+          "case": "wire-request",
+          "names": [
+            "mcp__reminders__remind_add",
+            "mcp__reminders__remind_delete",
+            "mcp__reminders__remind_list",
+            "mcp__reminders__remind_reschedule",
+            "mcp__synlove-task__read_file",
+            "mcp__synlove-task__task_cancel",
+            "mcp__synlove-task__task_message",
+            "mcp__synlove-task__task_progress",
+            "mcp__synlove-task__task_result",
+            "mcp__synlove-task__task_status",
+            "mcp__synlove-task__task_submit",
+            "notebook_query",
+            "relation_query",
+            "timeline_days",
+            "timeline_read",
+            "timeline_search",
+            "取网",
+            "网搜"
+          ],
+          "choice": null,
+          "stream": true,
+          "reminderPrompt": true
+        },
+        {
+          "case": "wire-response",
+          "http": 200,
+          "toolDeltas": [],
+          "finishes": [
+            "stop"
+          ],
+          "usage": [
+            {
+              "completion_tokens": 53,
+              "prompt_tokens": 4935,
+              "total_tokens": 4988,
+              "prompt_tokens_details": {
+                "cached_tokens": 4811
+              }
+            }
+          ],
+          "ms": 10610
+        },
+        {
+          "target": "conversation",
+          "input": {
+            "method": "POST",
+            "route": "/v1/voice/reply",
+            "body": {
+              "text": "请在明早九点提醒我签到。",
+              "mode": "text",
+              "channel": "test",
+              "userId": "isolated-reminder"
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "reply": "我已经成功为您设置了提醒，它将在**2026-12-17 09:00:00** 提醒您“签到”。\n\n请问您还有其他需要我帮忙安排或查询的事情吗？"
+          },
+          "ms": 47438,
+          "cpuMs": 750,
+          "pid": 32192,
+          "rssBytes": 154546176
+        },
+        {
+          "target": "plugins",
+          "input": {
+            "method": "POST",
+            "route": "/mcp",
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "tools/call",
+              "params": {
+                "name": "remind_list",
+                "arguments": {}
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "#1 2026-12-17 09:00:00 一次性 签到"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "cpuMs": 62,
+          "pid": 22288,
+          "rssBytes": 32788480
+        }
+      ]
+    },
+    {
+      "file": "CoreTomorrowReminderDelivery20261216.log",
+      "sha256": "171ea7c6a4dc73264f9920d43a66f4f31980f6c96f20f881ed9b2758ae6024e1",
+      "rows": [
+        {
+          "target": "plugins",
+          "input": {
+            "method": "POST",
+            "route": "/mcp",
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "tools/call",
+              "params": {
+                "name": "remind_list",
+                "arguments": {}
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "#1 2026-12-17 09:00:00 一次性 签到"
+                }
+              ]
+            }
+          },
+          "ms": 47,
+          "cpuMs": 62,
+          "pid": 2752,
+          "rssBytes": 32378880
+        },
+        {
+          "target": "plugins",
+          "input": {
+            "method": "POST",
+            "route": "/mcp",
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "tools/call",
+              "params": {
+                "name": "remind_reschedule",
+                "arguments": {
+                  "id": 1,
+                  "inSeconds": 3
+                }
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "已调整提醒 #1，下次触发：2026-12-16 00:57:29"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "cpuMs": 31,
+          "pid": 2752,
+          "rssBytes": 32526336
+        },
+        {
+          "target": "facts",
+          "input": {
+            "method": "GET",
+            "route": "/v1/facts/notifications",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "items": [
+                {
+                  "id": "ac7683c2396508f2207406be13fa977c5f3d837c654151a5297e1b22660a0641",
+                  "text": "喝一杯水",
+                  "created": 1797337591.6082962
+                }
+              ]
+            }
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "pid": 26728,
+          "rssBytes": 29396992
+        },
+        {
+          "target": "facts",
+          "input": {
+            "method": "GET",
+            "route": "/v1/facts/notifications",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "items": [
+                {
+                  "id": "ac7683c2396508f2207406be13fa977c5f3d837c654151a5297e1b22660a0641",
+                  "text": "喝一杯水",
+                  "created": 1797337591.6082962
+                }
+              ]
+            }
+          },
+          "ms": 16,
+          "cpuMs": 0,
+          "pid": 26728,
+          "rssBytes": 29413376
+        },
+        {
+          "target": "facts",
+          "input": {
+            "method": "GET",
+            "route": "/v1/facts/notifications",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "items": [
+                {
+                  "id": "ac7683c2396508f2207406be13fa977c5f3d837c654151a5297e1b22660a0641",
+                  "text": "喝一杯水",
+                  "created": 1797337591.6082962
+                },
+                {
+                  "id": "6fea371cb525a4f9bd6205125e3cc0fe69dca122b765556af2ec444bc419ddfd",
+                  "text": "签到",
+                  "created": 1797353851.4222581
+                }
+              ]
+            }
+          },
+          "ms": 16,
+          "cpuMs": 0,
+          "pid": 26728,
+          "rssBytes": 29462528
+        },
+        {
+          "target": "plugins",
+          "input": {
+            "method": "POST",
+            "route": "/mcp",
+            "body": {
+              "jsonrpc": "2.0",
+              "id": 1,
+              "method": "tools/call",
+              "params": {
+                "name": "remind_list",
+                "arguments": {}
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "（没有待触发的提醒）"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "cpuMs": 78,
+          "pid": 2752,
+          "rssBytes": 32772096
+        },
+        {
+          "passed": true,
+          "scheduled": "#1 2026-12-17 09:00:00 一次性 签到",
+          "rescheduledId": 1,
+          "notification": [
+            {
+              "id": "6fea371cb525a4f9bd6205125e3cc0fe69dca122b765556af2ec444bc419ddfd",
+              "text": "签到",
+              "created": 1797353851.4222581
+            }
+          ],
+          "reply": "我已经成功为您设置了提醒，它将在**2026-12-17 09:00:00** 提醒您“签到”。\n\n请问您还有其他需要我帮忙安排或查询的事情吗？",
+          "spans": [
+            {
+              "traceId": "0b3777b1c65ac4ba5c13b75713dcc934",
+              "spanId": "242d8817cf91576c",
+              "parentSpanId": "0425b183302c1258",
+              "sessionId": "main",
+              "kind": "tool",
+              "phase": "start",
+              "name": "mcp__reminders__remind_add",
+              "callId": "TJ7XDUlhd9V2gtTeNyj5Ua1hpiDCeNmd",
+              "turn": 1,
+              "step": 1,
+              "at": "2026-12-15T16:56:59.550Z",
+              "droppedEvents": 0
+            },
+            {
+              "traceId": "0b3777b1c65ac4ba5c13b75713dcc934",
+              "spanId": "242d8817cf91576c",
+              "parentSpanId": "0425b183302c1258",
+              "sessionId": "main",
+              "kind": "tool",
+              "phase": "end",
+              "status": "ok",
+              "callId": "TJ7XDUlhd9V2gtTeNyj5Ua1hpiDCeNmd",
+              "turn": 1,
+              "step": 1,
+              "at": "2026-12-15T16:56:59.648Z",
+              "droppedEvents": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

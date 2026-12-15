@@ -3,11 +3,11 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 59,
+    "passed": 60,
     "uncovered": 26,
     "partial": 131,
     "skipped": 1,
-    "failed": 3
+    "failed": 2
   },
   "statusMeaning": {
     "passed": "本行描述的场景已取得对应证据",
@@ -294,9 +294,10 @@
       "evidence": [
         "Harness会话启动鉴权与模型缺失实测20261215.json",
         "Harness真实Gemma回合与重启失败实测20261215.json",
-        "Harness重启与Gemma卸载后真实续聊实测20261215.json"
+        "Harness重启与Gemma卸载后真实续聊实测20261215.json",
+        "Core真实模型直接创建签到提醒与到期入队实测20261216.json"
       ],
-      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。 真实 Gemma 经 Harness 会话桥回复 YES，耗时 28.0 秒。Harness 重启后追问等候 180.4 秒返回 502，恢复项保留失败。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。"
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。 真实 Gemma 经 Harness 会话桥回复 YES，耗时 28.0 秒。Harness 重启后追问等候 180.4 秒返回 502，恢复项保留失败。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 真实 Gemma 中文相对时间和绝对时间提醒均获得实际工具调用及工具结果。"
     },
     {
       "id": "C-04",
@@ -2393,15 +2394,16 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "“提醒我明早签到”：Core→reminders→Facts 状态→到期 Channels；不执行真实签到",
-      "status": "failed",
+      "status": "passed",
       "evidence": [
         "主动服务停机跨提醒到期与重启自动入队20261215.json",
         "Core自然语言提醒工具未挂载失败实测20261215.json",
         "Core委派提醒创建与到期通知入队复测20261215.json",
         "真实Gemma自然语言提醒误报实测20261215.json",
-        "Gemma提醒工具协议与Core完整上下文复测20261215.json"
+        "Gemma提醒工具协议与Core完整上下文复测20261215.json",
+        "Core真实模型直接创建签到提醒与到期入队实测20261216.json"
       ],
-      "note": "Core 中文文本经主人格委派，执行人格调用实际 reminders MCP 创建提醒 #1，到期经 Channels 写入 Facts 一次。模型回复由回环 SSE 脚本驱动，真实模型选择和外部送达待验。 两次真实 Gemma 4 E4B 复测均声称已设置或已提交提醒，追踪无任务工具调用，Facts 队列为空。 线上格式的单工具请求成功，完整 Core 请求确认带有委派工具；两种提醒输入仍未触发委派。"
+      "note": "Core 中文文本经主人格委派，执行人格调用实际 reminders MCP 创建提醒 #1，到期经 Channels 写入 Facts 一次。模型回复由回环 SSE 脚本驱动，真实模型选择和外部送达待验。 两次真实 Gemma 4 E4B 复测均声称已设置或已提交提醒，追踪无任务工具调用，Facts 队列为空。 线上格式的单工具请求成功，完整 Core 请求确认带有委派工具；两种提醒输入仍未触发委派。 修复后真实模型直接调用提醒 MCP。核对明早九点的准确日期与提醒 ID，同一提醒改期到测试时点后经 Channels 写入 Facts 一次。"
     },
     {
       "id": "P-05",

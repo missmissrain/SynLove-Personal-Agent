@@ -11,6 +11,7 @@ import { probe } from '../diagnostics/Probe.ts'
 import { TaskStore } from './TaskStore.ts'
 import { TaskMcpServer } from './TaskMcpServer.ts'
 import { WorkerSessionFactory } from './WorkerSessionFactory.ts'
+import { WorkerServiceTools } from './WorkerServiceTools.ts'
 import { TaskResultCollector } from './TaskResultCollector.ts'
 import { TaskFailure } from './TaskFailure.ts'
 import { TaskEvidence } from './TaskEvidence.ts'
@@ -182,6 +183,7 @@ export class TaskRuntime {
     return [...this.mcp.list_tools().map(tool => `mcp__synlove-task__${tool.name}`),
       'timeline_days', 'timeline_search', 'timeline_read', 'relation_query', 'notebook_query',
       'mcp__remote-cmd__terminal_devices', 'mcp__remote-cmd__remote_cmd_list',
+      ...['add', 'list', 'reschedule', 'delete'].map(action => `mcp__reminders__remind_${action}`),
       'web_search', 'web_fetch']
   }
   /** agent 为主会话，origin 为宿主构造的不可变发送目标；返回注入消息的来源ID。 */
@@ -195,7 +197,8 @@ export class TaskRuntime {
     if (this.attached.has(agent)) return
     await this.ready
     this.attached.add(agent)
-    const token = this.mcp.bind_owner({ agent, options, session: String(agent.id) })
+    const owner = { agent, options, session: String(agent.id) }
+    const token = this.mcp.bind_owner(owner)
     try {
       agent.ctx.tools.presentAs('native')
       await McpClient.apply(agent.ctx, {
@@ -203,20 +206,39 @@ export class TaskRuntime {
         headers: { Authorization: `Bearer ${token}` }, failOnStartupError: true, toolCallTimeoutMs: 15000,
         registerResources: false,
       } as any)
+      await new WorkerServiceTools(this.root).mount_tools(agent.ctx, ['reminders'])
       const allow = this.presenter_tool_names()
       const known = agent.ctx.tools.view(agent).restrictableNames
       agent.ctx.tools.restrict({ allow: allow.filter(name => known.has(name)) })
-      agent.ctx.tools.guard((exec: any) => allow.includes(exec.name) ? undefined : '主人格只使用任务管理、联网查询、设备列表与记忆只读查询')
+      agent.ctx.tools.guard((exec: any) => {
+        if (!allow.includes(exec.name)) return '主人格没有此工具权限'
+        if (/^mcp__reminders__remind_(add|reschedule|delete)$/.test(exec.name)) {
+          try { this.current_origin(owner, undefined, true) }
+          catch { return '只有具备明确用户来源的轮次可以修改提醒' }
+        }
+      })
       agent.ctx.on('system-prompt/assemble', async (_assembly: any, _context: any, next: any) => {
         const assembly = await next()
         return { ...assembly, sections: assembly.sections.filter((section: any) =>
           section.name !== 'mcp-resource-servers'
-          && (!section.name.startsWith('mcp:') || section.name === 'mcp:synlove-task')) }
+          && (!section.name.startsWith('mcp:') || ['mcp:synlove-task', 'mcp:reminders'].includes(section.name))) }
       })
       agent.ctx.systemPrompt.section({
         name: 'synlove:presenter-protocol',
         order: 100000,
         text: readFileSync(join(this.root, 'prompts', 'PresenterProtocol.md'), 'utf8'),
+      })
+      agent.ctx.systemPrompt.section({
+        name: 'synlove:reminder-clock',
+        order: 100001,
+        // 每轮重算服务本地日期，长会话跨午夜后仍能解析“明早”。
+        text: () => {
+          const today = new Date()
+          const tomorrow = new Date(today)
+          tomorrow.setDate(today.getDate() + 1)
+          const format = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })
+          return `提醒服务本地日期：今天 ${format.format(today)}，明天 ${format.format(tomorrow)}。时区 ${format.resolvedOptions().timeZone}。`
+        },
       })
       agent.ctx.effect(() => () => this.mcp.revoke_owner(token))
       new AgentReasoning('presenter').attach_agent(agent)

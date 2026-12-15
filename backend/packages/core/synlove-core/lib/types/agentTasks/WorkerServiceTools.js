@@ -69,13 +69,16 @@ export class WorkerServiceTools {
             ...this.plugin_specs()
         ];
     }
-    async mount_tools(child) {
+    async mount_tools(child, only) {
         const terminal = existsSync(join(this.root, 'config', 'terminalConnection.json'));
         const plugins = existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'));
-        if (!terminal && !plugins) return 0;
+        if (only ? !plugins : !terminal && !plugins) return 0;
         const python = process.env.SYNLOVE_WORKER_PYTHON || join(this.root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
-        if (!existsSync(python)) throw Error('后台MCP解释器不存在，请配置SYNLOVE_WORKER_PYTHON');
-        const specs = terminal ? this.service_specs() : this.plugin_specs();
+        if (!existsSync(python)) {
+            if (only) return 0;
+            throw Error('后台MCP解释器不存在，请配置SYNLOVE_WORKER_PYTHON');
+        }
+        const specs = only ? this.plugin_specs().filter(([name])=>only.includes(name)) : terminal ? this.service_specs() : this.plugin_specs();
         let count = 0;
         const unavailable = [];
         for (const [name, file, args, timeout] of specs){

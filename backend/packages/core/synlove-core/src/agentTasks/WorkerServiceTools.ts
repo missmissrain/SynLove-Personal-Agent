@@ -34,16 +34,20 @@ export class WorkerServiceTools {
     ]
   }
 
-  /** child为独立执行上下文；返回本轮成功挂载的MCP数量，服务离线仍如实说明。 */
-  async mount_tools(child: any): Promise<number> {
+  /** child 为会话上下文，only 为可选插件白名单；返回本轮成功挂载的 MCP 数量。 */
+  async mount_tools(child: any, only?: string[]): Promise<number> {
     // 仅正式安装有桥接入口；隔离测试可以仅提供任务运行器，不要求整套生产目录。
     const terminal = existsSync(join(this.root, 'config', 'terminalConnection.json'))
     const plugins = existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'))
-    if (!terminal && !plugins) return 0
+    if (only ? !plugins : !terminal && !plugins) return 0
     const python = process.env.SYNLOVE_WORKER_PYTHON ||
       join(this.root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
-    if (!existsSync(python)) throw Error('后台MCP解释器不存在，请配置SYNLOVE_WORKER_PYTHON')
-    const specs = terminal ? this.service_specs() : this.plugin_specs()
+    if (!existsSync(python)) {
+      if (only) return 0
+      throw Error('后台MCP解释器不存在，请配置SYNLOVE_WORKER_PYTHON')
+    }
+    const specs = only ? this.plugin_specs().filter(([name]) => only.includes(name))
+      : terminal ? this.service_specs() : this.plugin_specs()
     let count = 0
     const unavailable: string[] = []
     for (const [name, file, args, timeout] of specs) {
