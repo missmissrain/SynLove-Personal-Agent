@@ -1,0 +1,90 @@
+{
+  "source": "c7295e3",
+  "target": "本机 VoiceTurnBridge HTTP 与服务器隔离 Harness",
+  "before": "受控停滞回合超时返回 502，下一轮返回 409，原回合继续占用会话。",
+  "after": "超时只取消该请求所开启的回合，保留其它排队消息。隔离 Harness 以模型 HTTP 夹具触发超时，随后 94 ms 通过同一会话回复。两轮拥有独立 traceId，状态分别为 cancelled 与 ok。整栈四次探活通过，测试端口均回收。",
+  "scope": "为故障注入缩短了测试时钟，模型端使用可控 SSE 回执。",
+  "reproduction": "node runtime/VoiceTimeoutAcceptance.mjs 可执行桥接复测。服务器联验运行 HarnessVoiceTimeoutActual.py 并装入当前 Core 与诊断代码。",
+  "runs": [
+    {
+      "log": "runtime/VoiceTimeoutBefore20261215.log",
+      "sha256": "3ccd5230175af4865e80dd0c89ad75414b903823e84c041485148e4b9636ec8e",
+      "raw": [
+        "[VoiceTurnBridge] generateReply Error: 主人格回复超时",
+        "{\"target\":\"VoiceTurnBridge\",\"input\":{\"text\":\"blocked\",\"mode\":\"text\"},\"http\":502,\"receipt\":{\"ok\":false,\"error\":\"主人格语音回合失败\",\"errorStage\":\"generateReply\",\"errorType\":\"Error\"},\"ms\":101,\"rssBytes\":55721984}",
+        "{\"target\":\"VoiceTurnBridge\",\"input\":{\"text\":\"next\",\"mode\":\"text\"},\"http\":409,\"receipt\":{\"ok\":false,\"error\":\"主人格正在处理其他任务\"},\"ms\":4,\"rssBytes\":56057856}",
+        "node:internal/modules/run_main:107",
+        "    triggerUncaughtException(",
+        "    ^",
+        "",
+        "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "",
+        "409 !== 200",
+        "",
+        "    at file:///G:/SynLove/dev/personal-agent/runtime/VoiceTimeoutAcceptance.mjs:48:10",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {",
+        "  generatedMessage: true,",
+        "  code: 'ERR_ASSERTION',",
+        "  actual: 409,",
+        "  expected: 200,",
+        "  operator: 'strictEqual',",
+        "  diff: 'simple'",
+        "}",
+        "",
+        "Node.js v24.14.0",
+        "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING), file src\\win\\async.c, line 76"
+      ]
+    },
+    {
+      "log": "runtime/VoiceTimeoutAfter20261215.log",
+      "sha256": "53a4ad2d62c039614ec53d57a2a7d60552abaf72073dfc707db0dc04f2245547",
+      "raw": [
+        "[VoiceTurnBridge] generateReply Error: 主人格回复超时",
+        "{\"target\":\"VoiceTurnBridge\",\"input\":{\"text\":\"blocked\",\"mode\":\"text\"},\"http\":502,\"receipt\":{\"ok\":false,\"error\":\"主人格语音回合失败\",\"errorStage\":\"generateReply\",\"errorType\":\"Error\"},\"ms\":109,\"rssBytes\":55672832}",
+        "{\"target\":\"VoiceTurnBridge\",\"input\":{\"text\":\"next\",\"mode\":\"text\"},\"http\":200,\"receipt\":{\"ok\":true,\"reply\":\"recovered\"},\"ms\":3,\"rssBytes\":56680448}",
+        "{\"passed\":true,\"cancellations\":[{\"cause\":{\"kind\":\"timeout\"},\"options\":{\"keepInbox\":true}}]}"
+      ]
+    },
+    {
+      "log": "runtime/HarnessVoiceTimeoutFinal20261215.log",
+      "sha256": "1a919c170c20f25689da12d991e6e994b619d875d842c1b10ead849db1e47dbe",
+      "raw": [
+        "hub ready",
+        "modelhub ready",
+        "harness ready",
+        "{\"case\": \"conversation-health\", \"receipt\": {\"ok\": true, \"busy\": false, \"providers\": [\"deepseek-official\", \"gemma-acceptance\"], \"configuredProviders\": [\"gemma-acceptance\"]}}",
+        "{\"case\": \"model-fixture\", \"state\": \"stalled\"}",
+        "{\"case\": \"model-protocol\", \"toolResultReceived\": false, \"finish\": \"stop\"}",
+        "127.0.0.1 - - [15/Dec/2026 08:23:58] \"POST /v1/chat/completions HTTP/1.1\" 200 -",
+        "{\"case\": \"voice-turn\", \"target\": \"Harness Core\", \"input\": {\"text\": \"TIMEOUT-PROBE\", \"mode\": \"text\"}, \"http\": 502, \"receipt\": {\"ok\": false, \"error\": \"主人格语音回合失败\", \"errorStage\": \"generateReply\", \"errorType\": \"Error\"}, \"ms\": 1203, \"driverCpuMs\": 16}",
+        "{\"case\": \"model-protocol\", \"toolResultReceived\": false, \"finish\": \"stop\"}",
+        "127.0.0.1 - - [15/Dec/2026 08:23:59] \"POST /v1/chat/completions HTTP/1.1\" 200 -",
+        "{\"case\": \"voice-turn\", \"target\": \"Harness Core\", \"input\": {\"text\": \"RECOVERY-PROBE\", \"mode\": \"text\"}, \"http\": 200, \"receipt\": {\"ok\": true, \"reply\": \"acceptance\"}, \"ms\": 94, \"driverCpuMs\": 0}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"46310d476e7dab9adca029aecf2f9867\", \"spanId\": \"24227aaf5a8a3a05\", \"sessionId\": \"main\", \"kind\": \"turn\", \"phase\": \"start\", \"name\": \"用户轮次\", \"turn\": 1, \"at\": \"2026-12-15T00:23:57.944Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"46310d476e7dab9adca029aecf2f9867\", \"spanId\": \"b9f449d17bb5533a\", \"parentSpanId\": \"24227aaf5a8a3a05\", \"sessionId\": \"main\", \"promptVersion\": \"9f0fa86135fa44ec457ce99f6faf11839c998c4e92987919a8d02a2cbcc42fc0\", \"toolsVersion\": \"d08cdf4c762ee344c4b226b29d2e44b01ce50d2caf03d07baa9c36d8f5967d16\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"kind\": \"model\", \"phase\": \"start\", \"name\": \"gemma-acceptance\", \"at\": \"2026-12-15T00:23:58.108Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"fbbe5c573b1fadd7b34f0bce406353dc\", \"spanId\": \"1991f05867d204fe\", \"sessionId\": \"main\", \"promptVersion\": \"9607955b576a986af6bf05e97e8fa8bcf165402a7ffad914033c2c7a59652439\", \"toolsVersion\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"purpose\": \"session-title\", \"kind\": \"model\", \"phase\": \"start\", \"name\": \"gemma-acceptance\", \"at\": \"2026-12-15T00:23:58.111Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"fbbe5c573b1fadd7b34f0bce406353dc\", \"spanId\": \"1991f05867d204fe\", \"sessionId\": \"main\", \"promptVersion\": \"9607955b576a986af6bf05e97e8fa8bcf165402a7ffad914033c2c7a59652439\", \"toolsVersion\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"purpose\": \"session-title\", \"kind\": \"model\", \"phase\": \"end\", \"status\": \"ok\", \"durationMs\": 95, \"ttftMs\": 94, \"usage\": {\"inputTokens\": 16, \"outputTokens\": 4, \"totalTokens\": 20}, \"at\": \"2026-12-15T00:23:58.206Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"46310d476e7dab9adca029aecf2f9867\", \"spanId\": \"b9f449d17bb5533a\", \"parentSpanId\": \"24227aaf5a8a3a05\", \"sessionId\": \"main\", \"promptVersion\": \"9f0fa86135fa44ec457ce99f6faf11839c998c4e92987919a8d02a2cbcc42fc0\", \"toolsVersion\": \"d08cdf4c762ee344c4b226b29d2e44b01ce50d2caf03d07baa9c36d8f5967d16\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"kind\": \"model\", \"phase\": \"end\", \"status\": \"incomplete\", \"durationMs\": 1042, \"usage\": {\"inputTokens\": 0, \"outputTokens\": 0, \"totalTokens\": 0}, \"at\": \"2026-12-15T00:23:59.150Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"46310d476e7dab9adca029aecf2f9867\", \"spanId\": \"24227aaf5a8a3a05\", \"sessionId\": \"main\", \"kind\": \"turn\", \"phase\": \"end\", \"status\": \"cancelled\", \"reason\": \"aborted\", \"turn\": 1, \"at\": \"2026-12-15T00:23:59.152Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"3cfbf5dbd7c8bb972f4ce245d59961f1\", \"spanId\": \"81fb42082e24d7cf\", \"sessionId\": \"main\", \"kind\": \"turn\", \"phase\": \"start\", \"name\": \"用户轮次\", \"turn\": 2, \"at\": \"2026-12-15T00:23:59.167Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"3cfbf5dbd7c8bb972f4ce245d59961f1\", \"spanId\": \"f50d8246b754c2a7\", \"parentSpanId\": \"81fb42082e24d7cf\", \"sessionId\": \"main\", \"promptVersion\": \"9f0fa86135fa44ec457ce99f6faf11839c998c4e92987919a8d02a2cbcc42fc0\", \"toolsVersion\": \"d08cdf4c762ee344c4b226b29d2e44b01ce50d2caf03d07baa9c36d8f5967d16\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"kind\": \"model\", \"phase\": \"start\", \"name\": \"gemma-acceptance\", \"at\": \"2026-12-15T00:23:59.250Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"3cfbf5dbd7c8bb972f4ce245d59961f1\", \"spanId\": \"f50d8246b754c2a7\", \"parentSpanId\": \"81fb42082e24d7cf\", \"sessionId\": \"main\", \"promptVersion\": \"9f0fa86135fa44ec457ce99f6faf11839c998c4e92987919a8d02a2cbcc42fc0\", \"toolsVersion\": \"d08cdf4c762ee344c4b226b29d2e44b01ce50d2caf03d07baa9c36d8f5967d16\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"kind\": \"model\", \"phase\": \"end\", \"status\": \"ok\", \"durationMs\": 6, \"ttftMs\": 5, \"usage\": {\"inputTokens\": 16, \"outputTokens\": 4, \"totalTokens\": 20}, \"at\": \"2026-12-15T00:23:59.256Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace\", \"receipt\": {\"traceId\": \"3cfbf5dbd7c8bb972f4ce245d59961f1\", \"spanId\": \"81fb42082e24d7cf\", \"sessionId\": \"main\", \"kind\": \"turn\", \"phase\": \"end\", \"status\": \"ok\", \"reason\": \"completed\", \"turn\": 2, \"at\": \"2026-12-15T00:23:59.259Z\", \"droppedEvents\": 0}}",
+        "core ready",
+        "plugins ready",
+        "channels ready",
+        "terminal ready",
+        "facts ready",
+        "proactive ready",
+        "console ready",
+        "facts ready",
+        "heartbeat sample 1",
+        "heartbeat sample 2",
+        "heartbeat sample 3",
+        "heartbeat sample 4",
+        "{\"ok\": true, \"scope\": \"isolated_process_smoke\", \"artifactRoot\": \"<隔离目录>\\\\StackCoreHostAcceptance20261213\\\\2ab963941a534aa0a5d820da7b11f882\", \"android\": \"not_tested\", \"modelInference\": \"not_tested\", \"harnessWeb\": \"real_cli_root_http_200\", \"services\": {\"hub\": {\"running\": true}, \"modelhub\": {\"running\": true}, \"harness\": {\"running\": true}, \"core\": {\"running\": true}, \"plugins\": {\"running\": true}, \"channels\": {\"running\": true}, \"terminal\": {\"running\": true}, \"proactive\": {\"running\": true}, \"console\": {\"running\": true}, \"facts\": {\"running\": true}}, \"coreReadiness\": {\"harness\": true, \"conversation\": true}, \"coreConversation\": \"real_cli_plugin_healthz\", \"terminalFactsDependency\": {\"probeExecuted\": true, \"factsDownNewCommand\": 503, \"factsDownPriorIdRecovered\": true, \"factsRestartProbeExecuted\": true}, \"samples\": 4, \"observedSeconds\": 37.2, \"terminalRelayConnected\": true, \"stopped\": {\"facts\": true, \"console\": true, \"proactive\": true, \"terminal\": true, \"channels\": true, \"plugins\": true, \"core\": true, \"harness\": true, \"modelhub\": true, \"hub\": true}, \"portsReleased\": true}",
+        "overlay restored"
+      ]
+    }
+  ]
+}

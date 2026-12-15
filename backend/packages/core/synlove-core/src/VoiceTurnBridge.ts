@@ -84,7 +84,12 @@ export class VoiceTurnBridge {
             dispose_error = agent.ctx.on('agent/error', ({agent: subject,error}: any) => {
               if (subject === agent) reject(error instanceof Error ? error : Error('主人格执行失败'))
             })
-            timer = setTimeout(() => reject(Error('主人格回复超时')),180000)
+            timer = setTimeout(() => {
+              reject(Error('主人格回复超时'))
+              if ((agent as any)[flag] === key && agent.status !== 'idle') {
+                agent.cancel({ kind: 'timeout' }, { keepInbox: true })
+              }
+            }, 180000)
             stage = 'generateReply'
             agent.followup(createUserMessage({
               content:[{type:'text',text:body.text.trim()}],

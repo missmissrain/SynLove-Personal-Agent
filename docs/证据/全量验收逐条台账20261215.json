@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 41,
-    "uncovered": 71,
-    "partial": 103,
+    "uncovered": 70,
+    "partial": 104,
     "failed": 4,
     "skipped": 1
   },
@@ -2358,9 +2358,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q1 Core 与 MCP",
       "item": "取消、暂停、恢复、超时、重启恢复各执行一次真实任务。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Core语音桥超时取消与下一轮恢复实测20261215.json"
+      ],
+      "note": "实际 Harness 会话在模型协议夹具停滞时取消超时轮次，下一轮可立即完成。后台任务的暂停、继续、用户取消与重启恢复待分别实测。"
     },
     {
       "id": "Q1-04",
