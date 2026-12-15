@@ -1,0 +1,36 @@
+{
+  "source": "4422708",
+  "target": "Node 旧路径兼容导入、统一 ObservationRecorder 和隔离 Facts 服务",
+  "input": "只配置远程 Facts 写入，提交受控轮次、模型流、工具调用和结果事件。核对旧导入和统一导出对象一致。",
+  "before": "Facts 查询返回一个模型跨度，hasRoot=false、toolCalls=0。",
+  "after": "Facts 查询返回闭合轮次、模型与工具跨度，子跨度依附同一个根。总 token 数 6，首 token 延迟 1 ms。未创建本地 JSONL。",
+  "scope": "真实 Node 观测和 Facts HTTP 持久化。会话输入、工具事件和模型增量使用受控测试事件。同一真实 Harness 会话的追踪联验待执行。",
+  "reproduction": "解包隔离 update 快照，将 runtime/ObserveAcceptance.mjs 复制到快照 runtime，PYTHONPATH 指向快照，以 D:/py39/python.exe -X utf8 runtime/ObserveAcceptance.py <快照> 运行。",
+  "runs": [
+    {
+      "stage": "Baseline",
+      "log": "runtime/ObservationRemoteBaseline20261215.log",
+      "sha256": "dfcaf420980ecf2782b56b1277eed2ba05549281bcc8e246608f5135ad927d18",
+      "raw": [
+        "{\"case\": \"emitter\", \"ms\": 125, \"receipt\": {\"compatibility\": true, \"pid\": 42064, \"resource\": {\"rss\": 50704384, \"heapTotal\": 12795904, \"heapUsed\": 9069360, \"external\": 3873680, \"arrayBuffers\": 75471}}}",
+        "{\"case\": \"trace-list\", \"http\": 200, \"ms\": 31, \"receipt\": {\"items\": [{\"traceId\": \"b0406e04618821e83004e28f0085593d\", \"sessionId\": \"acceptance-core\", \"startedAt\": \"2026-12-15T00:06:01.122Z\", \"lastAt\": \"2026-12-15T00:06:01.138Z\", \"status\": \"ok\", \"models\": [\"observation-fixture\"], \"promptVersions\": [\"aa5598c670c7f9c9ab8594d942390dad96b52631bfb78d060476b9a719365947\"], \"modelCalls\": 1, \"toolCalls\": 0, \"errors\": 0, \"durationMs\": 16, \"hasRoot\": false, \"closed\": false, \"modelDurationMs\": 16}], \"total\": 1, \"page\": 1, \"health\": {\"malformed\": 0, \"truncated\": false, \"droppedEvents\": 0, \"historical\": 0, \"remote\": {\"state\": \"disabled\", \"note\": \"远端观测未启用\"}}}}",
+        "{\"case\": \"trace-detail\", \"input\": \"/v1/facts/observations/detail?traceId=b0406e04618821e83004e28f0085593d\", \"http\": 200, \"ms\": 32, \"receipt\": {\"traceId\": \"b0406e04618821e83004e28f0085593d\", \"spans\": [{\"spanId\": \"c196b505d7701df1\", \"status\": \"ok\", \"traceId\": \"b0406e04618821e83004e28f0085593d\", \"kind\": \"model\", \"phase\": \"end\", \"at\": \"2026-12-15T00:06:01.138Z\", \"sessionId\": \"acceptance-core\", \"name\": \"observation-fixture\", \"model\": \"observation-fixture\", \"provider\": \"fixture\", \"promptVersion\": \"aa5598c670c7f9c9ab8594d942390dad96b52631bfb78d060476b9a719365947\", \"toolsVersion\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"droppedEvents\": 0, \"startedAt\": \"2026-12-15T00:06:01.122Z\", \"durationMs\": 16, \"ttftMs\": 16, \"usage\": {\"inputTokens\": 4, \"outputTokens\": 2, \"totalTokens\": 6}, \"endedAt\": \"2026-12-15T00:06:01.138Z\", \"partial\": false}], \"truncatedSpans\": false, \"events\": [], \"health\": {\"malformed\": 0, \"truncated\": false, \"droppedEvents\": 0, \"historical\": 0, \"remote\": {\"state\": \"disabled\", \"note\": \"远端观测未启用\"}}}}",
+        "Traceback (most recent call last):",
+        "  File \"<工作区>\\runtime\\ObserveAcceptance.py\", line 46, in <module>",
+        "    assert set(spans)=={\"turn\",\"model\",\"tool\"},spans",
+        "AssertionError: {'model': {'spanId': 'c196b505d7701df1', 'status': 'ok', 'traceId': 'b0406e04618821e83004e28f0085593d', 'kind': 'model', 'phase': 'end', 'at': '2026-12-15T00:06:01.138Z', 'sessionId': 'acceptance-core', 'name': 'observation-fixture', 'model': 'observation-fixture', 'provider': 'fixture', 'promptVersion': 'aa5598c670c7f9c9ab8594d942390dad96b52631bfb78d060476b9a719365947', 'toolsVersion': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'droppedEvents': 0, 'startedAt': '2026-12-15T00:06:01.122Z', 'durationMs': 16, 'ttftMs': 16, 'usage': {'inputTokens': 4, 'outputTokens': 2, 'totalTokens': 6}, 'endedAt': '2026-12-15T00:06:01.138Z', 'partial': False}}"
+      ]
+    },
+    {
+      "stage": "After",
+      "log": "runtime/ObservationRemoteAfter20261215.log",
+      "sha256": "ba12c43ee9373ce0fdfedfddbce329041aa5f22f1d535971d8fba35561bc2293",
+      "raw": [
+        "{\"case\": \"emitter\", \"ms\": 172, \"receipt\": {\"compatibility\": true, \"pid\": 47052, \"resource\": {\"rss\": 59846656, \"heapTotal\": 13320192, \"heapUsed\": 9174408, \"external\": 3873869, \"arrayBuffers\": 75660}}}",
+        "{\"case\": \"trace-list\", \"http\": 200, \"ms\": 31, \"receipt\": {\"items\": [{\"traceId\": \"58cb8e983156852efa00c28c65989160\", \"sessionId\": \"acceptance-core\", \"startedAt\": \"2026-12-15T00:05:44.239Z\", \"lastAt\": \"2026-12-15T00:05:44.257Z\", \"status\": \"ok\", \"models\": [\"observation-fixture\"], \"promptVersions\": [\"aa5598c670c7f9c9ab8594d942390dad96b52631bfb78d060476b9a719365947\"], \"modelCalls\": 1, \"toolCalls\": 1, \"errors\": 0, \"durationMs\": 18, \"hasRoot\": true, \"closed\": true, \"rootEndAt\": \"2026-12-15T00:05:44.257Z\", \"rootStartAt\": \"2026-12-15T00:05:44.239Z\"}], \"total\": 1, \"page\": 1, \"health\": {\"malformed\": 0, \"truncated\": false, \"droppedEvents\": 0, \"historical\": 0, \"remote\": {\"state\": \"disabled\", \"note\": \"远端观测未启用\"}}}}",
+        "{\"case\": \"trace-detail\", \"input\": \"/v1/facts/observations/detail?traceId=58cb8e983156852efa00c28c65989160\", \"http\": 200, \"ms\": 32, \"receipt\": {\"traceId\": \"58cb8e983156852efa00c28c65989160\", \"spans\": [{\"spanId\": \"41e2ba7e99d62b9e\", \"status\": \"ok\", \"traceId\": \"58cb8e983156852efa00c28c65989160\", \"kind\": \"turn\", \"phase\": \"end\", \"at\": \"2026-12-15T00:05:44.257Z\", \"sessionId\": \"acceptance-core\", \"name\": \"用户轮次\", \"turn\": 1, \"droppedEvents\": 0, \"startedAt\": \"2026-12-15T00:05:44.239Z\", \"endedAt\": \"2026-12-15T00:05:44.257Z\", \"durationMs\": 18, \"partial\": false}, {\"spanId\": \"8d4763432b4d3490\", \"status\": \"ok\", \"traceId\": \"58cb8e983156852efa00c28c65989160\", \"kind\": \"model\", \"phase\": \"end\", \"at\": \"2026-12-15T00:05:44.257Z\", \"parentSpanId\": \"41e2ba7e99d62b9e\", \"sessionId\": \"acceptance-core\", \"name\": \"observation-fixture\", \"model\": \"observation-fixture\", \"provider\": \"fixture\", \"promptVersion\": \"aa5598c670c7f9c9ab8594d942390dad96b52631bfb78d060476b9a719365947\", \"toolsVersion\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"droppedEvents\": 0, \"startedAt\": \"2026-12-15T00:05:44.256Z\", \"durationMs\": 1, \"ttftMs\": 1, \"usage\": {\"inputTokens\": 4, \"outputTokens\": 2, \"totalTokens\": 6}, \"endedAt\": \"2026-12-15T00:05:44.257Z\", \"partial\": false}, {\"spanId\": \"cf1ad396e94e3e68\", \"status\": \"ok\", \"traceId\": \"58cb8e983156852efa00c28c65989160\", \"kind\": \"tool\", \"phase\": \"start\", \"at\": \"2026-12-15T00:05:44.257Z\", \"parentSpanId\": \"41e2ba7e99d62b9e\", \"sessionId\": \"acceptance-core\", \"turn\": 1, \"step\": 1, \"droppedEvents\": 0, \"endedAt\": \"2026-12-15T00:05:44.257Z\", \"name\": \"acceptance-tool\", \"startedAt\": \"2026-12-15T00:05:44.257Z\", \"durationMs\": 0, \"partial\": false}], \"truncatedSpans\": false, \"events\": [], \"health\": {\"malformed\": 0, \"truncated\": false, \"droppedEvents\": 0, \"historical\": 0, \"remote\": {\"state\": \"disabled\", \"note\": \"远端观测未启用\"}}}}",
+        "{\"passed\":true}"
+      ]
+    }
+  ]
+}

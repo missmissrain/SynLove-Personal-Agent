@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 39,
-    "uncovered": 74,
-    "partial": 102,
+    "uncovered": 73,
+    "partial": 103,
     "failed": 4,
     "skipped": 1
   },
@@ -229,9 +229,11 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "Core `ObservationRecorder` 从旧路径兼容导入，轮次/模型/工具/用量/首 token 调用树完整。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Core远程观测轮次与工具跨度实测20261215.json"
+      ],
+      "note": "运行旧路径兼容导入，实测仅配置远程 Facts 时轮次、模型和工具跨度的完整关联，读回 token 和首 token 延迟。输入为受控事件，真实 Harness 会话的联合追踪待验。"
     },
     {
       "id": "B-08",

@@ -92,7 +92,7 @@ export class ObservationRecorder {
      * @param event - 已提交会话事件的只读投影。
      */
     static observe_event(session_id, event) {
-        if (!this.log_path())
+        if (!this.enabled())
             return;
         const data = event.data && typeof event.data === 'object' ? event.data : {};
         if (event.type === 'turn/start') {
