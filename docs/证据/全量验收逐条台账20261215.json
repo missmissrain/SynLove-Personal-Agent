@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 60,
-    "uncovered": 25,
-    "partial": 132,
+    "uncovered": 24,
+    "partial": 133,
     "skipped": 1,
     "failed": 2
   },
@@ -42,7 +42,8 @@
     "gemmaReminderFalseConfirmation": "真实Gemma自然语言提醒误报实测20261215.json",
     "sourceRollbackWindowsPath": "四仓源码回退与恢复宿主实测20261215.json",
     "memoryTimelineCorruptTail": "时间线损坏行与并发写入及离线恢复实测20261215.json",
-    "windowsMcpSessionRecovery": "Windows插件无效窗口与MCP重启恢复实测20261216.json"
+    "windowsMcpSessionRecovery": "Windows插件无效窗口与MCP重启恢复实测20261216.json",
+    "rehearsalJournalIdempotency": "预演记账故障恢复与安卓VPS提示词实测20261216.json"
   },
   "rows": [
     {
@@ -2356,9 +2357,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O4. 主动排期、维护和研究",
       "item": "预演只生成经验/Skill，不执行真实签到、真实发送或不可逆平台动作",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "预演记账故障恢复与安卓VPS提示词实测20261216.json"
+      ],
+      "note": "正式 Core HTTP 和 Plugins Memory MCP 实测预演记账中断恢复，合成技能被归档到独立预演记录。安卓提示词仅引用 VPS。模型自主生成技能和真实工具级停点拦截仍待实测。"
     },
     {
       "id": "P-01",

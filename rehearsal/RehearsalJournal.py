@@ -6,6 +6,7 @@
 - 时间线与索引由记忆服务拥有；调用方不打开或修改所属文件。
 - 去重：runtime/rehearsal-state.json 里 apps[<名字>].journaled 记录已记账的 delivery。
 """
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -69,9 +70,9 @@ class RehearsalJournal:
                 continue
         return sorted(out)
 
-    def append_timeline(self, text, ts_ms):
-        """text为正文，ts_ms为毫秒时间；经记忆服务追加当日记录并维护索引。"""
-        entry = {"id": "rehearsal:%d" % ts_ms, "ts": ts_ms, "role": self.role, "text": text,
+    def append_timeline(self, text, ts_ms, entry_id=None):
+        """text 为正文，ts_ms 为所属日期的时间，entry_id 为可跨重试复用的记录编号。"""
+        entry = {"id": entry_id or "rehearsal:%d" % ts_ms, "ts": ts_ms, "role": self.role, "text": text,
                  "kind": "rehearsal", "user_id": "rehearsal@local", "session_id": "rehearsal"}
         return MemoryClient(root=self.root).call("memory_append", {"entry": entry})["written"]
 
@@ -96,10 +97,19 @@ class RehearsalJournal:
             text = "[预演] %s（%s）→ %s（%d 步）· %s" % (
                 name, entry.get("device") or "?", task_state, self.steps(task_id),
                 ("产出 " + "、".join(skills)) if skills else "本轮没有产出 skill")
-            if self.append_timeline(text, int(time.time() * 1000)):
+            # 记忆服务按日期和 ID 去重。两者在首次写入前确定，索引写入失败后仍可重试。
+            key = json.dumps([delivery, name], ensure_ascii=False).encode("utf-8")
+            entry_id = "rehearsal:" + hashlib.sha256(key).hexdigest()
+            pending = entry.get("journalPending") or {}
+            if pending.get("id") != entry_id:
+                pending = {"id": entry_id, "ts": int(time.time() * 1000)}
+                entry["journalPending"] = pending
+                self.save_state(state)
+            if self.append_timeline(text, pending["ts"], entry_id):
                 written.append(text)
             entry["journaled"] = list(entry.get("journaled") or []) + [delivery]
             entry["last_outcome"] = task_state
+            entry.pop("journalPending", None)
             apps[name] = entry
             changed = True
         if changed:

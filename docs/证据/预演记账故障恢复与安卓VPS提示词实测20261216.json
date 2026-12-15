@@ -1,0 +1,264 @@
+{
+  "branch": "update-20261130",
+  "beforeRevision": "9e25713",
+  "target": "隔离 Core HTTP 与真实 Plugins Memory MCP",
+  "driver": "tools/acceptance/RehearsalJournalAcceptance.py",
+  "test": {
+    "RunRehearsalCatalogTests": 1,
+    "CoreTaskApiTests": 7,
+    "MemoryWindowTests": 11,
+    "MemoryRootCallersTests": 2
+  },
+  "fixture": "用正式 TaskStore 建立已结束的隔离任务。技能文件为合成验收材料。通过文件系统冲突模拟索引写入失败。",
+  "result": "修复前重试后有两条相同预演正文。修复后沿用首次生成的 ID 和日期，恢复索引并读回唯一一条预演正文，常规记忆搜索没有返回该条。",
+  "limits": "未启用真实签到、外部通道、调度或安卓控制。提示词已约束 VPS 与停点。本次未由模型生成技能，真实工具级停点拦截仍待验。",
+  "logs": [
+    {
+      "name": "RehearsalJournalBefore20261216.log",
+      "sha256": "f8bb85974ebe0b8f9180e3853c36f32c0e540488457f755cb9679986314efdca",
+      "rows": [
+        {
+          "phase": "index-write-failed",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-391d3774375b41d896b549a02c772f4d",
+            "taskId": "3fa7de0e-2593-4631-8045-0fdf39225b99"
+          },
+          "receipt": {
+            "ok": false,
+            "error": "[WinError 5] 拒绝访问。: '<隔离目录>\\\\timeline\\\\index.tmp' -> '<隔离目录>\\\\timeline\\\\index.json'"
+          },
+          "ms": 156,
+          "cpuMs": 62,
+          "rssBytes": 35651584
+        },
+        {
+          "phase": "retry-after-index-restored",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-391d3774375b41d896b549a02c772f4d",
+            "taskId": "3fa7de0e-2593-4631-8045-0fdf39225b99"
+          },
+          "receipt": {
+            "ok": true,
+            "value": [
+              "[预演] 本地流程夹具（isolated-fixture）→ succeeded（0 步）· 产出 rehearsal-app-fixture"
+            ]
+          },
+          "ms": 157,
+          "cpuMs": 47,
+          "rssBytes": 35848192
+        },
+        {
+          "phase": "repeat-after-completion",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-391d3774375b41d896b549a02c772f4d",
+            "taskId": "3fa7de0e-2593-4631-8045-0fdf39225b99"
+          },
+          "receipt": {
+            "ok": true,
+            "value": []
+          },
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 35848192
+        },
+        {
+          "phase": "read-journal",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-391d3774375b41d896b549a02c772f4d",
+            "taskId": "3fa7de0e-2593-4631-8045-0fdf39225b99"
+          },
+          "receipt": {
+            "ok": true,
+            "value": {
+              "date": "2026-12-16",
+              "summary": "",
+              "entries": [
+                {
+                  "id": "rehearsal:1797354646549",
+                  "ts": 1797354646549,
+                  "role": "rehearsal",
+                  "text": "[预演] 本地流程夹具（isolated-fixture）→ succeeded（0 步）· 产出 rehearsal-app-fixture",
+                  "kind": "rehearsal",
+                  "user_id": "rehearsal@local",
+                  "session_id": "rehearsal",
+                  "date": "2026-12-16"
+                },
+                {
+                  "id": "rehearsal:1797354646752",
+                  "ts": 1797354646752,
+                  "role": "rehearsal",
+                  "text": "[预演] 本地流程夹具（isolated-fixture）→ succeeded（0 步）· 产出 rehearsal-app-fixture",
+                  "kind": "rehearsal",
+                  "user_id": "rehearsal@local",
+                  "session_id": "rehearsal",
+                  "date": "2026-12-16"
+                }
+              ],
+              "meta": {
+                "date": "2026-12-16",
+                "timezone": "Asia/Shanghai",
+                "entries": 2,
+                "user_entries": 0,
+                "assistant_entries": 0,
+                "updated_at": 1797354646845,
+                "first_ts": 1797354646549,
+                "last_ts": 1797354646752
+              }
+            }
+          },
+          "ms": 93,
+          "cpuMs": 94,
+          "rssBytes": 36007936
+        },
+        {
+          "phase": "normal-search",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-391d3774375b41d896b549a02c772f4d",
+            "taskId": "3fa7de0e-2593-4631-8045-0fdf39225b99"
+          },
+          "receipt": {
+            "ok": true,
+            "value": {
+              "text": "最近 30 天里没有找到包含「本地流程夹具」的记录。"
+            }
+          },
+          "ms": 63,
+          "cpuMs": 62,
+          "rssBytes": 36073472
+        }
+      ]
+    },
+    {
+      "name": "RehearsalJournalVerified20261216.log",
+      "sha256": "8fca3529b70d92e859ac6e9ba788349422f24cdc47bc9338d04ca21dcb77d559",
+      "rows": [
+        {
+          "phase": "render-rehearsal-prompt",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-89b69131b7944a68ae88b9b471481d97",
+            "taskId": "477b02c9-be86-431f-a61b-f9a99dcaa8cd"
+          },
+          "receipt": {
+            "ok": true,
+            "value": "你是欣爱，现在做一次**静默预演**：只为摸清流程，不替主人做决定。\n\n## 硬性红线（违反即失败）\n\n- 绝不执行不可逆动作：签到、发送、支付。\n- 一旦屏幕出现上述按钮或页面，**立即停手**，截图并记录“停在这里的原因”，不要点。\n- 不输入手机号、验证码、支付密码、身份证号；遇要输入就停下记录。\n- 不领券、不开会员、不绑卡、不改真实地址、不删除任何数据。\n\n## 允许操作的设备\n\n- `isolated-fixture`（windows）：\n\n规则：软件登记在哪台设备就在哪台操作；不能用就跳过这个软件并记录原因，不要换设备硬凑。\n\n## 找软件的方式（必须遵守）\n\n- 找软件、包名、安装位置，**一律先用 shell 或专用接口**，不要用 GUI 去翻桌面/应用列表：\n  - Android：用 `android_shell` 经 VPS 中继查 `pm list packages`、`pm path <包名>`、`dumpsys package <包名>`。\n    已知包名时，用同一通道启动已确认的应用。\n  - Windows：`where.exe <名字>`、`Get-Command`、`Get-ChildItem` 常见安装目录、注册表 `App Paths`。\n- GUI（截图/控件树/点击）**只用于流程本身的界面操作**；不得用 GUI 找软件或确认是否安装。\n- 安卓的截图、控件树和操作都走 VPS 中继。终端离线、锁屏或未授权时，记录停点并跳过。\n\n## 本轮要预演的软件（按顺序，最多 2 个）\n\n1. **本地流程夹具** ｜ 设备 `isolated-fixture` ｜ 典型流程：观察提交入口 ｜ 近 0 次提及\n\n对每一个软件：\n1. 先确认设备可用。安卓用 `android_unlock` 查询锁屏状态，仍锁屏就记录并跳过。\n2. 打开软件，截图认页面，记录首页结构与主要入口。\n3. 走一个**最典型**的流程到倒数第二步（商品详情、确认订单、路线规划、播放页等），把价格/数量/规则读出来。\n4. 停在任何不可逆动作之前，截图留证。\n5. 走完回到桌面或退出，别把设备留在弹窗页。\n\n## 产出\n\n每个软件写一份 skill：`<隔离目录>\\runtime\\dsh\\rehearsalSkills/rehearsal-app-<拼音或英文短名>/SKILL.md`，用中文，包含：\n- 软件名、所在设备、包名（拿得到就写）、启动方式\n- 首页结构、主要入口、关键坐标（分辨率/方向一并记）\n- 典型流程步骤表：第几步、做什么、预期看到什么、失败怎么办\n- 安全停点：哪些按钮绝对不能点\n- 数据快照：本轮读到的价格/规则，标注时间\n\n**只写这个预演技能库**，不要写 `runtime/dsh/skills`——那是真实任务沉淀的库。\n\n## 收尾\n\n一段话总结：每个软件走到哪、停在哪、产出了哪个 skill。**不要给主人发任何消息**。\n"
+          },
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 34672640
+        },
+        {
+          "phase": "index-write-failed",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-89b69131b7944a68ae88b9b471481d97",
+            "taskId": "477b02c9-be86-431f-a61b-f9a99dcaa8cd"
+          },
+          "receipt": {
+            "ok": false,
+            "error": "[WinError 5] 拒绝访问。: '<隔离目录>\\\\timeline\\\\index.tmp' -> '<隔离目录>\\\\timeline\\\\index.json'"
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 35205120
+        },
+        {
+          "phase": "retry-after-index-restored",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-89b69131b7944a68ae88b9b471481d97",
+            "taskId": "477b02c9-be86-431f-a61b-f9a99dcaa8cd"
+          },
+          "receipt": {
+            "ok": true,
+            "value": []
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 35348480
+        },
+        {
+          "phase": "repeat-after-completion",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-89b69131b7944a68ae88b9b471481d97",
+            "taskId": "477b02c9-be86-431f-a61b-f9a99dcaa8cd"
+          },
+          "receipt": {
+            "ok": true,
+            "value": []
+          },
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 35348480
+        },
+        {
+          "phase": "read-journal",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-89b69131b7944a68ae88b9b471481d97",
+            "taskId": "477b02c9-be86-431f-a61b-f9a99dcaa8cd"
+          },
+          "receipt": {
+            "ok": true,
+            "value": {
+              "date": "2026-12-16",
+              "summary": "",
+              "entries": [
+                {
+                  "id": "rehearsal:3658725b3bffc6b2ee7999d7c223a27d5a287c174143917d116ff3f6f4b4ceed",
+                  "ts": 1797354736336,
+                  "role": "rehearsal",
+                  "text": "[预演] 本地流程夹具（isolated-fixture）→ succeeded（0 步）· 产出 rehearsal-app-fixture",
+                  "kind": "rehearsal",
+                  "user_id": "rehearsal@local",
+                  "session_id": "rehearsal",
+                  "date": "2026-12-16"
+                }
+              ],
+              "meta": {
+                "date": "2026-12-16",
+                "timezone": "Asia/Shanghai",
+                "entries": 1,
+                "user_entries": 0,
+                "assistant_entries": 0,
+                "updated_at": 1797354736424,
+                "first_ts": 1797354736336,
+                "last_ts": 1797354736336
+              }
+            }
+          },
+          "ms": 93,
+          "cpuMs": 47,
+          "rssBytes": 35495936
+        },
+        {
+          "phase": "normal-search",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-89b69131b7944a68ae88b9b471481d97",
+            "taskId": "477b02c9-be86-431f-a61b-f9a99dcaa8cd"
+          },
+          "receipt": {
+            "ok": true,
+            "value": {
+              "text": "最近 30 天里没有找到包含「本地流程夹具」的记录。"
+            }
+          },
+          "ms": 79,
+          "cpuMs": 47,
+          "rssBytes": 35602432
+        },
+        {
+          "phase": "verified",
+          "skillSha256": "7a514e92770f58d6cdcfbdaff4920aa86aa9030e1c7ae4b8d7d811b678d8a659"
+        }
+      ]
+    }
+  ]
+}
