@@ -95,6 +95,7 @@ class ScreenInitiative:
                 self.tick_once(cfg)
             except Exception as exc:
                 self.status.update(state="waiting", errorType=type(exc).__name__)
+                delay = max(90, delay)
             self.stop.wait(delay)
 
     def save_state(self):
@@ -199,7 +200,6 @@ class ScreenInitiative:
         if self.frames.get(source) == digest:
             self.status["state"] = "unchanged"
             return
-        self.frames[source] = digest
         def reserve_model_call():
             """无参数；每个真实提供方尝试均占用小时预算，包括失败和回退，不超额请求。"""
             stamp = time.time()
@@ -216,6 +216,8 @@ class ScreenInitiative:
             "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
             "recentTopicHashes": list(self.state["topics"]),
         })
+        # 仅缓存已经判断过的画面，短暂模型故障后允许重新判断同一帧。
+        self.frames[source] = digest
         del raw
         self.last_decision = decision
         # 模型或传输耗时后重新取证，不能用几十秒前的位置来决定外放。

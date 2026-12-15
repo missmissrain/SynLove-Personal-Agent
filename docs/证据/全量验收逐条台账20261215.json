@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 58,
-    "uncovered": 38,
-    "partial": 120,
+    "passed": 59,
+    "uncovered": 34,
+    "partial": 123,
     "skipped": 1,
     "failed": 3
   },
@@ -860,9 +860,11 @@
       "section": "I. Proactive 服务",
       "subsection": "",
       "item": "屏幕观察、主动搭话、开口预算、静默观察和失败退避。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "note": "真实观察工作循环验证静默、预算、同帧重试、模型失败退避及 Channels 拒绝恢复。设备、视觉回包和外部送达仍为受控范围。"
     },
     {
       "id": "I-05",
@@ -2135,9 +2137,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O3. 主动屏幕和摄像头",
       "item": "静默屏幕采样、变化检测、OCR/视觉识别和设备权限",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "note": "合成 JPEG 经过实际模型 HTTP 协议，验证变化、权限缺失及锁屏门槛。真实终端取帧和 OCR 准确率待验。"
     },
     {
       "id": "O3-02",
@@ -2145,9 +2149,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O3. 主动屏幕和摄像头",
       "item": "观察预算、冷却时间、重复画面去重和异常退避",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "note": "经真实观察运行时验证模型预算、开口上限、冷却、重启保持预算、画面和主题去重；503 后等待至少 90 秒且恢复能重试相同画面。"
     },
     {
       "id": "O3-03",
@@ -2155,9 +2161,11 @@
       "section": "O. 主动能力逐任务台账",
       "subsection": "O3. 主动屏幕和摄像头",
       "item": "满足置信度时主动文字或 TTS 搭话；低置信度不打扰",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "note": "低置信度静默，高置信度选择 QQ 或授权 TTS，隔离 Channels 返回文字入队成功。真实外部送达和播放中的主动搭话仍待验。"
     },
     {
       "id": "O3-04",

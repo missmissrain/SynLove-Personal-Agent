@@ -1,0 +1,1077 @@
+{
+  "branch": "update-20261130",
+  "baseline": "0cf5de4",
+  "target": "实际 ScreenInitiative、Facts HTTP、ScreenModel 与 ModelHub HTTP 协议，独立 Channels 恢复复测",
+  "input": "合成 JPEG、终端状态夹具、模型回包夹具、独立通知发送器。失败退避读工作循环给定的等待参数，用可控事件替代长时间实睡。ModelHub 回包恢复点用清除夹具候选冷却表示。",
+  "result": "503 占用一次预算。修复后等待从 30 秒调整为至少 90 秒，恢复时相同帧重新判断。成功帧摘要、主题、每小时模型预算、每日开口上限、冷却和重启后的预算均经运行验证。",
+  "delivery": "低置信度不发消息，高置信度调度 QQ 或授权 TTS。独立 Channels 验证投递拒绝与恢复，成功回执为 textQueued。外部 QQ 送达、真实语音播放、硬件取帧及 OCR 准确率依旧待验。",
+  "regression": {
+    "Screen": 9,
+    "InitiativeDelivery": 3
+  },
+  "runs": [
+    {
+      "log": "ScreenObservationBackoffBefore20261215.log",
+      "sha256": "9df117e5f06bb06fb9516fec274eb7aecaa17fcfb323ae05092d63803f4d26b8",
+      "rows": [
+        {
+          "case": "model",
+          "input": {
+            "deviceId": "fixture",
+            "deviceState": {
+              "sampledAt": 1797336184.914114
+            },
+            "otherDeviceStates": {
+              "fixture": {
+                "sampledAt": 1797336184.8370874,
+                "idleSeconds": 1,
+                "locked": false
+              }
+            },
+            "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
+            "recentTopicHashes": []
+          },
+          "frameSha256": "bb20498fee0474ebaef878272973763cc40cef190de01cea9bd14c6f6f96231b",
+          "http": 503,
+          "receipt": {
+            "error": "fixture unavailable"
+          }
+        },
+        {
+          "case": "failed-frame",
+          "pauses": [
+            30
+          ],
+          "status": {
+            "enabled": true,
+            "state": "waiting",
+            "lastCheckAt": 1797336182.7820973,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336184.8168075,
+              "expiresAt": 1797343384.8168075,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336182.7820973,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 0,
+            "errorType": "RuntimeError"
+          },
+          "calls": 1,
+          "reserved": 1,
+          "deliveries": 0
+        },
+        {
+          "case": "process-exit",
+          "pid": 14864,
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "log": "ScreenObservationFixed20261215.log",
+      "sha256": "b37ebd2fae73ac377277ea54220be07b75e447d0a02edcb29f893e6f23e9a06f",
+      "rows": [
+        {
+          "case": "model",
+          "input": {
+            "deviceId": "fixture",
+            "deviceState": {
+              "sampledAt": 1797336209.90889
+            },
+            "otherDeviceStates": {
+              "fixture": {
+                "sampledAt": 1797336209.8718684,
+                "idleSeconds": 1,
+                "locked": false
+              }
+            },
+            "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
+            "recentTopicHashes": []
+          },
+          "frameSha256": "bb20498fee0474ebaef878272973763cc40cef190de01cea9bd14c6f6f96231b",
+          "http": 503,
+          "receipt": {
+            "error": "fixture unavailable"
+          }
+        },
+        {
+          "case": "failed-frame",
+          "pauses": [
+            90
+          ],
+          "status": {
+            "enabled": true,
+            "state": "waiting",
+            "lastCheckAt": 1797336207.8171754,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 0,
+            "errorType": "RuntimeError"
+          },
+          "calls": 1,
+          "reserved": 1,
+          "deliveries": 0
+        },
+        {
+          "case": "model",
+          "input": {
+            "deviceId": "fixture",
+            "deviceState": {
+              "sampledAt": 1797336209.9442496
+            },
+            "otherDeviceStates": {
+              "fixture": {
+                "sampledAt": 1797336209.943248,
+                "idleSeconds": 1,
+                "locked": false
+              }
+            },
+            "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
+            "recentTopicHashes": []
+          },
+          "frameSha256": "bb20498fee0474ebaef878272973763cc40cef190de01cea9bd14c6f6f96231b",
+          "http": 200,
+          "receipt": {
+            "text": "{\"speak\": false, \"busy\": false, \"sensitive\": false, \"confidence\": 0.55, \"text\": \"\", \"topicKey\": \"idle\", \"emotion\": \"neutral\", \"modality\": \"auto\"}"
+          }
+        },
+        {
+          "case": "same-frame-after-recovery",
+          "status": {
+            "enabled": true,
+            "state": "observedSilently",
+            "lastCheckAt": 1797336209.943248,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 1,
+            "suggestedMode": "silent",
+            "audioRoute": {
+              "mode": "silent",
+              "reason": "暂不打扰"
+            }
+          },
+          "reads": 2,
+          "calls": 2,
+          "deliveries": 0,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 34086912
+        },
+        {
+          "case": "unchanged",
+          "status": {
+            "enabled": true,
+            "state": "unchanged",
+            "lastCheckAt": 1797336209.9752717,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 2
+          },
+          "reads": 3,
+          "calls": 2,
+          "deliveries": 0,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 34254848
+        },
+        {
+          "case": "no-observation-capability",
+          "status": {
+            "enabled": true,
+            "state": "noActiveDevice",
+            "lastCheckAt": 1797336209.9762719,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [],
+            "chatsToday": 0,
+            "modelCallsThisHour": 2
+          },
+          "reads": 3,
+          "calls": 2,
+          "deliveries": 0,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 34254848
+        },
+        {
+          "case": "locked",
+          "status": {
+            "enabled": true,
+            "state": "noActiveDevice",
+            "lastCheckAt": 1797336209.9762719,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [],
+            "chatsToday": 0,
+            "modelCallsThisHour": 2
+          },
+          "reads": 3,
+          "calls": 2,
+          "deliveries": 0,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 34254848
+        },
+        {
+          "case": "model",
+          "input": {
+            "deviceId": "fixture",
+            "deviceState": {
+              "sampledAt": 1797336209.9772706
+            },
+            "otherDeviceStates": {
+              "fixture": {
+                "sampledAt": 1797336209.9772706,
+                "idleSeconds": 1,
+                "locked": false
+              }
+            },
+            "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
+            "recentTopicHashes": []
+          },
+          "frameSha256": "0b9c8de5e34e8f077c6ccc61cddd65b98bf32e26a04dc4c2650c1ab7fa56a965",
+          "http": 200,
+          "receipt": {
+            "text": "{\"speak\": true, \"busy\": false, \"sensitive\": false, \"confidence\": 0.79, \"text\": \"\\u9700\\u8981\\u6211\\u770b\\u770b\\u5417\", \"topicKey\": \"idle\", \"emotion\": \"neutral\", \"modality\": \"auto\"}"
+          }
+        },
+        {
+          "case": "low-confidence",
+          "status": {
+            "enabled": true,
+            "state": "observedSilently",
+            "lastCheckAt": 1797336209.9772706,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 2,
+            "suggestedMode": "silent",
+            "audioRoute": {
+              "mode": "silent",
+              "reason": "暂不打扰"
+            }
+          },
+          "reads": 4,
+          "calls": 3,
+          "deliveries": 0,
+          "ms": 0,
+          "cpuMs": 16,
+          "rssBytes": 34123776
+        },
+        {
+          "case": "model",
+          "input": {
+            "deviceId": "fixture",
+            "deviceState": {
+              "sampledAt": 1797336209.9872708
+            },
+            "otherDeviceStates": {
+              "fixture": {
+                "sampledAt": 1797336209.98627,
+                "idleSeconds": 1,
+                "locked": false
+              }
+            },
+            "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
+            "recentTopicHashes": []
+          },
+          "frameSha256": "42e3f5381a0ebf2282e9ba2dfdf3a60dd3efec2959fb1d435deeb2518dea142c",
+          "http": 200,
+          "receipt": {
+            "text": "{\"speak\": true, \"busy\": false, \"sensitive\": false, \"confidence\": 0.96, \"text\": \"\\u9700\\u8981\\u6211\\u770b\\u770b\\u5417\", \"topicKey\": \"draftReviewed\", \"emotion\": \"neutral\", \"modality\": \"text\"}"
+          }
+        },
+        {
+          "case": "high-confidence",
+          "status": {
+            "enabled": true,
+            "state": "textQueued",
+            "lastCheckAt": 1797336209.98627,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 3,
+            "suggestedMode": "qq",
+            "audioRoute": {
+              "mode": "qq",
+              "reason": "文字更适合当前状态或语音去向不确定"
+            },
+            "channel": "qq"
+          },
+          "reads": 5,
+          "calls": 4,
+          "deliveries": 1,
+          "ms": 47,
+          "cpuMs": 0,
+          "rssBytes": 34115584
+        },
+        {
+          "case": "chat-budget",
+          "status": {
+            "enabled": true,
+            "state": "quietOrCooldown",
+            "lastCheckAt": 1797336210.0205486,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            }
+          },
+          "reads": 5,
+          "calls": 4,
+          "deliveries": 1,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 34115584
+        },
+        {
+          "case": "model-budget",
+          "status": {
+            "enabled": true,
+            "state": "quietOrCooldown",
+            "lastCheckAt": 1797336210.0217934,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            }
+          },
+          "reads": 5,
+          "calls": 4,
+          "deliveries": 1,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 34115584
+        },
+        {
+          "case": "model",
+          "input": {
+            "deviceId": "fixture",
+            "deviceState": {
+              "sampledAt": 1797336210.0403216
+            },
+            "otherDeviceStates": {
+              "fixture": {
+                "sampledAt": 1797336210.0398176,
+                "idleSeconds": 1,
+                "locked": false
+              }
+            },
+            "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
+            "recentTopicHashes": [
+              "156f930dd99f8274b532e794cf0d04aad751fca9033d53546003dc15cf6047b4"
+            ]
+          },
+          "frameSha256": "72ec4d75b41df5ce2e648c41df9b686a9b53af4650b625837c330a334d687773",
+          "http": 200,
+          "receipt": {
+            "text": "{\"speak\": true, \"busy\": false, \"sensitive\": false, \"confidence\": 0.96, \"text\": \"\\u9700\\u8981\\u6211\\u770b\\u770b\\u5417\", \"topicKey\": \"draftReviewed\", \"emotion\": \"neutral\", \"modality\": \"text\"}"
+          }
+        },
+        {
+          "case": "duplicate-topic-new-frame",
+          "status": {
+            "enabled": true,
+            "state": "observedSilently",
+            "lastCheckAt": 1797336210.0398176,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 4,
+            "suggestedMode": "qq",
+            "audioRoute": {
+              "mode": "qq",
+              "reason": "文字更适合当前状态或语音去向不确定"
+            }
+          },
+          "reads": 6,
+          "calls": 5,
+          "deliveries": 1,
+          "ms": 46,
+          "cpuMs": 0,
+          "rssBytes": 34131968
+        },
+        {
+          "case": "model",
+          "input": {
+            "deviceId": "fixture",
+            "deviceState": {
+              "sampledAt": 1797336210.070165
+            },
+            "otherDeviceStates": {
+              "fixture": {
+                "sampledAt": 1797336210.070165,
+                "idleSeconds": 1,
+                "locked": false
+              }
+            },
+            "purpose": "判断是否有值得与主人说的一句话，通常保持静默",
+            "recentTopicHashes": [
+              "156f930dd99f8274b532e794cf0d04aad751fca9033d53546003dc15cf6047b4"
+            ]
+          },
+          "frameSha256": "1f09db36597f49b8c3560f9bb70a6957764cf487c8a6d08358f82a0934d07ac8",
+          "http": 200,
+          "receipt": {
+            "text": "{\"speak\": true, \"busy\": false, \"sensitive\": false, \"confidence\": 0.96, \"text\": \"\\u9700\\u8981\\u6211\\u770b\\u770b\\u5417\", \"topicKey\": \"draftFollowup\", \"emotion\": \"neutral\", \"modality\": \"tts\"}"
+          }
+        },
+        {
+          "case": "authorized-tts",
+          "status": {
+            "enabled": true,
+            "state": "voiceQueued",
+            "lastCheckAt": 1797336210.070165,
+            "presence": {
+              "state": "known",
+              "deviceId": "fixture",
+              "confidence": 0.9,
+              "activeDevices": [
+                "fixture"
+              ],
+              "onlineDevices": [
+                "fixture"
+              ],
+              "observedAt": 1797336209.8608668,
+              "expiresAt": 1797343409.8608668,
+              "source": "recentInput",
+              "physicalLocation": "unknown",
+              "activity": "atDevice",
+              "evidence": [
+                {
+                  "deviceId": "fixture",
+                  "online": true,
+                  "fresh": true,
+                  "locked": false,
+                  "idleSeconds": 1,
+                  "sampledAt": 1797336207.8181748,
+                  "bluetoothHeadphonesConnected": null,
+                  "bluetoothMediaOutput": null,
+                  "cameraOwnerPresent": false,
+                  "recentInput": true,
+                  "score": 0.9,
+                  "reason": "recentInput"
+                }
+              ],
+              "reasoningSource": "profilePresenceReasoner",
+              "profileCandidates": [],
+              "ambiguous": false,
+              "candidates": [
+                {
+                  "deviceId": "fixture",
+                  "score": 0.9
+                }
+              ]
+            },
+            "activeDevices": [
+              "fixture"
+            ],
+            "chatsToday": 0,
+            "modelCallsThisHour": 5,
+            "suggestedMode": "tts",
+            "audioRoute": {
+              "mode": "tts",
+              "target": "fixture",
+              "reason": "单一活跃终端且输出已有授权"
+            },
+            "channel": "tts"
+          },
+          "reads": 7,
+          "calls": 6,
+          "deliveries": 2,
+          "ms": 32,
+          "cpuMs": 0,
+          "rssBytes": 34131968
+        },
+        {
+          "case": "delivery",
+          "receipts": [
+            {
+              "mode": "qq",
+              "text": "需要我看看吗",
+              "emotion": "neutral",
+              "deviceId": "fixture",
+              "ident": "51e74435aae545b8851dc7c656da850f",
+              "expiresAt": 1797336300.0205486,
+              "route": {
+                "mode": "qq",
+                "reason": "文字更适合当前状态或语音去向不确定"
+              }
+            },
+            {
+              "mode": "tts",
+              "text": "需要我看看吗",
+              "emotion": "neutral",
+              "deviceId": "fixture",
+              "ident": "b7f6e08525cb4ea7a6bb4493b1f070a1",
+              "expiresAt": 1797336300.1007414,
+              "route": {
+                "mode": "tts",
+                "target": "fixture",
+                "reason": "单一活跃终端且输出已有授权"
+              }
+            }
+          ],
+          "verified": true
+        },
+        {
+          "case": "process-exit",
+          "pid": 31748,
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "log": "ScreenChannelCurrent20261215.log",
+      "sha256": "05b752d094d2bec2ff8d487d408bc4a5e68f04ebc06bb973d2c64456710b7989",
+      "rows": [
+        {
+          "case": "delivery-rejected",
+          "target": "ActivationRuntime",
+          "input": {
+            "channel": "qq"
+          },
+          "receipt": {
+            "errorCode": "RuntimeError",
+            "message": "消息层投递失败：HTTPError"
+          },
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 30068736
+        },
+        {
+          "case": "submitted",
+          "receipt": {
+            "channel": "qq",
+            "text": "隔离验收消息",
+            "meta": {
+              "deliveryId": "52f18f01b8e74d9ea1ec61cd8692e50c",
+              "deliveryExpiry": 1797336311.8694177,
+              "kind": "text"
+            }
+          }
+        },
+        {
+          "case": "budget-after-restart",
+          "target": "ActivationRuntime",
+          "input": {
+            "dailyBudget": 1
+          },
+          "receipt": {
+            "updatedAt": 1797336221.8928301,
+            "status": {
+              "enabled": true,
+              "state": "quietOrCooldown",
+              "lastCheckAt": 1797336221.8784502,
+              "presence": {
+                "observedAt": 1797336221.877447,
+                "state": "present"
+              }
+            },
+            "chatsToday": 1,
+            "lastChat": 1797336221.8683615,
+            "modelCallsThisHour": 1,
+            "lastDecision": null
+          },
+          "ms": 16,
+          "cpuMs": 0,
+          "rssBytes": 30085120
+        },
+        {
+          "case": "channels-recovered",
+          "target": "ActivationRuntime",
+          "input": {
+            "fixtureElapsedCooldown": true
+          },
+          "receipt": {
+            "updatedAt": 1797336221.940741,
+            "status": {
+              "enabled": true,
+              "state": "textQueued",
+              "lastCheckAt": 1797336221.8942533,
+              "presence": {
+                "observedAt": 1797336221.877447,
+                "state": "present"
+              },
+              "activeDevices": [
+                "fixture-pc"
+              ],
+              "chatsToday": 1,
+              "modelCallsThisHour": 1,
+              "suggestedMode": "qq",
+              "audioRoute": {
+                "mode": "qq",
+                "reason": "文字更适合内容"
+              },
+              "channel": "qq"
+            },
+            "chatsToday": 2,
+            "lastChat": 1797336221.9277353,
+            "modelCallsThisHour": 2,
+            "lastDecision": {
+              "speak": true,
+              "confidence": 0.95,
+              "modality": "text",
+              "topicKey": "fixture-frame-2",
+              "text": "隔离验收消息",
+              "emotion": "neutral"
+            }
+          },
+          "ms": 46,
+          "cpuMs": 0,
+          "rssBytes": 30191616
+        },
+        {
+          "passed": true,
+          "deliveryAttempts": 2,
+          "successfulReceipt": "textQueued"
+        }
+      ]
+    }
+  ]
+}
