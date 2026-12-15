@@ -53,10 +53,14 @@ class CodingJob:
             state_file = folder / "state.json"
             if not state_file.is_file():
                 raise FileNotFoundError("任务不存在")
-            if action == "cancel":
-                (folder / "cancel").touch()
-                return {"ok": True, "jobId": ident, "state": "cancelling"}
-            return {"ok": True, **json.loads(state_file.read_text(encoding="utf-8"))}
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            marker = folder / "cancel"
+            if action == "cancel" and state["state"] in ("queued", "running"):
+                marker.touch()
+                state = json.loads(state_file.read_text(encoding="utf-8"))
+            if state["state"] in ("queued", "running") and marker.exists():
+                state["state"] = "cancelling"
+            return {"ok": True, **state}
         if action != "start":
             raise ValueError("未知" + self.engine + "动作")
         if folder.exists():
@@ -122,6 +126,11 @@ class CodingJob:
             output = folder / "result.txt"
             command, env = self._command(args, work, output)
             log_path = folder / (self.engine + ".log")
+            marker = folder / "cancel"
+            if marker.exists():
+                state.update(state="cancelled", finishedAt=time.time())
+                self.save_state(folder, state)
+                return
             with log_path.open("w", encoding="utf-8") as log:
                 launcher = spawn_with_input if self.engine == "opencode" else spawn_hidden
                 child = launcher(command, cwd=work, stdout=log, stderr=log,
@@ -132,11 +141,16 @@ class CodingJob:
                     child.stdin.close()
                 deadline = time.monotonic() + args.get("timeoutSec", 900)
                 while child.poll() is None:
-                    if time.monotonic() >= deadline or (folder / "cancel").exists():
+                    cancelled = marker.exists()
+                    if time.monotonic() >= deadline or cancelled:
                         run_hidden(["taskkill", "/PID", str(child.pid), "/T", "/F"],
                                    capture_output=True, timeout=20)
                         child.wait(timeout=20)
-                        raise RuntimeError(self.engine + "任务超时或已取消")
+                        if cancelled:
+                            state.update(state="cancelled", finishedAt=time.time())
+                            self.save_state(folder, state)
+                            return
+                        raise TimeoutError(self.engine + "任务超时")
                     time.sleep(1)
             if child.returncode:
                 raise RuntimeError(self.engine + "退出码：" + str(child.returncode))

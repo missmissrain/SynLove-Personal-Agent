@@ -1,0 +1,382 @@
+{
+  "branch": "update-20261130",
+  "baseline": "b7b2728",
+  "target": "隔离 Plugins → TerminalGateway → 终端服务内置 server 设备 → 原生 Windows Codex",
+  "fix": "区分用户取消和超时。已记录的取消请求对状态查询可见，重复取消保留任务终态。",
+  "result": "同一源码和请求重复提交只创建一个任务目录与一个原生 Codex 进程。取消后实际进程退出，查询、重复取消和重复提交均返回原 ID 的 cancelled。",
+  "tests": {
+    "Coding": 21,
+    "PC CodingJob": 4,
+    "CodexRouting": 7
+  },
+  "runs": [
+    {
+      "log": "AsyncCoding-e7fb7325104b45faa59984e9e44015ea.log",
+      "sha256": "7db13ffc728850dc4583669253ae77f80bfd9688bdb49762e25c73d298b1d8b2",
+      "rows": [
+        {
+          "input": {
+            "action": "start",
+            "prompt": "Review the isolated queue.py and briefly explain what drain([1,None]) returns. Do not edit files.",
+            "workspace": "fixture",
+            "timeoutSec": 80
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "queued",
+            "device": "server",
+            "engine": "codex"
+          },
+          "ms": 203,
+          "cpuMs": 109,
+          "rssBytes": 31440896
+        },
+        {
+          "input": {
+            "action": "start",
+            "prompt": "Review the isolated queue.py and briefly explain what drain([1,None]) returns. Do not edit files.",
+            "workspace": "fixture",
+            "timeoutSec": 80
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "running",
+            "device": "server",
+            "engine": "codex"
+          },
+          "ms": 156,
+          "cpuMs": 94,
+          "rssBytes": 31391744
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31330304
+        },
+        {
+          "liveWorkers": [
+            14344
+          ],
+          "jobFolders": 1
+        },
+        {
+          "input": {
+            "action": "cancel",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "device": "server",
+            "engine": "codex",
+            "state": "cancelling"
+          },
+          "ms": 94,
+          "cpuMs": 62,
+          "rssBytes": 31346688
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 297,
+          "cpuMs": 62,
+          "rssBytes": 31358976
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 281,
+          "cpuMs": 94,
+          "rssBytes": 31363072
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "failed",
+            "device": "server",
+            "engine": "codex",
+            "error": "codex任务超时或已取消"
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31383552
+        },
+        {
+          "workersExited": true,
+          "state": "failed"
+        },
+        {
+          "cleanup": "plugins",
+          "pid": 2000,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "facts",
+          "pid": 32676,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "terminal",
+          "pid": 26348,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "log": "AsyncCoding-68c97a41656b4c81bd801e8706034094.log",
+      "sha256": "cd2f445f427bfd47ab980e7d9066ae463f01e3c48abe49d3d7ba646a70f4e72a",
+      "rows": [
+        {
+          "input": {
+            "action": "start",
+            "prompt": "Review the isolated queue.py and briefly explain what drain([1,None]) returns. Do not edit files.",
+            "workspace": "fixture",
+            "timeoutSec": 80
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "queued",
+            "device": "server",
+            "engine": "codex"
+          },
+          "ms": 218,
+          "cpuMs": 125,
+          "rssBytes": 31494144
+        },
+        {
+          "input": {
+            "action": "start",
+            "prompt": "Review the isolated queue.py and briefly explain what drain([1,None]) returns. Do not edit files.",
+            "workspace": "fixture",
+            "timeoutSec": 80
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "queued",
+            "device": "server",
+            "engine": "codex"
+          },
+          "ms": 172,
+          "cpuMs": 94,
+          "rssBytes": 31539200
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "running",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 78,
+          "rssBytes": 31543296
+        },
+        {
+          "liveWorkers": [
+            22492
+          ],
+          "jobFolders": 1
+        },
+        {
+          "input": {
+            "action": "cancel",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "device": "server",
+            "engine": "codex",
+            "state": "cancelling"
+          },
+          "ms": 140,
+          "cpuMs": 62,
+          "rssBytes": 31604736
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "cancelling",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 156,
+          "cpuMs": 78,
+          "rssBytes": 31604736
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "cancelling",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 328,
+          "cpuMs": 94,
+          "rssBytes": 31608832
+        },
+        {
+          "input": {
+            "action": "status",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "cancelled",
+            "device": "server",
+            "engine": "codex",
+            "error": null
+          },
+          "ms": 141,
+          "cpuMs": 62,
+          "rssBytes": 31608832
+        },
+        {
+          "workersExited": true,
+          "state": "cancelled"
+        },
+        {
+          "input": {
+            "action": "cancel",
+            "jobId": "ae293379255cf8c86836e95361791813"
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "device": "server",
+            "engine": "codex",
+            "state": "cancelled"
+          },
+          "ms": 125,
+          "cpuMs": 62,
+          "rssBytes": 31608832
+        },
+        {
+          "input": {
+            "action": "start",
+            "prompt": "Review the isolated queue.py and briefly explain what drain([1,None]) returns. Do not edit files.",
+            "workspace": "fixture",
+            "timeoutSec": 80
+          },
+          "target": "server",
+          "http": 200,
+          "reply": {
+            "ok": true,
+            "jobId": "ae293379255cf8c86836e95361791813",
+            "state": "cancelled",
+            "device": "server",
+            "engine": "codex"
+          },
+          "ms": 297,
+          "cpuMs": 62,
+          "rssBytes": 31690752
+        },
+        {
+          "cleanup": "plugins",
+          "pid": 22340,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "facts",
+          "pid": 13136,
+          "exitCode": 1
+        },
+        {
+          "cleanup": "terminal",
+          "pid": 10716,
+          "exitCode": 1
+        }
+      ]
+    }
+  ]
+}

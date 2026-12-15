@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 53,
-    "uncovered": 45,
+    "passed": 56,
+    "uncovered": 42,
     "partial": 118,
     "skipped": 1,
     "failed": 3
@@ -1165,9 +1165,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(start)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "编码异步任务幂等与取消实测20261215.json"
+      ],
+      "note": "真实 MCP 经 TerminalGateway 启动原生 Codex 并返回持久任务 ID，重复请求只启动一个进程。"
     },
     {
       "id": "N1-04",
@@ -1175,11 +1177,12 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(status)`",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "编码插件原生版本与工作区边界实测20261215.json"
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "编码异步任务幂等与取消实测20261215.json"
       ],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
+      "note": "真实任务从排队、运行、正在取消到已取消均可用同一 ID 查询。"
     },
     {
       "id": "N1-05",
@@ -1187,9 +1190,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(cancel)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "编码异步任务幂等与取消实测20261215.json"
+      ],
+      "note": "取消已运行的原生进程，验证进程退出并取得 cancelled，重复取消保持终态。"
     },
     {
       "id": "N1-06",
@@ -1307,9 +1312,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "Codex/OpenCode 工作区越界、超时、取消、插件重启未知态、重复 jobId 和附件领取",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "编码异步任务幂等与取消实测20261215.json"
+      ],
+      "note": "Codex 重复提交和取消已实测，超时、重启未知态和附件领取等场景待逐项验证。"
     },
     {
       "id": "N2-01",
