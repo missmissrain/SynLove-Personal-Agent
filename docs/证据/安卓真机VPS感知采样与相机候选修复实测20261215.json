@@ -1,0 +1,431 @@
+{
+  "branch": "update-20261130",
+  "baseline": "8936d90",
+  "androidRevision": "9ffc55c",
+  "target": "sonyXperia5III v72，经真实终端管理器与 VPS 执行只读采集，v73 安装走同一 VPS",
+  "result": "v72 已确认在线、扬声器路由、关闭的监听状态、电量和粗定位。当前采样逻辑从每项发单时计算等待期限，同轮先取得摄像头的设备超时回执，随后依次取得定位、扬声器路由和电量。",
+  "privacy": "记录没有保留坐标或相机图像。",
+  "androidFix": "取消相机检测线程上等待本线程回调的操作。回调处理、超时与资源释放在相机线程上串行执行。采集前复核应用内意愿和系统权限。",
+  "deployment": {
+    "versionCode": 73,
+    "sha256": "3f93d3ec63a83ea4abc32e5e88415ea3df375ca0e243e06e14e6bc0df94e63d1",
+    "transferred": true,
+    "verified": true,
+    "installed": false,
+    "blockedBy": "needUnlock"
+  },
+  "testResults": {
+    "androidDebug": 51,
+    "androidRelease": 51,
+    "presence": 15,
+    "deviceEvidenceScenarios": true
+  },
+  "limits": "候选 APK 已传输和校验，手机锁屏拒绝了安装。相机回调修复须在 v73 上复测。",
+  "runs": [
+    {
+      "log": "AndroidPresence20261215.log",
+      "sha256": "64ec90eff84a44fe18cd64d876f24d2d3c6e314c23ee9a71e39b3bfe60edbb38",
+      "rows": [
+        {
+          "phase": "inventory",
+          "target": "sonyXperia5III",
+          "http": 200,
+          "ms": 16,
+          "online": true,
+          "heartbeatAge": 2,
+          "capability": {
+            "audio.capture": true,
+            "audio.route": true,
+            "camera.presence": true,
+            "location.coarse": true,
+            "device.probe": true
+          }
+        },
+        {
+          "phase": "device.probe",
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "d74819dc84bb4aaab28e77ae23a8b1c6",
+            "type": "device.probe"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "batteryLevel": 92,
+            "charging": false
+          },
+          "ms": 4359,
+          "cpuMs": 375,
+          "rssBytes": 28413952
+        },
+        {
+          "phase": "audio.route",
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "ef2341018d1246f4874d4918119e6011",
+            "type": "audio.route"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "route": "speaker",
+            "bluetooth": false,
+            "musicActive": false,
+            "mode": "normal"
+          },
+          "ms": 6094,
+          "cpuMs": 438,
+          "rssBytes": 28905472
+        },
+        {
+          "phase": "listening_status",
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "bec45654225d496098b68bfaeba7c52a",
+            "type": "listening_status"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "active": false,
+            "state": "未监听",
+            "speaking": false,
+            "error": ""
+          },
+          "ms": 5953,
+          "cpuMs": 438,
+          "rssBytes": 28704768
+        },
+        {
+          "phase": "camera.presence",
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "c1a11f65fb3d4a84a88fd2b7adbd2fcd",
+            "type": "camera.presence",
+            "timeoutMs": 2000
+          },
+          "http": 200,
+          "receipt": {
+            "ok": false,
+            "present": false,
+            "faces": -1,
+            "error": "检测超时"
+          },
+          "ms": 9938,
+          "cpuMs": 609,
+          "rssBytes": 28610560
+        },
+        {
+          "phase": "location.coarse",
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "793048c2c9bf4e2296a30ad58fbdee67",
+            "type": "location.coarse"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "hasFix": true,
+            "accuracy": 40,
+            "ageSeconds": 0,
+            "provider": "network",
+            "source": "active"
+          },
+          "ms": 9937,
+          "cpuMs": 734,
+          "rssBytes": 29622272
+        }
+      ]
+    },
+    {
+      "log": "AndroidProbeRound20261215.log",
+      "sha256": "5c3aa98b5c5eccc79a1cdac50d122e142a2c8511ef0ee9da3ed0f24781eb00ba",
+      "rows": [
+        {
+          "phase": "camera",
+          "target": "sonyXperia5III",
+          "input": {
+            "kind": "camera.presence",
+            "commonSnapshotAt": 1797337118.5170825
+          },
+          "receipt": {},
+          "nativeStatus": {
+            "ok": false,
+            "error": "检测超时",
+            "elapsedMillis": 3534
+          },
+          "probeError": null,
+          "ms": 6641,
+          "cpuMs": 250,
+          "rssBytes": 26251264
+        },
+        {
+          "phase": "location",
+          "target": "sonyXperia5III",
+          "input": {
+            "kind": "location.coarse",
+            "commonSnapshotAt": 1797337118.5170825
+          },
+          "receipt": {
+            "hasFix": true,
+            "accuracy": 40,
+            "ageSeconds": 0,
+            "source": "active"
+          },
+          "nativeStatus": {
+            "ok": true
+          },
+          "probeError": null,
+          "ms": 10000,
+          "cpuMs": 344,
+          "rssBytes": 28270592
+        },
+        {
+          "phase": "route",
+          "target": "sonyXperia5III",
+          "input": {
+            "kind": "audio.route",
+            "commonSnapshotAt": 1797337118.5170825
+          },
+          "receipt": {
+            "route": "speaker",
+            "bluetooth": false,
+            "musicActive": false
+          },
+          "nativeStatus": {
+            "ok": true
+          },
+          "probeError": null,
+          "ms": 5937,
+          "cpuMs": 188,
+          "rssBytes": 28430336
+        },
+        {
+          "phase": "battery",
+          "target": "sonyXperia5III",
+          "input": {
+            "kind": "device.probe",
+            "commonSnapshotAt": 1797337118.5170825
+          },
+          "receipt": {
+            "batteryLevel": 92,
+            "charging": false
+          },
+          "nativeStatus": {
+            "ok": true
+          },
+          "probeError": null,
+          "ms": 5969,
+          "cpuMs": 188,
+          "rssBytes": 28545024
+        },
+        {
+          "success": {
+            "camera": false,
+            "location": true,
+            "route": true,
+            "battery": true
+          }
+        }
+      ]
+    },
+    {
+      "log": "PhoneOta73TransferRetry.log",
+      "sha256": "0b5ac08b72c2044eccf04afa19701093c6eb702501bea36472c716df604f4824",
+      "rows": [
+        {
+          "uploadId": "3f93d3ec63a83ea4abc32e5e88415ea3",
+          "confirmedOffset": 0
+        },
+        {
+          "offset": 4194304,
+          "total": 173369283
+        },
+        {
+          "offset": 8388608,
+          "total": 173369283
+        },
+        {
+          "offset": 12582912,
+          "total": 173369283
+        },
+        {
+          "offset": 16777216,
+          "total": 173369283
+        },
+        {
+          "offset": 20971520,
+          "total": 173369283
+        },
+        {
+          "offset": 25165824,
+          "total": 173369283
+        },
+        {
+          "offset": 29360128,
+          "total": 173369283
+        },
+        {
+          "offset": 33554432,
+          "total": 173369283
+        },
+        {
+          "offset": 37748736,
+          "total": 173369283
+        },
+        {
+          "offset": 41943040,
+          "total": 173369283
+        },
+        {
+          "offset": 46137344,
+          "total": 173369283
+        },
+        {
+          "offset": 50331648,
+          "total": 173369283
+        },
+        {
+          "offset": 54525952,
+          "total": 173369283
+        },
+        {
+          "offset": 58720256,
+          "total": 173369283
+        },
+        {
+          "offset": 62914560,
+          "total": 173369283
+        },
+        {
+          "offset": 67108864,
+          "total": 173369283
+        },
+        {
+          "offset": 71303168,
+          "total": 173369283
+        },
+        {
+          "offset": 75497472,
+          "total": 173369283
+        },
+        {
+          "offset": 79691776,
+          "total": 173369283
+        },
+        {
+          "offset": 83886080,
+          "total": 173369283
+        },
+        {
+          "offset": 88080384,
+          "total": 173369283
+        },
+        {
+          "offset": 92274688,
+          "total": 173369283
+        },
+        {
+          "offset": 96468992,
+          "total": 173369283
+        },
+        {
+          "offset": 100663296,
+          "total": 173369283
+        },
+        {
+          "offset": 104857600,
+          "total": 173369283
+        },
+        {
+          "offset": 109051904,
+          "total": 173369283
+        },
+        {
+          "offset": 113246208,
+          "total": 173369283
+        },
+        {
+          "offset": 117440512,
+          "total": 173369283
+        },
+        {
+          "offset": 121634816,
+          "total": 173369283
+        },
+        {
+          "offset": 125829120,
+          "total": 173369283
+        },
+        {
+          "offset": 130023424,
+          "total": 173369283
+        },
+        {
+          "offset": 134217728,
+          "total": 173369283
+        },
+        {
+          "offset": 138412032,
+          "total": 173369283
+        },
+        {
+          "offset": 142606336,
+          "total": 173369283
+        },
+        {
+          "offset": 146800640,
+          "total": 173369283
+        },
+        {
+          "offset": 150994944,
+          "total": 173369283
+        },
+        {
+          "offset": 155189248,
+          "total": 173369283
+        },
+        {
+          "offset": 159383552,
+          "total": 173369283
+        },
+        {
+          "offset": 163577856,
+          "total": 173369283
+        },
+        {
+          "offset": 167772160,
+          "total": 173369283
+        },
+        {
+          "offset": 171966464,
+          "total": 173369283
+        },
+        {
+          "offset": 173369283,
+          "total": 173369283
+        },
+        {
+          "ok": true,
+          "bytes": 173369283,
+          "sha256": "3f93d3ec63a83ea4abc32e5e88415ea3df375ca0e243e06e14e6bc0df94e63d1",
+          "verified": true,
+          "transport": "vps-binary-stream",
+          "elapsedSeconds": 94.7,
+          "installed": false
+        }
+      ]
+    },
+    {
+      "log": "PhoneOta73Install.log",
+      "sha256": "32b1b7322ae31eea188caaa9b66e57946b19097074e123024197e293e666a411",
+      "rows": [
+        {
+          "error": "请先解锁手机再推送更新",
+          "needUnlock": true,
+          "ok": false
+        }
+      ]
+    }
+  ]
+}

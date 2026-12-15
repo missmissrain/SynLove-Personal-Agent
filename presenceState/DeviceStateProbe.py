@@ -31,14 +31,14 @@ class DeviceStateProbe:
         """device为设备ID、kind为命令类型；发送一次命令并等待结果，返回结果字典或空字典。"""
         cache_key = (device, kind)
         self.cache[cache_key] = {"at": now, "value": {}}
+        deadline = time.monotonic() + timeout
         try:
             gateway = getattr(self.terminal, "gateway", self.terminal)
-            key = gateway.enqueue(device, kind, params, expiresAt=now + 30)
+            key = gateway.enqueue(device, kind, params, expiresAt=time.time() + 30)
         except (AttributeError, OSError, RuntimeError, ValueError) as error:
             self.errors[(device, kind)] = {"at": now, "error": type(error).__name__}
             return {}
-        deadline = now + timeout
-        while time.time() < deadline:
+        while time.monotonic() < deadline:
             try:
                 item = gateway.command_result(key) or {}
             except (AttributeError, OSError, RuntimeError, ValueError) as error:
@@ -61,7 +61,8 @@ class DeviceStateProbe:
             return None
         value = self.cached(device, "camera.presence", now, self.camera_interval)
         if value is None and active_hint:
-            value = self.sample(device, "camera.presence", now, {"timeoutMs": 2000}, timeout=5.5)
+            # 终端检测期限与中继往返期限独立，给心跳派单和结果回传留出时间。
+            value = self.sample(device, "camera.presence", now, {"timeoutMs": 2000}, timeout=15.0)
         if not value or value.get("ok") is not True or type(value.get("present")) is not bool:
             return None
         stamp = self.cache[(device, "camera.presence")]["at"]
@@ -73,7 +74,7 @@ class DeviceStateProbe:
             return None
         value = self.cached(device, "location.coarse", now, self.location_interval)
         if value is None:
-            value = self.sample(device, "location.coarse", now, {}, timeout=10.0)
+            value = self.sample(device, "location.coarse", now, {}, timeout=20.0)
         if value.get("ok") is not True:
             return None
         age = value.get("ageSeconds")
@@ -89,7 +90,7 @@ class DeviceStateProbe:
         cached = self.cached(device, "device.probe", now, self.battery_interval)
         if isinstance(cached, dict):
             return cached if cached.get("ok") else None
-        value = self.sample(device, "device.probe", now, {}, timeout=4.0)
+        value = self.sample(device, "device.probe", now, {}, timeout=12.0)
         return value if value.get("ok") else None
 
     def route(self, device, caps, now):
@@ -99,5 +100,5 @@ class DeviceStateProbe:
         cached = self.cached(device, "audio.route", now, self.route_interval)
         if isinstance(cached, dict):
             return cached if cached.get("ok") else None
-        value = self.sample(device, "audio.route", now, {}, timeout=4.0)
+        value = self.sample(device, "audio.route", now, {}, timeout=12.0)
         return value if value.get("ok") else None
