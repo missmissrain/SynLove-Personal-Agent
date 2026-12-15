@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 41,
-    "uncovered": 70,
-    "partial": 104,
+    "passed": 43,
+    "uncovered": 67,
+    "partial": 105,
     "failed": 4,
     "skipped": 1
   },
@@ -2348,9 +2348,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q1 Core 与 MCP",
       "item": "提交后台任务，观察进度、工具调用、结果回传、总结和任务归档。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Core任务七项MCP调用与会话隔离实测20261215.json"
+      ],
+      "note": "实际后台会话经 MCP 提交、查询、追加、完成并读回进度及归档总结。模型输出使用可控适配器，后台工作会话的工具调用与外部通知待验。"
     },
     {
       "id": "Q1-03",
@@ -2360,9 +2362,10 @@
       "item": "取消、暂停、恢复、超时、重启恢复各执行一次真实任务。",
       "status": "partial",
       "evidence": [
-        "Core语音桥超时取消与下一轮恢复实测20261215.json"
+        "Core语音桥超时取消与下一轮恢复实测20261215.json",
+        "Core任务七项MCP调用与会话隔离实测20261215.json"
       ],
-      "note": "实际 Harness 会话在模型协议夹具停滞时取消超时轮次，下一轮可立即完成。后台任务的暂停、继续、用户取消与重启恢复待分别实测。"
+      "note": "实际 Harness 超时取消语音回合后下一轮恢复。后台任务已通过 MCP 定向取消和结果读回。暂停、恢复及宿主重启场景待验。"
     },
     {
       "id": "Q1-04",
@@ -2370,9 +2373,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q1 Core 与 MCP",
       "item": "通过 MCP 逐项调用七个内核工具，记录输入、响应、错误码和耗时。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "Core任务七项MCP调用与会话隔离实测20261215.json"
+      ],
+      "note": "七项任务工具经实际 MCP HTTP 调用，输入、响应状态、错误、耗时及进程资源已记录。"
     },
     {
       "id": "Q1-05",
@@ -2380,9 +2385,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q1 Core 与 MCP",
       "item": "校验无权限工具、错误参数、重复请求和跨会话访问的真实拒绝结果。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "Core任务七项MCP调用与会话隔离实测20261215.json"
+      ],
+      "note": "实际 MCP 拒绝无令牌、未知工具、错误参数及不同归属会话访问，重复提交返回同一任务 ID。"
     },
     {
       "id": "Q2-01",
