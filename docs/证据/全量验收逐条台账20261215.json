@@ -37,7 +37,8 @@
     "pcExpiredVoiceStage": "PC过期语音暂存清理实测20261215.json",
     "logModuleSwitch": "模块日志开关与服务日志轮转实测20261215.json",
     "codexSyncOutcome": "Codex同步MCP错误回执修复复测20261215.json",
-    "presenceAwayDecision": "主动在场离开判定与监听停止复测20261215.json"
+    "presenceAwayDecision": "主动在场离开判定与监听停止复测20261215.json",
+    "coreReminderToolMount": "Core自然语言提醒工具未挂载失败实测20261215.json"
   },
   "rows": [
     {
@@ -2310,9 +2311,10 @@
       "item": "“提醒我明早签到”：Core→reminders→Facts 状态→到期 Channels；不执行真实签到",
       "status": "partial",
       "evidence": [
-        "主动服务停机跨提醒到期与重启自动入队20261215.json"
+        "主动服务停机跨提醒到期与重启自动入队20261215.json",
+        "Core自然语言提醒工具未挂载失败实测20261215.json"
       ],
-      "note": "真实提醒 MCP 创建一次性提醒，跨主动服务停机到期后自动入队，Channels 和 Facts 返回 200。Core 话轮触发与外部投递回执待验。"
+      "note": "真实提醒 MCP 创建一次性提醒，跨主动服务停机到期后自动入队，Channels 和 Facts 返回 200。Core 话轮触发与外部投递回执待验。 Core 自然语言提醒实测失败：主人格收到的工具清单没有 reminders，未调用 remind_add，返回普通文本。"
     },
     {
       "id": "P-05",
@@ -2640,9 +2642,10 @@
       "item": "创建定时任务、到期触发、任务恢复、主动通知和技能沉淀真实验证。",
       "status": "partial",
       "evidence": [
-        "主动服务停机跨提醒到期与重启自动入队20261215.json"
+        "主动服务停机跨提醒到期与重启自动入队20261215.json",
+        "Core自然语言提醒工具未挂载失败实测20261215.json"
       ],
-      "note": "已取得定时器自然触发、提醒跨停机到期与恢复入队实测。外部通知签收和技能沉淀待验。"
+      "note": "已取得定时器自然触发、提醒跨停机到期与恢复入队实测。外部通知签收和技能沉淀待验。 Core 自然语言提醒实测失败：主人格收到的工具清单没有 reminders，未调用 remind_add，返回普通文本。"
     },
     {
       "id": "Q4-06",

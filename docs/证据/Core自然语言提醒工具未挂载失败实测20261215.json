@@ -1,0 +1,13 @@
+{
+  "source": "ef86782",
+  "command": "D:/py39/python.exe -X utf8 runtime/CoreReminderAcceptance.py <隔离源码根>",
+  "exitCode": 1,
+  "target": "隔离 Core Harness、Models 回环、Plugins、Proactive、Channels、Facts",
+  "input": "通过 Core voice/reply 提交“三秒后请提醒我 core-reminder-acceptance”。",
+  "result": "Core 和 Models 健康检查通过，模型协议收到 14 个工具定义但没有 reminders 工具。模型没有调用 remind_add，返回普通文本 acceptance。未创建提醒，未产生到期通知。",
+  "failure": "Core 运行时配置的 MCP patch 未把 reminders 工具挂载进当前主人格。",
+  "resourceScope": "Core HTTP 回执含耗时、CPU 和 RSS，模型协议日志保留。",
+  "rawLog": "Core自然语言提醒工具未挂载失败实测20261215.log",
+  "sha256": "c7f7977aa8be0dfecb289ccdf599c07f8874a70e191b8a8edb54d47a5bb7c074",
+  "archiveSha256": "f552a3cafde8e7cc7ac83fd6a89afa9d958920449943620e61c303452327ffd8"
+}

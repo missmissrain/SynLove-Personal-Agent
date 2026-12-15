@@ -1,0 +1,11 @@
+{"target": "conversation", "input": {"method": "GET", "route": "/health", "body": null}, "http": 200, "receipt": {"ok": true, "busy": false, "providers": ["deepseek-official", "gemma-acceptance"], "configuredProviders": ["gemma-acceptance"], "settingsDocument": "<隔离源码根>\\runtime\\dsh\\settings.yaml"}, "ms": 157, "cpuMs": 188, "pid": 6348, "rssBytes": 228978688}
+{"case": "tools offered", "reminder": null, "count": 14}
+{"case": "model-protocol", "toolResultReceived": false, "finish": "stop"}
+127.0.0.1 - - [15/Dec/2026 08:53:48] "POST /v1/chat/completions HTTP/1.1" 200 -
+{"target": "conversation", "input": {"method": "POST", "route": "/v1/voice/reply", "body": {"text": "三秒后请提醒我 core-reminder-acceptance。", "mode": "text"}}, "http": 200, "receipt": {"ok": true, "reply": "acceptance"}, "ms": 93, "cpuMs": 125, "pid": 6348, "rssBytes": 236105728}
+Traceback (most recent call last):
+  File "G:\SynLove\dev\personal-agent\runtime\CoreReminderAcceptance.py", line 187, in <module>
+    ReminderRescheduleAcceptance().run(Path(sys.argv[1]).resolve())
+  File "G:\SynLove\dev\personal-agent\runtime\CoreReminderAcceptance.py", line 140, in run
+    assert re.search(r"已创建提醒 #\d+",reply["reply"]),reply
+AssertionError: {'ok': True, 'reply': 'acceptance'}
