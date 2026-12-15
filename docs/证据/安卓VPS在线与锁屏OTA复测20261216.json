@@ -1,0 +1,168 @@
+{
+  "branch": "update-20261130",
+  "candidateRevision": "9ffc55c",
+  "versionCode": 73,
+  "transport": "服务器终端管理接口 → VPS → Android",
+  "target": "sonyXperia5III",
+  "replay": [
+    "Phone73StateAcceptance.py",
+    "PhoneMcpAcceptance.py --root <隔离源码>"
+  ],
+  "mcpInput": {
+    "target": "sonyXperia5III",
+    "command": "getprop ro.product.model",
+    "timeoutSec": 10
+  },
+  "candidateSha256": "3f93d3ec63a83ea4abc32e5e88415ea3df375ca0e243e06e14e6bc0df94e63d1",
+  "result": "VPS 持续收到真实设备与 MCP 回执。手机仍锁屏，v73 的安装与相机复验待完成。",
+  "limits": "设备探测与更新状态记录往返耗时。此轮未采集手机 CPU/GPU，未读取 PIN、截图或位置。",
+  "logs": [
+    {
+      "log": "Phone73Resume20261216.log",
+      "sha256": "bdb310d15afcca8f3c3d0101385ce7b974889bea782a5fdfae5fa2b62bfe1d62",
+      "rows": [
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "02508a6e21804f37bd70716c493beab4",
+            "type": "device.probe"
+          },
+          "receipt": {
+            "locked": true,
+            "interactive": false,
+            "ok": true
+          },
+          "ms": 5328
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "3f9e8686fc7a4556a990d348df84dd29",
+            "type": "update",
+            "action": "status"
+          },
+          "receipt": {
+            "ok": false,
+            "stage": "needUnlock"
+          },
+          "ms": 6000
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "c32379c4672b4b29b81b5a7fdd11ce04",
+            "type": "device.probe"
+          },
+          "receipt": {
+            "locked": true,
+            "interactive": false,
+            "ok": true
+          },
+          "ms": 4000
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "f480464ba1a949f6a1f3101509b4b460",
+            "type": "update",
+            "action": "status"
+          },
+          "receipt": {
+            "ok": false,
+            "stage": "needUnlock"
+          },
+          "ms": 6078
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "10babcee35f94e9fa17b3e0ced6645d8",
+            "type": "device.probe"
+          },
+          "receipt": {
+            "locked": true,
+            "interactive": false,
+            "ok": true
+          },
+          "ms": 3985
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "baa7c2381e454cb5a29031a78f7bde60",
+            "type": "update",
+            "action": "status"
+          },
+          "receipt": {
+            "ok": false,
+            "stage": "needUnlock"
+          },
+          "ms": 5968
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "45f88b7b1d2c494fade89200061f1731",
+            "type": "device.probe"
+          },
+          "receipt": {
+            "locked": true,
+            "interactive": false,
+            "ok": true
+          },
+          "ms": 4156
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "e83bb0155f7048178fb664c4b219ba68",
+            "type": "update",
+            "action": "status"
+          },
+          "receipt": {
+            "ok": false,
+            "stage": "needUnlock"
+          },
+          "ms": 6172
+        }
+      ]
+    },
+    {
+      "log": "PhoneMcpRecheck20261216.log",
+      "sha256": "50495a41d28bb2d8f9de7585514f1586b0e92a05a0e7fae6431e4915f0deff42",
+      "rows": [
+        {
+          "scope": "real_mcp_gateway_vps_phone_readonly",
+          "results": [
+            {
+              "tool": "android_shell",
+              "ok": true,
+              "needUserUnlock": null,
+              "error": null,
+              "pending": null,
+              "exitCode": 0
+            },
+            {
+              "tool": "android_unlock",
+              "ok": false,
+              "needUserUnlock": true,
+              "error": null,
+              "pending": null,
+              "exitCode": null
+            },
+            {
+              "tool": "android_update_status",
+              "ok": false,
+              "needUserUnlock": null,
+              "error": "请先解锁手机",
+              "pending": null,
+              "exitCode": null
+            }
+          ],
+          "guiTested": false,
+          "installed": false
+        }
+      ]
+    }
+  ]
+}
