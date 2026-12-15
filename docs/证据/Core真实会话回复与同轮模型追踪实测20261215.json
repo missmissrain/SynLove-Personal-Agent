@@ -1,0 +1,70 @@
+{
+  "source": "a0c1899",
+  "target": "服务器既有隔离 update 整栈与 Gemma GGUF",
+  "configuration": "将当前分支 Core 会话包、兼容导出和 kernel/diagnostics 覆盖到隔离副本，依赖沿用原隔离环境。结束后恢复覆盖前文件。",
+  "bootstrap": "首次运行的 Gemma 子进程未找到 kernel。使用隔离源码根和已有依赖目录作为 PYTHONPATH 后复测。",
+  "result": "文本入口 HTTP 200，16234 ms。实际模型跨度与闭合轮次具有相同 traceId，记录 4461 token 和 15776 ms 的首 token 延迟。Gemma 已卸载，整栈四次探活均通过，受管进程和端口回收。",
+  "scope": "普通文本通过 Core 的 voice/reply 桥接入口。此轮没有触发工具调用，模型标题生成单独记录。",
+  "reproduction": "在服务器既有隔离 update 整栈上通过 HarnessTraceActual.py 启动，装入当前 Core 与诊断文件并设置 DSH_OBSERVATION_LOG。",
+  "runs": [
+    {
+      "label": "bootstrap",
+      "log": "runtime/HarnessTraceActual20261215.log",
+      "sha256": "1e8175c37293a0ee61c7f87d760532b21ded7c5dd91c57e4b558b0fa77fc486b",
+      "raw": [
+        "hub ready",
+        "modelhub ready",
+        "{\"ok\": false, \"scope\": \"isolated_process_smoke\", \"artifactRoot\": \"<隔离目录>\\\\StackCoreHostAcceptance20261213\\\\a96fc0e4f64741ce939be024b3cb1d5b\", \"android\": \"not_tested\", \"modelInference\": \"not_tested\", \"harnessWeb\": \"not_started\", \"services\": {}, \"stopped\": {\"gemma\": true, \"modelhub\": true, \"hub\": true}, \"portsReleased\": true}",
+        "overlay restored",
+        "Traceback (most recent call last):",
+        "  File \"<stdin>\", line 23, in <module>",
+        "  File \"<frozen runpy>\", line 287, in run_path",
+        "  File \"<frozen runpy>\", line 98, in _run_module_code",
+        "  File \"<frozen runpy>\", line 88, in _run_code",
+        "  File \"<隔离目录>\\HarnessTraceActual.py\", line 79, in <module>",
+        "    HarnessGemmaAcceptance(Path(sys.argv[1])).run_acceptance()",
+        "  File \"<隔离目录>\\personal-agent\\tools\\acceptance\\StackHostAcceptance.py\", line 214, in run_acceptance",
+        "    self.start_process(name, command, self.root, self.urls[name])",
+        "  File \"<隔离目录>\\HarnessTraceActual.py\", line 33, in start_process",
+        "    super().start_process(\"gemma\",[sys.executable,\"-X\",\"utf8\",str(base/\"synlove-gemma/serve.py\"),",
+        "  File \"<隔离目录>\\personal-agent\\tools\\acceptance\\StackHostAcceptance.py\", line 93, in start_process",
+        "    raise RuntimeError(name + \"提前退出；查对应隔离日志\")",
+        "RuntimeError: gemma提前退出；查对应隔离日志"
+      ]
+    },
+    {
+      "label": "verified",
+      "log": "runtime/HarnessTraceRetry20261215.log",
+      "sha256": "dca053ccd5c6ee59d8e29ec8b55a09b2f819b8c005f5d197c324df73e05aa26c",
+      "raw": [
+        "hub ready",
+        "modelhub ready",
+        "gemma ready",
+        "harness ready",
+        "{\"case\": \"conversation-health\", \"receipt\": {\"ok\": true, \"busy\": false, \"providers\": [\"deepseek-official\", \"gemma-acceptance\"], \"configuredProviders\": [\"gemma-acceptance\"]}}",
+        "{\"case\": \"voice-turn\", \"input\": {\"text\": \"Remember this code for the next message: BIRCH-472. Reply only YES.\", \"mode\": \"text\"}, \"http\": 200, \"receipt\": {\"ok\": true, \"reply\": \"YES\"}, \"ms\": 16234, \"driverCpuMs\": 0}",
+        "{\"case\": \"trace-event\", \"receipt\": {\"traceId\": \"364fcd1299b622bbe60c3f30a719632f\", \"spanId\": \"44e93521d772ef95\", \"sessionId\": \"main\", \"kind\": \"turn\", \"phase\": \"start\", \"name\": \"用户轮次\", \"turn\": 1, \"at\": \"2026-12-15T00:09:18.114Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace-event\", \"receipt\": {\"traceId\": \"364fcd1299b622bbe60c3f30a719632f\", \"spanId\": \"3dae31901b85ab2b\", \"parentSpanId\": \"44e93521d772ef95\", \"sessionId\": \"main\", \"promptVersion\": \"85fe12c923c6c33d5624c6be276c65be2f7d058aba129e21ab0acc1dada57820\", \"toolsVersion\": \"d08cdf4c762ee344c4b226b29d2e44b01ce50d2caf03d07baa9c36d8f5967d16\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"kind\": \"model\", \"phase\": \"start\", \"name\": \"gemma-acceptance\", \"at\": \"2026-12-15T00:09:18.415Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace-event\", \"receipt\": {\"traceId\": \"b7ec176a00bda8c3ce3927033b9eb72e\", \"spanId\": \"da7b449b286523c7\", \"sessionId\": \"main\", \"promptVersion\": \"9607955b576a986af6bf05e97e8fa8bcf165402a7ffad914033c2c7a59652439\", \"toolsVersion\": \"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"purpose\": \"session-title\", \"kind\": \"model\", \"phase\": \"start\", \"name\": \"gemma-acceptance\", \"at\": \"2026-12-15T00:09:18.417Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace-event\", \"receipt\": {\"traceId\": \"364fcd1299b622bbe60c3f30a719632f\", \"spanId\": \"3dae31901b85ab2b\", \"parentSpanId\": \"44e93521d772ef95\", \"sessionId\": \"main\", \"promptVersion\": \"85fe12c923c6c33d5624c6be276c65be2f7d058aba129e21ab0acc1dada57820\", \"toolsVersion\": \"d08cdf4c762ee344c4b226b29d2e44b01ce50d2caf03d07baa9c36d8f5967d16\", \"model\": \"gemma-acceptance\", \"provider\": \"gemma-acceptance\", \"kind\": \"model\", \"phase\": \"end\", \"status\": \"ok\", \"durationMs\": 15917, \"ttftMs\": 15776, \"usage\": {\"inputTokens\": 4459, \"outputTokens\": 2, \"totalTokens\": 4461}, \"at\": \"2026-12-15T00:09:34.332Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace-event\", \"receipt\": {\"traceId\": \"364fcd1299b622bbe60c3f30a719632f\", \"spanId\": \"44e93521d772ef95\", \"sessionId\": \"main\", \"kind\": \"turn\", \"phase\": \"end\", \"status\": \"ok\", \"reason\": \"completed\", \"turn\": 1, \"at\": \"2026-12-15T00:09:34.336Z\", \"droppedEvents\": 0}}",
+        "{\"case\": \"trace-read\", \"events\": 5}",
+        "{\"case\": \"unload-before-restart\", \"receipt\": {\"ok\": true, \"loaded\": false, \"busy\": false, \"idleSeconds\": 0.49, \"keepAliveSeconds\": 600.0}}",
+        "core ready",
+        "plugins ready",
+        "channels ready",
+        "terminal ready",
+        "facts ready",
+        "proactive ready",
+        "console ready",
+        "facts ready",
+        "heartbeat sample 1",
+        "heartbeat sample 2",
+        "heartbeat sample 3",
+        "heartbeat sample 4",
+        "{\"ok\": true, \"scope\": \"isolated_process_smoke\", \"artifactRoot\": \"<隔离目录>\\\\StackCoreHostAcceptance20261213\\\\27a2382357d24a92928fa64dd4e4b552\", \"android\": \"not_tested\", \"modelInference\": \"not_tested\", \"harnessWeb\": \"real_cli_root_http_200\", \"services\": {\"hub\": {\"running\": true}, \"modelhub\": {\"running\": true}, \"gemma\": {\"running\": true}, \"harness\": {\"running\": true}, \"core\": {\"running\": true}, \"plugins\": {\"running\": true}, \"channels\": {\"running\": true}, \"terminal\": {\"running\": true}, \"proactive\": {\"running\": true}, \"console\": {\"running\": true}, \"facts\": {\"running\": true}}, \"coreReadiness\": {\"harness\": true, \"conversation\": true}, \"coreConversation\": \"real_cli_plugin_healthz\", \"terminalFactsDependency\": {\"probeExecuted\": true, \"factsDownNewCommand\": 503, \"factsDownPriorIdRecovered\": true, \"factsRestartProbeExecuted\": true}, \"samples\": 4, \"observedSeconds\": 37.39, \"terminalRelayConnected\": true, \"stopped\": {\"facts\": true, \"console\": true, \"proactive\": true, \"terminal\": true, \"channels\": true, \"plugins\": true, \"core\": true, \"harness\": true, \"gemma\": true, \"modelhub\": true, \"hub\": true}, \"portsReleased\": true}",
+        "overlay restored"
+      ]
+    }
+  ]
+}

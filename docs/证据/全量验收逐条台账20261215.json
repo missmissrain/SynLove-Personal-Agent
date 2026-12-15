@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 39,
-    "uncovered": 73,
+    "passed": 40,
+    "uncovered": 72,
     "partial": 103,
     "failed": 4,
     "skipped": 1
@@ -231,9 +231,10 @@
       "item": "Core `ObservationRecorder` 从旧路径兼容导入，轮次/模型/工具/用量/首 token 调用树完整。",
       "status": "partial",
       "evidence": [
-        "Core远程观测轮次与工具跨度实测20261215.json"
+        "Core远程观测轮次与工具跨度实测20261215.json",
+        "Core真实会话回复与同轮模型追踪实测20261215.json"
       ],
-      "note": "运行旧路径兼容导入，实测仅配置远程 Facts 时轮次、模型和工具跨度的完整关联，读回 token 和首 token 延迟。输入为受控事件，真实 Harness 会话的联合追踪待验。"
+      "note": "运行旧路径兼容导入，实测仅配置远程 Facts 时轮次、模型和工具跨度的完整关联，读回 token 和首 token 延迟。输入为受控事件，真实 Harness 会话的联合追踪待验。 真实 Harness 文本会话已验证轮次与模型跨度，真实工具调用仍待联验。"
     },
     {
       "id": "B-08",
@@ -2332,9 +2333,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q1 Core 与 MCP",
       "item": "创建会话，发送普通对话，获得主人格真实回复和 trace。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "Core真实会话回复与同轮模型追踪实测20261215.json"
+      ],
+      "note": "新隔离 Harness 会话通过文本桥接入口收到真实 Gemma 回复，读回同一轮次的闭合追踪、用量和首 token 延迟。"
     },
     {
       "id": "Q1-02",
