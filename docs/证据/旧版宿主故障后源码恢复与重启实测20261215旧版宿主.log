@@ -1,0 +1,18 @@
+hub ready
+modelhub ready
+harness ready
+core ready
+plugins ready
+channels ready
+terminal ready
+facts ready
+proactive ready
+console ready
+facts ready
+{"ok": false, "scope": "isolated_process_smoke", "artifactRoot": "<隔离四仓根>\\StackCoreHostAcceptance20261213\\1a3e08d63b274b31a87c8f7d13540c55", "android": "not_tested", "modelInference": "not_tested", "harnessWeb": "real_cli_root_http_200", "services": {"hub": {"running": true}, "modelhub": {"running": true}, "harness": {"running": true}, "core": {"running": true}, "plugins": {"running": true}, "channels": {"running": true}, "terminal": {"running": true}, "proactive": {"running": true}, "console": {"running": true}, "facts": {"running": true}}, "coreReadiness": {"harness": true, "conversation": true}, "coreConversation": "real_cli_plugin_healthz", "terminalFactsDependency": {"probeExecuted": true, "factsDownNewCommand": 503, "factsDownPriorIdRecovered": true, "factsRestartProbeExecuted": true}, "stopped": {"facts": true, "console": true, "proactive": true, "terminal": true, "channels": true, "plugins": true, "core": true, "harness": true, "modelhub": true, "hub": true}, "portsReleased": true}
+Traceback (most recent call last):
+  File "<隔离四仓根>\personal-agent\tools\acceptance\StackHostAcceptance.py", line 295, in <module>
+    StackHostAcceptance(parser.parse_args().root).run_acceptance()
+  File "<隔离四仓根>\personal-agent\tools\acceptance\StackHostAcceptance.py", line 250, in run_acceptance
+    raise RuntimeError("acceptance-injected-old-host-failure")
+RuntimeError: acceptance-injected-old-host-failure

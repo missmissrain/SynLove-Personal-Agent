@@ -1,0 +1,177 @@
+{
+  "runnerRevision": "6c5c2e2",
+  "oldRevision": "7471d5e + 隔离故障注入",
+  "restoredRevision": "0ebf3e3",
+  "input": "只在隔离历史快照的 StackHostAcceptance.py 中，在完成终端与 Facts 联动探测后、健康观察开始前插入 RuntimeError，并更新该历史文件摘要。",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/SourceRollbackAcceptance.py --root <隔离四仓根> --before-manifest <含故障的旧清单> --after-manifest <当前清单> --history <故障覆盖快照> <原历史快照>",
+  "driverExitCode": 1,
+  "expectedResult": "旧版失败保留非零退出，旧进程均回收，恢复当前原字节后重新启动全部宿主并成功退出。",
+  "scope": "旧版任一真实宿主故障的代表场景由验收夹具主动触发，业务数据回退不在本轮运行范围。",
+  "oldReceipt": {
+    "ok": false,
+    "scope": "isolated_process_smoke",
+    "artifactRoot": "<隔离四仓根>\\StackCoreHostAcceptance20261213\\1a3e08d63b274b31a87c8f7d13540c55",
+    "android": "not_tested",
+    "modelInference": "not_tested",
+    "harnessWeb": "real_cli_root_http_200",
+    "services": {
+      "hub": {
+        "running": true
+      },
+      "modelhub": {
+        "running": true
+      },
+      "harness": {
+        "running": true
+      },
+      "core": {
+        "running": true
+      },
+      "plugins": {
+        "running": true
+      },
+      "channels": {
+        "running": true
+      },
+      "terminal": {
+        "running": true
+      },
+      "proactive": {
+        "running": true
+      },
+      "console": {
+        "running": true
+      },
+      "facts": {
+        "running": true
+      }
+    },
+    "coreReadiness": {
+      "harness": true,
+      "conversation": true
+    },
+    "coreConversation": "real_cli_plugin_healthz",
+    "terminalFactsDependency": {
+      "probeExecuted": true,
+      "factsDownNewCommand": 503,
+      "factsDownPriorIdRecovered": true,
+      "factsRestartProbeExecuted": true
+    },
+    "stopped": {
+      "facts": true,
+      "console": true,
+      "proactive": true,
+      "terminal": true,
+      "channels": true,
+      "plugins": true,
+      "core": true,
+      "harness": true,
+      "modelhub": true,
+      "hub": true
+    },
+    "portsReleased": true
+  },
+  "rollbackReceipt": {
+    "ok": false,
+    "scope": "source_version_rollback",
+    "businessDataRollback": "not_tested",
+    "artifactRoot": "<隔离四仓根>\\SourceRollbackAcceptance\\aa8716beaf134fbda0be026493afb4c6",
+    "restoredCurrent": true,
+    "beforeFiles": 4079,
+    "beforeError": {
+      "type": "RuntimeError",
+      "message": "版本宿主验收失败：before"
+    },
+    "afterFiles": 4091,
+    "changedFiles": 23,
+    "after": {
+      "ok": true,
+      "scope": "isolated_process_smoke",
+      "artifactRoot": "<隔离四仓根>\\StackCoreHostAcceptance20261213\\05f482b35a874cf09962908811e0aaab",
+      "android": "not_tested",
+      "modelInference": "not_tested",
+      "harnessWeb": "real_cli_root_http_200",
+      "services": {
+        "hub": {
+          "running": true
+        },
+        "modelhub": {
+          "running": true
+        },
+        "harness": {
+          "running": true
+        },
+        "core": {
+          "running": true
+        },
+        "plugins": {
+          "running": true
+        },
+        "channels": {
+          "running": true
+        },
+        "terminal": {
+          "running": true
+        },
+        "proactive": {
+          "running": true
+        },
+        "console": {
+          "running": true
+        },
+        "facts": {
+          "running": true
+        }
+      },
+      "coreReadiness": {
+        "harness": true,
+        "conversation": true
+      },
+      "coreConversation": "real_cli_plugin_healthz",
+      "terminalFactsDependency": {
+        "probeExecuted": true,
+        "factsDownNewCommand": 503,
+        "factsDownPriorIdRecovered": true,
+        "factsRestartProbeExecuted": true
+      },
+      "samples": 4,
+      "observedSeconds": 37.14,
+      "terminalRelayConnected": true,
+      "stopped": {
+        "facts": true,
+        "console": true,
+        "proactive": true,
+        "terminal": true,
+        "channels": true,
+        "plugins": true,
+        "core": true,
+        "harness": true,
+        "modelhub": true,
+        "hub": true
+      },
+      "portsReleased": true
+    }
+  },
+  "logs": {
+    "回退进程": {
+      "file": "旧版宿主故障后源码恢复与重启实测20261215回退进程.log",
+      "originalSha256": "835c1cc84b7f5e2b290101a128dcaba5aa5270c0cc522ec15af264f6a23999eb",
+      "archiveSha256": "96f13273d943f22014db577e7a7c5cd10bb2b93154e8b129e3e7d50a7cf2db98"
+    },
+    "旧版宿主": {
+      "file": "旧版宿主故障后源码恢复与重启实测20261215旧版宿主.log",
+      "originalSha256": "d5096fd61227745727829cf0a260ba8410fea7506a2c985c52585612f0c8d60c",
+      "archiveSha256": "9b9efec8ae38a683d21504af495ad384053973a917d35a540ed219578faec692"
+    },
+    "恢复宿主": {
+      "file": "旧版宿主故障后源码恢复与重启实测20261215恢复宿主.log",
+      "originalSha256": "3c35aa87c58a1e30b71121e264f281216dbb691ec804344cf566eb2402710304",
+      "archiveSha256": "4dc52220be42df83971027da01a7b30c3a7999e677d00cec80882140a16a834b"
+    },
+    "资源": {
+      "file": "旧版宿主故障后源码恢复与重启实测20261215资源.json",
+      "originalSha256": "289efe053f9805bc1696848610a04864ea56482a54550542b322ae26c45e9404",
+      "archiveSha256": "c1d8455a0289ac8bfe27e288a7ac822d40c54234b708f7246c041777b52baed7"
+    }
+  }
+}
