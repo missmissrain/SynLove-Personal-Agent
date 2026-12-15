@@ -1,0 +1,71 @@
+{
+  "branch": "update-20261130",
+  "revisions": {
+    "personal-agent": "965b116",
+    "terminal-pc-before": "a823bae",
+    "terminal-pc-after": "8d91025"
+  },
+  "target": "回环 Hub 与 PC FileStreamNode 双通道，使用临时设备身份和临时文件",
+  "reproduce": "启动 terminalService/relayHub/dist/tools/startHub.js 指定回环端口与测试令牌。将 SYNLOVE_TEST_RELAY_URL 设为 Hub 回环源站，在 PC 仓执行 D:/py39/python.exe -X utf8 -m unittest discover -v -s tests -p StreamProtocolTests.py。",
+  "input": "依次执行 begin、并发 stat/write、read、带 SHA-256 的 commit。原始数据为 0 到 255 的序列重复 4096 次。",
+  "receipt": "初次 POST /tasks 得到 404。测试使用 /v1 后通过全部断言，读槽等待写槽并成功放行。回读与提交文件均逐字节一致，命令日志仅含元数据，每条请求及结果均小于 1024 字节。",
+  "scope": "生产 Hub 和安卓真机未参与本轮。进程 CPU 和 RSS 为 25 ms 间隔采样。",
+  "runs": [
+    {
+      "url": "http://127.0.0.1:4415",
+      "snapshot": "BatchRegression-9ffb9d41e6594daea9b2d4f581a7c858",
+      "expectedBytes": 1048576,
+      "expectedSha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+      "healthStatus": 200,
+      "resources": {
+        "hub": {
+          "peakRssBytes": 60399616,
+          "cpuSeconds": 0.125
+        },
+        "test": {
+          "peakRssBytes": 40210432,
+          "cpuSeconds": 0.5
+        }
+      },
+      "exitCode": 1,
+      "testMs": 2656,
+      "rawTestLog": "test_real_binary_roundtrip (StreamProtocolTests.StreamProtocolTests)\n无参数；一MiB原始文件双向流转，不走心跳、不把文件正文写进命令日志。 ... ERROR\n\n======================================================================\nERROR: test_real_binary_roundtrip (StreamProtocolTests.StreamProtocolTests)\n无参数；一MiB原始文件双向流转，不走心跳、不把文件正文写进命令日志。\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<隔离工作区>\\runtime\\BatchRegression-9ffb9d41e6594daea9b2d4f581a7c858\\terminal-pc\\tests\\StreamProtocolTests.py\", line 55, in test_real_binary_roundtrip\n    result = client.execute_file(\"fixture\", {\"action\": \"begin\", \"path\": str(target)})\n  File \"<隔离工作区>\\runtime\\BatchRegression-9ffb9d41e6594daea9b2d4f581a7c858\\personal-agent\\terminalService\\fileTransfer\\StreamFileClient.py\", line 79, in execute_file\n    view = self.http.request_json(\"POST\", \"/tasks\", body, self.remaining_time(deadline))\n  File \"<隔离工作区>\\runtime\\BatchRegression-9ffb9d41e6594daea9b2d4f581a7c858\\personal-agent\\terminalService\\fileTransfer\\RelayHttpSession.py\", line 57, in request_json\n    return decode_json(self.request_data(method, path, raw, timeout=timeout,\n  File \"<隔离工作区>\\runtime\\BatchRegression-9ffb9d41e6594daea9b2d4f581a7c858\\personal-agent\\terminalService\\fileTransfer\\RelayHttpSession.py\", line 46, in request_data\n    raise RuntimeError(\"中继HTTP状态：\" + str(response.status))\nRuntimeError: 中继HTTP状态：404\n\n----------------------------------------------------------------------\nRan 1 test in 2.189s\n\nFAILED (errors=1)\n",
+      "passed": false,
+      "cleanup": {
+        "trial": true,
+        "hub": true
+      },
+      "portClosed": true,
+      "elapsedMs": 3719,
+      "rawLogSha256": "89f83a64bb2e98625e7de593a9eb6ed5b96d41db84f5f7a4b979e8d939dc00aa"
+    },
+    {
+      "url": "http://127.0.0.1:12923",
+      "snapshot": "BatchRegression-9ffb9d41e6594daea9b2d4f581a7c858",
+      "expectedBytes": 1048576,
+      "expectedSha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+      "healthStatus": 200,
+      "resources": {
+        "hub": {
+          "peakRssBytes": 68751360,
+          "cpuSeconds": 0.141
+        },
+        "test": {
+          "peakRssBytes": 43020288,
+          "cpuSeconds": 0.625
+        }
+      },
+      "exitCode": 0,
+      "testMs": 2985,
+      "rawTestLog": "test_real_binary_roundtrip (StreamProtocolTests.StreamProtocolTests)\n无参数；一MiB原始文件双向流转，不走心跳、不把文件正文写进命令日志。 ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 2.549s\n\nOK\n",
+      "passed": true,
+      "cleanup": {
+        "trial": true,
+        "hub": true
+      },
+      "portClosed": true,
+      "elapsedMs": 4047,
+      "rawLogSha256": "31a134e7b318ba92b4045ded7c9484b5ba91a11e457cfad7a011ace797ede382"
+    }
+  ]
+}
