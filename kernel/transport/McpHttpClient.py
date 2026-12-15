@@ -62,8 +62,9 @@ class McpHttpClient:
         if self.token:
             headers["Authorization"] = "Bearer " + self.token
             headers["X-Auth-Token"] = self.token
-        if self.session:
-            headers["Mcp-Session-Id"] = self.session
+        sent_session = self.session
+        if sent_session:
+            headers["Mcp-Session-Id"] = sent_session
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         request = Request(self.url, data=data, headers=headers, method="POST")
         try:
@@ -74,7 +75,11 @@ class McpHttpClient:
                 content_type = response.headers.get("Content-Type", "")
                 body = response.read()
         except HTTPError as error:
-            raise RuntimeError("MCP HTTP %d" % error.code)
+            if error.code == 404 and sent_session and self.session == sent_session:
+                # 此响应终止原会话。下一次调用重新握手，当前请求原样返回失败。
+                self.initialized = False
+                self.session = None
+            raise RuntimeError("MCP HTTP %d" % error.code) from error
         except Exception as error:  # noqa: BLE001
             raise RuntimeError("MCP 连接失败：%s" % type(error).__name__)
         if not body:

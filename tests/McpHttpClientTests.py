@@ -5,6 +5,7 @@
 import json
 import unittest
 from unittest.mock import MagicMock
+from urllib.error import HTTPError
 from kernel.transport.McpHttpClient import McpHttpClient
 
 
@@ -76,6 +77,26 @@ class McpHttpClientTests(unittest.TestCase):
         client._opener.open.side_effect = OSError("fake")
         with self.assertRaisesRegex(RuntimeError, "连接失败"):
             client.tools()
+
+    def test_missing_session_reinitializes_without_replaying_the_tool(self):
+        """无参数；旧会话响应 404 后只在新请求时重新握手，原工具调用只发一次。"""
+        error = HTTPError("http://127.0.0.1:1/mcp", 404, "Session not found", None, None)
+        client = self.client([
+            error,
+            self.response({"result": {}}, {"Mcp-Session-Id": "new"}),
+            self.response(b""),
+            self.response({"result": {"tools": [{"name": "App"}]}}),
+        ])
+        client.session = "old"
+        client.initialized = True
+        with self.assertRaisesRegex(RuntimeError, "MCP HTTP 404"):
+            client.call_tool("App", {"mode": "switch", "name": "fixture"})
+        self.assertEqual(client.tools(), [{"name": "App"}])
+        requests = [call.args[0] for call in client._opener.open.call_args_list]
+        self.assertEqual([json.loads(req.data)["method"] for req in requests],
+                         ["tools/call", "initialize", "notifications/initialized", "tools/list"])
+        self.assertEqual([req.get_header("Mcp-session-id") for req in requests],
+                         ["old", None, "new", "new"])
 
     def test_missing_tool_does_not_connect(self):
         """无参数；工具名为空时不进行网络请求。"""

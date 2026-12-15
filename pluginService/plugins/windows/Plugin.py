@@ -63,5 +63,14 @@ class Plugin:
             self.client = McpHttpClient(self.url, token=self.token, timeout=self.timeout)
         if action == "tools":
             return self.client.tools()
-        return self.client.call_tool(str(payload.get("tool") or ""),
-                                     payload.get("arguments") or {})
+        tool = str(payload.get("tool") or "")
+        arguments = payload.get("arguments") or {}
+        result = self.client.call_tool(tool, arguments)
+        if tool == "App" and arguments.get("mode") == "switch" and not result.get("isError"):
+            # Windows MCP 的 App 切换在窗口不存在时返回普通文本。
+            content = result.get("content", [])
+            if len(content) == 1 and content[0].get("type") == "text":
+                message = content[0].get("text", "")
+                if message.startswith("Application ") and message.endswith(" not found."):
+                    return {**result, "isError": True}
+        return result

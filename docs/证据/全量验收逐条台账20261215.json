@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 60,
-    "uncovered": 26,
-    "partial": 131,
+    "uncovered": 25,
+    "partial": 132,
     "skipped": 1,
     "failed": 2
   },
@@ -41,7 +41,8 @@
     "coreReminderToolMount": "Core自然语言提醒工具未挂载失败实测20261215.json",
     "gemmaReminderFalseConfirmation": "真实Gemma自然语言提醒误报实测20261215.json",
     "sourceRollbackWindowsPath": "四仓源码回退与恢复宿主实测20261215.json",
-    "memoryTimelineCorruptTail": "时间线损坏行与并发写入及离线恢复实测20261215.json"
+    "memoryTimelineCorruptTail": "时间线损坏行与并发写入及离线恢复实测20261215.json",
+    "windowsMcpSessionRecovery": "Windows插件无效窗口与MCP重启恢复实测20261216.json"
   },
   "rows": [
     {
@@ -1950,9 +1951,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N9. windows",
       "item": "非法窗口、危险操作拦截、桌面锁定、进程退出和 GUI 服务不可用",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Windows插件无效窗口与MCP重启恢复实测20261216.json"
+      ],
+      "note": "真实插件验证不存在的窗口、未知工具、独立桌面服务退出与不可用错误。修复后旧会话 404，下一次请求重新握手并取得 20 个工具。锁屏和危险操作拦截待验。"
     },
     {
       "id": "O1-01",

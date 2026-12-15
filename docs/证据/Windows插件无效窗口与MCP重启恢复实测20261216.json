@@ -1,0 +1,686 @@
+{
+  "branch": "update-20261130",
+  "beforeRevision": "1baf95f",
+  "target": "隔离 Plugins HTTP → 本机真实 Windows MCP 服务",
+  "driver": "tools/acceptance/WindowsFailureAcceptance.py",
+  "requirements": "从源码根运行，PYTHONPATH 设为源码根。参数为新隔离目录和安装 windows-mcp 0.8.5 的解释器。",
+  "tests": {
+    "McpHttpClientTests": 6,
+    "WindowsPluginTests": 9,
+    "PluginMcpTests": 11,
+    "MicroServiceStressTests": 20
+  },
+  "result": "无效窗口现返回 isError。上游重启后的旧会话收到一次 404，下一次实际查询完成重新握手并返回 20 个工具。对原次请求不自动重放。",
+  "limits": "只尝试切换随机不存在的窗口，未锁定用户桌面，未发危险工具请求。两种场景仍待独立验收。",
+  "logs": [
+    {
+      "name": "WindowsFailure20261216.log",
+      "sha256": "3bc27df90b2fa9d9536cbe33a4777ba313554585153d63d3b2ca386956e64f01",
+      "rows": [
+        {
+          "phase": "initial",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "initial",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "initial",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "toolCount": 20
+                }
+              ]
+            }
+          },
+          "ms": 141,
+          "clientCpuMs": 62,
+          "endpoint": {
+            "pid": 16228,
+            "rssBytes": 4468736,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "missing-window",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "missing-window",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "App",
+                "arguments": {
+                  "mode": "switch",
+                  "name": "SynLove Acceptance Missing dae9c39063d37aa338051b6436232fbe"
+                }
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "missing-window",
+            "result": {
+              "content": [
+                {
+                  "text": "Application Synlove Acceptance Missing Dae9C39063D37Aa338051B6436232Fbe not found.",
+                  "type": "text"
+                }
+              ],
+              "isError": false
+            }
+          },
+          "ms": 437,
+          "clientCpuMs": 62,
+          "endpoint": {
+            "pid": 16228,
+            "rssBytes": 4468736,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "unknown-tool",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "unknown-tool",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "AcceptanceUnknownTool",
+                "arguments": {}
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "unknown-tool",
+            "result": {
+              "content": [
+                {
+                  "text": "Unknown tool: 'AcceptanceUnknownTool'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "ms": 94,
+          "clientCpuMs": 47,
+          "endpoint": {
+            "pid": 16228,
+            "rssBytes": 4468736,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "terminated",
+          "pid": 16228,
+          "exitCode": 1
+        },
+        {
+          "phase": "endpoint-unavailable",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "endpoint-unavailable",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "endpoint-unavailable",
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MCP 连接失败：URLError"
+                }
+              ]
+            }
+          },
+          "ms": 2078,
+          "clientCpuMs": 62,
+          "endpoint": null
+        },
+        {
+          "phase": "restarted",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "restarted",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "restarted",
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MCP HTTP 404"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "clientCpuMs": 47,
+          "endpoint": {
+            "pid": 14292,
+            "rssBytes": 4460544,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "restarted-second-attempt",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "restarted-second-attempt",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "restarted-second-attempt",
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MCP HTTP 404"
+                }
+              ]
+            }
+          },
+          "ms": 110,
+          "clientCpuMs": 78,
+          "endpoint": {
+            "pid": 14292,
+            "rssBytes": 4460544,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "assessment",
+          "missingWindowIsError": false,
+          "restartedIsError": true
+        }
+      ]
+    },
+    {
+      "name": "WindowsFailureFixed20261216.log",
+      "sha256": "564fd620eacfa8e1af451147c7ecc79e8a7e19459f3bd0770c6b7256c3a53a10",
+      "rows": [
+        {
+          "phase": "initial",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "initial",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "initial",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "toolCount": 20
+                }
+              ]
+            }
+          },
+          "ms": 157,
+          "clientCpuMs": 62,
+          "endpoint": {
+            "pid": 28036,
+            "rssBytes": 4464640,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "missing-window",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "missing-window",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "App",
+                "arguments": {
+                  "mode": "switch",
+                  "name": "SynLove Acceptance Missing 977616b6380de250f948228ab3cf12b9"
+                }
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "missing-window",
+            "result": {
+              "content": [
+                {
+                  "text": "Application Synlove Acceptance Missing 977616B6380De250F948228Ab3Cf12B9 not found.",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "ms": 1062,
+          "clientCpuMs": 47,
+          "endpoint": {
+            "pid": 28036,
+            "rssBytes": 4464640,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "unknown-tool",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "unknown-tool",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "AcceptanceUnknownTool",
+                "arguments": {}
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "unknown-tool",
+            "result": {
+              "content": [
+                {
+                  "text": "Unknown tool: 'AcceptanceUnknownTool'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "ms": 94,
+          "clientCpuMs": 62,
+          "endpoint": {
+            "pid": 28036,
+            "rssBytes": 4464640,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "terminated",
+          "pid": 28036,
+          "exitCode": 1
+        },
+        {
+          "phase": "endpoint-unavailable",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "endpoint-unavailable",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "endpoint-unavailable",
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MCP 连接失败：URLError"
+                }
+              ]
+            }
+          },
+          "ms": 2094,
+          "clientCpuMs": 78,
+          "endpoint": null
+        },
+        {
+          "phase": "restarted",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "restarted",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "restarted",
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MCP HTTP 404"
+                }
+              ]
+            }
+          },
+          "ms": 78,
+          "clientCpuMs": 62,
+          "endpoint": {
+            "pid": 8612,
+            "rssBytes": 4460544,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "restarted-second-attempt",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "restarted-second-attempt",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "restarted-second-attempt",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "toolCount": 20
+                }
+              ]
+            }
+          },
+          "ms": 110,
+          "clientCpuMs": 78,
+          "endpoint": {
+            "pid": 8612,
+            "rssBytes": 4460544,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "assessment",
+          "missingWindowIsError": true,
+          "restartedIsError": true
+        }
+      ]
+    },
+    {
+      "name": "WindowsFailureRepro20261216.log",
+      "sha256": "c376cb8d76cc5f0cf18b1956c23163187c19c0578eac76616d1b96cd427ca004",
+      "rows": [
+        {
+          "phase": "initial",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "initial",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "initial",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "toolCount": 20
+                }
+              ]
+            }
+          },
+          "ms": 172,
+          "clientCpuMs": 94,
+          "endpoint": {
+            "pid": 28792,
+            "rssBytes": 4464640,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "missing-window",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "missing-window",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "App",
+                "arguments": {
+                  "mode": "switch",
+                  "name": "SynLove Acceptance Missing 4f64a537350a3212a78efb6fea301e92"
+                }
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "missing-window",
+            "result": {
+              "content": [
+                {
+                  "text": "Application Synlove Acceptance Missing 4F64A537350A3212A78Efb6Fea301E92 not found.",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "ms": 1375,
+          "clientCpuMs": 47,
+          "endpoint": {
+            "pid": 28792,
+            "rssBytes": 4464640,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "unknown-tool",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "unknown-tool",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "AcceptanceUnknownTool",
+                "arguments": {}
+              }
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "unknown-tool",
+            "result": {
+              "content": [
+                {
+                  "text": "Unknown tool: 'AcceptanceUnknownTool'",
+                  "type": "text"
+                }
+              ],
+              "isError": true
+            }
+          },
+          "ms": 94,
+          "clientCpuMs": 47,
+          "endpoint": {
+            "pid": 28792,
+            "rssBytes": 4464640,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "terminated",
+          "pid": 28792,
+          "exitCode": 1
+        },
+        {
+          "phase": "endpoint-unavailable",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "endpoint-unavailable",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "endpoint-unavailable",
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MCP 连接失败：URLError"
+                }
+              ]
+            }
+          },
+          "ms": 2109,
+          "clientCpuMs": 78,
+          "endpoint": null
+        },
+        {
+          "phase": "restarted",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "restarted",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "restarted",
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MCP HTTP 404"
+                }
+              ]
+            }
+          },
+          "ms": 109,
+          "clientCpuMs": 47,
+          "endpoint": {
+            "pid": 4372,
+            "rssBytes": 4468736,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "restarted-second-attempt",
+          "target": "isolated Plugins HTTP → Windows MCP",
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": "restarted-second-attempt",
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": "restarted-second-attempt",
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "toolCount": 20
+                }
+              ]
+            }
+          },
+          "ms": 125,
+          "clientCpuMs": 47,
+          "endpoint": {
+            "pid": 4372,
+            "rssBytes": 4468736,
+            "cpuMs": 0
+          }
+        },
+        {
+          "phase": "assessment",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
