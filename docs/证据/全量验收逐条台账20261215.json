@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 38,
-    "uncovered": 75,
+    "passed": 39,
+    "uncovered": 74,
     "partial": 102,
     "failed": 4,
     "skipped": 1
@@ -202,9 +202,11 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "`kernel/terminal`：TerminalGateway 指令白名单、目标设备、Facts 准入和失败回执。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "终端网关白名单与Facts故障恢复实测20261215.json"
+      ],
+      "note": "实际网关 probe 通过。未登记类型及目标被拒。Facts 停机拒绝新指令，已完成 ID 可查和重试，恢复后新指令可执行。"
     },
     {
       "id": "B-06",

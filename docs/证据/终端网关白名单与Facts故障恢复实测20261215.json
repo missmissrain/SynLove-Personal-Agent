@@ -1,0 +1,36 @@
+{
+  "source": "e488109",
+  "target": "隔离 TerminalGateway、Terminal 和 Facts 实际进程",
+  "scope": "使用隔离 Windows 宿主的 probe。主动停止并重启本轮 Facts 进程。",
+  "result": "允许命令取得真实回执。未登记命令及目标分别返回 400。Facts 停机时新命令返回 503 facts_unavailable，已完成 ID 可读回且提交重试返回原 ID。Facts 恢复后新探活成功。",
+  "reproduction": "解包新建的 update git archive，设置 PYTHONPATH 为隔离快照，执行 D:/py39/python.exe -X utf8 runtime/TerminalGatewayAcceptance.py <快照>。",
+  "log": "runtime/TerminalGatewayActual20261215.log",
+  "sha256": "dfe8f40ec0f95f67565990440c476003e6bb84788c184a97e0068b3ccdb13556",
+  "raw": [
+    "{\"target\": \"TerminalGateway to isolated terminal\", \"input\": {\"device\": \"consoleAcceptance\", \"kind\": \"probe\", \"id\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\"}, \"ms\": 47, \"resource\": {\"pid\": 11348, \"cpuMs\": 0, \"rssBytes\": 39485440}}",
+    "{\"target\": \"TerminalGateway to isolated terminal\", \"input\": {\"device\": \"consoleAcceptance\", \"kind\": \"unregistered_action\", \"id\": null}, \"http\": 400, \"receipt\": {\"ok\": false, \"error\": \"终端请求失败：ValueError\", \"detail-exc\": \"未知指令类型：unregistered_action\"}, \"ms\": 46, \"resource\": {\"pid\": 11348, \"cpuMs\": 16, \"rssBytes\": 39485440}}",
+    "{\"target\": \"TerminalGateway to isolated terminal\", \"input\": {\"device\": \"unregisteredFixture\", \"kind\": \"probe\", \"id\": null}, \"http\": 400, \"receipt\": {\"ok\": false, \"error\": \"终端请求失败：ValueError\", \"detail-exc\": \"设备未登记或已停用\"}, \"ms\": 16, \"resource\": {\"pid\": 11348, \"cpuMs\": 0, \"rssBytes\": 39485440}}",
+    "{\"target\": \"TerminalGateway to isolated terminal\", \"input\": {\"device\": \"consoleAcceptance\", \"kind\": \"probe\", \"id\": \"eb06c0f3e7a3434ea6c4fea0aa5d737c\"}, \"http\": 200, \"receipt\": {\"id\": \"eb06c0f3e7a3434ea6c4fea0aa5d737c\"}, \"ms\": 31, \"resource\": {\"pid\": 11348, \"cpuMs\": 0, \"rssBytes\": 39485440}}",
+    "{\"case\": \"completed-id\", \"receipt\": {\"ok\": true, \"id\": \"eb06c0f3e7a3434ea6c4fea0aa5d737c\", \"state\": \"done\", \"result\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\"}}}",
+    "{\"target\": \"TerminalGateway to isolated terminal\", \"input\": {\"device\": \"consoleAcceptance\", \"kind\": \"probe\", \"id\": null}, \"http\": 503, \"receipt\": {\"ok\": false, \"error\": \"终端在线事实暂不可用\", \"code\": \"facts_unavailable\"}, \"ms\": 2078, \"resource\": {\"pid\": 11348, \"cpuMs\": 16, \"rssBytes\": 40140800}}",
+    "{\"target\": \"TerminalGateway to isolated terminal\", \"input\": {\"device\": \"consoleAcceptance\", \"kind\": \"probe\", \"id\": \"eb06c0f3e7a3434ea6c4fea0aa5d737c\"}, \"http\": 200, \"receipt\": {\"id\": \"eb06c0f3e7a3434ea6c4fea0aa5d737c\"}, \"ms\": 15, \"resource\": {\"pid\": 11348, \"cpuMs\": 0, \"rssBytes\": 40529920}}",
+    "{\"target\": \"TerminalGateway to isolated terminal\", \"input\": {\"device\": \"consoleAcceptance\", \"kind\": \"probe\", \"id\": null}, \"http\": 200, \"receipt\": {\"ok\": true, \"protocol\": \"synlove-terminal-v1\"}, \"ms\": 47, \"resource\": {\"pid\": 11348, \"cpuMs\": 0, \"rssBytes\": 39333888}}",
+    "{\"passed\": true}",
+    "{\"cleanup\": \"facts\", \"pid\": 48276, \"exitCode\": 1}",
+    "{\"cleanup\": \"terminal\", \"pid\": 11348, \"exitCode\": 1}"
+  ],
+  "serviceLogs": [
+    {
+      "path": "runtime/TerminalGateway-cf6734bf65dc4b66b83924c1c083183d/runtime/facts-recovered.log",
+      "sha256": "119e7e065917cc0183c538f30577798dff95bf41d07f1e794fb745e96e1efb1a"
+    },
+    {
+      "path": "runtime/TerminalGateway-cf6734bf65dc4b66b83924c1c083183d/runtime/facts.log",
+      "sha256": "e55a93cb1d9735751d31c14cd43ad445e367a23c6f29b5b3616b4e5fdefecd10"
+    },
+    {
+      "path": "runtime/TerminalGateway-cf6734bf65dc4b66b83924c1c083183d/runtime/terminal.log",
+      "sha256": "dd458a3a8f9d0b01321e64391484dd82baf52202dfed0eccbac2d02e684e2b12"
+    }
+  ]
+}
