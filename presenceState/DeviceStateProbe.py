@@ -29,6 +29,8 @@ class DeviceStateProbe:
 
     def sample(self, device, kind, now, params=None, timeout=5.0):
         """device为设备ID、kind为命令类型；发送一次命令并等待结果，返回结果字典或空字典。"""
+        cache_key = (device, kind)
+        self.cache[cache_key] = {"at": now, "value": {}}
         try:
             gateway = getattr(self.terminal, "gateway", self.terminal)
             key = gateway.enqueue(device, kind, params, expiresAt=now + 30)
@@ -42,9 +44,12 @@ class DeviceStateProbe:
             except (AttributeError, OSError, RuntimeError, ValueError) as error:
                 self.errors[(device, kind)] = {"at": now, "error": type(error).__name__}
                 return {}
-            if item.get("state") in ("done", "failed", "expired"):
-                value = item.get("result") or {}
-                self.cache[(device, kind)] = {"at": now, "value": value}
+            state = item.get("state")
+            if state in ("done", "failed", "expired"):
+                value = item.get("result")
+                if state != "done" or not isinstance(value, dict):
+                    return {}
+                self.cache[cache_key] = {"at": now, "value": value}
                 return value
             time.sleep(0.35)
         self.errors[(device, kind)] = {"at": now, "error": "Timeout"}
@@ -54,34 +59,36 @@ class DeviceStateProbe:
         """device/caps为该设备登记项与能力，active_hint表示当前是否值得看镜头；返回在/不在。"""
         if "camera.presence" not in caps:
             return None
-        cached = self.cached(device, "camera.presence", now, self.camera_interval)
-        if isinstance(cached, dict):
-            return cached
-        if not active_hint:
+        value = self.cached(device, "camera.presence", now, self.camera_interval)
+        if value is None and active_hint:
+            value = self.sample(device, "camera.presence", now, {"timeoutMs": 2000}, timeout=5.5)
+        if not value or value.get("ok") is not True or type(value.get("present")) is not bool:
             return None
-        value = self.sample(device, "camera.presence", now, {"timeoutMs": 2000}, timeout=5.5)
-        if not value.get("ok"):
-            return None
-        return {"present": bool(value.get("present")), "faces": value.get("faces"),
-                "at": now}
+        stamp = self.cache[(device, "camera.presence")]["at"]
+        return {"present": value["present"], "faces": value.get("faces"), "at": stamp}
 
     def location(self, device, caps, now):
         """device/caps为该设备；返回最近一次粗定位，超出间隔才重新询问。"""
         if "location.coarse" not in caps:
             return None
-        cached = self.cached(device, "location.coarse", now, self.location_interval)
-        if isinstance(cached, dict):
-            return cached if cached.get("ok") else None
-        value = self.sample(device, "location.coarse", now, {}, timeout=10.0)
-        return value if value.get("ok") else None
+        value = self.cached(device, "location.coarse", now, self.location_interval)
+        if value is None:
+            value = self.sample(device, "location.coarse", now, {}, timeout=10.0)
+        if value.get("ok") is not True:
+            return None
+        age = value.get("ageSeconds")
+        if type(age) in (int, float) and age >= 0:
+            stamp = self.cache[(device, "location.coarse")]["at"]
+            return {**value, "ageSeconds": age + max(0, now - stamp)}
+        return value
 
     def battery(self, device, caps, now):
         """device/caps为该设备；返回电量与充电状态，供推理判断是否被带出门。"""
         if "device.probe" not in caps:
             return None
         cached = self.cached(device, "device.probe", now, self.battery_interval)
-        if isinstance(cached, dict) and cached.get("ok"):
-            return cached
+        if isinstance(cached, dict):
+            return cached if cached.get("ok") else None
         value = self.sample(device, "device.probe", now, {}, timeout=4.0)
         return value if value.get("ok") else None
 

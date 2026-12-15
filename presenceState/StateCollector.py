@@ -69,6 +69,11 @@ class StateCollector:
                            and isinstance(item.get("idleSeconds"), (int, float))
                            and item["idleSeconds"] >= 180 for item in rows)
         for row in rows:
+            fixed = self.places.device_place(row["id"])
+            if fixed:
+                row["place"] = fixed
+            if row["online"] is not True:
+                continue
             caps = row.get("capabilities") or []
             if "camera.presence" in caps:
                 hint = row["id"] == listen_target or laptop_quiet
@@ -77,7 +82,9 @@ class StateCollector:
                     row["cameraPresent"] = shot.get("present")
                     row["cameraFaces"] = shot.get("faces")
             spot = self.probe.location(row["id"], caps, now)
-            if spot and spot.get("hasFix"):
+            age = spot.get("ageSeconds") if spot else None
+            if (spot and spot.get("hasFix") is True and type(age) in (int, float)
+                    and 0 <= age <= self.location_fresh):
                 row["location"] = {"lat": spot.get("lat"), "lon": spot.get("lon"),
                                    "accuracy": spot.get("accuracy"),
                                    "ageSeconds": spot.get("ageSeconds")}
@@ -91,11 +98,8 @@ class StateCollector:
             if battery:
                 row["batteryLevel"] = battery.get("batteryLevel")
                 row["charging"] = battery.get("charging")
-            # 固定设备按登记地点归属；移动设备按手机定位现算。
-            fixed = self.places.device_place(row["id"])
-            if fixed:
-                row["place"] = fixed
-            elif row.get("location"):
+            # 移动设备只用仍然新鲜的定位解析地点。
+            if not fixed and row.get("location"):
                 spot = self.places.resolve(row["location"].get("lat"), row["location"].get("lon"),
                                            row["location"].get("accuracy"))
                 row["place"] = spot.get("place")

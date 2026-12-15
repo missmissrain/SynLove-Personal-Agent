@@ -1,0 +1,2541 @@
+{
+  "branch": "update-20261130",
+  "baseline": "2552a9d",
+  "target": "StateCollector → TerminalGateway 回环协议，实际记忆插件 MCP、规则推理和 Facts HTTP",
+  "input": "隔离终端证据、合成坐标、测试作息。通过采样时间偏移跨越缓存有效期。",
+  "result": "权限拒绝和失败缓存保持未知，成功无脸仍返回明确 false。离线终端不采样，旧定位随缓存时间变老，到期后不再输入模型。测试画像通过记忆 MCP 写入和读取，工作日内应用图谱先验，周末和外出排除先验，实时蓝牙证据优先，位置结论写入并经 Facts 读回。",
+  "limits": "设备、权限和位置是回环协议夹具。尚需真实设备相机与定位权限复测，历史使用频率和完整子代理路由待验。",
+  "regression": {
+    "Presence": 15,
+    "ProfilePresence": 6,
+    "ScreenInitiative": 6
+  },
+  "runs": [
+    {
+      "log": "DeviceEvidenceBefore20261215.log",
+      "sha256": "6895600cfd7a03ac44f36cbfddf9606e654c2b2ea423e744a1841b1bd68f85db",
+      "rows": [
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336363.4833317,
+              "type": "camera.presence",
+              "params": {
+                "timeoutMs": 2000
+              }
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": false,
+            "error": "permission_denied"
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336363.4833317,
+              "type": "location.coarse",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "hasFix": true,
+            "lat": 30.1234,
+            "lon": 120.3456,
+            "accuracy": 50,
+            "ageSeconds": 895
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336363.4833317,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336363.4833317,
+              "type": "device.probe",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "batteryLevel": 74,
+            "charging": false
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "offline",
+            "command": {
+              "expiresAt": 1797336363.4833317,
+              "type": "location.coarse",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "hasFix": true,
+            "lat": 30.1234,
+            "lon": 120.3456,
+            "accuracy": 50,
+            "ageSeconds": 895
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "offline",
+            "command": {
+              "expiresAt": 1797336363.4833317,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "offline",
+            "command": {
+              "expiresAt": 1797336363.4833317,
+              "type": "device.probe",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "batteryLevel": 74,
+            "charging": false
+          }
+        },
+        {
+          "phase": "permission-denied",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 0,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336333.4833317,
+            "localTime": "20:05",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 2,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 7,
+          "ms": 172,
+          "cpuMs": 94,
+          "rssBytes": 27037696
+        },
+        {
+          "phase": "permission-denied-cached",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 10,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336343.4833317,
+            "localTime": "20:05",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 12,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "cameraPresent": null,
+                "cameraFaces": null,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 7,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27037696
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336454.4833317,
+              "type": "camera.presence",
+              "params": {
+                "timeoutMs": 2000
+              }
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "present": true,
+            "faces": 1
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336454.4833317,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "offline",
+            "command": {
+              "expiresAt": 1797336454.4833317,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "camera-recovered",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 91,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336424.4833317,
+            "localTime": "20:07",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 93,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "cameraPresent": true,
+                "cameraFaces": 1,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 10,
+          "ms": 31,
+          "cpuMs": 31,
+          "rssBytes": 27037696
+        },
+        {
+          "phase": "camera-cached",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 95,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336428.4833317,
+            "localTime": "20:07",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 97,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "cameraPresent": true,
+                "cameraFaces": 1,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 10,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27037696
+        }
+      ]
+    },
+    {
+      "log": "DeviceEvidenceAfter20261215.log",
+      "sha256": "5fb9033df8a66b1112cc8321a8410275c2d86cb12a21ea339e7a4d8deff77da6",
+      "rows": [
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336396.5467913,
+              "type": "camera.presence",
+              "params": {
+                "timeoutMs": 2000
+              }
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": false,
+            "error": "permission_denied"
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336396.5467913,
+              "type": "location.coarse",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "hasFix": true,
+            "lat": 30.1234,
+            "lon": 120.3456,
+            "accuracy": 50,
+            "ageSeconds": 895
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336396.5467913,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336396.5467913,
+              "type": "device.probe",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "batteryLevel": 74,
+            "charging": false
+          }
+        },
+        {
+          "phase": "permission-denied",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 0,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336366.5467913,
+            "localTime": "20:06",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 2,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "location": {
+                  "lat": 30.1234,
+                  "lon": 120.3456,
+                  "accuracy": 50,
+                  "ageSeconds": 895
+                },
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false,
+                "place": null,
+                "placeDistanceM": null
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 4,
+          "ms": 16,
+          "cpuMs": 16,
+          "rssBytes": 27623424
+        },
+        {
+          "phase": "permission-denied-cached",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 10,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336376.5467913,
+            "localTime": "20:06",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 12,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 4,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27627520
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336487.5467913,
+              "type": "camera.presence",
+              "params": {
+                "timeoutMs": 2000
+              }
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "present": true,
+            "faces": 1
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336487.5467913,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "camera-recovered",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 91,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336457.5467913,
+            "localTime": "20:07",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 93,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "cameraPresent": true,
+                "cameraFaces": 1,
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 6,
+          "ms": 47,
+          "cpuMs": 31,
+          "rssBytes": 27627520
+        },
+        {
+          "phase": "camera-cached",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 95,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336461.5467913,
+            "localTime": "20:07",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 97,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "cameraPresent": true,
+                "cameraFaces": 1,
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 6,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27627520
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336579.5467913,
+              "type": "camera.presence",
+              "params": {
+                "timeoutMs": 2000
+              }
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "present": false,
+            "faces": 0
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336579.5467913,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "camera-no-face",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 183,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336549.5467913,
+            "localTime": "20:09",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 185,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "cameraPresent": false,
+                "cameraFaces": 0,
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 8,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 27660288
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336671.5467913,
+              "type": "camera.presence",
+              "params": {
+                "timeoutMs": 2000
+              }
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "present": "false",
+            "faces": 0
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336671.5467913,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "camera-invalid",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 275,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336641.5467913,
+            "localTime": "20:10",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 277,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 10,
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 27693056
+        },
+        {
+          "phase": "all-observations-offline",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 276,
+          "input": {
+            "online": false,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336642.5467913,
+            "localTime": "20:10",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [
+              {
+                "source": "fixture",
+                "weekdays": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "deviceId": "phone"
+              }
+            ],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": false,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 278,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 10,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27693056
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336997.5467913,
+              "type": "camera.presence",
+              "params": {
+                "timeoutMs": 2000
+              }
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "present": "false",
+            "faces": 0
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336997.5467913,
+              "type": "location.coarse",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": false,
+            "error": "permission_denied"
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336997.5467913,
+              "type": "audio.route",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "route": "bluetooth",
+            "bluetooth": true,
+            "musicActive": true
+          }
+        },
+        {
+          "phase": "dispatch",
+          "input": {
+            "deviceId": "phone",
+            "command": {
+              "expiresAt": 1797336997.5467913,
+              "type": "device.probe",
+              "params": {}
+            }
+          },
+          "http": 200,
+          "result": {
+            "ok": true,
+            "batteryLevel": 74,
+            "charging": false
+          }
+        },
+        {
+          "phase": "location-denied",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 601,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336967.5467913,
+            "localTime": "20:16",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 603,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 14,
+          "ms": 63,
+          "cpuMs": 78,
+          "rssBytes": 27693056
+        },
+        {
+          "phase": "location-denied-cached",
+          "target": "StateCollector -> TerminalGateway",
+          "offset": 602,
+          "input": {
+            "online": true,
+            "capabilities": [
+              "camera.presence",
+              "location.coarse",
+              "device.probe",
+              "audio.route"
+            ]
+          },
+          "receipt": {
+            "at": 1797336968.5467913,
+            "localTime": "20:16",
+            "weekday": 1,
+            "scheduleBand": "工作",
+            "profileSchedule": [],
+            "places": [],
+            "personPlace": {
+              "place": null,
+              "reason": "noLocation"
+            },
+            "listenTarget": "phone",
+            "devices": [
+              {
+                "id": "phone",
+                "online": true,
+                "listen": true,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": 604,
+                "idleSeconds": 1,
+                "locked": false,
+                "interactive": true,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": true,
+                "bluetoothHeadphonesConnected": null,
+                "listening": true,
+                "audioRoute": "bluetooth",
+                "bluetoothAudio": true,
+                "musicActive": true,
+                "callMode": null,
+                "batteryLevel": 74,
+                "charging": false
+              },
+              {
+                "id": "offline",
+                "online": false,
+                "listen": false,
+                "platform": "",
+                "capabilities": [
+                  "camera.presence",
+                  "location.coarse",
+                  "device.probe",
+                  "audio.route"
+                ],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              },
+              {
+                "id": "bare",
+                "online": true,
+                "listen": false,
+                "platform": "",
+                "capabilities": [],
+                "lastSeenAgoSeconds": null,
+                "idleSeconds": null,
+                "locked": null,
+                "interactive": null,
+                "foregroundApp": "",
+                "audioPrivate": null,
+                "bluetoothMediaOutput": null,
+                "bluetoothHeadphonesConnected": null,
+                "listening": null
+              }
+            ]
+          },
+          "count": 14,
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 27693056
+        },
+        {
+          "passed": true,
+          "requests": [
+            "camera.presence",
+            "location.coarse",
+            "audio.route",
+            "device.probe",
+            "camera.presence",
+            "audio.route",
+            "camera.presence",
+            "audio.route",
+            "camera.presence",
+            "audio.route",
+            "camera.presence",
+            "location.coarse",
+            "audio.route",
+            "device.probe"
+          ]
+        }
+      ]
+    },
+    {
+      "log": "ProfileEvidence20261215.log",
+      "sha256": "f83839cdaab1ee46a78ca94f2cc04f9952f3a98c702e21b54375081082ea8a39",
+      "rows": [
+        {
+          "case": "graph-write",
+          "input": {
+            "person": {
+              "name": "主人",
+              "notes": "隔离样本：上班 09:00-18:00"
+            }
+          },
+          "result": {
+            "person": {
+              "id": "p1",
+              "name": "主人",
+              "notes": "隔离样本：上班 09:00-18:00",
+              "updated_at": 1797336418116
+            }
+          },
+          "target": "http://127.0.0.1:9495",
+          "ms": 109,
+          "rssBytes": 35217408
+        },
+        {
+          "case": "workday",
+          "target": "PresenceInference + Memory MCP",
+          "input": {
+            "devices": [
+              {
+                "id": "androidGateway",
+                "online": true
+              },
+              {
+                "id": "tianxuanLaptop",
+                "online": true
+              }
+            ],
+            "states": {},
+            "location": {},
+            "now": 1797213600.0,
+            "prior": {}
+          },
+          "receipt": {
+            "state": "inferred",
+            "deviceId": "androidGateway",
+            "confidence": 0.55,
+            "activeDevices": [],
+            "onlineDevices": [
+              "androidGateway",
+              "tianxuanLaptop"
+            ],
+            "observedAt": 1797213600.0,
+            "expiresAt": 1797220800.0,
+            "source": "profileSchedulePrior",
+            "physicalLocation": "unknown",
+            "activity": "recentDevice",
+            "evidence": [
+              {
+                "deviceId": "androidGateway",
+                "online": true,
+                "fresh": false,
+                "locked": null,
+                "idleSeconds": null,
+                "sampledAt": null,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.55,
+                "reason": "profileSchedulePrior"
+              },
+              {
+                "deviceId": "tianxuanLaptop",
+                "online": true,
+                "fresh": false,
+                "locked": null,
+                "idleSeconds": null,
+                "sampledAt": null,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.0,
+                "reason": "noFreshEvidence"
+              }
+            ],
+            "reasoningSource": "profilePresenceReasoner",
+            "profileCandidates": [
+              {
+                "deviceId": "androidGateway",
+                "score": 0.55,
+                "reason": "profileSchedulePrior",
+                "evidence": [
+                  "confirmedProfileSchedule"
+                ]
+              }
+            ],
+            "ambiguous": false,
+            "candidates": [
+              {
+                "deviceId": "androidGateway",
+                "score": 0.55
+              }
+            ]
+          },
+          "ms": 94,
+          "cpuMs": 62,
+          "rssBytes": 35475456
+        },
+        {
+          "case": "weekend",
+          "target": "PresenceInference + Memory MCP",
+          "input": {
+            "devices": [
+              {
+                "id": "androidGateway",
+                "online": true
+              },
+              {
+                "id": "tianxuanLaptop",
+                "online": true
+              }
+            ],
+            "states": {},
+            "location": {},
+            "now": 1797645600.0,
+            "prior": {}
+          },
+          "receipt": {
+            "state": "unknown",
+            "deviceId": null,
+            "confidence": 0.0,
+            "activeDevices": [],
+            "onlineDevices": [
+              "androidGateway",
+              "tianxuanLaptop"
+            ],
+            "observedAt": 1797645600.0,
+            "expiresAt": 1797652800.0,
+            "source": "terminalEvidence",
+            "physicalLocation": "unknown",
+            "activity": "unknown",
+            "evidence": [
+              {
+                "deviceId": "androidGateway",
+                "online": true,
+                "fresh": false,
+                "locked": null,
+                "idleSeconds": null,
+                "sampledAt": null,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.0,
+                "reason": "noFreshEvidence"
+              },
+              {
+                "deviceId": "tianxuanLaptop",
+                "online": true,
+                "fresh": false,
+                "locked": null,
+                "idleSeconds": null,
+                "sampledAt": null,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.0,
+                "reason": "noFreshEvidence"
+              }
+            ],
+            "reasoningSource": "profilePresenceReasoner",
+            "profileCandidates": []
+          },
+          "ms": 93,
+          "cpuMs": 78,
+          "rssBytes": 35536896
+        },
+        {
+          "case": "outside-excludes-prior",
+          "target": "PresenceInference + Memory MCP",
+          "input": {
+            "devices": [
+              {
+                "id": "androidGateway",
+                "online": true
+              },
+              {
+                "id": "tianxuanLaptop",
+                "online": true
+              }
+            ],
+            "states": {},
+            "location": {
+              "outside": true
+            },
+            "now": 1797213600.0,
+            "prior": {}
+          },
+          "receipt": {
+            "state": "unknown",
+            "deviceId": null,
+            "confidence": 0.0,
+            "activeDevices": [],
+            "onlineDevices": [
+              "androidGateway",
+              "tianxuanLaptop"
+            ],
+            "observedAt": 1797213600.0,
+            "expiresAt": 1797220800.0,
+            "source": "terminalEvidence",
+            "physicalLocation": "unknown",
+            "activity": "unknown",
+            "evidence": [
+              {
+                "deviceId": "androidGateway",
+                "online": true,
+                "fresh": false,
+                "locked": null,
+                "idleSeconds": null,
+                "sampledAt": null,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.0,
+                "reason": "noFreshEvidence"
+              },
+              {
+                "deviceId": "tianxuanLaptop",
+                "online": true,
+                "fresh": false,
+                "locked": null,
+                "idleSeconds": null,
+                "sampledAt": null,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.0,
+                "reason": "noFreshEvidence"
+              }
+            ],
+            "reasoningSource": "profilePresenceReasoner",
+            "profileCandidates": [
+              {
+                "deviceId": "androidGateway",
+                "score": 0.55,
+                "reason": "profileSchedulePrior",
+                "evidence": [
+                  "confirmedProfileSchedule"
+                ]
+              }
+            ]
+          },
+          "ms": 62,
+          "cpuMs": 78,
+          "rssBytes": 35618816
+        },
+        {
+          "case": "live-bluetooth-beats-prior",
+          "target": "PresenceInference + Memory MCP",
+          "input": {
+            "devices": [
+              {
+                "id": "androidGateway",
+                "online": true
+              },
+              {
+                "id": "tianxuanLaptop",
+                "online": true
+              }
+            ],
+            "states": {
+              "tianxuanLaptop": {
+                "sampledAt": 1797213600.0,
+                "locked": false,
+                "idleSeconds": 1,
+                "audio": {
+                  "available": true,
+                  "sampledAt": 1797213600.0,
+                  "bluetoothMediaOutput": true
+                }
+              }
+            },
+            "location": {},
+            "now": 1797213600.0,
+            "prior": {}
+          },
+          "receipt": {
+            "state": "known",
+            "deviceId": "tianxuanLaptop",
+            "confidence": 0.95,
+            "activeDevices": [
+              "tianxuanLaptop"
+            ],
+            "onlineDevices": [
+              "androidGateway",
+              "tianxuanLaptop"
+            ],
+            "observedAt": 1797213600.0,
+            "expiresAt": 1797220800.0,
+            "source": "recentInputAndBluetoothMedia",
+            "physicalLocation": "unknown",
+            "activity": "atDevice",
+            "evidence": [
+              {
+                "deviceId": "androidGateway",
+                "online": true,
+                "fresh": false,
+                "locked": null,
+                "idleSeconds": null,
+                "sampledAt": null,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.55,
+                "reason": "profileSchedulePrior"
+              },
+              {
+                "deviceId": "tianxuanLaptop",
+                "online": true,
+                "fresh": true,
+                "locked": false,
+                "idleSeconds": 1,
+                "sampledAt": 1797213600.0,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": true,
+                "cameraOwnerPresent": false,
+                "recentInput": true,
+                "score": 0.95,
+                "reason": "recentInputAndBluetoothMedia"
+              }
+            ],
+            "reasoningSource": "profilePresenceReasoner",
+            "profileCandidates": [
+              {
+                "deviceId": "androidGateway",
+                "score": 0.55,
+                "reason": "profileSchedulePrior",
+                "evidence": [
+                  "confirmedProfileSchedule"
+                ]
+              }
+            ],
+            "ambiguous": false,
+            "candidates": [
+              {
+                "deviceId": "tianxuanLaptop",
+                "score": 0.95
+              },
+              {
+                "deviceId": "androidGateway",
+                "score": 0.55
+              }
+            ]
+          },
+          "ms": 94,
+          "cpuMs": 78,
+          "rssBytes": 35627008
+        },
+        {
+          "case": "complete-exclusion",
+          "target": "PresenceInference + Memory MCP",
+          "input": {
+            "devices": [
+              {
+                "id": "androidGateway",
+                "online": true
+              },
+              {
+                "id": "tianxuanLaptop",
+                "online": true
+              }
+            ],
+            "states": {
+              "androidGateway": {
+                "sampledAt": 1797213600.0,
+                "locked": true,
+                "idleSeconds": 1200
+              },
+              "tianxuanLaptop": {
+                "sampledAt": 1797213600.0,
+                "locked": true,
+                "idleSeconds": 1200
+              }
+            },
+            "location": {},
+            "now": 1797213600.0,
+            "prior": {
+              "absenceSince": 1797213299.0
+            }
+          },
+          "receipt": {
+            "state": "inferred",
+            "deviceId": null,
+            "confidence": 0.65,
+            "activeDevices": [],
+            "onlineDevices": [
+              "androidGateway",
+              "tianxuanLaptop"
+            ],
+            "observedAt": 1797213600.0,
+            "expiresAt": 1797220800.0,
+            "source": "completeTerminalExclusion",
+            "physicalLocation": "unknown",
+            "activity": "awayFromComputers",
+            "evidence": [
+              {
+                "deviceId": "androidGateway",
+                "online": true,
+                "fresh": true,
+                "locked": true,
+                "idleSeconds": 1200,
+                "sampledAt": 1797213600.0,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.55,
+                "reason": "profileSchedulePrior"
+              },
+              {
+                "deviceId": "tianxuanLaptop",
+                "online": true,
+                "fresh": true,
+                "locked": true,
+                "idleSeconds": 1200,
+                "sampledAt": 1797213600.0,
+                "bluetoothHeadphonesConnected": null,
+                "bluetoothMediaOutput": null,
+                "cameraOwnerPresent": false,
+                "recentInput": false,
+                "score": 0.0,
+                "reason": "noFreshEvidence"
+              }
+            ],
+            "reasoningSource": "profilePresenceReasoner",
+            "profileCandidates": [
+              {
+                "deviceId": "androidGateway",
+                "score": 0.55,
+                "reason": "profileSchedulePrior",
+                "evidence": [
+                  "confirmedProfileSchedule"
+                ]
+              }
+            ],
+            "absenceSince": 1797213299.0,
+            "locationHypotheses": [
+              "elsewhereAtHomePossible",
+              "outsidePossible"
+            ]
+          },
+          "ms": 110,
+          "cpuMs": 78,
+          "rssBytes": 35627008
+        },
+        {
+          "case": "read-persisted-screen-presence",
+          "target": "isolated Facts HTTP",
+          "pid": 9184,
+          "input": {
+            "method": "GET",
+            "path": "/v1/facts/presence",
+            "body": null
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "value": {
+              "screenInitiative": {
+                "state": "known",
+                "deviceId": "tianxuanLaptop",
+                "confidence": 0.95,
+                "activeDevices": [
+                  "tianxuanLaptop"
+                ],
+                "onlineDevices": [
+                  "androidGateway",
+                  "tianxuanLaptop"
+                ],
+                "observedAt": 1797213600.0,
+                "expiresAt": 1797220800.0,
+                "source": "recentInputAndBluetoothMedia",
+                "physicalLocation": "unknown",
+                "activity": "atDevice",
+                "evidence": [
+                  {
+                    "deviceId": "androidGateway",
+                    "online": true,
+                    "fresh": false,
+                    "locked": null,
+                    "idleSeconds": null,
+                    "sampledAt": null,
+                    "bluetoothHeadphonesConnected": null,
+                    "bluetoothMediaOutput": null,
+                    "cameraOwnerPresent": false,
+                    "recentInput": false,
+                    "score": 0.55,
+                    "reason": "profileSchedulePrior"
+                  },
+                  {
+                    "deviceId": "tianxuanLaptop",
+                    "online": true,
+                    "fresh": true,
+                    "locked": false,
+                    "idleSeconds": 1,
+                    "sampledAt": 1797213600.0,
+                    "bluetoothHeadphonesConnected": null,
+                    "bluetoothMediaOutput": true,
+                    "cameraOwnerPresent": false,
+                    "recentInput": true,
+                    "score": 0.95,
+                    "reason": "recentInputAndBluetoothMedia"
+                  }
+                ],
+                "reasoningSource": "profilePresenceReasoner",
+                "profileCandidates": [
+                  {
+                    "deviceId": "androidGateway",
+                    "score": 0.55,
+                    "reason": "profileSchedulePrior",
+                    "evidence": [
+                      "confirmedProfileSchedule"
+                    ]
+                  }
+                ],
+                "ambiguous": false,
+                "candidates": [
+                  {
+                    "deviceId": "tianxuanLaptop",
+                    "score": 0.95
+                  },
+                  {
+                    "deviceId": "androidGateway",
+                    "score": 0.55
+                  }
+                ]
+              },
+              "updatedAt": 1797336418.656648,
+              "source": "screenInitiative"
+            }
+          },
+          "passed": true,
+          "ms": 31,
+          "cpuMs": 0,
+          "rssBytes": 35016704
+        },
+        {
+          "passed": true
+        },
+        {
+          "case": "process-exit",
+          "pid": 9184,
+          "exitCode": 0,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
