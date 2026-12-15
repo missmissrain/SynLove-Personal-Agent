@@ -1,0 +1,36 @@
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove:18 服务启动 runFactsService.py
+facts service on 127.0.0.1:12799
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /health -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 POST /v1/facts/presence -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 POST /v1/facts/listening -> 200
+2026-12-15 11:48:54 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:54 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:57 INFO  [facts] [trace=- span=- task=-] synlove:18 服务启动 runFactsService.py
+facts service on 127.0.0.1:12799
+2026-12-15 11:48:57 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /health -> 200
+2026-12-15 11:48:57 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:57 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:48:57 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /health -> 200
+2026-12-15 11:49:05 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 11:49:05 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:05 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:09 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /health -> 200
+2026-12-15 11:49:17 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 11:49:17 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:17 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:22 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /health -> 200
+2026-12-15 11:49:24 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 11:49:24 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:24 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 POST /v1/facts/presence -> 200
+2026-12-15 11:49:24 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:24 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 POST /v1/facts/listening -> 200
+2026-12-15 11:49:29 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 11:49:29 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:29 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 200
+2026-12-15 11:49:34 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /health -> 200

@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 43,
-    "uncovered": 58,
-    "partial": 112,
+    "uncovered": 56,
+    "partial": 114,
     "failed": 6,
     "skipped": 1
   },
@@ -39,7 +39,8 @@
     "codexSyncOutcome": "Codex同步MCP错误回执修复复测20261215.json",
     "presenceAwayDecision": "主动在场离开判定与监听停止复测20261215.json",
     "coreReminderToolMount": "Core自然语言提醒工具未挂载失败实测20261215.json",
-    "gemmaReminderFalseConfirmation": "真实Gemma自然语言提醒误报实测20261215.json"
+    "gemmaReminderFalseConfirmation": "真实Gemma自然语言提醒误报实测20261215.json",
+    "sourceRollbackWindowsPath": "四仓源码回退与恢复宿主实测20261215.json"
   },
   "rows": [
     {
@@ -1056,9 +1057,11 @@
       "section": "L. 服务器隔离与恢复",
       "subsection": "",
       "item": "源码版本回退/恢复、插件/模型/通知/设备分域恢复；明确未覆盖的业务状态。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "四仓源码回退与恢复宿主实测20261215.json"
+      ],
+      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。"
     },
     {
       "id": "L-04",
@@ -2809,9 +2812,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q6 安全、资源与全链路证据",
       "item": "失败任务必须保留原始输入、回执和复现命令，修复后重跑并关联前后证据。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "四仓源码回退与恢复宿主实测20261215.json"
+      ],
+      "note": "已新增源码回退失败的原始日志、复现命令、修复与当前隔离四仓重跑证据。其他条目失败证据仍需逐条核对。"
     }
   ]
 }

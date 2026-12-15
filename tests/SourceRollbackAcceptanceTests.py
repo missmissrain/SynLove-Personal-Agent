@@ -79,13 +79,16 @@ class SourceRollbackAcceptanceTests(unittest.TestCase):
     def test_old_host_failure_still_restores_current(self):
         """旧版启动失败时保留错误与失败证据，当前源码和无关业务文件仍完全恢复。"""
         tool = self._tool()
-        with patch.object(tool, '_run_host', side_effect=RuntimeError('old host failed')):
+        with patch.object(tool, '_run_host', side_effect=[RuntimeError('old host failed'), {'ok': True}]) as host:
             with self.assertRaisesRegex(RuntimeError, 'old host failed'):
                 tool.run_acceptance()
+        self.assertEqual([call.args[0] for call in host.call_args_list], ['before', 'after'])
         self._assert_version(self.after)
         result = json.loads((tool.out / '源码版本回退验收.json').read_text(encoding='utf-8'))
         self.assertFalse(result['ok'])
         self.assertTrue(result['restoredCurrent'])
+        self.assertTrue(result['after']['ok'])
+        self.assertEqual(result['beforeError']['message'], 'old host failed')
 
     def test_missing_original_bytes_rejects_before_any_mutation(self):
         """历史字节缺失时只保存已能解析的快照，禁止开始替换任何当前源码。"""

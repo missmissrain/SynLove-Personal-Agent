@@ -88,6 +88,7 @@ class SourceRollbackAcceptance:
             old, new = self.before['files'].get(name), self.after['files'].get(name)
             if old == new:
                 continue
+            slot = str(len(plan))
             for label, digest in (('before', old), ('after', new)):
                 if digest is None:
                     continue
@@ -95,10 +96,10 @@ class SourceRollbackAcceptance:
                 source = next((path for path in candidates if self._digest(path) == digest), None)
                 if source is None:
                     raise ValueError('缺少原字节，禁止回退：' + name)
-                target = self.out / label / name
+                target = self.out / label / slot
                 target.parent.mkdir(parents=True, exist_ok=True)
                 AtomicJson.write_bytes(target, source.read_bytes())
-            plan.append({'path': name, 'before': old, 'after': new})
+            plan.append({'path': name, 'slot': slot, 'before': old, 'after': new})
         AtomicJson.write(self.out / '恢复计划.json', plan)
         return plan
 
@@ -109,7 +110,7 @@ class SourceRollbackAcceptance:
             if row[label] is None:
                 target.unlink(missing_ok=True)
             else:
-                saved = self.out / label / row['path']
+                saved = self.out / label / row['slot']
                 if self._digest(saved) != row[label]:
                     raise ValueError('恢复快照损坏')
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -154,20 +155,33 @@ class SourceRollbackAcceptance:
         """无参数；回退旧源码并真实启动，始终恢复当前原字节，最后再启动当前版本。"""
         result = {'ok': False, 'scope': 'source_version_rollback', 'businessDataRollback': 'not_tested',
                   'artifactRoot': str(self.out), 'restoredCurrent': False}
-        plan = self._prepare()
         try:
+            try:
+                plan = self._prepare()
+            except Exception as error:
+                result['preflightError'] = {'type': type(error).__name__, 'message': str(error)}
+                raise
             try:
                 self._apply(plan, 'before')
                 self._verify(self.before)
                 result['beforeFiles'] = len(self.before['files'])
                 result['before'] = self._run_host('before')
+            except Exception as error:
+                result['beforeError'] = {'type': type(error).__name__, 'message': str(error)}
+                raise
             finally:
-                self._apply(plan, 'after')
-                self._verify(self.after)
-                result['restoredCurrent'] = True
-            result['after'] = self._run_host('after')
-            self._verify(self.after)
-            result.update(ok=True, afterFiles=len(self.after['files']), changedFiles=len(plan))
+                try:
+                    self._apply(plan, 'after')
+                    self._verify(self.after)
+                    result['restoredCurrent'] = True
+                    result['afterFiles'] = len(self.after['files'])
+                    result['changedFiles'] = len(plan)
+                    result['after'] = self._run_host('after')
+                    self._verify(self.after)
+                except Exception as error:
+                    result['afterError'] = {'type': type(error).__name__, 'message': str(error)}
+                    raise
+            result['ok'] = True
             return result
         finally:
             AtomicJson.write(self.out / '源码版本回退验收.json', result)

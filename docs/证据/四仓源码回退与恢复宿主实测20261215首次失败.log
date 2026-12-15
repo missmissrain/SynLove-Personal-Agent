@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<源码根>\tools\acceptance\SourceRollbackAcceptance.py", line 184, in <module>
+
+  File "<源码根>\tools\acceptance\SourceRollbackAcceptance.py", line 157, in run_acceptance
+    plan = self._prepare()
+  File "<源码根>\tools\acceptance\SourceRollbackAcceptance.py", line 100, in _prepare
+    AtomicJson.write_bytes(target, source.read_bytes())
+  File "<源码根>\kernel\storage\AtomicJson.py", line 22, in write_bytes
+    with NamedTemporaryFile(mode="wb", dir=target.parent,
+  File "D:\py39\lib\tempfile.py", line 561, in NamedTemporaryFile
+    (fd, name) = _mkstemp_inner(dir, prefix, suffix, flags, output_type)
+  File "D:\py39\lib\tempfile.py", line 255, in _mkstemp_inner
+    fd = _os.open(file, flags, 0o600)
+FileNotFoundError: [Errno 2] No such file or directory: '<隔离四仓根>\\SourceRollbackAcceptance\\45142cad0c7c40e5a3e3bf1d73047e6e\\before\\personal-agent\\backend\\packages\\core\\synlove-core\\lib\\types\\agentTasks\\.TaskRuntime-956fzwt0.tmp'

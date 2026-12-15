@@ -1,0 +1,16 @@
+hub ready
+modelhub ready
+harness ready
+core ready
+plugins ready
+channels ready
+terminal ready
+facts ready
+proactive ready
+console ready
+facts ready
+heartbeat sample 1
+heartbeat sample 2
+heartbeat sample 3
+heartbeat sample 4
+{"ok": true, "scope": "isolated_process_smoke", "artifactRoot": "<隔离四仓根>\\StackCoreHostAcceptance20261213\\aed47f3da4b34c3798e58e4178d04ccd", "android": "not_tested", "modelInference": "not_tested", "harnessWeb": "real_cli_root_http_200", "services": {"hub": {"running": true}, "modelhub": {"running": true}, "harness": {"running": true}, "core": {"running": true}, "plugins": {"running": true}, "channels": {"running": true}, "terminal": {"running": true}, "proactive": {"running": true}, "console": {"running": true}, "facts": {"running": true}}, "coreReadiness": {"harness": true, "conversation": true}, "coreConversation": "real_cli_plugin_healthz", "terminalFactsDependency": {"probeExecuted": true, "factsDownNewCommand": 503, "factsDownPriorIdRecovered": true, "factsRestartProbeExecuted": true}, "samples": 4, "observedSeconds": 37.11, "terminalRelayConnected": true, "stopped": {"facts": true, "console": true, "proactive": true, "terminal": true, "channels": true, "plugins": true, "core": true, "harness": true, "modelhub": true, "hub": true}, "portsReleased": true}

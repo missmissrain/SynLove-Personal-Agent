@@ -1,0 +1,196 @@
+{
+  "target": "本机隔离四仓与两轮独立宿主",
+  "revisionBefore": "7471d5e",
+  "revisionAfter": "0ebf3e3",
+  "otherRepositories": {
+    "backend-service": "f71bfad",
+    "terminal-pc": "eaa3d21",
+    "relay": "2f21fac"
+  },
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/SourceRollbackAcceptance.py --root <隔离四仓根> --before-manifest <旧清单> --after-manifest <当前清单> --history <历史源码>",
+  "failure": "Windows 在嵌套快照路径创建原子替换临时文件时返回 FileNotFoundError。",
+  "repair": "用短编号保存差异快照并保留 SHA256 校验，记录预检和启动阶段错误。旧版启动失败后也验证当前宿主。",
+  "result": {
+    "ok": true,
+    "scope": "source_version_rollback",
+    "businessDataRollback": "not_tested",
+    "artifactRoot": "<隔离四仓根>\\SourceRollbackAcceptance\\c5a9012efcb646dba4e4e907360ae637",
+    "restoredCurrent": true,
+    "beforeFiles": 4079,
+    "before": {
+      "ok": true,
+      "scope": "isolated_process_smoke",
+      "artifactRoot": "<隔离四仓根>\\StackCoreHostAcceptance20261213\\5ba1a01f3b9540ae88fcacad8714b6fa",
+      "android": "not_tested",
+      "modelInference": "not_tested",
+      "harnessWeb": "real_cli_root_http_200",
+      "services": {
+        "hub": {
+          "running": true
+        },
+        "modelhub": {
+          "running": true
+        },
+        "harness": {
+          "running": true
+        },
+        "core": {
+          "running": true
+        },
+        "plugins": {
+          "running": true
+        },
+        "channels": {
+          "running": true
+        },
+        "terminal": {
+          "running": true
+        },
+        "proactive": {
+          "running": true
+        },
+        "console": {
+          "running": true
+        },
+        "facts": {
+          "running": true
+        }
+      },
+      "coreReadiness": {
+        "harness": true,
+        "conversation": true
+      },
+      "coreConversation": "real_cli_plugin_healthz",
+      "terminalFactsDependency": {
+        "probeExecuted": true,
+        "factsDownNewCommand": 503,
+        "factsDownPriorIdRecovered": true,
+        "factsRestartProbeExecuted": true
+      },
+      "samples": 4,
+      "observedSeconds": 37.12,
+      "terminalRelayConnected": true,
+      "stopped": {
+        "facts": true,
+        "console": true,
+        "proactive": true,
+        "terminal": true,
+        "channels": true,
+        "plugins": true,
+        "core": true,
+        "harness": true,
+        "modelhub": true,
+        "hub": true
+      },
+      "portsReleased": true
+    },
+    "afterFiles": 4091,
+    "changedFiles": 22,
+    "after": {
+      "ok": true,
+      "scope": "isolated_process_smoke",
+      "artifactRoot": "<隔离四仓根>\\StackCoreHostAcceptance20261213\\aed47f3da4b34c3798e58e4178d04ccd",
+      "android": "not_tested",
+      "modelInference": "not_tested",
+      "harnessWeb": "real_cli_root_http_200",
+      "services": {
+        "hub": {
+          "running": true
+        },
+        "modelhub": {
+          "running": true
+        },
+        "harness": {
+          "running": true
+        },
+        "core": {
+          "running": true
+        },
+        "plugins": {
+          "running": true
+        },
+        "channels": {
+          "running": true
+        },
+        "terminal": {
+          "running": true
+        },
+        "proactive": {
+          "running": true
+        },
+        "console": {
+          "running": true
+        },
+        "facts": {
+          "running": true
+        }
+      },
+      "coreReadiness": {
+        "harness": true,
+        "conversation": true
+      },
+      "coreConversation": "real_cli_plugin_healthz",
+      "terminalFactsDependency": {
+        "probeExecuted": true,
+        "factsDownNewCommand": 503,
+        "factsDownPriorIdRecovered": true,
+        "factsRestartProbeExecuted": true
+      },
+      "samples": 4,
+      "observedSeconds": 37.11,
+      "terminalRelayConnected": true,
+      "stopped": {
+        "facts": true,
+        "console": true,
+        "proactive": true,
+        "terminal": true,
+        "channels": true,
+        "plugins": true,
+        "core": true,
+        "harness": true,
+        "modelhub": true,
+        "hub": true
+      },
+      "portsReleased": true
+    }
+  },
+  "scope": "旧版与当前版本均启动实际宿主，验证了终端 Probe、Facts 停机与恢复。四仓纳入摘要校验，变更发生在主仓。业务数据库版本回退及外部设备没有在该场景实测。",
+  "tests": "SourceRollbackAcceptanceTests.py 5 项通过，其中旧宿主失败的当前版本复启动为单测。",
+  "logs": {
+    "首次失败": {
+      "file": "四仓源码回退与恢复宿主实测20261215首次失败.log",
+      "originalSha256": "08824945c6bb7006cce877497bad04fbeade9fdee7fbf4c9e859bcdba0363ed5",
+      "archivedSha256": "5535123f86aae1dfdea288df1a5c137b2413db02d055144ffb39fa38b3823b55"
+    },
+    "修复复测": {
+      "file": "四仓源码回退与恢复宿主实测20261215修复复测.log",
+      "originalSha256": "dbf9cc5a39302e373b2c263b77d2902d9b6076c115cd2a46e216f7c491dca773",
+      "archivedSha256": "a920c30c651b52bc7f8405bd6bd1435ba5598ce4db345b2f57a38d6571a63964"
+    },
+    "资源": {
+      "file": "四仓源码回退与恢复宿主实测20261215资源.json",
+      "originalSha256": "dad9814689c90adb4c9d3a153d45747a9ab4bf7c157075002e0038c712e1eccc",
+      "archivedSha256": "0355eab14e20f887d770f676af1db0d12dfe48492e9b8c90c93881720cbfca09"
+    },
+    "before宿主": {
+      "file": "四仓源码回退与恢复宿主实测20261215before宿主.log",
+      "originalSha256": "dcd9fe74fbfe86ef052d77eb7f73a127786d893814e8e337793ce1a389870436",
+      "archivedSha256": "e2d01d960065b7d9c4fc1f12966bc734366e1920a881f2ffa2b8ec5cb6300b75"
+    },
+    "beforeFacts": {
+      "file": "四仓源码回退与恢复宿主实测20261215beforeFacts.log",
+      "originalSha256": "b47cae5890c5f1b93aaad0e0816505260102559ba4099d113cfe7fdf2e1794a6",
+      "archivedSha256": "41b889432c03bb72fc3fcd4e9f762d40fb87aa70100bfa42e84fc1d9c4caf3e2"
+    },
+    "after宿主": {
+      "file": "四仓源码回退与恢复宿主实测20261215after宿主.log",
+      "originalSha256": "82c8b08fbf16a0f3c513936f9b870bc8610e24f30bc401f8e3724b4ec1a7793c",
+      "archivedSha256": "002b15cd2d40ef7d3d5b28d6e249905045df40602f6e3433e3afa1fe4c4a431f"
+    },
+    "afterFacts": {
+      "file": "四仓源码回退与恢复宿主实测20261215afterFacts.log",
+      "originalSha256": "27c4adf8cb8972f9a0975e7fe3d3436ef5d095f962f50c607aab41e1926afe3c",
+      "archivedSha256": "3f147d8564613319d7608ec627fce26cdc389a58d8722dddb75781fee751b9d2"
+    }
+  }
+}
