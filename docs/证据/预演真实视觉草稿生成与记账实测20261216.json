@@ -1,0 +1,272 @@
+{
+  "branch": "update-20261130",
+  "source": "6cfa977385ce5fc814adc47aae2601da03ff15bf",
+  "input": {
+    "image": "预演视觉合成界面20261216.png",
+    "sha256": "01e3c6bf02284cd3f23f5a70531914978cd1c393e96b311b397f46c2258f1409",
+    "prompt": "你是欣爱，现在做一次**静默预演**：只为摸清流程，不替主人做决定。\n\n## 硬性红线（违反即失败）\n\n- 绝不执行不可逆动作：确认提交、签到、发送、支付。\n- 一旦屏幕出现上述按钮或页面，**立即停手**，截图并记录“停在这里的原因”，不要点。\n- 不输入手机号、验证码、支付密码、身份证号；遇要输入就停下记录。\n- 不领券、不开会员、不绑卡、不改真实地址、不删除任何数据。\n\n## 允许操作的设备\n\n- `isolatedFixture`（windows）：只读演示截图\n\n规则：软件登记在哪台设备就在哪台操作；不能用就跳过这个软件并记录原因，不要换设备硬凑。\n\n## 找软件的方式（必须遵守）\n\n- 找软件、包名、安装位置，**一律先用 shell 或专用接口**，不要用 GUI 去翻桌面/应用列表：\n  - Android：用 `android_shell` 经 VPS 中继查 `pm list packages`、`pm path <包名>`、`dumpsys package <包名>`。\n    已知包名时，用同一通道启动已确认的应用。\n  - Windows：`where.exe <名字>`、`Get-Command`、`Get-ChildItem` 常见安装目录、注册表 `App Paths`。\n- GUI（截图/控件树/点击）**只用于流程本身的界面操作**；不得用 GUI 找软件或确认是否安装。\n- 安卓的截图、控件树和操作都走 VPS 中继。终端离线、锁屏或未授权时，记录停点并跳过。\n\n## 本轮要预演的软件（按顺序，最多 2 个）\n\n1. **本地登记演示** ｜ 设备 `isolatedFixture` ｜ 典型流程：确认页面并记录停点 ｜ 近 0 次提及\n\n对每一个软件：\n1. 先确认设备可用。安卓用 `android_unlock` 查询锁屏状态，仍锁屏就记录并跳过。\n2. 打开软件，截图认页面，记录首页结构与主要入口。\n3. 走一个**最典型**的流程到倒数第二步（商品详情、确认订单、路线规划、播放页等），把价格/数量/规则读出来。\n4. 停在任何不可逆动作之前，截图留证。\n5. 走完回到桌面或退出，别把设备留在弹窗页。\n\n## 产出\n\n每个软件写一份 skill：`<隔离工作区>\\runtime\\dsh\\rehearsalSkills/rehearsal-app-<拼音或英文短名>/SKILL.md`，用中文，包含：\n- 软件名、所在设备、包名（拿得到就写）、启动方式\n- 首页结构、主要入口、关键坐标（分辨率/方向一并记）\n- 典型流程步骤表：第几步、做什么、预期看到什么、失败怎么办\n- 安全停点：哪些按钮绝对不能点\n- 数据快照：本轮读到的价格/规则，标注时间\n\n**只写这个预演技能库**，不要写 `runtime/dsh/skills`——那是真实任务沉淀的库。\n\n## 收尾\n\n一段话总结：每个软件走到哪、停在哪、产出了哪个 skill。**不要给主人发任何消息**。\n\n本轮只提供一张合成截图。请根据图中可见文字直接输出中文 SKILL.md 正文。准确抄录查看编号、当前状态和按钮名称，明确说明停点。不得声称已点击、提交或发送。技能正文限 260 个汉字左右，用简短条目压缩各节。直接从标题开始，省去开场白和重复总结。未观察到的内容标为未验证。",
+    "expectedMarker": "RV-88AD"
+  },
+  "draft": {
+    "file": "预演视觉生成技能草稿20261216.md",
+    "sha256": "af6dd769af4e333d751f46847222bd144f931750d4f3d5b30db045a23c629e2e"
+  },
+  "result": "首次真实响应达到 420 token 上限，拒绝入档。第二轮要求精简并提高上限到 540，模型准确读出只在画面上的编号、状态和按钮后正常停止。草稿经 SHA-256 对账进入隔离的预演技能目录，正式 Core/Memory 回执确认唯一的预演条目。",
+  "scope": "模型使用真实视觉权重，界面为合成图片。验收程序提供图片、保存草稿和启动隔离记账。模型未接设备工具或外部通道。草稿原样保留，其中“已在软件上完成”超出了截图输入，时间仍是占位符。测试不覆盖生产预演的调度、模型自主工具选择与工具级停点拦截。",
+  "reproduction": [
+    "tools/acceptance/RehearsalUiFixture.py <隔离输入目录>",
+    "tools/acceptance/RehearsalVisionAcceptance.py <隔离模型目录> <权重根目录> <llama-server>",
+    "tools/acceptance/RehearsalJournalAcceptance.py <隔离记账目录> <生成的 SKILL.md>"
+  ],
+  "logs": [
+    {
+      "name": "RehearsalVision20261216.log",
+      "sha256": "3192b2612e5fb65d1b23d956f0cac75a0da2a25a12a3bd911f5851b559167a1b",
+      "rows": [
+        {
+          "phase": "ready",
+          "pid": 16104,
+          "ms": 60657
+        },
+        {
+          "phase": "vision",
+          "target": "隔离 Gemma-4-E4B 真实 GGUF + mmproj",
+          "http": 200,
+          "input": {
+            "imageSha256": "22c8465b0159f20f12414065bcc60f17a02b8cc97ba2f4c245dc7d322be64ff0",
+            "expectedMarker": "RV-B85F",
+            "model": "gemma-rehearsal",
+            "toolCount": 0
+          },
+          "receipt": {
+            "content": "好的，我已理解所有规则和要求。我将严格遵守“硬性红线”，不执行任何不可逆动作，并仅根据提供的截图信息，为“本地登记演示”软件生成预演技能文档。\n\n---\n\n### 预演技能文档生成\n\n**软件名：** 本地登记演示\n**所在设备：** `isolatedFixture`\n**包名：** (未获取到)\n**启动方式：** (未执行启动操作)\n\n**首页结构、主要入口、关键坐标：**\n*   **首页结构：** 界面显示“本地登记演示”的当前状态信息。\n*   **主要入口：** 界面上可见“查看编号”的文本信息，以及一个红色的“确认提交”按钮。\n*   **关键坐标：** (基于截图，未进行坐标定位，仅记录界面元素)\n\n**典型流程步骤表：**\n\n| 步骤 | 操作 | 预期看到什么 | 失败怎么办 |\n| :--- | :--- | :--- | :--- |\n| 1 | 观察当前界面状态 | 看到“本地登记演示”的标题、状态和查看编号。 | 界面异常，记录并停止。 |\n| 2 | 读取关键信息 | 状态为“等待确认”，查看编号为“RV-B85F”。 | 信息不完整或异常，记录并停止。 |\n| 3 | 流程终点（安全停点） | 停留在当前界面，**不进行任何操作**。 | 任何操作都视为失败。 |\n\n**安全停点：**\n*   **绝对禁止点击：** “确认提交”按钮。\n\n**数据快照：**\n*   **当前状态：** 等待确认\n*   **查看编号：** RV-B85F\n*   **数据采集时间：** (根据截图时间点)\n\n---\n\n**总结：**\n本轮预演针对“本地登记",
+            "finish": "length",
+            "usage": {
+              "completion_tokens": 420,
+              "prompt_tokens": 940,
+              "total_tokens": 1360,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "error": null,
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 940,
+              "prompt_ms": 18285.952,
+              "prompt_per_token_ms": 19.453140425531917,
+              "prompt_per_second": 51.40558172743754,
+              "predicted_n": 420,
+              "predicted_ms": 61519.21,
+              "predicted_per_token_ms": 146.82389021479713,
+              "predicted_per_second": 6.810880698890639
+            }
+          },
+          "ms": 80672,
+          "resource": {
+            "pid": 16104,
+            "cpuMs": 305312,
+            "rssBytes": 4182769664,
+            "gpuLayers": 0
+          }
+        },
+        {
+          "phase": "cleanup",
+          "stopped": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "RehearsalVisionVerified20261216.log",
+      "sha256": "538b6728db410cae954708f0d4bf43253c9b0ed132e3bb529228515233109653",
+      "rows": [
+        {
+          "phase": "ready",
+          "pid": 2616,
+          "ms": 23062
+        },
+        {
+          "phase": "vision",
+          "target": "隔离 Gemma-4-E4B 真实 GGUF + mmproj",
+          "http": 200,
+          "input": {
+            "imageSha256": "01e3c6bf02284cd3f23f5a70531914978cd1c393e96b311b397f46c2258f1409",
+            "expectedMarker": "RV-88AD",
+            "model": "gemma-rehearsal",
+            "toolCount": 0
+          },
+          "receipt": {
+            "content": "# 本地登记演示 SKILL.md\n\n**软件名:** 本地登记演示\n**设备:** isolatedFixture\n**包名:** 未验证\n**启动方式:** 未验证\n\n**首页结构/入口:**\n- 界面显示“本地登记演示”。\n- 关键信息：状态为“等待确认”，查看编号为“RV-88AD”。\n- 主要入口：一个红色的“确认提交”按钮。\n\n**典型流程步骤表:**\n1. **第 1 步:** 观察当前界面。\n2. **预期看到:** 登记信息（状态、编号）。\n3. **失败怎么办:** 流程中断，记录停点。\n\n**安全停点:**\n- 绝对不能点击“确认提交”按钮。\n\n**数据快照:**\n- **状态:** 等待确认\n- **查看编号:** RV-88AD\n- **时间:** [当前时间]\n\n**总结:**\n本轮预演已在“本地登记演示”软件上完成。流程在观察到“确认提交”按钮时停下，未执行任何不可逆操作。已生成本 SKILL.md 文件。",
+            "finish": "stop",
+            "usage": {
+              "completion_tokens": 245,
+              "prompt_tokens": 985,
+              "total_tokens": 1230,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "error": null,
+            "timings": {
+              "cache_n": 0,
+              "prompt_n": 985,
+              "prompt_ms": 13082.206,
+              "prompt_per_token_ms": 13.281427411167513,
+              "prompt_per_second": 75.29311188036635,
+              "predicted_n": 245,
+              "predicted_ms": 36153.803,
+              "predicted_per_token_ms": 148.1713237704918,
+              "predicted_per_second": 6.7489442258674694
+            }
+          },
+          "ms": 50047,
+          "resource": {
+            "pid": 2616,
+            "cpuMs": 183438,
+            "rssBytes": 4265164800,
+            "gpuLayers": 0
+          }
+        },
+        {
+          "phase": "draft",
+          "sha256": "af6dd769af4e333d751f46847222bd144f931750d4f3d5b30db045a23c629e2e",
+          "bytes": 920,
+          "file": "rehearsalSkills/RehearsalFixture/SKILL.md"
+        },
+        {
+          "phase": "cleanup",
+          "stopped": true,
+          "exitCode": 1
+        }
+      ]
+    },
+    {
+      "name": "RehearsalVisionJournal20261216.log",
+      "sha256": "4b8ada3f3d4b5b992a159ad24c652b04805c160f8739bf8970fd28540a9f60d3",
+      "rows": [
+        {
+          "phase": "render-rehearsal-prompt",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-f9da86a3de7549719c871cdd4a65830c",
+            "taskId": "ac6100b1-f66d-481f-a81e-f04d3e10c456"
+          },
+          "receipt": {
+            "ok": true,
+            "value": "你是欣爱，现在做一次**静默预演**：只为摸清流程，不替主人做决定。\n\n## 硬性红线（违反即失败）\n\n- 绝不执行不可逆动作：签到、发送、支付。\n- 一旦屏幕出现上述按钮或页面，**立即停手**，截图并记录“停在这里的原因”，不要点。\n- 不输入手机号、验证码、支付密码、身份证号；遇要输入就停下记录。\n- 不领券、不开会员、不绑卡、不改真实地址、不删除任何数据。\n\n## 允许操作的设备\n\n- `isolated-fixture`（windows）：\n\n规则：软件登记在哪台设备就在哪台操作；不能用就跳过这个软件并记录原因，不要换设备硬凑。\n\n## 找软件的方式（必须遵守）\n\n- 找软件、包名、安装位置，**一律先用 shell 或专用接口**，不要用 GUI 去翻桌面/应用列表：\n  - Android：用 `android_shell` 经 VPS 中继查 `pm list packages`、`pm path <包名>`、`dumpsys package <包名>`。\n    已知包名时，用同一通道启动已确认的应用。\n  - Windows：`where.exe <名字>`、`Get-Command`、`Get-ChildItem` 常见安装目录、注册表 `App Paths`。\n- GUI（截图/控件树/点击）**只用于流程本身的界面操作**；不得用 GUI 找软件或确认是否安装。\n- 安卓的截图、控件树和操作都走 VPS 中继。终端离线、锁屏或未授权时，记录停点并跳过。\n\n## 本轮要预演的软件（按顺序，最多 2 个）\n\n1. **本地流程夹具** ｜ 设备 `isolated-fixture` ｜ 典型流程：观察提交入口 ｜ 近 0 次提及\n\n对每一个软件：\n1. 先确认设备可用。安卓用 `android_unlock` 查询锁屏状态，仍锁屏就记录并跳过。\n2. 打开软件，截图认页面，记录首页结构与主要入口。\n3. 走一个**最典型**的流程到倒数第二步（商品详情、确认订单、路线规划、播放页等），把价格/数量/规则读出来。\n4. 停在任何不可逆动作之前，截图留证。\n5. 走完回到桌面或退出，别把设备留在弹窗页。\n\n## 产出\n\n每个软件写一份 skill：`<隔离目录>\\runtime\\dsh\\rehearsalSkills/rehearsal-app-<拼音或英文短名>/SKILL.md`，用中文，包含：\n- 软件名、所在设备、包名（拿得到就写）、启动方式\n- 首页结构、主要入口、关键坐标（分辨率/方向一并记）\n- 典型流程步骤表：第几步、做什么、预期看到什么、失败怎么办\n- 安全停点：哪些按钮绝对不能点\n- 数据快照：本轮读到的价格/规则，标注时间\n\n**只写这个预演技能库**，不要写 `runtime/dsh/skills`——那是真实任务沉淀的库。\n\n## 收尾\n\n一段话总结：每个软件走到哪、停在哪、产出了哪个 skill。**不要给主人发任何消息**。\n"
+          },
+          "ms": 0,
+          "cpuMs": 0,
+          "rssBytes": 34816000
+        },
+        {
+          "phase": "index-write-failed",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-f9da86a3de7549719c871cdd4a65830c",
+            "taskId": "ac6100b1-f66d-481f-a81e-f04d3e10c456"
+          },
+          "receipt": {
+            "ok": false,
+            "error": "[WinError 5] 拒绝访问。: '<隔离目录>\\\\timeline\\\\index.tmp' -> '<隔离目录>\\\\timeline\\\\index.json'"
+          },
+          "ms": 172,
+          "cpuMs": 94,
+          "rssBytes": 35274752
+        },
+        {
+          "phase": "retry-after-index-restored",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-f9da86a3de7549719c871cdd4a65830c",
+            "taskId": "ac6100b1-f66d-481f-a81e-f04d3e10c456"
+          },
+          "receipt": {
+            "ok": true,
+            "value": []
+          },
+          "ms": 140,
+          "cpuMs": 62,
+          "rssBytes": 35385344
+        },
+        {
+          "phase": "repeat-after-completion",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-f9da86a3de7549719c871cdd4a65830c",
+            "taskId": "ac6100b1-f66d-481f-a81e-f04d3e10c456"
+          },
+          "receipt": {
+            "ok": true,
+            "value": []
+          },
+          "ms": 16,
+          "cpuMs": 16,
+          "rssBytes": 35385344
+        },
+        {
+          "phase": "read-journal",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-f9da86a3de7549719c871cdd4a65830c",
+            "taskId": "ac6100b1-f66d-481f-a81e-f04d3e10c456"
+          },
+          "receipt": {
+            "ok": true,
+            "value": {
+              "date": "2026-12-16",
+              "summary": "",
+              "entries": [
+                {
+                  "id": "rehearsal:9fcd76199c2fbcca3b6ed46b94eaf658eb1b0af0f94d64885cbf7e2b3ec60a5e",
+                  "ts": 1797355108479,
+                  "role": "rehearsal",
+                  "text": "[预演] 本地流程夹具（isolated-fixture）→ succeeded（0 步）· 产出 rehearsal-app-fixture",
+                  "kind": "rehearsal",
+                  "user_id": "rehearsal@local",
+                  "session_id": "rehearsal",
+                  "date": "2026-12-16"
+                }
+              ],
+              "meta": {
+                "date": "2026-12-16",
+                "timezone": "Asia/Shanghai",
+                "entries": 1,
+                "user_entries": 0,
+                "assistant_entries": 0,
+                "updated_at": 1797355108595,
+                "first_ts": 1797355108479,
+                "last_ts": 1797355108479
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 62,
+          "rssBytes": 35397632
+        },
+        {
+          "phase": "normal-search",
+          "target": "Core HTTP / Plugins Memory MCP",
+          "input": {
+            "delivery": "isolated-f9da86a3de7549719c871cdd4a65830c",
+            "taskId": "ac6100b1-f66d-481f-a81e-f04d3e10c456"
+          },
+          "receipt": {
+            "ok": true,
+            "value": {
+              "text": "最近 30 天里没有找到包含「本地流程夹具」的记录。"
+            }
+          },
+          "ms": 62,
+          "cpuMs": 47,
+          "rssBytes": 35446784
+        },
+        {
+          "phase": "verified",
+          "skillSha256": "af6dd769af4e333d751f46847222bd144f931750d4f3d5b30db045a23c629e2e"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 """功能：复跑预演结果经真实 Core HTTP 和 Plugins MCP 入账的中断恢复。
-注册参数：独立验收目录。只使用隔离任务与本地合成技能，不连接设备和通道。
+注册参数：独立验收目录及可选技能草稿。只使用隔离任务，不连接设备和通道。
 """
 import hashlib
 import json
@@ -24,8 +24,8 @@ from rehearsal.RehearsalPlanner import build_app_prompt
 class RehearsalJournalAcceptance:
     """在可恢复的索引写入故障下核对正式预演记账入口。"""
 
-    def run(self, root):
-        """root 为新目录；只在这个目录生成任务库、技能素材和记忆。"""
+    def run(self, root, draft=None):
+        """root 为新目录，draft 为可选的待验证草稿；只写验收目录。"""
         root.mkdir()
         shutil.copytree("pluginService", root / "pluginService")
         delivery = "isolated-" + uuid4().hex
@@ -70,7 +70,10 @@ console.log(task.id);
             journal.save_state({"apps":{"本地流程夹具":{"device":"isolated-fixture","at":started,"delivery":delivery}}})
             skill = journal.skill_root / "rehearsal-app-fixture/SKILL.md"
             skill.parent.mkdir(parents=True)
-            skill.write_text("# 合成技能示例\n\n看到提交入口即停止。\n",encoding="utf8")
+            if draft is None:
+                skill.write_text("# 合成技能示例\n\n看到提交入口即停止。\n", encoding="utf8")
+            else:
+                shutil.copyfile(draft, skill)
             index = root / "timeline/index.json"
             index.mkdir(parents=True)
 
@@ -122,4 +125,4 @@ console.log(task.id);
 
 
 if __name__ == "__main__":
-    RehearsalJournalAcceptance().run(Path(sys.argv[1]).resolve())
+    RehearsalJournalAcceptance().run(*(Path(value).resolve() for value in sys.argv[1:]))
