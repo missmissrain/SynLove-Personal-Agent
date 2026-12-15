@@ -99,7 +99,10 @@ test('会话轮次与工具结果关联；取消及 token 耗尽不算成功', a
       yield { type: 'finish', reason: { kind: 'max-tokens' } }
     }))
     ObservationRecorder.observe_event('s1', { type: 'tool/call', data: { callId: 'call1', name: 'read_file', arguments: '不保存这个参数' } })
-    ObservationRecorder.observe_event('s1', { type: 'tool/result', data: { message: { callId: 'call1', isError: true } } })
+    ObservationRecorder.observe_event('s1', { type: 'tool/result', data: { message: {
+      source: { kind: 'tool', callId: 'call1' },
+      content: [{ type: 'tool-result', toolCallId: 'call1', isError: true }],
+    } } })
     ObservationRecorder.observe_event('s1', { type: 'turn/end', data: { reason: { kind: 'aborted' } } })
     assert.equal(ObservationRecorder.current('s1'), undefined)
     assert.equal(ObservationRecorder.turn_context('s1', 8).traceId, trace.traceId)
@@ -110,6 +113,7 @@ test('会话轮次与工具结果关联；取消及 token 耗尽不算成功', a
   const tools = records.filter(item => item.kind === 'tool')
   assert.equal(tools[0].spanId, tools[1].spanId)
   assert.equal(tools[1].status, 'error')
+  assert.equal(tools[1].callId, 'call1')
   assert.equal(JSON.stringify(records).includes('不保存这个参数'), false)
 })
 

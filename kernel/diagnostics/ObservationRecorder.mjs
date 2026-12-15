@@ -125,10 +125,14 @@ export class ObservationRecorder {
         }
         else if (event.type === 'tool/result') {
             const message = data.message;
+            const result = message?.content?.find(block => block?.type === 'tool-result');
+            const callId = message?.source?.callId ?? result?.toolCallId ?? message?.callId;
+            if (typeof callId !== 'string' || !callId)
+                return;
             this.emit({
-                ...base, spanId: this.fingerprint([root.traceId, data.step, message?.callId]).slice(0, 16),
+                ...base, spanId: this.fingerprint([root.traceId, data.step, callId]).slice(0, 16),
                 parentSpanId: root.spanId, kind: 'tool', phase: 'end',
-                status: message?.isError ? 'error' : 'ok', step: data.step,
+                callId, status: data.error || (result?.isError ?? message?.isError) ? 'error' : 'ok', step: data.step,
             });
         }
     }

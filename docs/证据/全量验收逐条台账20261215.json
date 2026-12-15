@@ -3,8 +3,8 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 40,
-    "uncovered": 72,
+    "passed": 41,
+    "uncovered": 71,
     "partial": 103,
     "failed": 4,
     "skipped": 1
@@ -229,12 +229,13 @@
       "section": "B. Kernel 基础设施",
       "subsection": "",
       "item": "Core `ObservationRecorder` 从旧路径兼容导入，轮次/模型/工具/用量/首 token 调用树完整。",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
         "Core远程观测轮次与工具跨度实测20261215.json",
-        "Core真实会话回复与同轮模型追踪实测20261215.json"
+        "Core真实会话回复与同轮模型追踪实测20261215.json",
+        "Core真实工具调用与跨度配对实测20261215.json"
       ],
-      "note": "运行旧路径兼容导入，实测仅配置远程 Facts 时轮次、模型和工具跨度的完整关联，读回 token 和首 token 延迟。输入为受控事件，真实 Harness 会话的联合追踪待验。 真实 Harness 文本会话已验证轮次与模型跨度，真实工具调用仍待联验。"
+      "note": "旧路径兼容导入与远程 Facts 关联通过。真实 Gemma 文本轮次记录用量与首 token 延迟。另以可控模型回执驱动实际记事簿工具，修复并复核起止跨度配对和同轮关联。"
     },
     {
       "id": "B-08",
@@ -309,9 +310,11 @@
       "section": "C. Core 服务",
       "subsection": "",
       "item": "Core 只经 HTTP/MCP 访问 Plugins、Facts、Models、Terminal、Channels。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Core真实工具调用与跨度配对实测20261215.json"
+      ],
+      "note": "真实 Core 轮次中 notebook_query 通过 Plugins MCP 读回随机种子。其他服务的 Core 入口尚待逐项联验。"
     },
     {
       "id": "C-06",
