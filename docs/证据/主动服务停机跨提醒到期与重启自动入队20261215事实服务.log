@@ -1,0 +1,57 @@
+2026-12-15 08:45:37 INFO  [facts] [trace=- span=- task=-] synlove:18 服务启动 runFactsService.py
+facts service on 127.0.0.1:2725
+2026-12-15 08:45:37 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:45:38 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /health -> 200
+2026-12-15 08:45:40 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 08:45:40 WARNING [facts] [trace=- span=- task=-] synlove.facts:124 终端状态查询失败：TimeoutError
+2026-12-15 08:45:40 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 503
+2026-12-15 08:45:41 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:31 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:45:36 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:45:39 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:39 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:39 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 08:45:39 WARNING [facts] [trace=- span=- task=-] synlove.facts:124 终端状态查询失败：TimeoutError
+2026-12-15 08:45:39 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 503
+2026-12-15 08:45:40 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:41 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:45:41 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:42 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:43 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:44 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:45 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:46 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:45:46 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:47 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:48 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:49 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:50 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:51 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:45:51 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 08:45:51 WARNING [facts] [trace=- span=- task=-] synlove.facts:124 终端状态查询失败：TimeoutError
+2026-12-15 08:45:51 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:51 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 503
+2026-12-15 08:45:52 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:53 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:54 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:55 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:56 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:45:56 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:57 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:58 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:45:59 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:46:00 INFO  [facts] [trace=- span=- task=-] synlove.watchdog:222 离线 console 127.0.0.1:3082/health：URLError
+2026-12-15 08:46:00 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:46:01 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:46:01 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:46:02 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:46:03 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/listening -> 200
+2026-12-15 08:46:03 WARNING [facts] [trace=- span=- task=-] synlove.facts:124 终端状态查询失败：TimeoutError
+2026-12-15 08:46:03 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/devices -> 503
+2026-12-15 08:46:03 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:46:04 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 POST /v1/facts/notifications -> 200
+2026-12-15 08:46:04 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:46:06 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError
+2026-12-15 08:46:06 INFO  [facts] [trace=- span=- task=-] synlove.watchdog:222 拉起 console 状态=ready
+2026-12-15 08:46:10 INFO  [facts] [trace=- span=- task=-] synlove.facts:63 GET /v1/facts/notifications -> 200
+2026-12-15 08:46:11 WARNING [facts] [trace=- span=- task=-] synlove:103 终端事实刷新失败：RuntimeError

@@ -1,0 +1,38 @@
+{
+  "revision": "709f79c",
+  "command": "D:/py39/python.exe -X utf8 runtime/ReminderRestartAcceptance.py <隔离源码根>",
+  "exitCode": 0,
+  "target": "隔离 Plugins、Proactive、Channels、Facts 实际进程",
+  "input": "MCP 新建 9 秒后到期的一次性提醒，在到期前停止 Proactive，跨过到期时点后启动新实例。",
+  "result": "停机期间原提醒仍可查询，Facts 通知队列为空。新 Proactive 定时触发，Channels 与 Facts 分别返回 HTTP 200。随后提醒退出待触发列表，原通知 ID 保持唯一。",
+  "scope": "已验证服务重启和隔离持久队列。真实平台签收、Core 自然语言发起及技能沉淀仍待验。",
+  "resourceScope": "每次 MCP 和事实查询记录对应服务进程的 CPU、RSS 和请求耗时。",
+  "receipt": {
+    "passed": true,
+    "reminderId": 1,
+    "priorPid": 22564,
+    "newPid": 43312,
+    "elapsedMs": 41828,
+    "receipt": [
+      {
+        "id": "366e45f5901a3452f06410fa16507ed09b58c8545336bd4398c331d5cdceab4b",
+        "text": "restart-reminder-acceptance",
+        "created": 1797295564.8609135
+      }
+    ]
+  },
+  "logs": [
+    {
+      "path": "主动服务停机跨提醒到期与重启自动入队20261215请求回执.log",
+      "sha256": "a2c01782b577cd726fa6e58da89abeb097ae3db9bc01fde59a442d640c7882a4"
+    },
+    {
+      "path": "主动服务停机跨提醒到期与重启自动入队20261215通道服务.log",
+      "sha256": "6dcaa984352d1a94d289675e83a8a43ae200842ae934044fa4124296706bbcdf"
+    },
+    {
+      "path": "主动服务停机跨提醒到期与重启自动入队20261215事实服务.log",
+      "sha256": "88d4c82c4a11a3955555decb6a700fe8b5e7ae89b8075a590df4144a61605427"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+2026-12-15 08:45:38 INFO  [message] [trace=- span=- task=-] synlove:17 服务启动 runGatewayService.py
+message gateway on 127.0.0.1:2726
+2026-12-15 08:45:39 INFO  [message] [trace=- span=- task=-] synlove.message:98 GET /health -> 200
+2026-12-15 08:46:04 INFO  [message] [trace=- span=- task=-] synlove.message:98 POST /v1/notifications -> 200

@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 43,
-    "uncovered": 60,
-    "partial": 111,
+    "uncovered": 58,
+    "partial": 113,
     "failed": 5,
     "skipped": 1
   },
@@ -2308,9 +2308,11 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "“提醒我明早签到”：Core→reminders→Facts 状态→到期 Channels；不执行真实签到",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动服务停机跨提醒到期与重启自动入队20261215.json"
+      ],
+      "note": "真实提醒 MCP 创建一次性提醒，跨主动服务停机到期后自动入队，Channels 和 Facts 返回 200。Core 话轮触发与外部投递回执待验。"
     },
     {
       "id": "P-05",
@@ -2636,9 +2638,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q4 Facts 与 Proactive",
       "item": "创建定时任务、到期触发、任务恢复、主动通知和技能沉淀真实验证。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动服务停机跨提醒到期与重启自动入队20261215.json"
+      ],
+      "note": "已取得定时器自然触发、提醒跨停机到期与恢复入队实测。外部通知签收和技能沉淀待验。"
     },
     {
       "id": "Q4-06",
@@ -2784,9 +2788,10 @@
         "QQ进程重启后续发实测20261215.json",
         "主动服务动作与任务回执重启恢复实测20261215.json",
         "记忆插件重启持久化实测20261215.json",
-        "模型服务与控制台优雅停机重启实测20261215.json"
+        "模型服务与控制台优雅停机重启实测20261215.json",
+        "主动服务停机跨提醒到期与重启自动入队20261215.json"
       ],
-      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。"
+      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。"
     },
     {
       "id": "Q6-04",
