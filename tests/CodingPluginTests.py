@@ -158,8 +158,8 @@ class CodingPluginTests(unittest.TestCase):
         value = self.executor.execute("codex", {"action": "resume", "workspace": "test",
                                                 "sessionId": "last", "prompt": "继续"})
         self.assertEqual(self.manager.run.call_args.args[0],
-                         ["codex.exe", "exec", "resume", "--last", "--skip-git-repo-check",
-                          "--json", "-s", "workspace-write", "继续"])
+                         ["codex.exe", "exec", "--skip-git-repo-check", "--json",
+                          "-s", "workspace-write", "resume", "--last", "继续"])
         self.assertEqual(value["structuredContent"], {"ok": True, "text": "done"})
         error = subprocess.TimeoutExpired(["fake"], 1)
         with patch.object(CodexExecutor, "execute", side_effect=error):

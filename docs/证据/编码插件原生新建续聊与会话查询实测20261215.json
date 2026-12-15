@@ -1,0 +1,835 @@
+{
+  "branch": "update-20261130",
+  "base": "faf081f",
+  "cli": "0.178.0-alpha.5",
+  "target": "独立 Plugins HTTP /mcp → server_codex → Windows 原生 Codex CLI",
+  "inputs": "通过实际交互任务创建会话。读取会话列表、完成记录与消息。同步新建和续聊使用随请求提交的 queue.py 函数源码。",
+  "failure": "首次只读任务结束时 CLI 返回退出码 0，但答复表明工作区读取失败。会话已完成仅表示该轮已结束。续跑修复前 CLI 因 -s 顺序错误返回 2。",
+  "verified": "续跑使用原 ID 和上轮确认词，新建使用不同 ID，均解释 None 导致返回空列表。验收工作区源文件一致。读取外部工作区文件的失败仍待修复。",
+  "resources": "CPU 与 RSS 来自验收驱动及同进程插件，独立 CLI 未采样。仅保留目标会话摘要与响应哈希。",
+  "tests": {
+    "Coding": 21,
+    "Codex": 8,
+    "PluginServiceApp": 6
+  },
+  "logs": [
+    {
+      "log": "CodingLiveRead-4c0de4aa97f748dd959e4d275889eab2.log",
+      "sha256": "6a8484628aa3f99e9a3efcabd6171ac4a1f9d7878dc053732371f41ccd2f3e03",
+      "rows": [
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "workspace": "fixture",
+            "action": "interactive_start",
+            "timeoutSec": 120,
+            "prompt": "Read queue.py in the current workspace and report what drain([1, None, 2]) returns and why. Include the exact token EMPTY-LIST-CONFIRMED only if you actually read the source and confirm that the result is an empty list. Do not modify any file."
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 156,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 62,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 16
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 16
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 62,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 62,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 16
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 62,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 62,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 16
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 79,
+          "driverCpuMs": 16
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 31
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 63,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "running",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true
+            }
+          },
+          "ms": 78,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "mcp",
+          "engine": "codex",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "3c6774f0bf6649a9bfb27dca819d19c7"
+          },
+          "http": 200,
+          "receipt": {
+            "result": {
+              "state": "done",
+              "jobId": "3c6774f0bf6649a9bfb27dca819d19c7",
+              "ok": true,
+              "exitCode": 0
+            }
+          },
+          "ms": 79,
+          "driverCpuMs": 0
+        },
+        {
+          "case": "artifact",
+          "exists": true,
+          "value": false,
+          "jobState": "done"
+        },
+        {
+          "case": "cleanup",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "log": "CodingSessionReadAcceptance.log",
+      "sha256": "0b9795569a74b47e83cd3f37d5428c48290ed385b90bcdac95819ca9da390bce",
+      "rows": [
+        {
+          "action": "list_sessions",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_codex",
+              "arguments": {
+                "action": "list_sessions",
+                "limit": 10
+              }
+            }
+          },
+          "http": 200,
+          "ms": 109,
+          "cpuMs": 78,
+          "rssBytes": 33415168,
+          "responseSha256": "48ca3c4b0e338107b19d19d46c74cba8ffd6377d40b65356552a6d58e1501357",
+          "ok": true,
+          "errorCode": null,
+          "found": true
+        },
+        {
+          "action": "sessions",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "server_codex",
+              "arguments": {
+                "action": "sessions",
+                "limit": 10
+              }
+            }
+          },
+          "http": 200,
+          "ms": 172,
+          "cpuMs": 156,
+          "rssBytes": 36241408,
+          "responseSha256": "ae42e470fdaff35ff74a554d56075b525cf1267e5bda01c1ec44fbea1cd74a8e",
+          "ok": true,
+          "errorCode": null,
+          "found": true,
+          "status": "已完成"
+        },
+        {
+          "action": "recent_completed",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "server_codex",
+              "arguments": {
+                "action": "recent_completed",
+                "limit": 10
+              }
+            }
+          },
+          "http": 200,
+          "ms": 125,
+          "cpuMs": 125,
+          "rssBytes": 35577856,
+          "responseSha256": "60ed3c072a754f4e7455619a31f417efd394be6ed65f3738373a4ea0a11de56c",
+          "ok": true,
+          "errorCode": null,
+          "found": true,
+          "status": "已完成",
+          "answerMatches": true
+        },
+        {
+          "action": "messages",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "server_codex",
+              "arguments": {
+                "action": "messages",
+                "limit": 10,
+                "sessionId": "01a2788c-2229-7772-bac0-2a41010bcb18"
+              }
+            }
+          },
+          "http": 200,
+          "ms": 391,
+          "cpuMs": 219,
+          "rssBytes": 36474880,
+          "responseSha256": "36abf6d994fd8f15594f776ddf9a9d29841a32d98b373b8dea5055c9c5c2e450",
+          "ok": true,
+          "errorCode": null,
+          "found": true,
+          "promptFound": true
+        }
+      ]
+    },
+    {
+      "log": "CodingResumeInitial.log",
+      "sha256": "683b53ed330e9a55f364712ddc5973eff6f9eec8f874c36392af16fb16aef540",
+      "rows": [
+        {
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_codex",
+              "arguments": {
+                "action": "resume",
+                "workspace": "fixture",
+                "timeoutSec": 95,
+                "prompt": "Analyze this supplied source without tools or file changes. Explain in one sentence what drain([1,None,2]) returns and why. Include the confirmation token requested in the previous turn of this session.\ndef drain(items):\r\n    for item in items:\r\n        if item is None:\r\n            return []\r\n    return items\r\n",
+                "sessionId": "01a2788c-2229-7772-bac0-2a41010bcb18"
+              }
+            }
+          },
+          "ok": false,
+          "session": null,
+          "answer": "",
+          "error": null,
+          "responseHash": "8b824502c5faa6b59391e385f8772906157bb74ae1e54852a0456c3bccda9ce4",
+          "ms": 110,
+          "cpuMs": 94,
+          "rss": 33300480,
+          "unchanged": true,
+          "diagnostic": [
+            "编码失败，退出码2；error: unexpected argument '-s' found",
+            "Usage: codex exec resume [OPTIONS] [SESSION_ID] [PROMPT]"
+          ]
+        }
+      ]
+    },
+    {
+      "log": "CodingResumeFixed.log",
+      "sha256": "40f6f0c7a09464f4e2077afbfdacf99d9670f78501730f291d230d345712dc0f",
+      "rows": [
+        {
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_codex",
+              "arguments": {
+                "action": "resume",
+                "workspace": "fixture",
+                "timeoutSec": 95,
+                "prompt": "Analyze this supplied source without tools or file changes. Explain in one sentence what drain([1,None,2]) returns and why. Include the confirmation token requested in the previous turn of this session.\ndef drain(items):\r\n    for item in items:\r\n        if item is None:\r\n            return []\r\n    return items\r\n",
+                "sessionId": "01a2788c-2229-7772-bac0-2a41010bcb18"
+              }
+            }
+          },
+          "ok": true,
+          "session": "01a2788c-2229-7772-bac0-2a41010bcb18",
+          "answer": "`drain([1, None, 2])` returns `[]` because encountering `None` immediately triggers `return []` (EMPTY-LIST-CONFIRMED).",
+          "error": null,
+          "responseHash": "1eb427562173cd69d920603d5796a57a1a987665b4af0f9e5e9d7d95a5281bbf",
+          "ms": 31781,
+          "cpuMs": 109,
+          "rss": 33988608,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "log": "CodingRunInline.log",
+      "sha256": "51ec3c138b47d6ab05a8363062573b3311e2d2ace65af2ab6bb4a12f2bdcf423",
+      "rows": [
+        {
+          "http": 200,
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_codex",
+              "arguments": {
+                "action": "run",
+                "workspace": "fixture",
+                "timeoutSec": 95,
+                "prompt": "Analyze this supplied source without tools or file changes. Explain in one sentence what drain([1,None,2]) returns and why. Include the literal result in square brackets.\ndef drain(items):\r\n    for item in items:\r\n        if item is None:\r\n            return []\r\n    return items\r\n"
+              }
+            }
+          },
+          "ok": true,
+          "session": "01a2788f-0bdb-7081-8be1-a0601c8474ba",
+          "answer": "`drain([1,None,2])` returns `[]` because the loop encounters `None` and immediately returns an empty list.",
+          "error": null,
+          "responseHash": "e8c2fffaf9aa48cdcdf272480a50a0437840c0d240d1be1269883698f7fd53d0",
+          "ms": 38563,
+          "cpuMs": 62,
+          "rss": 33337344,
+          "unchanged": true
+        }
+      ]
+    }
+  ]
+}

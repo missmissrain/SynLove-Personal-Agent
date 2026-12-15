@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 47,
-    "uncovered": 50,
-    "partial": 119,
+    "passed": 53,
+    "uncovered": 45,
+    "partial": 118,
     "skipped": 1,
     "failed": 3
   },
@@ -410,9 +410,10 @@
       "evidence": [
         "编码插件原生版本与工作区边界实测20261215.json",
         "Codex插件真实回合取消与产物失败实测20261215.json",
-        "Codex零退出码失败回执复测20261215.json"
+        "Codex零退出码失败回执复测20261215.json",
+        "编码插件原生新建续聊与会话查询实测20261215.json"
       ],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 Codex 真实文本回合、取消及状态回读成功。写入任务因本机运行时和沙箱问题未生成产物，CLI 仍退出 0。 原始 CLI 事件经真实子进程回放，文件写入失败记录返回 failed 并保留退出码 0，文本成功记录仍返回 done。"
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 Codex 真实文本回合、取消及状态回读成功。写入任务因本机运行时和沙箱问题未生成产物，CLI 仍退出 0。 原始 CLI 事件经真实子进程回放，文件写入失败记录返回 failed 并保留退出码 0，文本成功记录仍返回 done。 实测 Codex 新建、续跑、会话目录、完成摘要、列表及消息。"
     },
     {
       "id": "D-07",
@@ -1139,11 +1140,12 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(run)`",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
-        "编码插件原生版本与工作区边界实测20261215.json"
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "编码插件原生新建续聊与会话查询实测20261215.json"
       ],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。"
+      "note": "原生 CLI 新建会话分析请求内的真实函数，输出空列表及原因，源文件一致。"
     },
     {
       "id": "N1-02",
@@ -1151,9 +1153,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(resume)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "note": "修复 exec 沙箱参数顺序后，以原会话 ID 续跑，准确返回上一轮指定的确认词和源码分析结果。"
     },
     {
       "id": "N1-03",
@@ -1193,9 +1197,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(list_sessions)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "note": "真实会话目录包含本轮 CLI 会话 ID。"
     },
     {
       "id": "N1-07",
@@ -1203,9 +1209,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(recent_completed)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "note": "完成记录摘要逐字匹配本轮 CLI 最终答复。"
     },
     {
       "id": "N1-08",
@@ -1213,9 +1221,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(sessions)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "note": "按会话 ID 在结构化列表找到目标记录，状态为已完成。"
     },
     {
       "id": "N1-09",
@@ -1223,9 +1233,11 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N1. coding",
       "item": "`server_codex.codex(messages)`",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "note": "读取本轮会话的用户原始请求和助手最终答复并与 CLI 日志核对。"
     },
     {
       "id": "N1-10",
@@ -2487,9 +2499,10 @@
       "status": "failed",
       "evidence": [
         "Codex只读源码任务失败复现20261215.json",
-        "Codex同步MCP错误回执修复复测20261215.json"
+        "Codex同步MCP错误回执修复复测20261215.json",
+        "编码插件原生新建续聊与会话查询实测20261215.json"
       ],
-      "note": "真实 MCP 已接单。Windows 应用运行时供应服务不可用，原生 CLI 无法读取隔离源码。插件透传失败，未取得报告。 桌面版 CLI 0.177.4 复现同一运行时问题。同步 MCP 原先误报成功，修复后同一任务返回业务失败。"
+      "note": "真实 MCP 已接单。Windows 应用运行时供应服务不可用，原生 CLI 无法读取隔离源码。插件透传失败，未取得报告。 桌面版 CLI 0.177.4 复现同一运行时问题。同步 MCP 原先误报成功，修复后同一任务返回业务失败。 0.178.0-alpha.5 交互任务退出 0 但未能读取 queue.py。提供函数文本可正确分析，独立文件读取仍失败。"
     },
     {
       "id": "Q2-05",

@@ -139,8 +139,9 @@ class CodexExecutor:
                 raise ValueError("新任务不接受会话ID，请使用 resume")
             target = (["resume", "--last" if session == "last" else str(session)]
                       if action == "resume" else [])
-            return ([binary, "exec", *target, "--skip-git-repo-check", "--json",
-                     "-s", "workspace-write", prompt.strip()], cwd)
+            # 沙箱参数由 exec 解析，放在 resume 子命令后会被原生 CLI 拒绝。
+            return ([binary, "exec", "--skip-git-repo-check", "--json",
+                     "-s", "workspace-write", *target, prompt.strip()], cwd)
         if engine != "opencode":
             raise ValueError("未知编码引擎")
         if action == "resume" and not session:
