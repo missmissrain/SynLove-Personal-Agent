@@ -1,0 +1,534 @@
+{
+  "branch": "update-20261130",
+  "source": "c2366fa",
+  "target": "独立 Plugins HTTP MCP → windows-mcp 0.8.5 → 本机交互桌面测试窗口",
+  "notes": [
+    "首次缺少输入定位参数。第二次工具声称已输入但未读回，保留失败。",
+    "最终轮次使用感知 DPI 的测试窗口、全窗口输入框、数字输入和控件轮询，核验输入点归属及 Win32 前台窗口。",
+    "原始桌面截图与窗口清单仅在本地保留，入仓记录其摘要。资源采样针对 MCP 启动进程。"
+  ],
+  "verifiedInput": "7093",
+  "runs": [
+    {
+      "log": "runtime/WindowsInteractive-e02d76db060b411eb4bda06c0f7edf4d.log",
+      "sha256": "961ddce6392c403e1bdef43767d955dac00b037411c849a46ca5c08c1c988891",
+      "rows": [
+        {
+          "operation": "anonymous ping",
+          "target": "real Windows MCP",
+          "http": 401
+        },
+        {
+          "target": "isolated plugin and real Windows MCP",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "pid": 10544,
+          "ms": 172,
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4616192,
+          "cpuMs": 62,
+          "toolsFound": 20
+        },
+        {
+          "operation": "Snapshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Snapshot",
+                "arguments": {
+                  "use_vision": false,
+                  "use_ui_tree": false
+                }
+              }
+            }
+          },
+          "passed": false,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-e02d76db060b411eb4bda06c0f7edf4d\\Snapshot.json",
+          "rawSha256": "b71131f6d50ed17fa9bed47c5c1fb05faf41d4029f6efab510625be0e1700d07",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4616192,
+          "ms": 172
+        },
+        {
+          "operation": "App",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "App",
+                "arguments": {
+                  "mode": "switch",
+                  "name": "SynLove Acceptance e6e1d5fa"
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-e02d76db060b411eb4bda06c0f7edf4d\\App.json",
+          "rawSha256": "484833ea8313b41d2f60626943e26624dcd19f016e5d84ff265adb94e435f00b",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4616192,
+          "ms": 547,
+          "reply": "Switched to Synlove Acceptance E6E1D5Fa window."
+        },
+        {
+          "operation": "Screenshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Screenshot",
+                "arguments": {
+                  "use_annotation": false
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text",
+            "image"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 443761,
+          "rawLog": "runtime\\WindowsInteractive-e02d76db060b411eb4bda06c0f7edf4d\\Screenshot.json",
+          "rawSha256": "a4b28e94020a2ae4cc2537fd0fb13f1cb99ac4613bee667d443e19523d1cd4d3",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4616192,
+          "ms": 328,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "operation": "Type",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Type",
+                "arguments": {
+                  "text": "SynLoveAcceptance70",
+                  "press_enter": false
+                }
+              }
+            }
+          },
+          "passed": false,
+          "jsonrpcError": null,
+          "mcpError": true,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-e02d76db060b411eb4bda06c0f7edf4d\\Type.json",
+          "rawSha256": "3367e900e4908be0175ddb705da5a2ed68fe5531fe4e166ed13550e076a065b0",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4616192,
+          "ms": 4390,
+          "reply": "Error calling tool 'Type': Either loc or label must be provided."
+        }
+      ]
+    },
+    {
+      "log": "runtime/WindowsInteractive-0ead1df0087b4985b5fd0b20757c3f61.log",
+      "sha256": "cf82ab63a7847fc4cc698ce78e229b7595d447be296be34bb264094e82d81420",
+      "rows": [
+        {
+          "operation": "anonymous ping",
+          "target": "real Windows MCP",
+          "http": 401
+        },
+        {
+          "target": "isolated plugin and real Windows MCP",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "pid": 32116,
+          "ms": 188,
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "cpuMs": 62,
+          "toolsFound": 20
+        },
+        {
+          "operation": "Snapshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Snapshot",
+                "arguments": {
+                  "use_vision": false,
+                  "use_ui_tree": true
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": true,
+          "fixtureForeground": false,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-0ead1df0087b4985b5fd0b20757c3f61\\Snapshot.json",
+          "rawSha256": "4c82ea783dd8190b68b673c3af99d325859acfd9b533207f3e470be5618ec4ce",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 469
+        },
+        {
+          "operation": "App",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "App",
+                "arguments": {
+                  "mode": "switch",
+                  "name": "SynLove Acceptance 88d915be"
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": true,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-0ead1df0087b4985b5fd0b20757c3f61\\App.json",
+          "rawSha256": "168559e6d637f0f309fe45808731921da026f68e2a9d457ed304846baf547c74",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 78,
+          "reply": "Switched to Synlove Acceptance 88D915Be window."
+        },
+        {
+          "operation": "Screenshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Screenshot",
+                "arguments": {
+                  "use_annotation": false
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text",
+            "image"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 426690,
+          "rawLog": "runtime\\WindowsInteractive-0ead1df0087b4985b5fd0b20757c3f61\\Screenshot.json",
+          "rawSha256": "72dad28d18cac141b505c7595e695dbfef768196d05ce31e0e1e21d1b07947b2",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 313,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "operation": "Type",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Type",
+                "arguments": {
+                  "loc": [
+                    358,
+                    206
+                  ],
+                  "text": "SynLoveAcceptance70",
+                  "press_enter": false
+                }
+              }
+            }
+          },
+          "passed": false,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": false,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-0ead1df0087b4985b5fd0b20757c3f61\\Type.json",
+          "rawSha256": "ae57b64937733a52ca9a600342ae691871677ddd719a451427018eae1ca7b9a6",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 2844,
+          "reply": "Typed SynLoveAcceptance70 at (358,206)."
+        }
+      ]
+    },
+    {
+      "log": "runtime/WindowsInteractive-20011fb7e6c04aacbb41fae1aff8d046.log",
+      "sha256": "406f2c3a160b470bbdbbf9ac0eec68fb93d244cb93e0d7ce32252d979094da4e",
+      "rows": [
+        {
+          "operation": "anonymous ping",
+          "target": "real Windows MCP",
+          "http": 401
+        },
+        {
+          "target": "isolated plugin and real Windows MCP",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_tools",
+              "arguments": {}
+            }
+          },
+          "pid": 12892,
+          "ms": 156,
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "cpuMs": 78,
+          "toolsFound": 20
+        },
+        {
+          "operation": "Snapshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Snapshot",
+                "arguments": {
+                  "use_vision": false,
+                  "use_ui_tree": true
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": true,
+          "fixtureForeground": false,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-20011fb7e6c04aacbb41fae1aff8d046\\Snapshot.json",
+          "rawSha256": "698ebce71424abd408da8794f8cc058b407532ea0feec859c31714b5c0f35338",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 406
+        },
+        {
+          "operation": "App",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "App",
+                "arguments": {
+                  "mode": "switch",
+                  "name": "SynLove Acceptance 6cdcae36"
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": true,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-20011fb7e6c04aacbb41fae1aff8d046\\App.json",
+          "rawSha256": "93a1a598cf8f355d7090b6e06b73ade3034049dea1dcf496918c8781f81cf337",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 94,
+          "reply": "Switched to Synlove Acceptance 6Cdcae36 window."
+        },
+        {
+          "operation": "Screenshot",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Screenshot",
+                "arguments": {
+                  "use_annotation": false
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text",
+            "image"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": true,
+          "inputVerified": false,
+          "imageBytes": 290424,
+          "rawLog": "runtime\\WindowsInteractive-20011fb7e6c04aacbb41fae1aff8d046\\Screenshot.json",
+          "rawSha256": "87d5d0f60df2fbe7c4fed093b37d90d8dd29bc9ebdecb5edbeef4aeb1e863a85",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 281,
+          "size": [
+            1920,
+            1080
+          ]
+        },
+        {
+          "operation": "Type",
+          "target": "Windows desktop test window",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {
+              "name": "windows_call",
+              "arguments": {
+                "tool": "Type",
+                "arguments": {
+                  "loc": [
+                    361,
+                    265
+                  ],
+                  "text": "7093",
+                  "press_enter": false
+                }
+              }
+            }
+          },
+          "passed": true,
+          "jsonrpcError": null,
+          "mcpError": false,
+          "contentTypes": [
+            "text"
+          ],
+          "fixtureVisibleInReply": false,
+          "fixtureForeground": true,
+          "inputVerified": true,
+          "imageBytes": 0,
+          "rawLog": "runtime\\WindowsInteractive-20011fb7e6c04aacbb41fae1aff8d046\\Type.json",
+          "rawSha256": "fa80bde809c3880f6ffd909048b18d8564de2e187ce335ba09775327b47f7698",
+          "endpointCpuMs": 0,
+          "endpointRssBytes": 4468736,
+          "ms": 1219,
+          "reply": "Typed 7093 at (361,265)."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "branch": "update-20261130",
+  "terminalPcRevision": "882dc23",
+  "windows": {
+    "target": "实际 Windows Task Scheduler 与 PC 终端入口；独立任务、配置、端口及签名中继夹具",
+    "before": [
+      {
+        "file": "PcScheduledRecovery.log",
+        "sha256": "b8bc4b96c02f9b3a794cf88e6a0945a57315fe6d3fe9fcc731c3ffb269a30040",
+        "rawLog": "<验收目录>\n{\"phase\":\"registered\",\"task\":\"SynLoveTerminalAcceptance-3abd0bc134aa\",\"trigger\":\"MSFT_TaskLogonTrigger\",\"restartCount\":3,\"restartInterval\":\"PT1M\",\"logonType\":\"Interactive\"}\n{\"phase\":\"initial\",\"pid\":17112,\"connected\":true,\"ms\":2835,\"cpuSeconds\":0.578125,\"rssBytes\":41201664,\"state\":\"Running\"}\n{\"phase\":\"cleanup\",\"taskRemoved\":true}\n未收到新终端进程的签名在线状态，任务状态 Ready，退出码 4294967295\n所在位置 <验收工作区>\\runtime\\PcScheduledRecovery.ps1:30 字符: 5\n+     throw ('未收到新终端进程的签名在线状态，任务状态 '+(Get-ScheduledTask -TaskName $name ...\n+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : OperationStopped: (未收到新终端进程的签名在线状态...，退出码 4294967295:String) [], RuntimeException\n    + FullyQualifiedErrorId : 未收到新终端进程的签名在线状态，任务状态 Ready，退出码 4294967295\n \n\n{\"exitCode\": 1, \"signedHeartbeats\": 6, \"resultReceipts\": 1, \"errors\": [], \"elapsedMs\": 103187}",
+        "rows": [
+          {
+            "phase": "registered",
+            "task": "SynLoveTerminalAcceptance-3abd0bc134aa",
+            "trigger": "MSFT_TaskLogonTrigger",
+            "restartCount": 3,
+            "restartInterval": "PT1M",
+            "logonType": "Interactive"
+          },
+          {
+            "phase": "initial",
+            "pid": 17112,
+            "connected": true,
+            "ms": 2835,
+            "cpuSeconds": 0.578125,
+            "rssBytes": 41201664,
+            "state": "Running"
+          },
+          {
+            "phase": "cleanup",
+            "taskRemoved": true
+          },
+          {
+            "exitCode": 1,
+            "signedHeartbeats": 6,
+            "resultReceipts": 1,
+            "errors": [],
+            "elapsedMs": 103187
+          }
+        ]
+      },
+      {
+        "file": "PcScheduledRecoveryNonzero.log",
+        "sha256": "da0252f6ab7642aad467eb87d06b5189a6b1870f08288c5d9b751b1fc4b49764",
+        "rawLog": "<验收目录>\n{\"phase\":\"registered\",\"task\":\"SynLoveTerminalAcceptance-f0725c1c3a98\",\"trigger\":\"MSFT_TaskLogonTrigger\",\"restartCount\":3,\"restartInterval\":\"PT1M\",\"logonType\":\"Interactive\"}\n{\"phase\":\"initial\",\"pid\":23108,\"connected\":true,\"ms\":1276,\"cpuSeconds\":0.625,\"rssBytes\":41246720,\"state\":\"Running\"}\n{\"phase\":\"failure\",\"exitCode\":1}\n{\"phase\":\"cleanup\",\"taskRemoved\":true}\n未收到新终端进程的签名在线状态，任务状态 Ready，退出码 1\n所在位置 <验收工作区>\\runtime\\PcScheduledRecovery.ps1:30 字符: 5\n+     throw ('未收到新终端进程的签名在线状态，任务状态 '+(Get-ScheduledTask -TaskName $name ...\n+     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : OperationStopped: (未收到新终端进程的签名在线状态，任务状态 Ready，退出码 1:String) [], RuntimeException\n    + FullyQualifiedErrorId : 未收到新终端进程的签名在线状态，任务状态 Ready，退出码 1\n \n\n{\"exitCode\": 1, \"signedHeartbeats\": 7, \"resultReceipts\": 1, \"errors\": [], \"elapsedMs\": 99469}",
+        "rows": [
+          {
+            "phase": "registered",
+            "task": "SynLoveTerminalAcceptance-f0725c1c3a98",
+            "trigger": "MSFT_TaskLogonTrigger",
+            "restartCount": 3,
+            "restartInterval": "PT1M",
+            "logonType": "Interactive"
+          },
+          {
+            "phase": "initial",
+            "pid": 23108,
+            "connected": true,
+            "ms": 1276,
+            "cpuSeconds": 0.625,
+            "rssBytes": 41246720,
+            "state": "Running"
+          },
+          {
+            "phase": "failure",
+            "exitCode": 1
+          },
+          {
+            "phase": "cleanup",
+            "taskRemoved": true
+          },
+          {
+            "exitCode": 1,
+            "signedHeartbeats": 7,
+            "resultReceipts": 1,
+            "errors": [],
+            "elapsedMs": 99469
+          }
+        ]
+      }
+    ],
+    "after": {
+      "file": "PcPeriodicGuardAcceptance.log",
+      "sha256": "9f2a35bdab43bc80590be6510461d1e1bae82ca4f0cca5741b4dee71535ad423",
+      "rawLog": "<验收目录>\n{\"phase\":\"registered\",\"task\":\"SynLoveTerminalAcceptance-4032e9aa247d\",\"trigger\":\"MSFT_TaskLogonTrigger\",\"restartCount\":3,\"restartInterval\":\"PT1M\",\"recoveryInterval\":\"PT1M\",\"recoveryDuration\":null,\"logonType\":\"Interactive\"}\n{\"phase\":\"initial\",\"pid\":23816,\"connected\":true,\"ms\":1279,\"cpuSeconds\":0.65625,\"rssBytes\":41410560,\"state\":\"Running\"}\n{\"phase\":\"restart\",\"pid\":26696,\"connected\":true,\"ms\":57426,\"cpuSeconds\":0.609375,\"rssBytes\":40611840,\"state\":\"Running\"}\n{\"phase\":\"disabled\",\"ms\":72440,\"state\":\"Disabled\",\"portReleased\":true,\"newPid\":false,\"lastTaskResult\":4294967295}\n{\"phase\":\"cleanup\",\"taskRemoved\":true}\n\n{\"exitCode\": 0, \"signedHeartbeats\": 11, \"resultReceipts\": 1, \"errors\": [], \"elapsedMs\": 139266}",
+      "rows": [
+        {
+          "phase": "registered",
+          "task": "SynLoveTerminalAcceptance-4032e9aa247d",
+          "trigger": "MSFT_TaskLogonTrigger",
+          "restartCount": 3,
+          "restartInterval": "PT1M",
+          "recoveryInterval": "PT1M",
+          "recoveryDuration": null,
+          "logonType": "Interactive"
+        },
+        {
+          "phase": "initial",
+          "pid": 23816,
+          "connected": true,
+          "ms": 1279,
+          "cpuSeconds": 0.65625,
+          "rssBytes": 41410560,
+          "state": "Running"
+        },
+        {
+          "phase": "restart",
+          "pid": 26696,
+          "connected": true,
+          "ms": 57426,
+          "cpuSeconds": 0.609375,
+          "rssBytes": 40611840,
+          "state": "Running"
+        },
+        {
+          "phase": "disabled",
+          "ms": 72440,
+          "state": "Disabled",
+          "portReleased": true,
+          "newPid": false,
+          "lastTaskResult": 4294967295
+        },
+        {
+          "phase": "cleanup",
+          "taskRemoved": true
+        },
+        {
+          "exitCode": 0,
+          "signedHeartbeats": 11,
+          "resultReceipts": 1,
+          "errors": [],
+          "elapsedMs": 139266
+        }
+      ]
+    },
+    "result": "安装策略新增同一任务的一分钟重复触发器。旧策略在两种退出码下均未恢复。改后杀掉验收进程可自动启动不同 PID 并再次完成签名心跳；停用后跨一个触发周期仍无新 PID，端口释放。"
+  },
+  "android": {
+    "target": "sonyXperia5III v72，经 VPS 查询应用状态和系统诊断",
+    "runs": [
+      {
+        "file": "PhoneWatchdogObservation.log",
+        "sha256": "e7e1ade9913829e675c04dad58c51ff85d4e8869cc49f7273131c306cb34a3dc",
+        "rawLog": "{\"label\": \"foreground\", \"target\": \"sonyXperia5III\", \"id\": \"78129a7670b545fea50334f110602a99\", \"input\": {\"command\": \"dumpsys activity services com.synlove.androidterminal | grep -E 'TerminalService|isForeground=|startRequested=' | head -n 16\", \"root\": false, \"timeoutMs\": 10000}, \"receipt\": {\"error\": \"\\u547d\\u4ee4\\u4e3a\\u7a7a\", \"ok\": false}, \"ms\": 2938, \"clientCpuMs\": 234}\n{\"label\": \"watchdog\", \"target\": \"sonyXperia5III\", \"id\": \"22ab3b1b029f435ba7a240ce2a4b004d\", \"input\": {\"command\": \"dumpsys alarm | grep -E 'com.synlove.androidterminal.WATCHDOG_CHECK|com.synlove.androidterminal/.WatchdogReceiver' | head -n 14\", \"root\": false, \"timeoutMs\": 10000}, \"receipt\": {\"error\": \"\\u547d\\u4ee4\\u4e3a\\u7a7a\", \"ok\": false}, \"ms\": 6812, \"clientCpuMs\": 453}\n{\"label\": \"version\", \"target\": \"sonyXperia5III\", \"id\": \"4f29d2781f1049f382031e142722fc90\", \"input\": {\"command\": \"dumpsys package com.synlove.androidterminal | grep -E 'versionCode=|versionName=' | head -n 4\", \"root\": false, \"timeoutMs\": 10000}, \"receipt\": {\"error\": \"\\u547d\\u4ee4\\u4e3a\\u7a7a\", \"ok\": false}, \"ms\": 7313, \"clientCpuMs\": 484}",
+        "rows": [
+          {
+            "label": "foreground",
+            "target": "sonyXperia5III",
+            "id": "78129a7670b545fea50334f110602a99",
+            "input": {
+              "command": "dumpsys activity services com.synlove.androidterminal | grep -E 'TerminalService|isForeground=|startRequested=' | head -n 16",
+              "root": false,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "error": "命令为空",
+              "ok": false
+            },
+            "ms": 2938,
+            "clientCpuMs": 234
+          },
+          {
+            "label": "watchdog",
+            "target": "sonyXperia5III",
+            "id": "22ab3b1b029f435ba7a240ce2a4b004d",
+            "input": {
+              "command": "dumpsys alarm | grep -E 'com.synlove.androidterminal.WATCHDOG_CHECK|com.synlove.androidterminal/.WatchdogReceiver' | head -n 14",
+              "root": false,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "error": "命令为空",
+              "ok": false
+            },
+            "ms": 6812,
+            "clientCpuMs": 453
+          },
+          {
+            "label": "version",
+            "target": "sonyXperia5III",
+            "id": "4f29d2781f1049f382031e142722fc90",
+            "input": {
+              "command": "dumpsys package com.synlove.androidterminal | grep -E 'versionCode=|versionName=' | head -n 4",
+              "root": false,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "error": "命令为空",
+              "ok": false
+            },
+            "ms": 7313,
+            "clientCpuMs": 484
+          }
+        ]
+      },
+      {
+        "file": "PhoneWatchdogObservationRetry.log",
+        "sha256": "6cfab48748db62960aea557ae638fc1a9cf90f32a772a8dcf6b23ddf181a79ac",
+        "rawLog": "{\"label\": \"foreground\", \"target\": \"sonyXperia5III\", \"id\": \"2765da1ffe9a4f3aad331ea631fd76b5\", \"input\": {\"command\": \"dumpsys activity services com.synlove.androidterminal | grep -E 'TerminalService|isForeground=|startRequested=' 2>&1 | head -n 16\", \"root\": true, \"timeoutMs\": 10000}, \"receipt\": {\"error\": \"IOException\", \"ok\": false}, \"ms\": 6078, \"clientCpuMs\": 359}\n{\"label\": \"watchdog\", \"target\": \"sonyXperia5III\", \"id\": \"bff253873efe43b39cbcef3c4c9f4747\", \"input\": {\"command\": \"dumpsys alarm | grep -E 'com.synlove.androidterminal.WATCHDOG_CHECK|com.synlove.androidterminal/.WatchdogReceiver' 2>&1 | head -n 14\", \"root\": true, \"timeoutMs\": 10000}, \"receipt\": {\"error\": \"IOException\", \"ok\": false}, \"ms\": 6906, \"clientCpuMs\": 484}\n{\"label\": \"version\", \"target\": \"sonyXperia5III\", \"id\": \"0dedabb81caa4914b36cebeaae94f45d\", \"input\": {\"command\": \"dumpsys package com.synlove.androidterminal | grep -E 'versionCode=|versionName=' 2>&1 | head -n 4\", \"root\": true, \"timeoutMs\": 10000}, \"receipt\": {\"error\": \"IOException\", \"ok\": false}, \"ms\": 6985, \"clientCpuMs\": 453}",
+        "rows": [
+          {
+            "label": "foreground",
+            "target": "sonyXperia5III",
+            "id": "2765da1ffe9a4f3aad331ea631fd76b5",
+            "input": {
+              "command": "dumpsys activity services com.synlove.androidterminal | grep -E 'TerminalService|isForeground=|startRequested=' 2>&1 | head -n 16",
+              "root": true,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "error": "IOException",
+              "ok": false
+            },
+            "ms": 6078,
+            "clientCpuMs": 359
+          },
+          {
+            "label": "watchdog",
+            "target": "sonyXperia5III",
+            "id": "bff253873efe43b39cbcef3c4c9f4747",
+            "input": {
+              "command": "dumpsys alarm | grep -E 'com.synlove.androidterminal.WATCHDOG_CHECK|com.synlove.androidterminal/.WatchdogReceiver' 2>&1 | head -n 14",
+              "root": true,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "error": "IOException",
+              "ok": false
+            },
+            "ms": 6906,
+            "clientCpuMs": 484
+          },
+          {
+            "label": "version",
+            "target": "sonyXperia5III",
+            "id": "0dedabb81caa4914b36cebeaae94f45d",
+            "input": {
+              "command": "dumpsys package com.synlove.androidterminal | grep -E 'versionCode=|versionName=' 2>&1 | head -n 4",
+              "root": true,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "error": "IOException",
+              "ok": false
+            },
+            "ms": 6985,
+            "clientCpuMs": 453
+          }
+        ]
+      },
+      {
+        "file": "PhoneWatchdogObservationAppUid.log",
+        "sha256": "c0317b478828ed75ae10bfa72f0304ddc3cae16a6fb9d60c977c4adeb1b064eb",
+        "rawLog": "{\"label\": \"status\", \"target\": \"sonyXperia5III\", \"id\": \"0c4188881a834f2a89490757df45aa4f\", \"input\": {\"command\": \"cat /data/user/0/com.synlove.androidterminal/files/status.json\", \"root\": false, \"timeoutMs\": 10000}, \"receipt\": {\"exitCode\": 0, \"ok\": true, \"outputComplete\": true, \"root\": false, \"stdout\": \"{\\\"build\\\":\\\"synlove-ui-v21\\\",\\\"connected\\\":true,\\\"deviceId\\\":\\\"sonyXperia5III\\\",\\\"checkedAt\\\":1797318291,\\\"versionCode\\\":72,\\\"versionName\\\":\\\"2.2.34\\\",\\\"status\\\":\\\"\\u5df2\\u8fde\\u63a5\\\",\\\"bootId\\\":\\\"fcada32d09c04ff080876d40b917c544\\\"}\", \"timedOut\": false, \"timeoutMs\": 10000}, \"ms\": 4578, \"clientCpuMs\": 344}\n{\"label\": \"foreground\", \"target\": \"sonyXperia5III\", \"id\": \"59f4558fee674cf7b69ddc7207a92a46\", \"input\": {\"command\": \"dumpsys activity services com.synlove.androidterminal\", \"root\": false, \"timeoutMs\": 10000}, \"receipt\": {\"exitCode\": 0, \"ok\": true, \"outputComplete\": true, \"root\": false, \"stdout\": \"Permission Denial: can't dump ActivityManager from from pid=26793, uid=10288 due to missing android.permission.DUMP permission\", \"timedOut\": false, \"timeoutMs\": 10000}, \"ms\": 6485, \"clientCpuMs\": 359}",
+        "rows": [
+          {
+            "label": "status",
+            "target": "sonyXperia5III",
+            "id": "0c4188881a834f2a89490757df45aa4f",
+            "input": {
+              "command": "cat /data/user/0/com.synlove.androidterminal/files/status.json",
+              "root": false,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "exitCode": 0,
+              "ok": true,
+              "outputComplete": true,
+              "root": false,
+              "stdout": "{\"build\":\"synlove-ui-v21\",\"connected\":true,\"deviceId\":\"sonyXperia5III\",\"checkedAt\":1797318291,\"versionCode\":72,\"versionName\":\"2.2.34\",\"status\":\"已连接\",\"bootId\":\"fcada32d09c04ff080876d40b917c544\"}",
+              "timedOut": false,
+              "timeoutMs": 10000
+            },
+            "ms": 4578,
+            "clientCpuMs": 344
+          },
+          {
+            "label": "foreground",
+            "target": "sonyXperia5III",
+            "id": "59f4558fee674cf7b69ddc7207a92a46",
+            "input": {
+              "command": "dumpsys activity services com.synlove.androidterminal",
+              "root": false,
+              "timeoutMs": 10000
+            },
+            "receipt": {
+              "exitCode": 0,
+              "ok": true,
+              "outputComplete": true,
+              "root": false,
+              "stdout": "Permission Denial: can't dump ActivityManager from from pid=26793, uid=10288 due to missing android.permission.DUMP permission",
+              "timedOut": false,
+              "timeoutMs": 10000
+            },
+            "ms": 6485,
+            "clientCpuMs": 359
+          }
+        ]
+      }
+    ],
+    "result": "应用状态返回已连接。普通应用 dumpsys 缺系统诊断权限，su 请求返回 IOException，前台服务及 watchdog 的实际恢复和停用仍待验收。"
+  }
+}
