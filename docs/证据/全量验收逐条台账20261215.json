@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 60,
-    "uncovered": 22,
-    "partial": 135,
+    "uncovered": 21,
+    "partial": 136,
     "skipped": 1,
     "failed": 2
   },
@@ -44,7 +44,8 @@
     "memoryTimelineCorruptTail": "时间线损坏行与并发写入及离线恢复实测20261215.json",
     "windowsMcpSessionRecovery": "Windows插件无效窗口与MCP重启恢复实测20261216.json",
     "rehearsalJournalIdempotency": "预演记账故障恢复与安卓VPS提示词实测20261216.json",
-    "windowsScreenDpiCoordinateMismatch": "Windows截图坐标与界面点击闭环实测20261216.json"
+    "windowsScreenDpiCoordinateMismatch": "Windows截图坐标与界面点击闭环实测20261216.json",
+    "streamingAsrSentenceLoss": "流式ASR多句丢失与终态超时修复实测20261216.json"
   },
   "rows": [
     {
@@ -539,9 +540,10 @@
         "语音固定参考声与情绪真实合成20261215.json",
         "语音网关鉴权与真实转写实测20261215.json",
         "语音网关预热鉴权与Zipformer实测20261215.json",
-        "语音静音终态与网关停机回退实测20261215.json"
+        "语音静音终态与网关停机回退实测20261215.json",
+        "流式ASR多句丢失与终态超时修复实测20261216.json"
       ],
-      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。 隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。 实测语音信箱有鉴权预热真实 Zipformer，普通和 NDJSON 接口均返回正确流式转写；静音超时及实际终端唤醒提示音仍待验证。 实测两秒静音的空文本终态、网关等待唤醒及 Zipformer 停机后同网关回退真实 Whisper。端侧自然静音超时仍待测。"
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。 隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。 实测语音信箱有鉴权预热真实 Zipformer，普通和 NDJSON 接口均返回正确流式转写；静音超时及实际终端唤醒提示音仍待验证。 实测两秒静音的空文本终态、网关等待唤醒及 Zipformer 停机后同网关回退真实 Whisper。端侧自然静音超时仍待测。 两句连续转写、取消输入后下一轮恢复、新旧流式模型服务兼容已实测。"
     },
     {
       "id": "E-04",
@@ -780,9 +782,10 @@
         "Breeze真实权重合成与超时复测20261215.json",
         "语音固定参考声与情绪真实合成20261215.json",
         "Harness真实Gemma回合与重启失败实测20261215.json",
-        "Harness重启与Gemma卸载后真实续聊实测20261215.json"
+        "Harness重启与Gemma卸载后真实续聊实测20261215.json",
+        "流式ASR多句丢失与终态超时修复实测20261216.json"
       ],
-      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。 PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。 真实 Gemma 经 Harness 会话桥回复 YES，耗时 28.0 秒。Harness 重启后追问等候 180.4 秒返回 502，恢复项保留失败。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。"
+      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。 PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。 真实 Gemma 经 Harness 会话桥回复 YES，耗时 28.0 秒。Harness 重启后追问等候 180.4 秒返回 502，恢复项保留失败。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 两句连续转写、取消输入后下一轮恢复、新旧流式模型服务兼容已实测。"
     },
     {
       "id": "H-03",
@@ -2673,9 +2676,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q3 Channels 与 Models",
       "item": "ASR 流式分段、TTS 流式分段、取消、超时、模型切换各执行一次。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "流式ASR多句丢失与终态超时修复实测20261216.json"
+      ],
+      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。"
     },
     {
       "id": "Q3-04",

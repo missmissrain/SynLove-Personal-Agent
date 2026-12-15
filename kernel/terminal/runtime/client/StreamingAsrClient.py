@@ -13,7 +13,7 @@ class StreamingAsrClient:
 
     def __init__(self, url, chunk_ms=600, language="zh", timeout_seconds=30):
         """url 为 WebSocket 地址；chunk_ms 为单帧毫秒数；language 为语言；
-        timeout_seconds 为整体超时。"""
+        timeout_seconds 为连接、就绪和等待句尾的各阶段超时。"""
         self.url = str(url or "")
         self.chunk_ms = int(chunk_ms)
         self.language = str(language or "zh")
@@ -38,10 +38,11 @@ class StreamingAsrClient:
 
         started = time.monotonic()
         ws = websocket.create_connection(self.url, timeout=self.timeout_seconds)
-        self._wait_ready(ws, self.timeout_seconds)
         partial = ""
-        final_text = ""
+        segments = []
         try:
+            if not self._wait_ready(ws, self.timeout_seconds):
+                raise TimeoutError("流式 ASR 等待模型就绪超时")
             init = {
                 "mode": "2pass",
                 "wav_name": "synlove-live",
@@ -57,9 +58,11 @@ class StreamingAsrClient:
                 if not frame:
                     continue
                 ws.send(frame, opcode=websocket.ABNF.OPCODE_BINARY)
-                for text, is_final in self._drain(ws, 0.02):
+                for text, is_final, _reason in self._drain(ws, 0.02):
                     if is_final:
-                        final_text = text
+                        if text:
+                            segments.append(text)
+                        partial = ""
                         if on_final:
                             on_final({"text": text, "elapsedSeconds": time.monotonic() - started})
                     elif text != partial:
@@ -69,21 +72,23 @@ class StreamingAsrClient:
                                         "elapsedSeconds": time.monotonic() - started})
             ws.send(json.dumps({"is_speaking": False}, ensure_ascii=False))
             deadline = time.monotonic() + self.timeout_seconds
-            while time.monotonic() < deadline:
-                for text, is_final in self._drain(ws, 0.2):
-                    if text or is_final:
-                        if text:
-                            final_text = text
-                        if on_final:
-                            on_final({"text": text,
-                                      "elapsedSeconds": time.monotonic() - started})
-                    if is_final:
-                        return {"text": final_text, "streaming": True,
-                                "elapsedSeconds": round(time.monotonic() - started, 4)}
-                if final_text:
-                    break
-            return {"text": final_text, "streaming": True,
-                    "elapsedSeconds": round(time.monotonic() - started, 4)}
+            while (remaining := deadline - time.monotonic()) > 0:
+                for text, is_final, reason in self._drain(ws, min(remaining, 0.2), stop_at_final=True):
+                    if not is_final:
+                        if text != partial and on_partial:
+                            on_partial({"text": text, "elapsedSeconds": time.monotonic() - started})
+                        partial = text
+                        continue
+                    if text:
+                        segments.append(text)
+                    if on_final:
+                        on_final({"text": text, "elapsedSeconds": time.monotonic() - started})
+                    if reason == "endpoint":
+                        partial = ""
+                        continue
+                    return {"text": " ".join(segments), "streaming": True,
+                            "elapsedSeconds": round(time.monotonic() - started, 4)}
+            raise TimeoutError("流式 ASR 等待句尾确认超时")
         finally:
             try:
                 ws.close()
@@ -124,34 +129,37 @@ class StreamingAsrClient:
             event = json.loads(data)
         except ValueError:
             return False
-        return bool(event.get("ready"))
+        return isinstance(event, dict) and event.get("ready") is True
 
-    def _drain(self, ws, timeout):
-        """ws 为连接；timeout 为单次读取等待；返回已收到的 (text, is_final) 列表。"""
+    def _drain(self, ws, timeout, stop_at_final=False):
+        """ws 为连接，timeout 为本次读取窗口，stop_at_final 指定收到终态时立即返回。"""
         import websocket
 
         events = []
-        ws.settimeout(timeout)
-        while True:
+        deadline = time.monotonic() + timeout
+        while (remaining := deadline - time.monotonic()) > 0:
+            ws.settimeout(remaining)
             try:
                 data = ws.recv()
             except websocket.WebSocketTimeoutException:
                 break
-            except Exception:
-                break
-            if not data:
-                break
+            if not data and not ws.connected:
+                raise ConnectionError("流式 ASR 连接提前关闭")
             if isinstance(data, bytes):
                 continue
             try:
                 event = json.loads(data)
             except ValueError:
                 continue
+            if not isinstance(event, dict):
+                continue
             text = str(event.get("text") or event.get("result") or "").strip()
             is_final = bool(event.get("is_final") or event.get("mode") in
                             ("2pass-final", "2pass-offline"))
             if text or is_final:
-                events.append((text, is_final))
+                events.append((text, is_final, event.get("finalReason")))
+            if is_final and stop_at_final:
+                break
         return events
 
 
