@@ -1,5 +1,5 @@
 """功能：联验正式 Terminal 截图、像素识别、插件 Windows MCP 点击和回读。
-参数：隔离运行目录、安装 Windows MCP 的 Python。只向本轮生成的测试窗口点击一次。
+参数：隔离运行目录、安装 Windows MCP 的 Python，可选 Core 验收入口。只点击本轮测试窗口。
 """
 import ctypes
 from ctypes import wintypes
@@ -19,6 +19,8 @@ from PIL import Image, ImageChops
 from facts.FactsService import FactsService
 from facts.DeviceFactStore import DeviceFactStore
 from terminalService.fleetService.DeviceStore import DeviceStore
+from http.server import BaseHTTPRequestHandler
+from kernel.transport.BoundedHttpServer import BoundedHttpServer
 from kernel.process.ProcessManager import ProcessManager
 from kernel.process.ProcessSpec import ProcessSpec
 from kernel.terminal.TerminalApiClient import TerminalApiClient
@@ -31,12 +33,16 @@ from terminalService.tools.ScreenCaptureTransfer import ScreenCaptureTransfer
 class VisualClickAcceptance:
     """真实 Windows 桌面回路；全屏临时文件留在隔离目录并立即清理。"""
 
-    def run(self, root, python):
-        """root 是新隔离目录，python 是 Windows MCP 环境解释器。"""
+    def run(self, root, python, core_entry=None):
+        """root 是隔离目录，python 是 Windows MCP 解释器，core_entry 指定真实 Core 会话驱动。"""
         root.mkdir()
         settings = root / "config"
         (settings / "terminal").mkdir(parents=True)
         shutil.copytree("pluginService", root / "pluginService")
+        if core_entry:
+            for directory in ("kernel","facts","terminalService","prompts"):
+                shutil.copytree(directory,root/directory,
+                                ignore=shutil.ignore_patterns("node_modules","__pycache__","runtime",".venv"))
         os.environ["SYNLOVE_SERVICE_CONFIG"] = str(settings / "serviceConfig.json")
         ctypes.windll.user32.SetProcessDPIAware()
         user32 = ctypes.windll.user32
@@ -51,7 +57,7 @@ class VisualClickAcceptance:
         services = {name:{"management":"external","baseURL":urls[name]+("/v1" if name=="facts" else "")}
                     for name in ("terminal","facts")}
         configs = {"serviceConfig.json":{"version":1,"services":services},
-            "terminalConnection.json":{"adminURL":urls["terminal"],"adminToken":key},
+            "terminalConnection.json":{"adminURL":urls["terminal"],"adminToken":key,"repositoryRoot":"."},
             "terminal/ServerConfig.json":{"adminPort":ports["terminal"],"adminToken":key,
                 "relayURL":"http://127.0.0.1:1","relayToken":key,"hostDeviceId":active_id,"hostShellEnabled":True,
                 "runtimeDir":"runtime/terminal","keyPath":"runtime/identity.pem"},
@@ -94,6 +100,9 @@ class VisualClickAcceptance:
             else:
                 raise RuntimeError("Windows 或 HTTP 验收宿主未就绪")
             facts.refresh_devices()
+            if core_entry:
+                services["plugins"]={"management":"external","baseURL":f"http://127.0.0.1:{plugins.server.server_port}"}
+                (settings/"serviceConfig.json").write_text(json.dumps(configs["serviceConfig.json"]),encoding="utf8")
             fact_client = JsonHttpClient(urls["facts"])
             plugin_client = JsonHttpClient(f"http://127.0.0.1:{plugins.server.server_port}",timeout=20)
             fixture = manager.spawn(ProcessSpec("fixture",[sys.executable,"-X","utf8",
@@ -128,7 +137,13 @@ class VisualClickAcceptance:
                     "cpuMs":round((time.process_time()-cpu)*1000),"rssBytes":proc.memory_info().rss},
                     ensure_ascii=False),flush=True)
                 assert result.get("ok") and result.get("transport") == "local",result
-                path=Path(result["targetPath"])
+                return recognize(label, rgb, result)
+
+            def recognize(label, rgb, result):
+                """label/rgb 指定预期颜色，result 为实际截图回执。仅打开本轮已验证的 PNG。"""
+                path=Path(result["targetPath"]).resolve()
+                assert path.parent == returned_shots and path.suffix == ".png"
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == result["sha256"]
                 with Image.open(path) as page:
                     geometry = result["geometry"]
                     offset_x,offset_y,width,height = [geometry[key] for key in ("x","y","width","height")]
@@ -154,9 +169,17 @@ class VisualClickAcceptance:
                     "width":round(width*sx),"height":round(height*sy)},ensure_ascii=False),flush=True)
                 return point
 
+            def require_fixture(point):
+                """point 是识别坐标；实际窗口句柄与前台都必须匹配。"""
+                hit = user32.WindowFromPoint(wintypes.POINT(*point))
+                assert user32.GetAncestor(hit,2)==hwnd and user32.GetForegroundWindow()==hwnd
+
+            if core_entry:
+                self.drive_core(root,core_entry,env,manager,recognize,require_fixture,receipt_path)
+                return
+
             point = shot("before",(251,25,219))
-            hit = user32.WindowFromPoint(wintypes.POINT(*point))
-            assert user32.GetAncestor(hit,2)==hwnd and user32.GetForegroundWindow()==hwnd
+            require_fixture(point)
             args={"tool":"Click","arguments":{"loc":point,"button":"left","clicks":1}}
             msg={"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"windows_call","arguments":args}}
             begin=time.monotonic()
@@ -181,6 +204,60 @@ class VisualClickAcceptance:
             for directory in (remote_shots,returned_shots):
                 for path in directory.glob("*.png"):
                     path.unlink()
+
+
+    def drive_core(self, root, entry, env, manager, recognize, require_fixture, receipt_path):
+        """root/entry/env/manager 为独立子进程配置；其余参数验证截图、前台与点击计数。"""
+        phases = []
+
+        class RecognitionHandler(BaseHTTPRequestHandler):
+            """只允许本轮 Core 依次校验操作前后帧。"""
+
+            def do_POST(self):
+                """无参数；解析 Core 的截图回执，交还像素位置及本轮夹具计数。"""
+                started = time.monotonic()
+                try:
+                    size = int(self.headers["Content-Length"])
+                    assert self.path == "/verify" and 0 < size <= 8192
+                    body = json.loads(self.rfile.read(size))
+                    expected = "before" if not phases else "after"
+                    assert len(phases) < 2 and body.get("phase") == expected
+                    count = int(receipt_path.read_text("utf8")) if receipt_path.is_file() else 0
+                    assert count == len(phases)
+                    colors = {"before":(251,25,219),"after":(25,232,98)}
+                    point = recognize(expected,colors[expected],body["capture"])
+                    require_fixture(point)
+                    phases.append(expected)
+                    value = {"point":point,"clickCount":count,"sha256":body["capture"]["sha256"],
+                             "ms":round((time.monotonic()-started)*1000)}
+                    status = 200
+                except Exception as error:
+                    status = 409
+                    value = {"error":type(error).__name__}
+                raw = json.dumps(value).encode("utf8")
+                self.send_response(status)
+                self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length",str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        with BoundedHttpServer(("127.0.0.1",0),RecognitionHandler) as verifier:
+            worker = threading.Thread(target=verifier.serve_forever,daemon=True)
+            worker.start()
+            log = root/"VisualCore.log"
+            args = ["node",str(entry),str(root),f"http://127.0.0.1:{verifier.server_port}/verify"]
+            config = dict(env,DSH_HOME=str(root/"runtime/core-home"),SYNLOVE_WORKER_PYTHON=sys.executable,
+                          SYNLOVE_SERVICE_CONFIG=str(root/"config/serviceConfig.json"))
+            child = manager.spawn(ProcessSpec("core",args,cwd=Path.cwd(),env=config,log_path=log))
+            try:
+                code = manager.wait("core",timeout=55)
+                print(log.read_text("utf8",errors="replace"),end="",flush=True)
+                assert code == 0 and phases == ["before","after"] and receipt_path.read_text("utf8") == "1"
+            finally:
+                if child.poll() is None:
+                    manager.stop("core",tree=True)
+                verifier.shutdown()
+                worker.join(5)
 
 
 if __name__=="__main__":

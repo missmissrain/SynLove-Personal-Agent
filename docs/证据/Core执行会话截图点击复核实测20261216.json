@@ -1,0 +1,387 @@
+{
+  "branch": "update-20261130",
+  "source": "a81ae178bae818dc641c919deb781ddb40cc1022",
+  "target": "真实 Core 执行会话、标准 stdio MCP、Windows 本机隔离 Terminal 和 Plugins 服务",
+  "input": "观察隔离桌面控件，点击彩色区域一次，并复查。",
+  "reproduction": "tools/acceptance/VisualClickAcceptance.py <新隔离目录> <Windows MCP Python> tools/acceptance/VisualCoreAcceptance.mjs",
+  "scope": "真实 WorkerSessionFactory 挂载正式 MCP，实际窗口处理点击。模型响应由固定协议夹具生成，像素位置由本机确定性算法读图。未覆盖主人格拆任务、Proactive 动作、真实模型选择或跨设备。",
+  "result": "Core 收到截图、点击和复拍三个成功回执。前后同一坐标的颜色不同，窗口点击计数从 0 变为 1。第二轮记录每次 Core 工具往返时间与 Core CPU、内存。",
+  "tests": {
+    "AgentTaskTests": 20,
+    "architectureViolations": 0
+  },
+  "privacy": "桌面截图作为同机临时文件使用，最终只留下识别范围的测试色块和日志。",
+  "logs": [
+    {
+      "name": "VisualCoreInitial20261216.log",
+      "sha256": "6d2d82b0005dba005118b890f04b26d97fa03e2a1542d6393fc8f99132e4825e",
+      "rows": [
+        {
+          "phase": "before-recognition-diagnostics",
+          "pngSize": [
+            1280,
+            720
+          ],
+          "cropBox": [
+            75,
+            75,
+            296,
+            213
+          ],
+          "matchingPixels": 2460,
+          "candidate": [
+            86,
+            66,
+            168,
+            96
+          ]
+        },
+        {
+          "phase": "before-recognized",
+          "imageBox": [
+            86,
+            66,
+            168,
+            96
+          ],
+          "point": [
+            404,
+            312
+          ],
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "phase": "after-recognition-diagnostics",
+          "pngSize": [
+            1280,
+            720
+          ],
+          "cropBox": [
+            75,
+            75,
+            296,
+            213
+          ],
+          "matchingPixels": 2460,
+          "candidate": [
+            86,
+            66,
+            168,
+            96
+          ]
+        },
+        {
+          "phase": "after-recognized",
+          "imageBox": [
+            86,
+            66,
+            168,
+            96
+          ],
+          "point": [
+            404,
+            312
+          ],
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "phase": "core-tool",
+          "input": {
+            "id": "before",
+            "name": "mcp__remote-cmd__remote_screen_capture",
+            "args": {
+              "target": "visualAcceptanceHost"
+            }
+          },
+          "ms": 0,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "rssBytes": 79540224
+        },
+        {
+          "phase": "core-tool",
+          "input": {
+            "id": "click",
+            "name": "mcp__windows__windows_call",
+            "args": {
+              "tool": "Click",
+              "arguments": {
+                "loc": [
+                  404,
+                  312
+                ],
+                "button": "left",
+                "clicks": 1
+              }
+            }
+          },
+          "ms": 64,
+          "cpu": {
+            "user": 32000,
+            "system": 16000
+          },
+          "rssBytes": 88051712
+        },
+        {
+          "phase": "core-tool",
+          "input": {
+            "id": "after",
+            "name": "mcp__remote-cmd__remote_screen_capture",
+            "args": {
+              "target": "visualAcceptanceHost"
+            }
+          },
+          "ms": 0,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "rssBytes": 88231936
+        },
+        {
+          "phase": "core-final",
+          "reply": "点击一次，已通过操作后的截图核实。",
+          "receipts": [
+            {
+              "point": [
+                404,
+                312
+              ],
+              "clickCount": 0,
+              "sha256": "090fc4edd0c29f22a4f383e0d88ea3f1523c45d0ea1390a7416aa0ec6c658983",
+              "ms": 31
+            },
+            "Single left clicked at (404,312).",
+            {
+              "point": [
+                404,
+                312
+              ],
+              "clickCount": 1,
+              "sha256": "027b3927d002dc5ed4f3618e7323f0b2acd63f90cf798a4444c6d23f7e5926fa",
+              "ms": 0
+            }
+          ],
+          "ms": 11,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "rssBytes": 88494080
+        },
+        {
+          "phase": "core-verified",
+          "sessionId": "visual-core-worker",
+          "workerPid": 13800
+        }
+      ],
+      "httpServerLog": []
+    },
+    {
+      "name": "VisualCoreVerified20261216.log",
+      "sha256": "77a2a3faee3cf7864ab2a4bca9c01dece21a225d613e89b4b842da553c5f73a4",
+      "rows": [
+        {
+          "phase": "before-recognition-diagnostics",
+          "pngSize": [
+            1280,
+            720
+          ],
+          "cropBox": [
+            75,
+            75,
+            296,
+            213
+          ],
+          "matchingPixels": 2460,
+          "candidate": [
+            86,
+            66,
+            168,
+            96
+          ]
+        },
+        {
+          "phase": "before-recognized",
+          "imageBox": [
+            86,
+            66,
+            168,
+            96
+          ],
+          "point": [
+            404,
+            312
+          ],
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "phase": "after-recognition-diagnostics",
+          "pngSize": [
+            1280,
+            720
+          ],
+          "cropBox": [
+            75,
+            75,
+            296,
+            213
+          ],
+          "matchingPixels": 2460,
+          "candidate": [
+            86,
+            66,
+            168,
+            96
+          ]
+        },
+        {
+          "phase": "after-recognized",
+          "imageBox": [
+            86,
+            66,
+            168,
+            96
+          ],
+          "point": [
+            404,
+            312
+          ],
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "phase": "core-tool",
+          "input": {
+            "id": "before",
+            "name": "mcp__remote-cmd__remote_screen_capture",
+            "args": {
+              "target": "visualAcceptanceHost"
+            }
+          },
+          "ms": 0,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "rssBytes": 79147008
+        },
+        {
+          "phase": "core-tool-result",
+          "id": "before",
+          "ms": 1059,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "isError": false,
+          "rssBytes": 81514496
+        },
+        {
+          "phase": "core-tool",
+          "input": {
+            "id": "click",
+            "name": "mcp__windows__windows_call",
+            "args": {
+              "tool": "Click",
+              "arguments": {
+                "loc": [
+                  404,
+                  312
+                ],
+                "button": "left",
+                "clicks": 1
+              }
+            }
+          },
+          "ms": 55,
+          "cpu": {
+            "user": 31000,
+            "system": 16000
+          },
+          "rssBytes": 87658496
+        },
+        {
+          "phase": "core-tool-result",
+          "id": "click",
+          "ms": 676,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "isError": false,
+          "rssBytes": 87822336
+        },
+        {
+          "phase": "core-tool",
+          "input": {
+            "id": "after",
+            "name": "mcp__remote-cmd__remote_screen_capture",
+            "args": {
+              "target": "visualAcceptanceHost"
+            }
+          },
+          "ms": 0,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "rssBytes": 87838720
+        },
+        {
+          "phase": "core-tool-result",
+          "id": "after",
+          "ms": 1066,
+          "cpu": {
+            "user": 0,
+            "system": 0
+          },
+          "isError": false,
+          "rssBytes": 87867392
+        },
+        {
+          "phase": "core-final",
+          "reply": "点击一次，已通过操作后的截图核实。",
+          "receipts": [
+            {
+              "point": [
+                404,
+                312
+              ],
+              "clickCount": 0,
+              "sha256": "cf4f919dae763b0ac5b80165bfef0d3eb741ab46f40dc8df0e374403b9df2083",
+              "ms": 16
+            },
+            "Single left clicked at (404,312).",
+            {
+              "point": [
+                404,
+                312
+              ],
+              "clickCount": 1,
+              "sha256": "544a1f3a45c2cc80229b25e3ac6f81c7e3fd15ca8b2658a4d82ecaba1ff43ef8",
+              "ms": 16
+            }
+          ],
+          "ms": 9,
+          "cpu": {
+            "user": 16000,
+            "system": 0
+          },
+          "rssBytes": 88072192
+        },
+        {
+          "phase": "core-verified",
+          "sessionId": "visual-core-worker",
+          "workerPid": 21072
+        }
+      ],
+      "httpServerLog": []
+    }
+  ]
+}

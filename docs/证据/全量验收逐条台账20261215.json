@@ -1016,9 +1016,10 @@
       "item": "远程截图：Proactive/Core→Terminal→截图→识别→GUI 动作→结果回 Core。",
       "status": "partial",
       "evidence": [
-        "Windows截图坐标与界面点击闭环实测20261216.json"
+        "Windows截图坐标与界面点击闭环实测20261216.json",
+        "Core执行会话截图点击复核实测20261216.json"
       ],
-      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。"
+      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。 已补真实 Core 执行会话，通过正式 MCP 工具获得三步实际回执，同一夹具点击一次并复拍。Core 的工具选择使用可控模型响应，Proactive、真实模型选择和跨设备仍待验。"
     },
     {
       "id": "K-05",
@@ -2215,9 +2216,10 @@
       "item": "截图→识别→GUI 控制→结果确认闭环",
       "status": "partial",
       "evidence": [
-        "Windows截图坐标与界面点击闭环实测20261216.json"
+        "Windows截图坐标与界面点击闭环实测20261216.json",
+        "Core执行会话截图点击复核实测20261216.json"
       ],
-      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。"
+      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。 已补真实 Core 执行会话，通过正式 MCP 工具获得三步实际回执，同一夹具点击一次并复拍。Core 的工具选择使用可控模型响应，Proactive、真实模型选择和跨设备仍待验。"
     },
     {
       "id": "O4-01",
