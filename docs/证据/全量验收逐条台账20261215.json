@@ -5,8 +5,8 @@
     "reviewed": 6,
     "passed": 43,
     "uncovered": 58,
-    "partial": 113,
-    "failed": 5,
+    "partial": 112,
+    "failed": 6,
     "skipped": 1
   },
   "statusMeaning": {
@@ -38,7 +38,8 @@
     "logModuleSwitch": "模块日志开关与服务日志轮转实测20261215.json",
     "codexSyncOutcome": "Codex同步MCP错误回执修复复测20261215.json",
     "presenceAwayDecision": "主动在场离开判定与监听停止复测20261215.json",
-    "coreReminderToolMount": "Core自然语言提醒工具未挂载失败实测20261215.json"
+    "coreReminderToolMount": "Core自然语言提醒工具未挂载失败实测20261215.json",
+    "gemmaReminderFalseConfirmation": "真实Gemma自然语言提醒误报实测20261215.json"
   },
   "rows": [
     {
@@ -2309,13 +2310,14 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "“提醒我明早签到”：Core→reminders→Facts 状态→到期 Channels；不执行真实签到",
-      "status": "partial",
+      "status": "failed",
       "evidence": [
         "主动服务停机跨提醒到期与重启自动入队20261215.json",
         "Core自然语言提醒工具未挂载失败实测20261215.json",
-        "Core委派提醒创建与到期通知入队复测20261215.json"
+        "Core委派提醒创建与到期通知入队复测20261215.json",
+        "真实Gemma自然语言提醒误报实测20261215.json"
       ],
-      "note": "Core 中文文本经主人格委派，执行人格调用实际 reminders MCP 创建提醒 #1，到期经 Channels 写入 Facts 一次。模型回复由回环 SSE 脚本驱动，真实模型选择和外部送达待验。"
+      "note": "Core 中文文本经主人格委派，执行人格调用实际 reminders MCP 创建提醒 #1，到期经 Channels 写入 Facts 一次。模型回复由回环 SSE 脚本驱动，真实模型选择和外部送达待验。 两次真实 Gemma 4 E4B 复测均声称已设置或已提交提醒，追踪无任务工具调用，Facts 队列为空。"
     },
     {
       "id": "P-05",
@@ -2645,9 +2647,10 @@
       "evidence": [
         "主动服务停机跨提醒到期与重启自动入队20261215.json",
         "Core自然语言提醒工具未挂载失败实测20261215.json",
-        "Core委派提醒创建与到期通知入队复测20261215.json"
+        "Core委派提醒创建与到期通知入队复测20261215.json",
+        "真实Gemma自然语言提醒误报实测20261215.json"
       ],
-      "note": "已验证 Core 委派与 reminders MCP、到期调度、跨主动服务停机补处理及通道入队。尚待外部通知签收及技能沉淀。"
+      "note": "已验证 Core 委派与 reminders MCP、到期调度、跨主动服务停机补处理及通道入队。尚待外部通知签收及技能沉淀。 已补真实模型路径的失败证据，仍需闭合 Core 自然语言委派。"
     },
     {
       "id": "Q4-06",
