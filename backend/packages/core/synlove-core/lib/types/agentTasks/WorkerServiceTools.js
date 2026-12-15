@@ -92,7 +92,8 @@ export class WorkerServiceTools {
                     env: {
                         PYTHONUTF8: '1',
                         PYTHONIOENCODING: 'utf-8',
-                        SYNLOVE_SERVICE_CONFIG: join(this.root, 'config', 'serviceConfig.json')
+                        PYTHONPATH: this.root,
+                        SYNLOVE_SERVICE_CONFIG: process.env.SYNLOVE_SERVICE_CONFIG || join(this.root, 'config', 'serviceConfig.json')
                     },
                     registerResources: false,
                     failOnStartupError: true,

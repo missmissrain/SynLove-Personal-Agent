@@ -57,9 +57,12 @@ class PluginMcpBridge:
             raise ValueError("MCP 请求必须是对象")
         key = message.get("id")
         method = message.get("method")
+        if "id" not in message:
+            return None
         if method in ("initialize", "ping"):
             return {"jsonrpc": "2.0", "id": key,
-                    "result": {"protocolVersion": "2025-06-18", "capabilities": {}}
+                    "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}},
+                               "serverInfo": {"name": self.owner, "version": "1.0"}}
                     if method == "initialize" else {}}
         if method == "tools/list":
             tools = [item for item in self.client.tools()
@@ -90,7 +93,8 @@ class PluginMcpBridge:
             except Exception as error:  # noqa: BLE001
                 result = {"jsonrpc": "2.0", "id": None,
                           "error": {"code": -32603, "message": str(error)}}
-            print(json.dumps(result, ensure_ascii=False), flush=True)
+            if result is not None:
+                print(json.dumps(result, ensure_ascii=False), flush=True)
 
 
 if __name__ == "__main__":

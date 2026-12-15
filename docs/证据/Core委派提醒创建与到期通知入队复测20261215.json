@@ -1,0 +1,82 @@
+{
+  "revisionBefore": "7471d5e",
+  "revisionAfter": "本提交",
+  "command": "D:/py39/python.exe -X utf8 runtime/CoreReminderAcceptance.py <隔离源码根>",
+  "exitCode": 0,
+  "target": "隔离 Core Harness、Plugins、Proactive、Channels 和 Facts",
+  "input": "三秒后请提醒我 core-reminder-acceptance。",
+  "result": "主人格委派接单。执行人格经真实 MCP 创建提醒 #1，定时调度经 Channels 写入 Facts，最终一条到期通知。",
+  "scope": "使用回环 SSE 模型协议脚本驱动真实宿主及工具，真实模型选择与外部平台签收待验。",
+  "auxiliary": "20 项 AgentTask Node 测试、3 项 PluginMcpBridge Python 测试通过。",
+  "archive": "Core委派提醒创建与到期通知入队复测20261215.log",
+  "originalSha256": "7511dee883305a705917aa71707ac737e48b0663c4c92fbcd1f924bd432aebf8",
+  "archiveSha256": "aa0e75065b0ea071fb1b5a98124a361b7c28ad68a80d4f551834ed86ceb1bcc5",
+  "receipt": {
+    "passed": true,
+    "toolSpans": [
+      {
+        "traceId": "48937a6b86f7772e960644573f45c146",
+        "spanId": "4c0773fbc78c5d64",
+        "parentSpanId": "1dcb58453167e87e",
+        "sessionId": "main",
+        "kind": "tool",
+        "phase": "start",
+        "name": "mcp__synlove-task__task_submit",
+        "callId": "call_mcp__synlove-task__task_submit",
+        "turn": 1,
+        "step": 1,
+        "at": "2026-12-15T03:32:23.428Z",
+        "droppedEvents": 0
+      },
+      {
+        "traceId": "48937a6b86f7772e960644573f45c146",
+        "spanId": "4c0773fbc78c5d64",
+        "parentSpanId": "1dcb58453167e87e",
+        "sessionId": "main",
+        "kind": "tool",
+        "phase": "end",
+        "status": "ok",
+        "callId": "call_mcp__synlove-task__task_submit",
+        "turn": 1,
+        "step": 1,
+        "at": "2026-12-15T03:32:23.441Z",
+        "droppedEvents": 0
+      },
+      {
+        "traceId": "cd14c522b35e987e688c3dba19544ca8",
+        "spanId": "e46db3f85f72f35b",
+        "parentSpanId": "8f6af534537b7715",
+        "sessionId": "task-8ffe4d2d-566b-4b47-a4e9-378eebf8bc8e",
+        "kind": "tool",
+        "phase": "start",
+        "name": "mcp__reminders__remind_add",
+        "callId": "call_mcp__reminders__remind_add",
+        "turn": 1,
+        "step": 1,
+        "at": "2026-12-15T03:32:26.651Z",
+        "droppedEvents": 0
+      },
+      {
+        "traceId": "cd14c522b35e987e688c3dba19544ca8",
+        "spanId": "e46db3f85f72f35b",
+        "parentSpanId": "8f6af534537b7715",
+        "sessionId": "task-8ffe4d2d-566b-4b47-a4e9-378eebf8bc8e",
+        "kind": "tool",
+        "phase": "end",
+        "status": "ok",
+        "callId": "call_mcp__reminders__remind_add",
+        "turn": 1,
+        "step": 1,
+        "at": "2026-12-15T03:32:26.737Z",
+        "droppedEvents": 0
+      }
+    ],
+    "notification": [
+      {
+        "id": "91fbdce7d80fc271ad9d69bb94b809afc79c9e65b8a0d9eb2f2476c0b3266ee7",
+        "text": "core-reminder-acceptance",
+        "created": 1797305550.534225
+      }
+    ]
+  }
+}

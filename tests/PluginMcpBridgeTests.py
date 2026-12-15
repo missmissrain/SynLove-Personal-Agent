@@ -36,6 +36,14 @@ class PluginMcpBridgeTests(unittest.TestCase):
         from pluginService.service.PluginMcpBridge import PluginMcpBridge
         return PluginMcpBridge(name, root), client
 
+    def test_initialize_advertises_tools_and_notifications_have_no_reply(self):
+        """无参数；验证标准客户端可发现工具，通知不会产生额外响应。"""
+        bridge, _ = self._bridge()
+        init = bridge.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+        self.assertEqual(init["result"]["capabilities"], {"tools": {}})
+        self.assertEqual(init["result"]["serverInfo"]["name"], "news")
+        self.assertIsNone(bridge.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+
     def test_tools_are_filtered_and_legacy_digest_aliases_are_exported(self):
         """无参数；只导出当前插件工具，并将 digest 旧名称映射到 news。"""
         bridge, _ = self._bridge()

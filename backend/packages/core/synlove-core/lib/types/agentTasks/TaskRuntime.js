@@ -279,7 +279,9 @@ export class TaskRuntime {
             if (source?.kind === 'synlove-task-result') throw new Error('结果处理轮次不能启动或修改任务');
             if (source?.kind === 'plugin' && source.form === 'snapshot' && [
                 'time-context',
-                'system-prompt'
+                'system-prompt',
+                '@deepseek-ai/dsh-time-context',
+                '@deepseek-ai/dsh-system-prompt'
             ].includes(source.plugin)) continue;
             if (source?.kind === 'plugin' && source.form === 'notice' && source.plugin === 'model-switch') continue;
             const key = source?.taskOriginId;

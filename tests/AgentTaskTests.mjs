@@ -106,7 +106,8 @@ test('时间快照不遮挡本轮QQ或微信来源，多步工具调用仍保留
     const owner={session:'fixture',agent:{session:{snapshotEvents:()=>events}}}
     assert.equal(TaskRuntime.prototype.current_origin.call(runtime,owner).channel,channel)
     events.push({type:'tool/result',data:{}},{type:'step/start'},
-      {type:'user/message',data:{source:{kind:'plugin',plugin:'time-context',form:'snapshot'}}})
+      {type:'user/message',data:{source:{kind:'plugin',plugin:'@deepseek-ai/dsh-system-prompt',form:'snapshot'}}},
+      {type:'user/message',data:{source:{kind:'plugin',plugin:'@deepseek-ai/dsh-time-context',form:'snapshot'}}})
     assert.equal(TaskRuntime.prototype.current_origin.call(runtime,owner).key,key)
     events.push({type:'turn/start'},
       {type:'user/message',data:{source:{kind:'plugin',plugin:'time-context',form:'snapshot'}}})

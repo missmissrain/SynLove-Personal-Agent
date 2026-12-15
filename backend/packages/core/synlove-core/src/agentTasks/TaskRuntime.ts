@@ -235,7 +235,7 @@ export class TaskRuntime {
       // time-context / system-prompt 等插件会在每轮注入 form=snapshot 的上下文快照，
       // 它们不是真实用户输入，没有 taskOriginId，必须跳过（否则任务工具永远被拒）。
       if (source?.kind === 'plugin' && source.form === 'snapshot'
-        && ['time-context','system-prompt'].includes(source.plugin)) continue
+        && ['time-context','system-prompt','@deepseek-ai/dsh-time-context','@deepseek-ai/dsh-system-prompt'].includes(source.plugin)) continue
       if (source?.kind === 'plugin' && source.form === 'notice'
         && source.plugin === 'model-switch') continue
       const key = source?.taskOriginId
