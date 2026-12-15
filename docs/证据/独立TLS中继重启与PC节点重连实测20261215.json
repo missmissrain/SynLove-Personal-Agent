@@ -1,0 +1,97 @@
+{
+  "branch": "update-20261130",
+  "source": "bd733d0",
+  "terminalPcSource": "8d91025",
+  "target": "独立 Windows 回环 TLS Hub 与同一 PC FileStreamNode 实例",
+  "input": "16 KiB 二进制文件，通过 TLS HTTP 派单及 WSS 下发，响应附件逐字节比较",
+  "result": "终止本轮 Hub，确认端口释放与原节点断开。新 PID 重新监听同端口，节点双通道自动恢复，签名回执和 SHA-256 验证通过。两次匿名请求均收到 401。",
+  "firstAttemptFailure": "测试未给隔离终端启用文件权限，读回的附件为空。修正夹具权限后通过；实际任务只触发文件读取。",
+  "firstAttemptLogSha256": "087f9b156ca57057f206d6acaa5ac36cf5f03192d4b0b1852bd8746adcd99f1e",
+  "rawLogSha256": "7b175039e548bba5b87d4e39f4714189e711a9efcdec51d60152fb68dabbc11e",
+  "rawLog": "{\"phase\": \"first\", \"pid\": 22064, \"tlsVerified\": true, \"unauthorizedStatus\": 401, \"nodeChannels\": {\"read\": true, \"write\": true}, \"receipt\": {\"bytes\": 16384, \"dataBytes\": 16384, \"dataSha256\": \"a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654\", \"eof\": true, \"ok\": true, \"requestId\": \"54dd209482cf489a8dbd1690b4ce92c7\", \"sha256\": \"a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654\"}, \"ms\": 656, \"rssBytes\": 62869504, \"cpuSeconds\": 0.1875}\r\n{\"phase\": \"first\", \"stopped\": true, \"portClosed\": true, \"nodeDisconnected\": true}\r\n{\"phase\": \"restart\", \"pid\": 8772, \"tlsVerified\": true, \"unauthorizedStatus\": 401, \"nodeChannels\": {\"read\": true, \"write\": true}, \"receipt\": {\"bytes\": 16384, \"dataBytes\": 16384, \"dataSha256\": \"a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654\", \"eof\": true, \"ok\": true, \"requestId\": \"fd27921c82e14a3b814531a432bcbb91\", \"sha256\": \"a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654\"}, \"ms\": 875, \"rssBytes\": 61911040, \"cpuSeconds\": 0.078125}\r\n{\"phase\": \"restart\", \"stopped\": true, \"portClosed\": true, \"nodeDisconnected\": true}\r\nPASS\r\n{\"log\": \"first.log\", \"lines\": [\"[2026-12-15 15:00:16.187] [INFO] [hub] Hub \\u76d1\\u542c 127.0.0.1:3788\\uff08HTTPS\\uff0c\\u5fc3\\u8df3 10s\\uff0c\\u8d85\\u65f6 30s\\uff09\", \"[2026-12-15 15:00:16.189] [INFO] [hub] Hub \\u5df2\\u5c31\\u7eea\\uff1ahttps://127.0.0.1:3788\\uff08\\u8282\\u70b9\\u7528 wss://<host>:3788/ws/node\\uff09\", \"[2026-12-15 15:00:16.582] [INFO] [hub] \\u8282\\u70b9\\u4e0a\\u7ebf terminal-file-restartFixture-write\\uff08Terminal File Stream\\uff09\\u80fd\\u529b=terminal.file.restartFixture.writex1\", \"[2026-12-15 15:00:16.583] [INFO] [hub] \\u8282\\u70b9\\u4e0a\\u7ebf terminal-file-restartFixture-read\\uff08Terminal File Stream\\uff09\\u80fd\\u529b=terminal.file.restartFixture.readx1,terminal.file.restartFixturex1\", \"[2026-12-15 15:00:16.653] [INFO] [hub] \\u65b0\\u4efb\\u52a1 tsk_e351d88cbfacef8bc4\\uff08terminal.file.restartFixture.read\\uff09\", \"[2026-12-15 15:00:16.653] [INFO] [hub] \\u6d3e\\u5355 tsk_e351d88cbfacef8bc4 \\u2192 terminal-file-restartFixture-read\\uff08terminal.file.restartFixture.read\\uff0c\\u7b2c 1 \\u6b21\\uff09\", \"[2026-12-15 15:00:16.654] [INFO] [hub] HTTP \\u63d0\\u4ea4\\u4efb\\u52a1 tsk_e351d88cbfacef8bc4\\uff08terminal.file.restartFixture.read\\uff0c\\u4e0a\\u884c 0 \\u4e2a\\u9644\\u4ef6\\uff09 \\u5df2\\u6d3e\\u5355\", \"[2026-12-15 15:00:16.662] [INFO] [hub] \\u4efb\\u52a1\\u5b8c\\u6210 tsk_e351d88cbfacef8bc4\\uff08terminal.file.restartFixture.read\\uff0c9ms\\uff0c\\u9644\\u4ef6 1 \\u4e2a\\uff09\"]}\r\n{\"log\": \"restart.log\", \"lines\": [\"[2026-12-15 15:00:17.135] [INFO] [hub] Hub \\u76d1\\u542c 127.0.0.1:3788\\uff08HTTPS\\uff0c\\u5fc3\\u8df3 10s\\uff0c\\u8d85\\u65f6 30s\\uff09\", \"[2026-12-15 15:00:17.138] [INFO] [hub] Hub \\u5df2\\u5c31\\u7eea\\uff1ahttps://127.0.0.1:3788\\uff08\\u8282\\u70b9\\u7528 wss://<host>:3788/ws/node\\uff09\", \"[2026-12-15 15:00:17.743] [INFO] [hub] \\u8282\\u70b9\\u4e0a\\u7ebf terminal-file-restartFixture-write\\uff08Terminal File Stream\\uff09\\u80fd\\u529b=terminal.file.restartFixture.writex1\", \"[2026-12-15 15:00:17.758] [INFO] [hub] \\u8282\\u70b9\\u4e0a\\u7ebf terminal-file-restartFixture-read\\uff08Terminal File Stream\\uff09\\u80fd\\u529b=terminal.file.restartFixture.readx1,terminal.file.restartFixturex1\", \"[2026-12-15 15:00:17.848] [INFO] [hub] \\u65b0\\u4efb\\u52a1 tsk_dbc3f6df849b43952c\\uff08terminal.file.restartFixture.read\\uff09\", \"[2026-12-15 15:00:17.848] [INFO] [hub] \\u6d3e\\u5355 tsk_dbc3f6df849b43952c \\u2192 terminal-file-restartFixture-read\\uff08terminal.file.restartFixture.read\\uff0c\\u7b2c 1 \\u6b21\\uff09\", \"[2026-12-15 15:00:17.848] [INFO] [hub] HTTP \\u63d0\\u4ea4\\u4efb\\u52a1 tsk_dbc3f6df849b43952c\\uff08terminal.file.restartFixture.read\\uff0c\\u4e0a\\u884c 0 \\u4e2a\\u9644\\u4ef6\\uff09 \\u5df2\\u6d3e\\u5355\", \"[2026-12-15 15:00:17.852] [INFO] [hub] \\u4efb\\u52a1\\u5b8c\\u6210 tsk_dbc3f6df849b43952c\\uff08terminal.file.restartFixture.read\\uff0c5ms\\uff0c\\u9644\\u4ef6 1 \\u4e2a\\uff09\"]}\r\n",
+  "receipts": [
+    {
+      "phase": "first",
+      "pid": 22064,
+      "tlsVerified": true,
+      "unauthorizedStatus": 401,
+      "nodeChannels": {
+        "read": true,
+        "write": true
+      },
+      "receipt": {
+        "bytes": 16384,
+        "dataBytes": 16384,
+        "dataSha256": "a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654",
+        "eof": true,
+        "ok": true,
+        "requestId": "54dd209482cf489a8dbd1690b4ce92c7",
+        "sha256": "a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654"
+      },
+      "ms": 656,
+      "rssBytes": 62869504,
+      "cpuSeconds": 0.1875
+    },
+    {
+      "phase": "first",
+      "stopped": true,
+      "portClosed": true,
+      "nodeDisconnected": true
+    },
+    {
+      "phase": "restart",
+      "pid": 8772,
+      "tlsVerified": true,
+      "unauthorizedStatus": 401,
+      "nodeChannels": {
+        "read": true,
+        "write": true
+      },
+      "receipt": {
+        "bytes": 16384,
+        "dataBytes": 16384,
+        "dataSha256": "a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654",
+        "eof": true,
+        "ok": true,
+        "requestId": "fd27921c82e14a3b814531a432bcbb91",
+        "sha256": "a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654"
+      },
+      "ms": 875,
+      "rssBytes": 61911040,
+      "cpuSeconds": 0.078125
+    },
+    {
+      "phase": "restart",
+      "stopped": true,
+      "portClosed": true,
+      "nodeDisconnected": true
+    },
+    {
+      "log": "first.log",
+      "lines": [
+        "[2026-12-15 15:00:16.187] [INFO] [hub] Hub 监听 127.0.0.1:3788（HTTPS，心跳 10s，超时 30s）",
+        "[2026-12-15 15:00:16.189] [INFO] [hub] Hub 已就绪：https://127.0.0.1:3788（节点用 wss://<host>:3788/ws/node）",
+        "[2026-12-15 15:00:16.582] [INFO] [hub] 节点上线 terminal-file-restartFixture-write（Terminal File Stream）能力=terminal.file.restartFixture.writex1",
+        "[2026-12-15 15:00:16.583] [INFO] [hub] 节点上线 terminal-file-restartFixture-read（Terminal File Stream）能力=terminal.file.restartFixture.readx1,terminal.file.restartFixturex1",
+        "[2026-12-15 15:00:16.653] [INFO] [hub] 新任务 tsk_e351d88cbfacef8bc4（terminal.file.restartFixture.read）",
+        "[2026-12-15 15:00:16.653] [INFO] [hub] 派单 tsk_e351d88cbfacef8bc4 → terminal-file-restartFixture-read（terminal.file.restartFixture.read，第 1 次）",
+        "[2026-12-15 15:00:16.654] [INFO] [hub] HTTP 提交任务 tsk_e351d88cbfacef8bc4（terminal.file.restartFixture.read，上行 0 个附件） 已派单",
+        "[2026-12-15 15:00:16.662] [INFO] [hub] 任务完成 tsk_e351d88cbfacef8bc4（terminal.file.restartFixture.read，9ms，附件 1 个）"
+      ]
+    },
+    {
+      "log": "restart.log",
+      "lines": [
+        "[2026-12-15 15:00:17.135] [INFO] [hub] Hub 监听 127.0.0.1:3788（HTTPS，心跳 10s，超时 30s）",
+        "[2026-12-15 15:00:17.138] [INFO] [hub] Hub 已就绪：https://127.0.0.1:3788（节点用 wss://<host>:3788/ws/node）",
+        "[2026-12-15 15:00:17.743] [INFO] [hub] 节点上线 terminal-file-restartFixture-write（Terminal File Stream）能力=terminal.file.restartFixture.writex1",
+        "[2026-12-15 15:00:17.758] [INFO] [hub] 节点上线 terminal-file-restartFixture-read（Terminal File Stream）能力=terminal.file.restartFixture.readx1,terminal.file.restartFixturex1",
+        "[2026-12-15 15:00:17.848] [INFO] [hub] 新任务 tsk_dbc3f6df849b43952c（terminal.file.restartFixture.read）",
+        "[2026-12-15 15:00:17.848] [INFO] [hub] 派单 tsk_dbc3f6df849b43952c → terminal-file-restartFixture-read（terminal.file.restartFixture.read，第 1 次）",
+        "[2026-12-15 15:00:17.848] [INFO] [hub] HTTP 提交任务 tsk_dbc3f6df849b43952c（terminal.file.restartFixture.read，上行 0 个附件） 已派单",
+        "[2026-12-15 15:00:17.852] [INFO] [hub] 任务完成 tsk_dbc3f6df849b43952c（terminal.file.restartFixture.read，5ms，附件 1 个）"
+      ]
+    }
+  ],
+  "remaining": "生产 Hub 的停机恢复、长时间心跳与音视频播放透传另行核验。"
+}
