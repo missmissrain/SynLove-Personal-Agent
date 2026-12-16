@@ -1,0 +1,502 @@
+{
+  "branch": "update-20261130",
+  "modelsAfter": "c0b028b9f00399e611b78e0e9ef1b781bd291464",
+  "target": "Windows 服务器独立 Breeze-TTS-2 INT8 实例，原生 PCM 分块与合成槽释放",
+  "reproduction": [
+    "tools/acceptance/TtsStreamWireAcceptance.py",
+    "tools/acceptance/BreezeStreamAcceptance.py <隔离源码根> <安装模型及 vendor 的目录>"
+  ],
+  "scope": "真实权重验证 HTTP 首块、整段流化和取消后新一轮 WAV。回环协议夹具验证在下一块阻塞时底层连接立即关闭。",
+  "limits": "本轮使用情绪文字引导。未验证双引导参考声线的流式内容，也未验证终端边收边播、首块发送前取消或跨语音模型切换。",
+  "tests": {
+    "BinaryHttpClientTests": 1,
+    "ModelStreamingCancelTests": 2,
+    "VoicePipelineTests": 10,
+    "VoiceProbeTests": 3,
+    "GpuResidencyTests": 14
+  },
+  "isolationGpuBudgetGiB": 3.45,
+  "initialHealth": "首次隔离实例启动成功，但一秒健康检查未能等待首次 Torch 加载。重试延长验收等待。",
+  "intermediateFailure": "第一次真实分块结束即发下一单时返回 HTTP 429。结束块改为锁退出后再发送。第二次请求进入服务后因空闲驻留压低内存余量超时。后续在准入不足时释放 Breeze 自己的空闲驻留。",
+  "runs": [
+    {
+      "file": "TtsStreamWireBefore20261216.log",
+      "sha256": "6074ccb50e13f34fd0a6ad44c3da0a66870c1529d76fc8ead7d63cbce966d7b6",
+      "rows": [
+        {
+          "phase": "cancel",
+          "input": {
+            "firstChunkReceived": true
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "01000200",
+            "bytes": 4,
+            "sampleRate": 24000,
+            "cancelled": true
+          },
+          "peerClosed": false,
+          "cancelMs": 1938,
+          "firstChunkMs": 106,
+          "cpuMs": 94,
+          "rssBytes": 30285824
+        },
+        {
+          "phase": "retry",
+          "input": {
+            "stream": true
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "01000200",
+            "bytes": 8,
+            "sampleRate": 24000,
+            "cancelled": false
+          },
+          "ms": 125,
+          "rssBytes": 32698368
+        }
+      ]
+    },
+    {
+      "file": "TtsStreamWireVerified20261216.log",
+      "sha256": "1926ae96c846cf64f569c9fa688eb5abe64f1a57e43aca2f1907b90a57549482",
+      "rows": [
+        {
+          "phase": "cancel",
+          "input": {
+            "firstChunkReceived": true
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "01000200",
+            "bytes": 4,
+            "sampleRate": 24000,
+            "cancelled": true
+          },
+          "peerClosed": true,
+          "cancelMs": 0,
+          "firstChunkMs": 106,
+          "cpuMs": 94,
+          "rssBytes": 30044160
+        },
+        {
+          "phase": "retry",
+          "input": {
+            "stream": true
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "01000200",
+            "bytes": 8,
+            "sampleRate": 24000,
+            "cancelled": false
+          },
+          "ms": 94,
+          "rssBytes": 32432128
+        },
+        {
+          "phase": "truncated",
+          "input": {
+            "terminator": false
+          },
+          "receipt": {
+            "errorClass": "IncompleteRead"
+          },
+          "ms": 93
+        }
+      ]
+    },
+    {
+      "file": "BreezeStreamVerified20261216.log",
+      "sha256": "aa45ecfa1e49c090c43b9bc91dc3c77b11317beb352f0ab56fdd03f6152d734c",
+      "rows": [
+        {
+          "phase": "ready",
+          "pid": 10960,
+          "loaded": false,
+          "streamingFormats": [
+            "pcm"
+          ],
+          "freeVramMb": 5197
+        },
+        {
+          "phase": "full-first",
+          "bytes": 7680,
+          "ms": 121438,
+          "busy": true
+        },
+        {
+          "phase": "full",
+          "target": "isolated real Breeze TTS",
+          "input": {
+            "text": "你好，欣爱在这里。今天天气很好。",
+            "instruction": "清甜、自然、轻快",
+            "cfgScale": 1.0,
+            "seed": 42,
+            "maxChars": 10
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "00000000000001000100010001000100",
+            "bytes": 207840,
+            "sampleRate": 24000,
+            "cancelled": false
+          },
+          "chunks": 28,
+          "firstChunkMs": 121438,
+          "totalMs": 175579,
+          "nonSilent": true,
+          "pcmSha256": "3f853b7c26c9c308c3533a2c1ad9bedd31b80fbf5bed99b8dbdb89761aebab7e",
+          "resource": {
+            "pid": 10960,
+            "cpuMs": 0,
+            "rssBytes": 3493888
+          }
+        },
+        {
+          "phase": "cleanup",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "file": "BreezeStreamReleaseFix20261216.log",
+      "sha256": "c45850989e1e84baa3d340bc95fc20dfa3bc46b28362c68ce9c16dcc84b092b3",
+      "rows": [
+        {
+          "phase": "ready",
+          "pid": 1456,
+          "launcherPid": 17400,
+          "loaded": false,
+          "streamingFormats": [
+            "pcm"
+          ],
+          "freeVramMb": 5197
+        },
+        {
+          "phase": "full-first",
+          "bytes": 7680,
+          "ms": 49156,
+          "busy": true
+        },
+        {
+          "phase": "full",
+          "target": "isolated real Breeze TTS",
+          "input": {
+            "text": "你好，欣爱在这里。今天天气很好。",
+            "instruction": "清甜、自然、轻快",
+            "cfgScale": 1.0,
+            "seed": 42,
+            "maxChars": 10
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "00000000000001000100010001000100",
+            "bytes": 207840,
+            "sampleRate": 24000,
+            "cancelled": false
+          },
+          "chunks": 28,
+          "firstChunkMs": 49156,
+          "totalMs": 102969,
+          "nonSilent": true,
+          "pcmSha256": "4e571195a0367d6ed64ebefd12f2ce174f84ee4df3bb76ec84212d8ae5eee0ad",
+          "resource": {
+            "pid": 1456,
+            "cpuMs": 75922,
+            "rssBytes": 4700209152
+          }
+        },
+        {
+          "phase": "cleanup",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "file": "BreezeStreamResourceGate20261216.log",
+      "sha256": "de4db5cba3c1f5df79ddda2a465c856ac0e30dcce62334e841775361c86ed3a8",
+      "rows": [
+        {
+          "requestId": "c402e319101a4d09a5a6f163c9d0319e",
+          "model": "tts",
+          "pid": 1456,
+          "active": true,
+          "phase": "waitingResources",
+          "updatedAt": 1797382207.006206,
+          "reason": "显存空闲0MiB/需求0MiB，可用内存766MiB/需求1024MiB，提交余量5816MiB/需求4096MiB"
+        }
+      ]
+    },
+    {
+      "file": "BreezeStreamFinal20261216.log",
+      "sha256": "966689ebbd3f2afe3510c013189a1c3c5ff01892c3419e68aa4068d3c3cafe97",
+      "rows": [
+        {
+          "phase": "ready",
+          "pid": 21832,
+          "launcherPid": 14488,
+          "loaded": false,
+          "streamingFormats": [
+            "pcm"
+          ],
+          "freeVramMb": 5197
+        },
+        {
+          "phase": "full-first",
+          "bytes": 7680,
+          "ms": 39938,
+          "busy": true
+        },
+        {
+          "phase": "full",
+          "target": "isolated real Breeze TTS",
+          "input": {
+            "text": "你好。天气好。",
+            "instruction": "清甜、自然、轻快",
+            "cfgScale": 1.0,
+            "seed": 42,
+            "maxChars": 4
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "000000000000000000000000ffff0000",
+            "bytes": 127200,
+            "sampleRate": 24000,
+            "cancelled": false
+          },
+          "chunks": 18,
+          "firstChunkMs": 39938,
+          "totalMs": 71250,
+          "nonSilent": true,
+          "pcmSha256": "aa0a336fa2b1d3490e2d559784d8c31e1b0491f18433f0fb03db57f059c26bf7",
+          "resource": {
+            "pid": 21832,
+            "cpuMs": 47875,
+            "rssBytes": 4916895744
+          }
+        },
+        {
+          "phase": "cleanup",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "file": "BreezeStreamBalanced20261216.log",
+      "sha256": "b29f4e7c74040458671cbd09052da5af52e225464fd6f9ec24992b3142ef5ecc",
+      "rows": [
+        {
+          "phase": "ready",
+          "pid": 21132,
+          "launcherPid": 21368,
+          "loaded": false,
+          "streamingFormats": [
+            "pcm"
+          ],
+          "freeVramMb": 5197
+        },
+        {
+          "phase": "full-first",
+          "bytes": 7680,
+          "ms": 35062,
+          "busy": true
+        },
+        {
+          "phase": "full",
+          "target": "isolated real Breeze TTS",
+          "input": {
+            "text": "你好。天气好。",
+            "instruction": "清甜、自然、轻快",
+            "cfgScale": 1.0,
+            "seed": 42,
+            "maxChars": 4
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "000000000000000000000000ffff0000",
+            "bytes": 127200,
+            "sampleRate": 24000,
+            "cancelled": false
+          },
+          "chunks": 18,
+          "firstChunkMs": 35062,
+          "totalMs": 66125,
+          "nonSilent": true,
+          "pcmSha256": "5075c7b17c11372a4fd9362bdbbcd1f27fb772b680350797c47a4f1be62aff8e",
+          "resource": {
+            "pid": 21132,
+            "cpuMs": 49328,
+            "rssBytes": 4927774720
+          }
+        },
+        {
+          "phase": "cancel-first",
+          "bytes": 7680,
+          "ms": 27860,
+          "busy": true
+        },
+        {
+          "phase": "cancel",
+          "target": "isolated real Breeze TTS",
+          "input": {
+            "text": "你好。天气好。",
+            "instruction": "清甜、自然、轻快",
+            "cfgScale": 1.0,
+            "seed": 42,
+            "maxChars": 4
+          },
+          "receipt": {
+            "format": "audio/pcm",
+            "firstChunk": "000000000000000000000000ffff0000",
+            "bytes": 7680,
+            "sampleRate": 24000,
+            "cancelled": true
+          },
+          "chunks": 1,
+          "firstChunkMs": 27860,
+          "totalMs": 30063,
+          "nonSilent": true,
+          "pcmSha256": "3dd2f0a997bb1e574f779e5436e9402ababc30591126f790b920114b3b99b173",
+          "resource": {
+            "pid": 21132,
+            "cpuMs": 20812,
+            "rssBytes": 4620750848
+          }
+        },
+        {
+          "phase": "after-cancel",
+          "busy": false,
+          "loaded": true,
+          "disconnectLogged": true
+        },
+        {
+          "phase": "wav-after-cancel",
+          "http": 200,
+          "format": "wav",
+          "samples": 24960,
+          "rate": 24000,
+          "nonSilent": true,
+          "sha256": "ef64ca2314bc8a04dc5b198784ed71b3e02aea0922739c53392880db40b635bd",
+          "ms": 32141
+        },
+        {
+          "phase": "unload",
+          "receipt": {
+            "ok": true,
+            "loaded": false
+          }
+        },
+        {
+          "phase": "cleanup",
+          "stopped": true
+        }
+      ]
+    },
+    {
+      "file": "BreezeStreamNativeEvents20261216.log",
+      "sha256": "e2473c8a856f47d3da98fe5173f15caa097cc8f4430fa4861a91d4ef2d206a9a",
+      "rows": [
+        {
+          "time": "2026-12-16T08:54:48+0800",
+          "pid": 21132,
+          "event": "process_start",
+          "diagnosticVersion": 2,
+          "periodicStackDump": false,
+          "heartbeatSeconds": 120
+        },
+        {
+          "time": "2026-12-16T08:54:54+0800",
+          "pid": 21132,
+          "event": "request_received",
+          "taskId": "",
+          "route": "/v1/audio/speech"
+        },
+        {
+          "time": "2026-12-16T08:54:54+0800",
+          "pid": 21132,
+          "event": "synthesis_start",
+          "taskId": "d9403c092dc647d08bfde2c1b9044078",
+          "chars": 7,
+          "textSha256": "4dc174e3b8b6d44343e0e42f9660ee6d9f87b44a2a5de79e4f848c8180f2f623",
+          "seed": 42,
+          "cfgScale": 1.0,
+          "cfgScaleRef": null,
+          "cfgScaleIns": null
+        },
+        {
+          "time": "2026-12-16T08:56:00+0800",
+          "pid": 21132,
+          "event": "synthesis_complete",
+          "taskId": "d9403c092dc647d08bfde2c1b9044078",
+          "seconds": 2.65,
+          "chunks": 2,
+          "file": null,
+          "streaming": true
+        },
+        {
+          "time": "2026-12-16T08:56:00+0800",
+          "pid": 21132,
+          "event": "request_received",
+          "taskId": "",
+          "route": "/v1/audio/speech"
+        },
+        {
+          "time": "2026-12-16T08:56:01+0800",
+          "pid": 21132,
+          "event": "synthesis_start",
+          "taskId": "7d1b2cb37fae45cdb0006ba12c5674b6",
+          "chars": 7,
+          "textSha256": "4dc174e3b8b6d44343e0e42f9660ee6d9f87b44a2a5de79e4f848c8180f2f623",
+          "seed": 42,
+          "cfgScale": 1.0,
+          "cfgScaleRef": null,
+          "cfgScaleIns": null
+        },
+        {
+          "time": "2026-12-16T08:56:30+0800",
+          "pid": 21132,
+          "event": "synthesis_disconnected",
+          "taskId": "7d1b2cb37fae45cdb0006ba12c5674b6",
+          "bytesSent": 7680
+        },
+        {
+          "time": "2026-12-16T08:56:30+0800",
+          "pid": 21132,
+          "event": "request_received",
+          "taskId": "",
+          "route": "/v1/audio/speech"
+        },
+        {
+          "time": "2026-12-16T08:56:31+0800",
+          "pid": 21132,
+          "event": "synthesis_start",
+          "taskId": "3836add894094c7b9ef6b257056a1a61",
+          "chars": 3,
+          "textSha256": "81fddea03ec6aa29ed52fc9b346ca130613650a71fd8d3ffc93077bc27806bc1",
+          "seed": 42,
+          "cfgScale": 1.0,
+          "cfgScaleRef": null,
+          "cfgScaleIns": null
+        },
+        {
+          "time": "2026-12-16T08:56:48+0800",
+          "pid": 21132,
+          "event": "process_heartbeat",
+          "uptimeSeconds": 120.1
+        },
+        {
+          "time": "2026-12-16T08:57:02+0800",
+          "pid": 21132,
+          "event": "synthesis_complete",
+          "taskId": "3836add894094c7b9ef6b257056a1a61",
+          "seconds": 1.04,
+          "chunks": 1,
+          "file": "tts-20261216-085702-59202a.wav",
+          "streaming": false
+        }
+      ]
+    }
+  ]
+}

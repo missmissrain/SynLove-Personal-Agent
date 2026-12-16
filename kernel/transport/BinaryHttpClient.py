@@ -6,6 +6,7 @@
 proxy 为是否允许系统代理；redirect 为是否允许重定向。
 """
 
+import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -84,7 +85,20 @@ class BinaryHttpClient:
                     raise ValueError("服务流式响应超过大小上限")
                 yield data
 
-        return chunks(), response.headers, response.close
+        # BufferedReader 持锁等待读取。先关闭底层 socket 的收发，唤醒读取线程后再回收响应。
+        raw = getattr(response.fp, "raw", None)
+        stream_socket = getattr(raw, "_sock", None)
+
+        def close():
+            """无参数；允许调用者从其他线程打断流式读取。"""
+            if stream_socket is not None:
+                try:
+                    stream_socket.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+            response.close()
+
+        return chunks(), response.headers, close
 
     def open_response(self, path, body=None, content_type=None, headers=None, method=None,
                       accept_errors=False):
