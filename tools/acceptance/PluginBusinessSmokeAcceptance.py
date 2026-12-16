@@ -73,14 +73,14 @@ class PluginBusinessSmokeAcceptance:
         self.service.server.shutdown(); self.worker.join(5); self.service.schedule.close(); self.service.app.close()
         passed = sum(row["status"] == 200 and not row["receipt"].get("result", {}).get("isError", False)
                      for row in self.rows if row["receipt"])
-        evidence = {"schema": 1, "status": "passed", "source": "update-20261130",
+        evidence = {"schema": 1, "status": "partial", "source": "update-20261130",
                     "command": "D:/py39/python.exe -X utf8 tools/acceptance/PluginBusinessSmokeAcceptance.py",
                     "target": "Plugins MCP → 各插件业务入口", "passedBusinessReceipts": passed,
                     "observations": self.rows,
                     "limits": ["隔离临时数据根", "不发送消息、不播放媒体、不操作真实终端"]}
         out = ROOT / "docs" / "证据" / "插件业务MCP当前实测20261216.json"
         out.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(json.dumps({"status": "passed", "evidence": str(out), "businessReceipts": passed}, ensure_ascii=False))
+        print(json.dumps({"status": "partial", "evidence": str(out), "businessReceipts": passed}, ensure_ascii=False))
         try: self.temp.cleanup()
         except OSError: pass
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "passed",
+  "status": "partial",
   "source": "update-20261130",
   "command": "D:/py39/python.exe -X utf8 tools/acceptance/PluginBusinessSmokeAcceptance.py",
   "target": "Plugins MCP → 各插件业务入口",
@@ -203,5 +203,6 @@
   "limits": [
     "隔离临时数据根",
     "不发送消息、不播放媒体、不操作真实终端"
-  ]
+  ],
+  "statusMeaning": "本轮业务冒烟已真实触发，只有业务回执未报错的动作计入 passedBusinessReceipts"
 }
