@@ -454,7 +454,19 @@ class DeviceStore:
     def register_local_identity(self, ident, public_key):
         """ident为明确配置的Windows本机设备；仅补空公钥，已有配对身份不得被覆盖。"""
         with self.lock, self.db:
-            row = self.get_device(ident)
+            # 服务器本机是终端服务启动所必需的宿主设备。首次迁移到新独立库时
+            # 旧版可能尚未写入 server 条目，此处按固定身份显式补登记，避免服务
+            # 因“设备未登记”在启动阶段退出；其他设备仍必须走配对流程。
+            row = self.db.execute("SELECT * FROM devices WHERE id=?", (ident,)).fetchone()
+            if not row:
+                if ident != "server":
+                    raise ValueError("设备未登记或已停用")
+                self.db.execute(
+                    "INSERT INTO devices(id,name,kind,platform,transport,enabled) VALUES(?,?,?,?,?,1)",
+                    (ident, "服务器本机", "windows", "", "direct"))
+                row = self.db.execute("SELECT * FROM devices WHERE id=?", (ident,)).fetchone()
+            if not row or not row["enabled"]:
+                raise ValueError("设备未登记或已停用")
             if row["kind"] != "windows" or row["transport"] != "direct":
                 raise ValueError("服务器本机目标必须为Windows direct设备")
             if not row["publicKey"]:
