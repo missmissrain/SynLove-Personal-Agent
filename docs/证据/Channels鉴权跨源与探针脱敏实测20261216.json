@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 -m unittest ChannelTraceTests -v",
+  "target": "真实 Channels GatewayService HTTP 安全边界",
+  "result": {
+    "tests": 3,
+    "passed": 3,
+    "crossOrigin403": true,
+    "unauthorized401": true,
+    "redaction": true,
+    "atomicBadBatch": true,
+    "dispatchBlocked": true
+  },
+  "rawLog": "runtime/ChannelTraceSecurity20261216.log",
+  "limits": [
+    "隔离回环服务",
+    "未连接外部 QQ/微信账号"
+  ]
+}
