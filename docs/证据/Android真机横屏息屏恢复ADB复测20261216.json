@@ -32,6 +32,28 @@
   },
   "limits": [
     "通过ADB直连真机完成，VPS终端控制入口当前不可用",
-    "未将ADB结果视为VPS闭环通过"
+    "未将ADB结果视为VPS闭环通过",
+    "VPS中继配置仍不可用，以上为ADB直连设备证据"
+  ],
+  "permissions": {
+    "POST_NOTIFICATIONS": true,
+    "CAMERA": true,
+    "RECORD_AUDIO": true,
+    "ACCESS_FINE_LOCATION": true,
+    "FOREGROUND_SERVICE": true,
+    "RECEIVE_BOOT_COMPLETED": true,
+    "INTERNET": true,
+    "ACCESS_NETWORK_STATE": true,
+    "ACCESS_WIFI_STATE": true,
+    "WAKE_LOCK": true
+  },
+  "services": {
+    "TerminalService": "foreground",
+    "AndroidAccessibilityService": "bound",
+    "NotificationRelay": "bound"
+  },
+  "rotationLocks": [
+    90,
+    270
   ]
 }
