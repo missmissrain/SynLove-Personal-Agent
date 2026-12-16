@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 62,
-    "uncovered": 12,
-    "partial": 144,
+    "uncovered": 10,
+    "partial": 146,
     "skipped": 1,
     "failed": 1
   },
@@ -2464,9 +2464,11 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "“看一下大黄蜂屏幕”：Proactive→Terminal 截图→识别→主动回复",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Windows视觉截图识别点击闭环复测20261216.json"
+      ],
+      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。"
     },
     {
       "id": "P-06",
@@ -2796,9 +2798,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q4 Facts 与 Proactive",
       "item": "屏幕观察、截图识别、主动搭话、文字/TTS选择真实执行。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Windows视觉截图识别点击闭环复测20261216.json"
+      ],
+      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。"
     },
     {
       "id": "Q4-05",
