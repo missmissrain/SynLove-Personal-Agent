@@ -1,0 +1,339 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 runtime/MusicFileAcceptance.py <temporary-root>",
+  "target": "Terminal MusicPlayer → ffplay",
+  "observations": [
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-1",
+        "expiresAt": 1797406135.394658,
+        "params": {
+          "action": "play_file",
+          "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\MusicFileAcceptanceRun-152824\\acceptance.wav",
+          "duration": 10,
+          "volume": 0,
+          "song": {
+            "name": "First"
+          }
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": false,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.0,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": null,
+        "queue": 0
+      },
+      "elapsedMs": 687,
+      "cpuMs": 0,
+      "rssBytes": 26238976
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-2",
+        "expiresAt": 1797406136.3979151,
+        "params": {
+          "action": "status"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": false,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.07,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": null,
+        "queue": 0
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26320896
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-3",
+        "expiresAt": 1797406136.3979151,
+        "params": {
+          "action": "pause",
+          "expectedPlaybackId": "fea268a1bac34a12873cf9d482f6fa2d"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": true,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.07,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": null,
+        "queue": 0
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26333184
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-4",
+        "expiresAt": 1797406136.5999122,
+        "params": {
+          "action": "status"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": true,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.07,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": null,
+        "queue": 0
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26333184
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-5",
+        "expiresAt": 1797406136.5999122,
+        "params": {
+          "action": "resume",
+          "expectedPlaybackId": "fea268a1bac34a12873cf9d482f6fa2d"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": false,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.07,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": null,
+        "queue": 0
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26333184
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-6",
+        "expiresAt": 1797406136.660815,
+        "params": {
+          "action": "status"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": false,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.32,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": null,
+        "queue": 0
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26333184
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-7",
+        "expiresAt": 1797406136.660815,
+        "params": {
+          "action": "enqueue_file",
+          "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\MusicFileAcceptanceRun-152824\\acceptance.wav",
+          "duration": 10,
+          "volume": 0,
+          "song": {
+            "name": "Prefetched"
+          }
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": false,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.32,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": null,
+        "queue": 1
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26337280
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-8",
+        "expiresAt": 1797406136.6618195,
+        "params": {
+          "action": "stop",
+          "expectedPlaybackId": "different"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": false,
+        "error": "播放已被其他请求替换",
+        "conflict": true
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26337280
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-9",
+        "expiresAt": 1797406136.6618195,
+        "params": {
+          "action": "stop",
+          "expectedPlaybackId": "fea268a1bac34a12873cf9d482f6fa2d"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": false,
+        "paused": false,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.32,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": 1,
+        "queue": 0,
+        "stopped": true
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26345472
+    },
+    {
+      "input": {
+        "type": "music",
+        "id": "file-test-10",
+        "expiresAt": 1797406136.9266348,
+        "params": {
+          "action": "status"
+        }
+      },
+      "target": "本机终端执行器与 ffplay",
+      "receipt": {
+        "ok": true,
+        "playing": false,
+        "paused": false,
+        "playbackId": "fea268a1bac34a12873cf9d482f6fa2d",
+        "position": 0.32,
+        "pid": 3140,
+        "volume": 0,
+        "duration": 10,
+        "kind": "audio",
+        "song": {
+          "name": "First",
+          "artist": ""
+        },
+        "startedAt": 1797406106.0843873,
+        "exitCode": 1,
+        "queue": 0,
+        "stopped": true
+      },
+      "elapsedMs": 0,
+      "cpuMs": 0,
+      "rssBytes": 26398720
+    }
+  ],
+  "limits": [
+    "隔离静音 WAV",
+    "SDL dummy 无物理输出",
+    "未连接酷狗真实上游"
+  ]
+}
