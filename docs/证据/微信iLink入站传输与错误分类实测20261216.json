@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-16T01:37:28.651Z",
+  "status": "passed",
+  "source": "update-20261130",
+  "input": {
+    "command": "node tools/acceptance/WeixinIngressAcceptance.mjs",
+    "target": "http://127.0.0.1:14628/v1/connectors",
+    "isolated": true
+  },
+  "result": {
+    "observations": [
+      {
+        "phase": "notify_start",
+        "target": "本机 Channels 连接器协议 → IlinkClient → WeixinIngress",
+        "input": {},
+        "receipt": {
+          "ok": true
+        },
+        "elapsedMs": 19,
+        "rssBytes": 56909824,
+        "userCpuMicros": 93000
+      },
+      {
+        "phase": "messages",
+        "target": "本机 Channels 连接器协议 → IlinkClient → WeixinIngress",
+        "input": {
+          "cursor": "cursor-1"
+        },
+        "receipt": {
+          "kind": "messages",
+          "messages": [
+            {
+              "delivery_id": "wx-fixture-message",
+              "user_id": "wx-fixture-user",
+              "context_token": "fixture-context",
+              "text": "隔离微信文字入站",
+              "media": [],
+              "received_at": 1770000000000
+            }
+          ],
+          "cursor": "cursor-2"
+        },
+        "elapsedMs": 4,
+        "rssBytes": 57049088,
+        "userCpuMicros": 93000
+      },
+      {
+        "phase": "observer.error",
+        "target": "本机 Channels 连接器协议 → IlinkClient → WeixinIngress",
+        "input": {},
+        "receipt": "TypeError: fetch failed",
+        "elapsedMs": 44,
+        "rssBytes": 57335808,
+        "userCpuMicros": 93000
+      },
+      {
+        "phase": "network_error",
+        "target": "本机 Channels 连接器协议 → IlinkClient → WeixinIngress",
+        "input": {
+          "cursor": "cursor-2"
+        },
+        "receipt": {
+          "kind": "protocol_error",
+          "detail": "fetch failed"
+        },
+        "elapsedMs": 3,
+        "rssBytes": 57335808,
+        "userCpuMicros": 93000
+      },
+      {
+        "phase": "observer.status",
+        "target": "本机 Channels 连接器协议 → IlinkClient → WeixinIngress",
+        "input": {},
+        "receipt": {
+          "status": "auth_required",
+          "detail": "token expired"
+        },
+        "elapsedMs": 47,
+        "rssBytes": 58220544,
+        "userCpuMicros": 93000
+      },
+      {
+        "phase": "auth_error",
+        "target": "本机 Channels 连接器协议 → IlinkClient → WeixinIngress",
+        "input": {
+          "cursor": "cursor-2"
+        },
+        "receipt": {
+          "kind": "auth_required",
+          "detail": "token expired"
+        },
+        "elapsedMs": 3,
+        "rssBytes": 58232832,
+        "userCpuMicros": 93000
+      },
+      {
+        "phase": "notify_stop",
+        "target": "本机 Channels 连接器协议 → IlinkClient → WeixinIngress",
+        "input": {},
+        "receipt": {
+          "ok": true
+        },
+        "elapsedMs": 2,
+        "rssBytes": 60657664,
+        "userCpuMicros": 93000
+      }
+    ],
+    "rawFrames": [
+      {
+        "path": "/v1/connectors/call",
+        "frame": {
+          "id": "5b76a78cdbd44664a9d5d08f7f72841b",
+          "action": "weixin.notify_start",
+          "args": {}
+        }
+      },
+      {
+        "path": "/v1/connectors/call",
+        "frame": {
+          "id": "9dd2c42023e24d7da6403f7fb5a35fe1",
+          "action": "weixin.get_updates",
+          "args": {
+            "cursor": "cursor-1"
+          }
+        }
+      },
+      {
+        "path": "/v1/connectors/call",
+        "frame": {
+          "id": "1dde36cac4524167a6c9fca6be6280c5",
+          "action": "weixin.get_updates",
+          "args": {
+            "cursor": "cursor-2"
+          }
+        }
+      },
+      {
+        "path": "/v1/connectors/call",
+        "frame": {
+          "id": "41d5914a4cd9469d847f44a705198c7d",
+          "action": "weixin.get_updates",
+          "args": {
+            "cursor": "cursor-2"
+          }
+        }
+      },
+      {
+        "path": "/v1/connectors/call",
+        "frame": {
+          "id": "64eb27cd895c444ba54de5cfab2f7a36",
+          "action": "weixin.notify_stop",
+          "args": {}
+        }
+      }
+    ],
+    "totalElapsedMs": 49,
+    "processRssBytes": 61247488
+  },
+  "limits": [
+    "未连接真实微信账号",
+    "未声称外部平台发送通过"
+  ]
+}
