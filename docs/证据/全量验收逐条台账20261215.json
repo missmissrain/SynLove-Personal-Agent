@@ -830,9 +830,10 @@
       "status": "partial",
       "evidence": [
         "真实模型烟测服务目录缺失实测20261216.json",
-        "ModelHub临时启动GPU健康与配置缺失实测20261216.json"
+        "ModelHub临时启动GPU健康与配置缺失实测20261216.json",
+        "ModelHub脱敏目录代理协议与故障转移实测20261216.json"
       ],
-      "note": "本轮临时迁移配置后真实启动 ModelHub，/health 与 /healthz 返回 GPU、RAM 和 NVIDIA RTX 4070 资源回执。模型配置接口因临时根缺少 modelConfig.json 返回503。Core真实模型烟测仍失败，待补齐配置后重跑。"
+      "note": "本轮临时迁移配置后真实启动 ModelHub，/health 与 /healthz 返回 GPU、RAM 和 NVIDIA RTX 4070 资源回执。模型配置接口因临时根缺少 modelConfig.json 返回503。Core真实模型烟测仍失败，待补齐配置后重跑。 临时 ModelHub 补齐脱敏 modelConfig 后，health、models、harness-bootstrap、failover 四个接口均返回200，代理路径和凭据脱敏校验通过。无有效外部凭据，真实 Responses 调用仍未通过。"
     },
     {
       "id": "H-05",
