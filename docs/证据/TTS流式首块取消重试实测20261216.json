@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/TtsStreamWireAcceptance.py",
+  "target": "TTS HTTP 流式 PCM 回环协议",
+  "observations": [
+    {
+      "phase": "cancel",
+      "input": {
+        "firstChunkReceived": true
+      },
+      "receipt": {
+        "format": "audio/pcm",
+        "firstChunk": "01000200",
+        "bytes": 4,
+        "sampleRate": 24000,
+        "cancelled": true
+      },
+      "peerClosed": true,
+      "cancelMs": 0,
+      "firstChunkMs": 90,
+      "cpuMs": 109,
+      "rssBytes": 30138368
+    },
+    {
+      "phase": "retry",
+      "input": {
+        "stream": true
+      },
+      "receipt": {
+        "format": "audio/pcm",
+        "firstChunk": "01000200",
+        "bytes": 8,
+        "sampleRate": 24000,
+        "cancelled": false
+      },
+      "ms": 94,
+      "rssBytes": 32444416
+    },
+    {
+      "phase": "truncated",
+      "input": {
+        "terminator": false
+      },
+      "receipt": {
+        "errorClass": "IncompleteRead"
+      },
+      "ms": 94
+    }
+  ],
+  "limits": [
+    "协议夹具，不连接真实 TTS 权重",
+    "不播放到真实终端"
+  ]
+}
