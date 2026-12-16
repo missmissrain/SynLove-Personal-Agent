@@ -5,10 +5,10 @@
   "counts": {
     "reviewed": 6,
     "passed": 62,
-    "uncovered": 13,
+    "uncovered": 12,
     "partial": 143,
     "skipped": 1,
-    "failed": 1
+    "failed": 2
   },
   "rowsByStatus": {
     "passed": [
@@ -221,6 +221,7 @@
       "Q6-04"
     ],
     "failed": [
+      "H-04",
       "N4-02"
     ],
     "skipped": [
@@ -229,7 +230,6 @@
     "uncovered": [
       "E-06",
       "G-07",
-      "H-04",
       "J-03",
       "K-01",
       "K-03",
