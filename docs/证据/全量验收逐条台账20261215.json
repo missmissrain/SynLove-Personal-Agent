@@ -4,10 +4,10 @@
   "counts": {
     "reviewed": 6,
     "passed": 62,
-    "uncovered": 13,
+    "uncovered": 12,
     "partial": 143,
     "skipped": 1,
-    "failed": 1
+    "failed": 2
   },
   "statusMeaning": {
     "passed": "本行描述的场景已取得对应证据",
@@ -827,9 +827,11 @@
       "section": "H. Models 服务",
       "subsection": "",
       "item": "外部模型真实协议测试与隔离替身分别记录，不把替身质量当真实模型质量。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "failed",
+      "evidence": [
+        "真实模型烟测服务目录缺失实测20261216.json"
+      ],
+      "note": "本轮真实执行 AgentTaskLiveSmoke --live，因当前环境未注入 modelhub 服务目录地址而在真实入口失败，原始日志和复现命令已保存。启动 ModelHub 并重跑后才能关闭失败。"
     },
     {
       "id": "H-05",

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "status": "failed",
+  "source": "update-20261130",
+  "command": "node tests/AgentTaskLiveSmoke.mjs --live",
+  "target": "Core → ModelHub 本地代理真实模型烟测",
+  "errorType": "MissingServiceCatalogAddress",
+  "errorMessage": "modelhub 缺少服务目录注入地址",
+  "rawLog": "runtime/AgentTaskLiveSmoke20261216.log",
+  "limits": [
+    "当前未启动 ModelHub",
+    "未读取或打印模型凭据"
+  ]
+}
