@@ -1,0 +1,1393 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/PluginMcpBoundaryAcceptance.py",
+  "target": "隔离 Plugins HTTP → PluginMcp → PluginLoader/PluginSkills",
+  "toolCount": 48,
+  "toolNames": [
+    "coding_dispatch",
+    "crawler_feed",
+    "crawler_fetch",
+    "crawler_render",
+    "crawler_text",
+    "graph_ensure_center",
+    "graph_mark_inference_researched",
+    "graph_snapshot",
+    "graph_upsert_edge",
+    "graph_upsert_person",
+    "graph_watermark",
+    "kugou_control",
+    "kugou_fetch",
+    "kugou_login",
+    "kugou_play_playlist",
+    "kugou_playlist_tracks",
+    "kugou_playlists",
+    "kugou_search",
+    "kugou_status",
+    "memory_append",
+    "memory_days",
+    "memory_read",
+    "memory_read_window",
+    "memory_search",
+    "memory_update_attachment",
+    "memory_update_entry",
+    "memory_update_summary",
+    "music_control",
+    "music_play",
+    "music_search",
+    "music_status",
+    "news_run",
+    "news_schedule",
+    "notebook_call",
+    "remind_add",
+    "remind_delete",
+    "remind_list",
+    "remind_reschedule",
+    "self_memory_recent",
+    "self_memory_search",
+    "server_codex",
+    "server_opencode",
+    "video_digest",
+    "video_download",
+    "weather_forecast",
+    "weather_search",
+    "windows_call",
+    "windows_tools"
+  ],
+  "observations": [
+    {
+      "target": "Plugins HTTP /health",
+      "input": null,
+      "status": 200,
+      "rawReceipt": "{\"ok\": true, \"service\": \"plugins\", \"protocol\": 1, \"count\": 9}",
+      "elapsedMs": 79,
+      "rssBytes": 33034240,
+      "cpuMs": 672,
+      "receipt": {
+        "ok": true,
+        "service": "plugins",
+        "protocol": 1,
+        "count": 9
+      }
+    },
+    {
+      "target": "Plugins HTTP /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "list",
+        "method": "tools/list",
+        "params": {}
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"list\", \"result\": {\"tools\": [{\"name\": \"server_codex\", \"description\": \"在配置的服务端工作区执行Codex；路径属于服务端。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"action\": {\"type\": \"string\", \"enum\": [\"run\", \"resume\", \"start\", \"status\", \"cancel\", \"list_sessions\", \"recent_completed\", \"sessions\", \"messages\", \"interactive_start\", \"interactive_status\", \"interactive_cancel\"]}, \"workspace\": {\"type\": \"string\"}, \"prompt\": {\"type\": \"string\", \"maxLength\": 100000}, \"jobId\": {\"type\": \"string\", \"pattern\": \"^[0-9a-f]{32}$\"}, \"sessionId\": {\"type\": \"string\"}, \"operation\": {\"type\": \"string\", \"enum\": [\"run\", \"resume\"]}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 100}, \"summaryLimit\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 8000}, \"timeoutSec\": {\"type\": \"integer\", \"minimum\": 30, \"maximum\": 3600}}, \"required\": [\"action\"], \"additionalProperties\": false}}, {\"name\": \"server_opencode\", \"description\": \"在配置的服务端工作区执行OpenCode或查询会话与统计。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"action\": {\"type\": \"string\", \"enum\": [\"run\", \"resume\", \"start\", \"status\", \"cancel\", \"list_sessions\", \"stats\", \"export\", \"recent_completed\", \"sessions\", \"messages\", \"interactive_start\", \"interactive_status\", \"interactive_cancel\"]}, \"workspace\": {\"type\": \"string\"}, \"prompt\": {\"type\": \"string\", \"maxLength\": 100000}, \"jobId\": {\"type\": \"string\", \"pattern\": \"^[0-9a-f]{32}$\"}, \"sessionId\": {\"type\": \"string\"}, \"model\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 100}, \"summaryLimit\": {\"type\": \"integer\", \"minimum\": 100, \"maximum\": 8000}, \"operation\": {\"type\": \"string\", \"enum\": [\"run\", \"resume\"]}, \"timeoutSec\": {\"type\": \"integer\", \"minimum\": 30, \"maximum\": 3600}}, \"required\": [\"action\"], \"additionalProperties\": false}}, {\"name\": \"coding_dispatch\", \"description\": \"由主动服务提交技能复盘或受管 fork 维护任务，并以附件领取补丁。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"purpose\": {\"type\": \"string\", \"enum\": [\"skillReview\", \"nightlyMaintenance\"]}, \"operation\": {\"type\": \"string\", \"enum\": [\"start\", \"status\", \"result\", \"cancel\"]}, \"jobId\": {\"type\": \"string\", \"pattern\": \"^[0-9a-f]{32}$\"}, \"prompt\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 100000}, \"settings\": {\"type\": \"object\", \"properties\": {\"engine\": {\"type\": \"string\", \"enum\": [\"codex\", \"opencode\"]}, \"primaryDevice\": {\"type\": \"string\"}, \"fallbackLocal\": {\"type\": \"boolean\"}, \"timeoutSec\": {\"type\": \"integer\", \"minimum\": 30, \"maximum\": 3600}, \"primaryInbox\": {\"type\": \"string\"}}, \"additionalProperties\": false}, \"work\": {\"type\": [\"string\", \"null\"]}, \"timeoutSec\": {\"type\": [\"integer\", \"null\"], \"minimum\": 30, \"maximum\": 3600}}, \"required\": [\"purpose\", \"operation\", \"settings\"], \"additionalProperties\": false}}, {\"name\": \"crawler_fetch\", \"description\": \"抓取公开网页；mode=http取原文，browser用隔离浏览器并可摘要。拒绝私网、重定向和超过2MiB的资源。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"url\": {\"type\": \"string\", \"minLength\": 1}, \"mode\": {\"type\": \"string\", \"enum\": [\"http\", \"browser\"]}, \"summarize\": {\"type\": \"boolean\", \"default\": true}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 50}}, \"required\": [\"url\"], \"additionalProperties\": false}}, {\"name\": \"crawler_text\", \"description\": \"抓取公开网页并提取正文，返回总字符数和截断标记。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"url\": {\"type\": \"string\", \"minLength\": 1}, \"maxChars\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 2000000}}, \"required\": [\"url\"], \"additionalProperties\": false}}, {\"name\": \"crawler_feed\", \"description\": \"抓取配置的 RSSHub 路由或公开 RSS/Atom 地址。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"route\": {\"type\": \"string\", \"minLength\": 1}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 50}}, \"required\": [\"route\"], \"additionalProperties\": false}}, {\"name\": \"crawler_render\", \"description\": \"使用隔离浏览器渲染公开网页，所有资源经受限HTTP，返回标题、正文与最多200个链接。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"url\": {\"type\": \"string\", \"minLength\": 1}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 200}}, \"required\": [\"url\"], \"additionalProperties\": false}}, {\"name\": \"notebook_call\", \"description\": \"由记忆插件唯一读写主动研究记事簿与提醒水位。\", \"inputSchema\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"operation\"], \"properties\": {\"operation\": {\"type\": \"string\", \"enum\": [\"notebook_entries\", \"notebook_append\", \"notebook_get\", \"notebook_recent\", \"notebook_search\", \"notebook_unread\", \"notebook_mark_mentioned\", \"notebook_state\", \"notebook_set_state\"]}, \"params\": {\"type\": \"object\"}}}}, {\"name\": \"self_memory_recent\", \"description\": \"查看最近的跨通道对话记录。\", \"inputSchema\": {\"type\": \"object\", \"additionalProperties\": false, \"properties\": {\"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 100}, \"days\": {\"type\": \"number\", \"minimum\": 0}, \"channel\": {\"type\": \"string\"}}}}, {\"name\": \"self_memory_search\", \"description\": \"在最近的跨通道对话中检索原话与上下文。\", \"inputSchema\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"query\"], \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1}, \"days\": {\"type\": \"number\", \"minimum\": 0}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 50}}}}, {\"name\": \"memory_append\", \"description\": \"幂等追加一条用户、助手或预演记录到指定日期；预演角色保持独立。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"entry\"], \"properties\": {\"entry\": {\"type\": \"object\"}}}}, {\"name\": \"memory_days\", \"description\": \"按日期倒序分页列出时间线日期、记录数量和毫秒元数据。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"limit\": {\"type\": \"integer\"}, \"offset\": {\"type\": \"integer\", \"minimum\": 0}}}}, {\"name\": \"memory_read\", \"description\": \"读取某一天的摘要和对话记录。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"date\"], \"properties\": {\"date\": {\"type\": \"string\"}, \"includeEntries\": {\"type\": \"boolean\"}}}}, {\"name\": \"memory_read_window\", \"description\": \"按毫秒闭开时间窗分页读取全部日期；分页期间历史修改需重新查询。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"since\"], \"additionalProperties\": false, \"properties\": {\"since\": {\"type\": \"number\"}, \"until\": {\"type\": \"number\"}, \"offset\": {\"type\": \"integer\", \"minimum\": 0}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 100}}}}, {\"name\": \"memory_search\", \"description\": \"在时间线中搜索关键词。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"keyword\"], \"properties\": {\"keyword\": {\"type\": \"string\"}, \"limit\": {\"type\": \"integer\"}, \"from\": {\"type\": \"string\"}, \"to\": {\"type\": \"string\"}, \"userId\": {\"type\": \"string\"}, \"sessionId\": {\"type\": \"string\"}}}}, {\"name\": \"memory_update_entry\", \"description\": \"按日期和稳定 ID 更新一条时间线记录的字段。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"date\", \"entryId\", \"patch\"], \"properties\": {\"date\": {\"type\": \"string\"}, \"entryId\": {\"type\": \"string\"}, \"patch\": {\"type\": \"object\"}}}}, {\"name\": \"memory_update_summary\", \"description\": \"原子更新指定日期的摘要。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"date\", \"summary\"], \"properties\": {\"date\": {\"type\": \"string\"}, \"summary\": {\"type\": \"string\"}, \"meta\": {\"type\": \"object\"}}}}, {\"name\": \"memory_update_attachment\", \"description\": \"更新一条记录中指定附件的描述。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"date\", \"entryId\", \"attachmentId\", \"description\"], \"properties\": {\"date\": {\"type\": \"string\"}, \"entryId\": {\"type\": \"string\"}, \"attachmentId\": {\"type\": \"string\"}, \"description\": {\"type\": \"string\"}}}}, {\"name\": \"graph_snapshot\", \"description\": \"读取知识图谱节点和关系边快照。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"includeSummary\": {\"type\": \"boolean\"}}}}, {\"name\": \"graph_ensure_center\", \"description\": \"确保欣爱和主人两个中心节点及互相称呼存在。\", \"inputSchema\": {\"type\": \"object\"}}, {\"name\": \"graph_upsert_person\", \"description\": \"幂等新增或更新人物节点。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"person\"], \"properties\": {\"person\": {\"type\": \"object\"}}}}, {\"name\": \"graph_mark_inference_researched\", \"description\": \"在最新主人画像备注中原子标记指定推断已调研。\", \"inputSchema\": {\"type\": \"object\", \"additionalProperties\": false, \"required\": [\"key\", \"date\"], \"properties\": {\"key\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 200}, \"date\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}$\"}}}}, {\"name\": \"graph_upsert_edge\", \"description\": \"幂等新增或更新人物关系边。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"edge\"], \"properties\": {\"edge\": {\"type\": \"object\"}}}}, {\"name\": \"graph_watermark\", \"description\": \"读取或提交图谱增量更新复合水位。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"update\": {\"type\": \"object\"}}}}, {\"name\": \"music_search\", \"description\": \"搜索歌曲。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"query\"], \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 30}}}}, {\"name\": \"music_play\", \"description\": \"搜索并播放歌曲。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"query\"], \"properties\": {\"query\": {\"type\": \"string\", \"minLength\": 1}}}}, {\"name\": \"music_control\", \"description\": \"控制播放。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"action\"], \"properties\": {\"action\": {\"type\": \"string\", \"enum\": [\"next\", \"prev\", \"pause\", \"resume\", \"stop\"]}}}}, {\"name\": \"music_status\", \"description\": \"查询播放状态。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {}}}, {\"name\": \"kugou_search\", \"description\": \"在酷狗音乐里搜索歌曲，返回歌名/歌手/hash 等。只想确认有没有某首歌时用。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"keyword\": {\"type\": \"string\", \"description\": \"歌名或 歌手+歌名\"}, \"limit\": {\"type\": \"integer\", \"description\": \"返回条数，默认 10\"}}, \"required\": [\"keyword\"]}}, {\"name\": \"kugou_fetch\", \"description\": \"只取单曲：搜索并把一首音频下载到服务器文件，返回可传输的音频路径。单曲播放把 path 交给 terminal_media_play；歌单/列表请改用 kugou_play_playlist 一次入队，不要逐首取。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"query\": {\"type\": \"string\", \"description\": \"歌名，或 歌手+歌名\"}, \"limit\": {\"type\": \"integer\", \"description\": \"候选数量，默认 1\"}, \"quality\": {\"type\": \"string\", \"enum\": [\"128\", \"320\", \"flac\"], \"description\": \"码率，默认128（小文件便于传输）；无损用flac\"}}, \"required\": [\"query\"]}}, {\"name\": \"kugou_control\", \"description\": \"控制当前点播：play 继续、pause 暂停、next 下一首、prev 上一首、stop 停止。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"action\": {\"type\": \"string\", \"enum\": [\"play\", \"pause\", \"next\", \"prev\", \"stop\"]}}, \"required\": [\"action\"]}}, {\"name\": \"kugou_status\", \"description\": \"查看酷狗服务、登录状态与当前在放的歌。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {}}}, {\"name\": \"kugou_playlists\", \"description\": \"查看登录账号的歌单（需要先登录）。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {}}}, {\"name\": \"kugou_playlist_tracks\", \"description\": \"查看某个歌单里有哪些歌（按名字或 collection id）。只读，不播放。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"playlist\": {\"type\": \"string\", \"description\": \"歌单名字（如“战歌”）或 collection id\"}, \"limit\": {\"type\": \"integer\", \"description\": \"最多列几首，默认 20\"}}, \"required\": [\"playlist\"]}}, {\"name\": \"kugou_play_playlist\", \"description\": \"把歌单前 limit 首加入服务器轮询队列：服务端逐首下载音频、经 file.stream 直传到目标终端并自动续播。调用一次即可，不要自己循环点歌，也不要先 fetch 第一首再自己接。用户说“放我的XX歌单/歌单里的歌”时用。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"playlist\": {\"type\": \"string\", \"description\": \"歌单名字（如“战歌”）或 collection id\"}, \"limit\": {\"type\": \"integer\", \"description\": \"最多播多少首，默认 30；服务端自动轮询续播\"}}, \"required\": [\"playlist\"]}}, {\"name\": \"kugou_login\", \"description\": \"生成酷狗登录二维码（用户用酷狗 App 扫码一次，之后就能取 VIP 歌曲地址）。生成后把二维码图片发给用户。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {}}}, {\"name\": \"news_schedule\", \"description\": \"查询或修改新闻每日计划。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"action\"], \"properties\": {\"action\": {\"type\": \"string\", \"enum\": [\"get\", \"set\", \"enable\", \"disable\", \"delete\"]}, \"time\": {\"type\": \"string\"}, \"enabled\": {\"type\": \"boolean\"}, \"interest\": {\"type\": \"string\"}, \"maxItems\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 8}, \"maxChars\": {\"type\": \"integer\", \"minimum\": 60, \"maximum\": 400}}}}, {\"name\": \"news_run\", \"description\": \"运行新闻采集、筛选与摘要；dry_run 不发送。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"dry_run\": {\"type\": \"boolean\"}, \"limit\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 200}}}}, {\"name\": \"remind_add\", \"description\": \"创建持久提醒；时间三选一，到期投递仍可能因通道离线延迟。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"text\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 4000}, \"at\": {\"type\": \"string\"}, \"dailyAt\": {\"type\": \"string\"}, \"inSeconds\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 31536000}}, \"required\": [\"text\"], \"additionalProperties\": false}}, {\"name\": \"remind_list\", \"description\": \"列出待处理提醒。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {}, \"additionalProperties\": false}}, {\"name\": \"remind_reschedule\", \"description\": \"调整待触发提醒的时间，保留 ID 和正文。at、dailyAt、inSeconds 三选一。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"integer\", \"minimum\": 1}, \"at\": {\"type\": \"string\"}, \"dailyAt\": {\"type\": \"string\"}, \"inSeconds\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 31536000}}, \"required\": [\"id\"], \"additionalProperties\": false}}, {\"name\": \"remind_delete\", \"description\": \"按正整数 ID 删除提醒。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"integer\", \"minimum\": 1}}, \"required\": [\"id\"], \"additionalProperties\": false}}, {\"name\": \"video_digest\", \"description\": \"分析明确指定的视频并生成报告。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"pathOrUrl\"], \"properties\": {\"pathOrUrl\": {\"type\": \"string\", \"minLength\": 1}, \"frames\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 120}, \"language\": {\"type\": \"string\"}}}}, {\"name\": \"video_download\", \"description\": \"下载公开媒体，按需提取 MP3 或截取时长，返回可下载的附件 ID。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"url\"], \"properties\": {\"url\": {\"type\": \"string\", \"minLength\": 1}, \"audioOnly\": {\"type\": \"boolean\"}, \"maxSeconds\": {\"type\": \"integer\", \"minimum\": 0, \"maximum\": 86400}}, \"additionalProperties\": false}}, {\"name\": \"weather_forecast\", \"description\": \"按经纬度查当天气温和天气。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"latitude\", \"longitude\"], \"properties\": {\"latitude\": {\"type\": \"number\", \"minimum\": -90, \"maximum\": 90}, \"longitude\": {\"type\": \"number\", \"minimum\": -180, \"maximum\": 180}}}}, {\"name\": \"weather_search\", \"description\": \"根据城市名称搜索公开地点。\", \"inputSchema\": {\"type\": \"object\", \"required\": [\"name\"], \"properties\": {\"name\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 80}}}}, {\"name\": \"windows_tools\", \"description\": \"列出桌面终端提供的 MCP 工具；不执行桌面操作。\", \"inputSchema\": {\"type\": \"object\", \"additionalProperties\": false}}, {\"name\": \"windows_call\", \"description\": \"调用已连接桌面终端的指定 MCP 工具。\", \"inputSchema\": {\"type\": \"object\", \"properties\": {\"tool\": {\"type\": \"string\", \"minLength\": 1}, \"arguments\": {\"type\": \"object\"}}, \"required\": [\"tool\"], \"additionalProperties\": false}}]}}",
+      "elapsedMs": 50,
+      "rssBytes": 33554432,
+      "cpuMs": 719,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "list",
+        "result": {
+          "tools": [
+            {
+              "name": "server_codex",
+              "description": "在配置的服务端工作区执行Codex；路径属于服务端。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "run",
+                      "resume",
+                      "start",
+                      "status",
+                      "cancel",
+                      "list_sessions",
+                      "recent_completed",
+                      "sessions",
+                      "messages",
+                      "interactive_start",
+                      "interactive_status",
+                      "interactive_cancel"
+                    ]
+                  },
+                  "workspace": {
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "jobId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "sessionId": {
+                    "type": "string"
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "run",
+                      "resume"
+                    ]
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "summaryLimit": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 8000
+                  },
+                  "timeoutSec": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 3600
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "server_opencode",
+              "description": "在配置的服务端工作区执行OpenCode或查询会话与统计。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "run",
+                      "resume",
+                      "start",
+                      "status",
+                      "cancel",
+                      "list_sessions",
+                      "stats",
+                      "export",
+                      "recent_completed",
+                      "sessions",
+                      "messages",
+                      "interactive_start",
+                      "interactive_status",
+                      "interactive_cancel"
+                    ]
+                  },
+                  "workspace": {
+                    "type": "string"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "maxLength": 100000
+                  },
+                  "jobId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "sessionId": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "summaryLimit": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 8000
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "run",
+                      "resume"
+                    ]
+                  },
+                  "timeoutSec": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 3600
+                  }
+                },
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "coding_dispatch",
+              "description": "由主动服务提交技能复盘或受管 fork 维护任务，并以附件领取补丁。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "skillReview",
+                      "nightlyMaintenance"
+                    ]
+                  },
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "start",
+                      "status",
+                      "result",
+                      "cancel"
+                    ]
+                  },
+                  "jobId": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{32}$"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100000
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "engine": {
+                        "type": "string",
+                        "enum": [
+                          "codex",
+                          "opencode"
+                        ]
+                      },
+                      "primaryDevice": {
+                        "type": "string"
+                      },
+                      "fallbackLocal": {
+                        "type": "boolean"
+                      },
+                      "timeoutSec": {
+                        "type": "integer",
+                        "minimum": 30,
+                        "maximum": 3600
+                      },
+                      "primaryInbox": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "work": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "timeoutSec": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 30,
+                    "maximum": 3600
+                  }
+                },
+                "required": [
+                  "purpose",
+                  "operation",
+                  "settings"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "crawler_fetch",
+              "description": "抓取公开网页；mode=http取原文，browser用隔离浏览器并可摘要。拒绝私网、重定向和超过2MiB的资源。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "http",
+                      "browser"
+                    ]
+                  },
+                  "summarize": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "crawler_text",
+              "description": "抓取公开网页并提取正文，返回总字符数和截断标记。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "maxChars": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2000000
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "crawler_feed",
+              "description": "抓取配置的 RSSHub 路由或公开 RSS/Atom 地址。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "route": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  }
+                },
+                "required": [
+                  "route"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "crawler_render",
+              "description": "使用隔离浏览器渲染公开网页，所有资源经受限HTTP，返回标题、正文与最多200个链接。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "notebook_call",
+              "description": "由记忆插件唯一读写主动研究记事簿与提醒水位。",
+              "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "operation"
+                ],
+                "properties": {
+                  "operation": {
+                    "type": "string",
+                    "enum": [
+                      "notebook_entries",
+                      "notebook_append",
+                      "notebook_get",
+                      "notebook_recent",
+                      "notebook_search",
+                      "notebook_unread",
+                      "notebook_mark_mentioned",
+                      "notebook_state",
+                      "notebook_set_state"
+                    ]
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "self_memory_recent",
+              "description": "查看最近的跨通道对话记录。",
+              "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  },
+                  "days": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "channel": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "self_memory_search",
+              "description": "在最近的跨通道对话中检索原话与上下文。",
+              "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "days": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_append",
+              "description": "幂等追加一条用户、助手或预演记录到指定日期；预演角色保持独立。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "entry"
+                ],
+                "properties": {
+                  "entry": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_days",
+              "description": "按日期倒序分页列出时间线日期、记录数量和毫秒元数据。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_read",
+              "description": "读取某一天的摘要和对话记录。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "date"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "includeEntries": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_read_window",
+              "description": "按毫秒闭开时间窗分页读取全部日期；分页期间历史修改需重新查询。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "since"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "since": {
+                    "type": "number"
+                  },
+                  "until": {
+                    "type": "number"
+                  },
+                  "offset": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_search",
+              "description": "在时间线中搜索关键词。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "keyword"
+                ],
+                "properties": {
+                  "keyword": {
+                    "type": "string"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
+                  },
+                  "userId": {
+                    "type": "string"
+                  },
+                  "sessionId": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_update_entry",
+              "description": "按日期和稳定 ID 更新一条时间线记录的字段。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "entryId",
+                  "patch"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "entryId": {
+                    "type": "string"
+                  },
+                  "patch": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_update_summary",
+              "description": "原子更新指定日期的摘要。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "summary"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "memory_update_attachment",
+              "description": "更新一条记录中指定附件的描述。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "entryId",
+                  "attachmentId",
+                  "description"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "entryId": {
+                    "type": "string"
+                  },
+                  "attachmentId": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "graph_snapshot",
+              "description": "读取知识图谱节点和关系边快照。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "includeSummary": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            {
+              "name": "graph_ensure_center",
+              "description": "确保欣爱和主人两个中心节点及互相称呼存在。",
+              "inputSchema": {
+                "type": "object"
+              }
+            },
+            {
+              "name": "graph_upsert_person",
+              "description": "幂等新增或更新人物节点。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "person"
+                ],
+                "properties": {
+                  "person": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "graph_mark_inference_researched",
+              "description": "在最新主人画像备注中原子标记指定推断已调研。",
+              "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "key",
+                  "date"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                }
+              }
+            },
+            {
+              "name": "graph_upsert_edge",
+              "description": "幂等新增或更新人物关系边。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "edge"
+                ],
+                "properties": {
+                  "edge": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "graph_watermark",
+              "description": "读取或提交图谱增量更新复合水位。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "update": {
+                    "type": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "music_search",
+              "description": "搜索歌曲。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  }
+                }
+              }
+            },
+            {
+              "name": "music_play",
+              "description": "搜索并播放歌曲。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            {
+              "name": "music_control",
+              "description": "控制播放。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "next",
+                      "prev",
+                      "pause",
+                      "resume",
+                      "stop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "music_status",
+              "description": "查询播放状态。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "name": "kugou_search",
+              "description": "在酷狗音乐里搜索歌曲，返回歌名/歌手/hash 等。只想确认有没有某首歌时用。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "keyword": {
+                    "type": "string",
+                    "description": "歌名或 歌手+歌名"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "返回条数，默认 10"
+                  }
+                },
+                "required": [
+                  "keyword"
+                ]
+              }
+            },
+            {
+              "name": "kugou_fetch",
+              "description": "只取单曲：搜索并把一首音频下载到服务器文件，返回可传输的音频路径。单曲播放把 path 交给 terminal_media_play；歌单/列表请改用 kugou_play_playlist 一次入队，不要逐首取。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "歌名，或 歌手+歌名"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "候选数量，默认 1"
+                  },
+                  "quality": {
+                    "type": "string",
+                    "enum": [
+                      "128",
+                      "320",
+                      "flac"
+                    ],
+                    "description": "码率，默认128（小文件便于传输）；无损用flac"
+                  }
+                },
+                "required": [
+                  "query"
+                ]
+              }
+            },
+            {
+              "name": "kugou_control",
+              "description": "控制当前点播：play 继续、pause 暂停、next 下一首、prev 上一首、stop 停止。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "play",
+                      "pause",
+                      "next",
+                      "prev",
+                      "stop"
+                    ]
+                  }
+                },
+                "required": [
+                  "action"
+                ]
+              }
+            },
+            {
+              "name": "kugou_status",
+              "description": "查看酷狗服务、登录状态与当前在放的歌。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "name": "kugou_playlists",
+              "description": "查看登录账号的歌单（需要先登录）。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "name": "kugou_playlist_tracks",
+              "description": "查看某个歌单里有哪些歌（按名字或 collection id）。只读，不播放。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "playlist": {
+                    "type": "string",
+                    "description": "歌单名字（如“战歌”）或 collection id"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "最多列几首，默认 20"
+                  }
+                },
+                "required": [
+                  "playlist"
+                ]
+              }
+            },
+            {
+              "name": "kugou_play_playlist",
+              "description": "把歌单前 limit 首加入服务器轮询队列：服务端逐首下载音频、经 file.stream 直传到目标终端并自动续播。调用一次即可，不要自己循环点歌，也不要先 fetch 第一首再自己接。用户说“放我的XX歌单/歌单里的歌”时用。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "playlist": {
+                    "type": "string",
+                    "description": "歌单名字（如“战歌”）或 collection id"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "description": "最多播多少首，默认 30；服务端自动轮询续播"
+                  }
+                },
+                "required": [
+                  "playlist"
+                ]
+              }
+            },
+            {
+              "name": "kugou_login",
+              "description": "生成酷狗登录二维码（用户用酷狗 App 扫码一次，之后就能取 VIP 歌曲地址）。生成后把二维码图片发给用户。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "name": "news_schedule",
+              "description": "查询或修改新闻每日计划。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "get",
+                      "set",
+                      "enable",
+                      "disable",
+                      "delete"
+                    ]
+                  },
+                  "time": {
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "interest": {
+                    "type": "string"
+                  },
+                  "maxItems": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 8
+                  },
+                  "maxChars": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 400
+                  }
+                }
+              }
+            },
+            {
+              "name": "news_run",
+              "description": "运行新闻采集、筛选与摘要；dry_run 不发送。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "dry_run": {
+                    "type": "boolean"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200
+                  }
+                }
+              }
+            },
+            {
+              "name": "remind_add",
+              "description": "创建持久提醒；时间三选一，到期投递仍可能因通道离线延迟。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "dailyAt": {
+                    "type": "string"
+                  },
+                  "inSeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 31536000
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "remind_list",
+              "description": "列出待处理提醒。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "remind_reschedule",
+              "description": "调整待触发提醒的时间，保留 ID 和正文。at、dailyAt、inSeconds 三选一。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "dailyAt": {
+                    "type": "string"
+                  },
+                  "inSeconds": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 31536000
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "remind_delete",
+              "description": "按正整数 ID 删除提醒。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "video_digest",
+              "description": "分析明确指定的视频并生成报告。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "pathOrUrl"
+                ],
+                "properties": {
+                  "pathOrUrl": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "frames": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  },
+                  "language": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "video_download",
+              "description": "下载公开媒体，按需提取 MP3 或截取时长，返回可下载的附件 ID。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "url"
+                ],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "audioOnly": {
+                    "type": "boolean"
+                  },
+                  "maxSeconds": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 86400
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "weather_forecast",
+              "description": "按经纬度查当天气温和天气。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "latitude",
+                  "longitude"
+                ],
+                "properties": {
+                  "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                }
+              }
+            },
+            {
+              "name": "weather_search",
+              "description": "根据城市名称搜索公开地点。",
+              "inputSchema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              }
+            },
+            {
+              "name": "windows_tools",
+              "description": "列出桌面终端提供的 MCP 工具；不执行桌面操作。",
+              "inputSchema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            },
+            {
+              "name": "windows_call",
+              "description": "调用已连接桌面终端的指定 MCP 工具。",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "arguments": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "tool"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": "Plugins HTTP /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "resources",
+        "method": "resources/list",
+        "params": {}
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"resources\", \"result\": {\"resources\": [{\"uri\": \"skill://coding/usage\", \"name\": \"coding/usage\", \"description\": \"编码工作区、授权与失败处理\", \"mimeType\": \"text/markdown\"}, {\"uri\": \"skill://crawler/usage\", \"name\": \"crawler/usage\", \"description\": \"网页与订阅源采集的工具选择、返回值和限制\", \"mimeType\": \"text/markdown\"}, {\"uri\": \"skill://news/usage\", \"name\": \"news/usage\", \"description\": \"新闻插件调用边界\", \"mimeType\": \"text/markdown\"}, {\"uri\": \"skill://reminders/usage\", \"name\": \"reminders/usage\", \"description\": \"提醒参数、返回和调度边界\", \"mimeType\": \"text/markdown\"}, {\"uri\": \"skill://windows/usage\", \"name\": \"windows/usage\", \"description\": \"桌面工具发现与操作规则\", \"mimeType\": \"text/markdown\"}]}}",
+      "elapsedMs": 15,
+      "rssBytes": 33681408,
+      "cpuMs": 734,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "resources",
+        "result": {
+          "resources": [
+            {
+              "uri": "skill://coding/usage",
+              "name": "coding/usage",
+              "description": "编码工作区、授权与失败处理",
+              "mimeType": "text/markdown"
+            },
+            {
+              "uri": "skill://crawler/usage",
+              "name": "crawler/usage",
+              "description": "网页与订阅源采集的工具选择、返回值和限制",
+              "mimeType": "text/markdown"
+            },
+            {
+              "uri": "skill://news/usage",
+              "name": "news/usage",
+              "description": "新闻插件调用边界",
+              "mimeType": "text/markdown"
+            },
+            {
+              "uri": "skill://reminders/usage",
+              "name": "reminders/usage",
+              "description": "提醒参数、返回和调度边界",
+              "mimeType": "text/markdown"
+            },
+            {
+              "uri": "skill://windows/usage",
+              "name": "windows/usage",
+              "description": "桌面工具发现与操作规则",
+              "mimeType": "text/markdown"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "target": "Plugins HTTP /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "bad",
+        "method": "tools/call",
+        "params": {
+          "name": "weather_forecast",
+          "arguments": {
+            "latitude": 999
+          }
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"bad\", \"error\": {\"code\": -32602, \"message\": \"'longitude' is a required property\\n\\nFailed validating 'required' in schema:\\n    {'type': 'object',\\n     'required': ['latitude', 'longitude'],\\n     'properties': {'latitude': {'type': 'number',\\n                                 'minimum': -90,\\n                                 'maximum': 90},\\n                    'longitude': {'type': 'number',\\n                                  'minimum': -180,\\n                                  'maximum': 180}}}\\n\\nOn instance:\\n    {'latitude': 999}\"}}",
+      "elapsedMs": 57,
+      "rssBytes": 33861632,
+      "cpuMs": 781,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "bad",
+        "error": {
+          "code": -32602,
+          "message": "'longitude' is a required property\n\nFailed validating 'required' in schema:\n    {'type': 'object',\n     'required': ['latitude', 'longitude'],\n     'properties': {'latitude': {'type': 'number',\n                                 'minimum': -90,\n                                 'maximum': 90},\n                    'longitude': {'type': 'number',\n                                  'minimum': -180,\n                                  'maximum': 180}}}\n\nOn instance:\n    {'latitude': 999}"
+        }
+      }
+    },
+    {
+      "target": "Plugins HTTP /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "unknown",
+        "method": "tools/call",
+        "params": {
+          "name": "does_not_exist",
+          "arguments": {}
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"unknown\", \"error\": {\"code\": -32602, \"message\": \"'does_not_exist'\"}}",
+      "elapsedMs": 65,
+      "rssBytes": 33832960,
+      "cpuMs": 828,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "unknown",
+        "error": {
+          "code": -32602,
+          "message": "'does_not_exist'"
+        }
+      }
+    },
+    {
+      "target": "Plugins HTTP /mcp/crawler",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "cross",
+        "method": "tools/call",
+        "params": {
+          "name": "weather_search",
+          "arguments": {
+            "query": "杭州"
+          }
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"cross\", \"error\": {\"code\": -32602, \"message\": \"此入口不能调用其他插件\"}}",
+      "elapsedMs": 60,
+      "rssBytes": 33878016,
+      "cpuMs": 875,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "cross",
+        "error": {
+          "code": -32602,
+          "message": "此入口不能调用其他插件"
+        }
+      }
+    },
+    {
+      "target": "Plugins HTTP /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "read",
+        "method": "resources/read",
+        "params": {
+          "uri": "plugin://memory/../../config/secrets.json"
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"read\", \"error\": {\"code\": -32602, \"message\": \"'plugin://memory/../../config/secrets.json'\"}}",
+      "elapsedMs": 28,
+      "rssBytes": 33898496,
+      "cpuMs": 875,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "read",
+        "error": {
+          "code": -32602,
+          "message": "'plugin://memory/../../config/secrets.json'"
+        }
+      }
+    },
+    {
+      "target": "Plugins HTTP /mcp",
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "ping",
+        "method": "ping",
+        "params": {}
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"ping\", \"result\": {}}",
+      "elapsedMs": 19,
+      "rssBytes": 33935360,
+      "cpuMs": 891,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "ping",
+        "result": {}
+      }
+    }
+  ],
+  "limits": [
+    "不连接外部平台",
+    "未执行点歌、发送、桌面写操作"
+  ]
+}

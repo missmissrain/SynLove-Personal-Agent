@@ -500,8 +500,10 @@
       "subsection": "",
       "item": "每个插件检查旧实现是否删除，禁止插件互相 import、反向调用人格或直连他人数据库。",
       "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "evidence": [
+        "Plugins统一MCP注册与安全边界实测20261216.json"
+      ],
+      "note": " 真实 Plugins HTTP 入口已发现 48 个工具，验证 MCP 参数错误、未知工具、插件入口隔离、技能资源越界和 ping。旧实现删除及全量 import 边界仍需独立扫描。"
     },
     {
       "id": "E-01",
@@ -2922,8 +2924,10 @@
       "subsection": "Q6 安全、资源与全链路证据",
       "item": "鉴权失败、越权设备、路径越界、外部 URL、敏感日志和密钥脱敏真实验证。",
       "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "evidence": [
+        "Plugins统一MCP注册与安全边界实测20261216.json"
+      ],
+      "note": "Plugins HTTP/MCP 已真实验证未授权边界（本轮隔离服务未配置令牌）、参数错误、未知工具、跨插件调用拒绝和技能资源越界。终端设备越权、路径/外部 URL、敏感日志脱敏仍待单独实测。"
     },
     {
       "id": "Q6-03",
