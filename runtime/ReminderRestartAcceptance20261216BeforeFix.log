@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Users\洪嘉锴\AppData\Local\Temp\SynLove-ReminderRestart-62fy9182\personal-agent\runtime\ReminderRestartAcceptance.py", line 128, in <module>
+    ReminderRescheduleAcceptance().run(Path(sys.argv[1]).resolve())
+  File "C:\Users\洪嘉锴\AppData\Local\Temp\SynLove-ReminderRestart-62fy9182\personal-agent\runtime\ReminderRestartAcceptance.py", line 63, in run
+    raise RuntimeError(name+" startup failed")
+RuntimeError: channels startup failed
+
