@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 62,
-    "uncovered": 15,
-    "partial": 141,
+    "uncovered": 14,
+    "partial": 142,
     "skipped": 1,
     "failed": 1
   },
@@ -2430,9 +2430,11 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "“把语音发到天选”：ASR→Core→AudioRoute→Terminal→播放回执",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "音频路由指定设备离线与QQ回退复测20261216.json"
+      ],
+      "note": " 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。"
     },
     {
       "id": "P-04",
@@ -2712,9 +2714,10 @@
       "evidence": [
         "流式ASR多句丢失与终态超时修复实测20261216.json",
         "Breeze真实流式PCM与首块后取消实测20261216.json",
-        "TTS流式首块取消重试实测20261216.json"
+        "TTS流式首块取消重试实测20261216.json",
+        "音频路由指定设备离线与QQ回退复测20261216.json"
       ],
-      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。"
+      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。"
     },
     {
       "id": "Q3-04",
