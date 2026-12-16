@@ -1,0 +1,662 @@
+[
+  {
+    "target": "/health",
+    "status": 200,
+    "receipt": {
+      "ok": true,
+      "service": "modelhub",
+      "protocol": 1,
+      "gpu": {
+        "ok": true,
+        "devices": [
+          {
+            "index": 0,
+            "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "usedMiB": 620,
+            "freeMiB": 7329,
+            "totalMiB": 8188,
+            "utilizationPercent": 17
+          }
+        ]
+      },
+      "memory": {
+        "ok": true,
+        "physicalTotalMiB": 15585.09,
+        "availableRamMiB": 5073.53,
+        "commitUsedMiB": 16504.55,
+        "commitLimitMiB": 34145.09,
+        "commitFreeMiB": 17640.55,
+        "commitPeakMiB": 18899.45
+      },
+      "outboundNode": {
+        "configured": false,
+        "running": null,
+        "errorType": null
+      }
+    },
+    "elapsedMs": 121,
+    "rssBytes": 23527424
+  },
+  {
+    "target": "/v1/config/models",
+    "status": 200,
+    "receipt": {
+      "default": {
+        "provider": "gateway-a",
+        "model": "<model>"
+      },
+      "providers": [
+        {
+          "id": "volcengine",
+          "baseURL": "https://ark.cn-beijing.volces.com/api/v3",
+          "models": [
+            {
+              "id": "doubao-seed-2-1-pro-260628",
+              "name": "豆包 Seed 2.1 Pro",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              },
+              "contextWindow": null
+            },
+            {
+              "id": "doubao-seed-2-0-pro-260215",
+              "name": "豆包 Seed 2.0 Pro",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              },
+              "contextWindow": null
+            },
+            {
+              "id": "doubao-seed-2-0-lite-260215",
+              "name": "豆包 Seed 2.0 Lite",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              },
+              "contextWindow": null
+            },
+            {
+              "id": "doubao-seed-evolving",
+              "name": "豆包 Seed Evolving",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              },
+              "contextWindow": null
+            }
+          ]
+        },
+        {
+          "id": "qwen",
+          "baseURL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+          "models": [
+            {
+              "id": "<model>",
+              "name": "<model>",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "input": 0.8,
+                "cacheRead": 0.1,
+                "output": 2.7,
+                "source": "百炼官方价（公共模型服务AI平台口径）"
+              },
+              "contextWindow": null
+            },
+            {
+              "id": "<model-id>",
+              "name": "<model>",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "input": 12,
+                "cacheRead": 1.5,
+                "output": 36,
+                "source": "百炼官方价"
+              },
+              "contextWindow": 1000000
+            },
+            {
+              "id": "qwen3.7-max",
+              "name": "Qwen3.7 Max",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "input": 12,
+                "cacheRead": 2.4,
+                "output": 36,
+                "source": "百炼官方价"
+              },
+              "contextWindow": null
+            },
+            {
+              "id": "qwen3.6-plus",
+              "name": "Qwen3.6 Plus",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 2,
+                    "cacheRead": 0.2,
+                    "output": 12
+                  },
+                  {
+                    "maxInputTokens": 1000000,
+                    "input": 8,
+                    "cacheRead": 0.8,
+                    "output": 48
+                  }
+                ],
+                "source": "百炼官方价（qwen3-6-plus 价格页，华北2·北京）"
+              },
+              "contextWindow": null
+            }
+          ]
+        },
+        {
+          "id": "gateway-a",
+          "baseURL": "https://tokens.gateway-a.com/v1",
+          "models": [
+            {
+              "id": "<model>",
+              "name": "<model>",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": null,
+              "contextWindow": 128000
+            }
+          ]
+        },
+        {
+          "id": "gemma-local",
+          "baseURL": "http://127.0.0.1:8080/v1",
+          "models": [
+            {
+              "id": "gemma-4-E4B-it-Q4_K_M",
+              "name": "Gemma4 E4B (本地 Q4_K_M)",
+              "input": [
+                "text"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "free": true,
+                "source": "本地推理，无 API 成本"
+              },
+              "contextWindow": 32768
+            }
+          ]
+        }
+      ]
+    },
+    "elapsedMs": 5,
+    "rssBytes": 23556096
+  },
+  {
+    "target": "/v1/config/harness-bootstrap",
+    "status": 200,
+    "receipt": {
+      "modelProxyProtocol": 1,
+      "providers": {
+        "volcengine": {
+          "displayName": "火山方舟(豆包)",
+          "api": "openai-responses",
+          "models": [
+            {
+              "id": "doubao-seed-2-1-pro-260628",
+              "name": "豆包 Seed 2.1 Pro",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              }
+            },
+            {
+              "id": "doubao-seed-2-0-pro-260215",
+              "name": "豆包 Seed 2.0 Pro",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              }
+            },
+            {
+              "id": "doubao-seed-2-0-lite-260215",
+              "name": "豆包 Seed 2.0 Lite",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              }
+            },
+            {
+              "id": "doubao-seed-evolving",
+              "name": "豆包 Seed Evolving",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 32000,
+                    "input": 0.6,
+                    "cacheRead": 0.12,
+                    "output": 3.6
+                  },
+                  {
+                    "maxInputTokens": 128000,
+                    "input": 0.9,
+                    "cacheRead": 0.18,
+                    "output": 5.4
+                  },
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 1.8,
+                    "cacheRead": 0.36,
+                    "output": 10.8
+                  }
+                ]
+              }
+            }
+          ],
+          "baseURL": "/_model/volcengine",
+          "apiKeyEnv": "SYNLOVE_MODEL_PROXY_F01EA329AD9FC5D007B0E0442AD991F93B0C4BE9F0EE729CFFD1194774A1EEAF",
+          "baseURLEnv": "SYNLOVE_MODEL_PROXY_BASE_F01EA329AD9FC5D007B0E0442AD991F93B0C4BE9F0EE729CFFD1194774A1EEAF"
+        },
+        "qwen": {
+          "displayName": "通义公共模型服务(百炼兼容模式)",
+          "api": "openai-completions",
+          "defaultContextWindow": 1000000,
+          "models": [
+            {
+              "id": "<model>",
+              "name": "<model>",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "input": 0.8,
+                "cacheRead": 0.1,
+                "output": 2.7,
+                "source": "百炼官方价（公共模型服务AI平台口径）"
+              }
+            },
+            {
+              "id": "<model-id>",
+              "name": "<model>",
+              "input": [
+                "text",
+                "image"
+              ],
+              "contextWindow": 1000000,
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "input": 12,
+                "cacheRead": 1.5,
+                "output": 36,
+                "source": "百炼官方价"
+              }
+            },
+            {
+              "id": "qwen3.7-max",
+              "name": "Qwen3.7 Max",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "input": 12,
+                "cacheRead": 2.4,
+                "output": 36,
+                "source": "百炼官方价"
+              }
+            },
+            {
+              "id": "qwen3.6-plus",
+              "name": "Qwen3.6 Plus",
+              "input": [
+                "text",
+                "image"
+              ],
+              "pricing": {
+                "currency": "CNY",
+                "unit": "per_million_tokens",
+                "tiers": [
+                  {
+                    "maxInputTokens": 256000,
+                    "input": 2,
+                    "cacheRead": 0.2,
+                    "output": 12
+                  },
+                  {
+                    "maxInputTokens": 1000000,
+                    "input": 8,
+                    "cacheRead": 0.8,
+                    "output": 48
+                  }
+                ],
+                "source": "百炼官方价（qwen3-6-plus 价格页，华北2·北京）"
+              }
+            }
+          ],
+          "baseURL": "/_model/qwen",
+          "apiKeyEnv": "SYNLOVE_MODEL_PROXY_67F2D22514622D1BE30C14EE9F3CB104503A159A33A656CA91A1953AA9616429",
+          "baseURLEnv": "SYNLOVE_MODEL_PROXY_BASE_67F2D22514622D1BE30C14EE9F3CB104503A159A33A656CA91A1953AA9616429"
+        },
+        "gateway-a": {
+          "displayName": "<model>",
+          "api": "openai-responses",
+          "defaultContextWindow": 128000,
+          "models": [
+            {
+              "id": "<model>",
+              "name": "<model>",
+              "input": [
+                "text",
+                "image"
+              ],
+              "contextWindow": 128000
+            }
+          ],
+          "baseURL": "/_model/gateway-a",
+          "apiKeyEnv": "SYNLOVE_MODEL_PROXY_EFF0B1A759CFEFCF8409263D6FAA86776850F466C06C8C7A21B836CAA72D0CB5",
+          "baseURLEnv": "SYNLOVE_MODEL_PROXY_BASE_EFF0B1A759CFEFCF8409263D6FAA86776850F466C06C8C7A21B836CAA72D0CB5"
+        },
+        "gemma-local": {
+          "displayName": "本地 Gemma4 (llama.cpp)",
+          "api": "openai-responses",
+          "defaultContextWindow": 32768,
+          "models": [
+            {
+              "id": "gemma-4-E4B-it-Q4_K_M",
+              "name": "Gemma4 E4B (本地 Q4_K_M)",
+              "input": [
+                "text"
+              ],
+              "contextWindow": 32768,
+              "pricing": {
+                "currency": "CNY",
+                "free": true,
+                "source": "本地推理，无 API 成本"
+              }
+            }
+          ],
+          "baseURL": "/_model/gemma-local",
+          "apiKeyEnv": "SYNLOVE_MODEL_PROXY_8C2D06C8D056C0BE8AB101EC88BDA653AF2C72B1D25AAA443F495C50C59E16F1",
+          "baseURLEnv": "SYNLOVE_MODEL_PROXY_BASE_8C2D06C8D056C0BE8AB101EC88BDA653AF2C72B1D25AAA443F495C50C59E16F1"
+        }
+      },
+      "defaultModel": {
+        "provider": "gateway-a",
+        "model": "<model>"
+      },
+      "retiredCredentialRefs": [
+        "ARK_API_KEY",
+        "DASHSCOPE_API_KEY",
+        "GATEWAY_A_API_KEY",
+        "LOCAL_LLM_API_KEY",
+        "VOLCENGINE_TTS_ACCESS_KEY",
+        "VOLCENGINE_TTS_API_KEY",
+        "VOLCENGINE_TTS_APP_KEY"
+      ],
+      "retiredEnvironmentRefs": [
+        "ARK_API_KEY",
+        "ARK_BASE_URL",
+        "DASHSCOPE_API_KEY",
+        "DASHSCOPE_BASE_URL",
+        "GATEWAY_A_API_KEY",
+        "GATEWAY_A_BASE_URL",
+        "GEMMA_LOCAL_BASE_URL",
+        "LOCAL_LLM_API_KEY",
+        "VOLCENGINE_TTS_ACCESS_KEY",
+        "VOLCENGINE_TTS_API_KEY",
+        "VOLCENGINE_TTS_APP_KEY"
+      ]
+    },
+    "elapsedMs": 27,
+    "rssBytes": 23633920
+  },
+  {
+    "target": "/v1/config/failover",
+    "status": 200,
+    "receipt": {
+      "enabled": true,
+      "order": [
+        "gateway-a/<model>",
+        "volcengine/doubao-seed-2-0-lite-260215",
+        "volcengine/doubao-seed-2-1-pro-260628",
+        "volcengine/doubao-seed-2-0-pro-260215",
+        "qwen/<model-id>",
+        "qwen/<model>"
+      ],
+      "candidates": [
+        {
+          "provider": "gateway-a",
+          "model": "<model>"
+        },
+        {
+          "provider": "volcengine",
+          "model": "doubao-seed-2-0-lite-260215"
+        },
+        {
+          "provider": "volcengine",
+          "model": "doubao-seed-2-1-pro-260628"
+        },
+        {
+          "provider": "volcengine",
+          "model": "doubao-seed-2-0-pro-260215"
+        },
+        {
+          "provider": "qwen",
+          "model": "<model-id>"
+        },
+        {
+          "provider": "qwen",
+          "model": "<model>"
+        }
+      ],
+      "cooldownMs": 3600000,
+      "default": {
+        "provider": "gateway-a",
+        "model": "<model>"
+      }
+    },
+    "elapsedMs": 13,
+    "rssBytes": 23642112
+  }
+]
