@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "target": "update 构建基线",
+  "branch": "update-20261130",
+  "commands": [
+    {
+      "command": [
+        "D:/py39/python.exe",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "Python 3.9.20\r\n",
+      "stderr": "",
+      "elapsedMs": 30
+    },
+    {
+      "command": [
+        "node",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "v24.14.0\r\n",
+      "stderr": "",
+      "elapsedMs": 50
+    },
+    {
+      "command": [
+        "npm",
+        "--version"
+      ],
+      "exitCode": null,
+      "stdout": "",
+      "stderr": "[WinError 2] 系统找不到指定的文件。",
+      "elapsedMs": 8
+    },
+    {
+      "command": [
+        "java",
+        "-version"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "java version \"17.0.12\" 2024-07-16 LTS\r\nJava(TM) SE Runtime Environment (build 17.0.12+8-LTS-286)\r\nJava HotSpot(TM) 64-Bit Server VM (build 17.0.12+8-LTS-286, mixed mode, sharing)\r\n",
+      "elapsedMs": 190
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 0,
+      "stdout": "d0d7c62df053ee0ab578c86f3a41637772f661aa\n",
+      "stderr": "",
+      "elapsedMs": 61
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "exitCode": 0,
+      "stdout": "## update-20261130\n?? \"docs/\\350\\257\\201\\346\\215\\256/Update\\346\\236\\204\\345\\273\\272\\345\\237\\272\\347\\272\\277\\344\\270\\216\\351\\205\\215\\347\\275\\256\\351\\275\\220\\345\\244\\207\\345\\256\\236\\346\\265\\21320261216.json\"\n?? tools/acceptance/BuildBaselineAcceptance.py\n",
+      "stderr": "",
+      "elapsedMs": 107
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        "main:README.md"
+      ],
+      "exitCode": 0,
+      "stdout": "依赖公网端口；173MB 实测 93.6s |\n| 断点续传 | 上传固定 `uploadId`，断线后从 `staged` 字节继续，最多 8 次 |\n| 服务器本机设备 | 服务器自身作为终端，在宿主进程内直读直写，不靠客户端心跳 |\n| 能力边界文档 | `docs/能力边界与微服务划分.md`：分层、能力矩阵、文件流三层、单一事实源 |\n| 主动播报修复 | `ProactiveDelivery` 与 `NotebookNudge` 串行接线，QQ 队列真实投递 |\n\n---\n\n## 微服务边界\n\n| 服务 | 端口 | 职责 | 不做什么 |\n|---|---|---|---|\n| 消息网关 | 8805 | 微信 / QQ / test 通道收发、会话与来源登记 | 不碰设备、不写事实 |\n| 语音 | 8812 | 唤醒、流式 ASR、TTS、播放路由 | 属于消息微服务，不独立占库 |\n| 事实层 | 8802 | 在场、监听、设备状态、服务探活 | 不承载通道状态 |\n| 自迭代 | 8820 | 预演、技能沉淀、维护、图谱与时间线、定时任务 | 不在请求链路上做长任务 |\n| 插件 | 8830 | 音乐、桌面、爬虫等工具能力 | 不持有主循环，不反向调用人格 |\n| 终端管理 | 17864 | 设备清单、指令队列、语音信箱、播放路由 | 不做业务判断 |\n| 控制台 | 3080 / 3081 | Harness 会话、桌面 GUI | 不直接操作终端私有状态 |\n\n主人格只负责接待、回答、唤起任务和基础聊天；执行交给子人格。工具能力由 MCP 工具自身的描述与参数约束，\n不在提示词里写死调用链。\n\n---\n\n## 设备集群\n\n| 终端 | 平台 | shell | 文件双工 | 说明 |\n|---|---|---|---|---|\n| 天选笔记本 | Windows | ✓ | ✓ 流式 | 开发机兼终端 |\n| 大黄蜂工作机 | Windows | ✓ | ✓ 流式 | 第二台常驻 PC |\n| 服务器 | Windows | ✓ | ✓ 宿主直读 | 进程内 `ServerLocalDevice` |\n| 索尼手机 | Android 13 | ✓ | ✓ 流式 | 2.2.24，桌面 + 全能力 |\n\n- 指令：幂等 ID、状态机、真实回执，不重放写操作；\n- 文件：`file.stream` 双向直连，1MiB 写窗口 / 4MiB 读窗口，SHA-256 校验，断点续传；\n- 更新：安装包经中继推到手机缓存，前台自动弹系统安装器，后台留通知；\n- 语音信箱：设备离线暂存，上线投递；\n- 远控按设备能力表授权，未声明能力的指令直接拒绝。\n\n---\n\n## 文件流的三层\n\n```\n调度层  maintenance/CodexDispatcher.py     选设备、算摘要、重试与续传\n传输层  fileTransfer/StreamFileClient.py   WS 帧、偏移写、commit 校验\n语义层  StreamFileExecutor / AndroidFileTransfer  路径白名单、暂存、原子替换\n```\n\n单一事实源：设备清单在 `runtime/server/devices.sqlite`，文件能力由终端声明，\n服务端不缓存第二份能力副本。\n\n---\n\n## 功能全景\n\n- **三通道**：微信（iLink）、QQ 官方机器人、语音；主动消息走 QQ 队列，微信受会话窗口限制。\n- **语音**：KWS 唤醒、流式 ASR、固定声线 TTS（int8 混合加载）、按句分段、播放前复核。\n- **在场**：设备状态、地点、日程、屏幕观察，模型判定 + 规则兜底，输出唯一结论。\n- **记忆**：时间线、知识图谱、人物画像、会话持久化，重启不丢上下文。\n- **技能与自迭代**：预演与沉淀分离；夜间维护；`forks/xinai` 内修改、评审后合回。\n- **模型**：多 provider 路由与故障转移；ModelHub 统一显存预算与加载协调。\n- **生活**：音乐点播、音视频/图片队列、日报新闻、视频摘要、提醒待办。\n- **运维**：18 个服务探活与冷却拉起、失败写盘、可复现诊断、版本备份。\n\n---\n\n## 系统组成\n\n| 库 | 职责 | 端口 |\n|---|---|---|\n| `personal-agent`（本库） | 人格编排、渠道网关、事实、自迭代、插件、语音路由、远控 | 8790 / 8802 / 8805 / 8812 / 8820 / 8830 / 3080 / 3081 / 17864 |\n| `SynLove-Backend-Service` | ModelHub、TTS、ASR、LLM、业务运行时、relayNode、fleet | 8810 / 7862 / 8081 / 8080 / 8791 |\n| `SynLove-Terminal-PC` | PC 终端：命令、音频、KWS、文件、中继 | 17863 |\n| `SynLove-Android-Terminal` | 安卓终端（2.2.24） | — |\n| `SynLove-Relay` | VPS 中转（Hub / Node） | 443 |\n\n## 快速开始\n\n```bash\n# 1. 依赖（Python 3.12）\npython -m venv .venv\n.venv\\Scripts\\pip install -r requirements.txt\n\n# 2. 配置：真实文件在部署根 models/config/\n#    modelConfig.json / serviceConfig.json / secrets.json\n\n# 3. 启动\n.venv\\Scripts\\python.exe start_stack.py\n```\n\n启动后：\n\n- `http://127.0.0.1:3080` Harness（会话与工具）\n- `http://127.0.0.1:8802/health` 事实服务\n- `http://127.0.0.1:8805/health` 消息网关\n- `http://127.0.0.1:8820/health` 自迭代服务\n- `http://127.0.0.1:8830/v1/plugins` 插件目录\n\n推送安卓更新：\n\n```bat\n.venv\\Scripts\\python.exe -X utf8 tools\\PushAndroidUpdate.py\n```\n\n## 目录结构\n\n```\npersonal-agent/\n├── channels/            三通道消息网关与发送器\n├── facts/               在场、监听、设备状态采集（8802）\n├── voice/ voiceRouting/ 语音回合、TTS、播放与监听路由\n├── presenceState/       设备与地点状态采集\n├── screenInitiative/    屏幕观察与主动搭话\n├── remoteControl/       终端管理运行时（17864）\n├── iteration/           自迭代调度：预演、技能、维护、记忆更新（8820）\n├── maintenance/         夜间维护、源码校验、Codex/OpenCode 调度\n├── plugins/             工具插件（音乐 / 桌面 / 爬虫，8830）\n├── microServices/       服务宿主与生命周期\n├── tools/               ApplyIteration、PushAndroidUpdate、体检工具\n├── verification/        全能力自检与探针\n├── docs/                架构、能力边界、协议、评估\n└── tests/               单元与集成测试\n```\n\n## 设计原则\n\n1. **唯一事实源**：在场、监听、设备清单各一个出口，其他服务只读。\n2. **不降级**：依赖不可用就报错写盘，不静默换路径、换模型、换设备。\n3. **相对路径**：库内不写盘符，入口按自身位置解析根目录。\n4. **库即边界**：跨库只走 HTTP / MCP / 明确公共模块。\n5. **脱敏**：密钥、令牌、私钥不进仓库，日志不写正文。\n6. **可续传**：长任务、大文件都按可中断设计，重试幂等。\n\n## 测试与自检\n\n```bash\npython -m unittest discover -s tests -p \"*Tests.py\"\npython -X utf8 tools/ApplyIteration.py --list\n```\n\n全能力自检覆盖 39 项（四终端 shell、文件双工、语音往返、人格回复、OTA 检查），\n结果写入 `runtime/verification/latest.json`。\n\n## 版本\n\n- **v4.6**：文件流直连、OTA 中继直推、断点续传、服务器本机设备、能力边界文档\n- v4.5：四终端在线、双工文件、主动播报接线\n- v3.0：结构重构、库拆分、配置/数据/技能分层\n- v2.x：功能扩张期（三通道、语音、在场、设备）\n\n## 许可\n\n个人项目，仅供学习与自用。第三方组件遵循各自许可证。\n",
+      "stderr": "",
+      "elapsedMs": 73
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "backend/packages/webhook/webhook-weixin/lib/types/transport/weixinIngress.js"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "elapsedMs": 72
+    },
+    {
+      "command": [
+        "D:/py39/python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "compileall",
+        "-q",
+        "kernel",
+        "pluginService",
+        "facts",
+        "terminalService"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "elapsedMs": 403
+    }
+  ],
+  "files": [
+    {
+      "path": "config/serviceConfig.example.json",
+      "exists": true,
+      "bytes": 4112
+    },
+    {
+      "path": "config/modelConfig.example.json",
+      "exists": true,
+      "bytes": 10028
+    },
+    {
+      "path": "config/secrets.example.json",
+      "exists": true,
+      "bytes": 528
+    },
+    {
+      "path": "backend/package-lock.json",
+      "exists": true,
+      "bytes": 331832
+    },
+    {
+      "path": "pluginService/plugins/music/config/Kugou.json",
+      "exists": true,
+      "bytes": 510
+    }
+  ],
+  "privateValues": "未读取私有配置正文"
+}

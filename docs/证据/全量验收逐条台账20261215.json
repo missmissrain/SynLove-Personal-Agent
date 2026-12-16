@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 61,
-    "uncovered": 17,
-    "partial": 140,
+    "uncovered": 16,
+    "partial": 141,
     "skipped": 1,
     "failed": 1
   },
@@ -120,9 +120,11 @@
       "section": "A. 分支与构建基线",
       "subsection": "",
       "item": "检查 update 的私有配置、依赖锁文件、生成产物和环境变量，只记录配置是否齐备。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Update构建基线与配置齐备实测20261216.json"
+      ],
+      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。npm 命令在当前环境不可执行，Gradle 未安装，其他仓库远端 SHA 与私有运行配置未读取。"
     },
     {
       "id": "A-03",
