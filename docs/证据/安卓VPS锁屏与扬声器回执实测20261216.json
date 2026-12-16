@@ -1,0 +1,275 @@
+{
+  "branch": "update-20261130",
+  "candidateRevision": "9ffc55c",
+  "target": "sonyXperia5III",
+  "transport": "服务器终端管理接口 → VPS → Android",
+  "summary": "有线连接后，通过 VPS 复查手机在线、v72 版本与 MCP Shell。手机仍锁屏且息屏，OTA 返回 needUnlock。独立投送 250 毫秒静音 WAV 两次，安卓扬声器路径均确认播放完成，第二轮直接查询到设备 played 回执。",
+  "limits": "锁屏没有触发 v73 安装或 GUI 点击。静音 WAV 只验证指定手机的分块投送与原生接收器完成回执。未覆盖语音合成、自动在场路由、蓝牙或电脑播放。本轮 CPU 数据仅来自验收客户端。",
+  "replay": [
+    "Phone73StateAcceptance.py",
+    "PhoneMcpAcceptance.py --root <隔离源码>",
+    "PhoneReadOnlyAcceptance.py --config <终端配置> --device sonyXperia5III",
+    "AndroidGuiAcceptance.py --config <终端配置> --device sonyXperia5III",
+    "AndroidAudioAcceptance.py --config <终端配置> --device sonyXperia5III"
+  ],
+  "runs": [
+    {
+      "log": "runtime/Phone73AdbConnectedVps20261216.log",
+      "sha256": "b0a864c11e6d19b2a71588e7308da8899ab0b770aaa338f8a34e63880eb478c1",
+      "rows": [
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "82db115cd644420cbaa479ea91842117",
+            "type": "device.probe"
+          },
+          "receipt": {
+            "locked": true,
+            "interactive": false,
+            "ok": true
+          },
+          "ms": 6062
+        },
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "5f949a07c72d45b597b1099380d59598",
+            "type": "update",
+            "action": "status"
+          },
+          "receipt": {
+            "ok": false,
+            "stage": "needUnlock"
+          },
+          "ms": 6125
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneMcpAdbConnectedVps20261216.log",
+      "sha256": "50495a41d28bb2d8f9de7585514f1586b0e92a05a0e7fae6431e4915f0deff42",
+      "rows": [
+        {
+          "scope": "real_mcp_gateway_vps_phone_readonly",
+          "results": [
+            {
+              "tool": "android_shell",
+              "ok": true,
+              "needUserUnlock": null,
+              "error": null,
+              "pending": null,
+              "exitCode": 0
+            },
+            {
+              "tool": "android_unlock",
+              "ok": false,
+              "needUserUnlock": true,
+              "error": null,
+              "pending": null,
+              "exitCode": null
+            },
+            {
+              "tool": "android_update_status",
+              "ok": false,
+              "needUserUnlock": null,
+              "error": "请先解锁手机",
+              "pending": null,
+              "exitCode": null
+            }
+          ],
+          "guiTested": false,
+          "installed": false
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneInstalledAdbConnectedVps20261216.log",
+      "sha256": "71c4bce446bfe89bc98c54e155b8ad9cde328dba4d874bdbb40c3c424f59d2c9",
+      "rows": [
+        {
+          "probe": {
+            "ok": true,
+            "interactive": false,
+            "locked": true,
+            "sdk": 33,
+            "permissions": {
+              "audio": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.RECORD_AUDIO": true
+                }
+              },
+              "camera": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.CAMERA": true
+                }
+              },
+              "location": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.ACCESS_COARSE_LOCATION": true,
+                  "android.permission.ACCESS_FINE_LOCATION": true
+                }
+              },
+              "media": {
+                "allowed": true,
+                "available": true,
+                "system": {
+                  "android.permission.READ_MEDIA_IMAGES": true,
+                  "android.permission.READ_MEDIA_VIDEO": true
+                }
+              }
+            },
+            "pending": null,
+            "error": null
+          },
+          "installed": {
+            "versionCode": 72,
+            "versionName": "2.2.34",
+            "build": "synlove-ui-v21",
+            "connected": true
+          },
+          "update": {
+            "ok": false,
+            "stage": "needUnlock",
+            "error": "请先解锁手机",
+            "pending": null
+          }
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneGuiAdbConnectedVps20261216.log",
+      "sha256": "79cd8d02da6decbae4864227854d34e1dde9c88979d77cffe6215f1cf78a70ae",
+      "rows": [
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "id": "638d0fd933974bce833c95940b37e383",
+            "type": "device.probe",
+            "params": {}
+          },
+          "receipt": {
+            "ok": true,
+            "locked": true,
+            "interactive": false
+          },
+          "ms": 4437,
+          "cpuMs": 328
+        },
+        {
+          "passed": false,
+          "state": "phoneNotReady"
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneSilentPlaybackVps20261216.log",
+      "sha256": "78eaa41aa97e509b745480f30d42f6fbb5318c6635393a289655a608de605663",
+      "rows": [
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "audioId": "549019f0a1c148c48d69a2414475e575",
+            "bytes": 8044,
+            "frames": 4000,
+            "sha256": "59460d5690616336b990fc7b1629428e3bd825e422da84469d2c8c8ecfaff43b"
+          },
+          "guard": [
+            {
+              "ok": true,
+              "route": "speaker",
+              "musicActive": false,
+              "error": null
+            }
+          ],
+          "receipt": {
+            "playbackDeviceId": "sonyXperia5III",
+            "remotePlaybackCompleted": true
+          },
+          "commands": {
+            "begin": {
+              "id": "339b1b275d4c5f7d87be99866c879db5",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "state": "begun"
+              }
+            },
+            "write": {
+              "id": "3619924cc754583fa1a369d1900642bb",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "state": "written"
+              }
+            }
+          },
+          "error": null,
+          "ms": 17469,
+          "cpuMs": 859
+        }
+      ]
+    },
+    {
+      "log": "runtime/PhoneSilentPlaybackVpsReceipt20261216.log",
+      "sha256": "90ae4a1ecd00ef546d4474f35cbc43d113bcda533c2790eed642210198a51c6e",
+      "rows": [
+        {
+          "target": "sonyXperia5III",
+          "input": {
+            "audioId": "663f681884aa49e9bf41295ad1088dd4",
+            "bytes": 8044,
+            "frames": 4000,
+            "sha256": "59460d5690616336b990fc7b1629428e3bd825e422da84469d2c8c8ecfaff43b"
+          },
+          "guard": [
+            {
+              "ok": true,
+              "route": "speaker",
+              "musicActive": false,
+              "error": null
+            }
+          ],
+          "receipt": {
+            "playbackDeviceId": "sonyXperia5III",
+            "remotePlaybackCompleted": true
+          },
+          "commands": {
+            "begin": {
+              "id": "b0d5550ccf98541d86426e94e466eb2b",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "state": "begun"
+              }
+            },
+            "write": {
+              "id": "8d951822c81e5797aba341d7dd8e5f26",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "state": "written"
+              }
+            },
+            "play": {
+              "id": "fca5a4b6057d58b89b8fa10ba73f6c7b",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "state": "played"
+              }
+            }
+          },
+          "error": null,
+          "ms": 20046,
+          "cpuMs": 1531
+        }
+      ]
+    }
+  ]
+}

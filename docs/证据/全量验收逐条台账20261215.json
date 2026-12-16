@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 60,
-    "uncovered": 21,
-    "partial": 136,
+    "uncovered": 20,
+    "partial": 137,
     "skipped": 1,
     "failed": 2
   },
@@ -709,9 +709,10 @@
       "evidence": [
         "安卓71经VPS安装与天气面板复验20261215.json",
         "安卓真机VPS感知采样与相机候选修复实测20261215.json",
-        "安卓VPS在线与锁屏OTA复测20261216.json"
+        "安卓VPS在线与锁屏OTA复测20261216.json",
+        "安卓VPS锁屏与扬声器回执实测20261216.json"
       ],
-      "note": "v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。 v73 APK 已经 VPS 二进制完整传输并校验摘要，安装入口报告 needUnlock。 12 月 16 日四轮 VPS 回执确认仍锁屏，MCP Shell 退出码为 0，更新待解锁。"
+      "note": "v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。 v73 APK 已经 VPS 二进制完整传输并校验摘要，安装入口报告 needUnlock。 12 月 16 日四轮 VPS 回执确认仍锁屏，MCP Shell 退出码为 0，更新待解锁。 手机有线接入后复查 VPS，已装 v72，v73 仍返回 needUnlock。"
     },
     {
       "id": "G-05",
@@ -2692,9 +2693,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q3 Channels 与 Models",
       "item": "音频路由到电脑、安卓机、蓝牙耳机各执行一次，核验播放回执。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "安卓VPS锁屏与扬声器回执实测20261216.json"
+      ],
+      "note": "通过 VPS 向锁屏的安卓实机扬声器投送静音 WAV 两次，第二轮直接查询到 played 指令回执。电脑、蓝牙和上层自动路由待验。"
     },
     {
       "id": "Q3-05",
