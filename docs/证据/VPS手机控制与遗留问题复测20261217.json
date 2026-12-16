@@ -30,13 +30,17 @@
     "androidDevice": "sonyXperia5III"
   },
   "model": {
-    "result": "部分通过",
-    "llmPort8080": true,
-    "asrPort8081": true,
-    "modelHubPort8810": false,
-    "ttsPort7862": true,
-    "failure": "ModelHub 未监听，Core 真实模型烟测无法取得代理回执",
-    "streamingAsrPort10095": false
+    "modelHubPort8810": true,
+    "healthStatus": 200,
+    "gpu": "NVIDIA GeForce GTX 1060 6GB",
+    "serviceTask": "SynLove-ModelHub",
+    "servicePid": 1244,
+    "configEndpoints": {
+      "harnessBootstrap": 404,
+      "failover": 404
+    },
+    "result": "健康已恢复，但生产进程接口与 update 代码契约不一致，需部署 update 版后再做真实模型调用",
+    "note": "未记录密钥"
   },
   "music": {
     "authMtime": "2026-11-03T17:53:31+08:00",
