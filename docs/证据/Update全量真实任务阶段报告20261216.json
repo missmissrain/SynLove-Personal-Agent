@@ -5,8 +5,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 63,
-    "uncovered": 3,
-    "partial": 153,
+    "uncovered": 2,
+    "partial": 154,
     "skipped": 1,
     "failed": 0
   },
@@ -129,6 +129,7 @@
       "J-02",
       "J-04",
       "J-05",
+      "K-01",
       "K-02",
       "K-03",
       "K-04",
@@ -237,7 +238,6 @@
     ],
     "uncovered": [
       "J-03",
-      "K-01",
       "Q5-08"
     ],
     "reviewed": [

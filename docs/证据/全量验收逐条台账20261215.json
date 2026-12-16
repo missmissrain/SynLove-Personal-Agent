@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 63,
-    "uncovered": 3,
-    "partial": 153,
+    "uncovered": 2,
+    "partial": 154,
     "skipped": 1,
     "failed": 0
   },
@@ -1009,9 +1009,12 @@
       "section": "K. 跨服务真实闭环",
       "subsection": "",
       "item": "语音问“现在几点”：手机/PC KWS→ASR→Core→时间工具→TTS→目标终端。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "流式ASR多句丢失与终态超时修复实测20261216.json",
+        "TTS流式首块取消重试实测20261216.json"
+      ],
+      "note": "已真实验证流式 ASR 多句分段、终态超时、取消后恢复，以及 TTS 首块、取消、重试和截断错误。当前没有 KWS 真麦克风、Core 时间工具、完整 TTS 目标终端闭环证据。"
     },
     {
       "id": "K-02",
