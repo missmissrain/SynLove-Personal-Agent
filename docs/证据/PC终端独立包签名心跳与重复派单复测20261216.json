@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/TerminalStandaloneAcceptance.py",
+  "target": "隔离 PC 终端发布包 → 签名心跳 → 重复派单",
+  "outputRoot": "G:\\SynLove\\dev\\personal-agent\\runtime\\StandaloneAcceptance\\TerminalStandalone-1797385572026498300",
+  "result": {
+    "ok": true,
+    "zipFiles": 85,
+    "zipSha256": "c59bb9a37beaf30d40aebe96f69a0b9ed1735025cf4d851645274906976e88e4",
+    "isolatedPython": true,
+    "mainAdjacent": false,
+    "moduleProvenance": "package_only",
+    "scope": "standalone_release_cli_signed_loopback_no_real_devices",
+    "signedHeartbeats": 4,
+    "executionCount": 1,
+    "resultAcknowledged": true,
+    "clientConnected": true,
+    "stopped": true,
+    "portReleased": true
+  },
+  "limits": [
+    "未连接真实 VPS",
+    "未操作用户终端"
+  ]
+}
