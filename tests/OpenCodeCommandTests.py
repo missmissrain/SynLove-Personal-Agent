@@ -3,9 +3,11 @@
 注册参数：无；统一回归阶段由 unittest discover 执行。
 """
 import unittest
+import os
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
+from pluginService.plugins.coding.CodexExecutor import CodexExecutor
 from pluginService.plugins.coding.OpenCodeCommand import OpenCodeCommand
 
 
@@ -19,6 +21,8 @@ class OpenCodeCommandTests(unittest.TestCase):
         manager = Mock()
         for version, expected in ((b"1.0.0", command),
                                   (b"2.0.0", ["opencode.exe", "run", "--auto", "--server",
+                                               "http://localhost:4096", "--fork", "-s", "session123", "hello"]),
+                                  (b"opencode v2.4.3\r\n", ["opencode.exe", "run", "--auto", "--server",
                                                "http://localhost:4096", "--fork", "-s", "session123", "hello"])):
             manager.run.return_value = SimpleNamespace(stdout=version, returncode=0)
             result = OpenCodeCommand(manager).adapt_args("opencode.exe", command, "http://localhost:4096", {})
@@ -30,3 +34,10 @@ class OpenCodeCommandTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(stdout=b"unknown", returncode=0)
         with self.assertRaisesRegex(RuntimeError, "版本"):
             OpenCodeCommand(manager).adapt_args("opencode.exe", ["opencode.exe", "run"], "", {})
+
+    def test_opencode_password_is_scoped_to_its_engine(self):
+        """无参数；只有 OpenCode 子进程取得专属密码，通用凭据继续过滤。"""
+        with patch.dict(os.environ, {"OPENCODE_PASSWORD": "fixture-password",
+                                    "PRIVATE_API_TOKEN": "fixture-token"}, clear=True):
+            self.assertEqual(CodexExecutor._environment("opencode"), {"OPENCODE_PASSWORD": "fixture-password"})
+            self.assertEqual(CodexExecutor._environment("codex"), {})

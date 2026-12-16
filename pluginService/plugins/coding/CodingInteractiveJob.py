@@ -49,7 +49,7 @@ class CodingInteractiveJob:
             log = self.home / (ident + ".log")
             try:
                 self.manager.spawn(ProcessSpec(name, command, cwd=cwd,
-                                               env=self.executor._environment(), log_path=log))
+                                               env=self.executor._environment(engine), log_path=log))
             except Exception as error:
                 record.update(state="failed", error=str(error)[:400])
                 self._save(record)

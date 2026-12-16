@@ -106,7 +106,8 @@ class CodexExecutor:
             command = self._adapt_opencode(command, "")
         else:
             raise ValueError("该引擎不支持此操作")
-        result = self._run(command, cwd, min(3600, max(30, int(args.get("timeoutSec") or 1700))))
+        result = self._run(command, cwd, min(3600, max(30, int(args.get("timeoutSec") or 1700))),
+                           engine=engine)
         text = (result.stdout + result.stderr).decode("utf-8", errors="replace")[-20000:]
         text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", text)
         _, _, error = CodexRunOutput.parse(result.stdout.decode("utf-8", errors="replace")) \
@@ -149,7 +150,7 @@ class CodexExecutor:
         attach = ServiceCatalog(root=self.root).get_service("opencode")["baseURL"]
         command = [binary, "run", "--auto", "--attach", attach, "--dir", cwd]
         if session:
-            listed = self._run([binary, "session", "list"], cwd, 20)
+            listed = self._run([binary, "session", "list"], cwd, 20, engine=engine)
             if listed.returncode or not CodingSessionCatalog.listed(
                     listed.stdout.decode("utf-8", "replace"), str(session)):
                 raise ValueError("所选工作区没有该 OpenCode 会话")
@@ -176,10 +177,10 @@ class CodexExecutor:
             raise ValueError("必须指定已配置的服务端工作区别名")
         return str(path)
 
-    def _run(self, command, cwd, timeout):
-        """command/cwd/timeout 为编码命令、目录和秒级时限；只经公共进程管理器执行。"""
+    def _run(self, command, cwd, timeout, engine=None):
+        """command/cwd/timeout 为编码命令、目录和秒级时限，engine 决定进程鉴权环境。"""
         self.manager = self.manager or ProcessManager(self.root)
-        return self.manager.run(command, cwd=cwd, env=self._environment(), timeout=timeout)
+        return self.manager.run(command, cwd=cwd, env=self._environment(engine), timeout=timeout)
 
     def close(self):
         """无参数；关闭插件持有的交互任务，不影响其他编码进程。"""
@@ -203,10 +204,11 @@ class CodexExecutor:
         return binary
 
     @staticmethod
-    def _environment():
-        """无参数。返回剔除敏感变量的子进程环境。"""
+    def _environment(engine=None):
+        """engine 为调用引擎，只有 OpenCode 继承其服务密码，其他敏感变量一律剔除。"""
         return {key: value for key, value in os.environ.items()
-                if not any(word in key.upper() for word in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
+                if (engine == "opencode" and key.upper() == "OPENCODE_PASSWORD")
+                or not any(word in key.upper() for word in ("KEY", "SECRET", "TOKEN", "PASSWORD"))}
 
     def start_task(self, settings, prompt, work=None, timeout=None):
         """settings/prompt/work/timeout 为内部任务参数；持久提交并立即返回任务 ID。"""
@@ -243,6 +245,6 @@ class CodexExecutor:
         else:
             command = [binary, 'run', '--auto', '--dir', work, prompt]
         result = (self.manager or ProcessManager(self.root)).run(
-            command, cwd=work, env=self._environment(), timeout=int(timeout or 1800))
+            command, cwd=work, env=self._environment(engine), timeout=int(timeout or 1800))
         text = (result.stdout + result.stderr).decode('utf-8', 'replace')[-20000:]
         return result.returncode == 0, text.strip()

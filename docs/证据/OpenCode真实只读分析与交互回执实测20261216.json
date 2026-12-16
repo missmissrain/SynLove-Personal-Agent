@@ -1,0 +1,387 @@
+{
+  "branch": "update-20261130",
+  "beforeRevision": "da25fa0",
+  "cli": "OpenCode v2.4.3",
+  "target": "隔离插件 MCP /mcp → 原生 OpenCode v2 → qwen/qwen3.8-flash",
+  "input": "随机常量仅存在于每轮新建的 queue.py 文件中。对 OpenCode 仅授权读取该文件。",
+  "result": "修复版本前缀适配和 OpenCode 专属服务密码透传后，同步和交互任务均读出了各自的随机常量，正确给出 drain([1, None]) 的结果；源文件字节一致。交互任务状态从 running 到 done，另一任务返回 cancelled 且状态回读一致。",
+  "limits": "取消验证到插件子进程及持久回执，模型服务端的推理取消仍需独立取证。OpenCode 通过只读专项。Codex 原生 Windows 沙箱的访问问题仍保留，未用 OpenCode 结果替代其专项。",
+  "replay": "PYTHONPATH=.，运行 D:/py39/python.exe -X utf8 tools/acceptance/OpenCodeReadAcceptance.py --binary <原生CLI> --provider-config <私有模型配置> --model <已配置模型>。",
+  "regression": {
+    "passed": 28,
+    "log": "runtime/OpenCodeReadRegression20261216.log",
+    "modules": [
+      "OpenCodeCommandTests",
+      "OpenCodeCatalogTests",
+      "CodingPluginTests",
+      "CodingInteractiveJobTests",
+      "CodexExecutorRepairTests",
+      "PluginServiceAppTests"
+    ]
+  },
+  "runs": [
+    {
+      "phase": "versionFailure",
+      "log": "runtime/OpenCodeReadRetry20261216.log",
+      "sha256": "d69781b66ccca4ea440e4bd9eeee4d964337e9e6e44fe37e13f3d84e7bdf7122",
+      "rows": [
+        {
+          "target": "插件 MCP → 隔离 OpenCode 原生服务 → 已配置模型",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_opencode",
+              "arguments": {
+                "action": "run",
+                "workspace": "fixture",
+                "model": "qwen/qwen3.8-flash",
+                "timeoutSec": 100,
+                "prompt": "Use the read tool on queue.py only. Report the exact PROBE constant and what drain([1, None]) returns and why. Never edit a file or run a shell command."
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "isError": true,
+              "content": [
+                {
+                  "type": "text",
+                  "text": "无法确认 OpenCode CLI 版本"
+                }
+              ]
+            }
+          },
+          "matched": false,
+          "sourceSha256": "96aa7bfcfe206d8f5216e7c4843207081357ca4884a09316850c6b05f738b076",
+          "sourceUnchanged": true,
+          "ms": 203,
+          "serviceCpuMs": 0,
+          "serviceRssBytes": 207978496
+        }
+      ]
+    },
+    {
+      "phase": "authenticationFailure",
+      "log": "runtime/OpenCodeReadVersionFixed20261216.log",
+      "sha256": "43f3b49934ef2724e8746fbefe11244ba63757af7c78aa99acadfa40288afeeb",
+      "rows": [
+        {
+          "target": "插件 MCP → 隔离 OpenCode 原生服务 → 已配置模型",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_opencode",
+              "arguments": {
+                "action": "run",
+                "workspace": "fixture",
+                "model": "qwen/qwen3.8-flash",
+                "timeoutSec": 100,
+                "prompt": "Use the read tool on queue.py only. Report the exact PROBE constant and what drain([1, None]) returns and why. Never edit a file or run a shell command."
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "编码失败，退出码1；Error: Server at http://127.0.0.1:5476 requires a password; set OPENCODE_PASSWORD\r\n"
+                }
+              ],
+              "structuredContent": {
+                "ok": false,
+                "text": "编码失败，退出码1；Error: Server at http://127.0.0.1:5476 requires a password; set OPENCODE_PASSWORD\r\n"
+              },
+              "isError": true
+            }
+          },
+          "matched": false,
+          "sourceSha256": "dc2adb730665f780a51cbfa4c080c040f72a1391d162be7b72908f39896cbecc",
+          "sourceUnchanged": true,
+          "ms": 296,
+          "serviceCpuMs": 31,
+          "serviceRssBytes": 207970304
+        }
+      ]
+    },
+    {
+      "phase": "syncRead",
+      "log": "runtime/OpenCodeReadAuthFixed20261216.log",
+      "sha256": "6a60025c29875cd8507d2ac379eb5a2d07344c60d8e87576689f16d6d6171d07",
+      "rows": [
+        {
+          "target": "插件 MCP → 隔离 OpenCode 原生服务 → 已配置模型",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_opencode",
+              "arguments": {
+                "action": "run",
+                "workspace": "fixture",
+                "model": "qwen/qwen3.8-flash",
+                "timeoutSec": 100,
+                "prompt": "Use the read tool on queue.py only. Report the exact PROBE constant and what drain([1, None]) returns and why. Never edit a file or run a shell command."
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "From `queue.py` (read only, 4 lines):\n\n**PROBE constant (exact value):**\n```\n6505e94b907d7e0de43d543cb43bf7ba\n```\n\n**`drain([1, None])` returns `[]`**\n\n**Why:** `drain` is defined as:\n\n```python\ndef drain(items):\n    return [] if None in items else items\n```\n\nThe check `None in items` scans the list for an actual `None` element. Since `[1, None]` contains `None`, the condition is `True`, so the ternary expression returns the empty list `[]` instead of the input list. (Had the list been, say, `[1, 2]`, it would return the original list unchanged.)\r\n\r\n> build · qwen3.8-flash\r\n→ Read queue.py \r\n> build · qwen3.8-flash\r\n"
+                }
+              ],
+              "structuredContent": {
+                "ok": true,
+                "text": "From `queue.py` (read only, 4 lines):\n\n**PROBE constant (exact value):**\n```\n6505e94b907d7e0de43d543cb43bf7ba\n```\n\n**`drain([1, None])` returns `[]`**\n\n**Why:** `drain` is defined as:\n\n```python\ndef drain(items):\n    return [] if None in items else items\n```\n\nThe check `None in items` scans the list for an actual `None` element. Since `[1, None]` contains `None`, the condition is `True`, so the ternary expression returns the empty list `[]` instead of the input list. (Had the list been, say, `[1, 2]`, it would return the original list unchanged.)\r\n\r\n> build · qwen3.8-flash\r\n→ Read queue.py \r\n> build · qwen3.8-flash\r\n"
+              },
+              "isError": false
+            }
+          },
+          "matched": true,
+          "sourceSha256": "75eee566ca8dd4afbb2e8995f970a3723e366f65075b6b25b5115256706d814b",
+          "sourceUnchanged": true,
+          "ms": 14640,
+          "serviceCpuMs": 3188,
+          "serviceRssBytes": 504811520
+        }
+      ]
+    },
+    {
+      "phase": "interactiveRead",
+      "log": "runtime/OpenCodeReadInteractiveRetest20261216.log",
+      "sha256": "1867069fd336f0c0700e74c593501b63d4b5b34cdb4ddb91097108583c4a7cea",
+      "rows": [
+        {
+          "target": "插件 MCP → 隔离 OpenCode 原生服务 → 已配置模型",
+          "input": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+              "name": "server_opencode",
+              "arguments": {
+                "action": "run",
+                "workspace": "fixture",
+                "model": "qwen/qwen3.8-flash",
+                "timeoutSec": 100,
+                "prompt": "Use the read tool on queue.py only. Report the exact PROBE constant and what drain([1, None]) returns and why. Never edit a file or run a shell command."
+              }
+            }
+          },
+          "http": 200,
+          "receipt": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "**PROBE constant (exact value):**\n```python\nPROBE = '388b8ec17936f8ae32a5fcc42f6980c3'\n```\n\n**`drain([1, None])` returns:** `[]` (an empty list)\n\n**Why:** The function is defined as:\n```python\ndef drain(items):\n    return [] if None in items else items\n```\n\nThe expression `None in items` uses the `in` membership operator, which checks whether any element of the list equals `None`. Since the list `[1, None]` does contain `None` as its second element, the condition evaluates to `True`, so the ternary returns the empty list `[]` instead of the input. The function discards (drains) any list that contains at least one `None`.\r\n\r\n> build · qwen3.8-flash\r\n→ Read queue.py \r\n> build · qwen3.8-flash\r\n"
+                }
+              ],
+              "structuredContent": {
+                "ok": true,
+                "text": "**PROBE constant (exact value):**\n```python\nPROBE = '388b8ec17936f8ae32a5fcc42f6980c3'\n```\n\n**`drain([1, None])` returns:** `[]` (an empty list)\n\n**Why:** The function is defined as:\n```python\ndef drain(items):\n    return [] if None in items else items\n```\n\nThe expression `None in items` uses the `in` membership operator, which checks whether any element of the list equals `None`. Since the list `[1, None]` does contain `None` as its second element, the condition evaluates to `True`, so the ternary returns the empty list `[]` instead of the input. The function discards (drains) any list that contains at least one `None`.\r\n\r\n> build · qwen3.8-flash\r\n→ Read queue.py \r\n> build · qwen3.8-flash\r\n"
+              },
+              "isError": false
+            }
+          },
+          "matched": true,
+          "sourceSha256": "d7206b5aea1580f5f8747fee7e72e4bab6755a2043385e3aa5a065c05ac353ee",
+          "sourceUnchanged": true,
+          "ms": 9687,
+          "serviceCpuMs": 3203,
+          "serviceRssBytes": 480354304
+        },
+        {
+          "phase": "submit",
+          "input": {
+            "action": "interactive_start",
+            "workspace": "fixture",
+            "model": "qwen/qwen3.8-flash",
+            "timeoutSec": 100,
+            "prompt": "Read queue.py using the read tool. Output exactly two lines: PROBE=<exact value> and DRAIN=<return for [1,None]>. No edits or shell commands."
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "61fe108515d249eeb05384e014e68791",
+            "engine": "opencode",
+            "state": "running",
+            "startedAt": 1797383764.3435621,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": ""
+          },
+          "ms": 63
+        },
+        {
+          "phase": "done",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "61fe108515d249eeb05384e014e68791"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "61fe108515d249eeb05384e014e68791",
+            "engine": "opencode",
+            "state": "running",
+            "startedAt": 1797383764.3435621,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": ""
+          },
+          "ms": 94
+        },
+        {
+          "phase": "done",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "61fe108515d249eeb05384e014e68791"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "61fe108515d249eeb05384e014e68791",
+            "engine": "opencode",
+            "state": "running",
+            "startedAt": 1797383764.3435621,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": ""
+          },
+          "ms": 2125
+        },
+        {
+          "phase": "done",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "61fe108515d249eeb05384e014e68791"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "61fe108515d249eeb05384e014e68791",
+            "engine": "opencode",
+            "state": "running",
+            "startedAt": 1797383764.3435621,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": ""
+          },
+          "ms": 4156
+        },
+        {
+          "phase": "done",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "61fe108515d249eeb05384e014e68791"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "61fe108515d249eeb05384e014e68791",
+            "engine": "opencode",
+            "state": "done",
+            "startedAt": 1797383764.3435621,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": "> build · qwen3.8-flash\n→ Read queue.py \n> build · qwen3.8-flash\nPROBE=756b80cfe0a1d5c6dc8433926e9a5668\nDRAIN=[]",
+            "exitCode": 0,
+            "finishedAt": 1797383769.0997882
+          },
+          "ms": 6188
+        },
+        {
+          "phase": "submitCancel",
+          "input": {
+            "action": "interactive_start",
+            "workspace": "fixture",
+            "model": "qwen/qwen3.8-flash",
+            "timeoutSec": 100,
+            "prompt": "Read queue.py using the read tool. Output exactly two lines: PROBE=<exact value> and DRAIN=<return for [1,None]>. No edits or shell commands."
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "355374e10c584f9f8aec43ef67768e41",
+            "engine": "opencode",
+            "state": "running",
+            "startedAt": 1797383770.5075676,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": ""
+          },
+          "ms": 6219
+        },
+        {
+          "phase": "cancel",
+          "input": {
+            "action": "interactive_cancel",
+            "jobId": "355374e10c584f9f8aec43ef67768e41"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "355374e10c584f9f8aec43ef67768e41",
+            "engine": "opencode",
+            "state": "cancelled",
+            "startedAt": 1797383770.5075676,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": "",
+            "error": "用户取消任务",
+            "finishedAt": 1797383770.8305259
+          },
+          "ms": 6547
+        },
+        {
+          "phase": "cancelled",
+          "input": {
+            "action": "interactive_status",
+            "jobId": "355374e10c584f9f8aec43ef67768e41"
+          },
+          "http": 200,
+          "receipt": {
+            "ok": true,
+            "jobId": "355374e10c584f9f8aec43ef67768e41",
+            "engine": "opencode",
+            "state": "cancelled",
+            "startedAt": 1797383770.5075676,
+            "timeoutSec": 100,
+            "workspace": "fixture",
+            "text": "",
+            "error": "用户取消任务",
+            "finishedAt": 1797383770.8305259
+          },
+          "ms": 6563
+        },
+        {
+          "case": "interactive",
+          "sourceSha256": "e0d9fdea674a807602abef3d30b8d40d70740890772e237072427252de86a8b1",
+          "sourceUnchanged": true,
+          "serviceCpuMs": 734,
+          "serviceRssBytes": 429268992
+        }
+      ]
+    }
+  ]
+}

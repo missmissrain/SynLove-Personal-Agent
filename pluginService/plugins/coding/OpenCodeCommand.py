@@ -22,7 +22,8 @@ class OpenCodeCommand:
         result = self.manager.run([binary, "--version"], env=env, timeout=10)
         if result.returncode:
             raise RuntimeError("OpenCode CLI 版本探测失败")
-        match = re.search(r"(?:^|\s)(\d+)\.\d+\.\d+", result.stdout.decode("utf-8", "replace"))
+        match = re.search(r"(?:^|\s)v?(\d+)\.\d+\.\d+(?=\s|[-+]|$)",
+                          result.stdout.decode("utf-8", "replace"))
         if not match:
             raise RuntimeError("无法确认 OpenCode CLI 版本")
         major = int(match.group(1))
