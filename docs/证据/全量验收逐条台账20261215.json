@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 62,
-    "uncovered": 7,
-    "partial": 150,
+    "passed": 63,
+    "uncovered": 3,
+    "partial": 153,
     "skipped": 1,
     "failed": 0
   },
@@ -589,9 +589,13 @@
       "section": "E. Channels 服务",
       "subsection": "",
       "item": "外部平台真实发送只在隔离账号执行；无账号时使用真实协议夹具，不报告为真实发送通过。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "QQ出站平台503自动重试实测20261215.json",
+        "QQ入站回执503与重连去重实测20261216.json",
+        "微信iLink入站传输与错误分类实测20261216.json"
+      ],
+      "note": "QQ/微信隔离协议已真实验证入站、出站重试、失败回执、游标、重连和去重。真实外部平台账号发送未执行。"
     },
     {
       "id": "F-01",
@@ -1153,9 +1157,11 @@
       "section": "M. 最终门槛",
       "subsection": "",
       "item": "所有专项清单 A-L 有证据；没有“历史报告代替当前运行”。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Update全量真实任务阶段报告20261216.json"
+      ],
+      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。"
     },
     {
       "id": "M-03",
@@ -1163,9 +1169,12 @@
       "section": "M. 最终门槛",
       "subsection": "",
       "item": "失败项有原始日志、修复提交、受影响范围重跑记录。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "真实模型烟测服务目录缺失实测20261216.json",
+        "主动服务提醒重启恢复复测20261216.json"
+      ],
+      "note": "已保留模型烟测失败、隔离副本复制缺失失败及修复后重跑日志，其他历史失败项尚未逐项关联修复提交和受影响范围重跑。"
     },
     {
       "id": "M-04",
@@ -1173,9 +1182,11 @@
       "section": "M. 最终门槛",
       "subsection": "",
       "item": "生成最终 JSON 报告，包含通过、失败、跳过和未覆盖边界。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "passed",
+      "evidence": [
+        "Update全量真实任务阶段报告20261216.json"
+      ],
+      "note": "最终 JSON 阶段报告包含通过、部分、失败、跳过、未覆盖和基线审阅边界。"
     },
     {
       "id": "N1-01",
