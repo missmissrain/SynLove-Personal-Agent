@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 61,
-    "uncovered": 19,
-    "partial": 138,
+    "uncovered": 17,
+    "partial": 140,
     "skipped": 1,
     "failed": 1
   },
@@ -499,7 +499,7 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "subsection": "",
       "item": "每个插件检查旧实现是否删除，禁止插件互相 import、反向调用人格或直连他人数据库。",
-      "status": "uncovered",
+      "status": "partial",
       "evidence": [
         "Plugins统一MCP注册与安全边界实测20261216.json"
       ],
@@ -2923,7 +2923,7 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q6 安全、资源与全链路证据",
       "item": "鉴权失败、越权设备、路径越界、外部 URL、敏感日志和密钥脱敏真实验证。",
-      "status": "uncovered",
+      "status": "partial",
       "evidence": [
         "Plugins统一MCP注册与安全边界实测20261216.json"
       ],

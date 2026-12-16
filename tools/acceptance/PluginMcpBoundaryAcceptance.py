@@ -30,6 +30,7 @@ class PluginMcpBoundaryAcceptance:
         shutil.copytree(ROOT / "pluginService", self.root / "pluginService")
         (self.root / "runtime").mkdir()
         self.service = PluginService(self.root, port=0)
+        self.service.token = "fixture-plugin-token"
         self.worker = threading.Thread(target=self.service.serve_forever, daemon=True)
 
     def request(self, path, payload=None, headers=None):
@@ -39,7 +40,7 @@ class PluginMcpBoundaryAcceptance:
         request = urllib.request.Request(
             f"http://127.0.0.1:{self.service.server.server_port}{path}",
             data=data, method="POST" if payload is not None else "GET",
-            headers={"Content-Type": "application/json", **(headers or {})})
+            headers={"Content-Type": "application/json", **({"Authorization": "Bearer fixture-plugin-token"} if payload is not None else {}), **(headers or {})})
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 status, raw = response.status, response.read().decode("utf-8", "replace")
@@ -67,6 +68,9 @@ class PluginMcpBoundaryAcceptance:
             time.sleep(.01)
         if self.service.server is None:
             raise RuntimeError("插件服务未启动")
+        unauthenticated = self.request("/mcp", {"jsonrpc": "2.0", "id": "auth", "method": "ping", "params": {}},
+                                       headers={"Authorization": "Bearer invalid-token"})
+        assert unauthenticated["status"] == 401
         health = self.request("/health")
         assert health["status"] == 200 and health["receipt"]["ok"]
         listing = self.request("/mcp", {"jsonrpc": "2.0", "id": "list", "method": "tools/list", "params": {}})
