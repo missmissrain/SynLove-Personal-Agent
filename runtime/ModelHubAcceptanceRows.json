@@ -1,0 +1,108 @@
+[
+  {
+    "target": "/health",
+    "status": 200,
+    "receipt": {
+      "ok": true,
+      "service": "modelhub",
+      "protocol": 1,
+      "gpu": {
+        "ok": true,
+        "devices": [
+          {
+            "index": 0,
+            "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "usedMiB": 620,
+            "freeMiB": 7329,
+            "totalMiB": 8188,
+            "utilizationPercent": 14
+          }
+        ]
+      },
+      "memory": {
+        "ok": true,
+        "physicalTotalMiB": 15585.09,
+        "availableRamMiB": 5054.56,
+        "commitUsedMiB": 16471.45,
+        "commitLimitMiB": 34145.09,
+        "commitFreeMiB": 17673.65,
+        "commitPeakMiB": 18899.45
+      },
+      "outboundNode": {
+        "configured": false,
+        "running": null,
+        "errorType": null
+      }
+    },
+    "elapsedMs": 130,
+    "rssBytes": 23543808
+  },
+  {
+    "target": "/healthz",
+    "status": 200,
+    "receipt": {
+      "ok": true,
+      "service": "modelhub",
+      "protocol": 1,
+      "gpu": {
+        "ok": true,
+        "devices": [
+          {
+            "index": 0,
+            "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+            "usedMiB": 620,
+            "freeMiB": 7329,
+            "totalMiB": 8188,
+            "utilizationPercent": 16
+          }
+        ]
+      },
+      "memory": {
+        "ok": true,
+        "physicalTotalMiB": 15585.09,
+        "availableRamMiB": 5055.81,
+        "commitUsedMiB": 16486.05,
+        "commitLimitMiB": 34145.09,
+        "commitFreeMiB": 17659.05,
+        "commitPeakMiB": 18899.45
+      },
+      "outboundNode": {
+        "configured": false,
+        "running": null,
+        "errorType": null
+      }
+    },
+    "elapsedMs": 122,
+    "rssBytes": 23552000
+  },
+  {
+    "target": "/v1/config/models",
+    "status": 503,
+    "receipt": {
+      "ok": false,
+      "error": "FileNotFoundError"
+    },
+    "elapsedMs": 20,
+    "rssBytes": 23564288
+  },
+  {
+    "target": "/v1/config/harness-bootstrap",
+    "status": 503,
+    "receipt": {
+      "ok": false,
+      "error": "FileNotFoundError"
+    },
+    "elapsedMs": 5,
+    "rssBytes": 23564288
+  },
+  {
+    "target": "/v1/config/failover",
+    "status": 503,
+    "receipt": {
+      "ok": false,
+      "error": "FileNotFoundError"
+    },
+    "elapsedMs": 26,
+    "rssBytes": 23564288
+  }
+]
