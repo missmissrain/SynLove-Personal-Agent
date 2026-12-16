@@ -1,0 +1,76 @@
+{
+  "revision": "c05ff27",
+  "branch": "update-20261130",
+  "result": "隔离 Facts 判定本机 Windows 终端在线，真实 Terminal 接收 8044 字节静音 WAV。winsound 同步完成后，统一网关收到 played，报告时长 250 毫秒，总链路约 1.14 秒。",
+  "setupCorrection": "首轮验收脚本从设备清单读取 online 导致 KeyError。改从归属该状态的 Facts 接口读取后重跑通过。",
+  "limits": "样本为静音，目标为本机 Windows 默认音频设备。未覆盖指定天选、蓝牙物理输出或完整 ASR 到 TTS 路由。",
+  "replay": "PYTHONPATH=.，执行 D:/py39/python.exe -X utf8 tools/acceptance/WindowsAudioAcceptance.py",
+  "logs": [
+    {
+      "file": "runtime\\WindowsAudioAcceptance20261216.log",
+      "sha256": "55652dd84b61c7d031515cba6951647642e819dee293e3c78f0af6777280f153",
+      "rows": [
+        "Traceback (most recent call last):",
+        "  File \"<仓库>\\tools\\acceptance\\WindowsAudioAcceptance.py\", line 119, in <module>",
+        "    WindowsAudioAcceptance().run()",
+        "  File \"<仓库>\\tools\\acceptance\\WindowsAudioAcceptance.py\", line 85, in run",
+        "    assert any(row[\"id\"] == device and row[\"online\"] and \"audio.playback\" in row[\"capabilities\"]",
+        "  File \"<仓库>\\tools\\acceptance\\WindowsAudioAcceptance.py\", line 85, in <genexpr>",
+        "    assert any(row[\"id\"] == device and row[\"online\"] and \"audio.playback\" in row[\"capabilities\"]",
+        "KeyError: 'online'"
+      ]
+    },
+    {
+      "file": "runtime\\WindowsAudioAcceptanceRetry20261216.log",
+      "sha256": "03b153b5d4105a3db56512cdaeaca9b0f13d288099e2bc1e8243d27f2f82662d",
+      "rows": [
+        {
+          "target": "audioAcceptanceHost",
+          "route": "Windows 默认播放设备",
+          "native": "winsound.PlaySound",
+          "input": {
+            "id": "d5bd699f8c31466fb75952783225efb3",
+            "frames": 4000,
+            "bytes": 8044,
+            "sha256": "59460d5690616336b990fc7b1629428e3bd825e422da84469d2c8c8ecfaff43b"
+          },
+          "receipt": {
+            "playbackDeviceId": "audioAcceptanceHost",
+            "remotePlaybackCompleted": true
+          },
+          "error": null,
+          "commands": {
+            "begin": {
+              "id": "1bc03e352c635920970b6f154480c7e8",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "state": "uploading"
+              }
+            },
+            "write": {
+              "id": "5331990762aa5e65ba16f9a3f51a0586",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "received": 8044
+              }
+            },
+            "play": {
+              "id": "1cfcbd6b5c7656a289409c884c3be50e",
+              "state": "done",
+              "result": {
+                "ok": true,
+                "state": "played",
+                "durationMillis": 250
+              }
+            }
+          },
+          "ms": 1140,
+          "cpuMs": 109,
+          "rssBytes": 44785664
+        }
+      ]
+    }
+  ]
+}
