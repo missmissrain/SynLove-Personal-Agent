@@ -3,9 +3,9 @@
   "checklist": "docs/全面功能测试清单20261214.md",
   "counts": {
     "reviewed": 6,
-    "passed": 61,
+    "passed": 62,
     "uncovered": 16,
-    "partial": 141,
+    "partial": 140,
     "skipped": 1,
     "failed": 1
   },
@@ -1818,12 +1818,13 @@
       "section": "N. 插件逐 action 台账",
       "subsection": "N6. reminders",
       "item": "`remind_add.add` 时间、时区、重复规则、内容和稳定 ID",
-      "status": "partial",
+      "status": "passed",
       "evidence": [
         "提醒到期经主动调度入队实测20261215.json",
-        "天气提醒与视频插件批次实测20261215.json"
+        "天气提醒与视频插件批次实测20261215.json",
+        "提醒插件MCP真实增删改查实测20261216.json"
       ],
-      "note": "真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 创建相对、绝对及每日提醒，复读 ID 一致。显式时区参数被拒绝。"
+      "note": "通过 Plugins MCP 真实创建隔离提醒、列表读取、延期、非法规则错误回执、删除和空列表复核，所有回执含耗时与RSS。"
     },
     {
       "id": "N6-02",
