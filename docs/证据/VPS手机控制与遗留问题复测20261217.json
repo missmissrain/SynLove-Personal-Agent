@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-17T00:00:00+08:00",
+  "branch": "update-20261130",
+  "terminal": {
+    "screenCapture": {
+      "returnedFields": "bytes,dataBase64,format,height,ok,width",
+      "ok": true,
+      "format": "jpeg"
+    },
+    "gui": {
+      "coordinates": "1,1",
+      "ok": true,
+      "action": "tap"
+    },
+    "androidOnline": true,
+    "probe": {
+      "model": "XQ-BQ72",
+      "ok": true,
+      "locked": false
+    },
+    "uiTree": {
+      "ok": true,
+      "returnedFields": "ok,packageName,tree"
+    },
+    "note": "通过 SSH 到服务器本机管理接口，由 VPS 中继下发到 Android；不是 ADB 证据",
+    "vpsHealth": {
+      "serverPid": 16908,
+      "relayConnected": true
+    },
+    "androidDevice": "sonyXperia5III"
+  },
+  "model": {
+    "result": "部分通过",
+    "llmPort8080": true,
+    "asrPort8081": true,
+    "modelHubPort8810": false,
+    "ttsPort7862": true,
+    "failure": "ModelHub 未监听，Core 真实模型烟测无法取得代理回执",
+    "streamingAsrPort10095": false
+  },
+  "music": {
+    "authMtime": "2026-11-03T17:53:31+08:00",
+    "secretPolicy": "未记录凭据正文",
+    "authFields": "token,userid,mid,vip_token,nickname,updated_at",
+    "playUrl": "未完成",
+    "apiPort3001": true,
+    "failure": "KuGou API 进程监听但当前请求超时，需继续检查上游/登录态",
+    "search": "超时",
+    "authPresent": true,
+    "authTokenLength": 64
+  },
+  "testEnvironment": {
+    "wegameUntouched": true,
+    "adbSerial": "QV780ZGG9H",
+    "adbUsed": "false"
+  }
+}
