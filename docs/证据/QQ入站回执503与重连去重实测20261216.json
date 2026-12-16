@@ -1,0 +1,388 @@
+{
+  "branch": "update-20261130",
+  "beforeRevision": "db0ff9e",
+  "target": "本地 QQ HTTP/WebSocket 协议夹具、真实 Channels Node 子进程、Facts HTTP 和隔离 SQLite",
+  "failure": "旧版接收成功写入记录后继续执行通知偏好分支，抛 AttributeError 并返回 503。查询待消费消息同样返回 503。",
+  "result": "修正分支后，在持久化前注入一次 OSError。Facts 正确返回 503，待消费队列为空。QQ 从已确认 seq=1 恢复，平台重复推送 seq=2，仓储只产生一条事件；读取回执保留文字、平台消息 ID 和发送者。心跳到 seq=2，重复确认幂等，待消费队列清空。",
+  "limits": "隔离 QQ 平台使用真实 HTTP/WS 协议；验收驱动发起 Core 消费确认协议，不运行真人格轮次，也不连接外部 QQ 账号。微信全链路另验。",
+  "regression": {
+    "passed": 24,
+    "log": "runtime/QqIngressRegression20261216.log"
+  },
+  "replay": "PYTHONPATH=.，运行 D:/py39/python.exe -X utf8 tools/acceptance/QqIngressAcceptance.py；旧实现附加 --expect-failure。",
+  "runs": [
+    {
+      "phase": "before",
+      "file": "runtime\\QqIngressBefore20261216.log",
+      "sha256": "9b290c66e64a7c1f7ebd0be55cdafecf4f312fe1b4bab636020f3f987a9e9d69",
+      "rows": [
+        {
+          "phase": "handshake",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "op": 2,
+            "seq": null
+          },
+          "ms": 500,
+          "driverCpuMs": 438,
+          "rssBytes": 36360192
+        },
+        {
+          "phase": "frame",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "op": 0,
+            "s": 2,
+            "t": "C2C_MESSAGE_CREATE",
+            "d": {
+              "id": "qq-fixture-message",
+              "author": {
+                "user_openid": "qq-fixture-user"
+              },
+              "content": "隔离 QQ 文字入站验收"
+            }
+          },
+          "ms": 500,
+          "driverCpuMs": 438,
+          "rssBytes": 36368384
+        },
+        {
+          "phase": "repository-receipt",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": {
+            "action": "accept",
+            "account": "fixture",
+            "event": {
+              "t": "C2C_MESSAGE_CREATE",
+              "d": {
+                "id": "qq-fixture-message",
+                "author": {
+                  "user_openid": "qq-fixture-user"
+                },
+                "content": "隔离 QQ 文字入站验收"
+              }
+            }
+          },
+          "receipt": {
+            "id": 1,
+            "acknowledged": false
+          },
+          "ms": 516,
+          "driverCpuMs": 438,
+          "rssBytes": 36478976
+        },
+        {
+          "phase": "facts-pending-before-retry",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": "/v1/facts/channels/qq/events?account=fixture",
+          "receipt": {
+            "http": 503,
+            "value": {
+              "ok": false,
+              "error": "通道操作失败"
+            }
+          },
+          "ms": 532,
+          "driverCpuMs": 438,
+          "rssBytes": 36487168
+        }
+      ],
+      "serverLog": [
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/rpc -> 200",
+        "INFO:websockets.server:connection open",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/rpc -> 200",
+        "WARNING:synlove.facts:通道操作失败：AttributeError",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/events -> 503",
+        "WARNING:synlove.facts:通道操作失败：AttributeError",
+        "INFO:synlove.facts:GET /v1/facts/channels/qq/events -> 503",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/rpc -> 200"
+      ]
+    },
+    {
+      "phase": "after",
+      "file": "runtime\\QqIngressFinal20261216.log",
+      "sha256": "ae6151db513b6dad461edbeaabacf378843d0061740c83c23c8ada5446d5971f",
+      "rows": [
+        {
+          "phase": "handshake",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "op": 2,
+            "seq": null
+          },
+          "ms": 329,
+          "driverCpuMs": 141,
+          "rssBytes": 36106240
+        },
+        {
+          "phase": "frame",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "op": 0,
+            "s": 2,
+            "t": "C2C_MESSAGE_CREATE",
+            "d": {
+              "id": "qq-fixture-message",
+              "author": {
+                "user_openid": "qq-fixture-user"
+              },
+              "content": "隔离 QQ 文字入站验收"
+            }
+          },
+          "ms": 329,
+          "driverCpuMs": 141,
+          "rssBytes": 36110336
+        },
+        {
+          "phase": "injected-storage-error",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": {
+            "action": "accept",
+            "account": "fixture",
+            "event": {
+              "t": "C2C_MESSAGE_CREATE",
+              "d": {
+                "id": "qq-fixture-message",
+                "author": {
+                  "user_openid": "qq-fixture-user"
+                },
+                "content": "隔离 QQ 文字入站验收"
+              }
+            }
+          },
+          "receipt": {
+            "error": "OSError"
+          },
+          "ms": 329,
+          "driverCpuMs": 141,
+          "rssBytes": 36106240
+        },
+        {
+          "phase": "facts-pending-before-retry",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": "/v1/facts/channels/qq/events?account=fixture",
+          "receipt": {
+            "http": 200,
+            "value": {
+              "ok": true,
+              "service": "facts",
+              "protocol": 1,
+              "value": {
+                "events": []
+              }
+            }
+          },
+          "ms": 344,
+          "driverCpuMs": 156,
+          "rssBytes": 36147200
+        },
+        {
+          "phase": "handshake",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "op": 6,
+            "seq": 1
+          },
+          "ms": 1360,
+          "driverCpuMs": 156,
+          "rssBytes": 36065280
+        },
+        {
+          "phase": "frame",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "op": 0,
+            "s": 2,
+            "t": "C2C_MESSAGE_CREATE",
+            "d": {
+              "id": "qq-fixture-message",
+              "author": {
+                "user_openid": "qq-fixture-user"
+              },
+              "content": "隔离 QQ 文字入站验收"
+            }
+          },
+          "ms": 1360,
+          "driverCpuMs": 156,
+          "rssBytes": 36204544
+        },
+        {
+          "phase": "repository-receipt",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": {
+            "action": "accept",
+            "account": "fixture",
+            "event": {
+              "t": "C2C_MESSAGE_CREATE",
+              "d": {
+                "id": "qq-fixture-message",
+                "author": {
+                  "user_openid": "qq-fixture-user"
+                },
+                "content": "隔离 QQ 文字入站验收"
+              }
+            }
+          },
+          "receipt": {
+            "id": 1,
+            "acknowledged": false
+          },
+          "ms": 1375,
+          "driverCpuMs": 156,
+          "rssBytes": 36405248
+        },
+        {
+          "phase": "repository-receipt",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": {
+            "action": "accept",
+            "account": "fixture",
+            "event": {
+              "t": "C2C_MESSAGE_CREATE",
+              "d": {
+                "id": "qq-fixture-message",
+                "author": {
+                  "user_openid": "qq-fixture-user"
+                },
+                "content": "隔离 QQ 文字入站验收"
+              }
+            }
+          },
+          "receipt": {
+            "id": 1,
+            "acknowledged": false
+          },
+          "ms": 1375,
+          "driverCpuMs": 156,
+          "rssBytes": 36405248
+        },
+        {
+          "phase": "poll",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "id": "d1d67a16122a4158a9dee85ab831c84b",
+            "ok": true,
+            "value": {
+              "events": [
+                {
+                  "id": 1,
+                  "event": {
+                    "t": "C2C_MESSAGE_CREATE",
+                    "d": {
+                      "id": "qq-fixture-message",
+                      "author": {
+                        "user_openid": "qq-fixture-user"
+                      },
+                      "content": "隔离 QQ 文字入站验收"
+                    }
+                  }
+                }
+              ],
+              "health": {
+                "phase": "healthy",
+                "expires_at": 1797384083073
+              }
+            }
+          },
+          "ms": 2391,
+          "driverCpuMs": 156,
+          "rssBytes": 36376576
+        },
+        {
+          "phase": "core-ack",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": {
+            "id": 1
+          },
+          "receipt": {
+            "id": "2c708c7337654255b9b5c59e9017414b",
+            "ok": true,
+            "value": {
+              "acknowledged": true
+            }
+          },
+          "ms": 2391,
+          "driverCpuMs": 156,
+          "rssBytes": 36380672
+        },
+        {
+          "phase": "core-ack",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": {
+            "id": 1
+          },
+          "receipt": {
+            "id": "54e8a62c489545c2a02958eedf2b728b",
+            "ok": true,
+            "value": {
+              "acknowledged": true
+            }
+          },
+          "ms": 2407,
+          "driverCpuMs": 172,
+          "rssBytes": 36380672
+        },
+        {
+          "phase": "facts-after-ack",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": "/v1/facts/channels/qq/events?account=fixture",
+          "receipt": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1,
+            "value": {
+              "events": []
+            }
+          },
+          "ms": 2407,
+          "driverCpuMs": 172,
+          "rssBytes": 36421632
+        },
+        {
+          "phase": "sequence-confirmed",
+          "target": "QQ 回环平台 → Channels → Facts",
+          "input": null,
+          "receipt": {
+            "resumes": [
+              1
+            ],
+            "heartbeatSequences": [
+              1,
+              1,
+              2
+            ],
+            "attempts": 3,
+            "connectorPid": 636,
+            "connectorRssBytes": 70422528
+          },
+          "ms": 2407,
+          "driverCpuMs": 172,
+          "rssBytes": 36421632
+        }
+      ],
+      "serverLog": [
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/rpc -> 200",
+        "INFO:websockets.server:connection open",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/rpc -> 200",
+        "WARNING:synlove.facts:通道操作失败：OSError",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/events -> 503",
+        "INFO:synlove.facts:GET /v1/facts/channels/qq/events -> 200",
+        "INFO:websockets.server:connection open",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/events -> 200",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/events -> 200",
+        "INFO:synlove.facts:GET /v1/facts/channels/qq/events -> 200",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/events -> 200",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/events -> 200",
+        "INFO:synlove.facts:GET /v1/facts/channels/qq/events -> 200",
+        "INFO:synlove.facts:POST /v1/facts/channels/qq/rpc -> 200"
+      ]
+    }
+  ]
+}

@@ -314,7 +314,7 @@ class FactsService:
                         result = handler(message, collector.repository)
                         collector.operations.finish(key, result)
                         return self._reply(200, {"id": key, "state": "done", "result": result})
-                    if action == "audit":
+                    elif action == "audit":
                         hours = float(args.get("hours", ["24"])[0])
                         probe = args.get("probe", ["0"])[0]
                         if not 0 < hours <= 24 * 365 or probe not in ("0", "1"):
