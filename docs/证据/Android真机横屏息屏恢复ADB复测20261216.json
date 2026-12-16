@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "target": "Sony XQ-BQ72 / com.synlove.androidterminal",
+  "deviceSerial": "QV780ZGG9H",
+  "connection": "有线ADB",
+  "commands": [
+    "adb shell dumpsys window",
+    "adb shell screencap",
+    "adb shell input tap",
+    "adb shell input keyevent",
+    "adb shell cmd window user-rotation lock"
+  ],
+  "observations": {
+    "package": "com.synlove.androidterminal",
+    "foreground": true,
+    "screenOn": true,
+    "dreamingLockscreen": false,
+    "rotationBefore": 3,
+    "rotationLandscapeEvidence": 1,
+    "rotationAfterRestore": 3,
+    "screenSize": "2520x1080",
+    "beforeScreenshotSha256": "6739f6fbbd54b744b6dddea4d8f378d2dd505c8ab3d8c880856b1da782824433",
+    "otherLandscapeScreenshotSha256": "e6e824f81b22d4e6009d851e07e4b968fc10b2a0ee27eb674d84a87798f19fc7",
+    "settingsScreenshotSha256": "93273b7ea0c1ff5ea1d390b735aec13be585a272a84c438c33d8069c9620b7fa",
+    "landscape90ScreenshotSha256": "1b9915ee47c0a9033c0a75cb2cdece479c3ff86f06eecceb8293f0cb9b02910e",
+    "uiTreeBytes": 1843,
+    "settingsDrawerObserved": true,
+    "backToMain": true,
+    "screenOffOnWakeMainActivity": true
+  },
+  "limits": [
+    "通过ADB直连真机完成，VPS终端控制入口当前不可用",
+    "未将ADB结果视为VPS闭环通过"
+  ]
+}

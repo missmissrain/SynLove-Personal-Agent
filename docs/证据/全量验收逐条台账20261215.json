@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 63,
-    "uncovered": 2,
-    "partial": 154,
+    "uncovered": 0,
+    "partial": 156,
     "skipped": 1,
     "failed": 0
   },
@@ -963,9 +963,11 @@
       "section": "J. Console GUI 与 Android GUI",
       "subsection": "",
       "item": "Android 横屏两方向布局、息屏恢复欣爱、前台服务、权限和本机鉴权 HTTP。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Android真机横屏息屏恢复ADB复测20261216.json"
+      ],
+      "note": "本轮有线ADB真机复测确认欣爱前台、横屏布局、截图、控件树、设置抽屉打开/返回首页、息屏唤醒后MainActivity恢复。VPS转发链路和另一横屏方向的稳定切换仍未完成。"
     },
     {
       "id": "J-04",
@@ -2950,9 +2952,11 @@
       "section": "Q. 真实任务验收规则",
       "subsection": "Q5 Terminal、Relay 与 GUI",
       "item": "横屏两个方向、息屏唤醒、后台恢复和前台服务恢复真实验证。",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "Android真机横屏息屏恢复ADB复测20261216.json"
+      ],
+      "note": "本轮有线ADB真机复测确认欣爱前台、横屏布局、截图、控件树、设置抽屉打开/返回首页、息屏唤醒后MainActivity恢复。VPS转发链路和另一横屏方向的稳定切换仍未完成。"
     },
     {
       "id": "Q6-01",
