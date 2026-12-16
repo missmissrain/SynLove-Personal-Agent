@@ -1,0 +1,11 @@
+test_early_rejections_preserve_status_without_dispatch_or_persistence (ChannelTraceTests.ChannelTraceTests)
+带正文跨源/鉴权/格式拒绝连续返回真实状态，不能触发协议进程、上传或探针写入。 ... ok
+test_probe_ingress_owns_file_and_rejects_partial_bad_batch (ChannelTraceTests.ChannelTraceTests)
+真实HTTP提交只写Channels私有日志；拒绝跨源、脱敏凭据且整批校验后才落盘。 ... ok
+test_trace_uses_channel_http_and_redacts_data (ChannelTraceTests.ChannelTraceTests)
+无参数；验证最新投递、显式 ID、参数保护和敏感数据不会外泄。 ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.173s
+
+OK
