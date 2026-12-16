@@ -14,5 +14,6 @@
 
 主人在QQ或其他文本通道明确要求接下来语音聊天时，保存mode=tts以后，
 后续简短回复可调用terminal_audio_reply，通过同一固定音色发往所选设备。
+明确指定的语音设备离线时，回复返回playbackUnavailable，只通过QQ澄清目标。等待主人答复。
 若本轮本身来自语音链路，系统已经负责TTS，不要再调用terminal_audio_reply重复播报。
 成功保存偏好后不要重复set；用status查现状。只有played才是播完，不能把入队说成听到了。

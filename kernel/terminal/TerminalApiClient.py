@@ -22,13 +22,13 @@ class TerminalApiClient:
         if not isinstance(self.config.get("adminToken"), str) or not self.config["adminToken"]:
             raise ValueError("终端管理令牌未配置")
 
-    def request_json(self,method,path,data=None,timeout=8):
-        """method/path/data为固定API与正文；timeout限制单次秒数，禁止代理、重定向和令牌输出。"""
+    def request_json(self,method,path,data=None,timeout=8,*,require_ok=True):
+        """method/path/data 为 API 与正文，timeout 为秒数，require_ok 控制是否拒绝业务失败回执。"""
         limit = 86400 if path == "/v1/artifacts" else 310 if path == "/v1/audio/route" else 8
         response_limit = 4 * 1024 * 1024 if path == "/v1/artifacts" else 1024 * 1024
         return JsonHttpClient(base=self.config["adminURL"],
                               token=self.config["adminToken"], limit=response_limit,
-                              timeout=max(.001, min(limit, timeout)), require_ok=True,
+                              timeout=max(.001, min(limit, timeout)), require_ok=require_ok,
                               error_message="终端管理拒绝请求").request_json(method, path, data)
 
     def execute_command(self,device,command,wait_seconds=35):

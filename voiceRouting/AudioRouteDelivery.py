@@ -35,7 +35,11 @@ class AudioRouteDelivery:
             decision = self.routes.audio_route({'action': 'resolve', 'askIfUncertain': True})
             route = decision['route']
             expires = time.time() + 120
-            if route["mode"] != "tts":
+            if route.get("reason") == "explicitTargetUnavailable":
+                value = {"ok": False, "state": "playbackUnavailable",
+                         "code": "selected_output_unavailable", "error": "明确指定的语音设备当前不可用",
+                         "route": route, "clarification": decision.get("clarification", {"asked": False})}
+            elif route["mode"] != "tts":
                 receipt = self.relay.enqueue(body['text'].strip(), 'audioReply:' + ident)
                 if receipt.get('state') != 'queued':
                     raise RuntimeError('文字回复未确认入队')

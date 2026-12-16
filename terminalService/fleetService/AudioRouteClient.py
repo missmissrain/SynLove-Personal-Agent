@@ -20,7 +20,7 @@ class AudioRouteClient:
                                      error_message="统一音频路由不可用")
 
     def request_route(self, body):
-        """body为status/set/clear/resolve/camera操作；失败抛错，不回落到其他扬声器。"""
-        timeout = 300 if body.get("action") == "speak" else 65
+        """body 为路由操作；speak 保留结构化投送回执，其他操作要求业务成功。"""
+        speaking = body.get("action") == "speak"
         return self.client.request_json("POST", "/v1/audio/route", body,
-                                        timeout=timeout, require_ok=True)
+                                        timeout=300 if speaking else 65, require_ok=not speaking)

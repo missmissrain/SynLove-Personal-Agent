@@ -28,7 +28,8 @@ class AudioRouteTools:
                  "description": "将简短回复按当前统一音频路由投送，固定音色、每轮独立情绪。"
                  "主人明确要求语音聊天后，文本通道也用本工具说话；先查询terminal_audio_route确认设置。"
                  "一次回复调用一次。无法确定播放设备时通过QQ询问；state=played才是真正播完，"
-                 "textQueued仅表示QQ入队。不能为普通文字偏好擅自开启语音。",
+                 "textQueued仅表示QQ入队。playbackUnavailable表示明确指定设备不可用。"
+                 "不能为普通文字偏好擅自开启语音。",
                  "inputSchema": {"type": "object", "properties": {
                      "text": {"type": "string", "minLength": 1, "maxLength": 160},
                      "emotion": {"type": "string", "enum": [
@@ -47,4 +48,4 @@ class AudioRouteTools:
         if not isinstance(args, dict) or set(args) - {"text", "emotion"}:
             raise ValueError("语音回复工具参数无效")
         return self.client.request_json("POST", "/v1/audio/route",
-                                       {"action": "speak", **args}, timeout=310)
+                                       {"action": "speak", **args}, timeout=310, require_ok=False)

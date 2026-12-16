@@ -1,0 +1,406 @@
+{
+  "branch": "update-20261130",
+  "beforeRevision": "77e93bd",
+  "scope": "真实终端 MCP 分发、终端管理 HTTP、语音网关 HTTP、主动服务 HTTP、路由状态与交付日志。",
+  "result": "指定 b 离线且 a 有蓝牙输出证据。旧版两轮均把回复正文入队。修复后两轮均返回 selected_output_unavailable，澄清仅入队一次，正文和播放指令均未生成。显式选择 QQ 后正常入队。",
+  "limits": "终端观测和通知接收器使用隔离夹具，未执行真实 QQ 投递、TTS 和物理播放。此项只证明指定目标不可用时的分流及错误回传。",
+  "replay": "PYTHONPATH=.;tests，运行 D:/py39/python.exe -X utf8 tools/acceptance/OfflineAudioRouteAcceptance.py。修复前附加 --expect-leak。",
+  "regression": {
+    "modules": [
+      "AudioRoutingTests",
+      "ProactiveAudioRouteTests",
+      "CoreTerminalAdminTests",
+      "TerminalFactsAdmissionTests"
+    ],
+    "passed": 33,
+    "log": "runtime/OfflineAudioRouteRegression20261216.log",
+    "fixtureWarning": "主动服务单元夹具启动了研究定时器，缺少其生产目录配置。集成驱动关闭与本验收无关的研究定时器。"
+  },
+  "runs": [
+    {
+      "phase": "Before",
+      "path": "runtime/OfflineAudioRouteBefore20261216.log",
+      "sha256": "85be3f00d4d0fe7efea02b7230d1679d287bc8ee3a15fc3cb49b6dbf68d3588b",
+      "rows": [
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_route",
+          "input": {
+            "action": "set",
+            "target": "b"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797386868.506064,
+                "revision": 1,
+                "origin": "explicitUserPreference"
+              },
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 1,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 78,
+          "cpuMs": 0,
+          "rssBytes": 34578432
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_reply",
+          "input": {
+            "text": "这段回复只投送到指定设备。",
+            "emotion": "gentle"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "state": "textQueued",
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTargetUnavailable",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "clarification": {
+                "asked": true,
+                "channel": "qq",
+                "state": "queued"
+              }
+            }
+          },
+          "ms": 63,
+          "cpuMs": 0,
+          "rssBytes": 34680832
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_reply",
+          "input": {
+            "text": "这段回复只投送到指定设备。",
+            "emotion": "gentle"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "state": "textQueued",
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTargetUnavailable",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 78,
+          "cpuMs": 31,
+          "rssBytes": 34697216
+        },
+        {
+          "setup": {
+            "selected": "b",
+            "offline": [
+              "b"
+            ],
+            "onlineBluetooth": [
+              "a"
+            ]
+          },
+          "clarificationCalls": 1,
+          "clarificationContainsReply": false,
+          "textDeliveries": [
+            "这段回复只投送到指定设备。",
+            "这段回复只投送到指定设备。"
+          ],
+          "ttsCalls": 0,
+          "playCalls": 0,
+          "journal": [
+            {
+              "id": "fbeb9c0b2aa44497b424ecdeba71ed6b",
+              "at": 1797383268.6052191,
+              "state": "textQueued",
+              "target": null,
+              "mode": "qq",
+              "reason": "explicitTargetUnavailable"
+            },
+            {
+              "id": "ad6a33c136ac486baabade43c1b0364b",
+              "at": 1797383268.672906,
+              "state": "textQueued",
+              "target": null,
+              "mode": "qq",
+              "reason": "explicitTargetUnavailable"
+            }
+          ]
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_route",
+          "input": {
+            "action": "set",
+            "mode": "qq"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "qq",
+                "target": "b",
+                "expiresAt": 1797386868.7032094,
+                "revision": 2,
+                "origin": "explicitUserPreference"
+              }
+            }
+          },
+          "ms": 31,
+          "cpuMs": 16,
+          "rssBytes": 34775040
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_reply",
+          "input": {
+            "text": "经明确授权的文字回复。",
+            "emotion": "neutral"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "state": "textQueued",
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTextPreference",
+                "revision": 2,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 31,
+          "rssBytes": 34820096
+        }
+      ]
+    },
+    {
+      "phase": "After",
+      "path": "runtime/OfflineAudioRouteAfter20261216.log",
+      "sha256": "06185f8bb291acaa920a5dd97148a61b92e53ada94815883ff316196b2e8b2be",
+      "rows": [
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_route",
+          "input": {
+            "action": "set",
+            "target": "b"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "tts",
+                "target": "b",
+                "expiresAt": 1797386890.8340166,
+                "revision": 1,
+                "origin": "explicitUserPreference"
+              },
+              "route": {
+                "mode": "tts",
+                "target": "b",
+                "confidence": 1,
+                "reason": "explicitTarget",
+                "revision": 1,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 16,
+          "rssBytes": 34971648
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_reply",
+          "input": {
+            "text": "这段回复只投送到指定设备。",
+            "emotion": "gentle"
+          },
+          "receipt": {
+            "isError": true,
+            "value": {
+              "ok": false,
+              "state": "playbackUnavailable",
+              "code": "selected_output_unavailable",
+              "error": "明确指定的语音设备当前不可用",
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTargetUnavailable",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "clarification": {
+                "asked": true,
+                "channel": "qq",
+                "state": "queued"
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 0,
+          "rssBytes": 35049472
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_reply",
+          "input": {
+            "text": "这段回复只投送到指定设备。",
+            "emotion": "gentle"
+          },
+          "receipt": {
+            "isError": true,
+            "value": {
+              "ok": false,
+              "state": "playbackUnavailable",
+              "code": "selected_output_unavailable",
+              "error": "明确指定的语音设备当前不可用",
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTargetUnavailable",
+                "revision": 1,
+                "needsTarget": true
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 46,
+          "cpuMs": 16,
+          "rssBytes": 35180544
+        },
+        {
+          "setup": {
+            "selected": "b",
+            "offline": [
+              "b"
+            ],
+            "onlineBluetooth": [
+              "a"
+            ]
+          },
+          "clarificationCalls": 1,
+          "clarificationContainsReply": false,
+          "textDeliveries": [],
+          "ttsCalls": 0,
+          "playCalls": 0,
+          "journal": [
+            {
+              "id": "0c4cc27fe8844b7e9341e7a9cb8e4893",
+              "at": 1797383290.8957033,
+              "state": "playbackUnavailable",
+              "target": null,
+              "mode": "qq",
+              "reason": "explicitTargetUnavailable"
+            },
+            {
+              "id": "260fd7de041344a58ee9e6c0628523eb",
+              "at": 1797383290.9402225,
+              "state": "playbackUnavailable",
+              "target": null,
+              "mode": "qq",
+              "reason": "explicitTargetUnavailable"
+            }
+          ]
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_route",
+          "input": {
+            "action": "set",
+            "mode": "qq"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "preference": {
+                "mode": "qq",
+                "target": "b",
+                "expiresAt": 1797386890.9507382,
+                "revision": 2,
+                "origin": "explicitUserPreference"
+              }
+            }
+          },
+          "ms": 0,
+          "cpuMs": 31,
+          "rssBytes": 35315712
+        },
+        {
+          "target": "隔离终端 MCP → 终端 HTTP → 语音 HTTP → 主动服务",
+          "tool": "terminal_audio_reply",
+          "input": {
+            "text": "经明确授权的文字回复。",
+            "emotion": "neutral"
+          },
+          "receipt": {
+            "isError": false,
+            "value": {
+              "ok": true,
+              "state": "textQueued",
+              "route": {
+                "mode": "qq",
+                "target": null,
+                "confidence": 1,
+                "reason": "explicitTextPreference",
+                "revision": 2,
+                "needsTarget": false
+              },
+              "clarification": {
+                "asked": false
+              }
+            }
+          },
+          "ms": 47,
+          "cpuMs": 16,
+          "rssBytes": 35405824
+        }
+      ]
+    }
+  ]
+}
