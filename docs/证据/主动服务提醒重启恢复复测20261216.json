@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "隔离副本 runtime/ReminderRestartAcceptance.py <temporary-copy>",
+  "target": "Facts + Channels + Plugins + Proactive 重启恢复",
+  "result": {
+    "passed": true,
+    "reminderId": 1,
+    "priorPid": 23692,
+    "newPid": 19604,
+    "elapsedMs": 17218,
+    "uniqueNotification": true,
+    "notificationCount": 1
+  },
+  "rawLog": "runtime/ReminderRestartAcceptance20261216.log",
+  "reproductionFailure": "runtime/ReminderRestartAcceptance20261216BeforeFix.log，隔离副本漏复制 kernel/terminal/runtime，Channels 启动时报 ModuleNotFoundError",
+  "limits": [
+    "隔离副本",
+    "未连接真实通道账号",
+    "未执行外部投递"
+  ]
+}

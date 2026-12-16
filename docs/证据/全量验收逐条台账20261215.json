@@ -4,8 +4,8 @@
   "counts": {
     "reviewed": 6,
     "passed": 62,
-    "uncovered": 14,
-    "partial": 142,
+    "uncovered": 13,
+    "partial": 143,
     "skipped": 1,
     "failed": 1
   },
@@ -2479,9 +2479,11 @@
       "section": "P. 主动能力跨链路场景",
       "subsection": "",
       "item": "终端、Facts、Models、Channels 任一服务重启后的任务恢复和 trace 连续性",
-      "status": "uncovered",
-      "evidence": [],
-      "note": ""
+      "status": "partial",
+      "evidence": [
+        "主动服务提醒重启恢复复测20261216.json"
+      ],
+      "note": " 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。"
     },
     {
       "id": "Q1-01",
@@ -2963,9 +2965,10 @@
         "主动服务动作与任务回执重启恢复实测20261215.json",
         "记忆插件重启持久化实测20261215.json",
         "模型服务与控制台优雅停机重启实测20261215.json",
-        "主动服务停机跨提醒到期与重启自动入队20261215.json"
+        "主动服务停机跨提醒到期与重启自动入队20261215.json",
+        "主动服务提醒重启恢复复测20261216.json"
       ],
-      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。"
+      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。"
     },
     {
       "id": "Q6-04",
