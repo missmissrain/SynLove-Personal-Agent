@@ -16,8 +16,8 @@
       "status": 200,
       "rawReceipt": "{\"ok\": true, \"service\": \"terminal\", \"protocol\": 1, \"owner\": \"terminalService\"}",
       "elapsedMs": 3,
-      "rssBytes": 26214400,
-      "cpuMs": 188,
+      "rssBytes": 26222592,
+      "cpuMs": 203,
       "receipt": {
         "ok": true,
         "service": "terminal",
@@ -35,8 +35,8 @@
       },
       "status": 401,
       "rawReceipt": "{\"ok\": false, \"error\": \"未授权\"}",
-      "elapsedMs": 13,
-      "rssBytes": 26234880,
+      "elapsedMs": 16,
+      "rssBytes": 26259456,
       "cpuMs": 203,
       "receipt": {
         "ok": false,
@@ -53,8 +53,8 @@
       },
       "status": 200,
       "rawReceipt": "{\"ok\": true, \"devices\": [{\"id\": \"fixture-device\", \"online\": true}]}",
-      "elapsedMs": 1,
-      "rssBytes": 26251264,
+      "elapsedMs": 2,
+      "rssBytes": 26288128,
       "cpuMs": 203,
       "receipt": {
         "ok": true,
@@ -76,8 +76,8 @@
       },
       "status": 400,
       "rawReceipt": "{\"ok\": false, \"error\": \"终端请求失败：JSONDecodeError\", \"detail-exc\": \"Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"}",
-      "elapsedMs": 1,
-      "rssBytes": 26267648,
+      "elapsedMs": 14,
+      "rssBytes": 26324992,
       "cpuMs": 203,
       "receipt": {
         "ok": false,
@@ -101,9 +101,9 @@
       },
       "status": 400,
       "rawReceipt": "{\"ok\": false, \"error\": \"终端请求失败：ValueError\", \"detail-exc\": \"目标设备未登记\"}",
-      "elapsedMs": 13,
-      "rssBytes": 26308608,
-      "cpuMs": 219,
+      "elapsedMs": 2,
+      "rssBytes": 26337280,
+      "cpuMs": 203,
       "receipt": {
         "ok": false,
         "error": "终端请求失败：ValueError",
@@ -130,8 +130,8 @@
       "status": 400,
       "rawReceipt": "{\"ok\": false, \"error\": \"终端请求失败：ValueError\", \"detail-exc\": \"指令类型未获准\"}",
       "elapsedMs": 2,
-      "rssBytes": 26316800,
-      "cpuMs": 219,
+      "rssBytes": 26312704,
+      "cpuMs": 203,
       "receipt": {
         "ok": false,
         "error": "终端请求失败：ValueError",
@@ -161,9 +161,9 @@
       },
       "status": 200,
       "rawReceipt": "{\"ok\": true, \"id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
-      "elapsedMs": 13,
-      "rssBytes": 26320896,
-      "cpuMs": 234,
+      "elapsedMs": 2,
+      "rssBytes": 26316800,
+      "cpuMs": 203,
       "receipt": {
         "ok": true,
         "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -179,9 +179,9 @@
       },
       "status": 200,
       "rawReceipt": "{\"ok\": true, \"state\": \"missing\"}",
-      "elapsedMs": 2,
-      "rssBytes": 26296320,
-      "cpuMs": 234,
+      "elapsedMs": 25,
+      "rssBytes": 26419200,
+      "cpuMs": 203,
       "receipt": {
         "ok": true,
         "state": "missing"

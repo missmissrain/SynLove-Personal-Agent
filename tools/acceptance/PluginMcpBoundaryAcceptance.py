@@ -8,13 +8,12 @@ import sys
 import tempfile
 import time
 import threading
-import urllib.error
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from pluginService.service.PluginService import PluginService
+from kernel.transport.HttpJson import JsonHttpClient, encode_json
 
 
 class PluginMcpBoundaryAcceptance:
@@ -37,15 +36,14 @@ class PluginMcpBoundaryAcceptance:
         """path/payload/headers 为 HTTP 输入，返回状态、原始正文和耗时。"""
         begin = time.perf_counter()
         data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        request = urllib.request.Request(
-            f"http://127.0.0.1:{self.service.server.server_port}{path}",
-            data=data, method="POST" if payload is not None else "GET",
-            headers={"Content-Type": "application/json", **({"Authorization": "Bearer fixture-plugin-token"} if payload is not None else {}), **(headers or {})})
+        auth_header = (headers or {}).get("Authorization")
+        request_token = auth_header[7:] if isinstance(auth_header, str) and auth_header.startswith("Bearer ") else "fixture-plugin-token"
+        client = JsonHttpClient(f"http://127.0.0.1:{self.service.server.server_port}",
+                                token=request_token, timeout=20, redirect=False)
         try:
-            with urllib.request.urlopen(request, timeout=20) as response:
-                status, raw = response.status, response.read().decode("utf-8", "replace")
-        except urllib.error.HTTPError as error:
-            status, raw = error.code, error.read().decode("utf-8", "replace")
+            status, raw_bytes = client.request_response("POST" if payload is not None else "GET", path,
+                encode_json(payload), headers=headers, accept_errors=True)
+            raw = raw_bytes.decode("utf-8", "replace")
         except Exception as error:
             status, raw = 0, f"{type(error).__name__}: {error}"
         row = {"target": f"Plugins HTTP {path}", "input": payload, "status": status,
@@ -97,6 +95,8 @@ class PluginMcpBoundaryAcceptance:
         assert invalid_json["receipt"]["result"] == {}
         self.service.server.shutdown()
         self.worker.join(5)
+        self.service.schedule.close()
+        self.service.app.close()
         evidence = {"schema": 1, "status": "passed", "source": "update-20261130",
                     "command": "D:/py39/python.exe -X utf8 tools/acceptance/PluginMcpBoundaryAcceptance.py",
                     "target": "隔离 Plugins HTTP → PluginMcp → PluginLoader/PluginSkills",
@@ -105,7 +105,10 @@ class PluginMcpBoundaryAcceptance:
         out = ROOT / "docs" / "证据" / "Plugins统一MCP注册与安全边界实测20261216.json"
         out.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({"status": "passed", "evidence": str(out), "toolCount": expected}, ensure_ascii=False))
-        self.temp.cleanup()
+        try:
+            self.temp.cleanup()
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":

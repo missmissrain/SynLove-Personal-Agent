@@ -7,8 +7,6 @@ import socket
 import tempfile
 import threading
 import time
-import urllib.error
-import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 import psutil
 
 from terminalService.fleetService.TerminalAdminHandler import TerminalAdminHandler
+from kernel.transport.HttpJson import JsonHttpClient, encode_json
 
 
 class TerminalSecurityAcceptance:
@@ -64,12 +63,9 @@ class TerminalSecurityAcceptance:
             headers["Content-Type"] = "application/json"
         if token is not None:
             headers["Authorization"] = "Bearer " + token
-        request = urllib.request.Request(self.base + path, data=data, headers=headers, method=method)
+        client = JsonHttpClient(self.base, token=token or "", timeout=8, redirect=False)
         try:
-            with urllib.request.urlopen(request, timeout=8) as response:
-                status, body = response.status, response.read()
-        except urllib.error.HTTPError as error:
-            status, body = error.code, error.read()
+            status, body = client.request_response(method, path, data, headers=headers, accept_errors=True)
         except Exception as error:
             status, body = 0, f"{type(error).__name__}: {error}".encode()
         text = body.decode("utf-8", "replace")
