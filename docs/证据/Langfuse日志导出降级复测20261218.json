@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-18T04:36:00+08:00",
+  "branch": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 inline LogManager probe",
+  "input": {
+    "enabledConfig": "enabled=true with fixture credentials; then enabled=false"
+  },
+  "receipt": {
+    "enabledSend": [
+      {
+        "path": "/api/public/ingestion",
+        "bytes": 282,
+        "contentType": "application/json"
+      }
+    ],
+    "localObservationPersisted": true,
+    "disabledSubmit": false,
+    "disabledLocalObservationPersisted": true
+  },
+  "resource": {
+    "gpu": "not applicable",
+    "process": "single Python probe"
+  },
+  "conclusion": "LogManager 统一写入本地 observations.jsonl；开启 Langfuse 时异步批量调用 ingestion，关闭时不入队且本地观测仍保留。真实外部 Langfuse 网络失败重试边界仍由部署验收保留。"
+}

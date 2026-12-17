@@ -1067,10 +1067,11 @@
       "testStatus": "partial",
       "evidence": [
         "统一日志资源与Langfuse降级实测20261215.json",
-        "Facts观测写入去重与控制台追踪评分实测20261215.json"
+        "Facts观测写入去重与控制台追踪评分实测20261215.json",
+        "Langfuse日志导出降级复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。 使用实际 Facts 和控制台接口查询本地产生的观测。",
+      "note": "已实测 LogManager 开关、Langfuse ingestion 异步提交及关闭时本地观测保留；真实远端失败/队列满边界仍待独立部署验收。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
