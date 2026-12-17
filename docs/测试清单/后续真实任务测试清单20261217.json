@@ -3501,7 +3501,8 @@
       "item": "在隔离 Core 输入自然语言提醒，验证模型调用提醒工具、真实创建、到期与唯一通知回执。",
       "testStatus": "partial",
       "evidence": [
-        "Core千问自然语言提醒生产续测20261217.json"
+        "Core千问自然语言提醒生产续测20261217.json",
+        "V04-update提醒MCP到期通知续测20261218.json"
       ],
       "note": "千问真实创建成功；生产验收通道断开，提醒进入 overdue，未能证明通知送达。",
       "nextRun": true,
