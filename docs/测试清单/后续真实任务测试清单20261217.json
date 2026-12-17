@@ -16,9 +16,9 @@
   ],
   "counts": {
     "passed": 68,
-    "partial": 151,
+    "partial": 152,
     "uncovered": 4,
-    "failed": 1,
+    "failed": 0,
     "skipped": 1,
     "reviewed": 6,
     "open": 156
@@ -3492,11 +3492,11 @@
       "id": "V-04",
       "section": "I. Proactive 服务",
       "item": "在隔离 Core 输入自然语言提醒，验证模型调用提醒工具、真实创建、到期与唯一通知回执。",
-      "testStatus": "failed",
+      "testStatus": "partial",
       "evidence": [
-        "Gemma提醒工具协议与Core完整上下文复测20261215.json"
+        "Core千问自然语言提醒生产续测20261217.json"
       ],
-      "note": "现有两种提醒输入均未触发委派。关联 Q4-05。",
+      "note": "千问真实创建成功；生产验收通道断开，提醒进入 overdue，未能证明通知送达。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },

@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-17T20:40:00+08:00",
+  "testId": "V-04",
+  "status": "partial",
+  "provider": "qwen",
+  "model": "qwen3.8-flash",
+  "input": "请帮我设置一个提醒：3秒后提醒我完成 SynLove V04 千问真实验收。",
+  "route": "POST /v1/voice/reply via production Core",
+  "observed": {
+    "replyStage": "自然语言创建成功，提醒落入后台会话",
+    "coreHttp": 200,
+    "modelRoute": "http://127.0.0.1:8810/_model/qwen",
+    "deliveryState": "overdue",
+    "deliveryError": "server is disconnected",
+    "reminderCreated": true
+  },
+  "fixes": [
+    "生产 settings.yaml 的 Qwen baseURL 从旧 /qwen/v1 修正为 /_model/qwen，并重启 SynLove-CoreService",
+    "生产 profile 的 reminders MCP 恢复为实际存在的 reminders/mcp/reminderMcp.py"
+  ],
+  "limitation": "acceptance 会话没有可用的出站通道，因此无法证明 Facts/终端通知送达",
+  "evidence": [
+    "生产 llm-probe.log 2026-12-17 12:34-12:38 UTC",
+    "生产 settings.yaml.bak-qwen-baseurl-20261217202439"
+  ]
+}
