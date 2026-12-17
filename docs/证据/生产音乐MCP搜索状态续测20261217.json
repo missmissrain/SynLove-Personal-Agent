@@ -1,0 +1,44 @@
+{
+  "status": "partial",
+  "testId": "N4-01",
+  "target": "生产 PluginService /mcp → music_search/music_status",
+  "inputs": [
+    {
+      "limit": 5,
+      "query": "坂本龙一"
+    },
+    {
+      "limit": 5,
+      "query": ""
+    },
+    {}
+  ],
+  "receipts": {
+    "search": {
+      "error": "ValueError",
+      "ms": 674,
+      "errorCode": -32000,
+      "http": 200
+    },
+    "invalid": {
+      "error": "ValueError",
+      "ms": 1,
+      "errorCode": -32000,
+      "http": 200
+    },
+    "status": {
+      "queue": 5,
+      "playing": false,
+      "http": 200,
+      "ok": true,
+      "paused": false,
+      "target": "tianxuanLaptop",
+      "ms": 1966
+    }
+  },
+  "resource": {
+    "target": "tianxuanLaptop",
+    "pluginService": "production"
+  },
+  "limits": "酷狗真实搜索当前返回ValueError，播放地址链路仍未通过。music_status真实回执通过。"
+}
