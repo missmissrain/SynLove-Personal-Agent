@@ -21,7 +21,7 @@ class CoreModelPolicy:
         failover = config.get("failover") or {}
         order = failover.get("order") or []
         for index, candidate in enumerate(order):
-            self._validate_candidate(candidate, f"failover.order[{index}]")
+            self._validate_failover_candidate(candidate, f"failover.order[{index}]")
         return config
 
     def _validate_candidate(self, candidate: dict, name: str) -> None:
@@ -32,3 +32,12 @@ class CoreModelPolicy:
             raise ValueError(f"Core 仅允许 {self.allowed_provider} 模型，{name}={provider or '空'}")
         if not model:
             raise ValueError(f"Core 模型不能为空：{name}")
+
+    def _validate_failover_candidate(self, candidate: dict, name: str) -> None:
+        """传入故障转移候选；禁止火山模型，允许其他已登记路由保持兼容。"""
+        provider = str(candidate.get("provider") or "").strip()
+        model = str(candidate.get("model") or "").strip()
+        if provider == "volcengine":
+            raise ValueError(f"Core 禁止火山故障转移模型：{name}")
+        if not provider or not model:
+            raise ValueError(f"Core 故障转移模型不完整：{name}")

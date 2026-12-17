@@ -52,16 +52,29 @@ class StartupFlowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Core 仅允许 qwen"):
                 start_stack.load_model_config()
 
-    def test_core_model_policy_accepts_qwen_failover(self):
-        """Models 返回千问默认模型和千问故障转移链时，Core 启动配置正常通过。"""
+    def test_core_model_policy_accepts_non_volcengine_failover(self):
+        """Models 返回千问默认模型和非火山兼容故障转移链时，Core 启动配置正常通过。"""
         catalog = SimpleNamespace(get_service=lambda name: {"baseURL": "http://127.0.0.1:8810"})
         config = {"providers": {"qwen": {"models": [{"id": "qwen3.8-flash"}]}},
                   "defaultModel": {"provider": "qwen", "model": "qwen3.8-flash"},
-                  "failover": {"order": [{"provider": "qwen", "model": "qwen3.7-plus"}]}}
+                  "failover": {"order": [{"provider": "workbuddy", "model": "workbuddy"},
+                                           {"provider": "qwen", "model": "qwen3.7-plus"}]}}
         with patch.object(start_stack, "service_catalog", return_value=catalog), \
                 patch.object(start_stack, "ModelHubGateway") as gateway:
             gateway.return_value.harness_bootstrap.return_value = config
             self.assertIs(start_stack.load_model_config(), config)
+
+    def test_core_model_policy_rejects_volcengine_failover(self):
+        """即使默认是千问，Core 故障转移链也不得包含火山模型。"""
+        catalog = SimpleNamespace(get_service=lambda name: {"baseURL": "http://127.0.0.1:8810"})
+        config = {"providers": {"qwen": {"models": [{"id": "qwen3.8-flash"}]}},
+                  "defaultModel": {"provider": "qwen", "model": "qwen3.8-flash"},
+                  "failover": {"order": [{"provider": "volcengine", "model": "doubao"}]}}
+        with patch.object(start_stack, "service_catalog", return_value=catalog), \
+                patch.object(start_stack, "ModelHubGateway") as gateway:
+            gateway.return_value.harness_bootstrap.return_value = config
+            with self.assertRaisesRegex(ValueError, "禁止火山"):
+                start_stack.load_model_config()
 
     def test_model_credentials_retire_legacy_refs_without_touching_other_owners(self):
         """旧模型引用从 Core 移除，代理仅保留占位值，无关记录及全局环境不变。"""
