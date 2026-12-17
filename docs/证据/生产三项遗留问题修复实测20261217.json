@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-17",
+  "scope": "生产插件MCP、流式ASR、ModelHub配置契约",
+  "items": [
+    {
+      "name": "插件服务统一MCP入口",
+      "target": "homeServer:8830",
+      "status": "passed",
+      "evidence": "生产PluginService.py已部署并重启，initialize、tools/list、tools/call(music_status)真实HTTP验证均返回200。"
+    },
+    {
+      "name": "流式ASR",
+      "target": "homeServer:127.0.0.1:10095",
+      "status": "passed_port_and_process",
+      "evidence": "SynLove-StreamingAsr计划任务启动后保持Running，TCP 10095监听，PID 11120，启动脚本输出model loaded与streaming-asr listening。"
+    },
+    {
+      "name": "ModelHub配置契约",
+      "target": "homeServer:8810",
+      "status": "passed",
+      "evidence": "同步update版modelHub全套Python模块及kernel依赖，生产任务重启后8810监听。/health、/v1/config/models、/v1/config/failover、/v1/config/harness-bootstrap真实请求均返回200。"
+    }
+  ],
+  "changes": [
+    "生产backend-service/modelHub原文件已备份为*.bak-20261217",
+    "生产backend-service/modelHub同步update版全套Python模块",
+    "生产backend-service补入kernel运行依赖",
+    "生产SynLove-StreamingAsr任务动作补充工作目录"
+  ],
+  "caveat": "ASR已完成真实端口与进程启动验证，尚未在本地建立WebSocket隧道发送带语音内容的识别样本，因此未宣称识别准确率通过。"
+}
