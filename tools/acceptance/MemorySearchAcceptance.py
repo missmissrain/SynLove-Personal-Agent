@@ -95,12 +95,25 @@ class MemorySearchAcceptance:
             assert "没有找到" in excluded["text"] and "找到 1 条" in included["text"]
             zero = self.call("self_memory_search", {"query": "SynLoveMemoryProbe", "days": 0})
             assert "没有找到" in zero["text"]
+            window = self.call("memory_read_window", {"since": stamp, "until": stamp + 105,
+                "offset": 0, "limit": 100})
+            second_page = self.call("memory_read_window", {"since": stamp, "until": stamp + 105,
+                "offset": window["nextOffset"], "limit": 100})
+            exact = self.call("memory_read_window", {"since": stamp + 104, "until": stamp + 105,
+                "limit": 100})
+            empty_window = self.call("memory_read_window", {"since": stamp + 105, "until": stamp + 106,
+                "limit": 100})
+            assert len(window["entries"]) == 100 and window["nextOffset"] == 100
+            assert len(second_page["entries"]) == 5 and second_page["nextOffset"] is None
+            assert len(exact["entries"]) == 1 and exact["entries"][0]["id"] == "memory-search-104"
+            assert empty_window["entries"] == [] and empty_window["nextOffset"] is None
             evidence = {"schema": 1, "status": "passed", "source": "update-20261130",
                         "testId": "N3-05", "target": "Plugins MCP → memory → self_memory_search",
                         "observations": self.rows, "isolatedRoot": str(self.root),
                         "result": {"limitedHit": hit, "emptyHit": empty, "crossPage": across,
                                    "compound": compound, "excluded": excluded, "included": included,
-                                   "zeroDays": zero}, "recordsWritten": 106,
+                                   "zeroDays": zero, "window": window, "secondPage": second_page,
+                                   "exact": exact, "emptyWindow": empty_window}, "recordsWritten": 106,
                         "limits": ["隔离临时目录", "不读取生产时间线"]}
             out = ROOT / "docs" / "证据" / "记忆MCP跨页与时间窗口真实验收.json"
             out.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf8")

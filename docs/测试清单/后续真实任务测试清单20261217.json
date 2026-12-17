@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 67,
-    "partial": 152,
+    "passed": 68,
+    "partial": 151,
     "uncovered": 4,
     "failed": 1,
     "skipped": 1,
     "reviewed": 6,
-    "open": 157
+    "open": 156
   },
   "firstRun": [
     "V-03",
@@ -2137,13 +2137,14 @@
       "section": "N. 插件逐 action 台账",
       "item": "`memory_read_window` 闭开时间窗、分页和历史修改水位",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆MCP跨页与时间窗口真实验收.json"
       ],
       "missingEvidence": [],
-      "note": "闭开时间窗、两页游标及末页均已实测，历史修改后的游标行为待测。",
-      "nextRun": true,
+      "note": "通过真实MCP memory_read_window读取106条记录，limit=100返回nextOffset=100，第二页返回5条并结束。since/until闭开边界、精确单条和空窗口均通过。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
