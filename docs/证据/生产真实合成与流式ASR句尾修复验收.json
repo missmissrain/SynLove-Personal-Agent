@@ -1,0 +1,313 @@
+{
+  "status": "passed",
+  "testId": "V-01",
+  "before": {
+    "input": {
+      "input": "现在几点了？请告诉我当前时间。",
+      "instruction": "普通话，清晰自然",
+      "response_format": "wav"
+    },
+    "targets": [
+      "127.0.0.1:7862/v1/audio/speech",
+      "ws://127.0.0.1:10095"
+    ],
+    "events": [
+      {
+        "ms": 78,
+        "data": {
+          "ready": true
+        }
+      },
+      {
+        "ms": 875,
+        "data": {
+          "text": "在",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 1187,
+        "data": {
+          "text": "在几点了",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 1828,
+        "data": {
+          "text": "在几点了请告诉",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2265,
+        "data": {
+          "text": "在几点了请告诉我",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2609,
+        "data": {
+          "text": "在几点了请告诉我当前时",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2687,
+        "data": {
+          "text": "在几点了请告诉我当前时",
+          "mode": "2pass-final",
+          "is_final": true
+        }
+      }
+    ],
+    "ttsStatus": 200,
+    "ttsMs": 37890,
+    "audioSha256": "be5942a0b3bfa9254463672e4f1823757a9f1af32db42369f38cbe8347916bc3",
+    "pcmSha256": "6465dcc09bad41f7d8fadbcb2bc226a543a6c585b12ef72b3c4ee1da92913ebc",
+    "pcmBytes": 76800,
+    "sampleRate": 16000,
+    "asrMs": 2687,
+    "transcript": "在几点了请告诉我当前时",
+    "passed": false,
+    "errorCode": "transcript_mismatch",
+    "totalMs": 40609
+  },
+  "sameAudioBefore": {
+    "inputPath": "G:\\SynLove-houtai\\repos\\backend-service\\synlove-tts\\runtime\\tts\\tts-20261217-134010-b69b05.wav",
+    "inputSha256": "528b63f5a6f70fe1bc113bd8fec951c4cd44278f5709dd352cfe2f3d7d019c23",
+    "pcmBytes": 76800,
+    "sampleRate": 16000,
+    "targets": [
+      "saved Breeze WAV",
+      "ws://127.0.0.1:10095"
+    ],
+    "events": [
+      {
+        "ms": 110,
+        "data": {
+          "ready": true
+        }
+      },
+      {
+        "ms": 1235,
+        "data": {
+          "text": "在",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 1250,
+        "data": {
+          "text": "在几点了",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 1860,
+        "data": {
+          "text": "在几点了请告诉",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2313,
+        "data": {
+          "text": "在几点了请告诉我",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2703,
+        "data": {
+          "text": "在几点了请告诉我当前时",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2735,
+        "data": {
+          "text": "在几点了请告诉我当前时",
+          "mode": "2pass-final",
+          "is_final": true
+        }
+      }
+    ],
+    "asrMs": 2735,
+    "transcript": "在几点了请告诉我当前时",
+    "nonEmptyFinal": true,
+    "totalMs": 2735
+  },
+  "sameAudioCandidate": {
+    "inputPath": "G:\\SynLove-houtai\\repos\\backend-service\\synlove-tts\\runtime\\tts\\tts-20261217-134010-b69b05.wav",
+    "inputSha256": "528b63f5a6f70fe1bc113bd8fec951c4cd44278f5709dd352cfe2f3d7d019c23",
+    "pcmBytes": 76800,
+    "sampleRate": 16000,
+    "targets": [
+      "saved Breeze WAV",
+      "ws://127.0.0.1:19095"
+    ],
+    "events": [
+      {
+        "ms": 1500,
+        "data": {
+          "ready": true
+        }
+      },
+      {
+        "ms": 2281,
+        "data": {
+          "text": "在",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2625,
+        "data": {
+          "text": "在几点了",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 3265,
+        "data": {
+          "text": "在几点了请告诉",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 3703,
+        "data": {
+          "text": "在几点了请告诉我",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 4047,
+        "data": {
+          "text": "在几点了请告诉我当前时",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 4140,
+        "data": {
+          "text": "在几点了请告诉我当前时间",
+          "mode": "2pass-final",
+          "is_final": true,
+          "finalReason": "input_finished"
+        }
+      }
+    ],
+    "asrMs": 4140,
+    "transcript": "在几点了请告诉我当前时间",
+    "nonEmptyFinal": true,
+    "totalMs": 4156
+  },
+  "production": {
+    "input": {
+      "input": "现在几点了？请告诉我当前时间。",
+      "instruction": "普通话，清晰自然",
+      "response_format": "wav"
+    },
+    "targets": [
+      "127.0.0.1:7862/v1/audio/speech",
+      "ws://127.0.0.1:10095"
+    ],
+    "events": [
+      {
+        "ms": 1062,
+        "data": {
+          "ready": true
+        }
+      },
+      {
+        "ms": 1828,
+        "data": {
+          "text": "在",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2171,
+        "data": {
+          "text": "在几点了",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 2812,
+        "data": {
+          "text": "在几点了请告诉",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 3234,
+        "data": {
+          "text": "在几点了请告诉我",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 3578,
+        "data": {
+          "text": "在几点了请告诉我当前时",
+          "mode": "2pass-online",
+          "is_final": false
+        }
+      },
+      {
+        "ms": 3687,
+        "data": {
+          "text": "在几点了请告诉我当前时间",
+          "mode": "2pass-final",
+          "is_final": true
+        }
+      }
+    ],
+    "ttsStatus": 200,
+    "ttsMs": 37125,
+    "audioSha256": "a932697a0a7f498a2a67e289687849bb972e8d9b937a7f42ca200d172bc9888d",
+    "pcmSha256": "0ee47b7a8a674b3b5cbb4b730fd8fe8611695ddad7d68d72f85daa0be2d21d2b",
+    "pcmBytes": 76800,
+    "sampleRate": 16000,
+    "asrMs": 3687,
+    "transcript": "在几点了请告诉我当前时间",
+    "passed": true,
+    "totalMs": 40844
+  },
+  "source": "backend-service ea6f722",
+  "backup": "services/StreamingAsrServer.py.before-tail-20261217134356",
+  "rawLog": "G:/SynLove-houtai/runtime/SynthesizedSpeechTailFinal/receipt.json",
+  "resourcesAfter": {
+    "ttsRssBytes": 497262592,
+    "ttsCpuSeconds": 303.359375,
+    "asrPid": 17100,
+    "asrRssBytes": 108797952,
+    "asrCpuSeconds": 2.984375,
+    "gpuUsedMiB": 4945,
+    "ttsPid": 11740
+  },
+  "limits": "关键词和句尾通过，开头现在被识别为在。合成耗时仍超过37秒。语音通道和终端闭环另验。"
+}

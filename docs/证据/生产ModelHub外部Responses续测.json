@@ -1,0 +1,118 @@
+{
+  "status": "partial",
+  "testId": "V-03",
+  "stream": {
+    "input": {
+      "model": "doubao-seed-2-1-pro-260628",
+      "input": "Respond with the plain text SYNLOVE-V03-OK.",
+      "max_output_tokens": 256,
+      "stream": true,
+      "store": false
+    },
+    "target": "/_model/volcengine/responses",
+    "events": [
+      "response.created",
+      "response.in_progress",
+      "response.output_item.added",
+      "response.reasoning_summary_part.added",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.delta",
+      "response.reasoning_summary_text.done",
+      "response.reasoning_summary_part.done",
+      "response.output_item.done",
+      "response.output_item.added",
+      "response.content_part.added",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.delta",
+      "response.output_text.done",
+      "response.content_part.done",
+      "response.output_item.done",
+      "response.completed"
+    ],
+    "text": "SYNLOVE-V03-OK",
+    "http": 200,
+    "firstTokenMs": 1734,
+    "usage": {
+      "input_tokens": 61,
+      "output_tokens": 49,
+      "total_tokens": 110,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 40
+      }
+    },
+    "passed": true,
+    "durationMs": 1797
+  },
+  "otherProviders": [
+    {
+      "provider": "dahuangf",
+      "target": "/_model/dahuangf/responses",
+      "model": "gpt-6.1-sol",
+      "input": "Reply exactly SYNLOVE-V03-OK",
+      "http": 404,
+      "errorType": null,
+      "errorCode": null,
+      "ms": 182
+    },
+    {
+      "provider": "volcengine",
+      "target": "/_model/volcengine/responses",
+      "model": "doubao-seed-2-1-pro-260628",
+      "input": "Reply exactly SYNLOVE-V03-OK",
+      "http": 200,
+      "text": null,
+      "ms": 3074
+    },
+    {
+      "provider": "qwen",
+      "target": "/_model/qwen/chat/completions",
+      "model": "qwen3.8-flash",
+      "input": "Reply exactly SYNLOVE-V03-OK",
+      "http": 404,
+      "errorType": null,
+      "errorCode": null,
+      "ms": 40
+    }
+  ],
+  "rawLog": "G:/SynLove-houtai/runtime/ModelHubVolcengineStreamAcceptance.json",
+  "resourcesAfter": {
+    "hostGpuUsedMiB": 4945,
+    "pid": 7680,
+    "rssBytes": 18112512,
+    "cpuSeconds": 0.3125
+  },
+  "limits": "真实外部 Responses 已确认。默认 Qwen 返回 404，Core 发起的完整任务尚未联验。"
+}

@@ -15,16 +15,15 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 64,
+    "passed": 65,
     "partial": 153,
     "uncovered": 4,
-    "failed": 3,
+    "failed": 2,
     "skipped": 1,
     "reviewed": 6,
-    "open": 160
+    "open": 159
   },
   "firstRun": [
-    "V-01",
     "V-03",
     "V-04",
     "V-02",
@@ -3449,13 +3448,14 @@
       "id": "V-01",
       "section": "K. 跨服务真实闭环",
       "item": "向 Breeze 请求合成「现在几点了？请告诉我当前时间」，转换为 16 kHz 单声道并流式送入 Zipformer，要求返回非空终态且命中「几点」「当前时间」。",
-      "testStatus": "failed",
+      "testStatus": "passed",
       "evidence": [
         "生产Breeze到流式ASR合成失败续测.json",
-        "生产语音内存与卸载接口续测.json"
+        "生产语音内存与卸载接口续测.json",
+        "生产真实合成与流式ASR句尾修复验收.json"
       ],
-      "note": "生产 Whisper 卸载接口从 404 恢复为 200。现有 Breeze 音频经 10095 实测有中间结果与终态。新合成请求越过卸载与提交内存检查并进入 synthesis_start，客户端在 200 秒超时。继续核对推理耗时与完整转写回执。",
-      "nextRun": true,
+      "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。",
+      "nextRun": false,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
     {
@@ -3474,9 +3474,10 @@
       "item": "补齐隔离 update 的 ModelHub 配置，重新执行 Core 发起的真实外部 Responses 请求并记录首 token 和模型回执。",
       "testStatus": "failed",
       "evidence": [
-        "ModelHub脱敏目录代理协议与故障转移实测20261216.json"
+        "ModelHub脱敏目录代理协议与故障转移实测20261216.json",
+        "生产ModelHub外部Responses续测.json"
       ],
-      "note": "既有记录中的真实模型烟测未通过。生产配置接口已恢复，仍需真实回复。关联 H-04。",
+      "note": "生产 ModelHub 到豆包的真实 Responses SSE 通过，首文本片段 1734 毫秒。Qwen、dahuangf 返回 404，Core 完整任务尚未联验。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
