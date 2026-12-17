@@ -1038,10 +1038,11 @@
       "evidence": [
         "服务目录跨运行时与Facts健康实测20261215.json",
         "五个业务服务登记健康与回收实测20261215.json",
-        "中继模型终端与控制台登记健康实测20261215.json"
+        "中继模型终端与控制台登记健康实测20261215.json",
+        "Kernel服务目录与健康投影续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "实际 Facts 监听端口、守护健康地址和 Node 注入地址一致。缺少地址和非法托管端点被拒，停机后探测超时且服务套接字已关闭。各服务部署地址逐项待验。 Core、Plugins、Channels、Facts 和 Proactive 的实际 HTTP 健康地址与端口登记一致。终端与中继、模型、控制台和实际部署地址待逐项核验。 隔离 Hub、Terminal、ModelHub、控制台的登记健康端点已通过，Terminal 在 Hub 登记实际能力。生产部署地址仍待核验。",
+      "note": "ServiceCatalog 地址唯一、端口/健康身份、守护投影、Channels/Console 注入及隐藏回退本轮13项全部通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

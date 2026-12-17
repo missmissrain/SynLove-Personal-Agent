@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-18T04:40:00+08:00",
+  "branch": "update-20261130",
+  "tests": {
+    "pythonPassed": 9,
+    "nodePassed": 4,
+    "failed": 0
+  },
+  "coverage": [
+    "ServiceCatalog唯一地址",
+    "守护端口投影",
+    "Harness端口",
+    "探针目录",
+    "健康身份",
+    "Channels目录默认值",
+    "控制台Core引导地址"
+  ],
+  "conclusion": "Registry 目录与隐藏回退边界本轮13项全部通过。"
+}
