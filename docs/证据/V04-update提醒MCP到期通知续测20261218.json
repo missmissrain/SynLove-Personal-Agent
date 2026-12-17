@@ -27,6 +27,10 @@
     {
       "input": "服务器隔离 update 插件 + 生产 Channels 8805 /v1/notifications",
       "result": "新版 MCP 可启动并挂载提醒工具；生产 Channels 旧入口返回 404，故到期投递仍失败"
+    },
+    {
+      "input": "服务器隔离启动新版 Facts(18802)+Channels(18805)",
+      "result": "两个隔离端口均曾监听；新版插件进程随后退出，未取得完整通知回执，不能判定通过"
     }
   ],
   "conclusion": "新版 update 插件 MCP 与提醒创建真实通过；到期通知未通过，失败点是 Channels/Facts 投递依赖，不将其标为 passed。",
