@@ -1,0 +1,12 @@
+{
+  "time": "2026-12-18T03:20:00+08:00",
+  "branch": "update-20261130",
+  "commit": "3290166",
+  "tests": [
+    {"command": "D:/py39/python.exe -m unittest discover -s tests -p StartupFlowTests.py", "passed": 17},
+    {"command": "node --test tests/WorkerServiceToolsTests.mjs", "passed": 3},
+    {"command": "D:/py39/python.exe -m unittest discover -s tests -p PluginServiceRuntimeTests.py", "passed": 5}
+  ],
+  "production": {"streamingAsr10095": "listening", "pluginMcp8830": "listening", "primaryAgent8813": "not listening"},
+  "conclusion": "千问 Core 启动策略、终端 MCP 桥和新版插件服务回归通过；生产主 Agent 入口仍是未覆盖边界。"
+}
