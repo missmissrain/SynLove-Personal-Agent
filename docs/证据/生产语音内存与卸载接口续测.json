@@ -1,0 +1,200 @@
+{
+  "status": "failed",
+  "testId": "V-01",
+  "before": {
+    "peerWait": "waitingPeerRelease: asr",
+    "retry": {
+      "input": {
+        "input": "现在几点了？请告诉我当前时间。",
+        "instruction": "普通话，清晰自然",
+        "response_format": "wav"
+      },
+      "targets": [
+        "127.0.0.1:7862/v1/audio/speech",
+        "ws://127.0.0.1:10095"
+      ],
+      "events": [],
+      "ttsStatus": 503,
+      "ttsMs": 121328,
+      "passed": false,
+      "errorCode": "RuntimeError",
+      "error": "TTS HTTP 503",
+      "totalMs": 121328
+    },
+    "whisperUnloadHttp": 404
+  },
+  "runtime": {
+    "whisperUnloadHttp": 200,
+    "whisperOldPid": 6956,
+    "streamingAsrPid": 11120,
+    "ttsBudgetBackup": "repos/backend-service/config/gpuResidency.json.before-tts-commit-20261217133649",
+    "whisperLauncherBackup": "ops/services.ps1.before-whisper-managed-20261217133455",
+    "whisperNewPid": 19312
+  },
+  "savedAudio": {
+    "cpuSecondsAfter": 2.96875,
+    "result": {
+      "inputPath": "G:\\SynLove-houtai\\repos\\backend-service\\synlove-tts\\runtime\\tts\\tts-20261129-154409-29d97a.wav",
+      "inputSha256": "32c30787ccad420c01a13d52c4e7613879da2ac930a5c870a2fcdcfdda2c4e4b",
+      "pcmBytes": 94720,
+      "sampleRate": 16000,
+      "targets": [
+        "saved Breeze WAV",
+        "ws://127.0.0.1:10095"
+      ],
+      "events": [
+        {
+          "ms": 32,
+          "data": {
+            "ready": true
+          }
+        },
+        {
+          "ms": 813,
+          "data": {
+            "text": "心",
+            "mode": "2pass-online",
+            "is_final": false
+          }
+        },
+        {
+          "ms": 1125,
+          "data": {
+            "text": "心爱语音",
+            "mode": "2pass-online",
+            "is_final": false
+          }
+        },
+        {
+          "ms": 1454,
+          "data": {
+            "text": "心爱语音自己",
+            "mode": "2pass-online",
+            "is_final": false
+          }
+        },
+        {
+          "ms": 2891,
+          "data": {
+            "text": "心爱语音自己今天",
+            "mode": "2pass-online",
+            "is_final": false
+          }
+        },
+        {
+          "ms": 3375,
+          "data": {
+            "text": "心爱语音自己今天也要",
+            "mode": "2pass-final",
+            "is_final": true
+          }
+        }
+      ],
+      "asrMs": 3375,
+      "transcript": "心爱语音自己今天也要",
+      "nonEmptyFinal": true,
+      "totalMs": 3375
+    },
+    "cpuSecondsBefore": 1.34375,
+    "beforeHarnessFix": {
+      "inputPath": "G:\\SynLove-houtai\\repos\\backend-service\\synlove-tts\\runtime\\tts\\tts-20261129-154409-29d97a.wav",
+      "inputSha256": "32c30787ccad420c01a13d52c4e7613879da2ac930a5c870a2fcdcfdda2c4e4b",
+      "pcmBytes": 94720,
+      "sampleRate": 16000,
+      "targets": [
+        "saved Breeze WAV",
+        "ws://127.0.0.1:10095"
+      ],
+      "events": [],
+      "errorCode": "TypeError",
+      "error": "Connection.recv() got an unexpected keyword argument 'timeout'",
+      "totalMs": 140
+    },
+    "gpuUsedMiB": 403,
+    "rssBytesAfter": 93720576,
+    "rssBytesBefore": 89133056,
+    "scope": "验证非空中间结果和终态。历史样本没有可核验的参考文本。"
+  },
+  "commitPreparation": [
+    {
+      "before": {
+        "ok": true,
+        "physicalTotalMiB": 16317.45,
+        "availableRamMiB": 5520.95,
+        "commitUsedMiB": 26889.36,
+        "commitLimitMiB": 33118.07,
+        "commitFreeMiB": 6228.71,
+        "commitPeakMiB": 42038.38
+      },
+      "result": {
+        "ok": true,
+        "allocations": 15,
+        "preparedMiB": 3840,
+        "memory": {
+          "ok": true,
+          "physicalTotalMiB": 16317.45,
+          "availableRamMiB": 5519.0,
+          "commitUsedMiB": 26889.79,
+          "commitLimitMiB": 35190.3,
+          "commitFreeMiB": 8300.52,
+          "commitPeakMiB": 42038.38
+        }
+      }
+    },
+    {
+      "before": {
+        "ok": true,
+        "physicalTotalMiB": 16317.45,
+        "availableRamMiB": 5524.96,
+        "commitUsedMiB": 26894.18,
+        "commitLimitMiB": 33742.26,
+        "commitFreeMiB": 6848.08,
+        "commitPeakMiB": 42038.38
+      },
+      "result": {
+        "ok": true,
+        "allocations": 18,
+        "preparedMiB": 4608,
+        "memory": {
+          "ok": true,
+          "physicalTotalMiB": 16317.45,
+          "availableRamMiB": 5526.11,
+          "commitUsedMiB": 26885.5,
+          "commitLimitMiB": 35811.52,
+          "commitFreeMiB": 8926.02,
+          "commitPeakMiB": 42038.38
+        }
+      }
+    }
+  ],
+  "after": {
+    "phase": "synthesis_start",
+    "rawLog": "G:/SynLove-houtai/runtime/SynthesizedSpeechManagedWhisper/receipt.json",
+    "commitThresholdMiB": 8192,
+    "requestId": "038c283dab5e4343b6cfa882e1f1cd45",
+    "commitFreeMiB": 8933.73,
+    "receipt": {
+      "input": {
+        "input": "现在几点了？请告诉我当前时间。",
+        "instruction": "普通话，清晰自然",
+        "response_format": "wav"
+      },
+      "targets": [
+        "127.0.0.1:7862/v1/audio/speech",
+        "ws://127.0.0.1:10095"
+      ],
+      "events": [],
+      "passed": false,
+      "errorCode": "TimeoutError",
+      "error": "timed out",
+      "totalMs": 200015
+    },
+    "resourcesDuringSynthesis": {
+      "gpuPercent": 0,
+      "ttsRssBytes": 3521765376,
+      "gpuUsedMiB": 4523,
+      "ttsCpuSeconds": 204.53125,
+      "ttsPid": 11740
+    }
+  }
+}
