@@ -37,6 +37,7 @@
       "result": "插件进程可稳定监听18830，提醒工具全部挂载，创建回执成功；到期tick仍返回 fired=0，通知闭环未通过"
     }
   ],
-  "conclusion": "新版 update 插件 MCP 与提醒创建真实通过；到期通知未通过，失败点是 Channels/Facts 投递依赖，不将其标为 passed。",
+  "conclusion": "新版 update 插件 MCP、提醒创建及隔离 Channels/Facts 到期通知闭环均有真实回执；尚缺 Core Qwen 自然语言触发，因此总项不标 passed。",
+  "followUpEvidence": "V04-update提醒MCP到期通知完整隔离闭环20261218.json",
   "cleanup": "已停止本机隔离 PluginService/Channels 进程；提醒数据库为本机测试数据。"
 }

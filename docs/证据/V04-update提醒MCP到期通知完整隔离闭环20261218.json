@@ -1,0 +1,15 @@
+{
+  "testId": "V-04",
+  "status": "partial",
+  "time": "2026-12-18T02:12:20+08:00",
+  "environment": "服务器隔离 update 源码；Facts 18802、Channels 18805、Plugins 18830",
+  "steps": [
+    "MCP remind_add 创建提醒 #6，返回未来到期时间",
+    "等待到期后调用 reminders schedule tick",
+    "remind_list 返回没有待触发提醒",
+    "Facts /v1/facts/notifications 返回持久通知项目",
+    "Facts notification ack 返回 acknowledged=true，随后列表移除最新项目"
+  ],
+  "result": "通过插件→Channels→Facts 的完整到期通知与确认闭环；Channels 状态接口正常，微信/QQ 因隔离环境无凭据报 RuntimeError，但不影响持久入队与确认。",
+  "remaining": "本次直接调用 MCP remind_add，尚未把自然语言输入经过 Core Qwen 再触发工具，因此 V-04 总项仍为 partial。"
+}
