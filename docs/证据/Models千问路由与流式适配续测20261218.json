@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-18T04:52:00+08:00",
+  "branch": "update-20261130",
+  "passed": 23,
+  "failed": 0,
+  "coverage": [
+    "ModelHub provider/default qwen route",
+    "credentials isolation",
+    "Responses adapters",
+    "stream cancellation",
+    "memory/video model catalogs"
+  ],
+  "conclusion": "Models 配置、路由、适配器、流式取消和模型目录本轮23项通过；生产外部模型与完整ASR/KWS/TTS设备链仍由独立条目覆盖。"
+}
