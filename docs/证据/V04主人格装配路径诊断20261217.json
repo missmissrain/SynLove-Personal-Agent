@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-17T22:40:00+08:00",
+  "testId": "V-04",
+  "status": "partial",
+  "diagnosis": [
+    "生产 reminders 服务 8791 健康",
+    "生产 ServiceMcpBridge reminders 手工 tools/list 成功",
+    "生产 Core 新会话仍 toolCount=19，只有 schedule_*，没有 mcp__reminders__*",
+    "WorkerServiceTools attach.failed 探针未产生，说明生产主人格未进入该装配路径"
+  ],
+  "conclusion": "剩余问题是生产主人格 profile/宿主装配路径没有调用 WorkerServiceTools.attach_presenter 的 reminders 挂载，而不是 Qwen、提醒服务或业务桥本身。",
+  "evidence": [
+    "V04新会话与统一桥接复测20261217.json",
+    "生产 llm-probe.log trace f495c9913a10db01c43539d2a398cd3e",
+    "生产 ServiceMcpBridge 手工 tools/list"
+  ]
+}
