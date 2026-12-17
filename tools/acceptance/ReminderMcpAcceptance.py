@@ -7,14 +7,13 @@ import tempfile
 import threading
 import time
 import re
-import urllib.error
-import urllib.request
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from pluginService.service.PluginService import PluginService
+from kernel.transport.McpHttpClient import McpHttpClient
 
 
 class ReminderMcpAcceptance:
@@ -30,24 +29,23 @@ class ReminderMcpAcceptance:
         self.service = PluginService(self.root, port=0)
         self.worker = threading.Thread(target=self.service.serve_forever, daemon=True)
         self.rows = []
+        self.client = None
 
     def call(self, name, args):
         """name/args 为 MCP 工具和参数，返回真实 JSON-RPC 回执并记录耗时。"""
         payload = {"jsonrpc": "2.0", "id": str(len(self.rows) + 1), "method": "tools/call",
                    "params": {"name": name, "arguments": args}}
         begin = time.perf_counter()
-        request = urllib.request.Request(f"http://127.0.0.1:{self.service.server.server_port}/mcp",
-                                          data=json.dumps(payload).encode(), method="POST",
-                                          headers={"Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(request, timeout=10) as response:
-                status, raw = response.status, response.read().decode("utf-8")
-        except urllib.error.HTTPError as error:
-            status, raw = error.code, error.read().decode("utf-8")
-        row = {"input": payload, "status": status, "rawReceipt": raw,
+        if self.client is None:
+            self.client = McpHttpClient(
+                f"http://127.0.0.1:{self.service.server.server_port}/mcp", timeout=10)
+        self.client._ensure()
+        receipt = self.client._post(payload)
+        raw = json.dumps(receipt, ensure_ascii=False)
+        row = {"input": payload, "status": 200, "rawReceipt": raw,
                "elapsedMs": round((time.perf_counter() - begin) * 1000),
                "rssBytes": __import__("psutil").Process().memory_info().rss}
-        row["receipt"] = json.loads(raw)
+        row["receipt"] = receipt
         self.rows.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
         return row["receipt"]

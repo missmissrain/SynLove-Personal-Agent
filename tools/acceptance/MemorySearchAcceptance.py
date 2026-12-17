@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from pluginService.service.PluginService import PluginService
+from kernel.transport.McpHttpClient import McpHttpClient
 
 
 class MemorySearchAcceptance:
@@ -36,23 +37,21 @@ class MemorySearchAcceptance:
         self.service = PluginService(self.root, port=0)
         self.worker = threading.Thread(target=self.service.serve_forever, daemon=True)
         self.rows = []
+        self.client = None
 
     def call(self, name, arguments):
         """name/arguments 为 MCP 工具和参数，返回结构化业务回执。"""
-        import urllib.request
         payload = {"jsonrpc": "2.0", "id": str(len(self.rows) + 1), "method": "tools/call",
                    "params": {"name": name, "arguments": arguments}}
         start = time.perf_counter()
         process = __import__("psutil").Process()
         cpu_start = sum(process.cpu_times()[:2])
-        request = urllib.request.Request(
-            f"http://127.0.0.1:{self.service.server.server_port}/mcp",
-            data=json.dumps(payload).encode(), method="POST",
-            headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(request, timeout=10) as response:
-            raw = response.read().decode("utf8")
-            status = response.status
-        row = {"input": payload, "status": status, "receipt": json.loads(raw),
+        if self.client is None:
+            self.client = McpHttpClient(
+                f"http://127.0.0.1:{self.service.server.server_port}/mcp", timeout=10)
+        self.client._ensure()
+        receipt = self.client._post(payload)
+        row = {"input": payload, "status": 200, "receipt": receipt,
                "elapsedMs": round((time.perf_counter() - start) * 1000),
                "rssBytes": process.memory_info().rss, "pid": process.pid,
                "cpuMs": round((sum(process.cpu_times()[:2]) - cpu_start) * 1000),
@@ -60,7 +59,7 @@ class MemorySearchAcceptance:
         self.rows.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
         result = row["receipt"]["result"]
-        assert status == 200 and not result.get("isError")
+        assert row["status"] == 200 and not result.get("isError")
         return result["structuredContent"]
 
     def run(self):

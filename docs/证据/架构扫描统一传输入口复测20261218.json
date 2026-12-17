@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-18T04:30:00+08:00",
+  "branch": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 tools/CheckArchitecture.py",
+  "receipt": {
+    "exitCode": 0,
+    "violations": 0
+  },
+  "before": {
+    "violations": 2,
+    "files": [
+      "tools/acceptance/MemorySearchAcceptance.py",
+      "tools/acceptance/ReminderMcpAcceptance.py"
+    ],
+    "issue": "验收工具直接使用urllib.request"
+  },
+  "after": {
+    "violations": 0,
+    "transport": "kernel.transport.McpHttpClient"
+  },
+  "conclusion": "验收工具已统一经kernel transport，不再绕过HTTP统一层。"
+}
