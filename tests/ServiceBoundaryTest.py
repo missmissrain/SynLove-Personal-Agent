@@ -68,9 +68,11 @@ def server_fixture(module, token="test-only-key"):
             calls.append((path, Path(path).read_bytes()))
             return {"ok": True, "text": "欣爱测试", "language": language, "segments": []}
 
-        def fake_speak(*args):
-            """记录请求并返回有效 WAV，不调用模型。"""
+        def fake_speak(*args, on_audio=None, **kwargs):
+            """记录请求并返回有效 WAV，不调用模型；兼容流式 on_audio 回调。"""
             calls.append(args)
+            if on_audio is not None:
+                on_audio(b"\0" * 3200)
             return str(output), 0.1, 1
 
         name = "asr" if module is whisper else "tts"

@@ -1625,10 +1625,11 @@
         "Harness重启与Gemma卸载后真实续聊实测20261215.json",
         "流式ASR多句丢失与终态超时修复实测20261216.json",
         "Breeze真实流式PCM与首块后取消实测20261216.json",
-        "Models千问路由与流式适配续测20261218.json"
+        "Models千问路由与流式适配续测20261218.json",
+        "ServiceBoundary流式TTS契约修复复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "ModelHub 千问默认路由、凭据隔离、Responses/流式取消和模型目录本轮23项通过；完整外部模型与ASR/KWS/TTS设备链仍单独覆盖。",
+      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3324,10 +3325,11 @@
       "evidence": [
         "Plugins统一MCP注册与安全边界实测20261216.json",
         "终端管理鉴权与设备边界实测20261216.json",
-        "Channels鉴权跨源与探针脱敏实测20261216.json"
+        "Channels鉴权跨源与探针脱敏实测20261216.json",
+        "ServiceBoundary流式TTS契约修复复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "Plugins HTTP/MCP 已真实验证未授权边界（本轮隔离服务未配置令牌）、参数错误、未知工具、跨插件调用拒绝和技能资源越界。终端设备越权、路径/外部 URL、敏感日志脱敏仍待单独实测。 终端管理 HTTP 已真实验证匿名401、合法设备查询、坏 JSON、越权设备、shell.exec 白名单拒绝、合法 probe 和路径混淆请求。VPS公网入口、日志密钥扫描仍待实测。 本轮真实 GatewayService 隔离 HTTP 验证跨源403、鉴权401、探针敏感字段脱敏、坏批次原子拒绝和禁止派发。外部平台真实发送仍未覆盖。",
+      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

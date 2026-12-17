@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-18T04:51:00+08:00",
+  "branch": "update-20261130",
+  "before": {
+    "tests": "ServiceBoundaryTest",
+    "failed": 6,
+    "rootCause": "fixture fake_speak 不接受新版 on_audio 流式回调"
+  },
+  "fix": "测试替身增加 on_audio 可选参数并回传 PCM 分块",
+  "after": {
+    "tests": 22,
+    "passed": 22,
+    "failed": 0
+  },
+  "coverage": [
+    "鉴权/429",
+    "TTS二进制WAV",
+    "流式音频回调",
+    "响应大小限制",
+    "并发压力后恢复",
+    "CLI字节保存"
+  ],
+  "conclusion": "失败为测试契约滞后；修复替身后真实服务边界测试全部通过。"
+}
