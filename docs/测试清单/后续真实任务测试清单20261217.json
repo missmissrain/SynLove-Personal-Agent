@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 65,
-    "partial": 153,
+    "passed": 66,
+    "partial": 152,
     "uncovered": 4,
     "failed": 2,
     "skipped": 1,
     "reviewed": 6,
-    "open": 159
+    "open": 158
   },
   "firstRun": [
     "V-03",
@@ -2120,14 +2120,15 @@
       "section": "N. 插件逐 action 台账",
       "item": "`self_memory_search` 的关键词、天数和分页",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "记忆插件时间线记事簿图谱MCP实测20261215.json",
-        "记忆过滤与无效调研日期实测20261215.json"
+        "记忆过滤与无效调研日期实测20261215.json",
+        "记忆插件搜索过滤续测20261217.json"
       ],
       "missingEvidence": [],
-      "note": "实测关键词检索，日期与分页组合待测。 检索关键词与天数、条数上限组合通过。分页游标待核对。",
-      "nextRun": true,
+      "note": "隔离 Plugins MCP 实际写入两条时间线记录，self_memory_search 以关键词、1天窗口和 limit=1 返回最新一条，无结果关键词返回明确空结果。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

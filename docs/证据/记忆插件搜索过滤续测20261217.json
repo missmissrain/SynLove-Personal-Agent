@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "testId": "N3-05",
+  "target": "Plugins MCP → memory → self_memory_search",
+  "observations": [
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-0",
+              "date": "2026-12-17",
+              "ts": 1797490070202,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe 0"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 145,
+      "rssBytes": 33226752
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-1",
+              "date": "2026-12-17",
+              "ts": 1797490070365,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe 1"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 88,
+      "rssBytes": 33583104
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "SynLoveMemoryProbe",
+            "days": 1,
+            "limit": 1
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "找到 1 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 14:47][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe 1"
+            }
+          ],
+          "structuredContent": {
+            "text": "找到 1 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 14:47][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe 1"
+          }
+        }
+      },
+      "elapsedMs": 77,
+      "rssBytes": 33751040
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "AbsentMemoryProbe",
+            "days": 1,
+            "limit": 10
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "最近 1 天里没有找到包含「AbsentMemoryProbe」的记录。"
+            }
+          ],
+          "structuredContent": {
+            "text": "最近 1 天里没有找到包含「AbsentMemoryProbe」的记录。"
+          }
+        }
+      },
+      "elapsedMs": 85,
+      "rssBytes": 33771520
+    }
+  ],
+  "isolatedRoot": "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\MemorySearchAcceptance-7w9kwv4c",
+  "result": {
+    "limitedHit": {
+      "text": "找到 1 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 14:47][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe 1"
+    },
+    "emptyHit": {
+      "text": "最近 1 天里没有找到包含「AbsentMemoryProbe」的记录。"
+    }
+  },
+  "limits": [
+    "隔离临时目录",
+    "不读取生产时间线"
+  ]
+}
