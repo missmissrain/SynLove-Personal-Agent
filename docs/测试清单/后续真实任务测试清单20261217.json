@@ -2183,10 +2183,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "酷狗MCP曲库与错误回执实测20261215.json"
+        "酷狗MCP曲库与错误回执实测20261215.json",
+        "生产音乐MCP搜索状态续测20261217.json"
       ],
       "missingEvidence": [],
-      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。",
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 生产PluginService真实调用记录search参数错误回执与music_status空闲状态，酷狗搜索业务仍需修复后复测。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
