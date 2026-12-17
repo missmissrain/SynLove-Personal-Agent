@@ -56,7 +56,15 @@ class PluginServiceRuntimeTests(unittest.TestCase):
     def test_real_http_health_mcp_and_shutdown(self):
         """无参数；真实插件服务同一实例提供健康、工具目录与受控停止。"""
         root = Path(__file__).resolve().parents[1]
-        service = PluginService(root, port=0)
+        # 本测试验证 HTTP/MCP 生命周期；旧新闻计划迁移由独立测试覆盖，
+        # 使用临时目录覆盖插件管理模式，避免本机用户的同名计划任务污染边界。
+        with tempfile.TemporaryDirectory() as folder:
+            config = json.loads((root / "config" / "serviceConfig.json").read_text(encoding="utf-8-sig"))
+            config["services"]["plugins"]["management"] = "external"
+            config_path = Path(folder) / "services.json"
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            with patch.dict(os.environ, {"SYNLOVE_SERVICE_CONFIG": str(config_path)}):
+                service = PluginService(root, port=0)
         thread = threading.Thread(target=service.serve_forever, daemon=True)
         thread.start()
         try:
