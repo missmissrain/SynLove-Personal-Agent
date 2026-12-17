@@ -3488,7 +3488,8 @@
         "ModelHub脱敏目录代理协议与故障转移实测20261216.json",
         "生产ModelHub外部Responses续测.json",
         "Core真实模型任务失败续测20261217.json",
-        "千问默认路由与Core真实任务验收.json"
+        "千问默认路由与Core真实任务验收.json",
+        "生产千问Core路由续测20261218.json"
       ],
       "note": "千问qwen3.8-flash通过真实Core任务派单、读取文件、保存报告、结果通知入队。persona和外部通知为隔离适配器，资源连续采样留在Q6-01。",
       "nextRun": false,
