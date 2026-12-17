@@ -6,8 +6,15 @@ export class WorkerServiceTools {
     constructor(root){
         this.root = root;
     }
+    bridge_path() {
+        const plugin = join(this.root, 'pluginService/service/PluginMcpBridge.py');
+        if (existsSync(plugin))
+            return plugin;
+        const service = join(this.root, 'microServices/ServiceMcpBridge.py');
+        return existsSync(service) ? service : plugin;
+    }
     plugin_specs() {
-        const bridge = join(this.root, 'pluginService/service/PluginMcpBridge.py');
+        const bridge = this.bridge_path();
         return [
             [
                 'windows',
@@ -71,7 +78,7 @@ export class WorkerServiceTools {
     }
     async mount_tools(child, only) {
         const terminal = existsSync(join(this.root, 'config', 'terminalConnection.json'));
-        const plugins = existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'));
+        const plugins = existsSync(this.bridge_path());
         if (only ? !plugins : !terminal && !plugins) return 0;
         const python = process.env.SYNLOVE_WORKER_PYTHON || join(this.root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
         if (!existsSync(python)) {

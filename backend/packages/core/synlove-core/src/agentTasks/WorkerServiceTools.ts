@@ -10,9 +10,17 @@ export class WorkerServiceTools {
   /** root为所属个人实例目录；不使用模型或任务文本指定连接端点。 */
   constructor(private root: string) {}
 
+  /** 无参数；优先使用插件服务桥，兼容生产统一 ServiceMcpBridge。 */
+  private bridge_path(): string {
+    const plugin = join(this.root, 'pluginService/service/PluginMcpBridge.py')
+    if (existsSync(plugin)) return plugin
+    const service = join(this.root, 'microServices/ServiceMcpBridge.py')
+    return existsSync(service) ? service : plugin
+  }
+
   /** 无参数；插件统一通过公共 MCP 桥装配，桌面配置由 windows 插件持有。 */
   plugin_specs(): Array<[string, string, string[], number]> {
-    const bridge = join(this.root, 'pluginService/service/PluginMcpBridge.py')
+    const bridge = this.bridge_path()
     return [
       ['windows', bridge, ['windows'], 360000],
       ['reminders', bridge, ['reminders'], 180000],
@@ -38,7 +46,7 @@ export class WorkerServiceTools {
   async mount_tools(child: any, only?: string[]): Promise<number> {
     // 仅正式安装有桥接入口；隔离测试可以仅提供任务运行器，不要求整套生产目录。
     const terminal = existsSync(join(this.root, 'config', 'terminalConnection.json'))
-    const plugins = existsSync(join(this.root, 'pluginService', 'service', 'PluginMcpBridge.py'))
+    const plugins = existsSync(this.bridge_path())
     if (only ? !plugins : !terminal && !plugins) return 0
     const python = process.env.SYNLOVE_WORKER_PYTHON ||
       join(this.root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
