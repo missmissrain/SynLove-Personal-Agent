@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "testId": "V-03",
+  "time": "2026-12-18T00:24:00+08:00",
+  "target": "生产 ModelHub Qwen 路由与 Core 默认模型",
+  "production": {
+    "modelConfig": "models/config/modelConfig.json",
+    "defaultProvider": "qwen",
+    "defaultModel": "qwen3.8-flash",
+    "settingsAgentDefault": "qwen/qwen3.8-flash",
+    "responsesEndpoint": "http://127.0.0.1:8810/_model/qwen/responses",
+    "httpStatus": 200,
+    "responseModel": "qwen3.8-flash"
+  },
+  "codeGuard": {
+    "commit": "b09c44c",
+    "policy": "Core 启动拒绝 volcengine 默认模型及故障转移候选",
+    "startupTests": {"count": 17, "passed": 17}
+  },
+  "notes": [
+    "TTS 的火山 provider 独立保留，不属于 Core LLM",
+    "生产插件服务重启后仍由旧生产目录提供 POST /mcp=200；未修改生产 main 文件"
+  ]
+}
