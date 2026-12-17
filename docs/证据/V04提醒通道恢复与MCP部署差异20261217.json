@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-17T21:10:00+08:00",
+  "testId": "V-04",
+  "status": "partial",
+  "newEvidence": {
+    "testOutbound": "POST /v1/outbound channel=test returned ok=true mode=test",
+    "gateway": "restarted and listening 8805",
+    "factsService": "restarted and listening 8802",
+    "gatewayStatus": "weixin connected, qq connected, test registered"
+  },
+  "rootCause": "生产 personal-agent 仓库没有 pluginService/ServiceMcpBridge.py；profile 的 reminders/mcp/reminderMcp.py 在 __main__ 转入 microServices.ServiceMcpBridge，导致 reminders MCP 未进入 Core tools。",
+  "impact": "Core 的 schedule_create 仍被权限/会话边界拒绝，task_submit 只能创建后台任务，提醒投递未闭环",
+  "next": "将 reminders MCP 迁移到生产实际存在的统一服务入口后，重启 Core 并重跑 60 秒 test 通道提醒",
+  "evidence": [
+    "生产 Gateway /v1/status",
+    "生产 reminderMcp.py",
+    "生产 profile weixinDoubaoProfile.patch.yml"
+  ]
+}
