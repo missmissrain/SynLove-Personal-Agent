@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-18T04:47:00+08:00",
+  "branch": "update-20261130",
+  "passed": 47,
+  "failed": 0,
+  "coverage": [
+    "Presence inference/runtime/profile",
+    "主动监听与屏幕观察",
+    "Iteration scheduler/settings",
+    "SelfIteration GUI边界",
+    "任务恢复与技能调度"
+  ],
+  "conclusion": "主动行动与在场推理本轮47项全部通过；物理摄像头、安卓屏幕观察和真实主动语音仍需设备闭环。"
+}
