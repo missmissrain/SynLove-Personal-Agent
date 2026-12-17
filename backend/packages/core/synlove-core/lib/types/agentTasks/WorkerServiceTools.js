@@ -115,8 +115,10 @@ export class WorkerServiceTools {
                     order: 91,
                     text: '若本轮已挂载windows_tools和windows_call，先列出当前桌面能力，再操作本实例所在电脑的已登录Windows桌面；先查看界面，操作后复查。缺少这两个工具时如实报告不可用。其他设备使用明确授权的终端工具。'
                 });
-            } catch  {
+            } catch (error) {
                 unavailable.push(name);
+                const detail = error instanceof Error ? error.message.slice(0, 240) : String(error).slice(0, 240);
+                console.error(`[WorkerServiceTools] MCP装配失败 service=${name} entry=${file} error=${detail}`);
             }
         }
         if (unavailable.length) child.systemPrompt.section({
