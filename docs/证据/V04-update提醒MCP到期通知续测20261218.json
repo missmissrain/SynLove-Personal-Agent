@@ -31,6 +31,10 @@
     {
       "input": "服务器隔离启动新版 Facts(18802)+Channels(18805)",
       "result": "两个隔离端口均曾监听；新版插件进程随后退出，未取得完整通知回执，不能判定通过"
+    },
+    {
+      "input": "新版插件前台启动、tools/list、remind_add真实调用",
+      "result": "插件进程可稳定监听18830，提醒工具全部挂载，创建回执成功；到期tick仍返回 fired=0，通知闭环未通过"
     }
   ],
   "conclusion": "新版 update 插件 MCP 与提醒创建真实通过；到期通知未通过，失败点是 Channels/Facts 投递依赖，不将其标为 passed。",
