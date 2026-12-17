@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-18T05:00:00+08:00",
+  "branch": "update-20261130",
+  "commitBefore": "96a2b22",
+  "command": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p *Tests.py",
+  "receipt": {
+    "tests": 791,
+    "passed": 791,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "elapsedSeconds": 201.962
+  },
+  "rawLog": "runtime/full-regression-final-20261218.log",
+  "conclusion": "流式TTS测试契约修复后全量Python回归再次通过；唯一跳过为清单明确豁免的物理横屏翻转。"
+}
