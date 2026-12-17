@@ -1,0 +1,103 @@
+{
+  "testId": "V-04",
+  "status": "passed",
+  "time": "2026-12-18T04:11:20+08:00",
+  "branch": "update-20261130",
+  "environment": "服务器隔离 update-20261130；Core 18813/18880，Plugins 18830，Facts 18802，Channels 18805，Qwen qwen3.8-flash；不触碰生产 main",
+  "input": {
+    "text": "五秒后提醒我测试链路",
+    "mode": "text",
+    "channel": "test",
+    "userId": "v04-clean"
+  },
+  "target": "Qwen 自然语言经 Core VoiceTurnBridge 触发 remind_add；真实到期调度；Channels/Facts 通知入队并确认 ack。",
+  "steps": [
+    {
+      "step": "Core voice reply",
+      "endpoint": "POST http://127.0.0.1:18813/v1/voice/reply",
+      "receipt": {
+        "http": 200,
+        "ok": true,
+        "reply": "设好了，主人：提醒 #8「测试链路」；一次性，触发 2026-12-18 04:11:16；remind_list 已复核。",
+        "elapsedSeconds": 6.384
+      }
+    },
+    {
+      "step": "提醒列表复核",
+      "endpoint": "POST http://127.0.0.1:18830/mcp tools/call remind_list",
+      "receipt": {
+        "contains": "#8 测试链路",
+        "ok": true
+      }
+    },
+    {
+      "step": "到期调度",
+      "endpoint": "POST http://127.0.0.1:18830/v1/schedule/tick",
+      "receipt": {
+        "http": 200,
+        "ok": true,
+        "key": "reminder-tick-59917943"
+      }
+    },
+    {
+      "step": "Facts 通知",
+      "endpoint": "GET http://127.0.0.1:18802/v1/facts/notifications",
+      "receipt": {
+        "notificationId": "5c1a36b15e7218df602684e9ad04dd7ace2427c700e7d07ce930c1909d8981e2",
+        "text": "测试链路"
+      }
+    },
+    {
+      "step": "Facts ack",
+      "endpoint": "POST /v1/facts/notifications/{id}/ack",
+      "receipt": {
+        "http": 200,
+        "acknowledged": true,
+        "remainingCurrent": 0
+      }
+    }
+  ],
+  "resources": {
+    "processes": [
+      {
+        "pid": 21956,
+        "name": "node",
+        "cpuSeconds": 5.71875,
+        "rssBytes": 155258880
+      },
+      {
+        "pid": 9448,
+        "name": "python",
+        "cpuSeconds": 0.859375,
+        "rssBytes": 33607680
+      },
+      {
+        "pid": 11160,
+        "name": "python",
+        "cpuSeconds": 0.109375,
+        "rssBytes": 23232512
+      },
+      {
+        "pid": 19116,
+        "name": "python",
+        "cpuSeconds": 0.328125,
+        "rssBytes": 25681920
+      }
+    ],
+    "gpu": "未启动本地 GPU 模型；Qwen 通过 ModelHub"
+  },
+  "listeners": {
+    "18880": 21956,
+    "18813": 21956,
+    "18830": 9448,
+    "18802": 11160,
+    "18805": 19116
+  },
+  "logs": [
+    "隔离 runtime/llm-probe.log",
+    "隔离 runtime/v04-plugin4.log",
+    "隔离 runtime/v04-facts-env.log",
+    "隔离 runtime/v04-channels-env.log"
+  ],
+  "conclusion": "V-04 隔离 update 全链路通过。生产 primary Agent 8813 未监听的边界不计入本项，并在生产入口/跨服务条目保留。"
+}
