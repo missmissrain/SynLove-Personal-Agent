@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "testId": "N6-04",
+  "target": "ReminderRepository → ReminderScheduler",
+  "input": {
+    "text": "隔离到期投递验收",
+    "expired": true
+  },
+  "receipt": {
+    "passed": true,
+    "created": [
+      1,
+      "2026-12-17 15:05:31"
+    ],
+    "calls": [
+      [
+        "隔离到期投递验收",
+        "reminder:2:2026-12-17 15:05:28"
+      ],
+      [
+        "隔离到期投递验收",
+        "reminder:2:2026-12-17 15:05:28"
+      ]
+    ],
+    "snapshot": {
+      "total": 0,
+      "rows": [],
+      "events": [
+        {
+          "id": 2,
+          "fired_at": "2026-12-17 15:05:30"
+        },
+        {
+          "id": 1,
+          "fired_at": "2000-01-01 00:00:00"
+        }
+      ]
+    },
+    "target": "ReminderRepository → ReminderScheduler",
+    "rssBytes": 20840448
+  },
+  "limits": [
+    "隔离 SQLite",
+    "sender 为可控协议适配器"
+  ]
+}
