@@ -1068,10 +1068,11 @@
       "evidence": [
         "统一日志资源与Langfuse降级实测20261215.json",
         "Facts观测写入去重与控制台追踪评分实测20261215.json",
-        "Langfuse日志导出降级复测20261218.json"
+        "Langfuse日志导出降级复测20261218.json",
+        "Langfuse队列满与远端失败降级复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "已实测 LogManager 开关、Langfuse ingestion 异步提交及关闭时本地观测保留；真实远端失败/队列满边界仍待独立部署验收。",
+      "note": "已实测默认关闭、开启异步提交、队列满拒绝、远端发送失败降级及本地观测保留；部署级超时/真实网络恢复仍单独保留边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

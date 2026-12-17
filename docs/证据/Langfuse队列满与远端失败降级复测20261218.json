@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-18T04:42:00+08:00",
+  "branch": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 LangfuseExporter boundary probe",
+  "receipt": {
+    "queueMax": 10,
+    "acceptedBeforeFull": 10,
+    "eleventhRejected": true,
+    "sendFailureResult": false
+  },
+  "conclusion": "Langfuse 队列满时拒绝新增事件；远端发送异常返回 False，不抛出到业务链路。"
+}
