@@ -1,0 +1,4104 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "testId": "N3-05",
+  "target": "Plugins MCP → memory → self_memory_search",
+  "observations": [
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-0",
+              "date": "2026-12-17",
+              "ts": 1797499206787,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID000"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 120,
+      "rssBytes": 33636352,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-1",
+              "date": "2026-12-17",
+              "ts": 1797499206788,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID001"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 87,
+      "rssBytes": 33902592,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-2",
+              "date": "2026-12-17",
+              "ts": 1797499206789,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID002"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 81,
+      "rssBytes": 33976320,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-3",
+              "date": "2026-12-17",
+              "ts": 1797499206790,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID003"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 70,
+      "rssBytes": 34062336,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "5",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-4",
+              "date": "2026-12-17",
+              "ts": 1797499206791,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID004"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "5",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 68,
+      "rssBytes": 34025472,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "6",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-5",
+              "date": "2026-12-17",
+              "ts": 1797499206792,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID005"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "6",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 80,
+      "rssBytes": 34074624,
+      "pid": 27780,
+      "cpuMs": 94,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "7",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-6",
+              "date": "2026-12-17",
+              "ts": 1797499206793,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID006"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "7",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 77,
+      "rssBytes": 34091008,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "8",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-7",
+              "date": "2026-12-17",
+              "ts": 1797499206794,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID007"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "8",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "9",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-8",
+              "date": "2026-12-17",
+              "ts": 1797499206795,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID008"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "9",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 64,
+      "rssBytes": 34099200,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "10",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-9",
+              "date": "2026-12-17",
+              "ts": 1797499206796,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID009"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "10",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34099200,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "11",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-10",
+              "date": "2026-12-17",
+              "ts": 1797499206797,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID010"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "11",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34107392,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "12",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-11",
+              "date": "2026-12-17",
+              "ts": 1797499206798,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID011"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "12",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34107392,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "13",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-12",
+              "date": "2026-12-17",
+              "ts": 1797499206799,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID012"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "13",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 96,
+      "rssBytes": 34107392,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "14",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-13",
+              "date": "2026-12-17",
+              "ts": 1797499206800,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID013"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "14",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 70,
+      "rssBytes": 34107392,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "15",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-14",
+              "date": "2026-12-17",
+              "ts": 1797499206801,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID014"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "15",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 68,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "16",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-15",
+              "date": "2026-12-17",
+              "ts": 1797499206802,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID015"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "16",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 90,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "17",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-16",
+              "date": "2026-12-17",
+              "ts": 1797499206803,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID016"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "17",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 68,
+      "rssBytes": 34107392,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "18",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-17",
+              "date": "2026-12-17",
+              "ts": 1797499206804,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID017"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "18",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "19",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-18",
+              "date": "2026-12-17",
+              "ts": 1797499206805,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID018"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "19",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "20",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-19",
+              "date": "2026-12-17",
+              "ts": 1797499206806,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID019"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "20",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 76,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "21",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-20",
+              "date": "2026-12-17",
+              "ts": 1797499206807,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID020"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "21",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 77,
+      "rssBytes": 34099200,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "22",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-21",
+              "date": "2026-12-17",
+              "ts": 1797499206808,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID021"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "22",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34099200,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "23",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-22",
+              "date": "2026-12-17",
+              "ts": 1797499206809,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID022"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "23",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 77,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "24",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-23",
+              "date": "2026-12-17",
+              "ts": 1797499206810,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID023"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "24",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "25",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-24",
+              "date": "2026-12-17",
+              "ts": 1797499206811,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID024"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "25",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 88,
+      "rssBytes": 34099200,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "26",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-25",
+              "date": "2026-12-17",
+              "ts": 1797499206812,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID025"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "26",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 80,
+      "rssBytes": 34156544,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "27",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-26",
+              "date": "2026-12-17",
+              "ts": 1797499206813,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID026"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "27",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 76,
+      "rssBytes": 34160640,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "28",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-27",
+              "date": "2026-12-17",
+              "ts": 1797499206814,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID027"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "28",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34160640,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "29",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-28",
+              "date": "2026-12-17",
+              "ts": 1797499206815,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID028"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "29",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 86,
+      "rssBytes": 34172928,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "30",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-29",
+              "date": "2026-12-17",
+              "ts": 1797499206816,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID029"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "30",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34127872,
+      "pid": 27780,
+      "cpuMs": 31,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "31",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-30",
+              "date": "2026-12-17",
+              "ts": 1797499206817,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID030"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "31",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34119680,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "32",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-31",
+              "date": "2026-12-17",
+              "ts": 1797499206818,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID031"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "32",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 84,
+      "rssBytes": 34119680,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "33",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-32",
+              "date": "2026-12-17",
+              "ts": 1797499206819,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID032"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "33",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34185216,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "34",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-33",
+              "date": "2026-12-17",
+              "ts": 1797499206820,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID033"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "34",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 76,
+      "rssBytes": 34189312,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "35",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-34",
+              "date": "2026-12-17",
+              "ts": 1797499206821,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID034"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "35",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 70,
+      "rssBytes": 34140160,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "36",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-35",
+              "date": "2026-12-17",
+              "ts": 1797499206822,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID035"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "36",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34148352,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "37",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-36",
+              "date": "2026-12-17",
+              "ts": 1797499206823,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID036"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "37",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 88,
+      "rssBytes": 34144256,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "38",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-37",
+              "date": "2026-12-17",
+              "ts": 1797499206824,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID037"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "38",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 93,
+      "rssBytes": 34205696,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "39",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-38",
+              "date": "2026-12-17",
+              "ts": 1797499206825,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID038"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "39",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 64,
+      "rssBytes": 34205696,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "40",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-39",
+              "date": "2026-12-17",
+              "ts": 1797499206826,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID039"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "40",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34213888,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "41",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-40",
+              "date": "2026-12-17",
+              "ts": 1797499206827,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID040"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "41",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 88,
+      "rssBytes": 34213888,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "42",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-41",
+              "date": "2026-12-17",
+              "ts": 1797499206828,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID041"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "42",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 75,
+      "rssBytes": 34217984,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "43",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-42",
+              "date": "2026-12-17",
+              "ts": 1797499206829,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID042"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "43",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 74,
+      "rssBytes": 34217984,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "44",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-43",
+              "date": "2026-12-17",
+              "ts": 1797499206830,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID043"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "44",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 34177024,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "45",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-44",
+              "date": "2026-12-17",
+              "ts": 1797499206831,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID044"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "45",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 76,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "46",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-45",
+              "date": "2026-12-17",
+              "ts": 1797499206832,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID045"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "46",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 91,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "47",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-46",
+              "date": "2026-12-17",
+              "ts": 1797499206833,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID046"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "47",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 80,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "48",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-47",
+              "date": "2026-12-17",
+              "ts": 1797499206834,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID047"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "48",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 89,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "49",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-48",
+              "date": "2026-12-17",
+              "ts": 1797499206835,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID048"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "49",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 68,
+      "rssBytes": 34234368,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "50",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-49",
+              "date": "2026-12-17",
+              "ts": 1797499206836,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID049"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "50",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 87,
+      "rssBytes": 34242560,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "51",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-50",
+              "date": "2026-12-17",
+              "ts": 1797499206837,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID050"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "51",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 79,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "52",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-51",
+              "date": "2026-12-17",
+              "ts": 1797499206838,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID051"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "52",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "53",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-52",
+              "date": "2026-12-17",
+              "ts": 1797499206839,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID052"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "53",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 87,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "54",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-53",
+              "date": "2026-12-17",
+              "ts": 1797499206840,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID053"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "54",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 81,
+      "rssBytes": 34234368,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "55",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-54",
+              "date": "2026-12-17",
+              "ts": 1797499206841,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID054"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "55",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "56",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-55",
+              "date": "2026-12-17",
+              "ts": 1797499206842,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID055"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "56",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 82,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "57",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-56",
+              "date": "2026-12-17",
+              "ts": 1797499206843,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID056"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "57",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 80,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "58",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-57",
+              "date": "2026-12-17",
+              "ts": 1797499206844,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID057"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "58",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 91,
+      "rssBytes": 34291712,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "59",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-58",
+              "date": "2026-12-17",
+              "ts": 1797499206845,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID058"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "59",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 70,
+      "rssBytes": 34234368,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "60",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-59",
+              "date": "2026-12-17",
+              "ts": 1797499206846,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID059"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "60",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 68,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "61",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-60",
+              "date": "2026-12-17",
+              "ts": 1797499206847,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID060"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "61",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 71,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "62",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-61",
+              "date": "2026-12-17",
+              "ts": 1797499206848,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID061"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "62",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 91,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "63",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-62",
+              "date": "2026-12-17",
+              "ts": 1797499206849,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID062"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "63",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 91,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "64",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-63",
+              "date": "2026-12-17",
+              "ts": 1797499206850,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID063"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "64",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 80,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "65",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-64",
+              "date": "2026-12-17",
+              "ts": 1797499206851,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID064"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "65",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 92,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "66",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-65",
+              "date": "2026-12-17",
+              "ts": 1797499206852,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID065"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "66",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 78,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "67",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-66",
+              "date": "2026-12-17",
+              "ts": 1797499206853,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID066"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "67",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 80,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "68",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-67",
+              "date": "2026-12-17",
+              "ts": 1797499206854,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID067"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "68",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "69",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-68",
+              "date": "2026-12-17",
+              "ts": 1797499206855,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID068"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "69",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 70,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "70",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-69",
+              "date": "2026-12-17",
+              "ts": 1797499206856,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID069"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "70",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "71",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-70",
+              "date": "2026-12-17",
+              "ts": 1797499206857,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID070"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "71",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "72",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-71",
+              "date": "2026-12-17",
+              "ts": 1797499206858,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID071"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "72",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 81,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "73",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-72",
+              "date": "2026-12-17",
+              "ts": 1797499206859,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID072"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "73",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "74",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-73",
+              "date": "2026-12-17",
+              "ts": 1797499206860,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID073"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "74",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "75",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-74",
+              "date": "2026-12-17",
+              "ts": 1797499206861,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID074"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "75",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 83,
+      "rssBytes": 34357248,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "76",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-75",
+              "date": "2026-12-17",
+              "ts": 1797499206862,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID075"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "76",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34308096,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "77",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-76",
+              "date": "2026-12-17",
+              "ts": 1797499206863,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID076"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "77",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 70,
+      "rssBytes": 34299904,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "78",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-77",
+              "date": "2026-12-17",
+              "ts": 1797499206864,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID077"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "78",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 34373632,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "79",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-78",
+              "date": "2026-12-17",
+              "ts": 1797499206865,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID078"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "79",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "80",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-79",
+              "date": "2026-12-17",
+              "ts": 1797499206866,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID079"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "80",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34365440,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "81",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-80",
+              "date": "2026-12-17",
+              "ts": 1797499206867,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID080"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "81",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 87,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "82",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-81",
+              "date": "2026-12-17",
+              "ts": 1797499206868,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID081"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "82",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 88,
+      "rssBytes": 34365440,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "83",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-82",
+              "date": "2026-12-17",
+              "ts": 1797499206869,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID082"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "83",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 64,
+      "rssBytes": 34365440,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "84",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-83",
+              "date": "2026-12-17",
+              "ts": 1797499206870,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID083"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "84",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34373632,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "85",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-84",
+              "date": "2026-12-17",
+              "ts": 1797499206871,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID084"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "85",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34365440,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "86",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-85",
+              "date": "2026-12-17",
+              "ts": 1797499206872,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID085"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "86",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 84,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "87",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-86",
+              "date": "2026-12-17",
+              "ts": 1797499206873,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID086"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "87",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34365440,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "88",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-87",
+              "date": "2026-12-17",
+              "ts": 1797499206874,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID087"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "88",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 86,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "89",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-88",
+              "date": "2026-12-17",
+              "ts": 1797499206875,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID088"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "89",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 78,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "90",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-89",
+              "date": "2026-12-17",
+              "ts": 1797499206876,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID089"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "90",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 78,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "91",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-90",
+              "date": "2026-12-17",
+              "ts": 1797499206877,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID090"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "91",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "92",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-91",
+              "date": "2026-12-17",
+              "ts": 1797499206878,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID091"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "92",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 63,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "93",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-92",
+              "date": "2026-12-17",
+              "ts": 1797499206879,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID092"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "93",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 64,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "94",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-93",
+              "date": "2026-12-17",
+              "ts": 1797499206880,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID093"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "94",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 87,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "95",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-94",
+              "date": "2026-12-17",
+              "ts": 1797499206881,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID094"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "95",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 90,
+      "rssBytes": 34422784,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "96",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-95",
+              "date": "2026-12-17",
+              "ts": 1797499206882,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID095"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "96",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 65,
+      "rssBytes": 34369536,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "97",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-96",
+              "date": "2026-12-17",
+              "ts": 1797499206883,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID096"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "97",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 90,
+      "rssBytes": 34377728,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "98",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-97",
+              "date": "2026-12-17",
+              "ts": 1797499206884,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID097"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "98",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 76,
+      "rssBytes": 34373632,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "99",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-98",
+              "date": "2026-12-17",
+              "ts": 1797499206885,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID098"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "99",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 81,
+      "rssBytes": 34439168,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "100",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-99",
+              "date": "2026-12-17",
+              "ts": 1797499206886,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID099"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "100",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 90,
+      "rssBytes": 34390016,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "101",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-100",
+              "date": "2026-12-17",
+              "ts": 1797499206887,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID100"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "101",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34390016,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "102",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-101",
+              "date": "2026-12-17",
+              "ts": 1797499206888,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID101"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "102",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 67,
+      "rssBytes": 34455552,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "103",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-102",
+              "date": "2026-12-17",
+              "ts": 1797499206889,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID102"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "103",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 87,
+      "rssBytes": 34459648,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "104",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-103",
+              "date": "2026-12-17",
+              "ts": 1797499206890,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID103"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "104",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 34402304,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "105",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "memory-search-104",
+              "date": "2026-12-17",
+              "ts": 1797499206891,
+              "role": "user",
+              "channel": "acceptance",
+              "text": "隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "105",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 66,
+      "rssBytes": 34414592,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "106",
+        "method": "tools/call",
+        "params": {
+          "name": "memory_append",
+          "arguments": {
+            "entry": {
+              "id": "old",
+              "ts": 1797240006787,
+              "date": "2026-12-14",
+              "role": "user",
+              "text": "SynLoveMemoryProbe OldOnly"
+            }
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "106",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "written": true
+          }
+        }
+      },
+      "elapsedMs": 72,
+      "rssBytes": 34463744,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "107",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "SynLoveMemoryProbe",
+            "days": 1,
+            "limit": 1
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "107",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "找到 1 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+            }
+          ],
+          "structuredContent": {
+            "text": "找到 1 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+          }
+        }
+      },
+      "elapsedMs": 98,
+      "rssBytes": 34574336,
+      "pid": 27780,
+      "cpuMs": 78,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "108",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "AbsentMemoryProbe",
+            "days": 1,
+            "limit": 10
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "108",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "最近 1 天里没有找到包含「AbsentMemoryProbe」的记录。"
+            }
+          ],
+          "structuredContent": {
+            "text": "最近 1 天里没有找到包含「AbsentMemoryProbe」的记录。"
+          }
+        }
+      },
+      "elapsedMs": 74,
+      "rssBytes": 34648064,
+      "pid": 27780,
+      "cpuMs": 47,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "109",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "SynLoveMemoryProbe",
+            "days": 1,
+            "limit": 50
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "109",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "找到 50 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID055\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID056\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID057\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID058\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID059\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID060\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID061\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID062\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID063\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID064\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID065\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID066\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID067\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID068\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID069\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID070\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID071\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID072\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID073\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID074\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID075\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID076\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID077\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID078\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID079\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID080\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID081\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID082\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID083\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID084\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID085\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID086\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID087\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID088\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID089\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID090\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID091\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID092\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID093\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID094\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID095\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID096\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID097\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID098\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID099\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID100\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID101\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID102\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID103\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+            }
+          ],
+          "structuredContent": {
+            "text": "找到 50 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID055\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID056\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID057\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID058\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID059\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID060\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID061\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID062\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID063\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID064\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID065\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID066\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID067\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID068\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID069\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID070\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID071\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID072\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID073\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID074\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID075\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID076\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID077\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID078\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID079\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID080\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID081\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID082\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID083\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID084\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID085\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID086\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID087\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID088\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID089\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID090\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID091\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID092\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID093\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID094\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID095\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID096\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID097\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID098\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID099\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID100\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID101\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID102\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID103\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+          }
+        }
+      },
+      "elapsedMs": 61,
+      "rssBytes": 34697216,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "110",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "synlovememoryprobe id104",
+            "days": 1
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "110",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "找到 1 条包含「synlovememoryprobe id104」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+            }
+          ],
+          "structuredContent": {
+            "text": "找到 1 条包含「synlovememoryprobe id104」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+          }
+        }
+      },
+      "elapsedMs": 61,
+      "rssBytes": 34746368,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "111",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "OldOnly",
+            "days": 1
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "111",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "最近 1 天里没有找到包含「OldOnly」的记录。"
+            }
+          ],
+          "structuredContent": {
+            "text": "最近 1 天里没有找到包含「OldOnly」的记录。"
+          }
+        }
+      },
+      "elapsedMs": 80,
+      "rssBytes": 34746368,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "112",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "OldOnly",
+            "days": 7
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "112",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "找到 1 条包含「OldOnly」的记录（最近 7 天）：\n[12-14 17:20][other] 对方: SynLoveMemoryProbe OldOnly"
+            }
+          ],
+          "structuredContent": {
+            "text": "找到 1 条包含「OldOnly」的记录（最近 7 天）：\n[12-14 17:20][other] 对方: SynLoveMemoryProbe OldOnly"
+          }
+        }
+      },
+      "elapsedMs": 60,
+      "rssBytes": 34746368,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "113",
+        "method": "tools/call",
+        "params": {
+          "name": "self_memory_search",
+          "arguments": {
+            "query": "SynLoveMemoryProbe",
+            "days": 0
+          }
+        }
+      },
+      "status": 200,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "113",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "最近 0 天里没有找到包含「SynLoveMemoryProbe」的记录。"
+            }
+          ],
+          "structuredContent": {
+            "text": "最近 0 天里没有找到包含「SynLoveMemoryProbe」的记录。"
+          }
+        }
+      },
+      "elapsedMs": 76,
+      "rssBytes": 34746368,
+      "pid": 27780,
+      "cpuMs": 62,
+      "gpu": "此链路仅执行CPU存储和检索"
+    }
+  ],
+  "isolatedRoot": "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\MemorySearchAcceptance-e5eprcz7",
+  "result": {
+    "limitedHit": {
+      "text": "找到 1 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+    },
+    "emptyHit": {
+      "text": "最近 1 天里没有找到包含「AbsentMemoryProbe」的记录。"
+    },
+    "crossPage": {
+      "text": "找到 50 条包含「SynLoveMemoryProbe」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID055\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID056\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID057\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID058\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID059\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID060\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID061\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID062\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID063\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID064\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID065\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID066\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID067\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID068\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID069\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID070\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID071\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID072\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID073\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID074\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID075\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID076\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID077\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID078\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID079\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID080\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID081\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID082\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID083\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID084\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID085\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID086\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID087\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID088\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID089\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID090\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID091\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID092\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID093\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID094\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID095\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID096\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID097\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID098\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID099\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID100\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID101\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID102\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID103\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+    },
+    "compound": {
+      "text": "找到 1 条包含「synlovememoryprobe id104」的记录（最近 1 天）：\n[12-17 17:20][acceptance] 对方: 隔离搜索验收关键字 SynLoveMemoryProbe ID104"
+    },
+    "excluded": {
+      "text": "最近 1 天里没有找到包含「OldOnly」的记录。"
+    },
+    "included": {
+      "text": "找到 1 条包含「OldOnly」的记录（最近 7 天）：\n[12-14 17:20][other] 对方: SynLoveMemoryProbe OldOnly"
+    },
+    "zeroDays": {
+      "text": "最近 0 天里没有找到包含「SynLoveMemoryProbe」的记录。"
+    }
+  },
+  "recordsWritten": 106,
+  "limits": [
+    "隔离临时目录",
+    "不读取生产时间线"
+  ],
+  "rawLog": "runtime/MemorySearchPagination.log",
+  "rawLogSha256": "876593261A7079059CC10C0F4A81AA0C4F2B2D09A0F9D6CB8D449E6B8D1E2816",
+  "cpuScope": "每次MCP请求统计当前进程CPU增量与RSS，服务使用同一进程线程。"
+}

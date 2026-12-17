@@ -43,6 +43,8 @@ class MemorySearchAcceptance:
         payload = {"jsonrpc": "2.0", "id": str(len(self.rows) + 1), "method": "tools/call",
                    "params": {"name": name, "arguments": arguments}}
         start = time.perf_counter()
+        process = __import__("psutil").Process()
+        cpu_start = sum(process.cpu_times()[:2])
         request = urllib.request.Request(
             f"http://127.0.0.1:{self.service.server.server_port}/mcp",
             data=json.dumps(payload).encode(), method="POST",
@@ -52,7 +54,9 @@ class MemorySearchAcceptance:
             status = response.status
         row = {"input": payload, "status": status, "receipt": json.loads(raw),
                "elapsedMs": round((time.perf_counter() - start) * 1000),
-               "rssBytes": __import__("psutil").Process().memory_info().rss}
+               "rssBytes": process.memory_info().rss, "pid": process.pid,
+               "cpuMs": round((sum(process.cpu_times()[:2]) - cpu_start) * 1000),
+               "gpu": "此链路仅执行CPU存储和检索"}
         self.rows.append(row)
         print(json.dumps(row, ensure_ascii=False), flush=True)
         result = row["receipt"]["result"]
@@ -60,27 +64,45 @@ class MemorySearchAcceptance:
         return result["structuredContent"]
 
     def run(self):
-        """写入两条隔离记录，执行搜索、限条数和无结果过滤。"""
+        """经 MCP 写入跨页记录与旧记录，验证时间窗、排序及复合关键词。"""
         self.worker.start()
         try:
             deadline = time.monotonic() + 10
             while self.service.server is None and time.monotonic() < deadline:
                 time.sleep(.01)
-            today = time.strftime("%Y-%m-%d")
-            for index in range(2):
+            stamp = int(time.time() * 1000) - 300000
+            today = time.strftime("%Y-%m-%d", time.localtime(stamp / 1000))
+            for index in range(105):
                 self.call("memory_append", {"entry": {"id": f"memory-search-{index}", "date": today,
-                    "ts": int(time.time() * 1000) + index, "role": "user", "channel": "acceptance",
-                    "text": f"隔离搜索验收关键字 SynLoveMemoryProbe {index}"}})
+                    "ts": stamp + index, "role": "user", "channel": "acceptance",
+                    "text": f"隔离搜索验收关键字 SynLoveMemoryProbe ID{index:03d}"}})
+            old = stamp - 3 * 86400000
+            self.call("memory_append", {"entry": {"id": "old", "ts": old,
+                "date": time.strftime("%Y-%m-%d", time.localtime(old / 1000)),
+                "role": "user", "text": "SynLoveMemoryProbe OldOnly"}})
             hit = self.call("self_memory_search", {"query": "SynLoveMemoryProbe", "days": 1, "limit": 1})
             empty = self.call("self_memory_search", {"query": "AbsentMemoryProbe", "days": 1, "limit": 10})
-            assert "找到 1 条" in hit["text"] and "SynLoveMemoryProbe" in hit["text"]
+            assert "找到 1 条" in hit["text"] and "ID104" in hit["text"]
             assert "没有找到" in empty["text"]
+            across = self.call("self_memory_search", {"query": "SynLoveMemoryProbe", "days": 1, "limit": 50})
+            assert len(across["text"].splitlines()) == 51
+            assert "ID055" in across["text"] and "ID104" in across["text"]
+            assert "ID054" not in across["text"] and "OldOnly" not in across["text"]
+            compound = self.call("self_memory_search", {"query": "synlovememoryprobe id104", "days": 1})
+            assert "找到 1 条" in compound["text"] and "ID104" in compound["text"]
+            excluded = self.call("self_memory_search", {"query": "OldOnly", "days": 1})
+            included = self.call("self_memory_search", {"query": "OldOnly", "days": 7})
+            assert "没有找到" in excluded["text"] and "找到 1 条" in included["text"]
+            zero = self.call("self_memory_search", {"query": "SynLoveMemoryProbe", "days": 0})
+            assert "没有找到" in zero["text"]
             evidence = {"schema": 1, "status": "passed", "source": "update-20261130",
                         "testId": "N3-05", "target": "Plugins MCP → memory → self_memory_search",
                         "observations": self.rows, "isolatedRoot": str(self.root),
-                        "result": {"limitedHit": hit, "emptyHit": empty},
+                        "result": {"limitedHit": hit, "emptyHit": empty, "crossPage": across,
+                                   "compound": compound, "excluded": excluded, "included": included,
+                                   "zeroDays": zero}, "recordsWritten": 106,
                         "limits": ["隔离临时目录", "不读取生产时间线"]}
-            out = ROOT / "docs" / "证据" / "记忆插件搜索过滤续测20261217.json"
+            out = ROOT / "docs" / "证据" / "记忆MCP跨页与时间窗口真实验收.json"
             out.write_text(json.dumps(evidence, ensure_ascii=False, indent=2), encoding="utf8")
             print(json.dumps({"passed": True, "evidence": str(out)}, ensure_ascii=False))
         finally:
