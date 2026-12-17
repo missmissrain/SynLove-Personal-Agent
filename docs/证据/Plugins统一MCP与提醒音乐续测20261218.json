@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-18T04:41:00+08:00",
+  "branch": "update-20261130",
+  "pythonPassed": 44,
+  "nodePassed": 3,
+  "failed": 0,
+  "coverage": [
+    "MCP注册/发现/鉴权/权限",
+    "PluginLoader与版本禁用",
+    "统一PluginMcpBridge",
+    "提醒CRUD/非法参数",
+    "音乐插件适配器",
+    "Worker业务MCP装配与旧回退拒绝"
+  ],
+  "conclusion": "Plugins/MCP 统一入口与提醒、音乐插件本轮47项全部通过。生产酷狗外部登录态和真实终端播放仍由V-05保留。"
+}
