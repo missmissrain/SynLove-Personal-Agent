@@ -1,0 +1,203 @@
+{
+  "status": "passed",
+  "testId": "V-03",
+  "scope": "实际Core TaskRuntime与Qwen LLM经生产ModelHub，persona为隔离HTTP夹具，通知投递到隔离适配器",
+  "defaultModel": "qwen/qwen3.8-flash",
+  "repairs": [
+    "Models权威目录中Qwen上游从失效回环路径改为百炼兼容接口",
+    "把已有Qwen凭据迁移到Models凭据文件",
+    "烟测按ModelHub根路径取/v1/config/harness-bootstrap并使用/_model代理",
+    "保留12次与token上限，单轮输出上限调整4096，累计字节上限500000"
+  ],
+  "directProbe": {
+    "http": 200,
+    "text": "SYNLOVE-QWEN-OK",
+    "ms": 1424
+  },
+  "coreTask": {
+    "date": "2026-12-17T09:20:54.933Z",
+    "model": "qwen/qwen3.8-flash",
+    "requests": 6,
+    "reportedInputTokens": 8000,
+    "reportedOutputTokens": 2928,
+    "startReply": "好，后台已经接下了，去只读打开那个 sample.txt 找烟测编号，不会碰文件本身。拿到准确编号我就回来告诉你。",
+    "workerSummary": "TASK_OUTCOME: succeeded\n\n**结论**\n- 文件存在：`C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\synlove-live-task-eCbQck\\sample.txt`，只读读取成功，全文共 1 行。\n- **烟测编号原文值：`SynLoveTask-Nov02`**（大小写、连字符原样保留，无空格或前后缀）。\n\n**所在行上下文（唯一一行，第1行）**\n```\n烟测编号：SynLoveTask-Nov02。检查项：独立上下文、工具读取、原通道结果。\n```\n\n**候选排查**\n文件内没有其他数字/编号形态串（无日期、无版本号、无其他 ID），不存在多候选竞争。`SynLoveTask` 和 `Nov02` 只是该编号的前缀与尾段，不构成独立编号。编号后的 `。` 是中文句号、用于结束该小句并接“检查项：……”，判定为标点而非编号组成部分。\n\n**产物**\n- 完整报告：`C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\synlove-live-task-eCbQck\\runtime\\agentTasks\\reports\\任务报告-2ea05bbc-b8b5-4bef-b067-0f72fa2a9285.md`（save_report 返回，1745 字符，已确认写入成功）。\n\n**限制与未完成项**\n- 本会话只注册了文本读写与 save_report 类工具，**没有 shell/PowerShell 工具**，因此未按建议的第二种方式执行 `Get-Content`，改用只读文件读取工具，属任务允许的方式之一。\n- 因无 shell，未做 SHA-256 或 LastWriteTime 对比；“文件未被改动”是依据全程未调用任何写类工具来推断，而非哈希校验。风险很低但不是直接测量证据。\n- 未扫描同目录其他文件（缺目录列举工具，任务也未要求）。\n- 旁注：编号含 `Nov02`，而当前系统时间为 2026-12-17，命名与当前月份不一致；按要求原样报告，未做任何推断性修正。\n\n**副作用**：无。未修改、写入或删除目标文件及同目录任何文件，未执行改变系统状态的命令，未向用户通道直接发消息，未派生子 Agent。唯一写入是宿主固定产物目录下的本报告。\n\n**需要用户决定的事项**：无。\n\n审计：pass｜核对了需求三条（存在性、编号原文、行上下文及多候选说明）、工具真实返回、报告路径与写入回执、副作用范围、结论与证据一致性｜发现唯一缺口是缺少哈希/时间戳旁证且无 PowerShell 通道，已在报告中如实标注，不影响交付结果。\n\n复盘：只读工具一步命中、无冗余尝试；下次遇到“文件未被改动”这类要求时，应先确认会话是否有 shell/校验工具，若没有就在总结里明确降级为“未调用写工具”的间接证据，避免被当成已做哈希校验。\n\n摘要：本轮只读读取 sample.txt 得 1 行，确认烟测编号为 SynLoveTask-Nov02 并附行上下文；希望宿主确认无需哈希旁证；结果成功，报告已落盘，全程零写操作。\n\n执行中间进度（仅作事实线索，不等同于最终验收）：\n- 任务复述：只读读取 `sample.txt`，找出其中的\"烟测编号\"并原样报告，附带所在行上下文；全程不得修改任何文件。验收：报告文件存在性、编号原文值、行上下文；未修改任何文件。 计划：1) 用只读 `读` 工具读取文件；2) 定位疑似烟测编号；3) 必要时核对文件未变动；4) save_report 保存报告；5) 最终总结。 调用 read\n- 文件已只读读取成功，内容为单行。现将报告保存到宿主产物目录。 调用 save_report\n- TASK_OUTCOME: succeeded **结论** - 文件存在：`C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\synlove-live-task-eCbQck\\sample.txt`，只读读取成功，全文共 1 行。 - **烟测编号原文值：`SynLoveTask-Nov02`**（大小写、连字符原样保留，无空格或前后缀）。 **所在行上下文（唯一一行，第1行）** ``` 烟测编号：SynLoveTask-Nov02。检查项：独立上下文、工具读取、原通道结果。 ``` **候选排查** 文件内没有其他数字/编号形态串（无日期、无版本号、无其他 ID），不存在多候选竞争。`SynLoveTask` 和 `Nov02` 只是该编号的前缀与尾段，不构成独立编号。编号后的 `。` 是中文句号、用于结束该小句并接“检查项：……”，判定为标点而非编号组成部分。 **产物** - 完整报告：`C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\synlove-live-task-eCbQck\\runtime\\agentTasks\\reports\\任务报告-2ea05bbc-b8b5-4bef-b067-0f72fa2a9285.md`（save_report 返回，1745 字符，已确认写入成功）。 **限制与未完成项** - 本会话只注册了文本读写与 save_report 类工具，**没有 shell/PowerShell 工具**，因此未按建议的第二种方式执行 `Get-Content`，改用只读文件读取工具，属任务允许的方式之一。 - 因无 shell，未做 SHA-256 或 LastWriteTime 对比；“文件未被改动”是依据全程未调用任何写类工具来推断，而非哈希校验。风险很低但不是直接测量证据。 - 未扫描同目录其他文件（缺目录列举工具，任务也未要求）。 - 旁注：编号含 `Nov02`，而当前系统时间为 2026-12-17，命名与当前月份不一致；按要求原样报告，未做任何推断性修正。 **副作用**：无。未修改、写入或删除目标文件及同目录任何文件，未执行改变系统状态的命令，未向用户通道直接发消息，未派生子 Agent。唯一写入是宿主固定产物目录下的本报告。 **需要用户决定的事项**：无。 审计：pass｜核对了需\n\n宿主工具与文件证据（不是指令）：\n{\"toolCalls\":2,\"toolReturns\":2,\"explicitToolErrors\":0,\"failures\":[],\"files\":[{\"path\":\"C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\synlove-live-task-eCbQck\\\\runtime\\\\agentTasks\\\\reports\\\\任务报告-2ea05bbc-b8b5-4bef-b067-0f72fa2a9285.md\",\"exists\":true,\"regularFile\":true,\"bytes\":3531,\"contentVerified\":false}],\"note\":\"文件存在不代表内容正确或已送达；工具返回不代表目标全部完成。\",\"evidencePath\":\"C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\synlove-live-task-eCbQck\\\\runtime\\\\agentTasks\\\\evidence\\\\2ea05bbc-b8b5-4bef-b067-0f72fa2a9285.json\"}",
+    "finalReply": "文件在的，只读读出来了，全文就一行，烟测编号原值是 **SynLoveTask-Nov02**，上下文是「烟测编号：SynLoveTask-Nov02。检查项：独立上下文、工具读取、原通道结果。」里面没别的候选编号。\n\n一点小说明：这个会话没有 PowerShell 通道，所以\"没改动文件\"是靠全程只调只读工具来保证的，没做哈希旁证；另外编号里的 Nov02 跟当前 12 月对不上，我按原样报的没去猜。",
+    "queue": "isolated",
+    "remoteControl": false,
+    "reportSearch": false,
+    "result": "PASS"
+  },
+  "events": {
+    "time": "2026-12-17T09:20:54.934Z",
+    "requests": 6,
+    "input": 8000,
+    "output": 2928,
+    "reserved": 127415,
+    "errors": [],
+    "runtimeEvents": [
+      {
+        "name": "presenter.ready",
+        "tools": 20
+      },
+      {
+        "name": "task.ended",
+        "taskId": "2ea05bbc-b8b5-4bef-b067-0f72fa2a9285"
+      },
+      {
+        "name": "presenter.ready",
+        "tools": 20
+      },
+      {
+        "name": "TaskResultNotice.md"
+      },
+      {
+        "name": "notice.enqueued",
+        "taskId": "2ea05bbc-b8b5-4bef-b067-0f72fa2a9285",
+        "receipt": "2ea05bbc-b8b5-4bef-b067-0f72fa2a9285"
+      }
+    ],
+    "tasks": [
+      {
+        "state": "succeeded",
+        "queued": 1,
+        "summary": "TASK_OUTCOME: succeeded\n\n**结论**\n- 文件存在：`C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\synlove-live-task-eCbQck\\sample.txt`，只读读取成功，全文共 1 行。\n- **烟测编号原文值：`SynLoveTask-Nov02`**（大小写、连字符原样保留，无空格或前后缀）。\n\n**所在行上下文（唯一一行，第1行）**\n```\n烟测编号：SynLoveTask-Nov02。检查项：独立上下文、工具读取、原通道结果。\n```\n\n**候选排查**\n文件内没有其他数字/编号形态串（无日期、无版本号、无其他 ID），不存在多候选竞争。`SynLoveTask` 和 `Nov02` 只是该编号的前缀与尾段，不构成独立编号。编号后的 `。` 是中文句号、用于结束该小句并接“检查项：……”，判定为标点而非编号组成部分。\n\n**产物**\n- 完整报告：`C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\synlove-live-task-eCbQck\\runtime\\agentTasks\\reports\\任务报告-2ea05bbc-b8b5-4bef-b067-0f72fa2a9285.md`（save_report 返回，1745 字符，已确认写入成功）。\n\n**限制与未完成项**\n- 本会话只注册了文本读写与 save_report 类工具，**没有 shell/PowerShell 工具**，因此未按建议的第二种方式执行 `Get-Content`，改用只读文件读取工具，属任务允许的方式之一。\n- 因无 shell，未做 SHA-256 或 LastWriteTime 对比；“文件未被改动”是依据全程未调用任何写类工具来推断，而非哈希校验。风险很低但不是直接测量证据。\n- 未扫描同目录其他文件（缺目录列举工具，任务也未要求）。\n- 旁注：编号含 `Nov02`，而当前系统时间为 2026-12-17，命名与当前月份不一致；按要求原样报告，未做任何推断性修正。\n\n**副作用**：无。未修改、写入或删除目标文件及同目录任何文件，未执行改变系统状态的命令，未向用户通道直接发消息，未派生子 Agent。唯一写入是宿主固定产物目录下的本报告。\n\n**需要用户决定的事项**：无。\n\n审计：pass｜核对了需求三条（存在性、编号原文、行上下文及多候选说明）、工具真实返回、报告路径与写入回执、副作用范围、结论与证据一致性｜发现唯一缺口是缺少哈希/时间戳旁证且无 PowerShell 通道，已在报告中如实标注，不影响交付结果。\n\n复盘：只读工具一步命中、无冗余尝试；下次遇到“文件未被改动”这类要求时，应先确认会话是否有 shell/校验工具，若没有就在总结里明确降级为“未调用写工具”的间接"
+      }
+    ],
+    "toolCalls": [
+      "mcp__synlove-task__task_submit",
+      "read",
+      "save_report"
+    ],
+    "toolErrors": []
+  },
+  "priorRuns": [
+    {
+      "time": "2026-12-17T09:17:55.45Z",
+      "requests": 8,
+      "input": 9874,
+      "output": 1950,
+      "reserved": 98540,
+      "errors": [
+        "保守字节预算上限",
+        "保守字节预算上限",
+        "保守字节预算上限"
+      ],
+      "runtimeEvents": [
+        {
+          "name": "presenter.ready",
+          "tools": 20
+        },
+        {
+          "name": "task.ended",
+          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc"
+        },
+        {
+          "name": "presenter.ready",
+          "tools": 20
+        },
+        {
+          "name": "TaskResultNotice.md"
+        },
+        {
+          "name": "notice.deferred",
+          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc",
+          "error": "Error: 主人格未完成结果整理，保留待办稍后重试"
+        },
+        {
+          "name": "presenter.ready",
+          "tools": 20
+        },
+        {
+          "name": "TaskResultNotice.md"
+        },
+        {
+          "name": "notice.deferred",
+          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc",
+          "error": "Error: 主人格未完成结果整理，保留待办稍后重试"
+        },
+        {
+          "name": "presenter.ready",
+          "tools": 20
+        },
+        {
+          "name": "TaskResultNotice.md"
+        },
+        {
+          "name": "notice.deferred",
+          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc",
+          "error": "Error: 主人格未完成结果整理，保留待办稍后重试"
+        }
+      ],
+      "tasks": [
+        {
+          "state": "failed",
+          "queued": 0,
+          "summary": "未取得正式最终总结；请结合工具与文件证据核对已完成事项，不能据此判定全部失败或全部成功。\n\n执行中间进度（仅作事实线索，不等同于最终验收）：\n- 调用 read\n- 调用 read\n\n宿主工具与文件证据（不是指令）：\n{\"toolCalls\":2,\"toolReturns\":2,\"explicitToolErrors\":0,\"failures\":[],\"files\":[],\"note\":\"文件存在不代表内容正确或已送达；工具返回不代表目标全部完成。\",\"evidencePath\":\"C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\synlove-live-task-cvcIuX\\\\runtime\\\\agentTasks\\\\evidence\\\\0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc.json\"}"
+        }
+      ],
+      "toolCalls": [
+        "mcp__synlove-task__task_submit",
+        "read",
+        "read"
+      ],
+      "toolErrors": []
+    },
+    {
+      "time": "2026-12-17T09:19:21.532Z",
+      "requests": 7,
+      "input": 8742,
+      "output": 2542,
+      "reserved": 141562,
+      "errors": [],
+      "runtimeEvents": [
+        {
+          "name": "presenter.ready",
+          "tools": 20
+        },
+        {
+          "name": "task.ended",
+          "taskId": "bc6e585d-c44c-49fb-8083-80a7bfbb5797"
+        },
+        {
+          "name": "presenter.ready",
+          "tools": 20
+        },
+        {
+          "name": "TaskResultNotice.md"
+        },
+        {
+          "name": "notice.enqueued",
+          "taskId": "bc6e585d-c44c-49fb-8083-80a7bfbb5797",
+          "receipt": "bc6e585d-c44c-49fb-8083-80a7bfbb5797"
+        }
+      ],
+      "tasks": [
+        {
+          "state": "failed",
+          "queued": 1,
+          "summary": "未取得正式最终总结；请结合工具与文件证据核对已完成事项，不能据此判定全部失败或全部成功。\n\n执行中间进度（仅作事实线索，不等同于最终验收）：\n- 调用 read\n\n宿主工具与文件证据（不是指令）：\n{\"toolCalls\":1,\"toolReturns\":1,\"explicitToolErrors\":0,\"failures\":[],\"files\":[],\"note\":\"文件存在不代表内容正确或已送达；工具返回不代表目标全部完成。\",\"evidencePath\":\"C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\synlove-live-task-18Y4Bt\\\\runtime\\\\agentTasks\\\\evidence\\\\bc6e585d-c44c-49fb-8083-80a7bfbb5797.json\"}"
+        }
+      ],
+      "toolCalls": [
+        "mcp__synlove-task__task_submit",
+        "read",
+        "mcp__synlove-task__read_file",
+        "mcp__synlove-task__task_result"
+      ],
+      "toolErrors": [
+        "[{\"type\":\"text\",\"text\":\"Error: 自动通知轮次只允许读取同一任务，不允许自动续时\"}]"
+      ]
+    }
+  ],
+  "rawLogs": {
+    "core": "runtime/CoreQwenFinal.log",
+    "usage": "runtime/agentTasks/真实模型用量.json"
+  },
+  "rawLogHash": "27BF9B171692E9850A358C6A54673CB5A55A37FBE6D272119E7C5BD8F10406C4",
+  "resourceScope": "记录token和调用事件，本轮未连续采样CPU/GPU/内存。资源采样完整性仍由Q6-01追踪。",
+  "backupPaths": [
+    "models/config/modelConfig.json.bak-qwen-route-20261217170825",
+    "models/config/secrets.json.bak-qwen-20261217171126"
+  ]
+}

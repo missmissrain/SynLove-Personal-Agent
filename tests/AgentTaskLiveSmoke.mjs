@@ -1,6 +1,6 @@
 /**
  * 经用户授权的真实模型烟测：复用本机依赖与模型配置，只读取临时文件，不连接微信/QQ。
- * 参数：--live 必须显式传入；总预算上限 100000 token，额外限制每次输出 1024、最多12次请求。
+ * 参数：--live 必须显式传入；总预算上限 100000 token，额外限制每次输出 4096、最多12次请求。
  * 输出：runtime/agentTasks/真实模型验证.json，仅保存测试事实与模型正文，不记录密钥与服务地址。
  */
 import assert from 'node:assert/strict'
@@ -32,8 +32,10 @@ class AgentTaskLiveSmoke {
     const modelService = service_config('modelhub')
     const origin = new URL(modelService.base_url)
     if (!['127.0.0.1','localhost','[::1]'].includes(origin.hostname)) throw Error('模型烟测只能使用已登记本机代理')
-    const config = await new ServiceRpcClient(modelService, 'modelhub').get_json('/config/harness-bootstrap')
-    const modelProxyBase = modelService.base_url.replace(/\/v1\/?$/, '')
+    const modelConfigService = modelService.base_url.endsWith('/v1')
+      ? modelService : { ...modelService, base_url: modelService.base_url + '/v1' }
+    const config = await new ServiceRpcClient(modelConfigService, 'modelhub').get_json('/config/harness-bootstrap')
+    const modelProxyBase = modelService.base_url.replace(/\/$/, '')
     if (config.modelProxyProtocol !== 1 || !config.providers || config.tts) throw Error('模型代理元数据无效')
     const route=config.defaultModel, provider=config.providers[route.provider]
     const reference = 'SYNLOVE_MODEL_PROXY_' + createHash('sha256').update(route.provider).digest('hex').toUpperCase()
@@ -65,7 +67,7 @@ class AgentTaskLiveSmoke {
       ctx.provide('credentials',{resolve:async()=>({value:'synlove-no-auth'})})
       await ctx.plugin(require('@deepseek-ai/dsh-llm-pi-ai'),{providers:{[route.provider]:{
         api:provider.api,baseURL:modelProxyBase + provider.baseURL,apiKeyEnv:reference,
-        models:[{id:route.model}],defaultContextWindow:65536,defaultMaxTokens:1024,
+        models:[{id:route.model}],defaultContextWindow:65536,defaultMaxTokens:4096,
         timeoutMs:60000,streamIdleTimeoutMs:30000,
       }}})
       ctx.on('agent/request',async (_payload,next)=>{
@@ -75,7 +77,7 @@ class AgentTaskLiveSmoke {
       ctx.on('llm/stream',(options,next)=>{
         const estimate=Buffer.byteLength(JSON.stringify(options.messages)+JSON.stringify(options.tools))+2048
         // 时间插件每步追加上下文；字节预算只作为额外保护，仍保留12次请求与7万token上限。
-        if(reserved+estimate>(reportSearch?500000:100000)) throw Error('保守字节预算上限')
+        if(reserved+estimate>500000) throw Error('保守字节预算上限')
         reserved+=estimate
         return next()
       })
@@ -96,7 +98,7 @@ class AgentTaskLiveSmoke {
       const factory=remote?new WorkerSessionFactory(ctx,process.cwd(),runConfig):undefined
       runtime=new TaskRuntime(ctx,root,runConfig,factory)
       runtime.log_event=(name,data)=>{runtimeEvents.push({name,...data})}
-      const options={...route,workspace_path:root,maxTokens:1024}
+      const options={...route,workspace_path:root,maxTokens:4096}
       main=await ctx.agents.create({sessionId:'isolated-live-presenter',agentOptions:options})
       await runtime.attach_presenter(main.agent,options)
       runtime.note_input(main.agent,{channel:'qq',messageId:'live-one',owner:'isolated',workspace:root})
