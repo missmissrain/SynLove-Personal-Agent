@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-18T04:35:00+08:00",
+  "branch": "update-20261130",
+  "tests": [
+    {
+      "name": "InstanceLockTests",
+      "passed": 1
+    },
+    {
+      "name": "RestartStackLifecycleTests",
+      "passed": 3
+    },
+    {
+      "name": "ServiceShutdownTests",
+      "passed": 5
+    },
+    {
+      "name": "StackGuardianTests",
+      "passed": 7
+    },
+    {
+      "name": "BackgroundTaskEntrypointTests",
+      "passed": 3
+    }
+  ],
+  "totalPassed": 19,
+  "failed": 0,
+  "coverage": [
+    "锁竞争",
+    "重复启动",
+    "停止与端口释放",
+    "守护恢复",
+    "后台入口失败回执"
+  ],
+  "conclusion": "进程/锁/服务关闭与守护边界回归全部通过；生产计划任务和安卓终端守护仍单独验收。"
+}

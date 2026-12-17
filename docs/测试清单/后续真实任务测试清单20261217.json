@@ -1021,10 +1021,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "整栈终端依赖修复与Facts停机复测20261215.json"
+        "整栈终端依赖修复与Facts停机复测20261215.json",
+        "Kernel进程锁与守护续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。",
+      "note": "锁竞争、重复启动、停止/端口释放、守护恢复和后台入口回执本轮19项全部通过；生产计划任务和安卓守护仍待实机边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
