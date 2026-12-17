@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-18T04:39:00+08:00",
+  "branch": "update-20261130",
+  "pythonPassed": 23,
+  "nodePassed": 4,
+  "failed": 0,
+  "coverage": [
+    "Core readiness/health",
+    "service endpoints/status",
+    "session create/recover/close",
+    "task API",
+    "terminal admin",
+    "environment settings/credential retirement",
+    "Core唯一宿主源码与发布产物"
+  ],
+  "conclusion": "Core 服务入口、会话/任务管理和唯一宿主边界本轮27项全部通过。生产主Agent 8813 与安卓语音入口仍由独立条目记录。"
+}
