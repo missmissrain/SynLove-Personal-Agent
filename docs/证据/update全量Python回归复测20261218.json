@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-18T03:45:00+08:00",
+  "branch": "update-20261130",
+  "commit": "7316a62",
+  "input": {
+    "command": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p \"*Tests.py\"",
+    "scope": "update 分支全部 Python *Tests.py"
+  },
+  "target": "插件隔离修复后确认跨服务回归不退化",
+  "receipt": {
+    "exitCode": 0,
+    "tests": 791,
+    "skipped": 1,
+    "failures": 0,
+    "errors": 0,
+    "elapsedSeconds": 199.303
+  },
+  "resource": {
+    "cpu": "未由 unittest 进程级采样；测试内部资源探针按各项证据记录",
+    "gpu": "各测试按能力记录；本回归未启动 GPU 模型",
+    "memory": "未由总运行器统一采样"
+  },
+  "rawLog": "runtime/full-regression-20261218.log",
+  "conclusion": "全量 Python 回归通过；唯一跳过项为清单明确豁免的物理横屏翻转。"
+}
