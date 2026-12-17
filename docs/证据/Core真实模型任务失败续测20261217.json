@@ -1,0 +1,21 @@
+{
+  "testId": "V-03",
+  "status": "failed",
+  "target": "隔离 Core 真实模型任务 → 生产 ModelHub → 豆包 Responses",
+  "input": "读取隔离 sample.txt 并提交后台任务",
+  "receipt": {
+    "provider": "volcengine",
+    "core": "模型上游请求失败",
+    "directProviderSse": "passed in 1.797s",
+    "error": "Models proxy returned 404",
+    "http": 404,
+    "nodeTest": "failed"
+  },
+  "durationMs": 0,
+  "resource": {
+    "modelHubPid": 7680,
+    "gpuUsedMiB": 4945
+  },
+  "rawLog": "runtime/CoreModelContinuation.log",
+  "note": "直接 ModelHub 豆包 Responses 已通过，Core 任务接入仍因生产代理路径返回404失败。已修正烟测脚本拼接 /v1 与 /_model 的路径问题，重跑后仍得到模型上游请求失败。"
+}

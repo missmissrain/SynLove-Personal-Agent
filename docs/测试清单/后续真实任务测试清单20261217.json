@@ -3477,9 +3477,10 @@
       "testStatus": "failed",
       "evidence": [
         "ModelHub脱敏目录代理协议与故障转移实测20261216.json",
-        "生产ModelHub外部Responses续测.json"
+        "生产ModelHub外部Responses续测.json",
+        "Core真实模型任务失败续测20261217.json"
       ],
-      "note": "生产 ModelHub 到豆包的真实 Responses SSE 通过，首文本片段 1734 毫秒。Qwen、dahuangf 返回 404，Core 完整任务尚未联验。",
+      "note": "直接 ModelHub 豆包 Responses 已通过，Core 任务接入仍因生产代理路径返回404失败。已修正烟测脚本拼接 /v1 与 /_model 的路径问题，重跑后仍得到模型上游请求失败。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },

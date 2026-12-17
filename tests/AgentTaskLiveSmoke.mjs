@@ -33,6 +33,7 @@ class AgentTaskLiveSmoke {
     const origin = new URL(modelService.base_url)
     if (!['127.0.0.1','localhost','[::1]'].includes(origin.hostname)) throw Error('模型烟测只能使用已登记本机代理')
     const config = await new ServiceRpcClient(modelService, 'modelhub').get_json('/config/harness-bootstrap')
+    const modelProxyBase = modelService.base_url.replace(/\/v1\/?$/, '')
     if (config.modelProxyProtocol !== 1 || !config.providers || config.tts) throw Error('模型代理元数据无效')
     const route=config.defaultModel, provider=config.providers[route.provider]
     const reference = 'SYNLOVE_MODEL_PROXY_' + createHash('sha256').update(route.provider).digest('hex').toUpperCase()
@@ -63,7 +64,7 @@ class AgentTaskLiveSmoke {
       }
       ctx.provide('credentials',{resolve:async()=>({value:'synlove-no-auth'})})
       await ctx.plugin(require('@deepseek-ai/dsh-llm-pi-ai'),{providers:{[route.provider]:{
-        api:provider.api,baseURL:modelService.base_url + provider.baseURL,apiKeyEnv:reference,
+        api:provider.api,baseURL:modelProxyBase + provider.baseURL,apiKeyEnv:reference,
         models:[{id:route.model}],defaultContextWindow:65536,defaultMaxTokens:1024,
         timeoutMs:60000,streamIdleTimeoutMs:30000,
       }}})
