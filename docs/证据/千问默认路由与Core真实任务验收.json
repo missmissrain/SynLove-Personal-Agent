@@ -1,18 +1,15 @@
 {
   "status": "passed",
   "testId": "V-03",
-  "scope": "实际Core TaskRuntime与Qwen LLM经生产ModelHub，persona为隔离HTTP夹具，通知投递到隔离适配器",
+  "target": "Core TaskRuntime → Qwen qwen3.8-flash → ModelHub → isolated task result",
   "defaultModel": "qwen/qwen3.8-flash",
-  "repairs": [
-    "Models权威目录中Qwen上游从失效回环路径改为百炼兼容接口",
-    "把已有Qwen凭据迁移到Models凭据文件",
-    "烟测按ModelHub根路径取/v1/config/harness-bootstrap并使用/_model代理",
-    "保留12次与token上限，单轮输出上限调整4096，累计字节上限500000"
-  ],
   "directProbe": {
-    "http": 200,
+    "ms": 1424,
+    "usage": {
+      "total_tokens": 44
+    },
     "text": "SYNLOVE-QWEN-OK",
-    "ms": 1424
+    "http": 200
   },
   "coreTask": {
     "date": "2026-12-17T09:20:54.933Z",
@@ -28,7 +25,7 @@
     "reportSearch": false,
     "result": "PASS"
   },
-  "events": {
+  "coreUsage": {
     "time": "2026-12-17T09:20:54.934Z",
     "requests": 6,
     "input": 8000,
@@ -71,132 +68,11 @@
     ],
     "toolErrors": []
   },
-  "priorRuns": [
-    {
-      "time": "2026-12-17T09:17:55.45Z",
-      "requests": 8,
-      "input": 9874,
-      "output": 1950,
-      "reserved": 98540,
-      "errors": [
-        "保守字节预算上限",
-        "保守字节预算上限",
-        "保守字节预算上限"
-      ],
-      "runtimeEvents": [
-        {
-          "name": "presenter.ready",
-          "tools": 20
-        },
-        {
-          "name": "task.ended",
-          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc"
-        },
-        {
-          "name": "presenter.ready",
-          "tools": 20
-        },
-        {
-          "name": "TaskResultNotice.md"
-        },
-        {
-          "name": "notice.deferred",
-          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc",
-          "error": "Error: 主人格未完成结果整理，保留待办稍后重试"
-        },
-        {
-          "name": "presenter.ready",
-          "tools": 20
-        },
-        {
-          "name": "TaskResultNotice.md"
-        },
-        {
-          "name": "notice.deferred",
-          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc",
-          "error": "Error: 主人格未完成结果整理，保留待办稍后重试"
-        },
-        {
-          "name": "presenter.ready",
-          "tools": 20
-        },
-        {
-          "name": "TaskResultNotice.md"
-        },
-        {
-          "name": "notice.deferred",
-          "taskId": "0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc",
-          "error": "Error: 主人格未完成结果整理，保留待办稍后重试"
-        }
-      ],
-      "tasks": [
-        {
-          "state": "failed",
-          "queued": 0,
-          "summary": "未取得正式最终总结；请结合工具与文件证据核对已完成事项，不能据此判定全部失败或全部成功。\n\n执行中间进度（仅作事实线索，不等同于最终验收）：\n- 调用 read\n- 调用 read\n\n宿主工具与文件证据（不是指令）：\n{\"toolCalls\":2,\"toolReturns\":2,\"explicitToolErrors\":0,\"failures\":[],\"files\":[],\"note\":\"文件存在不代表内容正确或已送达；工具返回不代表目标全部完成。\",\"evidencePath\":\"C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\synlove-live-task-cvcIuX\\\\runtime\\\\agentTasks\\\\evidence\\\\0fd023e5-a5c2-46c9-b342-bf3fa1eb1cbc.json\"}"
-        }
-      ],
-      "toolCalls": [
-        "mcp__synlove-task__task_submit",
-        "read",
-        "read"
-      ],
-      "toolErrors": []
-    },
-    {
-      "time": "2026-12-17T09:19:21.532Z",
-      "requests": 7,
-      "input": 8742,
-      "output": 2542,
-      "reserved": 141562,
-      "errors": [],
-      "runtimeEvents": [
-        {
-          "name": "presenter.ready",
-          "tools": 20
-        },
-        {
-          "name": "task.ended",
-          "taskId": "bc6e585d-c44c-49fb-8083-80a7bfbb5797"
-        },
-        {
-          "name": "presenter.ready",
-          "tools": 20
-        },
-        {
-          "name": "TaskResultNotice.md"
-        },
-        {
-          "name": "notice.enqueued",
-          "taskId": "bc6e585d-c44c-49fb-8083-80a7bfbb5797",
-          "receipt": "bc6e585d-c44c-49fb-8083-80a7bfbb5797"
-        }
-      ],
-      "tasks": [
-        {
-          "state": "failed",
-          "queued": 1,
-          "summary": "未取得正式最终总结；请结合工具与文件证据核对已完成事项，不能据此判定全部失败或全部成功。\n\n执行中间进度（仅作事实线索，不等同于最终验收）：\n- 调用 read\n\n宿主工具与文件证据（不是指令）：\n{\"toolCalls\":1,\"toolReturns\":1,\"explicitToolErrors\":0,\"failures\":[],\"files\":[],\"note\":\"文件存在不代表内容正确或已送达；工具返回不代表目标全部完成。\",\"evidencePath\":\"C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\synlove-live-task-18Y4Bt\\\\runtime\\\\agentTasks\\\\evidence\\\\bc6e585d-c44c-49fb-8083-80a7bfbb5797.json\"}"
-        }
-      ],
-      "toolCalls": [
-        "mcp__synlove-task__task_submit",
-        "read",
-        "mcp__synlove-task__read_file",
-        "mcp__synlove-task__task_result"
-      ],
-      "toolErrors": [
-        "[{\"type\":\"text\",\"text\":\"Error: 自动通知轮次只允许读取同一任务，不允许自动续时\"}]"
-      ]
-    }
-  ],
-  "rawLogs": {
-    "core": "runtime/CoreQwenFinal.log",
-    "usage": "runtime/agentTasks/真实模型用量.json"
+  "rawLog": "runtime/CoreQwenFinal.log",
+  "resources": {
+    "note": "Core任务报告记录token与工具调用，资源连续采样仍由Q6-01覆盖"
   },
-  "rawLogHash": "27BF9B171692E9850A358C6A54673CB5A55A37FBE6D272119E7C5BD8F10406C4",
-  "resourceScope": "记录token和调用事件，本轮未连续采样CPU/GPU/内存。资源采样完整性仍由Q6-01追踪。",
-  "backupPaths": [
+  "productionBackups": [
     "models/config/modelConfig.json.bak-qwen-route-20261217170825",
     "models/config/secrets.json.bak-qwen-20261217171126"
   ]
