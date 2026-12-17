@@ -53,7 +53,9 @@ class PluginService:
         self.app.data_configs.setdefault("coding", {})["taskService"] = self.coding_tasks
         if cfg.get("management") == "disabled":
             raise RuntimeError("插件服务已禁用")
-        if registry is not None and cfg.get("management") == "managed":
+        # 随机端口实例是隔离测试/临时探针，不应扫描宿主机全局计划任务。
+        # 生产托管实例仍必须执行旧调度迁移检查，避免第二套调度并行运行。
+        if registry is not None and cfg.get("management") == "managed" and port != 0:
             from microServices.LegacyServiceMigration import LegacyServiceMigration
             LegacyServiceMigration(root, registry=registry).check()
         self.host = host or cfg.get("host", "127.0.0.1")
