@@ -5,6 +5,7 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import * as McpClient from '@deepseek-ai/dsh-mcp-client'
+import { probe } from '../diagnostics/Probe.ts'
 
 export class WorkerServiceTools {
   /** root为所属个人实例目录；不使用模型或任务文本指定连接端点。 */
@@ -79,6 +80,7 @@ export class WorkerServiceTools {
         unavailable.push(name)
         const detail = error instanceof Error ? error.message.slice(0, 240) : String(error).slice(0, 240)
         console.error(`[WorkerServiceTools] MCP装配失败 service=${name} entry=${file} error=${detail}`)
+        probe('worker-mcp', 'attach.failed', { service: name, entry: file, error: detail })
       }
     }
     if (unavailable.length) child.systemPrompt.section({
