@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-18T03:00:00+08:00",
+  "testId": "N2-news-browser-isolation",
+  "branch": "update-20261130",
+  "commit": "b23a980",
+  "input": {
+    "command": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p NewsBrowserMcpTests.py",
+    "scope": "隔离插件服务随机端口启动、crawler_render MCP、健康失败传播、旧配置拒绝"
+  },
+  "target": "随机端口插件服务不扫描宿主机全局计划任务；生产托管实例保留旧调度迁移保护",
+  "before": {
+    "result": "error",
+    "count": 6,
+    "error": "LegacyServiceMigration.news_task 拒绝同名但不属于临时实例根目录的计划任务"
+  },
+  "after": {
+    "exitCode": 0,
+    "result": "passed",
+    "tests": 6,
+    "elapsedSeconds": 3.916
+  },
+  "resource": {
+    "peakRssBytes": 34144256,
+    "cpuSeconds": null,
+    "gpu": "not applicable"
+  },
+  "stdoutTail": "......\n----------------------------------------------------------------------\nRan 6 tests in 3.449s\n\nOK\n",
+  "logs": [
+    "unittest stdout"
+  ],
+  "conclusion": "随机端口隔离实例跳过全局计划任务迁移扫描；非随机生产端口继续执行迁移检查。"
+}
