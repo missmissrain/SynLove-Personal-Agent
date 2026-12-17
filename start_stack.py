@@ -32,6 +32,7 @@ from kernel.transport.HttpJson import JsonHttpClient
 from kernel.transport.HttpJson import split_url
 from coreService.HarnessRuntime import HarnessRuntime
 from coreService.CoreCredentialPolicy import CoreCredentialPolicy
+from coreService.CoreModelPolicy import CoreModelPolicy
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -98,7 +99,7 @@ def load_model_config() -> dict:
     config = ModelHubGateway(hub).harness_bootstrap()
     if not isinstance(config.get("providers"), dict) or not config.get("defaultModel"):
         raise ValueError("Models 返回的 Harness 启动配置无效")
-    return config
+    return CoreModelPolicy().validate_config(config)
 
 
 def collect_secrets(config: dict) -> dict[str, str]:

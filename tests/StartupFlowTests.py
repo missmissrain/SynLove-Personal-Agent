@@ -33,13 +33,35 @@ class StartupFlowTests(unittest.TestCase):
         """无参数；启动器仅向Models查询，Channels失联不影响Core元数据装配。"""
         catalog = SimpleNamespace(get_service=lambda name: {
             "baseURL": "http://127.0.0.1:8810"})
-        config = {"providers": {"fixture": {"models": [{"id": "alpha"}]}},
-                  "defaultModel": {"provider": "fixture", "model": "alpha"}}
+        config = {"providers": {"qwen": {"models": [{"id": "alpha"}]}},
+                  "defaultModel": {"provider": "qwen", "model": "alpha"}}
         with patch.object(start_stack, "service_catalog", return_value=catalog), \
                 patch.object(start_stack, "ModelHubGateway") as gateway:
             gateway.return_value.harness_bootstrap.return_value = config
             self.assertEqual(start_stack.load_model_config(), config)
             gateway.return_value.harness_bootstrap.assert_called_once_with()
+
+    def test_core_model_policy_rejects_volcengine(self):
+        """Models 返回火山默认模型时，Core 启动必须显式失败，避免误用火山 LLM。"""
+        catalog = SimpleNamespace(get_service=lambda name: {"baseURL": "http://127.0.0.1:8810"})
+        config = {"providers": {"volcengine": {"models": [{"id": "doubao"}]}},
+                  "defaultModel": {"provider": "volcengine", "model": "doubao"}}
+        with patch.object(start_stack, "service_catalog", return_value=catalog), \
+                patch.object(start_stack, "ModelHubGateway") as gateway:
+            gateway.return_value.harness_bootstrap.return_value = config
+            with self.assertRaisesRegex(ValueError, "Core 仅允许 qwen"):
+                start_stack.load_model_config()
+
+    def test_core_model_policy_accepts_qwen_failover(self):
+        """Models 返回千问默认模型和千问故障转移链时，Core 启动配置正常通过。"""
+        catalog = SimpleNamespace(get_service=lambda name: {"baseURL": "http://127.0.0.1:8810"})
+        config = {"providers": {"qwen": {"models": [{"id": "qwen3.8-flash"}]}},
+                  "defaultModel": {"provider": "qwen", "model": "qwen3.8-flash"},
+                  "failover": {"order": [{"provider": "qwen", "model": "qwen3.7-plus"}]}}
+        with patch.object(start_stack, "service_catalog", return_value=catalog), \
+                patch.object(start_stack, "ModelHubGateway") as gateway:
+            gateway.return_value.harness_bootstrap.return_value = config
+            self.assertIs(start_stack.load_model_config(), config)
 
     def test_model_credentials_retire_legacy_refs_without_touching_other_owners(self):
         """旧模型引用从 Core 移除，代理仅保留占位值，无关记录及全局环境不变。"""
