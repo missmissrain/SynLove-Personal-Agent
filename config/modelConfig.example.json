@@ -315,32 +315,12 @@
     "enabled": true,
     "order": [
       {
-        "provider": "gateway-a",
-        "model": "<model>"
-      },
-      {
-        "provider": "gateway-a",
-        "model": "<model>"
-      },
-      {
-        "provider": "volcengine",
-        "model": "doubao-seed-2-0-lite-260215"
-      },
-      {
-        "provider": "volcengine",
-        "model": "doubao-seed-2-1-pro-260628"
-      },
-      {
-        "provider": "volcengine",
-        "model": "doubao-seed-2-0-pro-260215"
+        "provider": "qwen",
+        "model": "qwen3.8-flash"
       },
       {
         "provider": "qwen",
-        "model": "<model-id>"
-      },
-      {
-        "provider": "qwen",
-        "model": "<model>"
+        "model": "qwen3.7-plus"
       }
     ],
     "cooldownMs": 3600000
