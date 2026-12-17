@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-18T04:33:00+08:00",
+  "branch": "update-20261130",
+  "tests": [
+    {
+      "name": "ServiceTlsTests",
+      "passed": 3
+    },
+    {
+      "name": "BinaryHttpClientTests",
+      "passed": 1
+    },
+    {
+      "name": "HttpProbeTests",
+      "passed": 5
+    },
+    {
+      "name": "McpHttpClientTests",
+      "passed": 6
+    },
+    {
+      "name": "BusinessHttpTransportTests",
+      "passed": 3
+    },
+    {
+      "name": "RelayBusinessTimeoutTests",
+      "passed": 2
+    }
+  ],
+  "totalPassed": 20,
+  "failed": 0,
+  "coverage": [
+    "TLS证书与固定校验",
+    "二进制大小限制与超时",
+    "HTTP探针重定向拒绝",
+    "MCP JSON/SSE协议",
+    "业务HTTP错误传播",
+    "Relay业务超时"
+  ],
+  "conclusion": "Kernel transport 边界回归全部通过；生产公网代理和安卓中继仍由终端专项条目覆盖。"
+}
