@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-17T00:00:00+08:00",
+  "branch": "update-20261130",
+  "localPublishConfig": {
+    "remoteControlTests": "22 passed",
+    "repositoryRoot": "G:/SynLove/terminal-pc",
+    "repoExists": true,
+    "maintenanceRoot": "G:/SynLove/terminal-pc",
+    "terminalMcpExists": true
+  },
+  "homeServer": {
+    "androidControl": "已在上一轮通过 VPS 完成 probe、screen_capture、tree、gui",
+    "terminalHealth": {
+      "notificationsConfigured": true,
+      "relayConnected": true
+    },
+    "ssh": true
+  },
+  "modelServices": {
+    "modelHub": "8810 health 200",
+    "asr": "8081 listening",
+    "gemma": "8080 listening",
+    "note": "ModelHub生产接口仍与update代码契约不一致",
+    "streamingAsr": "10095 not listening",
+    "tts": "7862 listening"
+  },
+  "music": {
+    "pluginMcp": "生产插件服务当前/mcp返回404，仍需单独部署统一MCP入口",
+    "local": "KuGouMusicApi search/url可用",
+    "backup": "G:/SynLove-houtai/runtime/kugou-backup-20261217-092723",
+    "server": "API同步后 search 200，匿名 20028，带现有auth返回status 1和2个播放地址",
+    "daemon": "SynLove-KugouApi"
+  },
+  "credentials": "未写入凭据正文"
+}
