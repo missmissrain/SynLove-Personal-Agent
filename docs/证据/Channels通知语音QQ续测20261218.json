@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-18T04:43:00+08:00",
+  "branch": "update-20261130",
+  "passed": 51,
+  "failed": 0,
+  "coverage": [
+    "NotificationRelay持久队列/幂等/确认",
+    "通知入站与拉取",
+    "网关监听与音频路由",
+    "VoicePipeline/VoiceProbe",
+    "QQ投递与重试"
+  ],
+  "conclusion": "Channels 服务协议、通知、语音路由和QQ投递本轮51项全部通过；物理麦克风/KWS/安卓播放仍需设备闭环。"
+}
