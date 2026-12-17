@@ -51,7 +51,8 @@
       "priorStatus": "passed",
       "testStatus": "passed",
       "evidence": [
-        "更新分支构建与基线核验20261215.json"
+        "更新分支构建与基线核验20261215.json",
+        "Node回归参数修正续测20261218.json"
       ],
       "missingEvidence": [],
       "note": "657 个 Python、2065 个 Node 文件的语法检查和后端 TypeScript 类型检查通过。",

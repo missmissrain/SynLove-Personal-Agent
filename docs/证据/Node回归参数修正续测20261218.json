@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-18T04:28:00+08:00",
+  "branch": "update-20261130",
+  "command": "node --experimental-transform-types --test tests/*.mjs",
+  "receipt": {
+    "tests": 156,
+    "passed": 148,
+    "failed": 8,
+    "cancelled": 0
+  },
+  "classification": {
+    "AgentTaskLiveSmoke.mjs": "requires explicit --live and external live services",
+    "CoreConversationFixture.mjs": "requires fixture environment variables",
+    "HarnessMemoryOwnershipFixture.mjs": "requires configured Channels URL",
+    "MemoryAdministrationFixture.mjs": "requires configured service URL",
+    "PersonaUiSmoke.mjs": "requires Playwright dependency",
+    "PluginMemoryClientFixture.mjs": "requires plugin service URL",
+    "RemoteControlMcpTest.mjs": "requires live remote control endpoint",
+    "RemoteFileLiveSmoke.mjs": "requires explicit SSH target and remote test root"
+  },
+  "rawLog": "runtime/node-regression-transform-20261218.log",
+  "conclusion": "加上测试文件声明的 Node TypeScript 转换参数后，源码 Core 测试通过；剩余 8 项均因显式 live/远程/依赖前置缺失退出，未判为代码失败。"
+}
