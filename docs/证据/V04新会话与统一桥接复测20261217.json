@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-17T22:25:00+08:00",
+  "testId": "V-04",
+  "status": "partial",
+  "freshSession": "v04-20261217222126",
+  "coreRequest": "HTTP 200; Qwen request body no longer 413",
+  "tools": "19 tools; reminders MCP absent; schedule tools present but guarded",
+  "productionBridge": "microServices/ServiceMcpBridge.py reminders manually returned remind_add/remind_list/remind_delete",
+  "remaining": "Core WorkerServiceTools did not attach the bridge in fresh presenter session; requires startup MCP attach diagnostics",
+  "evidence": [
+    "llm-probe.log trace f495c9913a10db01c43539d2a398cd3e",
+    "production ServiceMcpBridge manual tools/list"
+  ]
+}
