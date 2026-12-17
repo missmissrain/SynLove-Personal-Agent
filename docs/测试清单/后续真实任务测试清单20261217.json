@@ -3357,9 +3357,11 @@
       "item": "Android 横屏两方向布局、息屏恢复欣爱、前台服务、权限和本机鉴权 HTTP。",
       "priorStatus": "uncovered",
       "testStatus": "uncovered",
-      "evidence": [],
+      "evidence": [
+        "安卓与语音端点在线边界续测20261217.json"
+      ],
       "missingEvidence": [],
-      "note": "",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3369,9 +3371,11 @@
       "item": "横屏两个方向、息屏唤醒、后台恢复和前台服务恢复真实验证。",
       "priorStatus": "uncovered",
       "testStatus": "uncovered",
-      "evidence": [],
+      "evidence": [
+        "安卓与语音端点在线边界续测20261217.json"
+      ],
       "missingEvidence": [],
-      "note": "",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3468,8 +3472,10 @@
       "section": "K. 跨服务真实闭环",
       "item": "用合成唤醒词和时间问题从设备侧输入，核对 KWS 命中、Channels 提交、Core 回复、Breeze 语音和终端 played 回执。",
       "testStatus": "uncovered",
-      "evidence": [],
-      "note": "从未覆盖整条链。关联 E-05、K-01、Q3-01、O2-09。",
+      "evidence": [
+        "安卓与语音端点在线边界续测20261217.json"
+      ],
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },

@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17T20:55:00+08:00",
+  "checks": [
+    "GET /v1/devices through production terminal admin",
+    "androidGateway online/capabilities",
+    "tianxuanLaptop online/capabilities"
+  ],
+  "result": {
+    "androidCapabilities": [
+      "audio.capture",
+      "screen.capture",
+      "voice.turn"
+    ],
+    "server": "online",
+    "androidGateway": "offline",
+    "tianxuanLaptop": "online"
+  },
+  "blocked": [
+    "V-02 requires an online Android/voice input terminal; androidGateway lastSeen is stale and status offline",
+    "J-03/Q5-08 require a connected Android GUI and two-way rotation/lock recovery; no Android device is currently registered online"
+  ],
+  "evidence": "Production terminal admin response captured via SSH port forward 18864"
+}
