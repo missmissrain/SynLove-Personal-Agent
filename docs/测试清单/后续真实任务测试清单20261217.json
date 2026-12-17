@@ -3503,7 +3503,8 @@
       "evidence": [
         "Core千问自然语言提醒生产续测20261217.json",
         "V04-update提醒MCP到期通知续测20261218.json",
-        "V04-update提醒MCP到期通知完整隔离闭环20261218.json"
+        "V04-update提醒MCP到期通知完整隔离闭环20261218.json",
+        "V04生产主Agent自然语言入口续测边界20261218.json"
       ],
       "note": "千问真实创建成功；生产验收通道断开，提醒进入 overdue，未能证明通知送达。",
       "nextRun": true,

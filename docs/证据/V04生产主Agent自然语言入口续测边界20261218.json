@@ -1,0 +1,12 @@
+{
+  "testId": "V-04",
+  "status": "partial",
+  "time": "2026-12-18T02:20:00+08:00",
+  "checks": {
+    "coreAdmin8790": "HTTP 200 /health，core admin 在线",
+    "primaryAgent8813": "连接被拒绝，未监听",
+    "webHarness3080": "进程存在，但日志显示 webhook preset/token 与旧生产宿主装配错误",
+    "qwenModelHub8810": "已在前序证据验证 HTTP 200"
+  },
+  "conclusion": "无法把自然语言请求送入生产 VoiceTurnBridge；生产主 Agent 入口缺失，不能将 V-04 标为 passed。隔离 Plugins→Channels→Facts→ack 闭环已由独立证据证明。"
+}
