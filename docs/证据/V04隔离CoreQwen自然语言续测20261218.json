@@ -1,0 +1,14 @@
+{
+  "testId": "V-04",
+  "status": "partial",
+  "time": "2026-12-18T03:10:00+08:00",
+  "environment": "服务器隔离 update-20261130 Core-only Harness，Qwen qwen3.8-flash，Core 18813，Plugins 18830，Facts 18802，Channels 18805",
+  "observations": [
+    "Core 18813 曾成功监听，生产 ModelHub Qwen 路由可用",
+    "自然语言请求实际进入 VoiceTurnBridge 并返回模型文本",
+    "隔离 presenter/weixin-lite 的 preset 与 MCP 装配存在多次环境兼容问题，提醒工具最终未取得稳定调用回执",
+    "先前 Qwen 生产自然语言证据已证明提醒创建成功，但当前生产主 Agent 仍未监听 8813"
+  ],
+  "conclusion": "V04 的 Qwen 自然语言入口已真实进入并可返回，但本轮隔离宿主未完成稳定 remind_add 回执；结合隔离 Plugins→Channels→Facts→ack 已通过，V-04 仍保持 partial。",
+  "cleanup": "已停止所有 188xx 隔离进程，恢复生产 secrets.json 与 agent-presets 目录，未修改生产 main。"
+}
