@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-17T23:00:00+08:00",
+  "testId": "V-04",
+  "status": "partial",
+  "productionChange": "备份并修改 runtime/dsh/.agent-presets/weixin-lite/agent.cordis.yml，加入统一 reminders MCP",
+  "observed": "Core 当前 Node 进程启动时间早于修改，重启 Core 不会重新加载宿主 preset；新请求仍 toolCount=19",
+  "rootCause": "实际持有 weixin-lite preset 的长期 Node 进程未重启，SynLove-Backend 任务仅启动 watchdog，不会终止现有 Node；因此生产变更尚未生效",
+  "next": "在维护窗口重启实际 Harness Node 后重测，禁止在当前业务会话中强杀",
+  "evidence": [
+    "生产 llm-probe.log toolCount=19",
+    "生产 SynLove-Backend boot 脚本",
+    "生产 SynLove-Node/Node 进程状态"
+  ]
+}
