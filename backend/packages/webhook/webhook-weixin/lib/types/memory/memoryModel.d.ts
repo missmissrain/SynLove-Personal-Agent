@@ -16,7 +16,7 @@ export interface MemoryModelOptions {
     readonly engine: MemoryEngine;
     /** 本地 Gemma 的模型名。 */
     readonly gemma_model?: string;
-    /** 云端模型，写 `provider/model`（例如 `volcengine/doubao-seed-2-0-lite-260215`）。 */
+    /** 云端模型，写 `provider/model`（默认使用千问）。 */
     readonly cloud_model?: string;
     /** 备用云端模型，主模型失败时使用（provider/model）。 */
     readonly cloud_fallback?: string;

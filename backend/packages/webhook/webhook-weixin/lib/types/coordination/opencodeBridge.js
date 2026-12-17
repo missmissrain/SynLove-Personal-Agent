@@ -3,7 +3,7 @@ import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Pr
 const DEFAULT_MODEL_CHAIN = [
     'opencode-go/deepseek-v4.1-flash',
     'dahuangfen/gpt-5.6-sol',
-    'volcengine/deepseek-v4-flash-ga-260731'
+    'qwen/qwen3.8-flash'
 ];
 const CONNECTIVITY_FAILURE = /Cannot connect|ProviderHeaderTimeoutError|AI_APICallError|not supported by any configured account|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|fetch failed|connect timeout|socket hang up|socket connection unexpectedly closed|stream error|ProviderError/i;
 const APPROVAL_TTL_MS = Number(process.env.DSH_OPENCODE_APPROVAL_TTL_MS ?? 1_800_000);
@@ -72,7 +72,7 @@ export class OpencodeBridge {
     coding() {
         return this.coding_client ??= new CodingPluginClient();
     }
-    has_volcengine_approval(user_id) {
+    has_fallback_approval(user_id) {
         const at = this.approvals.get(user_id);
         if (at === undefined) return false;
         if (Date.now() - at > APPROVAL_TTL_MS) {
@@ -85,7 +85,7 @@ export class OpencodeBridge {
         if (command.action === 'help') {
             await this.push(user_id, session_id, [
                 'OpenCode：/opencode <任务>；/opencode status；/opencode stop。',
-                '前两个模型连接失败后，/opencode yes|no 决定是否切到火山。',
+                '前两个模型连接失败后，/opencode yes|no 决定是否切到备用千问模型。',
                 `工作区：${this.workspace}`,
                 `模型顺序：${this.chain.join(' → ')}`
             ].join('\n'), 'assistant', context_token);
@@ -101,13 +101,13 @@ export class OpencodeBridge {
             this.pending.delete(user_id);
             if (command.action === 'no') {
                 this.approvals.delete(user_id);
-                await this.push(user_id, session_id, '（好，停止切换火山模型）', 'assistant', context_token);
+                await this.push(user_id, session_id, '（好，停止切换备用模型）', 'assistant', context_token);
                 return;
             }
             this.approvals.set(user_id, Date.now());
             const volcanic = this.chain[2];
             if (!volcanic) throw new Error('没有配置第三模型');
-            await this.push(user_id, session_id, `（用火山模型 ${volcanic} 继续）`, 'progress', context_token);
+            await this.push(user_id, session_id, `（用备用模型 ${volcanic} 继续）`, 'progress', context_token);
             await this.run(user_id, session_id, waiting.text, waiting.context_token ?? context_token, volcanic);
             return;
         }
@@ -142,7 +142,7 @@ export class OpencodeBridge {
             return;
         }
         const task = command.text.trim();
-        if (this.has_volcengine_approval(user_id) && this.chain[2]) {
+        if (this.has_fallback_approval(user_id) && this.chain[2]) {
             await this.run(user_id, session_id, task, context_token, this.chain[2]);
             return;
         }
@@ -160,7 +160,7 @@ export class OpencodeBridge {
             });
             await this.push(user_id, session_id, [
                 '前两个模型均因连接问题失败。',
-                `只剩火山模型：${volcanic}。`,
+                `只剩备用千问模型：${volcanic}。`,
                 '回复 /opencode yes 同意，或 /opencode no 取消；我不会自行切换。'
             ].join('\n'), 'assistant', context_token);
         }

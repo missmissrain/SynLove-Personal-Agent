@@ -1,7 +1,7 @@
 import { probe } from '../../../../../core/synlove-core/lib/types/diagnostics/Probe.js';
 import { ServiceRpcClient } from '../../../../../../../kernel/transport/ServiceRpcClient.js';
 import { service_config } from '../../../../../../../kernel/registry/ServiceCatalog.js';
-const DEFAULT_CLOUD_MODEL = 'volcengine/doubao-seed-2-0-pro-260215';
+const DEFAULT_CLOUD_MODEL = 'qwen/qwen3.8-flash';
 function model_candidate(value) {
     const cut = value.indexOf('/');
     if (cut <= 0 || cut === value.length - 1) throw new Error('记忆模型必须指定 provider/model');

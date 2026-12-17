@@ -22,7 +22,7 @@ export interface MemoryModelOptions {
   readonly engine: MemoryEngine
   /** 本地 Gemma 的模型名。 */
   readonly gemma_model?: string
-  /** 云端模型，写 `provider/model`（例如 `volcengine/doubao-seed-2-0-lite-260215`）。 */
+  /** 云端模型，写 `provider/model`（默认使用千问）。 */
   readonly cloud_model?: string
   /** 备用云端模型，主模型失败时使用（provider/model）。 */
   readonly cloud_fallback?: string
@@ -45,7 +45,7 @@ export interface MemoryModel {
 }
 
 /** 默认的云端模型（配置里没有指定时的兜底）。 */
-const DEFAULT_CLOUD_MODEL = 'volcengine/doubao-seed-2-0-pro-260215'
+const DEFAULT_CLOUD_MODEL = 'qwen/qwen3.8-flash'
 
 /** 将显式候选拆为 Models 服务登记的 provider/model。 */
 function model_candidate(value: string): { provider: string, model: string } {

@@ -26,7 +26,7 @@ export declare class OpencodeBridge {
     /** 无参数；延迟取得插件传输，测试可注入同协议客户端。 */
     private coding;
     /** user_id 为微信用户；确认用户的火山授权仍在有效期内。 */
-    private has_volcengine_approval;
+    private has_fallback_approval;
     /** user_id/session_id/command 为微信命令；context_token 为原投递上下文。 */
     handle(user_id: string, session_id: string, command: OpencodeCommand, context_token?: string): Promise<void>;
     /** user_id/session_id/task 为待执行任务；models 只含可自动尝试的模型。 */

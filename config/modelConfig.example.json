@@ -3,8 +3,8 @@
   "note": "示例：模型定义（不含任何密钥）。真实使用时复制为 modelConfig.json，密钥填到 secrets.json。",
   "updatedAt": "2026-09-29T07:10:55.023Z",
   "defaultModel": {
-    "provider": "gateway-a",
-    "model": "<model>"
+    "provider": "qwen",
+    "model": "qwen3.8-flash"
   },
   "providers": {
     "volcengine": {
