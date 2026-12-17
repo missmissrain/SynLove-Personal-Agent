@@ -77,6 +77,9 @@ class PluginServiceRuntimeTests(unittest.TestCase):
             health = client.request_json("GET", "/health")
             self.assertEqual(health["service"], "plugins")
             self.assertEqual(health["protocol"], 1)
+            descriptor = client.request_json("GET", "/mcp")
+            self.assertEqual(descriptor["service"], "plugins")
+            self.assertIn("tools/list", descriptor["methods"])
             result = client.request_json("POST", "/mcp", {
                 "jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
             self.assertIn("result", result)

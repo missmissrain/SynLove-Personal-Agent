@@ -79,6 +79,11 @@ class PluginHttpHandler(BaseHTTPRequestHandler):
             return self._reply(200, {"ok": True, "service": "plugins",
                                     "protocol": 1,
                                     "count": len(self.service.mcp.app.loader.enabled())})
+        if path == "/mcp":
+            return self._reply(200, {"ok": True, "service": "plugins", "protocol": 1,
+                                    "transport": "json-rpc", "methods": [
+                                        "initialize", "ping", "tools/list", "tools/call",
+                                        "resources/list", "resources/read"]})
         if path in ("/health/crawler", "/health/coding", "/health/music"):
             name = path.rsplit("/", 1)[1]
             try:
