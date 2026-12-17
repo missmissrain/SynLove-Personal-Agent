@@ -43,15 +43,34 @@
     "note": "未记录密钥"
   },
   "music": {
-    "authMtime": "2026-11-03T17:53:31+08:00",
-    "secretPolicy": "未记录凭据正文",
-    "authFields": "token,userid,mid,vip_token,nickname,updated_at",
-    "playUrl": "未完成",
-    "apiPort3001": true,
-    "failure": "KuGou API 进程监听但当前请求超时，需继续检查上游/登录态",
-    "search": "超时",
-    "authPresent": true,
-    "authTokenLength": 64
+    "localApi": {
+      "urlErrorCode": 20028,
+      "urlError": "本次请求需要验证",
+      "result": "API可用，需登录验证",
+      "searchStatus": 200,
+      "project": "发布/SynLove-Personal-Agent/kugou/KuGouMusicApi",
+      "urlStatus": 200
+    },
+    "serverApi": {
+      "authenticatedUrlCount": 2,
+      "anonymousErrorCode": 20028,
+      "searchStatus": 200,
+      "authenticatedStatus": 1,
+      "urlStatus": 200,
+      "port": 3001,
+      "deployedVersion": "已同步本机可用的server.js、main.js、package.json",
+      "result": "登录态有效，播放地址已成功返回",
+      "backup": "G:/SynLove-houtai/runtime/kugou-backup-20261217-092723"
+    },
+    "auth": {
+      "fields": "token,userid,mid,vip_token,nickname,updated_at",
+      "content": "未记录凭据"
+    },
+    "runtime": {
+      "listening": true,
+      "task": "SynLove-KugouApi",
+      "pid": 17352
+    }
   },
   "testEnvironment": {
     "wegameUntouched": true,
