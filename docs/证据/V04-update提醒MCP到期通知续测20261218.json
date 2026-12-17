@@ -4,11 +4,30 @@
   "time": "2026-12-18T01:00:00+08:00",
   "environment": "本机 update-20261130 clean source + local PluginService 18830 + local Channels 18805",
   "steps": [
-    {"input": "MCP tools/list", "result": "remind_add/remind_list/remind_reschedule/remind_delete 均已挂载"},
-    {"input": "remind_add text=V04 isolated end-to-end notification,inSeconds=5", "result": "创建提醒 #2，返回到期时间 00:59:16"},
-    {"input": "POST /v1/schedule/tick plugin=reminders", "result": "HTTP 200，异步操作 done，但 fired=0"},
-    {"input": "remind_list", "result": "提醒仍为 pending"},
-    {"input": "Channels POST /v1/notifications", "result": "失败，URLError；本地 Facts/Channels 依赖未完整装配"}
+    {
+      "input": "MCP tools/list",
+      "result": "remind_add/remind_list/remind_reschedule/remind_delete 均已挂载"
+    },
+    {
+      "input": "remind_add text=V04 isolated end-to-end notification,inSeconds=5",
+      "result": "创建提醒 #2，返回到期时间 00:59:16"
+    },
+    {
+      "input": "POST /v1/schedule/tick plugin=reminders",
+      "result": "HTTP 200，异步操作 done，但 fired=0"
+    },
+    {
+      "input": "remind_list",
+      "result": "提醒仍为 pending"
+    },
+    {
+      "input": "Channels POST /v1/notifications",
+      "result": "失败，URLError；本地 Facts/Channels 依赖未完整装配"
+    },
+    {
+      "input": "服务器隔离 update 插件 + 生产 Channels 8805 /v1/notifications",
+      "result": "新版 MCP 可启动并挂载提醒工具；生产 Channels 旧入口返回 404，故到期投递仍失败"
+    }
   ],
   "conclusion": "新版 update 插件 MCP 与提醒创建真实通过；到期通知未通过，失败点是 Channels/Facts 投递依赖，不将其标为 passed。",
   "cleanup": "已停止本机隔离 PluginService/Channels 进程；提醒数据库为本机测试数据。"
