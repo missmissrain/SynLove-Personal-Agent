@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17T20:50:00+08:00",
+  "testId": "V-05",
+  "status": "passed",
+  "input": {
+    "play": "周杰伦 晴天",
+    "search": "周杰伦 晴天",
+    "controls": [
+      "pause",
+      "resume",
+      "stop"
+    ]
+  },
+  "receipts": {
+    "play": "playbackId ab31884223e44377953dfebc552a7afc, target tianxuanLaptop, playing true",
+    "pause": "paused true",
+    "search": "晴天/周杰伦, 3 results",
+    "stop": "stopped true, playing false",
+    "resume": "paused false"
+  },
+  "route": "production PluginService /mcp",
+  "notes": "真实搜索、播放、暂停、恢复、停止均返回结构化回执；停止进程 exitCode=1 但工具 ok=true 且状态已 stopped"
+}

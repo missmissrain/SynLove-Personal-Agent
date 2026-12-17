@@ -15,9 +15,9 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 68,
+    "passed": 69,
     "partial": 152,
-    "uncovered": 4,
+    "uncovered": 3,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
@@ -3504,11 +3504,11 @@
       "id": "V-05",
       "section": "G. Terminal & Relay",
       "item": "通过实际 music MCP 搜索并播放已授权曲目，经 VPS 投送至测试终端，核对播放、暂停、恢复、停止回执。",
-      "testStatus": "uncovered",
+      "testStatus": "passed",
       "evidence": [
-        "服务器收尾复测20261217.json"
+        "生产酷狗MCP搜索播放控制真实续测20261217.json"
       ],
-      "note": "登录后取到两个地址，真实选曲到终端播放尚缺联验。关联 G-07、K-03、N4-02。",
+      "note": "生产 MCP 真实搜索、播放、暂停、恢复、停止通过；目标终端 tianxuanLaptop。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     }
