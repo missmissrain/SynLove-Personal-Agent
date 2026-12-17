@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-18T04:45:00+08:00",
+  "branch": "update-20261130",
+  "passed": 40,
+  "failed": 0,
+  "coverage": [
+    "Facts设备在线/租约/lastSeen",
+    "Channels事实入站",
+    "Facts运行时目录",
+    "StateService/StateRepository持久化",
+    "Facts工具根调用方"
+  ],
+  "conclusion": "Facts 与状态服务本轮40项全部通过；真实安卓在线状态仍需终端上线后补测。"
+}
