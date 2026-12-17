@@ -1499,10 +1499,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "PC终端独立包签名心跳与重复派单实测20261215.json"
+        "PC终端独立包签名心跳与重复派单实测20261215.json",
+        "TerminalRelay协议续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1513,10 +1514,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "PC终端独立包签名心跳与重复派单实测20261215.json"
+        "PC终端独立包签名心跳与重复派单实测20261215.json",
+        "TerminalRelay协议续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1530,10 +1532,11 @@
         "安卓71经VPS安装与天气面板复验20261215.json",
         "安卓真机VPS感知采样与相机候选修复实测20261215.json",
         "安卓VPS在线与锁屏OTA复测20261216.json",
-        "安卓VPS锁屏与扬声器回执实测20261216.json"
+        "安卓VPS锁屏与扬声器回执实测20261216.json",
+        "TerminalRelay协议续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。 v73 APK 已经 VPS 二进制完整传输并校验摘要，安装入口报告 needUnlock。 12 月 16 日四轮 VPS 回执确认仍锁屏，MCP Shell 退出码为 0，更新待解锁。 手机有线接入后复查 VPS，已装 v72，v73 仍返回 needUnlock。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1546,10 +1549,11 @@
       "evidence": [
         "PC终端独立包签名心跳与重复派单实测20261215.json",
         "整栈终端依赖修复与Facts停机复测20261215.json",
-        "独立TLS中继重启与PC节点重连实测20261215.json"
+        "独立TLS中继重启与PC节点重连实测20261215.json",
+        "TerminalRelay协议续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。 独立 TLS Hub 更换 PID 后，原 PC 节点双通道自动重连，匿名请求均为 401，签名二进制回读与两次端口释放均通过。生产重启和媒体播放仍待验证。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

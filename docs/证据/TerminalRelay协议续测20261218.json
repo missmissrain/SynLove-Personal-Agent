@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-18T04:56:00+08:00",
+  "branch": "update-20261130",
+  "pythonPassed": 21,
+  "pythonFailed": 0,
+  "node": {
+    "test": "RemoteControlMcpTest.mjs",
+    "status": "uncovered",
+    "error": "Connection closed; remote endpoint/path unavailable"
+  },
+  "coverage": [
+    "TerminalHost/Probe",
+    "Facts准入",
+    "传输探针",
+    "OTA状态机",
+    "Relay超时"
+  ],
+  "conclusion": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点当前不可用，保留为未覆盖，不冒充通过。"
+}
