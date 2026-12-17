@@ -1,0 +1,327 @@
+{
+  "testId": "N3-13",
+  "status": "passed",
+  "source": "414b8c5",
+  "target": "隔离 Plugins MCP 与实际图谱存储",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/GraphMutationAcceptance.py",
+  "observations": [
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_person",
+      "input": {
+        "person": {
+          "name": "验收人物甲",
+          "aliases": [
+            "甲",
+            "甲"
+          ]
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"1\", \"result\": {\"content\": [], \"structuredContent\": {\"person\": {\"id\": \"p1\", \"name\": \"验收人物甲\", \"aliases\": [\"甲\"], \"updated_at\": 1797485204836}}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "person": {
+              "id": "p1",
+              "name": "验收人物甲",
+              "aliases": [
+                "甲"
+              ],
+              "updated_at": 1797485204836
+            }
+          }
+        }
+      },
+      "elapsedMs": 105,
+      "rssBytes": 33234944,
+      "cpuMs": 672
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_person",
+      "input": {
+        "person": {
+          "name": "验收人物甲",
+          "aliases": [
+            "甲",
+            "甲"
+          ]
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"2\", \"result\": {\"content\": [], \"structuredContent\": {\"person\": {\"id\": \"p1\", \"name\": \"验收人物甲\", \"aliases\": [\"甲\"], \"updated_at\": 1797485204920}}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "person": {
+              "id": "p1",
+              "name": "验收人物甲",
+              "aliases": [
+                "甲"
+              ],
+              "updated_at": 1797485204920
+            }
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 33628160,
+      "cpuMs": 719
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_person",
+      "input": {
+        "person": {
+          "id": "p1",
+          "name": "验收改名甲"
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"3\", \"result\": {\"content\": [], \"structuredContent\": {\"person\": {\"id\": \"p1\", \"name\": \"验收改名甲\", \"aliases\": [\"甲\", \"验收人物甲\"], \"updated_at\": 1797485204995}}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "person": {
+              "id": "p1",
+              "name": "验收改名甲",
+              "aliases": [
+                "甲",
+                "验收人物甲"
+              ],
+              "updated_at": 1797485204995
+            }
+          }
+        }
+      },
+      "elapsedMs": 75,
+      "rssBytes": 33624064,
+      "cpuMs": 781
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_person",
+      "input": {
+        "person": {
+          "name": "验收人物乙"
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"4\", \"result\": {\"content\": [], \"structuredContent\": {\"person\": {\"id\": \"p2\", \"name\": \"验收人物乙\", \"updated_at\": 1797485205065}}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "person": {
+              "id": "p2",
+              "name": "验收人物乙",
+              "updated_at": 1797485205065
+            }
+          }
+        }
+      },
+      "elapsedMs": 68,
+      "rssBytes": 33718272,
+      "cpuMs": 844
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_edge",
+      "input": {
+        "edge": {
+          "from": "p1",
+          "to": "p2",
+          "kind": "address",
+          "label": "老师"
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"5\", \"result\": {\"content\": [], \"structuredContent\": {\"edge\": {\"from\": \"p1\", \"to\": \"p2\", \"kind\": \"address\", \"label\": \"老师\", \"updated_at\": 1797485205153}}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "5",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "edge": {
+              "from": "p1",
+              "to": "p2",
+              "kind": "address",
+              "label": "老师",
+              "updated_at": 1797485205153
+            }
+          }
+        }
+      },
+      "elapsedMs": 87,
+      "rssBytes": 33665024,
+      "cpuMs": 906
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_edge",
+      "input": {
+        "edge": {
+          "from": "p1",
+          "to": "p2",
+          "kind": "address",
+          "label": "老师"
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"6\", \"result\": {\"content\": [], \"structuredContent\": {\"edge\": {\"from\": \"p1\", \"to\": \"p2\", \"kind\": \"address\", \"label\": \"老师\", \"updated_at\": 1797485205241}}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "6",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "edge": {
+              "from": "p1",
+              "to": "p2",
+              "kind": "address",
+              "label": "老师",
+              "updated_at": 1797485205241
+            }
+          }
+        }
+      },
+      "elapsedMs": 88,
+      "rssBytes": 33730560,
+      "cpuMs": 969
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_edge",
+      "input": {
+        "edge": {
+          "from": "p1",
+          "to": "p2",
+          "kind": "address",
+          "label": "同事"
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"7\", \"result\": {\"content\": [], \"structuredContent\": {\"edge\": {\"from\": \"p1\", \"to\": \"p2\", \"kind\": \"address\", \"label\": \"同事\", \"updated_at\": 1797485205309, \"previous_labels\": [\"老师\"]}}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "7",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "edge": {
+              "from": "p1",
+              "to": "p2",
+              "kind": "address",
+              "label": "同事",
+              "updated_at": 1797485205309,
+              "previous_labels": [
+                "老师"
+              ]
+            }
+          }
+        }
+      },
+      "elapsedMs": 69,
+      "rssBytes": 33738752,
+      "cpuMs": 1031
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_upsert_edge",
+      "input": {
+        "edge": {
+          "from": "p1",
+          "to": "不存在",
+          "kind": "address",
+          "label": "老师"
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"8\", \"result\": {\"content\": [], \"structuredContent\": {\"edge\": null}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "8",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "edge": null
+          }
+        }
+      },
+      "elapsedMs": 76,
+      "rssBytes": 33681408,
+      "cpuMs": 1094
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_snapshot",
+      "input": {},
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"9\", \"result\": {\"content\": [], \"structuredContent\": {\"nodes\": [{\"id\": \"p1\", \"name\": \"验收改名甲\", \"aliases\": [\"甲\", \"验收人物甲\"], \"updated_at\": 1797485204995}, {\"id\": \"p2\", \"name\": \"验收人物乙\", \"updated_at\": 1797485205065}], \"edges\": [{\"from\": \"p1\", \"to\": \"p2\", \"kind\": \"address\", \"label\": \"同事\", \"updated_at\": 1797485205309, \"previous_labels\": [\"老师\"]}]}}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "9",
+        "result": {
+          "content": [],
+          "structuredContent": {
+            "nodes": [
+              {
+                "id": "p1",
+                "name": "验收改名甲",
+                "aliases": [
+                  "甲",
+                  "验收人物甲"
+                ],
+                "updated_at": 1797485204995
+              },
+              {
+                "id": "p2",
+                "name": "验收人物乙",
+                "updated_at": 1797485205065
+              }
+            ],
+            "edges": [
+              {
+                "from": "p1",
+                "to": "p2",
+                "kind": "address",
+                "label": "同事",
+                "updated_at": 1797485205309,
+                "previous_labels": [
+                  "老师"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "elapsedMs": 64,
+      "rssBytes": 33804288,
+      "cpuMs": 1141
+    }
+  ],
+  "finalEvent": {
+    "passed": true,
+    "pid": 32920,
+    "target": "隔离 Plugins MCP 图谱",
+    "gpu": "CPU 业务链路"
+  },
+  "fixtureFailures": [
+    "临时部署根缺 repos/models",
+    "临时目录缺 serviceConfig.json 和版本字段"
+  ],
+  "rawLog": "runtime/GraphMutationContinuation.log"
+}

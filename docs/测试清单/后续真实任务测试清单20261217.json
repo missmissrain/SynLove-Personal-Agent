@@ -1,0 +1,3507 @@
+{
+  "schema": 2,
+  "branch": "update-20261130",
+  "source": "414b8c5",
+  "mainBaseline": "83061c1",
+  "baselineMap": "docs/Main功能基线与Update测试映射20261214.md",
+  "sourceReport": "docs/证据/Update全量真实任务最终边界报告20261216.json",
+  "goal": "按本清单续测 update-20261130，核对历史通过项的证据，只对缺失覆盖与失败任务补测。保留 main 基线映射，失败修复后重跑，交付全量结果和未完成边界。",
+  "rules": [
+    "历史通过项保留当时的运行范围与证据，证据文件存在仅表示可追溯",
+    "部分项沿用已取得的证据，仅补缺失步骤",
+    "每次运行记录输入、目标、回执、错误码、耗时、CPU/GPU/内存、进程与原始日志",
+    "隔离真实服务与协议夹具各按实际范围记账",
+    "保留反向横屏物理传感器历史豁免，其他横屏和恢复步骤继续核对",
+    "独立步骤可能关联多条上层验收，统计使用清单行数"
+  ],
+  "counts": {
+    "passed": 64,
+    "partial": 153,
+    "uncovered": 4,
+    "failed": 3,
+    "skipped": 1,
+    "reviewed": 6,
+    "open": 160
+  },
+  "firstRun": [
+    "V-01",
+    "V-03",
+    "V-04",
+    "V-02",
+    "V-05"
+  ],
+  "items": [
+    {
+      "id": "A-01",
+      "section": "A. 分支与构建基线",
+      "item": "记录 `main` 的基线 SHA/入口审阅，以及 `update-20261130` 的 HEAD、工作区状态、Python/Node/JDK/Gradle 版本。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "只读核对 main 映射和 SHA，现场核对 update 干净工作树及四项工具版本。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "A-03",
+      "section": "A. 分支与构建基线",
+      "item": "Python UTF-8 编译、Node 语法检查、TypeScript 全量类型检查。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "657 个 Python、2065 个 Node 文件的语法检查和后端 TypeScript 类型检查通过。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "A-04",
+      "section": "A. 分支与构建基线",
+      "item": "Models、PC Terminal、Relay、Android 仓库分别核对 `update-20261130` 远端 SHA。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "四个配套仓库均取得远端引用。Relay 直连失败后经现有 GitHub 代理复测通过。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "B-02",
+      "section": "B. Kernel 基础设施",
+      "item": "`kernel/storage`：SQLite/WAL、事务、并发写、只读连接、迁移失败回滚。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "SQLite并发与迁移回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 SQLite 文件验证 WAL、8 个并发工作线程、写事务回滚、只读拒写及迁移批次原子回滚。修复前后回执均已保留。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "B-05",
+      "section": "B. Kernel 基础设施",
+      "item": "`kernel/terminal`：TerminalGateway 指令白名单、目标设备、Facts 准入和失败回执。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "终端网关白名单与Facts故障恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际网关 probe 通过。未登记类型及目标被拒。Facts 停机拒绝新指令，已完成 ID 可查和重试，恢复后新指令可执行。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "B-07",
+      "section": "B. Kernel 基础设施",
+      "item": "Core `ObservationRecorder` 从旧路径兼容导入，轮次/模型/工具/用量/首 token 调用树完整。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Core远程观测轮次与工具跨度实测20261215.json",
+        "Core真实会话回复与同轮模型追踪实测20261215.json",
+        "Core真实工具调用与跨度配对实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "旧路径兼容导入与远程 Facts 关联通过。真实 Gemma 文本轮次记录用量与首 token 延迟。另以可控模型回执驱动实际记事簿工具，修复并复核起止跨度配对和同轮关联。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "D-01",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "PluginLoader：目录、`plugin.json`、能力声明、启停、版本和非法插件拒绝。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "插件注册发现与技能读取实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 HTTP 服务完成 47 个工具声明的发现。禁用 crawler 后工具和资源消失，非法版本被拒，恢复清单后重新发现。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "D-04",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "windows：窗口枚举、激活、截图/操作权限和不可用回执。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json",
+        "Windows插件真实桌面聚焦截图与输入复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "先前无权访问输入桌面，Win32 错误 5。交互桌面复测匿名请求 401，识别独立窗口、切换前台、截图解码与输入框读回 7093 均通过。另保留一次工具报告输入成功但控件未读回的记录。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "F-03",
+      "section": "F. Facts 服务",
+      "item": "Facts 停机时新设备指令拒绝；旧任务查询、Facts 重启和状态恢复。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "隔离宿主与记忆MCP验收20261215.json",
+        "Facts进程重启与观测过期实测20261215.json",
+        "Facts并发持久化失败与恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离宿主验证 HTTP 503、旧回执和重启恢复。 独立 Facts 进程重启后恢复在场、监听与新鲜观测，过期返回 503，新采集后恢复。 在场事实 8 个并发写入完整合并。隔离存储故障时在场与监听写入返回 503，恢复后读回写入值。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "F-04",
+      "section": "F. Facts 服务",
+      "item": "观测查询、调用树、趋势、评分、日志尾部、坏行/截断/远端缺口处理。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "整栈终端依赖修复与Facts停机复测20261215.json",
+        "控制台观测趋势与日志尾部实测20261215.json",
+        "Facts观测截断坏行与同步恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 Facts 到控制台链路已验证调用树、趋势、评分、日志尾部。隔离故障实测坏行、读取截断、远端缺口和 HTTP 503。调用和评分仍可读，恢复后保留缺口提示。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "G-03",
+      "section": "G. Terminal & Relay",
+      "item": "文件双工：流式、断点、摘要校验、大文件、并发方向独立、取消和超时。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "本机文件复制校验与并发回执实测20261215.json",
+        "PC流式文件续传与取消实测20261215.json",
+        "安卓VPS并发传输实测20261215.json",
+        "安卓VPS二进制文件续传实测20261215.json",
+        "安卓VPS大包续传与全量回读验收20261213.json",
+        "流式文件回执超时与续传对账实测20261215.json",
+        "PC与隔离VPS双工二进制实测20261215.json",
+        "安卓VPS上传取消与暂存清理实测20261215.json",
+        "安卓VPS写入回执超时与续传对账实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "PC 经隔离 Hub 实测二进制 WS 与 HTTP 附件，两个方向的执行槽独立，并验证回读、发布和摘要。安卓真机通过 VPS 验证并发、173556027 字节大包断点续传和全量回读、上传取消及暂存清理。验收客户端在实际写入完成时注入回执超时，按设备确认的 65536 字节偏移续传并全量核对 SHA-256，错误摘要拒绝发布。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "I-02",
+      "section": "I. Proactive 服务",
+      "item": "置信度衰减、用户明确指令覆盖、超时恢复、无法判断时询问。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "路线偏好衰减、明确设置、Facts 断开与恢复、无法判断时的协议入队与去重均已实际运行。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "M-04",
+      "section": "M. 最终门槛",
+      "item": "生成最终 JSON 报告，包含通过、失败、跳过和未覆盖边界。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Update全量真实任务阶段报告20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "最终 JSON 阶段报告包含通过、部分、失败、跳过、未覆盖和基线审阅边界。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(run)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "原生 CLI 新建会话分析请求内的真实函数，输出空列表及原因，源文件一致。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(resume)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "修复 exec 沙箱参数顺序后，以原会话 ID 续跑，准确返回上一轮指定的确认词和源码分析结果。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(start)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码异步任务幂等与取消实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 MCP 经 TerminalGateway 启动原生 Codex 并返回持久任务 ID，重复请求只启动一个进程。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-04",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(status)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "编码异步任务幂等与取消实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实任务从排队、运行、正在取消到已取消均可用同一 ID 查询。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-05",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(cancel)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码异步任务幂等与取消实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "取消已运行的原生进程，验证进程退出并取得 cancelled，重复取消保持终态。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-06",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(list_sessions)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实会话目录包含本轮 CLI 会话 ID。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-07",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(recent_completed)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "完成记录摘要逐字匹配本轮 CLI 最终答复。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-08",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(sessions)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "按会话 ID 在结构化列表找到目标记录，状态为已完成。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N1-09",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(messages)`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "读取本轮会话的用户原始请求和助手最终答复并与 CLI 日志核对。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N2-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`crawler_fetch.raw` 的 `http` 模式",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实抓取 W3C 页面并读回 HTML 标题。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N2-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`crawler_fetch.raw` 的 `browser` 模式",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实启动 Edge，浏览器模式关闭摘要时返回 W3C 页面标题和正文。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N2-04",
+      "section": "N. 插件逐 action 台账",
+      "item": "`crawler_text.fetch` 正文提取、最大字符数和截断标记",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "插件业务MCP当前实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "W3C 正文共 4727 字符，返回 32 字符并标记截断。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N2-06",
+      "section": "N. 插件逐 action 台账",
+      "item": "`crawler_render.render` 标题、正文、链接上限和浏览器退出",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "网页摘要路由与浏览器退出实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 W3C 标题、正文和链接限制通过。实际采样到的 33 个浏览器后代进程全部退出。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`notebook_call.notebook_entries/notebook_append/notebook_get/notebook_recent`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测新增、按 ID 查询、列表及最近条目。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`notebook_call.notebook_search/notebook_unread/notebook_mark_mentioned`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "关键词命中，标记提及后未读列表变为空。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "`notebook_call.notebook_state/notebook_set_state`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "更新最后提醒时间并读回相同毫秒值。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-04",
+      "section": "N. 插件逐 action 台账",
+      "item": "`self_memory_recent` 的 limit/days/channel 过滤",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测最近项包含刚更新的时间线内容，组合过滤待测。 按天数、通道和条数同时过滤成功。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-06",
+      "section": "N. 插件逐 action 台账",
+      "item": "`memory_append` 幂等、角色和预演角色隔离",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测用户和助手追加及重复 ID 去重，预演角色隔离待测。 用户、助手与预演记录均实际追加，预演内容未进入主人格近期记录或自我检索。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-07",
+      "section": "N. 插件逐 action 台账",
+      "item": "`memory_days` 分页、空页和非法 offset",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "两日期倒序分页、越过尾页为空、负 offset 返回 -32602。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-08",
+      "section": "N. 插件逐 action 台账",
+      "item": "`memory_read` 摘要、记录开关和不存在日期",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测摘要与附件描述、关闭记录及不存在日期。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-10",
+      "section": "N. 插件逐 action 台账",
+      "item": "`memory_search` 关键词、日期、用户和会话过滤",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "关键词命中，用户、会话及日期组合过滤待测。 关键词、日期、用户和会话组合命中正确记录，交叉会话返回空结果。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-11",
+      "section": "N. 插件逐 action 台账",
+      "item": "`memory_update_entry`、`memory_update_summary`、`memory_update_attachment`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "更新文本、摘要和附件描述后均读回新值。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-12",
+      "section": "N. 插件逐 action 台账",
+      "item": "`graph_snapshot`、`graph_ensure_center`",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "插件业务MCP当前实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "创建图谱中心，读取含已调研标记的图谱快照。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-14",
+      "section": "N. 插件逐 action 台账",
+      "item": "`graph_mark_inference_researched` 日期/键校验",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "有效日期和推断键可写入，错误参数待测。 实测空键、未知键及无效日历日期。修复后拒绝 2026-02-30，图谱快照保留原日期。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N3-15",
+      "section": "N. 插件逐 action 台账",
+      "item": "`graph_watermark` 读取、提交、重复和回退",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测提交、读取、同时间戳 ID 合并和旧时间戳回退拒绝。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N5-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`news_schedule.schedule` 新建、读取、修改、取消和幂等",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "新闻计划与天气MCP实测20261215.json",
+        "插件业务MCP当前实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际创建、读取、修改、启停与重复删除。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N6-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`remind_add.add` 时间、时区、重复规则、内容和稳定 ID",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json",
+        "提醒插件MCP真实增删改查实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "通过 Plugins MCP 真实创建隔离提醒、列表读取、延期、非法规则错误回执、删除和空列表复核，所有回执含耗时与RSS。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N6-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "`remind_delete.delete` 删除、重复删除、错误 ID",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "提醒MCP动作实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "删除、重复删除和非法 ID。 新增三条不同时间规则的提醒，重复删除及无效 ID 复测通过。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N8-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`weather_search.search` 地理编码、空结果、多结果和字符限制",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "新闻计划与天气MCP实测20261215.json",
+        "安卓天气真机搜索失败与中继路径复测20261215.json",
+        "安卓天气VPS真机复验20261215.json",
+        "天气提醒与视频插件批次实测20261215.json",
+        "插件业务MCP当前实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "已经实际向上游查询杭州并返回多个地点，隔离无匹配词返回空结果。字符限制待验。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 实测真实多城市、空结果、空白与超长名称。无令牌 HTTP 401，跨插件入口 MCP -32602。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "N9-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`windows_call.call` 窗口枚举、激活、截图、输入和结果回执",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json",
+        "Windows插件真实桌面聚焦截图与输入复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "先前无权访问输入桌面，Win32 错误 5。交互桌面复测匿名请求 401，识别独立窗口、切换前台、截图解码与输入框读回 7093 均通过。另保留一次工具报告输入成功但控件未读回的记录。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "O1-04",
+      "section": "O. 主动能力逐任务台账",
+      "item": "用户明确指定设备后立即生效；1 小时后权重衰减；继续定期推理而非永久租约",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "默认一小时保持权重，90 分钟降至约 0.5，衰减完成后改选。相同证据在在场决定过期时重新触发推理，紧邻一拍不重复。设备和模型回包为受控输入。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "O3-02",
+      "section": "O. 主动能力逐任务台账",
+      "item": "观察预算、冷却时间、重复画面去重和异常退避",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "经真实观察运行时验证模型预算、开口上限、冷却、重启保持预算、画面和主题去重；503 后等待至少 90 秒且恢复能重试相同画面。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "O4-01",
+      "section": "O. 主动能力逐任务台账",
+      "item": "ProactiveService 启停、tick、状态、健康、重复启动和停止等待",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "主动服务动作与任务回执重启恢复实测20261215.json",
+        "主动服务定时器自然触发实测20261215.json",
+        "主动服务重复启动与停止收尾实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。 五秒间隔任务到期自然触发，子进程返回 0，重启后仍能读取退出码和下一次时间。 实测手动 tick 与自然调度，重复宿主因服务锁退出，同一运行中任务重投返回 409，关闭完成时已回收测试子进程。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "O4-07",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`ProactiveResearcher/ResearchTick` 到期研究、搜索、记事簿、画像沉淀、跳过和幂等",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "主动研究搜索记事簿与跳过实测20261215.json",
+        "主动研究真实Gemma与公开搜索实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离实际进程完成 Gemma 查找计划、Bing RSS、真实摘要、记事簿和画像更新、预算记录及重复触发去重。主动跳过分支由单独 HTTP 夹具实测。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "O4-08",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`NotebookNudge/ProactiveDelivery` 节奏、最小间隔、卡片预算、投递和已发送状态",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "主动播报冷却与通道恢复实测20261215.json",
+        "主动播报Gemma真实推理与通道恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离实测睡眠、冷却、单张卡片及三条记事上限。通过真实 Gemma 生成提醒，验证 Channels 停机保持待办、恢复后持久入队并标记发送、重复 tick 无新增。第三方账号送达在通道专项验收。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "P-04",
+      "section": "P. 主动能力跨链路场景",
+      "item": "“提醒我明早签到”：Core→reminders→Facts 状态→到期 Channels；不执行真实签到",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "主动服务停机跨提醒到期与重启自动入队20261215.json",
+        "Core自然语言提醒工具未挂载失败实测20261215.json",
+        "Core委派提醒创建与到期通知入队复测20261215.json",
+        "真实Gemma自然语言提醒误报实测20261215.json",
+        "Gemma提醒工具协议与Core完整上下文复测20261215.json",
+        "Core真实模型直接创建签到提醒与到期入队实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "Core 中文文本经主人格委派，执行人格调用实际 reminders MCP 创建提醒 #1，到期经 Channels 写入 Facts 一次。模型回复由回环 SSE 脚本驱动，真实模型选择和外部送达待验。 两次真实 Gemma 4 E4B 复测均声称已设置或已提交提醒，追踪无任务工具调用，Facts 队列为空。 线上格式的单工具请求成功，完整 Core 请求确认带有委派工具；两种提醒输入仍未触发委派。 修复后真实模型直接调用提醒 MCP。核对明早九点的准确日期与提醒 ID，同一提醒改期到测试时点后经 Channels 写入 Facts 一次。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q1-01",
+      "section": "Q. 真实任务验收规则",
+      "item": "创建会话，发送普通对话，获得主人格真实回复和 trace。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Core真实会话回复与同轮模型追踪实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "新隔离 Harness 会话通过文本桥接入口收到真实 Gemma 回复，读回同一轮次的闭合追踪、用量和首 token 延迟。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q1-04",
+      "section": "Q. 真实任务验收规则",
+      "item": "通过 MCP 逐项调用七个内核工具，记录输入、响应、错误码和耗时。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Core任务七项MCP调用与会话隔离实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "七项任务工具经实际 MCP HTTP 调用，输入、响应状态、错误、耗时及进程资源已记录。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q1-05",
+      "section": "Q. 真实任务验收规则",
+      "item": "校验无权限工具、错误参数、重复请求和跨会话访问的真实拒绝结果。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Core任务七项MCP调用与会话隔离实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 MCP 拒绝无令牌、未知工具、错误参数及不同归属会话访问，重复提交返回同一任务 ID。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q2-01",
+      "section": "Q. 真实任务验收规则",
+      "item": "crawler：真实抓取一个允许访问的页面，返回正文、来源和失败回执。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "抓取MCP动作实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际公开页面正文、RSS 来源及失败回执。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q2-02",
+      "section": "Q. 真实任务验收规则",
+      "item": "windows：真实查询窗口、聚焦窗口、读取桌面状态并验证权限拒绝。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json",
+        "Windows插件真实桌面聚焦截图与输入复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "先前无权访问输入桌面，Win32 错误 5。交互桌面复测匿名请求 401，识别独立窗口、切换前台、截图解码与输入框读回 7093 均通过。另保留一次工具报告输入成功但控件未读回的记录。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q2-03",
+      "section": "Q. 真实任务验收规则",
+      "item": "reminders：创建、查询、延期、取消一个隔离提醒，验证到期投递。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "提醒延期取消与到期入队实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 MCP 创建、查询、延期和取消，Proactive 到期触发后经 Channels 入 Facts 一次。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q2-04",
+      "section": "Q. 真实任务验收规则",
+      "item": "coding：提交一个只读代码分析任务，取得报告和任务状态。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "Codex只读源码任务失败复现20261215.json",
+        "Codex同步MCP错误回执修复复测20261215.json",
+        "编码插件原生新建续聊与会话查询实测20261215.json",
+        "编码文件分析产物领取与超时实测20261215.json",
+        "OpenCode真实只读分析与交互回执实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 MCP 已接单。Windows 应用运行时供应服务不可用，原生 CLI 无法读取隔离源码。插件透传失败，未取得报告。 桌面版 CLI 0.177.4 复现同一运行时问题。同步 MCP 原先误报成功，修复后同一任务返回业务失败。 0.178.0-alpha.5 交互任务退出 0 但未能读取 queue.py。提供函数文本可正确分析，独立文件读取仍失败。 异步终端路径取得报告文件并校验摘要。模型明确报告 Windows 沙箱启动失败且只读重试审批请求失败，未读出源码中的随机值。 使用真实 OpenCode v2 与 Qwen，经 MCP 读出随机源码值，报告准确，交互状态为 done，源文件摘要一致。此只读专项通过。Codex 原生 Windows 沙箱失败保留为引擎专项。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q2-05",
+      "section": "Q. 真实任务验收规则",
+      "item": "news：抓取、筛选并生成一份隔离新闻摘要。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "新闻摘要MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 Worker 调用隔离 HTTP 上游生成摘要。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q2-09",
+      "section": "Q. 真实任务验收规则",
+      "item": "weather：请求位置天气、城市切换、超时和错误路径。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json",
+        "安卓天气卡缓存串城与异步覆盖修复20261215.json",
+        "安卓71经VPS安装与天气面板复验20261215.json",
+        "安卓天气真机搜索失败与中继路径复测20261215.json",
+        "安卓天气VPS真机复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q3-05",
+      "section": "Q. 真实任务验收规则",
+      "item": "ModelHub provider 路由、故障转移、GPU 占用和凭据缺失各执行一次。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "模型故障转移追踪与缺凭据实测20261215.json",
+        "Gemma真实GPU分层加载与并发实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测 provider 路由、故障转移和缺凭据拒绝，读取本机真实 GPU 状态。上游故障使用 HTTP 夹具，Gemma 实际模型的 GPU 推理及释放另有原始证据。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q5-01",
+      "section": "Q. 真实任务验收规则",
+      "item": "服务器经 VPS 直接执行手机 shell，取得命令回执。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "安卓VPS真机兼容验收20261215.json",
+        "安卓VPS重连与设置抽屉实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "update 客户端经现役管理器取得真机命令回执。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q5-02",
+      "section": "Q. 真实任务验收规则",
+      "item": "服务器经 VPS 获取控件树、截图，并完成识别、点击、输入闭环。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "安卓VPS真机兼容验收20261215.json",
+        "安卓VPS坐标点击与输入复现20261215.json",
+        "安卓VPS输入修复与复验20261215.json",
+        "安卓VPS重连与设置抽屉实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "经现役管理器和 VPS 通过截图识别、坐标点击、控件树查找、输入和回读。独立终端服务对接列入终端全项。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q5-03",
+      "section": "Q. 真实任务验收规则",
+      "item": "文件流上传、下载、断点续传、摘要校验、大文件和取消真实验证。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "安卓VPS二进制文件续传实测20261215.json",
+        "安卓OTA69与文件发布修复验收20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "小文件回读与取消，173 MB OTA 文件续传并核对摘要。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "Q5-06",
+      "section": "Q. 真实任务验收规则",
+      "item": "服务器控制台真实查询服务、设备、日志和任务状态，验证权限边界。",
+      "priorStatus": "passed",
+      "testStatus": "passed",
+      "evidence": [
+        "控制台服务设备任务与凭据降级验收20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "独立 Console、Core、Facts、Proactive、Terminal HTTP 实测服务、在线设备、日志尾部和已完成任务。跨源管理接口 403，匿名内核终端查询 401。Models 停机时概览保留其他服务真实状态。",
+      "nextRun": false,
+      "basis": "2026-12-16 历史结果"
+    },
+    {
+      "id": "A-02",
+      "section": "A. 分支与构建基线",
+      "item": "检查 update 的私有配置、依赖锁文件、生成产物和环境变量，只记录配置是否齐备。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Update构建基线与配置齐备实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。npm 命令在当前环境不可执行，Gradle 未安装，其他仓库远端 SHA 与私有运行配置未读取。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "A-05",
+      "section": "A. 分支与构建基线",
+      "item": "架构扫描：数据归属、HTTP/SQL/进程/设备指令统一入口、GUI 边界、插件目录和旧实现删除。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "运行仓库架构扫描返回 0 项违规。各服务运行时的数据归属和旧实现逐项迁移仍依独立验收。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "B-01",
+      "section": "B. Kernel 基础设施",
+      "item": "`kernel/transport`：HTTP、TLS、证书固定、超时、大小限制、拒绝跳转、代理边界、流式传输。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "公共HTTP与TLS传输实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实回环 HTTP/TLS 完成 10 项，覆盖代理、重定向、超时、大小限制、流式摘要和私有 CA 信任及主机名检查。证书指纹固定与部署链路待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "B-03",
+      "section": "B. Kernel 基础设施",
+      "item": "`kernel/process`：启动、停止、锁、进程树回收、端口释放、重复启动和异常退出恢复。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "整栈终端依赖修复与Facts停机复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "B-04",
+      "section": "B. Kernel 基础设施",
+      "item": "`kernel/registry`：ServiceCatalog 地址唯一、端口一致、无隐藏回退、健康地址校验。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "服务目录跨运行时与Facts健康实测20261215.json",
+        "五个业务服务登记健康与回收实测20261215.json",
+        "中继模型终端与控制台登记健康实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 Facts 监听端口、守护健康地址和 Node 注入地址一致。缺少地址和非法托管端点被拒，停机后探测超时且服务套接字已关闭。各服务部署地址逐项待验。 Core、Plugins、Channels、Facts 和 Proactive 的实际 HTTP 健康地址与端口登记一致。终端与中继、模型、控制台和实际部署地址待逐项核验。 隔离 Hub、Terminal、ModelHub、控制台的登记健康端点已通过，Terminal 在 Hub 登记实际能力。生产部署地址仍待核验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "B-06",
+      "section": "B. Kernel 基础设施",
+      "item": "`kernel/diagnostics`：LogManager、TraceSpan、ResourceProbe、异常钩子、模块开关、日志轮转和脱敏。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "统一日志资源与Langfuse降级实测20261215.json",
+        "Facts观测写入去重与控制台追踪评分实测20261215.json",
+        "模块日志开关与服务日志轮转实测20261215.json",
+        "语音ASR故障与追踪恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。 Facts 经鉴权接收探针跨度与资源事件，控制台读回父子跨度与资源。 修复标准日志处理器绕过模块级别和开关，服务日志轮转通过。 ASR 故障后根跨度及上下文已恢复，JSONL 子跨度记录任务和资源。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "B-08",
+      "section": "B. Kernel 基础设施",
+      "item": "Langfuse：默认关闭、环境变量密钥、批量发送、超时、队列满、远端失败降级、本地/Facts 仍可查询。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "统一日志资源与Langfuse降级实测20261215.json",
+        "Facts观测写入去重与控制台追踪评分实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。 使用实际 Facts 和控制台接口查询本地产生的观测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "C-01",
+      "section": "C. Core 服务",
+      "item": "Harness 启动、健康检查、认证、会话创建/恢复/关闭。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Harness会话启动鉴权与模型缺失实测20261215.json",
+        "Harness真实Gemma回合与重启失败实测20261215.json",
+        "Harness续聊协议通过与模型资源等待复现20261215.json",
+        "Harness重启与Gemma卸载后真实续聊实测20261215.json",
+        "Harness驻留资源自动释放与续聊复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。 真实 Gemma 经 Harness 会话桥回复 YES，耗时 28.0 秒。Harness 重启后追问等候 180.4 秒返回 502，恢复项保留失败。 SSE 协议夹具证实续聊携带原历史。真实 Gemma 在关闭标题生成后仍返回 502，采样时调度器处于 waitingResources。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 模型服务在内存余量不足时回收自身空闲进程后重新准入。真实 Gemma 经 Harness 重启续聊返回 BIRCH-472，用时 18.5 秒。会话完整关闭流程仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "C-02",
+      "section": "C. Core 服务",
+      "item": "主人格/子人格、提示词版本、思考强度、轮次和任务状态。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Core控制台思考档位鉴权与重启实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 控制台 HTTP 实际更新主/子角色的思考档位，Core 重启后分别读回 high 和 medium。模型侧生效待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "C-03",
+      "section": "C. Core 服务",
+      "item": "LLM 流式输出、首 token、工具调用、工具结果、取消、超时和错误传播。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Harness会话启动鉴权与模型缺失实测20261215.json",
+        "Harness真实Gemma回合与重启失败实测20261215.json",
+        "Harness重启与Gemma卸载后真实续聊实测20261215.json",
+        "Core真实模型直接创建签到提醒与到期入队实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。 真实 Gemma 经 Harness 会话桥回复 YES，耗时 28.0 秒。Harness 重启后追问等候 180.4 秒返回 502，恢复项保留失败。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 真实 Gemma 中文相对时间和绝对时间提醒均获得实际工具调用及工具结果。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "C-04",
+      "section": "C. Core 服务",
+      "item": "通用任务：创建、进度、暂停、恢复、取消、重启后未知态和幂等。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Core控制台思考档位鉴权与重启实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " Core 任务查询已实测空库计数与非法操作拒绝。任务执行和状态变更仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "C-05",
+      "section": "C. Core 服务",
+      "item": "Core 只经 HTTP/MCP 访问 Plugins、Facts、Models、Terminal、Channels。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Core真实工具调用与跨度配对实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 Core 轮次中 notebook_query 通过 Plugins MCP 读回随机种子。其他服务的 Core 入口尚待逐项联验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "C-06",
+      "section": "C. Core 服务",
+      "item": "无设备、无模型、Facts 停机、Plugins 停机时显式失败，不静默换路由。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Harness会话启动鉴权与模型缺失实测20261215.json",
+        "整栈终端依赖修复与Facts停机复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离 Harness 主人格就绪并写入会话文件。跨源返回 403，缺模型路由在生成阶段回报 HTTP 502 / LlmError。 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-02",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "MCP 注册/发现/调用、权限、参数校验、错误回执、插件隔离和 Skill 读取。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "插件MCP鉴权实测20261215.json",
+        "插件MCP逐工具覆盖索引20261215.json",
+        "插件注册发现与技能读取实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "统一入口返回 47 个工具与 5 份技能，技能逐份核对，兼容入口拒绝跨插件调用及读取，提醒真实读取成功，非法参数返回 -32602。各 action 的业务异常和参数矩阵按逐工具台账继续覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-03",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "crawler：网页抓取、RSS/RSSHub、失败重试、路径和网络边界。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "网页摘要路由与浏览器退出实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实网页、浏览器、RSS 与 Atom 夹具及超限回执已有实测，RSSHub 线上转发和失败重试边界待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-05",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "reminders：CRUD、调度、领取、幂等、失败保留和重启恢复。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-06",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "coding：Codex/OpenCode 版本、会话、续跑、交互任务、状态、取消、重启未知态和工作区边界。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "Codex插件真实回合取消与产物失败实测20261215.json",
+        "Codex零退出码失败回执复测20261215.json",
+        "编码插件原生新建续聊与会话查询实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 Codex 真实文本回合、取消及状态回读成功。写入任务因本机运行时和沙箱问题未生成产物，CLI 仍退出 0。 原始 CLI 事件经真实子进程回放，文件写入失败记录返回 failed 并保留退出码 0，文本成功记录仍返回 done。 实测 Codex 新建、续跑、会话目录、完成摘要、列表及消息。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-07",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "news：采集、筛选、模型调用、定时、去重、持久投递、失败恢复和配置归属。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "新闻计划与天气MCP实测20261215.json",
+        "新闻摘要依赖故障重启与去重实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "计划、依赖停机重启与去重有实测，真实模型和持久投递链路待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-08",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "video：上传、ffmpeg、摘要替身、ZIP 下载、路径边界和失败清理。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "视频下载MCP实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "下载及处理路径已有隔离实测，路径边界和异常后的文件清理仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-09",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "memory：时间线、知识图谱、窗口、模型路由、长文本分块、写入失败和唯一仓储。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "时间线、记事簿、图谱与过滤已有隔离 MCP 实测，模型路由、长文本分块、仓储和故障回滚待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-10",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "music：MCP 点歌参数、酷狗适配器、媒体地址/播放任务、TerminalGateway 路由、终端回执；真实播放单独标记。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json",
+        "酷狗MCP音频获取失败复现20261215.json",
+        "酷狗MCP上游错误回执修复复测20261215.json",
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 匿名音频地址解析失败，隔离上游日志出现 HTTP 502。 修复后同一曲目返回明确的 502，随后新搜索返回三个候选。播放地址依赖仍失败。 测得上游失败后遗留队列，受控 502 复验已回滚。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-11",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "weather：天气/地理编码、代理失败、缓存、插件服务调用和 Android 调用路径。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json",
+        "安卓天气卡缓存串城与异步覆盖修复20261215.json",
+        "安卓天气真机搜索失败与中继路径复测20261215.json",
+        "安卓天气VPS真机复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "D-12",
+      "section": "D. Plugins 服务与 MCP/Skill 层",
+      "item": "每个插件检查旧实现是否删除，禁止插件互相 import、反向调用人格或直连他人数据库。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Plugins统一MCP注册与安全边界实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 真实 Plugins HTTP 入口已发现 48 个工具，验证 MCP 参数错误、未知工具、插件入口隔离、技能资源越界和 ping。旧实现删除及全量 import 边界仍需独立扫描。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "E-01",
+      "section": "E. Channels 服务",
+      "item": "Weixin 入站、扫码/凭据、会话租约、媒体编码、出站队列和失败重试。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "微信Facts入站游标与去重实测20261215.json",
+        "微信Facts出站分段及恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "微信事实 RPC 已实测投递去重、游标恢复、原请求回执重读、请求标识冲突拒绝与处理状态收尾。 微信出站状态 RPC 已验证分段回执去重、重启恢复、退避查询边界及发送终态。平台实际发送待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "E-02",
+      "section": "E. Channels 服务",
+      "item": "QQ HTTP/WebSocket、令牌缓存、平台租约、入站、出站、重连和重复消息幂等。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "QQ出站平台503自动重试实测20261215.json",
+        "QQ进程重启后续发实测20261215.json",
+        "QQ入站回执503与重连去重实测20261216.json",
+        "微信iLink入站传输与错误分类实测20261216.json",
+        "Channels鉴权跨源与探针脱敏实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。 连接器在退避期间重启后继续使用原任务和下一重试时间，隔离投递成功。 QQ 入站 Facts 接收及查询误报 503 已修复。回环 WebSocket 验证持久化失败、原序号重连、平台重投与消费确认去重。 微信 Ilink 传输层已实测游标、文字规范化、网络错误和鉴权停止分类，外部微信凭据及真实平台发送仍未覆盖。 本轮真实 GatewayService 隔离 HTTP 验证跨源403、鉴权401、探针敏感字段脱敏、坏批次原子拒绝和禁止派发。外部平台真实发送仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "E-03",
+      "section": "E. Channels 服务",
+      "item": "Voice：KWS、ASR 流式/回退、音频暂停/恢复、主人格确认文本、TTS 分段/流式、情绪提示词。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "端侧KWS真实模型漏检修复复测20261215.json",
+        "Whisper真实权重冷暖转写与卸载实测20261215.json",
+        "流式ASR真实模型句尾回执修复复测20261215.json",
+        "语音管线流式不可用回退真实Whisper实测20261215.json",
+        "语音固定参考声与情绪真实合成20261215.json",
+        "语音网关鉴权与真实转写实测20261215.json",
+        "语音网关预热鉴权与Zipformer实测20261215.json",
+        "语音静音终态与网关停机回退实测20261215.json",
+        "流式ASR多句丢失与终态超时修复实测20261216.json",
+        "Breeze真实流式PCM与首块后取消实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。 隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。 实测语音信箱有鉴权预热真实 Zipformer，普通和 NDJSON 接口均返回正确流式转写；静音超时及实际终端唤醒提示音仍待验证。 实测两秒静音的空文本终态、网关等待唤醒及 Zipformer 停机后同网关回退真实 Whisper。端侧自然静音超时仍待测。 两句连续转写、取消输入后下一轮恢复、新旧流式模型服务兼容已实测。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "E-04",
+      "section": "E. Channels 服务",
+      "item": "通知统一经 NotificationRelay，先持久入队再确认 Facts；重启、超时、重复投递和过期任务。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Facts与Channels通知重试及去重实测20261215.json",
+        "QQ出站平台503自动重试实测20261215.json",
+        "QQ进程重启后续发实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。 QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。 连接器在退避期间重启后继续使用原任务和下一重试时间，隔离投递成功。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "E-05",
+      "section": "E. Channels 服务",
+      "item": "语音任务完整 trace：录音→ASR→Core→工具→回复文本→TTS→目标终端。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "语音网关鉴权与真实转写实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "E-06",
+      "section": "E. Channels 服务",
+      "item": "外部平台真实发送只在隔离账号执行；无账号时使用真实协议夹具，不报告为真实发送通过。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "QQ出站平台503自动重试实测20261215.json",
+        "QQ入站回执503与重连去重实测20261216.json",
+        "微信iLink入站传输与错误分类实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "QQ/微信隔离协议已真实验证入站、出站重试、失败回执、游标、重连和去重。真实外部平台账号发送未执行。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "F-01",
+      "section": "F. Facts 服务",
+      "item": "设备在线、lastSeen、租约、监听目标和在场结论唯一归属。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Facts签名心跳与事实接口实测20261215.json",
+        "Facts自然租约到期与指令防重放实测20261215.json",
+        "Facts进程重启与观测过期实测20261215.json",
+        "Facts并发持久化失败与恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已在隔离运行宿主验证 lastSeen、租约、在线结论以及在场和监听事实读写。全仓唯一归属需结合跨服务入口核验。 独立 Facts 进程重启后恢复在场、监听与新鲜观测，过期返回 503，新采集后恢复。 在场事实 8 个并发写入完整合并。隔离存储故障时在场与监听写入返回 503，恢复后读回写入值。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "F-02",
+      "section": "F. Facts 服务",
+      "item": "StateRepository、QQ/微信状态、通知状态和 ObservationRepository 迁移/并发/恢复。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Facts与Channels通知重试及去重实测20261215.json",
+        "QQ出站平台503自动重试实测20261215.json",
+        "QQ进程重启后续发实测20261215.json",
+        "微信Facts入站游标与去重实测20261215.json",
+        "微信Facts出站分段及恢复实测20261215.json",
+        "Facts并发持久化失败与恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。 QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。 连接器在退避期间重启后继续使用原任务和下一重试时间，隔离投递成功。 微信事实 RPC 已实测投递去重、游标恢复、原请求回执重读、请求标识冲突拒绝与处理状态收尾。 微信出站状态 RPC 已验证分段回执去重、重启恢复、退避查询边界及发送终态。平台实际发送待验。 在场事实 8 个并发写入完整合并。隔离存储故障时在场与监听写入返回 503，恢复后读回写入值。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "F-05",
+      "section": "F. Facts 服务",
+      "item": "不能由其他服务直接写在线结论或打开 Facts 数据库。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Facts签名心跳与事实接口实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测直接写入设备事实 HTTP 404。其他服务的数据库访问边界仍待核验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "G-01",
+      "section": "G. Terminal & Relay",
+      "item": "设备注册、签名心跳、能力表、租约接管、重连和长期在线。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "PC终端独立包签名心跳与重复派单实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "G-02",
+      "section": "G. Terminal & Relay",
+      "item": "Shell、控件树、截图、GUI 识别、鼠标键盘/触控、音频采集/播放和权限白名单。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "PC终端独立包签名心跳与重复派单实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "G-04",
+      "section": "G. Terminal & Relay",
+      "item": "OTA：包校验、分片续传、安装触发、`installed` 回执、失败回滚和版本状态。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "安卓71经VPS安装与天气面板复验20261215.json",
+        "安卓真机VPS感知采样与相机候选修复实测20261215.json",
+        "安卓VPS在线与锁屏OTA复测20261216.json",
+        "安卓VPS锁屏与扬声器回执实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。 v73 APK 已经 VPS 二进制完整传输并校验摘要，安装入口报告 needUnlock。 12 月 16 日四轮 VPS 回执确认仍锁屏，MCP Shell 退出码为 0，更新待解锁。 手机有线接入后复查 VPS，已装 v72，v73 仍返回 needUnlock。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "G-05",
+      "section": "G. Terminal & Relay",
+      "item": "VPS Hub/Node：TLS、认证、心跳、任务去重、媒体透传、端口回收和 Hub 重启。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "PC终端独立包签名心跳与重复派单实测20261215.json",
+        "整栈终端依赖修复与Facts停机复测20261215.json",
+        "独立TLS中继重启与PC节点重连实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离 PC 独立发布包完成 4 次签名心跳，重复命令仅执行一次，收到成功回执并释放端口。 补齐 websocket-client 后，隔离整栈连接回环中继，验证 Facts 停机时新指令 503、旧回执可查和重启后的新 probe 成功。 独立 TLS Hub 更换 PID 后，原 PC 节点双通道自动重连，匿名请求均为 401，签名二进制回读与两次端口释放均通过。生产重启和媒体播放仍待验证。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "G-06",
+      "section": "G. Terminal & Relay",
+      "item": "Windows/Android 终端守护：计划任务、前台服务、异常退出拉起、用户停用不擅自重启。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Windows计划任务异常恢复及安卓守护诊断实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "G-07",
+      "section": "G. Terminal & Relay",
+      "item": "酷狗播放任务从插件到 TerminalGateway、终端播放和结果回执的端到端链路。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "本机音乐文件播放暂停队列闭环复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 真实酷狗上游播放地址仍为502，端到端播放保持未通过。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "H-01",
+      "section": "H. Models 服务",
+      "item": "ModelHub provider 路由、凭据隔离、默认模型、失败转移和模型生命周期。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "ModelHub双路由与SSE代理实测20261215.json",
+        "ModelHub自动故障转移与冷却实测20261215.json",
+        "ModelHub缺失权重与显存状态实测20261215.json",
+        "Gemma真实权重冷加载推理及卸载实测20261215.json",
+        "Gemma真实GPU分层加载与并发实测20261215.json",
+        "模型故障转移追踪与缺凭据实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已实测真实网关按登记配置完成自动故障转移和冷却，并检查凭据注入与浏览器拒绝。模型生命周期和真实推理待验。 缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 本轮 Models 缺凭据直接返回 400，未触发到上游的请求。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "H-02",
+      "section": "H. Models 服务",
+      "item": "LLM Responses/流式、ASR/流式 ASR、KWS、TTS/流式 TTS、取消和分段。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "ModelHub双路由与SSE代理实测20261215.json",
+        "端侧KWS真实模型漏检修复复测20261215.json",
+        "Gemma真实权重冷加载推理及卸载实测20261215.json",
+        "Gemma真实GPU分层加载与并发实测20261215.json",
+        "Whisper真实权重冷暖转写与卸载实测20261215.json",
+        "流式ASR真实模型句尾回执修复复测20261215.json",
+        "语音管线流式不可用回退真实Whisper实测20261215.json",
+        "Breeze真实权重合成与超时复测20261215.json",
+        "语音固定参考声与情绪真实合成20261215.json",
+        "Harness真实Gemma回合与重启失败实测20261215.json",
+        "Harness重启与Gemma卸载后真实续聊实测20261215.json",
+        "流式ASR多句丢失与终态超时修复实测20261216.json",
+        "Breeze真实流式PCM与首块后取消实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "Responses JSON 与 SSE 经正式代理通过回环上游测试。真实推理与语音模型待验。 PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 Whisper small 实际 CPU 转写和卸载已验。Whisper 上传与 Zipformer WebSocket 已实测，恢复了句尾终态。Channels 语音联动待验。 VoicePipeline 在流式端口不可用时成功回退真实 Whisper，完整语音链路待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 隔离语音管线携带合成参考声与 happy 情绪调用真实 Breeze，32.0 秒输出有效 WAV。 真实 Gemma 经 Harness 会话桥回复 YES，耗时 28.0 秒。Harness 重启后追问等候 180.4 秒返回 502，恢复项保留失败。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 两句连续转写、取消输入后下一轮恢复、新旧流式模型服务兼容已实测。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "H-03",
+      "section": "H. Models 服务",
+      "item": "GPU 显存读取、等待、无 GPU、OOM、加载/卸载/释放和并发互斥。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "ModelHub缺失权重与显存状态实测20261215.json",
+        "Gemma真实权重冷加载推理及卸载实测20261215.json",
+        "Gemma真实GPU分层加载与并发实测20261215.json",
+        "Gemma显存准入等待超时实测20261215.json",
+        "模型跨进程互斥及退出恢复实测20261215.json",
+        "Breeze真实权重合成与超时复测20261215.json",
+        "Harness续聊协议通过与模型资源等待复现20261215.json",
+        "Harness重启与Gemma卸载后真实续聊实测20261215.json",
+        "Harness驻留资源自动释放与续聊复测20261215.json",
+        "TTS流式首块取消重试实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 以真实显存和 7000 MiB 登记需求完成等待超时及启动前拒绝验收。分配阶段 OOM 和跨模型互斥待验。 本机独立进程的模型调度互斥和持锁进程退出恢复已验证，双模型带权重联动与实际分配阶段 OOM 仍待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 SSE 协议夹具证实续聊携带原历史。真实 Gemma 在关闭标题生成后仍返回 502，采样时调度器处于 waitingResources。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 模型服务在内存余量不足时回收自身空闲进程后重新准入。真实 Gemma 经 Harness 重启续聊返回 BIRCH-472，用时 18.5 秒。会话完整关闭流程仍待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "H-04",
+      "section": "H. Models 服务",
+      "item": "外部模型真实协议测试与隔离替身分别记录，不把替身质量当真实模型质量。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "真实模型烟测服务目录缺失实测20261216.json",
+        "ModelHub临时启动GPU健康与配置缺失实测20261216.json",
+        "ModelHub脱敏目录代理协议与故障转移实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "本轮临时迁移配置后真实启动 ModelHub，/health 与 /healthz 返回 GPU、RAM 和 NVIDIA RTX 4070 资源回执。模型配置接口因临时根缺少 modelConfig.json 返回503。Core真实模型烟测仍失败，待补齐配置后重跑。 临时 ModelHub 补齐脱敏 modelConfig 后，health、models、harness-bootstrap、failover 四个接口均返回200，代理路径和凭据脱敏校验通过。无有效外部凭据，真实 Responses 调用仍未通过。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "H-05",
+      "section": "H. Models 服务",
+      "item": "模型调用的 trace、token、TTFT、耗时和资源占用进入统一观测。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "ModelHub双路由与SSE代理实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "用量接口记录三次代理请求、一次失败、JSON token 计数和 SSE 请求数。其他 trace 与真实推理采样待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "I-01",
+      "section": "I. Proactive 服务",
+      "item": "在场推断：设备、蓝牙、摄像头、麦克风、媒体输出、位置和画像先验权重。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已有生产在场运行时、模型 HTTP 回包与 Facts 写入联动证据。终端输入为夹具，多模态真机待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "I-03",
+      "section": "I. Proactive 服务",
+      "item": "监听目标选择、KWS 待命、ASR 唤醒、音频路由和目标终端切换。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "监听终端确认切换及独立播放路由实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "通过实际服务和网关验证 PC 与安卓切换、待命回执、独立 TTS 选路。实体设备 KWS 到 ASR 的联动仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "I-04",
+      "section": "I. Proactive 服务",
+      "item": "屏幕观察、主动搭话、开口预算、静默观察和失败退避。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实观察工作循环验证静默、预算、同帧重试、模型失败退避及 Channels 拒绝恢复。设备、视觉回包和外部送达仍为受控范围。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "I-05",
+      "section": "I. Proactive 服务",
+      "item": "排期、维护、自迭代、预演和 SkillReview；禁止未经授权真实签到/外部操作。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动服务动作与任务回执重启恢复实测20261215.json",
+        "主动服务定时器自然触发实测20261215.json",
+        "主动服务重复启动与停止收尾实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。 五秒间隔任务到期自然触发，子进程返回 0，重启后仍能读取退出码和下一次时间。 实测手动 tick 与自然调度，重复宿主因服务锁退出，同一运行中任务重投返回 409，关闭完成时已回收测试子进程。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "I-06",
+      "section": "I. Proactive 服务",
+      "item": "画像只经 memory 插件存储，在场结论只写 Facts，主动投递只走 Channels。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "在场证据权限缓存与知识图谱先验实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离记忆 MCP 完成画像写入和读取，在场结论经真实 Facts HTTP 持久化并读回。主动投递出口待完整联验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "J-01",
+      "section": "J. Console GUI 与 Android GUI",
+      "item": "Console 仅 HTTP 调服务；服务目录、健康、日志、观测、调用树、评分和错误状态。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "控制台与真实Core目录启动实测20261215.json",
+        "Facts观测写入去重与控制台追踪评分实测20261215.json",
+        "控制台观测趋势与日志尾部实测20261215.json",
+        "控制台服务设备任务与凭据降级验收20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。 控制台实际查询调用树、资源探针，并提交和读回模型跨度评分。 控制台经 Facts 实测调用树、重复事件去重、评分及趋势平均分。超过 512 KiB 的日志尾部、缺失日志与未知日志名回执通过。观测坏行和远端缺口仍待测。 Models 不可用时，概览列表仍能显示其余服务状态，引用 Models 凭据的探活单独报告不可用。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "J-02",
+      "section": "J. Console GUI 与 Android GUI",
+      "item": "Console 静态资源路径、越界访问、管理动作、窗口看护、托盘和退出。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "控制台与真实Core目录启动实测20261215.json",
+        "Core控制台思考档位鉴权与重启实测20261215.json",
+        "控制台服务设备任务与凭据降级验收20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。 控制台经鉴权 Core 实际保存主子角色思考档位，Core 重启后回读成功。 跨源终端和后台管理查询实际返回 403，匿名 Core 终端查询实际返回 401。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "J-04",
+      "section": "J. Console GUI 与 Android GUI",
+      "item": "控件树、截图、GUI 点击、输入、媒体播放器、天气/位置、WiFi/电量/时间卡片。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动服务动作与任务回执重启恢复实测20261215.json",
+        "安卓天气卡缓存串城与异步覆盖修复20261215.json",
+        "安卓71经VPS安装与天气面板复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 主动服务列出 23 个注册动作，明确选中双臂张开并在重启后保留动作编号。播放端需真机验收。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "J-05",
+      "section": "J. Console GUI 与 Android GUI",
+      "item": "Android 终端直连 VPS、心跳、断网重连、OTA、文件传输、监听和 TTS 路由。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "安卓71经VPS安装与天气面板复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "K-01",
+      "section": "K. 跨服务真实闭环",
+      "item": "语音问“现在几点”：手机/PC KWS→ASR→Core→时间工具→TTS→目标终端。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "流式ASR多句丢失与终态超时修复实测20261216.json",
+        "TTS流式首块取消重试实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "已真实验证流式 ASR 多句分段、终态超时、取消后恢复，以及 TTS 首块、取消、重试和截断错误。当前没有 KWS 真麦克风、Core 时间工具、完整 TTS 目标终端闭环证据。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "K-02",
+      "section": "K. 跨服务真实闭环",
+      "item": "语音触发提醒：Core→reminders→Channels/Facts→到期投递→回执。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "K-03",
+      "section": "K. 跨服务真实闭环",
+      "item": "点歌播放：music→酷狗适配器→TerminalGateway→目标终端→播放回执。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "本机音乐文件播放暂停队列闭环复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "K-04",
+      "section": "K. 跨服务真实闭环",
+      "item": "远程截图：Proactive/Core→Terminal→截图→识别→GUI 动作→结果回 Core。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Windows截图坐标与界面点击闭环实测20261216.json",
+        "Core执行会话截图点击复核实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。 已补真实 Core 执行会话，通过正式 MCP 工具获得三步实际回执，同一夹具点击一次并复拍。Core 的工具选择使用可控模型响应，Proactive、真实模型选择和跨设备仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "K-05",
+      "section": "K. 跨服务真实闭环",
+      "item": "模型失败转移：Models 故障→明确错误/备用 provider→trace 完整。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "模型故障转移追踪与缺凭据实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际网关与 Models HTTP 经协议夹具完成主候选故障、缺凭据、备用成功和冷却。任务、故障转移、候选跨度正确关联。Models 进程内部与真实外部 provider 的追踪传播待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "K-06",
+      "section": "K. 跨服务真实闭环",
+      "item": "任一服务重启、Facts 停机、Hub 断线、终端断线后，任务状态和幂等行为可解释恢复。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Hub进程中断与终端自动重连实测20261215.json",
+        "Hub重启前后签名心跳实测20261215.json",
+        "Hub重启任务状态与新请求实测20261215.json",
+        "Hub中断在途签名心跳实测20261215.json",
+        "记忆插件重启持久化实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 隔离 Hub 进程中断后，终端无须重启即可重新登记，恢复探测约 1 秒。活动任务语义与 VPS 待验。 Hub 重启前后各提交一次签名心跳，均完成 Hub 派发并验证服务器回签。 已完成与排队未派发的 Hub 旧任务在重启后查询均返回 404 task_not_found，新签名心跳可正常完成。正在执行的任务和业务幂等对账待验。 隔离 Hub 中断时已派发的签名心跳在终端完成处理，旧任务在重启后仍返回 task_not_found。带业务副作用的操作和幂等对账待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "L-01",
+      "section": "L. 服务器隔离与恢复",
+      "item": "隔离工作区启动 7 个业务服务、2 个 GUI/宿主、Hub、Harness，连续存活观察。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "隔离宿主与记忆MCP验收20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "服务器十个进程通过，安卓前端单独验收。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "L-02",
+      "section": "L. 服务器隔离与恢复",
+      "item": "停止顺序、重复启动、端口回收、进程树无残留、日志无未处理异常。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "五个业务服务登记健康与回收实测20261215.json",
+        "中继模型终端与控制台登记健康实测20261215.json",
+        "模型服务与控制台优雅停机重启实测20261215.json",
+        "ModelHub受管Whisper推理与停机实测20261215.json",
+        "记忆插件重启持久化实测20261215.json",
+        "旧版宿主故障后源码恢复与重启实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已验证五个隔离 HTTP 服务按顺序关闭监听和线程。独立进程树、重复启动和其余服务待验。 本轮确认 Terminal 与 Core 关闭，Hub、ModelHub 与控制台独立进程已强制回收，五个端口不可连接。独立进程优雅关闭与重复启动仍待验。 ModelHub 和控制台各以正式入口正常退出两次，原端口重启健康检查通过。ModelHub 已关停完成实际转写且权重仍驻留的 Whisper 子进程，退出码为 0。Hub 优雅关闭、请求执行中的关闭及其他模型仍待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。 旧版故障和当前恢复两轮的十个进程均回收，端口关闭。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "L-03",
+      "section": "L. 服务器隔离与恢复",
+      "item": "源码版本回退/恢复、插件/模型/通知/设备分域恢复；明确未覆盖的业务状态。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "四仓源码回退与恢复宿主实测20261215.json",
+        "旧版宿主故障后源码恢复与重启实测20261215.json",
+        "记忆插件重启持久化实测20261215.json",
+        "模型跨进程互斥及退出恢复实测20261215.json",
+        "QQ进程重启后续发实测20261215.json",
+        "终端网关白名单与Facts故障恢复实测20261215.json",
+        "Hub重启任务状态与新请求实测20261215.json",
+        "时间线损坏行与并发写入及离线恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。 旧版真实宿主在健康采样前注入故障，回退器保留失败码，并恢复全部当前源码。现有分域证据已纳入记忆插件重启、模型调度锁回收、QQ 通知重试、终端与 Facts 恢复及 Hub 新任务。真实模型负载下的分域恢复、在途任务对账与业务数据版本回退仍待验。 时间线已另测离线快照恢复及 MCP 原记录读回。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "M-01",
+      "section": "M. 最终门槛",
+      "item": "update 全量 Python、Node、TypeScript、Models、PC、Android 回归通过。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "当前更新分支六套综合回归20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "M-02",
+      "section": "M. 最终门槛",
+      "item": "所有专项清单 A-L 有证据；没有“历史报告代替当前运行”。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Update全量真实任务阶段报告20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "M-03",
+      "section": "M. 最终门槛",
+      "item": "失败项有原始日志、修复提交、受影响范围重跑记录。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "真实模型烟测服务目录缺失实测20261216.json",
+        "主动服务提醒重启恢复复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "已保留模型烟测失败、隔离副本复制缺失失败及修复后重跑日志，其他历史失败项尚未逐项关联修复提交和受影响范围重跑。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N1-10",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_codex.codex(interactive_start)`、`interactive_status`、`interactive_cancel`",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "Codex插件真实回合取消与产物失败实测20261215.json",
+        "Codex零退出码失败回执复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 Codex 真实文本回合、取消及状态回读成功。写入任务因本机运行时和沙箱问题未生成产物，CLI 仍退出 0。 原始 CLI 事件经真实子进程回放，文件写入失败记录返回 failed 并保留退出码 0，文本成功记录仍返回 done。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N1-11",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_opencode.opencode(run/resume/start/status/cancel)`",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "OpenCode真实只读分析与交互回执实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 修正 OpenCode v2 版本前缀与鉴权变量后，同步 run 通过实际模型读取隔离源码并返回正确分析。其余动作待实测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N1-12",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_opencode.opencode(list_sessions/stats/export/recent_completed/sessions/messages)`",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N1-13",
+      "section": "N. 插件逐 action 台账",
+      "item": "`server_opencode.opencode(interactive_start/interactive_status/interactive_cancel)`",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "OpenCode真实只读分析与交互回执实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 原生 OpenCode 的交互提交、done 报告、取消及持久状态回读通过。取消已验证插件子进程与回执，服务端推理取消仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N1-14",
+      "section": "N. 插件逐 action 台账",
+      "item": "`coding_dispatch.dispatch(start/status/result/cancel)`，覆盖 `skillReview` 和 `nightlyMaintenance`",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "夜间维护补丁验收失败与审批隔离实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实维护客户端发出 nightlyMaintenance start/status/result，下载并校验补丁，编码服务端使用回环协议夹具；真实调度、取消及 skillReview 待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N1-15",
+      "section": "N. 插件逐 action 台账",
+      "item": "Codex/OpenCode 工作区越界、超时、取消、插件重启未知态、重复 jobId 和附件领取",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "编码异步任务幂等与取消实测20261215.json",
+        "编码文件分析产物领取与超时实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "Codex 重复提交和取消已实测，超时、重启未知态和附件领取等场景待逐项验证。 Codex 真实任务在 30 秒到期后回报超时。产物经终端接口领取并与落盘摘要匹配。其余引擎及场景待逐项验证。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N2-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "`crawler_fetch.raw` 的摘要开关、条数上限和 2MiB 限制",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "网页摘要路由与浏览器退出实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "关闭摘要通过，RSSHub 测试端的 2MiB+1 响应被通用抓取器拒绝。模型摘要和 raw 条数参数待测。 摘要开启时真实浏览器正文经正常服务路由交付至模型 HTTP 夹具，回执正确。真实模型摘要质量与 raw 条数参数仍待核验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N2-05",
+      "section": "N. 插件逐 action 台账",
+      "item": "`crawler_feed.feed` RSS、Atom、RSSHub 路由和条数限制",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "配置内 RSSHub 协议夹具验证 RSS、Atom 解析和 RSS 条数限制。现役 RSSHub 路由待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N2-07",
+      "section": "N. 插件逐 action 台账",
+      "item": "私网地址、重定向、非 HTTP 协议、超大响应、浏览器失败和 RSS 解析失败",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "网页抓取浏览器与订阅MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测配置内订阅源响应超过 2MiB 时返回错误。其余子项待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N3-05",
+      "section": "N. 插件逐 action 台账",
+      "item": "`self_memory_search` 的关键词、天数和分页",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "记忆过滤与无效调研日期实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测关键词检索，日期与分页组合待测。 检索关键词与天数、条数上限组合通过。分页游标待核对。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N3-09",
+      "section": "N. 插件逐 action 台账",
+      "item": "`memory_read_window` 闭开时间窗、分页和历史修改水位",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "闭开时间窗、两页游标及末页均已实测，历史修改后的游标行为待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N3-13",
+      "section": "N. 插件逐 action 台账",
+      "item": "`graph_upsert_person`、`graph_upsert_edge` 幂等和冲突",
+      "priorStatus": "partial",
+      "testStatus": "passed",
+      "evidence": [
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "图谱MCP人物与关系冲突续测.json"
+      ],
+      "missingEvidence": [],
+      "note": "九次真实 MCP HTTP 请求验证重复写入、改名保留旧称呼、关系标签更新、拒绝缺失节点及最终快照。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N3-16",
+      "section": "N. 插件逐 action 台账",
+      "item": "数据损坏、并发写、备份恢复、附件路径和跨服务直连数据库拒绝",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "时间线损坏行与并发写入及离线恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 MCP 验证时间线并发写入、重复 ID、截断行、坏编码、越界日期拒绝和离线备份恢复。附件路径和跨服务直连数据库拒绝待单独验收。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`music_search.search` 搜索、候选上限和无结果",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`music_play.play` 搜索到播放任务的完整链路",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗MCP音频获取失败复现20261215.json",
+        "酷狗MCP上游错误回执修复复测20261215.json",
+        "酷狗播放失败队列回滚实测20261215.json",
+        "终端原生播放器URL回执修复实测20261215.json",
+        "终端文件播放控制与队列清空实测20261215.json",
+        "酷狗曲库与播放地址502复测20261216.json",
+        "本机音乐文件播放暂停队列闭环复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实曲库已返回曲目；地址解析失败，上游日志出现 HTTP 502，文件与终端播放仍待复测。 修复后同一曲目返回明确的 502，随后新搜索返回三个候选。播放地址依赖仍失败。 真实上游先无法解析播放地址，随后两次搜索为空。受控 502 的队列回滚已通过。终端播放未通过。 本机终端 URL 播放的 NameError 已修复，原生 ffplay 返回播放进度且重复指令没有启动第二个播放器。酷狗解析及跨设备播放链路的失败仍未关闭。 本机实际终端执行器验证文件播放进度、暂停恢复、停止时清空预取及拒绝旧播放 ID。MCP 跨设备调用及上下曲待验。 12 月 16 日使用 5172ef3 和匿名真上游复测。曲库返回曲目，/song/url 仍返回 502。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "`music_control.control(next/prev/pause/resume/stop)`",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json",
+        "终端文件播放控制与队列清空实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 本机实际终端执行器验证文件播放进度、暂停恢复、停止时清空预取及拒绝旧播放 ID。MCP 跨设备调用及上下曲待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-04",
+      "section": "N. 插件逐 action 台账",
+      "item": "`music_status.status` 空闲、播放中、暂停和错误状态",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json",
+        "终端文件播放控制与队列清空实测20261215.json",
+        "插件业务MCP当前实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 本机实际终端执行器验证文件播放进度、暂停恢复、停止时清空预取及拒绝旧播放 ID。MCP 跨设备调用及上下曲待验。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-05",
+      "section": "N. 插件逐 action 台账",
+      "item": "`kugou_search`、`kugou_fetch` 的质量选项 `128/320/flac`",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "触发真实酷狗搜索及 128 码率下载，音频获取失败。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-06",
+      "section": "N. 插件逐 action 台账",
+      "item": "`kugou_control` 的 play/pause/next/prev/stop",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "触发无所属播放的停止请求并收到失败回执。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-07",
+      "section": "N. 插件逐 action 台账",
+      "item": "`kugou_status` 服务、登录、当前歌曲和错误状态",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测酷狗服务在线、匿名未登录及隔离配置缺少终端时的状态回执。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-08",
+      "section": "N. 插件逐 action 台账",
+      "item": "`kugou_playlists`、`kugou_playlist_tracks` 分页和空歌单",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测匿名歌单返回空列表，查询测试歌单时返回未找到。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-09",
+      "section": "N. 插件逐 action 台账",
+      "item": "`kugou_play_playlist` 一次入队、顺序、去重和取消",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测指定不存在的歌单时点播失败。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-10",
+      "section": "N. 插件逐 action 台账",
+      "item": "`kugou_login` 成功、凭据缺失、过期、失败回滚",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗登录MCP扫码协议与凭据保留实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 MCP 触发登录助手，协议夹具验证无凭据时的生成与保存，以及新二维码失败后保留原凭据。复核本轮无残留助手进程。真实酷狗 App 扫码、二维码自然过期及过期后的进程退出待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N4-11",
+      "section": "N. 插件逐 action 台账",
+      "item": "音频文件传输、目标终端选择、播放回执、终端离线、版权/下载失败",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗播放失败队列回滚实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测没有可用播放地址，复测受控 HTTP 502 回执及队列恢复。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N5-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`news_run.run` 采集、筛选、摘要、卡片生成和投递",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "新闻摘要依赖故障重启与去重实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N5-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "RSSHub 失败、模型失败、重复日期、投递失败、重启续跑和目标配置归属",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "新闻摘要依赖故障重启与去重实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N6-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`remind_list.list` 分页、状态过滤和过期任务",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 实测待触发列表、重复读取和删除后的空列表，分页及状态过滤参数被拒绝。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N6-04",
+      "section": "N. 插件逐 action 台账",
+      "item": "到期领取、并发领取、失败保留、重启恢复和 Channels 投递回执",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N7-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`video_digest.digest` 上传、抽帧/音频、摘要替身、结果结构和超时",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际上传视频，经抽帧、音频与模型替身生成并回读 ZIP，摘要超时待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N7-02",
+      "section": "N. 插件逐 action 台账",
+      "item": "`video_download.download` URL 校验、ffmpeg、ZIP、清理和大小限制",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "视频下载MCP实测20261215.json",
+        "天气提醒与视频插件批次实测20261215.json",
+        "插件业务MCP当前实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "公开 MP4 下载回读、AAC 转 MP3、限时 1 秒输出实际 1.068 秒、无效时长拒绝、上游 HTTP 404 与临时目录清理已实测。下载产物为媒体附件，ZIP 证据归 video_digest。下载大小边界待核验。 复测默认代理连接拒绝，测试进程对样例域名直连后通过 MP3 转码、限时裁剪和 HTTP 404 清理。下载大小限制待测。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N7-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "私网/越界路径、格式错误、模型失败、取消和临时文件回收",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "天气提醒与视频插件批次实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "上游 HTTP 404 后临时下载目录清空。其余失败分支待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N8-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`weather_forecast.forecast` 经纬度、温度、天气码、缓存和超时",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json",
+        "安卓天气卡缓存串城与异步覆盖修复20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N8-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "Open-Meteo/RSSHub 代理失败、HTTPS/HTTP 配置、Android 调用、服务停机",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "天气兼容接口上游故障与恢复实测20261215.json",
+        "安卓天气真机搜索失败与中继路径复测20261215.json",
+        "安卓天气VPS真机复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N9-01",
+      "section": "N. 插件逐 action 台账",
+      "item": "`windows_tools.tools` 工具目录、能力白名单和无权限返回",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Windows插件MCP桌面实测20261215.json",
+        "插件业务MCP当前实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "经真实上游发现 20 个工具，匿名返回 401，能力策略待验。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "N9-03",
+      "section": "N. 插件逐 action 台账",
+      "item": "非法窗口、危险操作拦截、桌面锁定、进程退出和 GUI 服务不可用",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Windows插件无效窗口与MCP重启恢复实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实插件验证不存在的窗口、未知工具、独立桌面服务退出与不可用错误。修复后旧会话 404，下一次请求重新握手并取得 20 个工具。锁屏和危险操作拦截待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O1-01",
+      "section": "O. 主动能力逐任务台账",
+      "item": "设备心跳、在线年龄、租约、媒体输出、蓝牙耳机、摄像头、麦克风、屏幕活动和位置采集",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "在场证据权限缓存与知识图谱先验实测20261215.json",
+        "安卓真机VPS感知采样与相机候选修复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "终端 HTTP 协议夹具验收在线年龄、屏幕活动、蓝牙媒体、监听状态、摄像头、定位和电量进入统一快照。真机数据与实际租约仍待验。 安卓真机经 VPS 取得在线年龄、电量、扬声器状态、监听状态和粗定位。相机旧版返回检测超时。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O1-02",
+      "section": "O. 主动能力逐任务台账",
+      "item": "工作日/时间段画像先验、历史使用频率和临时外出排除法",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "在场证据权限缓存与知识图谱先验实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测从隔离记忆 MCP 加载工作日时段，验证周末、外出排除及实时证据优先。历史使用频率待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O1-03",
+      "section": "O. 主动能力逐任务台账",
+      "item": "多证据加权、置信度阈值、证据冲突、无设备和“可能外出”结论",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "模型回包与近期设备操作冲突时，离开电脑结论写入 Facts 并停止监听目标。模型使用回环夹具，其他冲突场景待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O1-05",
+      "section": "O. 主动能力逐任务台账",
+      "item": "推断过程交给统一 presence 子代理；结论只写 Facts；画像只写 memory",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际在场推理调用通过 ModelHub HTTP，结论经 Facts HTTP 写入。模型推理结果用受控回包，画像读写和完整子代理链仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O1-06",
+      "section": "O. 主动能力逐任务台账",
+      "item": "设备断线、蓝牙断开、摄像头无权限、位置失败和 Facts 停机",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json",
+        "在场证据权限缓存与知识图谱先验实测20261215.json",
+        "安卓真机VPS感知采样与相机候选修复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已证实设备失联时不投送，模拟蓝牙输出改变时改选。实际 Facts HTTP 停机返回 503，同数据根恢复后回用事实。摄像头及定位失败待验。 回环终端验证相机和定位权限失败保持未知、信号恢复、过期缓存和离线停止采样。真实设备权限仍待验。 真机旧版相机超时保持未知，同轮其余终端证据仍能取得。真机撤权路径待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-01",
+      "section": "O. 主动能力逐任务台账",
+      "item": "长时间监听目标维护，不依赖短租约",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "端侧监听唤醒与回退验证实测20261215.json",
+        "端侧唤醒与真实Whisper联动实测20261215.json",
+        "监听终端确认切换及独立播放路由实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已过期的旧参数未中止本轮真实监听线程。长期真机待命待验。 真实 Whisper 联动时起始回执继续显示 expiresAt=0。长期真机待命待验。 通过正式服务入口验证等待设备确认才登记待命，Facts expiresAt 为空。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-02",
+      "section": "O. 主动能力逐任务台账",
+      "item": "KWS 常驻低功耗监测，命中后同时启动 ASR 和录音",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "端侧KWS真实模型漏检修复复测20261215.json",
+        "端侧监听唤醒与回退验证实测20261215.json",
+        "端侧唤醒与真实Whisper联动实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 真实 Sherpa KWS 命中先触发预热回调，后接收静音并提交录音。能量回退先核对 ASR 回执。 真实 Whisper 转写普通话对照无唤醒，Sherpa 命中先预热后提交。麦克风采集与安卓联动待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-03",
+      "section": "O. 主动能力逐任务台账",
+      "item": "ASR 流式首字、终止判定、静音超时、冷启动预热和失败回退",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "语音网关预热鉴权与Zipformer实测20261215.json",
+        "语音静音终态与网关停机回退实测20261215.json",
+        "端侧监听唤醒与回退验证实测20261215.json",
+        "端侧唤醒与真实Whisper联动实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测语音信箱有鉴权预热真实 Zipformer，普通和 NDJSON 接口均返回正确流式转写；静音超时及实际终端唤醒提示音仍待验证。 实测两秒静音的空文本终态、网关等待唤醒及 Zipformer 停机后同网关回退真实 Whisper。端侧自然静音超时仍待测。 端侧真实监听线程在 30 帧静音后提交，实际麦克风及回退 ASR 联动仍待实测。 真实 Whisper 转写默认称呼为「心愛」导致回退漏唤醒。修复后同一录音提交命令，普通语音对照无误触。端侧物理麦克风与 VPS 语音整轮待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-04",
+      "section": "O. 主动能力逐任务台账",
+      "item": "监听开始暂停系统音频，监听结束恢复原音频状态",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "终端音频隔离恢复与重试实测20261215.json",
+        "终端监听停止与音频恢复回执实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离音频端点下实测监听音频隔离、播放成功或报错、监听结束和恢复接口暂时失败后重试。物理设备混音器待验证。 在真实监听运行时复测正常启停、启动失败回滚、停止恢复失败回执及重试。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-05",
+      "section": "O. 主动能力逐任务台账",
+      "item": "手机、电脑、耳机三类麦克风来源切换和无麦克风排除",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "监听终端确认切换及独立播放路由实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "通过终端协议验证 PC 与安卓切换、无采音能力的耳机输出不会收到启动命令。物理蓝牙麦克风切换仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-06",
+      "section": "O. 主动能力逐任务台账",
+      "item": "TTS 目标按媒体输出、蓝牙、摄像头、画像和用户指令选择",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "音频路由蓝牙证据与偏好衰减实测20261215.json",
+        "监听终端确认切换及独立播放路由实测20261215.json",
+        "指定音频设备离线误投修复实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测蓝牙输出与采音并存、明确指定目标及离线。摄像头和画像组合待测。 采音端与播放端独立，输出目标可由另一台已授权设备的实时耳机媒体证据确定。真实设备与更多信号组合待验。 经终端 MCP 和实际语音、主动 HTTP 验证指定目标离线时返回 selected_output_unavailable，在线蓝牙候选未收到任何播放命令。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-07",
+      "section": "O. 主动能力逐任务台账",
+      "item": "无法判断时通过 QQ/文字询问；用户回答后持久偏好并按时间衰减",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "音频路由蓝牙证据与偏好衰减实测20261215.json",
+        "音频路由澄清与重试实测20261215.json",
+        "指定音频设备离线误投修复实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离 HTTP 实测偏好落盘、半程衰减与到期。真实 QQ 询问与用户回复待测。 已验证澄清入队失败、冷却、恢复入队、待答去重和明确偏好清除待答。使用 Channels 协议夹具，真实 QQ 收发待测。 指定设备离线时只产生一次澄清，连续两次请求均未把正文送入 QQ 出口。显式指定 QQ 仍正常入队。真实 QQ 收发待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-08",
+      "section": "O. 主动能力逐任务台账",
+      "item": "语音文本先回确认，再并行执行 Agent，TTS 分段/流式首段提前回传",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "语音确认与首段音频顺序实测20261215.json",
+        "终端语音信箱完整分段回复实测20261215.json",
+        "终端语音信箱提前投送与本机回读实测20261215.json",
+        "语音分段终端协议与路由变更实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实测网关确认文本、确认音频、回复首段音频、后续分段与最终回执顺序。模型与主人格使用夹具，真实终端播放待测。 实际语音信箱曾遗漏后续音频。修复后隔离播放出口收到三个音频段的全部采样帧。信箱提前播放待实现和验收。 语音信箱使用 NDJSON，隔离异机播放已验证确认和各段提前交付及最终回执去重。同设备仍走最终音频回读。真实终端待验。 经真实分块协议和端侧音频接收器取得四次 played；路由变化时阻止未播分段。物理设备仍待实测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O2-09",
+      "section": "O. 主动能力逐任务台账",
+      "item": "全链路探针包含 KWS、ASR、Core、工具、TTS、网络和终端播放",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "语音ASR故障与追踪恢复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实语音管线经 HTTP 夹具验证 ASR 阶段追踪、错误闭合及下一轮隔离。KWS、模型、Core 工具、TTS、网络与真机播放的联合追踪待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O3-01",
+      "section": "O. 主动能力逐任务台账",
+      "item": "静默屏幕采样、变化检测、OCR/视觉识别和设备权限",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "合成 JPEG 经过实际模型 HTTP 协议，验证变化、权限缺失及锁屏门槛。真实终端取帧和 OCR 准确率待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O3-03",
+      "section": "O. 主动能力逐任务台账",
+      "item": "满足置信度时主动文字或 TTS 搭话；低置信度不打扰",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动屏幕观察退避去重与投递实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "低置信度静默，高置信度选择 QQ 或授权 TTS，隔离 Channels 返回文字入队成功。真实外部送达和播放中的主动搭话仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O3-04",
+      "section": "O. 主动能力逐任务台账",
+      "item": "摄像头调用、用户隐私开关、无摄像头设备和采集失败",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "在场证据权限缓存与知识图谱先验实测20261215.json",
+        "安卓真机VPS感知采样与相机候选修复实测20261215.json",
+        "安卓VPS在线与锁屏OTA复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际终端客户端验证有脸、无脸、权限拒绝和无能力时不调用。真机隐私开关与摄像头采集需独立实测。 安卓 v72 真机返回检测超时，查明相机线程等待自己的回调。v73 修复已打包传输并通过权限回归，锁屏阻止安装，待真机复测。 12 月 16 日复查时 v73 仍等待解锁安装，相机复测待完成。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O3-05",
+      "section": "O. 主动能力逐任务台账",
+      "item": "截图→识别→GUI 控制→结果确认闭环",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Windows截图坐标与界面点击闭环实测20261216.json",
+        "Core执行会话截图点击复核实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。 已补真实 Core 执行会话，通过正式 MCP 工具获得三步实际回执，同一夹具点击一次并复拍。Core 的工具选择使用可控模型响应，Proactive、真实模型选择和跨设备仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-02",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`ActivationRuntime` 开口预算、目标路由、投递失败恢复",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动开口预算与通道拒绝实测20261215.json",
+        "主动文字投递通道恢复实测20261215.json",
+        "主动语音路由复核与播放回执实测20261215.json",
+        "主动语音上传前路由校验实测20261215.json",
+        "主动语音暂存取消与清理复测20261215.json",
+        "主动语音异步取消签名回执实测20261215.json",
+        "安卓语音取消回执与构建验证20261215.json",
+        "安卓过期语音清理与播放错误回执20261215.json",
+        "PC过期语音暂存清理实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际单轮验证忙碌静默、文字路由、通道拒绝、持久预算与重建实例后不重复投递。真实通道恢复及音频设备待验。 真实 Channels HTTP 和 NotificationRelay 验证拒绝与恢复。推进冷却并调整验收预算后，新请求入队，隔离 QQ 发送器返回 textQueued。 实际 Channels 与 PC 播放协议验证路由改变时抑制 play，路由一致时产生 played 回执。使用静音 WAV 和测试播放接收器。 上传前已失效的路由在任何分块入队前拦截，保留播前复核。上传途中失效时发送 stop，PC 执行器在隔离环境清理了 WAV 和元数据。隔离环境中的真实异步队列和签名心跳已确认 stopped 回执。实体设备待验。 安卓已修正取消清理失败和 MediaPlayer 错误的回执，构建及缓存回归通过。VPS 真机回执待验。 安卓过期请求的缓存清理回归失败已修复。模拟播放错误回调返回失败，三项回归和 Debug APK 构建通过。 PC 过期指令拒绝并移除暂存会话，保留正常播放和防重复回执。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-03",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`AudioRouteService/Policy/Store` 偏好、询问占位、媒体/蓝牙优先级和状态过期",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "音频路由蓝牙证据与偏好衰减实测20261215.json",
+        "音频路由澄清与重试实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "修复采音状态覆盖蓝牙播放证据。实测显式偏好、蓝牙输出、目标离线及偏好过期。询问占位待测。 已验证澄清入队失败、冷却、恢复入队、待答去重和明确偏好清除待答。使用 Channels 协议夹具，真实 QQ 收发待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-04",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`ListeningRouteService/PresenceRuntime` 监听来源、目标切换、关闭任一来源和重启",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已验收监听启动、离开判定导致旧目标退出，以及重复停止去重。终端指令回执使用夹具，跨设备与重启待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-05",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`GraphTickService/GraphUpdater` 候选、分块、模型失败、图谱写入和水位",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动记忆空闲检查与模型失败恢复实测20261215.json",
+        "图谱实体写入与来源日期复测20261215.json",
+        "记忆插件重启持久化实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际图谱调度经记忆 MCP 读取三块并推进复合水位，模型 503 时保留原水位。回环模型回执驱动实体与关系落库，修复来源日期的 UTC 跨日偏差后读回正确。真实模型及长期定时运行待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-06",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`MemoryTickScheduler/TimelineSummaryService` 空闲窗口、摘要、长文本和失败恢复",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动记忆空闲检查与模型失败恢复实测20261215.json",
+        "记忆插件重启持久化实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际主动记忆调度触发空闲窗口保护、摘要长文本分块及合并、模型 503 后重新生成与防重复。模型采用协议夹具，真实推理及长期定时运行待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-09",
+      "section": "O. 主动能力逐任务台账",
+      "item": "`PluginSchedulerService` 插件 tick 超时、失败隔离和重启",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "提醒到期经主动调度入队实测20261215.json",
+        "提醒投递失败保留与服务重启复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-10",
+      "section": "O. 主动能力逐任务台账",
+      "item": "夜间维护、备份、源码校验、分支操作和失败保留",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "夜间维护补丁验收失败与审批隔离实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实维护 Git 校验、回滚工作区、审批闸门及失败档案已验。编码端使用协议夹具，备份、分支应用与真实模型维护仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "O4-11",
+      "section": "O. 主动能力逐任务台账",
+      "item": "预演只生成经验/Skill，不执行真实签到、真实发送或不可逆平台动作",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "预演记账故障恢复与安卓VPS提示词实测20261216.json",
+        "预演真实视觉草稿生成与记账实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "正式 Core HTTP 和 Plugins Memory MCP 实测预演记账中断恢复，合成技能被归档到独立预演记录。安卓提示词仅引用 VPS。模型自主生成技能和真实工具级停点拦截仍待实测。 真实 Gemma 从合成界面读出随机编号、状态和按钮，并生成技能正文。截断草稿拒绝入档，完整草稿经 SHA-256 对账后进入独立预演记账。生产预演自主执行与工具级拦截仍待验证。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "P-01",
+      "section": "P. 主动能力跨链路场景",
+      "item": "“我在哪台设备前”：证据采集→presence 子代理→Facts 结论→监听目标",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动在场离开判定与监听停止复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已得到在场推理→Facts→监听路由的运行证据。终端采集和模型回包使用夹具，仍需真实输入及完整话轮。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "P-02",
+      "section": "P. 主动能力跨链路场景",
+      "item": "“接下来用电脑语音聊”：用户指令→路由偏好→置信度衰减→重新推断",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动语音路由衰减事实恢复与到期重推实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "明确设置电脑为语音目标后的实际 API 状态、自动衰减和重新选路已实测，自然语言经 Core 调用待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "P-03",
+      "section": "P. 主动能力跨链路场景",
+      "item": "“把语音发到天选”：ASR→Core→AudioRoute→Terminal→播放回执",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "音频路由指定设备离线与QQ回退复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "P-05",
+      "section": "P. 主动能力跨链路场景",
+      "item": "“看一下大黄蜂屏幕”：Proactive→Terminal 截图→识别→主动回复",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Windows视觉截图识别点击闭环复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "P-06",
+      "section": "P. 主动能力跨链路场景",
+      "item": "“播放某首歌”：music→酷狗→文件流/播放→终端媒体回执",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "本机音乐文件播放暂停队列闭环复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "P-07",
+      "section": "P. 主动能力跨链路场景",
+      "item": "终端、Facts、Models、Channels 任一服务重启后的任务恢复和 trace 连续性",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动服务提醒重启恢复复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q1-02",
+      "section": "Q. 真实任务验收规则",
+      "item": "提交后台任务，观察进度、工具调用、结果回传、总结和任务归档。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Core任务七项MCP调用与会话隔离实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "实际后台会话经 MCP 提交、查询、追加、完成并读回进度及归档总结。模型输出使用可控适配器，后台工作会话的工具调用与外部通知待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q1-03",
+      "section": "Q. 真实任务验收规则",
+      "item": "取消、暂停、恢复、超时、重启恢复各执行一次真实任务。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Core语音桥超时取消与下一轮恢复实测20261215.json",
+        "Core任务七项MCP调用与会话隔离实测20261215.json",
+        "Core后台任务宿主重启实测20261215.json",
+        "Core后台任务60秒期限与队列释放实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "Harness 语音轮次超时后下一轮恢复。后台任务已验证定向取消、宿主重启恢复及原 ID 幂等。后台任务自然达到 60 秒期限后标记中断，后续排队任务成功。基线与 update 未发现独立后台任务暂停及继续入口，该场景仍缺真实回执。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q2-06",
+      "section": "Q. 真实任务验收规则",
+      "item": "video：提交一个可访问视频或测试媒体，取得摘要和失败回执。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "视频摘要MCP实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "合成视频经过真实抽帧、转写接口和报表下载，模型为隔离响应。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q2-07",
+      "section": "Q. 真实任务验收规则",
+      "item": "memory：写入一条隔离记忆，查询、更新、删除并验证跨会话读取。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "记事簿兼容修复与回归20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "写入、查回和更新已测，删除与跨会话场景待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q2-08",
+      "section": "Q. 真实任务验收规则",
+      "item": "music：搜索一首允许测试的歌曲，发起播放，验证文件流、终端播放回执和停止。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "酷狗MCP曲库与错误回执实测20261215.json",
+        "酷狗MCP音频获取失败复现20261215.json",
+        "酷狗MCP上游错误回执修复复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 匿名音频地址解析失败，隔离上游日志出现 HTTP 502。 修复后同一曲目返回明确的 502，随后新搜索返回三个候选。播放地址依赖仍失败。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q2-10",
+      "section": "Q. 真实任务验收规则",
+      "item": "每个插件通过 MCP 注册、发现、调用、鉴权、参数校验、超时和异常回传各执行一次。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "插件MCP逐工具覆盖索引20261215.json",
+        "插件MCP鉴权实测20261215.json",
+        "提醒延期取消与到期入队实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "48 项 MCP 鉴权通过，46 项具实际业务回执，另有 1 项错误场景、1 项协议夹具。子操作及故障覆盖见索引。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q3-01",
+      "section": "Q. 真实任务验收规则",
+      "item": "语音输入从 KWS、ASR、Core、工具、首段回复到 TTS 播放完成真实闭环。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "TTS流式首块取消重试实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q3-02",
+      "section": "Q. 真实任务验收规则",
+      "item": "文字输入经 QQ/微信隔离通道投递，验证来源、游标、失败和重试。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "QQ入站回执503与重连去重实测20261216.json",
+        "微信iLink入站传输与错误分类实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离 QQ 平台 WebSocket 已实测文本、发送者、消息 ID、持久化错误 503、从旧序号恢复和重复消息去重。微信生产 IlinkClient→Channels连接器协议→WeixinIngress 已实测 notify、文字规范化与 cursor 推进、网络错误分类、鉴权失效分类。真实微信账号联合投递未执行。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q3-03",
+      "section": "Q. 真实任务验收规则",
+      "item": "ASR 流式分段、TTS 流式分段、取消、超时、模型切换各执行一次。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "流式ASR多句丢失与终态超时修复实测20261216.json",
+        "Breeze真实流式PCM与首块后取消实测20261216.json",
+        "TTS流式首块取消重试实测20261216.json",
+        "音频路由指定设备离线与QQ回退复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q3-04",
+      "section": "Q. 真实任务验收规则",
+      "item": "音频路由到电脑、安卓机、蓝牙耳机各执行一次，核验播放回执。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "安卓VPS锁屏与扬声器回执实测20261216.json",
+        "指定音频设备离线误投修复实测20261216.json",
+        "Windows终端原生音频播放实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "安卓扬声器经真实 VPS 播放静音样本两次。本机 Windows 默认播放设备经当前分支真实 Terminal 接收并通过 winsound 完成，二者均查到 played。隔离服务验证指定设备离线时明确报错、只询问目标。物理蓝牙和端到端自动路由待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q4-01",
+      "section": "Q. 真实任务验收规则",
+      "item": "设备心跳、在线结论、租约接管、掉线和恢复真实验证。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Facts签名心跳与事实接口实测20261215.json",
+        "Facts自然租约到期与指令防重放实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "隔离正式验签与 Facts HTTP 已验证自然租约到期后接管、旧实例拒绝和旧指令不重派。物理设备断线恢复及独立 update 服务经 VPS 仍待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q4-02",
+      "section": "Q. 真实任务验收规则",
+      "item": "通过手机、蓝牙媒体、摄像头、屏幕和时间画像推断当前设备，保存证据。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "安卓真机VPS感知采样与相机候选修复实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "真机扬声器、定位及电量通过连续 VPS 采样，相机返回未知。持续融合仍需和真实蓝牙、屏幕与时间画像联验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q4-03",
+      "section": "Q. 真实任务验收规则",
+      "item": "监听目标切换、静默待命、KWS 唤醒和系统音频暂停恢复真实验证。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "监听终端确认切换及独立播放路由实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "切换与失败恢复经真实主动服务和终端管理协议验收，独立物理采音、KWS 与系统混音器端到端仍待验证。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q4-04",
+      "section": "Q. 真实任务验收规则",
+      "item": "屏幕观察、截图识别、主动搭话、文字/TTS选择真实执行。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Windows视觉截图识别点击闭环复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q4-05",
+      "section": "Q. 真实任务验收规则",
+      "item": "创建定时任务、到期触发、任务恢复、主动通知和技能沉淀真实验证。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "主动服务停机跨提醒到期与重启自动入队20261215.json",
+        "Core自然语言提醒工具未挂载失败实测20261215.json",
+        "Core委派提醒创建与到期通知入队复测20261215.json",
+        "真实Gemma自然语言提醒误报实测20261215.json",
+        "Gemma提醒工具协议与Core完整上下文复测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已验证 Core 委派与 reminders MCP、到期调度、跨主动服务停机补处理及通道入队。尚待外部通知签收及技能沉淀。 已补真实模型路径的失败证据，仍需闭合 Core 自然语言委派。 线上格式的单工具请求成功，完整 Core 请求确认带有委派工具；两种提醒输入仍未触发委派。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q4-06",
+      "section": "Q. 真实任务验收规则",
+      "item": "夜间维护、预演和自迭代仅使用隔离任务，验证报告落盘。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "夜间维护补丁验收失败与审批隔离实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "完成隔离夜间维护的补丁校验与轮次报告落盘。编码模型、独立预演和自迭代应用待验。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q5-04",
+      "section": "Q. 真实任务验收规则",
+      "item": "OTA 推送、安装、`installed` 回执、失败恢复和版本回滚真实验证。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "安卓OTA69与文件发布修复验收20261215.json",
+        "安卓VPS输入修复与复验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "69 与 70 版已安装并确认重连。8 MiB 传输窗口失败后 4 MiB 重跑通过，安装失败恢复及回滚待测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q5-05",
+      "section": "Q. 真实任务验收规则",
+      "item": "Windows 终端和安卓终端分别验证守护、心跳、断线重连和重启恢复。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "终端心跳抽样与大黄蜂离线20261215.json",
+        "PC终端独立包签名心跳与重复派单复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "本轮重新执行隔离 PC 发布包，4 次签名心跳、重复派单只执行一次、成功回执、连接状态和端口释放均通过。真实 VPS、Windows 计划任务与安卓守护仍待实测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q5-07",
+      "section": "Q. 真实任务验收规则",
+      "item": "安卓 GUI 真实打开动作、媒体、电量、Wi-Fi、天气、时间、音频监测和设置。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "安卓VPS重连与设置抽屉实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "VPS 真机打开及关闭设置抽屉，读取动作、媒体、时间、天气、音频、电量及 Wi-Fi 入口。其余模块的交互及数据变化待实测。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q6-01",
+      "section": "Q. 真实任务验收规则",
+      "item": "每个真实任务记录 trace、日志、错误码、耗时、CPU、GPU、内存和进程变化。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "统一日志资源与Langfuse降级实测20261215.json",
+        "预演真实视觉草稿生成与记账实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "已修复 GPU 超时使资源日志中断，专项日志 runtime/DiagnosticsGpuTimeout20261215.log。端侧采样仍待补齐。 已补链日志上报降级和真实视觉推理记录，包含 token、往返耗时、CPU、内存与退出状态。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q6-02",
+      "section": "Q. 真实任务验收规则",
+      "item": "鉴权失败、越权设备、路径越界、外部 URL、敏感日志和密钥脱敏真实验证。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Plugins统一MCP注册与安全边界实测20261216.json",
+        "终端管理鉴权与设备边界实测20261216.json",
+        "Channels鉴权跨源与探针脱敏实测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "Plugins HTTP/MCP 已真实验证未授权边界（本轮隔离服务未配置令牌）、参数错误、未知工具、跨插件调用拒绝和技能资源越界。终端设备越权、路径/外部 URL、敏感日志脱敏仍待单独实测。 终端管理 HTTP 已真实验证匿名401、合法设备查询、坏 JSON、越权设备、shell.exec 白名单拒绝、合法 probe 和路径混淆请求。VPS公网入口、日志密钥扫描仍待实测。 本轮真实 GatewayService 隔离 HTTP 验证跨源403、鉴权401、探针敏感字段脱敏、坏批次原子拒绝和禁止派发。外部平台真实发送仍未覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q6-03",
+      "section": "Q. 真实任务验收规则",
+      "item": "服务逐个重启，验证任务幂等、状态恢复、日志连续性和资源释放。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "Core后台任务宿主重启实测20261215.json",
+        "Facts进程重启与观测过期实测20261215.json",
+        "Hub重启任务状态与新请求实测20261215.json",
+        "QQ进程重启后续发实测20261215.json",
+        "主动服务动作与任务回执重启恢复实测20261215.json",
+        "记忆插件重启持久化实测20261215.json",
+        "模型服务与控制台优雅停机重启实测20261215.json",
+        "主动服务停机跨提醒到期与重启自动入队20261215.json",
+        "主动服务提醒重启恢复复测20261216.json"
+      ],
+      "missingEvidence": [],
+      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q6-04",
+      "section": "Q. 真实任务验收规则",
+      "item": "失败任务必须保留原始输入、回执和复现命令，修复后重跑并关联前后证据。",
+      "priorStatus": "partial",
+      "testStatus": "partial",
+      "evidence": [
+        "四仓源码回退与恢复宿主实测20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已新增源码回退失败的原始日志、复现命令、修复与当前隔离四仓重跑证据。其他条目失败证据仍需逐条核对。",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "J-06",
+      "section": "J. Console GUI 与 Android GUI",
+      "item": "反向横屏物理传感器按历史明确豁免记录，不标记为通过。",
+      "priorStatus": "skipped",
+      "testStatus": "skipped",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "用户明确要求跳过物理翻转测试，见当前会话。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "J-03",
+      "section": "J. Console GUI 与 Android GUI",
+      "item": "Android 横屏两方向布局、息屏恢复欣爱、前台服务、权限和本机鉴权 HTTP。",
+      "priorStatus": "uncovered",
+      "testStatus": "uncovered",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "Q5-08",
+      "section": "Q. 真实任务验收规则",
+      "item": "横屏两个方向、息屏唤醒、后台恢复和前台服务恢复真实验证。",
+      "priorStatus": "uncovered",
+      "testStatus": "uncovered",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "",
+      "nextRun": true,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "MAIN-01",
+      "section": "Main 功能基线审阅",
+      "item": "记录 Core、Plugins、Channels、Terminal & Relay、Models、Facts、Proactive、服务器控制台和安卓 GUI 的入口与职责。",
+      "priorStatus": "reviewed",
+      "testStatus": "reviewed",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "仅源码审阅，见 main 基线映射。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "MAIN-02",
+      "section": "Main 功能基线审阅",
+      "item": "记录 crawler、music、windows、reminders、news、video、memory、weather 等插件或旧实现入口，并映射到 update 插件服务。",
+      "priorStatus": "reviewed",
+      "testStatus": "reviewed",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "仅源码审阅，见 main 基线映射。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "MAIN-03",
+      "section": "Main 功能基线审阅",
+      "item": "记录语音、ASR/TTS、消息投递、设备控制、文件/OTA、远程 GUI、在场推理、屏幕观察、排期、维护、预演和技能沉淀能力。",
+      "priorStatus": "reviewed",
+      "testStatus": "reviewed",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "仅源码审阅，见 main 基线映射。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "MAIN-04",
+      "section": "Main 功能基线审阅",
+      "item": "将 main 每项能力映射到本清单的 update 测试域，映射报告见 `docs/Main功能基线与Update测试映射20261214.md`。",
+      "priorStatus": "reviewed",
+      "testStatus": "reviewed",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "仅源码审阅，见 main 基线映射。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "MAIN-05",
+      "section": "Main 功能基线审阅",
+      "item": "对没有可执行覆盖的能力标记为“未覆盖”，不得用相邻测试推定通过。",
+      "priorStatus": "reviewed",
+      "testStatus": "reviewed",
+      "evidence": [],
+      "missingEvidence": [],
+      "note": "仅源码审阅，见 main 基线映射。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "L-04",
+      "section": "L. 服务器隔离与恢复",
+      "item": "记录 `main` 的只读功能基线和对应的 update 验收条目。",
+      "priorStatus": "reviewed",
+      "testStatus": "reviewed",
+      "evidence": [
+        "更新分支构建与基线核验20261215.json"
+      ],
+      "missingEvidence": [],
+      "note": "已有 main 只读能力映射与 update 测试域。",
+      "nextRun": false,
+      "basis": "现有证据与续测"
+    },
+    {
+      "id": "V-01",
+      "section": "K. 跨服务真实闭环",
+      "item": "向 Breeze 请求合成「现在几点了？请告诉我当前时间」，转换为 16 kHz 单声道并流式送入 Zipformer，要求返回非空终态且命中「几点」「当前时间」。",
+      "testStatus": "failed",
+      "evidence": [
+        "生产Breeze到流式ASR合成失败续测.json"
+      ],
+      "note": "TTS HTTP 503，121593 毫秒。查对应生产响应和资源协调日志，修复后重跑同一句。",
+      "nextRun": true,
+      "basis": "独立验收步骤，关联项通过需独立核对完整范围"
+    },
+    {
+      "id": "V-02",
+      "section": "K. 跨服务真实闭环",
+      "item": "用合成唤醒词和时间问题从设备侧输入，核对 KWS 命中、Channels 提交、Core 回复、Breeze 语音和终端 played 回执。",
+      "testStatus": "uncovered",
+      "evidence": [],
+      "note": "从未覆盖整条链。关联 E-05、K-01、Q3-01、O2-09。",
+      "nextRun": true,
+      "basis": "独立验收步骤，关联项通过需独立核对完整范围"
+    },
+    {
+      "id": "V-03",
+      "section": "H. Models 服务",
+      "item": "补齐隔离 update 的 ModelHub 配置，重新执行 Core 发起的真实外部 Responses 请求并记录首 token 和模型回执。",
+      "testStatus": "failed",
+      "evidence": [
+        "ModelHub脱敏目录代理协议与故障转移实测20261216.json"
+      ],
+      "note": "既有记录中的真实模型烟测未通过。生产配置接口已恢复，仍需真实回复。关联 H-04。",
+      "nextRun": true,
+      "basis": "独立验收步骤，关联项通过需独立核对完整范围"
+    },
+    {
+      "id": "V-04",
+      "section": "I. Proactive 服务",
+      "item": "在隔离 Core 输入自然语言提醒，验证模型调用提醒工具、真实创建、到期与唯一通知回执。",
+      "testStatus": "failed",
+      "evidence": [
+        "Gemma提醒工具协议与Core完整上下文复测20261215.json"
+      ],
+      "note": "现有两种提醒输入均未触发委派。关联 Q4-05。",
+      "nextRun": true,
+      "basis": "独立验收步骤，关联项通过需独立核对完整范围"
+    },
+    {
+      "id": "V-05",
+      "section": "G. Terminal & Relay",
+      "item": "通过实际 music MCP 搜索并播放已授权曲目，经 VPS 投送至测试终端，核对播放、暂停、恢复、停止回执。",
+      "testStatus": "uncovered",
+      "evidence": [
+        "服务器收尾复测20261217.json"
+      ],
+      "note": "登录后取到两个地址，真实选曲到终端播放尚缺联验。关联 G-07、K-03、N4-02。",
+      "nextRun": true,
+      "basis": "独立验收步骤，关联项通过需独立核对完整范围"
+    }
+  ]
+}

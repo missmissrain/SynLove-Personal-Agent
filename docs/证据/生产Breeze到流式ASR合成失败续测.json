@@ -1,0 +1,33 @@
+{
+  "testId": "V-01",
+  "status": "failed",
+  "environment": "生产 Breeze 与生产 Zipformer",
+  "receipt": {
+    "input": {
+      "input": "现在几点了？请告诉我当前时间。",
+      "instruction": "普通话，清晰自然",
+      "response_format": "wav"
+    },
+    "targets": [
+      "127.0.0.1:7862/v1/audio/speech",
+      "ws://127.0.0.1:10095"
+    ],
+    "events": [],
+    "ttsStatus": 503,
+    "ttsMs": 121593,
+    "passed": false,
+    "errorCode": "RuntimeError",
+    "error": "TTS HTTP 503",
+    "totalMs": 121593
+  },
+  "rawLog": "G:/SynLove-houtai/runtime/SynthesizedSpeechContinuation/receipt.json",
+  "reproductionScript": "G:/SynLove-houtai/runtime/SynLoveSynthesizedSpeechAcceptance.py",
+  "resourceAfter": {
+    "gpuPercent": 0,
+    "gpuUsedMiB": 403,
+    "asrRssBytes": 18247680,
+    "asrCpuSeconds": 0.171875,
+    "asrPid": 11120
+  },
+  "note": "503 在合成阶段返回，ASR 未收到音频。采样仅代表请求结束后的状态。"
+}
