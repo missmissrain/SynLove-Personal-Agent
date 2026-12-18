@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-18T20:58:00+08:00",
+  "branch":"update-20261130",
+  "scope":"本机隔离 refactor-acceptance-2，不触碰生产 main",
+  "result":"passed",
+  "artifactRoot":"G:\\refactor-acceptance-2\\StackCoreHostAcceptance20261213\\b49be7ab7e06467d85e75613cbe1c3ee",
+  "services":{"hub":"ready","modelhub":"ready","harness":"ready","core":"ready","plugins":"ready","channels":"ready","terminal":"ready","facts":"ready","proactive":"ready","console":"ready"},
+  "coreReadiness":{"harness":true,"conversation":true},
+  "terminalFactsDependency":{"probeExecuted":true,"factsDownNewCommand":503,"factsDownPriorIdRecovered":true,"factsRestartProbeExecuted":true},
+  "stability":{"heartbeatSamples":4,"observedSeconds":37.22,"terminalRelayConnected":true},
+  "cleanup":{"allOwnedProcessesStopped":true,"portsReleased":true},
+  "notClaimed":["Android实机","外部模型真实推理","真实QQ/微信账号"],
+  "conclusion":"隔离全栈 Hub、ModelHub、Harness、Core、Plugins、Channels、Terminal、Facts、Proactive、Console 全部真实启动并连续观察；Facts 停机准入、旧任务恢复和重启探针通过。"
+}
