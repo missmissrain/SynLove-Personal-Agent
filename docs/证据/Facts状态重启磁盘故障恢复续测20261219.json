@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "title": "Facts状态重启磁盘故障恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/FactsRestartAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Facts HTTP 服务和 sqlite 状态；不连接安卓/生产数据库",
+  "phases": [
+    "write-presence",
+    "write-listening",
+    "concurrent-sections",
+    "process-exit",
+    "presence-after-restart",
+    "listening-after-restart",
+    "snapshot-expired",
+    "fresh-observation-recovery",
+    "presence-disk-failure",
+    "presence-disk-recovery",
+    "listening-disk-failure",
+    "listening-disk-recovery"
+  ],
+  "assertions": [
+    "presence/listening 在进程重启后持久化",
+    "并发 section 写入不丢字段",
+    "终端状态过期返回503且新观察可恢复",
+    "磁盘 PermissionError 返回503，恢复写入后返回200",
+    "每轮进程正常退出"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\FactsRestart-20261219-015518.log",
+  "rawLogSha256": "d7a6b8f73fe012c43898cb1b95db3d7eeaa73e521011c9b172ff7535a4b47a7f",
+  "androidTesting": "paused"
+}
