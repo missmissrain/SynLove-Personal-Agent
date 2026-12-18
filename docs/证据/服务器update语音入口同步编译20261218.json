@@ -1,0 +1,8 @@
+{
+  "date":"2026-12-18T20:52:00+08:00",
+  "target":"G:/SynLove-houtai/repos/personal-agent-update",
+  "operation":"通过 SSH/SCP 同步 update 分支新增 voice/runVoiceGateway.py 到隔离 update 工作区",
+  "receipt":{"filePresent":true,"python312PyCompile":"passed"},
+  "production":"未写入 G:/SynLove-houtai/repos/personal-agent，生产 main 保持只读",
+  "boundary":"仅完成隔离 update 入口同步与编译；未启动 8812，避免与生产现有进程争用端口。"
+}
