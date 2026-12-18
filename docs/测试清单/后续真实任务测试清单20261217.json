@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 91,
-    "partial": 132,
+    "passed": 92,
+    "partial": 131,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 133
+    "open": 132
   },
   "firstRun": [
     "V-03",
@@ -2123,13 +2123,14 @@
       "section": "N. 插件逐 action 台账",
       "item": "`server_opencode.opencode(list_sessions/stats/export/recent_completed/sessions/messages)`",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "编码插件原生版本与工作区边界实测20261215.json"
+        "编码插件原生版本与工作区边界实测20261215.json",
+        "ServerOpenCode只读会话统计续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。",
-      "nextRun": true,
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 2026-12-19 隔离 OpenCode server 原生 MCP list_sessions/stats/recent_completed/sessions/messages 与 export 缺参校验通过。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

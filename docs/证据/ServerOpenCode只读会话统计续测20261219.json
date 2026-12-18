@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "title": "Server OpenCode只读会话统计续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "isolated PluginService MCP + native OpenCode server",
+  "result": "passed",
+  "scope": "隔离 OpenCode server/工作区；不读取生产会话",
+  "actions": [
+    "list_sessions",
+    "stats",
+    "recent_completed",
+    "sessions",
+    "messages"
+  ],
+  "assertions": [
+    "五个只读 action 均返回结构化成功回执",
+    "missing session messages 返回明确空/结果结构",
+    "export 缺少 sessionId 被正确拒绝"
+  ],
+  "receipt": {
+    "actions": 6,
+    "readActionsPassed": 5,
+    "exportValidationPassed": true,
+    "serverPort": 4096
+  },
+  "limit": "export 指定真实 sessionId 和自然完成任务仍需覆盖",
+  "androidTesting": "paused"
+}
