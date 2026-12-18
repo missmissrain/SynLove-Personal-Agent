@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-18T21:20:00+08:00",
+  "branch":"update-20261130",
+  "runs":[
+    {"name":"OfflineAudioRouteAcceptance","status":"passed","scope":"隔离终端MCP→终端HTTP→语音HTTP→主动服务","receipt":"明确设备离线时返回 selected_output_unavailable，仅询问一次且不投送正文；切换QQ模式后文字入队成功"},
+    {"name":"ReminderMcpAcceptance","status":"passed","receipt":"真实隔离MCP创建、列表、调整、非法时间错误、删除和空列表"},
+    {"name":"ReminderDueAcceptance","status":"passed","receipt":"到期失败保留与幂等回执"},
+    {"name":"ReminderRestartEvidence","status":"passed","receipt":"主动服务重启后提醒恢复"},
+    {"name":"TerminalStandaloneAcceptance","status":"passed","receipt":"签名心跳4次、重复派单仅执行1次、回执确认、客户端连接、停止和端口释放"},
+    {"name":"ModelHubConfigEvidence","status":"partial","receipt":"模型目录/代理协议可用；真实外部凭据与生产生命周期仍单独记账"},
+    {"name":"ModelHubStartupEvidence","status":"partial","receipt":"隔离启动健康可用；配置缺失路径保留真实503"}
+  ],
+  "note":"本批物理横屏翻转未执行，按用户要求跳过；未把隔离替身结果冒充生产外部模型或真实账号投递。"
+}
