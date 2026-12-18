@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-18T22:35:00+08:00",
+  "branch":"update-20261130",
+  "change":"DeviceStore 清理过期队列、交互指令优先级、旧指令优先级兼容",
+  "tests":[
+    {"name":"DeviceStoreQueueTests","status":"passed","tests":1,"receipt":"probe 优先于 camera.presence；过期 shell.exec 写入 done/指令已过期"},
+    {"name":"DeviceReservationTests + CoreProtocolTests","status":"passed","tests":38},
+    {"name":"TerminalFactsAdmissionTests","status":"passed","tests":6},
+    {"name":"TerminalProbeTests","status":"passed","tests":5},
+    {"name":"py_compile DeviceStore","status":"passed"}
+  ],
+  "productionBoundary":"服务器生产 backend-service 源文件未修改；远程诊断文件已恢复原 SHA。修复进入 update，需后续部署到服务器测试/生产实例后才能改变实际队列行为。",
+  "conclusion":"update 代码已覆盖本次安卓下行队列饿死根因并通过针对性回归；实际服务器仍保留旧实现，不能宣称线上队列已修复。"
+}
