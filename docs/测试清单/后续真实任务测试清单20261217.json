@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 77,
-    "partial": 146,
+    "passed": 78,
+    "partial": 145,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 147
+    "open": 146
   },
   "firstRun": [
     "V-03",
@@ -1042,16 +1042,17 @@
       "section": "B. Kernel 基础设施",
       "item": "`kernel/registry`：ServiceCatalog 地址唯一、端口一致、无隐藏回退、健康地址校验。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "服务目录跨运行时与Facts健康实测20261215.json",
         "五个业务服务登记健康与回收实测20261215.json",
         "中继模型终端与控制台登记健康实测20261215.json",
-        "Kernel服务目录与健康投影续测20261218.json"
+        "Kernel服务目录与健康投影续测20261218.json",
+        "服务目录地址与健康续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "ServiceCatalog 地址唯一、端口/健康身份、守护投影、Channels/Console 注入及隐藏回退本轮13项全部通过。",
-      "nextRun": true,
+      "note": "ServiceCatalog 地址唯一、端口/健康身份、守护投影、Channels/Console 注入及隐藏回退本轮13项全部通过。 2026-12-19 通过隔离 Facts/Node 服务目录投影、地址边界和停机健康复测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "title": "服务目录地址与健康续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ServiceCatalogAcceptance.py",
+  "command": "python runtime/ServiceCatalogAcceptance.py <isolated-root>",
+  "result": "passed",
+  "phases": [
+    "python-node-projection",
+    "missing-node-address",
+    "registered-health",
+    "invalid-managed-endpoint",
+    "registered-health-after-shutdown"
+  ],
+  "assertions": [
+    "Python 与 Node 对同一 service catalog 地址投影一致",
+    "缺失地址返回非零并明确错误",
+    "Facts 健康接口可访问",
+    "managed 服务拒绝 https 外部地址",
+    "服务停止后健康请求超时且监听线程退出"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ServiceCatalog-20261219-013016.log",
+  "rawLogSha256": "f65bc41c547f20b523ea8105741b86639be394cf39ad87cfb7097d1df13549ed",
+  "androidTesting": "paused"
+}
