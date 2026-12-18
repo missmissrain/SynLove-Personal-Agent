@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 71,
-    "partial": 152,
+    "passed": 72,
+    "partial": 151,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 153
+    "open": 152
   },
   "firstRun": [
     "V-03",
@@ -2577,13 +2577,14 @@
       "section": "N. 插件逐 action 台账",
       "item": "非法窗口、危险操作拦截、桌面锁定、进程退出和 GUI 服务不可用",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "Windows插件无效窗口与MCP重启恢复实测20261216.json"
+        "Windows插件无效窗口与MCP重启恢复实测20261216.json",
+        "Windows插件无效窗口与MCP重启续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "真实插件验证不存在的窗口、未知工具、独立桌面服务退出与不可用错误。修复后旧会话 404，下一次请求重新握手并取得 20 个工具。锁屏和危险操作拦截待验。",
-      "nextRun": true,
+      "note": "真实插件验证不存在的窗口、未知工具、独立桌面服务退出与不可用错误。修复后旧会话 404，下一次请求重新握手并取得 20 个工具。锁屏和危险操作拦截待验。 2026-12-19 续测通过隔离 Windows MCP 无效窗口、未知工具、上游终止与重启恢复。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

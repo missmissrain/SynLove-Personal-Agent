@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "title": "Windows插件无效窗口与MCP重启续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "tools/acceptance/WindowsFailureAcceptance.py",
+  "scope": "隔离 Plugins HTTP → Windows MCP；无真实桌面业务提交；验证无效窗口、未知工具、上游终止、重启和短暂404恢复",
+  "command": "WindowsMcpAcceptanceVenv\\Scripts\\python.exe tools/acceptance/WindowsFailureAcceptance.py <isolated-root> <venv-python>",
+  "result": "passed",
+  "phases": [
+    "initial",
+    "missing-window",
+    "unknown-tool",
+    "terminated",
+    "endpoint-unavailable",
+    "restarted",
+    "restarted-second-attempt",
+    "assessment"
+  ],
+  "assertions": [
+    "真实枚举返回20个工具",
+    "不存在窗口返回 isError 并带 not found",
+    "未知工具返回 isError",
+    "终止上游后插件返回可追踪 MCP 失败",
+    "重启首次短暂404被保留并在第二次请求恢复，工具数仍为20",
+    "进程前后PID不同且资源采样已记录"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\WindowsFailure-20261219-010720.log",
+  "rawLogSha256": "f6115833c9b5e21972d597f614c17f4a8900f64a9de9c24cc453e49bf52c65b2",
+  "androidTesting": "paused"
+}
