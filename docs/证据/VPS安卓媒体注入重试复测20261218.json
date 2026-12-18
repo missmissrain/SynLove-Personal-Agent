@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-18T17:45:00+08:00",
+  "testIds": ["V-02", "Q4-03", "Q3-01"],
+  "environment": "家庭服务器终端管理经 VPS 到 sonyXperia5III；本机临时 HTTP 地址通过 ADB reverse 19000",
+  "steps": [
+    {"action": "listening_start", "receipt": {"ok": true}},
+    {"action": "media.display", "receipt": {"ok": true, "started": true}},
+    {"action": "media.download_followup", "receipt": {"stage": "ready", "bytes": 107240, "error": ""}},
+    {"action": "media.play", "receipt": {"ok": true, "action": "play", "sent": true}},
+    {"action": "listening_status", "receipt": {"active": true, "error": "", "state": "等待说出欣爱", "speaking": false}},
+    {"action": "listening_stop", "receipt": {"ok": true, "active": false}}
+  ],
+  "result": {"mediaDownload": true, "mediaPlayCommand": true, "kwsHit": false, "asrSubmitted": false, "coreReply": false, "ttsPlayed": false},
+  "conclusion": "媒体注入链路已修复并取得真实 ready 回执，随后发送 play 控制也成功；本次声学播放仍未触发 KWS，完整语音闭环继续保留未通过。"
+}
