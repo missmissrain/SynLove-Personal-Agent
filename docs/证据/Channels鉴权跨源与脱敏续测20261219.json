@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "title": "Channels鉴权跨源与脱敏续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "python -m unittest discover -s tests -p ChannelTraceTests.py -v",
+  "result": "passed",
+  "scope": "隔离 Channels Gateway HTTP；不连接 QQ/微信账号和生产 Facts",
+  "tests": 3,
+  "assertions": [
+    "跨源和未授权请求返回拒绝且不触发 dispatch",
+    "坏批次整批校验后拒绝，不写入部分数据",
+    "trace HTTP 记录显式 ID 并脱敏凭据/敏感字段"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ChannelTraceSecurity-20261219.log",
+  "rawLogSha256": "eec9043e5220e8fdd97de1d08c7a2aa84bbb219aa14bc1ec006de9c1a37a5f5b",
+  "androidTesting": "paused"
+}

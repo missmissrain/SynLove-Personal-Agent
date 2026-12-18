@@ -1419,10 +1419,11 @@
         "Facts与Channels通知重试及去重实测20261215.json",
         "QQ出站平台503自动重试实测20261215.json",
         "QQ进程重启后续发实测20261215.json",
-        "Channels通知语音QQ续测20261218.json"
+        "Channels通知语音QQ续测20261218.json",
+        "Channels鉴权跨源与脱敏续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。",
+      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3441,10 +3442,11 @@
         "Plugins统一MCP注册与安全边界实测20261216.json",
         "终端管理鉴权与设备边界实测20261216.json",
         "Channels鉴权跨源与探针脱敏实测20261216.json",
-        "ServiceBoundary流式TTS契约修复复测20261218.json"
+        "ServiceBoundary流式TTS契约修复复测20261218.json",
+        "Channels鉴权跨源与脱敏续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。",
+      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
