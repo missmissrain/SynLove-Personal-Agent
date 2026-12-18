@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-18T15:20:00+08:00",
+  "localDevice": {
+    "package": "com.synlove.androidterminal",
+    "status": {"connected": true, "deviceId": "sonyXperia5III", "versionCode": 73, "build": "synlove-ui-v21"},
+    "pairing": {"deviceId": "sonyXperia5III", "relayURL": "https://47.111.64.20:443/v1", "paired": true}
+  },
+  "serverRegistry": {
+    "listedAndroidId": "androidGateway",
+    "listedAndroidOnline": false,
+    "listedAndroidLastSeen": 1797559728.3365388,
+    "note": "服务器终端清单没有 sonyXperia5III，只有历史 androidGateway 条目。"
+  },
+  "conclusion": "手机本机状态显示已连接，但服务器清单中的设备 ID 与当前 Pairing.json 不一致，因此 VPS 端不能把本机连接冒充为 androidGateway 在线；V-02 和 Android VPS 远控保留未覆盖。"
+}
