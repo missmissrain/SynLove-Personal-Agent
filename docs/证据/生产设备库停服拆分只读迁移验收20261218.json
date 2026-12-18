@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-19T00:20:00+08:00",
+  "source":"G:/SynLove-houtai/repos/terminal-pc/runtime/server/devices.sqlite",
+  "target":"G:/SynLove-houtai/repos/personal-agent-update-clean/runtime/migration-test",
+  "operation":"停服窗口只读拆分，不安装、不覆盖生产库",
+  "firstAttempt":{"result":"rejected","reason":"源库在迁移期间发生变化"},
+  "secondAttempt":{"result":"passed","sourceUnchanged":true,"sourceSha256":"dfda2d5a1824fe2611fe0d9727b91d0a7ffe1a01cb02d38111e960e19f612de7","tables":{"devices":4,"pairs":4,"messages":10,"nonces":133,"commands":482686},"hashChecks":"all passed"},
+  "restore":{"SynLoveTerminalServer":"enabled/running","SynLoveTerminalKeeper":"enabled/running","productionDb":"not replaced"},
+  "conclusion":"生产旧库已在停服窗口完成只读拆分校验，clean update 获得可审计拆分产物；安装切换仍未执行。"
+}
