@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "title": "Video插件依赖缺失续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/VideoModesAcceptance.py",
+  "result": "partial",
+  "scope": "隔离 Plugins MCP video_download；不连接安卓/外部账号",
+  "phases": [
+    "audio",
+    "clip",
+    "missing"
+  ],
+  "assertions": [
+    "audio 和 clip 均真实返回 No module named yt_dlp，未产生残留阶段文件",
+    "missing URL 正确返回错误且无残留文件"
+  ],
+  "dependencyRepair": "尝试 pip install yt-dlp 失败：代理 WinError 10061，环境无法访问包索引",
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\VideoModes-20261219-023720.log",
+  "rawLogSha256": "35a312b995ed74ab0b63c44c0360e4573065c793ee253264ada6c5de3e7bcc06",
+  "limit": "yt-dlp/FFmpeg 安装后需重跑成功下载、音频提取、时长截取和附件流",
+  "androidTesting": "paused"
+}
