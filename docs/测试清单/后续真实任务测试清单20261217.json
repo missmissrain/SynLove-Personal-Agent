@@ -1517,10 +1517,11 @@
         "生产服务与Update入口差异复测20261218.json",
         "家庭服务器终端真实中继探测20261218.json",
         "安卓本机连接与服务器设备登记差异20261218.json",
-        "VPS安卓真实远控截图控件树输入闭环20261218.json"
+        "VPS安卓真实远控截图控件树输入闭环20261218.json",
+        "终端守护心跳与安卓OTA失败路径续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1554,10 +1555,11 @@
         "安卓真机VPS感知采样与相机候选修复实测20261215.json",
         "安卓VPS在线与锁屏OTA复测20261216.json",
         "安卓VPS锁屏与扬声器回执实测20261216.json",
-        "TerminalRelay协议续测20261218.json"
+        "TerminalRelay协议续测20261218.json",
+        "终端守护心跳与安卓OTA失败路径续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1588,10 +1590,11 @@
       "testStatus": "partial",
       "evidence": [
         "Windows计划任务异常恢复及安卓守护诊断实测20261215.json",
-        "续测插件终端音频与守护20261218.json"
+        "续测插件终端音频与守护20261218.json",
+        "终端守护心跳与安卓OTA失败路径续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。",
+      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3328,10 +3331,11 @@
       "testStatus": "partial",
       "evidence": [
         "安卓OTA69与文件发布修复验收20261215.json",
-        "安卓VPS输入修复与复验20261215.json"
+        "安卓VPS输入修复与复验20261215.json",
+        "终端守护心跳与安卓OTA失败路径续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "69 与 70 版已安装并确认重连。8 MiB 传输窗口失败后 4 MiB 重跑通过，安装失败恢复及回滚待测。",
+      "note": "69 与 70 版已安装并确认重连。8 MiB 传输窗口失败后 4 MiB 重跑通过，安装失败恢复及回滚待测。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3345,10 +3349,11 @@
         "终端心跳抽样与大黄蜂离线20261215.json",
         "PC终端独立包签名心跳与重复派单复测20261216.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json",
-        "安卓本机连接与服务器设备登记差异20261218.json"
+        "安卓本机连接与服务器设备登记差异20261218.json",
+        "终端守护心跳与安卓OTA失败路径续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本轮重新执行隔离 PC 发布包，4 次签名心跳、重复派单只执行一次、成功回执、连接状态和端口释放均通过。真实 VPS、Windows 计划任务与安卓守护仍待实测。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。",
+      "note": "本轮重新执行隔离 PC 发布包，4 次签名心跳、重复派单只执行一次、成功回执、连接状态和端口释放均通过。真实 VPS、Windows 计划任务与安卓守护仍待实测。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
