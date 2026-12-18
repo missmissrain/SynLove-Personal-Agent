@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 79,
-    "partial": 144,
+    "passed": 81,
+    "partial": 142,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 145
+    "open": 143
   },
   "firstRun": [
     "V-03",
@@ -1462,17 +1462,18 @@
       "section": "F. Facts 服务",
       "item": "设备在线、lastSeen、租约、监听目标和在场结论唯一归属。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "Facts签名心跳与事实接口实测20261215.json",
         "Facts自然租约到期与指令防重放实测20261215.json",
         "Facts进程重启与观测过期实测20261215.json",
         "Facts并发持久化失败与恢复实测20261215.json",
-        "Facts状态设备与租约续测20261218.json"
+        "Facts状态设备与租约续测20261218.json",
+        "Facts设备在线租约与写入边界续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "Facts 设备在线/租约、通道事实、运行时目录、状态仓储和工具根调用方本轮40项全部通过；安卓实机在线仍单独边界。",
-      "nextRun": true,
+      "note": "Facts 设备在线/租约、通道事实、运行时目录、状态仓储和工具根调用方本轮40项全部通过；安卓实机在线仍单独边界。 2026-12-19 通过隔离 Facts 签名心跳、在线租约、冲突接管和写入边界续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
@@ -1499,13 +1500,14 @@
       "section": "F. Facts 服务",
       "item": "不能由其他服务直接写在线结论或打开 Facts 数据库。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "Facts签名心跳与事实接口实测20261215.json"
+        "Facts签名心跳与事实接口实测20261215.json",
+        "Facts设备在线租约与写入边界续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实测直接写入设备事实 HTTP 404。其他服务的数据库访问边界仍待核验。",
-      "nextRun": true,
+      "note": "实测直接写入设备事实 HTTP 404。其他服务的数据库访问边界仍待核验。 2026-12-19 通过隔离 Facts 签名心跳、在线租约、冲突接管和写入边界续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

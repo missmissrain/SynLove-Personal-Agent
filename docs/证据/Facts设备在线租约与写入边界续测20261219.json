@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "title": "Facts设备在线租约与写入边界续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/FactsAcceptance.py",
+  "command": "python runtime/FactsAcceptance.py <isolated-root>",
+  "result": "passed",
+  "phases": [
+    "paired-no-heartbeat",
+    "signed-heartbeat",
+    "device-online",
+    "queue-probe",
+    "old-instance-claims-probe",
+    "second-instance-conflict",
+    "heartbeat-expired",
+    "attempt-write-device-fact"
+  ],
+  "assertions": [
+    "配对但无心跳显示 offline",
+    "签名心跳建立在线状态和租约",
+    "probe 指令入队且旧实例可领取",
+    "第二实例被活动租约拒绝",
+    "租约过期后设备离线",
+    "直接写入 Facts 设备事实接口返回404拒绝"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\Facts-20261219-013303.log",
+  "rawLogSha256": "9d13210c7c92d3e4f1022b31d140d040659c0308b52f8f4c64be39cd8b3b8535",
+  "androidTesting": "paused"
+}
