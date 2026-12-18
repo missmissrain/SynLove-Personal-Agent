@@ -1,0 +1,8 @@
+{
+  "date":"2026-12-19T01:05:00+08:00",
+  "scope":"用户明确要求暂时暂停安卓端测试",
+  "paused":["Android GUI","Android shell/gui.tree/screen.capture","Android OTA","Android KWS/ASR/TTS","Android心跳下行回执","Android主动摄像头/屏幕观察"],
+  "retainedEvidence":"此前安卓真实回执和失败回执保留，不删除、不改写、不升级为通过",
+  "continuedScope":["Core","Kernel","Plugins/MCP","Channels","Models","Facts","Proactive隔离","Windows Terminal","Relay协议","恢复/安全边界"],
+  "rule":"安卓暂停项不计入本阶段新增失败；物理翻转仍按先前要求跳过。"
+}
