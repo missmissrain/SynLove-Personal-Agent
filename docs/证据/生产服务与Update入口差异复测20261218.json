@@ -9,12 +9,14 @@
   ],
   "updateIsolated": {
     "service": "plugins",
-    "port": "random",
+    "port": 18830,
     "health": 200,
     "mcpGet": 200,
     "mcpPostToolsList": 200,
     "pluginCount": 9,
-    "note": "update-20261130 源码的真实 HTTP 服务已启动并验证统一 /mcp 入口。"
+    "remoteServerTestDirectory": "G:/SynLove-houtai/repos/personal-agent-update",
+    "remotePortForward": "localhost:21830 -> 47.111.64.20:21118 -> 127.0.0.1:18830",
+    "note": "通过家庭服务器 SSH 转发启动 update 测试目录的真实 HTTP 服务，并验证统一 /mcp GET 与 tools/list POST。服务测试后已停止，未替换生产 main。"
   },
   "conclusion": "生产服务仍由 main 进程运行，Plugins /mcp 和 ModelHub /v1/config 契约差异真实复现；update 隔离服务的统一 MCP 入口真实通过。未修改生产 main。"
 }
