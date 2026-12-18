@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "title": "Memory完整MCP动作闭环续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/MemoryActionsAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Plugins MCP Memory/Graph/Notebook；不连接生产记忆、安卓或外部账号",
+  "actions": "memory_append/read/update_entry/update_attachment/update_summary/read_window/search/self_memory/graph/notebook 全部验收",
+  "assertions": [
+    "追加幂等、日期分页和时间窗读取",
+    "条目/附件/摘要更新后读回一致",
+    "关键字、channel、user/session 过滤正确，rehearsal 隐藏",
+    "图谱节点/边/调研标记/watermark 幂等边界正确",
+    "notebook 增删改查、未读标记和状态持久化正确",
+    "非法偏移和非法日期被 Schema/业务拒绝"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\MemoryActions-20261219-030558.log",
+  "rawLogSha256": "bc3bade48ea8fa30bd72a7ca6319ac6a826599e41fa0daaad2aad74bd5aaac02",
+  "androidTesting": "paused"
+}

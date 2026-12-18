@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 93,
-    "partial": 130,
+    "passed": 94,
+    "partial": 129,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 131
+    "open": 130
   },
   "firstRun": [
     "V-03",
@@ -3168,13 +3168,14 @@
       "section": "Q. 真实任务验收规则",
       "item": "memory：写入一条隔离记忆，查询、更新、删除并验证跨会话读取。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "记事簿兼容修复与回归20261215.json"
+        "记事簿兼容修复与回归20261215.json",
+        "Memory完整MCP动作闭环续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "写入、查回和更新已测，删除与跨会话场景待测。",
-      "nextRun": true,
+      "note": "写入、查回和更新已测，删除与跨会话场景待测。 2026-12-19 通过 Memory/Graph/Notebook MCP 完整真实动作闭环、过滤、更新、分页和状态持久化。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
