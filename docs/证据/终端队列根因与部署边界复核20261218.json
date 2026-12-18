@@ -1,0 +1,7 @@
+{
+  "date":"2026-12-18T23:10:00+08:00",
+  "rootCause":"VPS heartbeat response contained a continuously growing list of camera/location/audio/listening commands; server command DB showed them consumed only after their 240-second expiry. Interactive commands were starved by creation-order LIMIT 10.",
+  "updateFix":"DeviceStore now removes expired queued commands and prioritizes interactive command types; regression/full Python 816 passed.",
+  "deploymentBoundary":{"productionTerminal":"G:/SynLove-houtai/repos/terminal-pc + backend-service, currently main/dirty and running old server","updateWorkspace":"G:/SynLove-houtai/repos/personal-agent-update, Git object store corrupt and not used for production","deployed":false},
+  "conclusion":"根因和 update 修复已验证；生产实例未部署，线上队列行为保持未完成边界。"
+}
