@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-18T14:00:00+08:00",
+  "testIds": ["G-02", "Q4-04", "P-05"],
+  "environment": "有线 ADB 真机 Sony XQ-BQ72 / QV780ZGG9H；com.synlove.androidterminal v2.2.35",
+  "steps": [
+    {
+      "action": "screen.capture",
+      "command": "adb exec-out screencap -p",
+      "receipt": "PNG written",
+      "elapsedMs": 1853,
+      "sha256": "8F6ABB9FF9DD031B4B288CFD74D4AE15EE5669366188879F9461B05919176724"
+    },
+    {
+      "action": "gui.tree",
+      "command": "adb shell uiautomator dump /sdcard/window.xml",
+      "receipt": "window.xml pulled; 5 nodes",
+      "artifact": "runtime/android-gui/window.xml"
+    },
+    {
+      "action": "gui.action",
+      "command": "adb shell input tap 5 5",
+      "receipt": "input command returned successfully; post-action screenshot captured",
+      "elapsedMs": 1799,
+      "postScreenshotSha256": "204A6FFF5A6ECA7A91D9546CDFDC68C3D442B35C030FE77EF9B45086353354FE"
+    }
+  ],
+  "conclusion": "真机截图、控件树读取和模拟触控均取得真实回执。该证据验证设备侧闭环；VPS 中继路径和安卓主动搭话仍未冒充通过。"
+}
