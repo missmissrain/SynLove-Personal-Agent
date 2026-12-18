@@ -3130,10 +3130,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "TTS流式首块取消重试实测20261216.json"
+        "TTS流式首块取消重试实测20261216.json",
+        "VPS安卓声学唤醒真实输入复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。",
+      "note": " 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3228,10 +3229,11 @@
         "监听终端确认切换及独立播放路由实测20261215.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json",
         "安卓真机接口与监听补测20261218.json",
-        "安卓真机监听暂停恢复补测20261218.json"
+        "安卓真机监听暂停恢复补测20261218.json",
+        "VPS安卓声学唤醒真实输入复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。",
+      "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3543,9 +3545,10 @@
       "evidence": [
         "安卓与语音端点在线边界续测20261217.json",
         "安卓本机连接与服务器设备登记差异20261218.json",
-        "VPS安卓真实远控截图控件树输入闭环20261218.json"
+        "VPS安卓真实远控截图控件树输入闭环20261218.json",
+        "VPS安卓声学唤醒真实输入复测20261218.json"
       ],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },

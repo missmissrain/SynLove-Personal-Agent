@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-18T17:10:00+08:00",
+  "testIds": ["V-02", "Q4-03", "Q3-01"],
+  "environment": "家庭服务器终端管理经 VPS 到 sonyXperia5III；手机通过 ADB reverse 临时提供本机 WAV HTTP 地址；未伪造录音或 KWS 回执",
+  "input": {
+    "file": "runtime/KwsRealAcceptance/wake-command.wav",
+    "bytes": 107240,
+    "method": "手机媒体播放到扬声器，同时 VPS listening_start 让手机麦克风真实采集"
+  },
+  "steps": [
+    {"action": "listening_start", "receipt": {"ok": true}},
+    {"action": "media.display", "receipt": {"ok": true, "started": true}},
+    {"action": "listening_status", "receipt": {"active": true, "error": "", "state": "等待说出欣爱", "speaking": false}},
+    {"action": "listening_stop", "receipt": {"ok": true, "active": false}}
+  ],
+  "result": {
+    "kwsHit": false,
+    "asrSubmitted": false,
+    "coreReply": false,
+    "ttsPlayed": false,
+    "note": "本次真实声学输入未触发 KWS；媒体播放是异步 started 回执，未将 started 当作已播放。"
+  },
+  "conclusion": "设备侧监听、媒体注入和状态回执均真实执行，但 KWS 没有命中，完整语音闭环保持未通过。"
+}
