@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "title": "Video下载参数边界与依赖续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/VideoDownloadAcceptance.py",
+  "result": "partial",
+  "scope": "隔离 Plugins MCP video_download；不连接安卓/外部账号",
+  "assertions": [
+    "公开 MP4 下载因 yt_dlp 缺失明确失败且无附件",
+    "maxSeconds=-1 在 MCP Schema 层拒绝，不进入下载器"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\VideoDownload-20261219-031134.log",
+  "rawLogSha256": "e3f7fbed76a33cb4591a6f42b8f7df6e17bea71f228507540daf9420ff811ca6",
+  "limit": "yt_dlp/FFmpeg 安装后仍需重跑真实附件流、转码和时长截取",
+  "androidTesting": "paused"
+}
