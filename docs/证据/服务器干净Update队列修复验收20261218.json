@@ -1,0 +1,8 @@
+{
+  "date":"2026-12-18T23:30:00+08:00",
+  "serverWorkspace":"G:/SynLove-houtai/repos/personal-agent-update-clean",
+  "operation":"从本机 update 导出干净源码包，服务器解压后使用 Python312 执行 DeviceStore 队列验收",
+  "receipt":{"ok":true,"order":["device.probe","camera.presence"],"expired":{"ok":false,"error":"指令已过期"},"pyCompile":"passed"},
+  "production":"未启动或修改生产 main；未连接生产 Relay，避免重复注册节点",
+  "conclusion":"服务器干净 update 工作区已加载队列修复并通过真实 Python 验收；线上终端服务尚未切换到该工作区。"
+}
