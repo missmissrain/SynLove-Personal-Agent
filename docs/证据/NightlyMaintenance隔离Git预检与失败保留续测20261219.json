@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "title": "NightlyMaintenance隔离Git预检与失败保留续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/MaintenanceAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Git 源仓/fork + coding_dispatch nightlyMaintenance fixture；不连接 GitHub、生产仓库或安卓",
+  "phases": [
+    "pass",
+    "pass-replay",
+    "fail",
+    "fail-replay"
+  ],
+  "assertions": [
+    "维护成功生成 patch_ready fork 和附件，原始 commit 保持 clean",
+    "pending_approval 重复运行跳过",
+    "验证失败返回 exitCode1 且不生成确认执行轮次",
+    "失败后 interval guard 跳过，过程调用顺序 start/status/result/attachment 固定"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\Maintenance-20261219-035038689.log",
+  "rawLogSha256": "32a64656112ceb618cd394fbe12484e02c306223b08594175ec52a041ca9d8d7",
+  "androidTesting": "paused"
+}

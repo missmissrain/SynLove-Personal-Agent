@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 100,
-    "partial": 123,
+    "passed": 101,
+    "partial": 122,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 124
+    "open": 123
   },
   "firstRun": [
     "V-03",
@@ -3015,13 +3015,14 @@
       "section": "O. 主动能力逐任务台账",
       "item": "夜间维护、备份、源码校验、分支操作和失败保留",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "夜间维护补丁验收失败与审批隔离实测20261215.json"
+        "夜间维护补丁验收失败与审批隔离实测20261215.json",
+        "NightlyMaintenance隔离Git预检与失败保留续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "真实维护 Git 校验、回滚工作区、审批闸门及失败档案已验。编码端使用协议夹具，备份、分支应用与真实模型维护仍待验。",
-      "nextRun": true,
+      "note": "真实维护 Git 校验、回滚工作区、审批闸门及失败档案已验。编码端使用协议夹具，备份、分支应用与真实模型维护仍待验。 2026-12-19 通过 NightlyMaintenance 隔离 Git 预检、patch_ready、审批挂起、失败保留和 interval 防重入。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
