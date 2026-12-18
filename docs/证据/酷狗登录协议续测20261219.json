@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "title": "酷狗登录协议续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/MusicLoginAcceptance.py",
+  "scope": "隔离 Plugins MCP + 本地扫码协议夹具；验证首次扫码、凭据落盘、二维码产物及失败回滚",
+  "result": "passed",
+  "phases": [
+    "scan-confirmed",
+    "artifact",
+    "new-qr-rejected"
+  ],
+  "assertions": [
+    "首次无凭据时生成二维码并收到扫码确认，保存 fixture userid",
+    "PNG 产物有效且路径在隔离目录",
+    "第二次上游拒绝时返回 isError、删除陈旧二维码且保留上一份凭据哈希"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\MusicLogin-20261219-011541.log",
+  "rawLogSha256": "4f55626d60be3093d4a996a14768478332c2b57df7f7bee562fca3b6eb4ab3a2",
+  "androidTesting": "paused"
+}
