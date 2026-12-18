@@ -1503,10 +1503,11 @@
       "evidence": [
         "PC终端独立包签名心跳与重复派单实测20261215.json",
         "TerminalRelay协议续测20261218.json",
-        "生产服务与Update入口差异复测20261218.json"
+        "生产服务与Update入口差异复测20261218.json",
+        "家庭服务器终端真实中继探测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1519,10 +1520,11 @@
       "evidence": [
         "PC终端独立包签名心跳与重复派单实测20261215.json",
         "TerminalRelay协议续测20261218.json",
-        "安卓真机截图控件树输入闭环补测20261218.json"
+        "安卓真机截图控件树输入闭环补测20261218.json",
+        "家庭服务器终端真实中继探测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1555,10 +1557,11 @@
         "整栈终端依赖修复与Facts停机复测20261215.json",
         "独立TLS中继重启与PC节点重连实测20261215.json",
         "TerminalRelay协议续测20261218.json",
-        "生产服务与Update入口差异复测20261218.json"
+        "生产服务与Update入口差异复测20261218.json",
+        "家庭服务器终端真实中继探测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2987,10 +2990,11 @@
       "testStatus": "partial",
       "evidence": [
         "Windows视觉截图识别点击闭环复测20261216.json",
-        "安卓真机截图控件树输入闭环补测20261218.json"
+        "安卓真机截图控件树输入闭环补测20261218.json",
+        "家庭服务器终端真实中继探测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。",
+      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3230,10 +3234,11 @@
       "testStatus": "partial",
       "evidence": [
         "Windows视觉截图识别点击闭环复测20261216.json",
-        "安卓真机截图控件树输入闭环补测20261218.json"
+        "安卓真机截图控件树输入闭环补测20261218.json",
+        "家庭服务器终端真实中继探测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。",
+      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

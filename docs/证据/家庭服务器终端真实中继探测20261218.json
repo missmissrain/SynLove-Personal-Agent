@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-18T15:00:00+08:00",
+  "environment": "家庭服务器 47.111.64.20:21118；Terminal admin 127.0.0.1:17864；目标 tianxuanLaptop 在线，androidGateway 离线",
+  "steps": [
+    {
+      "action": "device.probe",
+      "target": "tianxuanLaptop",
+      "receipt": {"http": 200, "state": "done", "ok": true, "protocol": "synlove-terminal-v1"}
+    },
+    {
+      "action": "screen.capture",
+      "target": "tianxuanLaptop",
+      "receipt": {"http": 200, "state": "done", "ok": false, "error": "终端未确认桌面交互"},
+      "note": "真实执行并保留失败回执，没有把屏幕抓取误报为成功。"
+    },
+    {
+      "action": "android_target_guard",
+      "target": "androidGateway",
+      "receipt": {"online": false, "action": "not_executed"},
+      "note": "Android 目标离线时网关拒绝执行，未绕过 Facts。"
+    }
+  ],
+  "conclusion": "VPS/家庭服务器终端管理到在线终端的签名探测真实通过；屏幕能力因目标桌面未确认而明确失败；Android 离线保护真实生效。"
+}
