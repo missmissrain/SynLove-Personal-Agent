@@ -1,0 +1,298 @@
+{
+  "schema": 1,
+  "title": "隔离五服务健康矩阵与清理续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "testType": "隔离真实服务启动、健康检查、优雅关闭与端口回收",
+  "scope": [
+    "facts",
+    "plugins",
+    "channels",
+    "core",
+    "proactive"
+  ],
+  "excluded": [
+    "models",
+    "terminalRelay",
+    "consoleGui",
+    "androidGui",
+    "hub",
+    "harness"
+  ],
+  "command": "D:/py39/python.exe -X utf8 runtime/ServiceHealthMatrix.py <isolated-temp-root>",
+  "input": {
+    "isolatedRoot": "runtime/ServiceHealth-28d3bbff6dca4c05bbbfab142cab10ff",
+    "healthRequests": [
+      {
+        "url": "http://127.0.0.1:4405/v1/health"
+      },
+      {
+        "url": "http://127.0.0.1:4406/health"
+      },
+      {
+        "url": "http://127.0.0.1:4407/v1/health"
+      },
+      {
+        "url": "http://127.0.0.1:4408/v1/health"
+      },
+      {
+        "url": "http://127.0.0.1:4409/v1/health"
+      }
+    ]
+  },
+  "receipts": {
+    "health": [
+      {
+        "case": "catalog-health",
+        "target": "facts",
+        "input": {
+          "url": "http://127.0.0.1:4405/v1/health"
+        },
+        "receipt": {
+          "http": 200,
+          "body": {
+            "ok": true,
+            "service": "facts",
+            "protocol": 1
+          }
+        },
+        "ms": 609,
+        "cpuMs": 1500,
+        "rssBytes": 60329984
+      },
+      {
+        "case": "catalog-health",
+        "target": "plugins",
+        "input": {
+          "url": "http://127.0.0.1:4406/health"
+        },
+        "receipt": {
+          "http": 200,
+          "body": {
+            "ok": true,
+            "service": "plugins",
+            "protocol": 1,
+            "count": 9
+          }
+        },
+        "ms": 656,
+        "cpuMs": 1875,
+        "rssBytes": 74506240
+      },
+      {
+        "case": "catalog-health",
+        "target": "channels",
+        "input": {
+          "url": "http://127.0.0.1:4407/v1/health"
+        },
+        "receipt": {
+          "http": 200,
+          "body": {
+            "ok": true,
+            "service": "channels",
+            "protocol": 1
+          }
+        },
+        "ms": 391,
+        "cpuMs": 1188,
+        "rssBytes": 83959808
+      },
+      {
+        "case": "catalog-health",
+        "target": "core",
+        "input": {
+          "url": "http://127.0.0.1:4408/v1/health"
+        },
+        "receipt": {
+          "http": 200,
+          "body": {
+            "ok": true,
+            "service": "core",
+            "protocol": 1,
+            "busy": false
+          }
+        },
+        "ms": 343,
+        "cpuMs": 875,
+        "rssBytes": 88641536
+      },
+      {
+        "case": "catalog-health",
+        "target": "proactive",
+        "input": {
+          "url": "http://127.0.0.1:4409/v1/health"
+        },
+        "receipt": {
+          "http": 200,
+          "body": {
+            "ok": true,
+            "service": "proactive",
+            "protocol": 1,
+            "running": true,
+            "pluginInterval": 300,
+            "pluginSchedules": {
+              "reminders": {
+                "ok": true,
+                "state": "accepted",
+                "key": "reminder-tick-59920795"
+              },
+              "digest": {
+                "ok": true,
+                "state": "skipped",
+                "reason": "notDue"
+              }
+            },
+            "researchTick": {
+              "lastResult": {
+                "ok": true,
+                "research": {
+                  "status": "cold_start"
+                },
+                "delivery": {
+                  "status": "empty"
+                },
+                "nudge": {
+                  "status": "no_rhythm"
+                },
+                "at": 1797623871029
+              },
+              "lastError": null
+            },
+            "memoryTick": {
+              "lastResult": {
+                "at": 1797623871.6039686,
+                "completed": true,
+                "timelineDays": 0,
+                "graphUpdated": false
+              },
+              "lastError": null
+            },
+            "iteration": null,
+            "jobs": [],
+            "lastError": null
+          }
+        },
+        "ms": 235,
+        "cpuMs": 234,
+        "rssBytes": 100360192
+      }
+    ],
+    "shutdown": [
+      {
+        "case": "shutdown",
+        "target": "proactive",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "case": "shutdown",
+        "target": "core",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "case": "shutdown",
+        "target": "channels",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "case": "shutdown",
+        "target": "plugins",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "case": "shutdown",
+        "target": "facts",
+        "listenerClosed": true,
+        "workerExited": true
+      }
+    ],
+    "final": {
+      "passed": true,
+      "services": [
+        "facts",
+        "plugins",
+        "channels",
+        "core",
+        "proactive"
+      ]
+    }
+  },
+  "result": {
+    "passed": true,
+    "healthyCount": 5,
+    "shutdownCount": 5,
+    "allListenersClosed": true,
+    "allWorkersExited": true
+  },
+  "resources": {
+    "perService": [
+      {
+        "target": "facts",
+        "ms": 609,
+        "cpuMs": 1500,
+        "rssBytes": 60329984
+      },
+      {
+        "target": "plugins",
+        "ms": 656,
+        "cpuMs": 1875,
+        "rssBytes": 74506240
+      },
+      {
+        "target": "channels",
+        "ms": 391,
+        "cpuMs": 1188,
+        "rssBytes": 83959808
+      },
+      {
+        "target": "core",
+        "ms": 343,
+        "cpuMs": 875,
+        "rssBytes": 88641536
+      },
+      {
+        "target": "proactive",
+        "ms": 235,
+        "cpuMs": 234,
+        "rssBytes": 100360192
+      }
+    ]
+  },
+  "processChanges": {
+    "shutdown": [
+      {
+        "target": "proactive",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "target": "core",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "target": "channels",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "target": "plugins",
+        "listenerClosed": true,
+        "workerExited": true
+      },
+      {
+        "target": "facts",
+        "listenerClosed": true,
+        "workerExited": true
+      }
+    ]
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ServiceHealth-28d3bbff6dca4c05bbbfab142cab10ff.log",
+  "limitations": [
+    "只覆盖五个业务服务；不能证明七业务服务、GUI、Hub、Harness 的完整存活矩阵。",
+    "未涉及安卓端；安卓测试按用户要求暂停。"
+  ]
+}
