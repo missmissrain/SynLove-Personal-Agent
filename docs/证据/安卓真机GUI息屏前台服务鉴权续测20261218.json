@@ -75,7 +75,15 @@
           "location": true
         }
       }
+    },
+    {
+      "name": "audio listening control",
+      "receipt": {
+        "start": "HTTP 200 {ok:true}",
+        "levels": "active=true,state=等待说出欣爱,error=\"\"",
+        "stop": "HTTP 200 {ok:true,active:false}"
+      }
     }
   ],
-  "conclusion": "J-03/Q5-07/Q5-08 的真机接口、前台服务、息屏恢复、本机鉴权和横屏声明已验证；物理两方向翻转未通过软件模拟，V-02 KWS完整语音闭环仍未执行。"
+  "conclusion": "J-03/Q5-07/Q5-08 的真机接口、前台服务、息屏唤醒、本机鉴权、音频监听控制和横屏声明已验证；物理两方向翻转未由ADB模拟，媒体 pending 已在 Android commit b167a4b 修复并重装验证为 HTTP 200，V-02 KWS完整语音闭环仍未执行。"
 }

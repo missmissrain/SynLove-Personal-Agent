@@ -3204,10 +3204,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "监听终端确认切换及独立播放路由实测20261215.json"
+        "监听终端确认切换及独立播放路由实测20261215.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "切换与失败恢复经真实主动服务和终端管理协议验收，独立物理采音、KWS 与系统混音器端到端仍待验证。",
+      "note": "有线ADB真机实际启动/停止监听，audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
