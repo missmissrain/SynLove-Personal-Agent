@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "title": "AudioPlayback过期缓存与幂等续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/AudioExpiryAcceptance.py",
+  "result": "passed",
+  "scope": "PC AudioPlayback 隔离缓存和 WAV；不连接安卓/生产终端",
+  "phases": [
+    "expired-play",
+    "valid-play",
+    "duplicate-play"
+  ],
+  "assertions": [
+    "过期 audioId 返回 ValueError，不播放且无残留文件",
+    "有效 WAV 进入 played，记录一次播放调用",
+    "重复 audioId 返回 duplicate，不重复播放"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\AudioExpiry-20261219-034540546.log",
+  "rawLogSha256": "8e826c64d9fe7b8f4c2d9c8c1e8a9ba7aa486725e77b9977046967d5e0b21c7f",
+  "androidTesting": "paused"
+}
