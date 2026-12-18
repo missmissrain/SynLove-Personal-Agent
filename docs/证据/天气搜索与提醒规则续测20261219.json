@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "title": "天气搜索与提醒规则续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/PluginWeatherReminderAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Plugins MCP；weather_search 访问真实 Open-Meteo，提醒使用隔离 SQLite；不连接安卓或外部消息账号",
+  "weather": [
+    "杭州多城市结果含浙江坐标",
+    "不存在城市返回空结果",
+    "空/超长/空白输入拒绝",
+    "未授权返回401",
+    "错误插件路由拒绝"
+  ],
+  "reminders": [
+    "relative/absolute/daily 三类规则创建和读取",
+    "互斥时间参数、过去时间、非法 dailyAt、显式时区拒绝",
+    "列表读取幂等、删除和重复删除回执",
+    "非法 list 参数 Schema 拒绝"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\PluginWeather-20261219-022757.log",
+  "rawLogSha256": "7a570ac236382aa41e9cd3ca80e6c6fdb8f3baac2cd61e87c1a9ba6420d33536",
+  "limit": "weather_forecast 经纬度实况与外部通知投递仍需独立覆盖",
+  "androidTesting": "paused"
+}
