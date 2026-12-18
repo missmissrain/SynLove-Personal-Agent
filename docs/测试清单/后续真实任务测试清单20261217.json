@@ -1857,10 +1857,11 @@
       "evidence": [
         "流式ASR多句丢失与终态超时修复实测20261216.json",
         "TTS流式首块取消重试实测20261216.json",
-        "生产语音网关入口缺失复测20261218.json"
+        "生产语音网关入口缺失复测20261218.json",
+        "Update独立语音网关入口兼容验收20261218.json"
       ],
       "missingEvidence": [],
-      "note": "已真实验证流式 ASR 多句分段、终态超时、取消后恢复，以及 TTS 首块、取消、重试和截断错误。当前没有 KWS 真麦克风、Core 时间工具、完整 TTS 目标终端闭环证据。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。",
+      "note": "已真实验证流式 ASR 多句分段、终态超时、取消后恢复，以及 TTS 首块、取消、重试和截断错误。当前没有 KWS 真麦克风、Core 时间工具、完整 TTS 目标终端闭环证据。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3148,10 +3149,11 @@
         "VPS安卓媒体注入重试复测20261218.json",
         "VPS安卓语音网关真实回环失败复测20261218.json",
         "生产语音网关下游拒连根因20261218.json",
-        "生产语音网关入口缺失复测20261218.json"
+        "生产语音网关入口缺失复测20261218.json",
+        "Update独立语音网关入口兼容验收20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。",
+      "note": "本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3573,9 +3575,10 @@
         "VPS安卓语音网关真实回环失败复测20261218.json",
         "VPS安卓媒体注入成功复测20261218.json",
         "生产语音网关下游拒连根因20261218.json",
-        "生产语音网关入口缺失复测20261218.json"
+        "生产语音网关入口缺失复测20261218.json",
+        "Update独立语音网关入口兼容验收20261218.json"
       ],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
