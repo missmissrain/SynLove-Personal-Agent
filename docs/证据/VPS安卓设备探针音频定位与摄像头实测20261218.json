@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-18T16:20:00+08:00",
+  "testIds": ["Q4-02", "P-01", "G-01"],
+  "environment": "家庭服务器终端管理 17864，经 VPS 中继到 sonyXperia5III；Android 13 / XQ-BQ72",
+  "steps": [
+    {"action": "audio.route", "receipt": {"ok": true, "route": "speaker", "bluetooth": false, "wired": false, "musicActive": false}},
+    {"action": "location.coarse", "receipt": {"ok": true, "hasFix": true, "provider": "fused", "source": "cached", "accuracy": 100, "ageSeconds": 137, "lat": 30.3209, "lon": 120.2546}},
+    {"action": "camera.presence", "receipt": {"ok": false, "present": false, "faces": -1, "error": "超时"}, "note": "真实调用超时，保留失败回执，未将未知当成无人。"}
+  ],
+  "conclusion": "VPS 可真实读取手机音频输出、蓝牙/有线状态和粗略定位；摄像头调用链已执行但本次超时失败。"
+}

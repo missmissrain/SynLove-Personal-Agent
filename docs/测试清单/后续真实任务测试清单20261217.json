@@ -2951,10 +2951,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "主动在场离开判定与监听停止复测20261215.json"
+        "主动在场离开判定与监听停止复测20261215.json",
+        "VPS安卓设备探针音频定位与摄像头实测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "已得到在场推理→Facts→监听路由的运行证据。终端采集和模型回包使用夹具，仍需真实输入及完整话轮。",
+      "note": "已得到在场推理→Facts→监听路由的运行证据。终端采集和模型回包使用夹具，仍需真实输入及完整话轮。 已补 VPS 真实 audio.route、location.coarse 和 camera.presence；摄像头本次超时失败保留原始回执。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3209,10 +3210,11 @@
       "testStatus": "partial",
       "evidence": [
         "安卓真机VPS感知采样与相机候选修复实测20261215.json",
-        "安卓本机连接与服务器设备登记差异20261218.json"
+        "安卓本机连接与服务器设备登记差异20261218.json",
+        "VPS安卓设备探针音频定位与摄像头实测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "真机扬声器、定位及电量通过连续 VPS 采样，相机返回未知。持续融合仍需和真实蓝牙、屏幕与时间画像联验。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。",
+      "note": "真机扬声器、定位及电量通过连续 VPS 采样，相机返回未知。持续融合仍需和真实蓝牙、屏幕与时间画像联验。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已补 VPS 真实 audio.route、location.coarse 和 camera.presence；摄像头本次超时失败保留原始回执。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
