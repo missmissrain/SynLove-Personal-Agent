@@ -2744,10 +2744,11 @@
         "语音网关预热鉴权与Zipformer实测20261215.json",
         "语音静音终态与网关停机回退实测20261215.json",
         "端侧监听唤醒与回退验证实测20261215.json",
-        "端侧唤醒与真实Whisper联动实测20261215.json"
+        "端侧唤醒与真实Whisper联动实测20261215.json",
+        "PC监听KWS与回退ASR续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实测语音信箱有鉴权预热真实 Zipformer，普通和 NDJSON 接口均返回正确流式转写；静音超时及实际终端唤醒提示音仍待验证。 实测两秒静音的空文本终态、网关等待唤醒及 Zipformer 停机后同网关回退真实 Whisper。端侧自然静音超时仍待测。 端侧真实监听线程在 30 帧静音后提交，实际麦克风及回退 ASR 联动仍待实测。 真实 Whisper 转写默认称呼为「心愛」导致回退漏唤醒。修复后同一录音提交命令，普通语音对照无误触。端侧物理麦克风与 VPS 语音整轮待验。",
+      "note": "实测语音信箱有鉴权预热真实 Zipformer，普通和 NDJSON 接口均返回正确流式转写；静音超时及实际终端唤醒提示音仍待验证。 实测两秒静音的空文本终态、网关等待唤醒及 Zipformer 停机后同网关回退真实 Whisper。端侧自然静音超时仍待测。 端侧真实监听线程在 30 帧静音后提交，实际麦克风及回退 ASR 联动仍待实测。 真实 Whisper 转写默认称呼为「心愛」导致回退漏唤醒。修复后同一录音提交命令，普通语音对照无误触。端侧物理麦克风与 VPS 语音整轮待验。 2026-12-19 使用 D:/py39 sherpa KWS 实测 ListeningStandby 普通语音、唤醒词和回退 ASR 命令提交；完整 ASR/Core/TTS/终端闭环仍待覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2837,10 +2838,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "语音ASR故障与追踪恢复实测20261215.json"
+        "语音ASR故障与追踪恢复实测20261215.json",
+        "PC监听KWS与回退ASR续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "真实语音管线经 HTTP 夹具验证 ASR 阶段追踪、错误闭合及下一轮隔离。KWS、模型、Core 工具、TTS、网络与真机播放的联合追踪待测。",
+      "note": "真实语音管线经 HTTP 夹具验证 ASR 阶段追踪、错误闭合及下一轮隔离。KWS、模型、Core 工具、TTS、网络与真机播放的联合追踪待测。 2026-12-19 使用 D:/py39 sherpa KWS 实测 ListeningStandby 普通语音、唤醒词和回退 ASR 命令提交；完整 ASR/Core/TTS/终端闭环仍待覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "title": "PC监听KWS与回退ASR续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ListeningWakeAcceptance.py",
+  "interpreter": "D:/py39/python.exe",
+  "result": "passed",
+  "scope": "PC 端 ListeningStandby + sherpa KWS + 回退 ASR fixture；不调用安卓",
+  "phases": [
+    "ordinary",
+    "keyword",
+    "fallback-confirmed"
+  ],
+  "assertions": [
+    "普通语音提交 ASR",
+    "sherpa KWS 唤醒后提交命令",
+    "Whisper/回退 ASR 识别带称呼命令并去除唤醒词",
+    "每轮 armed 状态、音频 SHA-256、帧数和资源已记录"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ListeningWake-20261219-py39.log",
+  "rawLogSha256": "b7858b31edd2757e252f0bbf7e8b7c4d91efc56520efecc690b0bd1941427f94",
+  "limit": "真实服务器 ASR 和 Core/TTS/终端播放闭环仍需独立覆盖",
+  "androidTesting": "paused"
+}
