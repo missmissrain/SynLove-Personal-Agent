@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "title": "Server Codex交互任务启动状态取消续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/CodingLifecycleAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Plugins MCP coding + 本机原生 Codex CLI；不连接生产 workspace/外部账号",
+  "phases": [
+    "interactive_start",
+    "interactive_status",
+    "artifact",
+    "interactive_cancel",
+    "cancelled_status"
+  ],
+  "assertions": [
+    "Codex interactive_start 返回 running/jobId",
+    "持续 status 最终 done/exitCode0",
+    "日志产物包含 SYNLOVE-CODING-OK",
+    "第二任务 cancel 返回 cancelled，后续 status 仍 cancelled"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\CodingLifecycle-20261219-024403.log",
+  "rawLogSha256": "a227658774af1285d2df35035f3b4b02d049710a148057b24565b842d4a1d82d",
+  "limit": "OpenCode wrapper 被拒绝，N1-11/N1-12/N1-13/N1-14 仍需独立覆盖",
+  "androidTesting": "paused"
+}
