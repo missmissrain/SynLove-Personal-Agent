@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-18T14:10:00+08:00",
+  "testIds": ["Q4-03", "E-03", "Q3-03"],
+  "environment": "有线 ADB 真机 Sony XQ-BQ72 / QV780ZGG9H；本机鉴权 API 18763",
+  "steps": [
+    {"action": "audio.start", "receipt": {"ok": true}},
+    {"action": "audio.suspend", "receipt": {"ok": true, "active": false}},
+    {"action": "audio.levels.afterSuspend", "receipt": {"active": false, "state": "未监听", "error": ""}},
+    {"action": "audio.resume", "receipt": {"ok": true}},
+    {"action": "audio.levels.afterResume", "receipt": {"active": true, "state": "等待说出欣爱", "error": ""}},
+    {"action": "audio.stop", "receipt": {"ok": true, "active": false}}
+  ],
+  "conclusion": "监听暂停、状态归零、恢复监听和最终停止均取得真实 HTTP 回执；KWS 关键词命中与完整语音链路仍未执行。"
+}
