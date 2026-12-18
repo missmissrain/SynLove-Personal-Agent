@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "title": "服务器宿主优雅停止同端口重启续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/GracefulRestartAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Hub/ModelHub/Terminal/Console 宿主；不连接安卓/生产设备",
+  "phases": [
+    "catalog-health",
+    "relay-registration",
+    "graceful-stop",
+    "same-port-restart",
+    "graceful-stop-after-restart",
+    "cleanup"
+  ],
+  "assertions": [
+    "四类宿主健康接口同时可用",
+    "Terminal relay registration 成功",
+    "ModelHub 与 Console 优雅 shutdown 返回200并进程退出0",
+    "同端口重启后健康恢复",
+    "cleanup 后端口全部释放"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\GracefulRestart-20261219-021440.log",
+  "rawLogSha256": "32a7d84369c3de33a62e12f5b32fa8b3241e6e3a75063b056306ab31666b17e1",
+  "limit": "仅覆盖隔离宿主，未覆盖七服务全量和安卓端",
+  "androidTesting": "paused"
+}
