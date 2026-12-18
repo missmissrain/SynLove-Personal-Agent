@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 94,
-    "partial": 129,
+    "passed": 95,
+    "partial": 128,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 130
+    "open": 129
   },
   "firstRun": [
     "V-03",
@@ -2564,16 +2564,17 @@
       "section": "N. 插件逐 action 台账",
       "item": "`weather_forecast.forecast` 经纬度、温度、天气码、缓存和超时",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "天气兼容接口上游故障与恢复实测20261215.json",
         "安卓天气卡缓存串城与异步覆盖修复20261215.json",
         "天气搜索与提醒规则续测20261219.json",
-        "天气Forecast实况与经纬度边界续测20261219.json"
+        "天气Forecast实况与经纬度边界续测20261219.json",
+        "天气Forecast上游失败超时与校验续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。",
-      "nextRun": true,
+      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-19 通过 forecast 正常、503、超时、非法 JSON、坐标校验及 MCP 失败回执。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

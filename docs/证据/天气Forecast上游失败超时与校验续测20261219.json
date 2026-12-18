@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "title": "天气Forecast上游失败超时与校验续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/WeatherFailureAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 WeatherProxy/Open-Meteo HTTP 与 Plugins MCP；不连接安卓",
+  "phases": [
+    "ok",
+    "unavailable",
+    "timeout",
+    "invalid",
+    "validation",
+    "mcp-failure"
+  ],
+  "assertions": [
+    "正常 forecast 返回 current/daily",
+    "上游503、超时、空 JSON 均映射502",
+    "纬度越界返回400",
+    "MCP 上游失败返回 isError",
+    "服务停止回收进程"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\WeatherFailure-20261219-030905.log",
+  "rawLogSha256": "c40ee36631283c54e071241ae1611974ebf475f275ba018762627d49ab6e5942",
+  "androidTesting": "paused"
+}
