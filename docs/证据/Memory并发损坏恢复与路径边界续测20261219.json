@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "title": "Memory并发损坏恢复与路径边界续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/MemoryIntegrityAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Plugins Memory MCP + timeline 文件；不连接生产记忆/安卓",
+  "phases": [
+    "concurrent-idempotent-append",
+    "path-boundary",
+    "truncated-line-recovery",
+    "invalid-utf8-recovery",
+    "backup-restore"
+  ],
+  "assertions": [
+    "12 个唯一条目并发写入，重复 id 幂等拒绝",
+    "日期路径越界拒绝",
+    "截断行和非法 UTF-8 重启后可读，后续写入可读",
+    "备份恢复 SHA-256 一致",
+    "插件进程多次正常退出"
+  ],
+  "receipt": {
+    "uniqueEntries": 12,
+    "afterTruncationEntries": 13,
+    "restoredCount": 12,
+    "sha256": "269650fe85da94e1af6b6ad44e91c0f80411ac9255bd02832503223a9c9a5054"
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\MemoryIntegrity-20261219-030321.log",
+  "rawLogSha256": "6b8f23f580f007840d1db5182a148443ae268e90584854018b51f1fea7a72114",
+  "androidTesting": "paused"
+}

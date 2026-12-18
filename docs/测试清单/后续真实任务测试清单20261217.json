@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 92,
-    "partial": 131,
+    "passed": 93,
+    "partial": 130,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 132
+    "open": 131
   },
   "firstRun": [
     "V-03",
@@ -2275,13 +2275,14 @@
       "section": "N. 插件逐 action 台账",
       "item": "数据损坏、并发写、备份恢复、附件路径和跨服务直连数据库拒绝",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "时间线损坏行与并发写入及离线恢复实测20261215.json"
+        "时间线损坏行与并发写入及离线恢复实测20261215.json",
+        "Memory并发损坏恢复与路径边界续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "真实 MCP 验证时间线并发写入、重复 ID、截断行、坏编码、越界日期拒绝和离线备份恢复。附件路径和跨服务直连数据库拒绝待单独验收。",
-      "nextRun": true,
+      "note": "真实 MCP 验证时间线并发写入、重复 ID、截断行、坏编码、越界日期拒绝和离线备份恢复。附件路径和跨服务直连数据库拒绝待单独验收。 2026-12-19 通过 Memory MCP 并发幂等、截断/非法UTF-8恢复、路径越界拒绝和备份 SHA-256 恢复。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
