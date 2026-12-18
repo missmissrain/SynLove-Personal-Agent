@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "title": "Windows终端音频流播放续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "tools/acceptance/WindowsAudioAcceptance.py",
+  "result": "passed",
+  "scope": "Windows TerminalGateway → 文件流上传 → 本机 winsound 播放；不连接安卓和外部账号",
+  "phases": [
+    "begin",
+    "write",
+    "play"
+  ],
+  "assertions": [
+    "音频 8044 bytes 经终端命令 begin/write/play 完成",
+    "三条命令状态均 done，最终 state=played",
+    "播放时长 250ms，回执包含目标设备与资源采样"
+  ],
+  "receipt": {
+    "playbackDeviceId": "audioAcceptanceHost",
+    "remotePlaybackCompleted": true,
+    "bytes": 8044,
+    "durationMillis": 250,
+    "ms": 4140,
+    "rssBytes": 82137088
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\WindowsAudio-20261219.log",
+  "rawLogSha256": "d0b7cce9502f4b469f02b68c3a3520a43fff19a283b05b91d803ba8a7bca371d",
+  "androidTesting": "paused"
+}

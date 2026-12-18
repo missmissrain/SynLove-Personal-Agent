@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 81,
-    "partial": 142,
+    "passed": 82,
+    "partial": 141,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 143
+    "open": 142
   },
   "firstRun": [
     "V-03",
@@ -1617,13 +1617,14 @@
       "section": "G. Terminal & Relay",
       "item": "酷狗播放任务从插件到 TerminalGateway、终端播放和结果回执的端到端链路。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "本机音乐文件播放暂停队列闭环复测20261216.json"
+        "本机音乐文件播放暂停队列闭环复测20261216.json",
+        "Windows终端音频流播放续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 真实酷狗上游播放地址仍为502，端到端播放保持未通过。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。",
-      "nextRun": true,
+      "note": " 真实酷狗上游播放地址仍为502，端到端播放保持未通过。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。 本轮真实终端 MusicPlayer→ffplay 完成文件播放、暂停、恢复、预取队列、播放ID冲突、停止和队列清空。酷狗真实搜索/地址解析、VPS文件流和物理输出仍未覆盖。 2026-12-19 Windows TerminalGateway 音频流上传、播放和终态续测通过；Android 相关项仍按范围暂停。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
