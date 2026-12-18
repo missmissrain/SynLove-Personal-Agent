@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "title": "ModelHub候选Trace与失败回退续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ModelTraceAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 ModelHubGateway/Models HTTP + LogManager observation JSONL；不请求外部模型",
+  "assertions": [
+    "primary 503/missing credential 400/backup 200 失败回退链路通过",
+    "candidate/modelhub.failover 子 span落盘并正确关联 acceptance.task 的 traceId/taskId/parentSpanId",
+    "候选 error/ok 状态、provider/model/httpStatus 和 cooldown 事件可追踪",
+    "上游凭据正确且缺失凭据不发请求"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ModelTrace-1fa71c20040841f9ae7751b722a1e58e.log",
+  "rawLogSha256": "464e831f079aa3f08f7b7061adc8eb6e9dc9fef87206e34166124b2d06932233",
+  "limit": "token/TTFT 专项字段和真实外部模型仍需独立覆盖",
+  "androidTesting": "paused"
+}
