@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "title": "News插件采集摘要投递失败恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/NewsRecoveryAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Plugins MCP news_run + RSS/model/Notification fixture；不连接真实消息账号",
+  "phases": [
+    "preview",
+    "feed-failure",
+    "model-failure",
+    "delivery-failure",
+    "retry-after-restart",
+    "dedup"
+  ],
+  "assertions": [
+    "dry_run 只采集和摘要不投递",
+    "RSS 503、模型503、通知503 均返回明确失败且不伪造成功",
+    "通知恢复后持久队列回执 queued",
+    "重复运行按 guid 去重不重复摘要/投递"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\NewsRecovery-20261219-023448.log",
+  "rawLogSha256": "7e2748cae696112006feb91d4bdd4d375633483a50460bc9d9ea8b26a9883db4",
+  "androidTesting": "paused"
+}

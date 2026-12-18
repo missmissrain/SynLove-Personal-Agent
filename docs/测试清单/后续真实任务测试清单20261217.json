@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 87,
-    "partial": 136,
+    "passed": 89,
+    "partial": 134,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 137
+    "open": 135
   },
   "firstRun": [
     "V-03",
@@ -2449,13 +2449,14 @@
       "section": "N. 插件逐 action 台账",
       "item": "`news_run.run` 采集、筛选、摘要、卡片生成和投递",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "新闻摘要依赖故障重启与去重实测20261215.json"
+        "新闻摘要依赖故障重启与去重实测20261215.json",
+        "News插件采集摘要投递失败恢复续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。",
-      "nextRun": true,
+      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。 2026-12-19 通过 news_run 采集/筛选/摘要/投递，RSS/模型/通知失败恢复和 guid 去重。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
@@ -2463,13 +2464,14 @@
       "section": "N. 插件逐 action 台账",
       "item": "RSSHub 失败、模型失败、重复日期、投递失败、重启续跑和目标配置归属",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "新闻摘要依赖故障重启与去重实测20261215.json"
+        "新闻摘要依赖故障重启与去重实测20261215.json",
+        "News插件采集摘要投递失败恢复续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。",
-      "nextRun": true,
+      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。 2026-12-19 通过 news_run 采集/筛选/摘要/投递，RSS/模型/通知失败恢复和 guid 去重。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
