@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-18T14:30:00+08:00",
+  "environment": "家庭服务器 47.111.64.20:21118，经 SSH 本地端口转发；本机 update-20261130 隔离服务",
+  "production": [
+    {"service": "plugins", "port": 8830, "health": 200, "mcpGet": 404, "note": "生产进程命令行确认来自 personal-agent main。"},
+    {"service": "modelhub", "port": 8810, "health": 200, "healthz": 200, "models": 200, "config": 404},
+    {"service": "streamingAsr", "port": 10095, "httpProbe": 426, "note": "端口在监听，HTTP 探测要求 WebSocket Upgrade。"},
+    {"service": "core", "port": 8790, "health": 200}
+  ],
+  "updateIsolated": {
+    "service": "plugins",
+    "port": "random",
+    "health": 200,
+    "mcpGet": 200,
+    "mcpPostToolsList": 200,
+    "pluginCount": 9,
+    "note": "update-20261130 源码的真实 HTTP 服务已启动并验证统一 /mcp 入口。"
+  },
+  "conclusion": "生产服务仍由 main 进程运行，Plugins /mcp 和 ModelHub /v1/config 契约差异真实复现；update 隔离服务的统一 MCP 入口真实通过。未修改生产 main。"
+}
