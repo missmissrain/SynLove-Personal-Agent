@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-18T21:15:00+08:00",
+  "branch": "update-20261130",
+  "scope": "跳过物理横屏翻转，续测状态盘点",
+  "counts": {
+    "passed": 70,
+    "partial": 153,
+    "skipped": 1,
+    "reviewed": 6,
+    "uncovered": 1
+  },
+  "nextRunCount": 155,
+  "newEvidence": [
+    "隔离全栈七服务宿主与恢复实测20261218.json",
+    "语音入口修复后全量回归20261218.json",
+    "生产语音网关入口缺失复测20261218.json",
+    "续测插件终端音频与守护20261218.json"
+  ],
+  "passedGates": [
+    "Python 815项全量回归",
+    "Backend TypeScript",
+    "架构扫描0违规",
+    "隔离全栈10宿主稳定启动与恢复",
+    "Android connectedDebugAndroidTest历史真实通过"
+  ],
+  "unresolved": [
+    {
+      "id": "V-02",
+      "boundary": "生产 Voice Gateway 任务指向不存在的 runVoiceGateway.py；生产8813未监听；完整KWS→ASR→Core→TTS→played未闭合"
+    },
+    {
+      "id": "Q5-04",
+      "boundary": "OTA安装成功已有，真实失败回滚未覆盖"
+    },
+    {
+      "id": "O3/P-05",
+      "boundary": "安卓主动屏幕观察/搭话闭环未覆盖"
+    },
+    {
+      "id": "E-06/Q3-02",
+      "boundary": "无真实QQ/微信账号，不能宣称外部投递通过"
+    },
+    {
+      "id": "J-03/Q5-08",
+      "boundary": "物理翻转按用户要求跳过"
+    }
+  ],
+  "conclusion": "当前清单仍有部分覆盖项，不能标记目标完成；所有新增结果均已写证据并推送update。"
+}
