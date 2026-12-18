@@ -1,0 +1,7 @@
+{
+  "date":"2026-12-18T23:45:00+08:00",
+  "workspace":"G:/SynLove-houtai/repos/personal-agent-update-clean",
+  "command":"python312 -m terminalService.RunTerminalService --root personal-agent-update-clean",
+  "receipt":{"stdout":"终端与中继服务已启动","hostStatus":{"ok":true,"owner":"terminal","relayConnected":false},"productionPort":"not_touched","cleanup":"test runtime/config restored"},
+  "classification":"隔离宿主真实加载并进入运行态；因使用 dummy relay 端点，未注册线上节点，未执行 Android 回执验证。"
+}
