@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "title": "Proactive定时器重入与重启续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ProactiveTimerAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Proactive HTTP/定时任务夹具；不连接安卓、外部账号或生产仓库",
+  "phases": [
+    "duplicate-service",
+    "tick",
+    "avatar-actions",
+    "settings",
+    "job-run",
+    "concurrency-409",
+    "restart",
+    "shutdown-waits"
+  ],
+  "assertions": [
+    "重复服务被 ServiceLease 拒绝",
+    "tick 返回插件/iteration 状态和定时 job",
+    "avatar actions 23 组、设置读写和非法值校验",
+    "未知任务404、任务失败/成功回执、重复运行409",
+    "重启后 job 状态持久化",
+    "shutdown 等待子进程并清理"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ProactiveTimer-20261219.log",
+  "rawLogSha256": "782d083e729a5df7afc6c9f24e929712de26ee92a62efa4cc32765c256ff0b73",
+  "androidTesting": "paused"
+}

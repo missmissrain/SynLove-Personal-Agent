@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 99,
-    "partial": 124,
+    "passed": 100,
+    "partial": 123,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 125
+    "open": 124
   },
   "firstRun": [
     "V-03",
@@ -2999,14 +2999,15 @@
       "section": "O. 主动能力逐任务台账",
       "item": "`PluginSchedulerService` 插件 tick 超时、失败隔离和重启",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "提醒到期经主动调度入队实测20261215.json",
-        "提醒投递失败保留与服务重启复测20261215.json"
+        "提醒投递失败保留与服务重启复测20261215.json",
+        "Proactive定时器重入与重启续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。",
-      "nextRun": true,
+      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。 2026-12-19 通过 Proactive 定时 tick、ServiceLease 重入保护、任务并发、重启持久化和 shutdown 清理。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
