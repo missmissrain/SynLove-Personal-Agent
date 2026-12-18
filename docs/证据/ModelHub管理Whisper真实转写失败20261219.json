@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "title": "ModelHub管理Whisper真实转写失败20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ModelShutdownAcceptance.py",
+  "result": "failed",
+  "scope": "隔离 ModelHub 启动受管 Whisper CPU 服务并执行真实 WAV 转写；不连接安卓和生产服务",
+  "phases": [
+    "managed-launch",
+    "real-inference"
+  ],
+  "receipt": {
+    "managedLaunch": "ok",
+    "model": "whisper-acceptance",
+    "realInference": {
+      "errorCode": "ConnectionResetError",
+      "message": "[WinError 10054] 远程主机强迫关闭了一个现有的连接"
+    }
+  },
+  "logs": [
+    "runtime/ModelShutdown-20261219-014308/runtime/kernel-logs/hub.log",
+    "runtime/ModelShutdown-20261219-014308/runtime/kernel-logs/model-whisper-acceptance.log"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ModelShutdown-20261219-014308.log",
+  "rawLogSha256": "70c086f75345bea371bbb18f4a713e190c1ed7c86838bbccb3142b8cb6d8c7f4",
+  "boundary": "模型服务启动成功，但真实转写失败；相关 Model 生命周期条目保持 partial，待修复依赖/进程崩溃根因后重跑",
+  "androidTesting": "paused"
+}
