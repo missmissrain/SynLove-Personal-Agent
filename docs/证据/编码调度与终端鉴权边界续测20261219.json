@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "title": "编码调度与终端鉴权边界续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "scope": "服务器侧隔离 Plugins coding_dispatch 与 TerminalAdminHandler；不连接外部编码账号、VPS、安卓或生产设备",
+  "codingDispatch": {
+    "result": "partial",
+    "phases": [
+      "missing-status",
+      "missing-result",
+      "missing-cancel",
+      "missing-prompt"
+    ],
+    "assertions": [
+      "未知 job 状态/结果/取消均返回 isError",
+      "空提示词被拒绝且不创建任务"
+    ],
+    "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\CodingDispatch-20261219-022141.log",
+    "rawLogSha256": "0b3f93c3e230eb422de1c4042bfe2d7cd1768ba8a67906a53ca5cc9142e4ed37",
+    "limit": "真实 Codex/OpenCode interactive_start 子进程提前退出，N1-14 不标通过"
+  },
+  "terminalSecurity": {
+    "result": "passed",
+    "phases": [
+      "health",
+      "unauthorized-devices",
+      "authorized-devices",
+      "invalid-json",
+      "foreign-device",
+      "invalid-command",
+      "probe",
+      "path-boundary"
+    ],
+    "assertions": [
+      "设备清单需鉴权",
+      "未登记设备和未标准化命令拒绝",
+      "合法 probe 入队",
+      "路径边界不泄露设备数据"
+    ],
+    "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\TerminalSecurity-20261219.log",
+    "rawLogSha256": "cea3b608d9f001838a096056ad0c7e352bcab4c65f143c421791da81791991f7"
+  },
+  "androidTesting": "paused"
+}
