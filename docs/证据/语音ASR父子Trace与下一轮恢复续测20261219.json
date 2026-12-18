@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "title": "语音ASR父子Trace与下一轮恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/VoiceTraceAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 VoicePipeline + ASR HTTP 夹具；首轮503、下一轮200；不连接安卓/外部账号",
+  "phases": [
+    "asr-unavailable",
+    "next-turn",
+    "trace-records"
+  ],
+  "assertions": [
+    "ASR 503 返回 RuntimeError 且 voice.turn/voice.asr 正确结束为 error",
+    "下一轮成功且新 traceId、无残留 context",
+    "voice.asr 子 span parentSpanId 指向 voice.turn",
+    "记录 CPU/RSS/GPU 资源探针和 taskId",
+    "失败轮与下一轮 taskId 分别为 fault/next"
+  ],
+  "receipt": {
+    "httpStatuses": [
+      503,
+      200
+    ],
+    "nextTranscript": "今天的天气很好",
+    "nextLatencySeconds": 0.39,
+    "resourceFields": [
+      "pid",
+      "cpuSeconds",
+      "elapsedSeconds",
+      "rssBytes",
+      "gpu"
+    ]
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\VoiceTrace-20261219-015801.log",
+  "rawLogSha256": "1c9f006f0beb474a2aea21056059b07765e0bba1d3a37d11feb0ddaec4b22328",
+  "limit": "只覆盖 VoicePipeline→ASR；Core/LLM/TTS/终端播放仍需独立闭环",
+  "androidTesting": "paused"
+}

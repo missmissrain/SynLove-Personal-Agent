@@ -1434,10 +1434,11 @@
       "testStatus": "partial",
       "evidence": [
         "语音网关鉴权与真实转写实测20261215.json",
-        "生产语音网关入口缺失复测20261218.json"
+        "生产语音网关入口缺失复测20261218.json",
+        "语音ASR父子Trace与下一轮恢复续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。",
+      "note": "隔离语音网关两条 HTTP 路由实测，匿名返回 401，授权请求通过真实 Whisper 转写。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 2026-12-19 补充 VoicePipeline ASR 503/200、父子 Trace、资源探针和下一轮恢复证据；Core/LLM/TTS/终端播放仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3422,10 +3423,11 @@
       "testStatus": "partial",
       "evidence": [
         "统一日志资源与Langfuse降级实测20261215.json",
-        "预演真实视觉草稿生成与记账实测20261216.json"
+        "预演真实视觉草稿生成与记账实测20261216.json",
+        "语音ASR父子Trace与下一轮恢复续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "已修复 GPU 超时使资源日志中断，专项日志 runtime/DiagnosticsGpuTimeout20261215.log。端侧采样仍待补齐。 已补链日志上报降级和真实视觉推理记录，包含 token、往返耗时、CPU、内存与退出状态。",
+      "note": "已修复 GPU 超时使资源日志中断，专项日志 runtime/DiagnosticsGpuTimeout20261215.log。端侧采样仍待补齐。 已补链日志上报降级和真实视觉推理记录，包含 token、往返耗时、CPU、内存与退出状态。 2026-12-19 补充 VoicePipeline ASR 503/200、父子 Trace、资源探针和下一轮恢复证据；Core/LLM/TTS/终端播放仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
