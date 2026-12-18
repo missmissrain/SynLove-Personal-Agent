@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "title": "天气Forecast实况与经纬度边界续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "isolated PluginService MCP one-shot",
+  "result": "passed",
+  "scope": "隔离 Plugins MCP → 真实 Open-Meteo weather_forecast；不连接安卓/外部账号",
+  "assertions": [
+    "杭州坐标返回 current temperature/weather_code 和 daily min/max",
+    "纬度91被Schema拒绝",
+    "缺 longitude 被Schema拒绝"
+  ],
+  "raw": {
+    "schema": 1,
+    "result": "passed",
+    "rows": [
+      {
+        "input": {
+          "latitude": 30.29365,
+          "longitude": 120.16142
+        },
+        "receipt": {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"current\": {\"temperature_2m\": 6.3, \"weather_code\": 51}, \"daily\": {\"temperature_2m_min\": [1.4], \"temperature_2m_max\": [6.6]}}"
+              }
+            ]
+          }
+        },
+        "ms": 1665
+      },
+      {
+        "input": {
+          "latitude": 91,
+          "longitude": 0
+        },
+        "receipt": {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "error": {
+            "code": -32602,
+            "message": "91 is greater than the maximum of 90\n\nFailed validating 'maximum' in schema['properties']['latitude']:\n    {'maximum': 90, 'minimum': -90, 'type': 'number'}\n\nOn instance['latitude']:\n    91"
+          }
+        },
+        "ms": 52
+      },
+      {
+        "input": {
+          "latitude": 30.29365
+        },
+        "receipt": {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "error": {
+            "code": -32602,
+            "message": "'longitude' is a required property\n\nFailed validating 'required' in schema:\n    {'properties': {'latitude': {'maximum': 90,\n                                 'minimum': -90,\n                                 'type': 'number'},\n                    'longitude': {'maximum': 180,\n                                  'minimum': -180,\n                                  'type': 'number'}},\n     'required': ['latitude', 'longitude'],\n     'type': 'object'}\n\nOn instance:\n    {'latitude': 30.29365}"
+          }
+        },
+        "ms": 48
+      }
+    ],
+    "scope": "isolated Plugins MCP → real Open-Meteo forecast"
+  },
+  "androidTesting": "paused"
+}
