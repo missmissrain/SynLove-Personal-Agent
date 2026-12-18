@@ -256,9 +256,7 @@ class DeviceStore:
                     self.command_db.execute("UPDATE commands SET state='done',result=? WHERE id=? AND deviceId=? AND state='queued'",
                         (result,item.get("id"),ident))
                     accepted_results.append(item["id"])
-            pending = [json.loads(row["body"]) for row in self.command_db.execute(
-                "SELECT body FROM commands WHERE deviceId=? AND state='queued' "
-                "AND (owner IS NULL OR owner=?) ORDER BY created LIMIT 10", (ident,boot))]
+            pending = self._pending_commands(ident, boot, now)
             commands = []
             for item in pending:
                 command = self.transient.read_result("body:" + item["id"], item)
@@ -318,6 +316,31 @@ class DeviceStore:
                 (ident+":"+nonce,now+180,json.dumps(stored,ensure_ascii=False)))
             return reply
 
+    def _pending_commands(self, ident, boot, now):
+        """ident/boot/now为设备、实例和当前时间；清理过期指令并优先返回交互控制。"""
+        rows = self.command_db.execute(
+            "SELECT id,body,created FROM commands WHERE deviceId=? AND state='queued' "
+            "AND (owner IS NULL OR owner=?) ORDER BY created LIMIT 200", (ident, boot)).fetchall()
+        pending = []
+        for row in rows:
+            command = json.loads(row["body"])
+            expires = float(command.get("expiresAt", 0) or 0)
+            if expires and expires <= now:
+                self.command_db.execute(
+                    "UPDATE commands SET state='done',result=? WHERE id=? AND state='queued'",
+                    (json.dumps({"ok": False, "error": "指令已过期"}, ensure_ascii=False), row["id"]))
+                continue
+            priority = command.get("priority")
+            if priority is None:
+                priority = self._command_priority(command.get("type"))
+            command["_queuePriority"] = int(priority or 0)
+            pending.append((command, float(row["created"])))
+        pending.sort(key=lambda item: (-item[0]["_queuePriority"], item[1]))
+        result = [item[0] for item in pending[:10]]
+        for command in result:
+            command.pop("_queuePriority", None)
+        return result
+
     def update_device(self, ident, data):
         """ident为已知设备，data可修改名称、启用和通知开关；不接收身份公钥更新。"""
         with self.lock, self.db:
@@ -347,7 +370,10 @@ class DeviceStore:
             prior = self.command_db.execute("SELECT deviceId,body FROM commands WHERE id=?", (key,)).fetchone()
             if prior:
                 previous=json.loads(prior["body"])
+                if "priority" not in previous:
+                    previous["priority"] = self._command_priority(previous.get("type"))
                 requested={**body,"id":key}
+                requested.setdefault("priority", self._command_priority(requested.get("type")))
                 if "expiresAt" not in requested:
                     requested["expiresAt"]=previous["expiresAt"]
                 if prior["deviceId"]!=device or previous!=CommandPrivacy.stored_command(requested):
@@ -361,7 +387,9 @@ class DeviceStore:
         if not re.fullmatch("[a-f0-9]{32}", key):
             raise ValueError("指令标识无效")
         with self.lock, self.db:
-            prior = self.replay_command(device, {**body, "id": key})
+            normalized = {**body, "id": key}
+            normalized.setdefault("priority", self._command_priority(normalized.get("type")))
+            prior = self.replay_command(device, normalized)
             if prior:
                 return prior
             row = self.get_device(device)
@@ -375,7 +403,7 @@ class DeviceStore:
             params=body.get("params") or {}
             if not isinstance(params,dict):
                 raise ValueError("指令参数必须为对象")
-            command = {**body, "id":key, "expiresAt":time.time()+240}
+            command = {**normalized, "expiresAt":time.time()+240}
             text = json.dumps(command,ensure_ascii=False)
             if len(text)>200000:
                 raise ValueError("指令过大")
@@ -386,6 +414,18 @@ class DeviceStore:
                 "VALUES(?,?,?,'queued',NULL,?)",
                 (key,device,text,time.time()))
             return key
+
+    @staticmethod
+    def _command_priority(kind):
+        """kind为终端指令类型；交互控制优先于主动采样，避免队列饥饿。"""
+        if kind in {"probe", "device.probe", "shell.exec", "cmd", "gui.action", "gui",
+                    "gui.tree", "tree", "screen.capture", "screen_capture", "update",
+                    "update.install", "media", "media.display", "voice.turn"}:
+            return 100
+        if kind in {"camera.presence", "location.coarse", "audio.route", "listening_status",
+                    "listening_start", "listening_stop", "listening_suspend", "listening_resume"}:
+            return 10
+        return 50
 
     def command_result(self, key):
         """key为已提交指令ID；查询结果，不重新创建或执行指令。"""
