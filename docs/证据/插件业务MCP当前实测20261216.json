@@ -27,16 +27,16 @@
           ]
         }
       },
-      "elapsedMs": 771,
-      "rssBytes": 36933632,
-      "cpuMs": 797
+      "elapsedMs": 1169,
+      "rssBytes": 44675072,
+      "cpuMs": 1078
     },
     {
       "plugin": "memory",
       "tool": "graph_snapshot",
       "input": {},
       "status": 200,
-      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"2\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-g0l6py3e 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"2\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-mxrvdi1_ 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
       "receipt": {
         "jsonrpc": "2.0",
         "id": "2",
@@ -45,14 +45,14 @@
           "content": [
             {
               "type": "text",
-              "text": "无法从 C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\PluginBusinessSmoke-g0l6py3e 定位生产根目录（需同时包含 repos 与 models）"
+              "text": "无法从 C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\PluginBusinessSmoke-mxrvdi1_ 定位生产根目录（需同时包含 repos 与 models）"
             }
           ]
         }
       },
-      "elapsedMs": 71,
-      "rssBytes": 37363712,
-      "cpuMs": 859
+      "elapsedMs": 94,
+      "rssBytes": 47316992,
+      "cpuMs": 1375
     },
     {
       "plugin": "memory",
@@ -62,7 +62,7 @@
         "params": {}
       },
       "status": 200,
-      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"3\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-g0l6py3e 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"3\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-mxrvdi1_ 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
       "receipt": {
         "jsonrpc": "2.0",
         "id": "3",
@@ -71,14 +71,14 @@
           "content": [
             {
               "type": "text",
-              "text": "无法从 C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\PluginBusinessSmoke-g0l6py3e 定位生产根目录（需同时包含 repos 与 models）"
+              "text": "无法从 C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\PluginBusinessSmoke-mxrvdi1_ 定位生产根目录（需同时包含 repos 与 models）"
             }
           ]
         }
       },
-      "elapsedMs": 63,
-      "rssBytes": 37445632,
-      "cpuMs": 922
+      "elapsedMs": 69,
+      "rssBytes": 49078272,
+      "cpuMs": 1672
     },
     {
       "plugin": "music",
@@ -99,9 +99,9 @@
           "isError": true
         }
       },
-      "elapsedMs": 100,
-      "rssBytes": 37707776,
-      "cpuMs": 1000
+      "elapsedMs": 123,
+      "rssBytes": 52146176,
+      "cpuMs": 1984
     },
     {
       "plugin": "news",
@@ -123,9 +123,9 @@
           ]
         }
       },
-      "elapsedMs": 73,
-      "rssBytes": 38977536,
-      "cpuMs": 1078
+      "elapsedMs": 105,
+      "rssBytes": 55287808,
+      "cpuMs": 2266
     },
     {
       "plugin": "video",
@@ -134,7 +134,7 @@
         "url": "http://127.0.0.1/private-test"
       },
       "status": 200,
-      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"6\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"禁止爬取内网和本机地址，或目标没有可用地址\"}]}}",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"6\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"No module named 'yt_dlp'\"}]}}",
       "receipt": {
         "jsonrpc": "2.0",
         "id": "6",
@@ -143,14 +143,14 @@
           "content": [
             {
               "type": "text",
-              "text": "禁止爬取内网和本机地址，或目标没有可用地址"
+              "text": "No module named 'yt_dlp'"
             }
           ]
         }
       },
-      "elapsedMs": 802,
-      "rssBytes": 59060224,
-      "cpuMs": 1750
+      "elapsedMs": 102,
+      "rssBytes": 57724928,
+      "cpuMs": 2562
     },
     {
       "plugin": "weather",
@@ -172,16 +172,16 @@
           ]
         }
       },
-      "elapsedMs": 1210,
-      "rssBytes": 60141568,
-      "cpuMs": 1906
+      "elapsedMs": 1660,
+      "rssBytes": 62607360,
+      "cpuMs": 3297
     },
     {
       "plugin": "windows",
       "tool": "windows_tools",
       "input": {},
       "status": 200,
-      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"8\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-g0l6py3e 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"8\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\洪嘉锴\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-mxrvdi1_ 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
       "receipt": {
         "jsonrpc": "2.0",
         "id": "8",
@@ -190,19 +190,18 @@
           "content": [
             {
               "type": "text",
-              "text": "无法从 C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\PluginBusinessSmoke-g0l6py3e 定位生产根目录（需同时包含 repos 与 models）"
+              "text": "无法从 C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\PluginBusinessSmoke-mxrvdi1_ 定位生产根目录（需同时包含 repos 与 models）"
             }
           ]
         }
       },
-      "elapsedMs": 63,
-      "rssBytes": 59744256,
-      "cpuMs": 1969
+      "elapsedMs": 98,
+      "rssBytes": 64700416,
+      "cpuMs": 3609
     }
   ],
   "limits": [
     "隔离临时数据根",
     "不发送消息、不播放媒体、不操作真实终端"
-  ],
-  "statusMeaning": "本轮业务冒烟已真实触发，只有业务回执未报错的动作计入 passedBusinessReceipts"
+  ]
 }
