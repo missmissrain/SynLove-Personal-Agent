@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-18T20:34:00+08:00",
+  "environment":"家庭服务器 47.111.64.20:21118，生产 main 只读核查",
+  "task":"SynLoveVoiceGateway",
+  "command":"G:/runtimes/Python312/python.exe -X utf8 G:/SynLove-houtai/repos/personal-agent/voice/runVoiceGateway.py",
+  "runReceipt":{"schtasksRun":"successfully triggered","lastRun":"2026/12/18 20:33:49","lastResult":2,"state":"Ready"},
+  "filesystem":{"runVoiceGateway.py":false,"voiceGateway.py":true},
+  "port8813":{"listening":false},
+  "related":{"voiceGateway8812":"not independently confirmed in this probe","core8790":"health had previously been 200 but does not expose /v1/voice/reply"},
+  "conclusion":"生产语音入口任务指向不存在的 runVoiceGateway.py，触发后立即结束且 8813 未监听；这是 V-02 的当前真实阻塞。未修改生产 main、计划任务或其他服务。"
+}
