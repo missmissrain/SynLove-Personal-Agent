@@ -1,0 +1,8 @@
+{
+  "date":"2026-12-18T22:52:00+08:00",
+  "branch":"update-20261130",
+  "command":"D:/py39/python.exe -X utf8 -m unittest discover -s tests -p '*.py' -q",
+  "receipt":{"tests":816,"failed":0,"errors":0,"skipped":1,"elapsedSeconds":250.470,"skip":"物理横屏翻转"},
+  "targeted":"DeviceStoreQueueTests、DeviceReservationTests/CoreProtocolTests、TerminalFactsAdmissionTests、TerminalProbeTests 均通过",
+  "conclusion":"队列优先级/过期清理修复未破坏全量 Python 回归；生产服务器仍未部署 update，线上队列修复待部署后复测。"
+}
