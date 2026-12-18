@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "title": "主动通道拒绝预算与恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ActivationChannelRecovery.py",
+  "result": "passed",
+  "scope": "隔离 ActivationRuntime + NotificationRelay/QQ fixture；不连接真实 QQ/微信和安卓",
+  "phases": [
+    "delivery-rejected",
+    "submitted",
+    "budget-after-restart",
+    "channels-recovered"
+  ],
+  "assertions": [
+    "通道 HTTP 失败显式返回错误并不伪造成功",
+    "恢复前状态持久化且预算阻止重复开口",
+    "通道恢复后新 deliveryId 投递进入 textQueued",
+    "两次 deliveryId 不重复、chatsToday 正确递增"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ActivationRecovery-e48a323e808543bb89283085dfbe0716.log",
+  "rawLogSha256": "ed5e19bc59e9425b29690da1560a610f9f49f7a888ed131dbc31858154213097",
+  "androidTesting": "paused"
+}
