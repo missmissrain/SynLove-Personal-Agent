@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 83,
-    "partial": 140,
+    "passed": 84,
+    "partial": 139,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 141
+    "open": 140
   },
   "firstRun": [
     "V-03",
@@ -1579,7 +1579,7 @@
       "section": "G. Terminal & Relay",
       "item": "VPS Hub/Node：TLS、认证、心跳、任务去重、媒体透传、端口回收和 Hub 重启。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "PC终端独立包签名心跳与重复派单实测20261215.json",
         "整栈终端依赖修复与Facts停机复测20261215.json",
@@ -1589,11 +1589,12 @@
         "家庭服务器终端真实中继探测20261218.json",
         "安卓在线但下行队列未消费复测20261218.json",
         "终端队列优先级修复与回归20261218.json",
-        "服务器干净Update队列修复验收20261218.json"
+        "服务器干净Update队列修复验收20261218.json",
+        "VPS Hub TLS双工重启续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。",
-      "nextRun": true,
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-19 通过隔离 Hub/Node TLS 鉴权、双工文件流、断开、同端口重启和资源回收。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

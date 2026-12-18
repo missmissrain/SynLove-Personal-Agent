@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "title": "VPS Hub TLS双工重启续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/HubTlsRestartAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Relay Hub/Node HTTPS+WSS；不连接安卓和生产设备",
+  "phases": [
+    "first",
+    "first-stop",
+    "restart",
+    "restart-stop"
+  ],
+  "assertions": [
+    "TLS 证书校验通过，未授权请求返回401",
+    "Node 双向读写通道可用，16384 bytes SHA-256 一致",
+    "Hub 停止后端口关闭且 Node 断开",
+    "同端口重启后再次注册、传输和清理通过"
+  ],
+  "receipt": {
+    "bytes": 16384,
+    "sha256": "a1f259d4365ed4320c377ce26f5c8c56dcdc9a89e7b641bfd8eabfbbeac86654",
+    "unauthorizedStatus": 401,
+    "tlsVerified": true,
+    "restartVerified": true
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\HubTlsRestart-20261219.log",
+  "rawLogSha256": "64f5eb3fb5ff1ed72b6095ee0292b59dc53925195fa55d2c3340e25f9fa9c4c5",
+  "androidTesting": "paused"
+}
