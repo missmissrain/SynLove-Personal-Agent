@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-18T20:06:00+08:00",
+  "branch": "update-20261130",
+  "scope": "跳过物理横屏翻转，其余可执行续测",
+  "runs": [
+    {"name":"Python全量回归","command":"D:/py39/python.exe -X utf8 -m unittest discover -s tests -p '*.py' -q","status":"passed","tests":815,"failed":0,"errors":0,"skipped":1,"elapsedSeconds":256.889,"skip":"物理横屏翻转"},
+    {"name":"Backend TypeScript","command":"cd backend; npm run typecheck","status":"passed","exitCode":0},
+    {"name":"Plugins MCP边界","command":"tools/acceptance/PluginMcpBoundaryAcceptance.py","status":"passed","evidence":"Plugins统一MCP注册与安全边界实测20261216.json","receipt":"401鉴权拒绝、health 200、tools/list 200、resources/list 200、参数错误-32602、跨插件拒绝、路径穿越拒绝"},
+    {"name":"Terminal管理边界","command":"tools/acceptance/TerminalSecurityAcceptance.py","status":"passed","evidence":"终端管理鉴权与设备边界实测20261216.json","receipt":"未授权401、越权设备拒绝、未获准指令拒绝、合法probe入队"},
+    {"name":"流式TTS线协议","command":"tools/acceptance/TtsStreamWireAcceptance.py","status":"passed","receipt":"首块音频、取消、重试、截断IncompleteRead均取得真实HTTP回执"},
+    {"name":"Android真机基础回归","status":"passed","device":"QV780ZGG9H / Sony XQ-BQ72","receipt":"connectedDebugAndroidTest通过；v2.2.35/versionCode73；界面、控件树、监听、息屏恢复已有真实证据"}
+  ],
+  "not_claimed": [
+    {"id":"V-02","reason":"真实KWS未命中，且生产PrimaryAgent 8813未监听；已有WinError 10061原始回执"},
+    {"id":"J-03/Q5-08","reason":"物理翻转按用户要求跳过，其余息屏/前台恢复已有证据"},
+    {"id":"E-06/Q3-02","reason":"未配置真实QQ/微信账号，只能保留协议夹具证据"},
+    {"id":"Q5-04","reason":"OTA安装成功已有，失败回滚未完成"},
+    {"id":"O3/P-05","reason":"安卓/VPS主动屏幕搭话闭环未完成；摄像头本次超时"}
+  ],
+  "conclusion":"本次可执行回归真实运行通过；未将生产下游拒连、KWS未命中、物理翻转或外部账号缺失冒充成功。"
+}
