@@ -1,0 +1,8 @@
+{
+  "date":"2026-12-18T23:58:00+08:00",
+  "operation":"尝试以 clean update 终端宿主加载生产配置时的隔离切换检查",
+  "result":"not_switched",
+  "reason":"旧 terminal-pc 计划任务在切换期间自动恢复并占用17864；为避免双节点/重复Relay注册，未强行接管生产端口",
+  "restore":{"SynLoveTerminalServer":"enabled/running","SynLoveTerminalKeeper":"enabled/running","productionPort17864":"listening","productionSource":"terminal-pc old instance"},
+  "conclusion":"生产服务状态已恢复；update 仅完成隔离实启动和队列验收，未冒充线上部署。"
+}
