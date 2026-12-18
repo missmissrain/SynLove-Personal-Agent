@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-18T19:15:00+08:00",
+  "testIds": ["V-02", "Q3-01", "Q3-03", "H-04"],
+  "checks": [
+    {"endpoint": "127.0.0.1:8812/v1/voice/turn", "result": "HTTP 500 URLError WinError 10061"},
+    {"endpoint": "127.0.0.1:8812/v1/voice/turn/stream", "result": "NDJSON error URLError WinError 10061"},
+    {"endpoint": "127.0.0.1:8081/health", "result": "HTTP 401 without key; HTTP 200 with SYNLOVE_ASR_API_KEY"},
+    {"endpoint": "127.0.0.1:8080", "result": "listening"},
+    {"endpoint": "127.0.0.1:8790/health", "result": "HTTP 200"},
+    {"endpoint": "127.0.0.1:8813", "result": "connection refused"}
+  ],
+  "configuration": {
+    "productionServiceConfig": "asr/tts/llm/core entries exist, primaryAgent entry absent in production main config",
+    "voiceGatewayClient": "PrimaryAgentClient defaults to ServiceCatalog primaryAgent.baseURL, which resolves to 8813",
+    "evidence": "primaryAgent 8813 is not listening; core 8790 does not expose /v1/voice/reply"
+  },
+  "conclusion": "WinError 10061 的可复现根因是生产语音网关需要主人格语音桥 8813，而生产主 Agent 未监听；不能把 Core 8790 的健康误认为语音回复入口。"
+}
