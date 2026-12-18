@@ -93,7 +93,15 @@
         "statusConnected": true,
         "versionCode": 73
       }
+    },
+    {
+      "name": "Android build/test",
+      "receipt": {
+        "assembleDebug": "BUILD SUCCESSFUL",
+        "connectedDebugAndroidTest": "BUILD SUCCESSFUL",
+        "unitTest": "environment_failure: Gradle Test Executor ClassNotFoundException worker.GradleWorkerMain"
+      }
     }
   ],
-  "conclusion": "跳过物理翻转；有线ADB真机 v73 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒、进程重启恢复和 TerminalService 前台状态；媒体 pending 已修复并 HTTP 200，V-02 KWS完整语音闭环仍未执行。"
+  "conclusion": "跳过物理翻转；有线ADB真机 v73 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒、进程重启恢复和 TerminalService 前台状态；媒体 pending 已修复并 HTTP 200，V-02 KWS完整语音闭环仍未执行。 Android connectedDebugAndroidTest 与 assembleDebug 通过；unitTest 受本机 Gradle worker ClassNotFoundException 阻塞，非应用断言失败。"
 }
