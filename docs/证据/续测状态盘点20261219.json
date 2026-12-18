@@ -1,0 +1,7 @@
+{
+  "date":"2026-12-19T01:00:00+08:00",
+  "ledger":{"total":231,"passed":70,"partial":153,"uncovered":1,"skipped":1,"reviewed":6,"fullPassRateExecutable":"31.25%"},
+  "latestChecks":["生产设备库停服只读拆分五表哈希通过","服务器干净 update 队列修复验收通过","生产旧终端任务已重新启动，17864 当前监听","Keeper 最近运行结果0"],
+  "unresolved":["线上生产终端尚未切换到 update 队列修复","V-02 完整KWS语音闭环","OTA失败回滚","安卓主动屏幕搭话","真实QQ/微信账号投递","物理翻转按要求跳过"],
+  "conclusion":"本轮没有把部分覆盖项升级为通过；生产终端服务已恢复运行。"
+}
