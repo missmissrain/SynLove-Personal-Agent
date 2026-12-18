@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-18T13:45:00+08:00",
+  "branch": "update-20261130",
+  "scope": "跳过物理横屏翻转，其余续测",
+  "runs": [
+    {
+      "name": "Python 全量回归",
+      "command": "PYTHONUTF8=1 D:/py39/python.exe -m unittest discover -s tests -p '*.py'",
+      "result": "passed",
+      "tests": 815,
+      "skipped": 1,
+      "failed": 0,
+      "note": "跳过项为物理翻转；测试输出中的 fixture 异常均为故障路径断言。"
+    },
+    {
+      "name": "Node TypeScript 类型检查",
+      "command": "npm run typecheck",
+      "result": "passed",
+      "exitCode": 0
+    },
+    {
+      "name": "架构扫描",
+      "command": "D:/py39/python.exe tools/CheckArchitecture.py",
+      "result": "passed",
+      "violations": 0
+    },
+    {
+      "name": "Android 真机 connectedDebugAndroidTest",
+      "command": "gradlew.bat --no-daemon --max-workers=1 connectedDebugAndroidTest",
+      "result": "passed",
+      "device": "QV780ZGG9H / Sony XQ-BQ72",
+      "exitCode": 0
+    },
+    {
+      "name": "Android 真机本机接口与监听",
+      "result": "passed",
+      "evidence": "安卓真机接口与监听补测20261218.json",
+      "note": "鉴权、健康、设备状态、权限、应用、media/pending、audio levels、监听启动/停止均取得真实回执。"
+    },
+    {
+      "name": "Android unit test",
+      "command": "gradlew.bat --no-daemon --max-workers=1 testDebugUnitTest",
+      "result": "blocked_environment",
+      "error": "ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+      "note": "重新生成 Gradle 8.7 worker cache 后仍复现；connectedDebugAndroidTest 与应用构建通过，未发现应用断言失败。"
+    },
+    {
+      "name": "VerifyCapabilities 本机服务探测",
+      "result": "blocked_environment",
+      "note": "本机服务未启动，HTTP connection refused；该探测不改变既有真实任务证据，也未将服务离线冒充通过。"
+    }
+  ],
+  "not_claimed": [
+    "V-02 KWS→Channels→Core→Qwen→Breeze→终端播放完整闭环",
+    "物理横屏翻转（用户明确跳过）",
+    "真实外部 QQ/微信账号投递",
+    "生产主 Agent 8813 入口",
+    "真实酷狗登录态地址解析与物理输出",
+    "安卓/VPS屏幕主动搭话闭环"
+  ],
+  "conclusion": "本阶段可执行回归均已实际运行并记录；Python 815/815、Node 类型检查、架构扫描、Android connectedDebugAndroidTest 和真机本机接口通过。Gradle unit test 及未启动服务的 VerifyCapabilities 保留为环境边界，未篡改为通过。"
+}

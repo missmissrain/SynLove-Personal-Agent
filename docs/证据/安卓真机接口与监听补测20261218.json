@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-18T13:40:00+08:00",
+  "testIds": ["J-03", "Q5-07", "Q5-08", "Q4-03"],
+  "environment": "有线 ADB Sony XQ-BQ72 / QV780ZGG9H；com.synlove.androidterminal v2.2.35 versionCode 73；update Android Terminal",
+  "checks": [
+    {"name": "connectedDebugAndroidTest", "receipt": "BUILD SUCCESSFUL"},
+    {"name": "localAuth", "receipt": {"unauthorized": 403, "authorizedHealth": 200, "bind": "127.0.0.1:18763"}},
+    {"name": "dataEndpoints", "receipt": {"health": 200, "deviceState": 200, "permissions": 200, "apps": 200, "mediaPending": 200, "audioLevels": 200}},
+    {"name": "deviceState", "receipt": "batteryPercent=44, charging=true, networkType=Wi-Fi, wifiLevel=3"},
+    {"name": "permissions", "receipt": "camera/audio/media/location allowed=true"},
+    {"name": "audioControl", "receipt": {"start": 200, "levels": "active=true,state=等待说出欣爱,error=\\\"\\\"", "stop": 200}},
+    {"name": "physicalFlip", "receipt": "skipped per user request"},
+    {"name": "unitTest", "receipt": "environment_failure: Gradle Test Executor ClassNotFoundException worker.org.gradle.process.internal.worker.GradleWorkerMain"}
+  ],
+  "conclusion": "安卓真机本次接口与监听控制通过；media/pending 修复后 HTTP 200；鉴权、权限、设备状态和音频启动停止均有真实回执。物理翻转按用户要求跳过；KWS到Core到TTS播放完整闭环未冒充通过；Gradle单元测试仍受本机worker环境故障影响。"
+}

@@ -3205,10 +3205,11 @@
       "testStatus": "partial",
       "evidence": [
         "监听终端确认切换及独立播放路由实测20261215.json",
-        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json",
+        "安卓真机接口与监听补测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机实际启动/停止监听，audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。",
+      "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3298,10 +3299,11 @@
       "evidence": [
         "安卓VPS重连与设置抽屉实测20261215.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json",
-        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json",
+        "安卓真机接口与监听补测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 路由返回404，完整交互仍待补测。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3394,10 +3396,11 @@
       "evidence": [
         "安卓与语音端点在线边界续测20261217.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json",
-        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json",
+        "安卓真机接口与监听补测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 路由返回404，完整交互仍待补测。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3410,10 +3413,11 @@
       "evidence": [
         "安卓与语音端点在线边界续测20261217.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json",
-        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json",
+        "安卓真机接口与监听补测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 路由返回404，完整交互仍待补测。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
