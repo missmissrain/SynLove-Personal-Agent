@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "title": "监听系统音频暂停恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ListeningAudioRecoveryAcceptance.py",
+  "result": "passed",
+  "scope": "隔离终端 ListeningStandby + SystemAudioPause 夹具；不连接安卓/真实麦克风",
+  "phases": [
+    "capture-start-failure",
+    "start",
+    "stop",
+    "stop-restore-failure",
+    "stop-restore-retry",
+    "capture-stop-failure"
+  ],
+  "assertions": [
+    "麦克风启动失败不静音系统音频",
+    "监听开始进入 armed 并暂停系统音频",
+    "正常停止恢复系统音频",
+    "恢复失败显式返回 restoreFailed 且下一次重试成功",
+    "采音停止失败也返回错误并释放采音状态"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ListeningAudioRecovery-20261219.log",
+  "rawLogSha256": "9cb085614f3a0348b8ff516b3a0f607e149efe0908f49ae64d71978a6b836629",
+  "androidTesting": "paused"
+}
