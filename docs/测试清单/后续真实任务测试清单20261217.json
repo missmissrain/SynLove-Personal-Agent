@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 82,
-    "partial": 141,
+    "passed": 83,
+    "partial": 140,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 142
+    "open": 141
   },
   "firstRun": [
     "V-03",
@@ -1632,7 +1632,7 @@
       "section": "H. Models 服务",
       "item": "ModelHub provider 路由、凭据隔离、默认模型、失败转移和模型生命周期。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "ModelHub双路由与SSE代理实测20261215.json",
         "ModelHub自动故障转移与冷却实测20261215.json",
@@ -1640,11 +1640,12 @@
         "Gemma真实权重冷加载推理及卸载实测20261215.json",
         "Gemma真实GPU分层加载与并发实测20261215.json",
         "模型故障转移追踪与缺凭据实测20261215.json",
-        "Models千问路由与流式适配续测20261218.json"
+        "Models千问路由与流式适配续测20261218.json",
+        "ModelHub路由凭据故障转移续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "ModelHub 千问默认路由、凭据隔离、Responses/流式取消和模型目录本轮23项通过；完整外部模型与ASR/KWS/TTS设备链仍单独覆盖。",
-      "nextRun": true,
+      "note": "ModelHub 千问默认路由、凭据隔离、Responses/流式取消和模型目录本轮23项通过；完整外部模型与ASR/KWS/TTS设备链仍单独覆盖。 2026-12-19 通过隔离 ModelHub provider 凭据、主备故障转移、JSON/SSE、Origin 边界和 usage 统计续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

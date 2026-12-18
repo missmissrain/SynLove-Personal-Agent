@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "title": "ModelHub路由凭据故障转移续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ModelRoutingAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 ModelHub HTTP + 两个本地 fixture provider；不请求外部模型",
+  "phases": [
+    "primary-error",
+    "backup-json",
+    "backup-sse",
+    "unknown-provider",
+    "browser-denied",
+    "usage",
+    "upstream-capture"
+  ],
+  "assertions": [
+    "primary 503 后路由到 backup",
+    "JSON 与 SSE 均返回正确回执",
+    "未知 provider 404",
+    "浏览器 Origin 被403拒绝",
+    "usage 统计请求/失败/token/stream",
+    "上游收到凭据且匹配配置"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ModelRouting-20261219-014013.log",
+  "rawLogSha256": "f531d05f8a1acb2e6099c0d4ee35abd5a0369d6837fb30b89cdb1d1be67aa8f2",
+  "androidTesting": "paused"
+}
