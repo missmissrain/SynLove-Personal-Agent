@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "title": "ModelHub管理Whisper转写与释放复测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ModelShutdownAcceptance.py",
+  "interpreter": "D:/py39/python.exe（PYTHONUTF8=1）",
+  "result": "passed",
+  "scope": "隔离 ModelHub → 受管 Whisper CPU 服务；本机缓存 small 权重；不连接安卓和生产服务",
+  "phases": [
+    "managed-launch",
+    "real-inference",
+    "model-resident",
+    "managed-shutdown"
+  ],
+  "assertions": [
+    "首请求真实转写返回中文文本和 segments",
+    "health 显示 loaded=true、device=cpu、busy=false、驻留600秒",
+    "ModelHub shutdown 返回 stoppedModels 并释放 ASR PID 和两个端口",
+    "资源采样包含 RSS 和 CPU seconds"
+  ],
+  "receipt": {
+    "text": "今天的天氣很好",
+    "device": "cpu",
+    "language": "zh",
+    "inferenceMs": 2906,
+    "modelPid": 3812,
+    "modelRssBytes": 378388480,
+    "portsReleased": [
+      13847,
+      13846
+    ]
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\ModelShutdown-20261219-014824.log",
+  "rawLogSha256": "2dcbf65984762dbdf1c3ddc393895c4849da98f82a3d6c863b1f7f19d3078335",
+  "rootCauseCorrection": "使用 D:/py39 且启用 UTF-8；此前 E:/newfile 解释器导致受管进程在模型加载/转写阶段被重置。",
+  "androidTesting": "paused"
+}
