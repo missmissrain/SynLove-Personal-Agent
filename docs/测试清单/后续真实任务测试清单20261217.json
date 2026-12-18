@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 85,
-    "partial": 138,
+    "passed": 87,
+    "partial": 136,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 139
+    "open": 137
   },
   "firstRun": [
     "V-03",
@@ -2936,15 +2936,16 @@
       "section": "O. 主动能力逐任务台账",
       "item": "`GraphTickService/GraphUpdater` 候选、分块、模型失败、图谱写入和水位",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "主动记忆空闲检查与模型失败恢复实测20261215.json",
         "图谱实体写入与来源日期复测20261215.json",
-        "记忆插件重启持久化实测20261215.json"
+        "记忆插件重启持久化实测20261215.json",
+        "MemoryGraphTick失败恢复与幂等续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实际图谱调度经记忆 MCP 读取三块并推进复合水位，模型 503 时保留原水位。回环模型回执驱动实体与关系落库，修复来源日期的 UTC 跨日偏差后读回正确。真实模型及长期定时运行待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。",
-      "nextRun": true,
+      "note": "实际图谱调度经记忆 MCP 读取三块并推进复合水位，模型 503 时保留原水位。回环模型回执驱动实体与关系落库，修复来源日期的 UTC 跨日偏差后读回正确。真实模型及长期定时运行待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。 2026-12-19 通过 GraphTick/TimelineSummary 模型失败记录、恢复写入、watermark 和幂等续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
@@ -2952,14 +2953,15 @@
       "section": "O. 主动能力逐任务台账",
       "item": "`MemoryTickScheduler/TimelineSummaryService` 空闲窗口、摘要、长文本和失败恢复",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "主动记忆空闲检查与模型失败恢复实测20261215.json",
-        "记忆插件重启持久化实测20261215.json"
+        "记忆插件重启持久化实测20261215.json",
+        "MemoryGraphTick失败恢复与幂等续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实际主动记忆调度触发空闲窗口保护、摘要长文本分块及合并、模型 503 后重新生成与防重复。模型采用协议夹具，真实推理及长期定时运行待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。",
-      "nextRun": true,
+      "note": "实际主动记忆调度触发空闲窗口保护、摘要长文本分块及合并、模型 503 后重新生成与防重复。模型采用协议夹具，真实推理及长期定时运行待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。 2026-12-19 通过 GraphTick/TimelineSummary 模型失败记录、恢复写入、watermark 和幂等续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "title": "MemoryGraphTick失败恢复与幂等续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/GraphEntityAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Memory MCP + GraphTick/TimelineSummary + ModelHub 回环夹具；不连接生产记忆和安卓",
+  "phases": [
+    "initial-tick",
+    "idle-window",
+    "failed-tick",
+    "recovery-tick",
+    "graph-readback",
+    "no-repeat"
+  ],
+  "assertions": [
+    "空闲窗口不触发重复 tick",
+    "ModelHub graph/summary 503 被记录为 RuntimeError 且 watermark 不推进",
+    "模型恢复后 graph 解析、人物/关系写入、timeline summary 成功",
+    "MCP graph_snapshot 可读回节点/边",
+    "同一 tick 重复调用不重复写入"
+  ],
+  "receipt": {
+    "facts": 3,
+    "relationsCreated": 1,
+    "timeline": [
+      "2026-12-19"
+    ],
+    "summaryCalls": 3,
+    "noRepeat": true
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\GraphEntity-20261219-021745.log",
+  "rawLogSha256": "ea1778924023f183ac39775401b0f949e81beca4238fccf574c082a8fe8f484c",
+  "androidTesting": "paused"
+}
