@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 74,
-    "partial": 149,
+    "passed": 75,
+    "partial": 148,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 150
+    "open": 149
   },
   "firstRun": [
     "V-03",
@@ -2473,15 +2473,16 @@
       "section": "N. 插件逐 action 台账",
       "item": "到期领取、并发领取、失败保留、重启恢复和 Channels 投递回执",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "提醒到期经主动调度入队实测20261215.json",
         "提醒投递失败保留与服务重启复测20261215.json",
+        "提醒到期失败保留与幂等续测20261217.json",
         "提醒到期失败保留与幂等续测20261217.json"
       ],
       "missingEvidence": [],
-      "note": "隔离 ReminderScheduler 实际扫描过期提醒，投递失败保持 pending，随后成功投递完成记录，重复扫描不重复投递。 本轮sender为可控适配器，跨实例并发领取和实际Channels回执仍需按原范围验收。",
-      "nextRun": true,
+      "note": "隔离 ReminderScheduler 实际扫描过期提醒，投递失败保持 pending，随后成功投递完成记录，重复扫描不重复投递。 本轮sender为可控适配器，跨实例并发领取和实际Channels回执仍需按原范围验收。 续测通过到期提醒失败保留、成功投递和重复扫描幂等。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

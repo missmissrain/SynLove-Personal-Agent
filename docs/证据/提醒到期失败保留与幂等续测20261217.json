@@ -12,16 +12,16 @@
     "passed": true,
     "created": [
       1,
-      "2026-12-17 15:05:31"
+      "2026-12-19 01:16:47"
     ],
     "calls": [
       [
         "隔离到期投递验收",
-        "reminder:2:2026-12-17 15:05:28"
+        "reminder:2:2026-12-19 01:16:44"
       ],
       [
         "隔离到期投递验收",
-        "reminder:2:2026-12-17 15:05:28"
+        "reminder:2:2026-12-19 01:16:44"
       ]
     ],
     "snapshot": {
@@ -30,7 +30,7 @@
       "events": [
         {
           "id": 2,
-          "fired_at": "2026-12-17 15:05:30"
+          "fired_at": "2026-12-19 01:16:46"
         },
         {
           "id": 1,
@@ -39,7 +39,7 @@
       ]
     },
     "target": "ReminderRepository → ReminderScheduler",
-    "rssBytes": 20840448
+    "rssBytes": 23883776
   },
   "limits": [
     "隔离 SQLite",
