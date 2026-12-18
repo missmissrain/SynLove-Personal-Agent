@@ -52,10 +52,11 @@
       "testStatus": "passed",
       "evidence": [
         "更新分支构建与基线核验20261215.json",
-        "Node回归参数修正续测20261218.json"
+        "Node回归参数修正续测20261218.json",
+        "语音入口修复后全量回归20261218.json"
       ],
       "missingEvidence": [],
-      "note": "657 个 Python、2065 个 Node 文件的语法检查和后端 TypeScript 类型检查通过。",
+      "note": "657 个 Python、2065 个 Node 文件的语法检查和后端 TypeScript 类型检查通过。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -998,10 +999,11 @@
       "testStatus": "partial",
       "evidence": [
         "更新分支构建与基线核验20261215.json",
-        "架构扫描统一传输入口复测20261218.json"
+        "架构扫描统一传输入口复测20261218.json",
+        "语音入口修复后全量回归20261218.json"
       ],
       "missingEvidence": [],
-      "note": "架构扫描复测 0 项违规；数据归属、运行时旧实现删除等更宽范围仍由独立条目覆盖。",
+      "note": "架构扫描复测 0 项违规；数据归属、运行时旧实现删除等更宽范围仍由独立条目覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2006,10 +2008,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "当前更新分支六套综合回归20261215.json"
+        "当前更新分支六套综合回归20261215.json",
+        "语音入口修复后全量回归20261218.json"
       ],
       "missingEvidence": [],
-      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。",
+      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2020,10 +2023,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "Update全量真实任务阶段报告20261216.json"
+        "Update全量真实任务阶段报告20261216.json",
+        "语音入口修复后全量回归20261218.json"
       ],
       "missingEvidence": [],
-      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。",
+      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2035,10 +2039,11 @@
       "testStatus": "partial",
       "evidence": [
         "真实模型烟测服务目录缺失实测20261216.json",
-        "主动服务提醒重启恢复复测20261216.json"
+        "主动服务提醒重启恢复复测20261216.json",
+        "语音入口修复后全量回归20261218.json"
       ],
       "missingEvidence": [],
-      "note": "已保留模型烟测失败、隔离副本复制缺失失败及修复后重跑日志，其他历史失败项尚未逐项关联修复提交和受影响范围重跑。",
+      "note": "已保留模型烟测失败、隔离副本复制缺失失败及修复后重跑日志，其他历史失败项尚未逐项关联修复提交和受影响范围重跑。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
