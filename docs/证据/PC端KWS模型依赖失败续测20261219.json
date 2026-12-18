@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "title": "PC端KWS模型依赖失败续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/KwsAcceptance.py",
+  "result": "failed",
+  "scope": "PC 端本地 KeywordSpotter + sherpa ONNX 模型目录；未调用安卓",
+  "receipt": {
+    "backend": "unconfigured",
+    "modelPath": "G:/SynLove-models/kws/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01",
+    "error": "sherpa_onnx Python module unavailable"
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\KwsAcceptance-20261219.log",
+  "rawLogSha256": "867687efa20df8e7e3c57aaa627c0fab24ec560e0616315c53d9d055f9061cb2",
+  "limit": "需安装 sherpa_onnx 后重跑真实唤醒词/普通话/静音三组音频",
+  "androidTesting": "paused"
+}

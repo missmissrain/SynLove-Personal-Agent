@@ -2725,10 +2725,11 @@
       "evidence": [
         "端侧KWS真实模型漏检修复复测20261215.json",
         "端侧监听唤醒与回退验证实测20261215.json",
-        "端侧唤醒与真实Whisper联动实测20261215.json"
+        "端侧唤醒与真实Whisper联动实测20261215.json",
+        "PC端KWS模型依赖失败续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 真实 Sherpa KWS 命中先触发预热回调，后接收静音并提交录音。能量回退先核对 ASR 回执。 真实 Whisper 转写普通话对照无唤醒，Sherpa 命中先预热后提交。麦克风采集与安卓联动待验。",
+      "note": "PC 端两套 ONNX 权重已通过合成唤醒词及普通话和静音对照。麦克风采集、安卓及 ASR 联动待验。 真实 Sherpa KWS 命中先触发预热回调，后接收静音并提交录音。能量回退先核对 ASR 回执。 真实 Whisper 转写普通话对照无唤醒，Sherpa 命中先预热后提交。麦克风采集与安卓联动待验。 2026-12-19 PC KWS 续测因 sherpa_onnx 模块缺失返回 unconfigured，未虚报唤醒成功。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3231,10 +3232,11 @@
         "VPS安卓语音网关真实回环失败复测20261218.json",
         "生产语音网关下游拒连根因20261218.json",
         "生产语音网关入口缺失复测20261218.json",
-        "Update独立语音网关入口兼容验收20261218.json"
+        "Update独立语音网关入口兼容验收20261218.json",
+        "PC端KWS模型依赖失败续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。",
+      "note": "本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 2026-12-19 PC KWS 续测因 sherpa_onnx 模块缺失返回 unconfigured，未虚报唤醒成功。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
