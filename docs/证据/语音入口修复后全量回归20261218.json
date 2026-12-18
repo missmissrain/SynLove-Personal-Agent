@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-18T21:09:00+08:00",
+  "branch":"update-20261130",
+  "runs":[
+    {"name":"Python全量回归","status":"passed","tests":815,"failed":0,"errors":0,"skipped":1,"elapsedSeconds":249.783,"skip":"物理横屏翻转"},
+    {"name":"Architecture","status":"passed","violations":0},
+    {"name":"Backend TypeScript","status":"passed","exitCode":0},
+    {"name":"PrimaryAgent/Channel catalog tests","status":"passed","tests":8}
+  ],
+  "notes":["测试输出中的主动研究临时目录缺提示词、fixture失败和离线通道为测试故障路径日志，最终 unittest 状态为 OK。","生产8813仍未部署，不把隔离入口测试记为生产语音闭环通过。"]
+}
