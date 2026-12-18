@@ -5,7 +5,8 @@
   "precondition": {
     "online": true,
     "capabilities": ["shell.exec", "screen.capture", "gui.tree", "gui.control", "voice.turn"],
-    "accessibility": "已通过有线 ADB 启用 SynLove AndroidAccessibilityService"
+    "accessibility": "已通过有线 ADB 启用 SynLove AndroidAccessibilityService",
+    "androidBuild": "assembleDebug BUILD SUCCESSFUL；connectedDebugAndroidTest BUILD SUCCESSFUL；Android commit 8f6d457"
   },
   "steps": [
     {"action": "device.probe", "http": 200, "state": "done", "receipt": {"ok": true, "model": "XQ-BQ72", "locked": false, "interactive": true}},
