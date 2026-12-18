@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "title": "AudioRoute事实切换与Facts恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/AudioRouteTransitionAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Proactive AudioRoute + Facts fixture；不连接安卓/生产终端",
+  "phases": [
+    "automatic-bluetooth",
+    "explicit-default-hour",
+    "held-59m",
+    "decay-90m",
+    "auto-after-120m",
+    "new-bluetooth-output",
+    "device-disconnected",
+    "facts-output",
+    "facts-unreachable",
+    "facts-recovered"
+  ],
+  "assertions": [
+    "显式目标保持59分钟并在90分钟衰减、120分钟过期",
+    "蓝牙输出变化切换目标",
+    "设备断开无可信输出转 QQ clarification",
+    "Facts presenceTarget 置信度0.98覆盖设备推断",
+    "Facts 不可达返回503，恢复后路由恢复",
+    "路由阶段不向终端 enqueue 播放命令"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\AudioRouteTransition-20261219.log",
+  "rawLogSha256": "a46a6732ec60b591aef1b0b564413979e16bba991dd38c00a2563e4a1a71d6fd",
+  "limit": "后台 research tick 夹具缺少 models/repos 配置产生独立日志错误，不影响路由断言",
+  "androidTesting": "paused"
+}

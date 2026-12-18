@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 97,
-    "partial": 126,
+    "passed": 98,
+    "partial": 125,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 127
+    "open": 126
   },
   "firstRun": [
     "V-03",
@@ -2945,13 +2945,14 @@
       "section": "O. 主动能力逐任务台账",
       "item": "`ListeningRouteService/PresenceRuntime` 监听来源、目标切换、关闭任一来源和重启",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "主动在场离开判定与监听停止复测20261215.json"
+        "主动在场离开判定与监听停止复测20261215.json",
+        "AudioRoute事实切换与Facts恢复续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "已验收监听启动、离开判定导致旧目标退出，以及重复停止去重。终端指令回执使用夹具，跨设备与重启待验。",
-      "nextRun": true,
+      "note": "已验收监听启动、离开判定导致旧目标退出，以及重复停止去重。终端指令回执使用夹具，跨设备与重启待验。 2026-12-19 通过监听资源路由自动/显式切换、偏好衰减、Facts 不可达与恢复。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
