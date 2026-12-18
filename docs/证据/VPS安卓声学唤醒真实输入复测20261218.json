@@ -9,7 +9,7 @@
   },
   "steps": [
     {"action": "listening_start", "receipt": {"ok": true}},
-    {"action": "media.display", "receipt": {"ok": true, "started": true}},
+    {"action": "media.display", "receipt": {"ok": true, "started": true}, "followUp": {"stage": "failed", "error": "IOException", "bytes": 0}},
     {"action": "listening_status", "receipt": {"active": true, "error": "", "state": "等待说出欣爱", "speaking": false}},
     {"action": "listening_stop", "receipt": {"ok": true, "active": false}}
   ],
@@ -18,7 +18,7 @@
     "asrSubmitted": false,
     "coreReply": false,
     "ttsPlayed": false,
-    "note": "本次真实声学输入未触发 KWS；媒体播放是异步 started 回执，未将 started 当作已播放。"
+    "note": "本次真实声学输入未触发 KWS；媒体下载随后以 IOException 失败，未将 started 当作已播放。"
   },
   "conclusion": "设备侧监听、媒体注入和状态回执均真实执行，但 KWS 没有命中，完整语音闭环保持未通过。"
 }
