@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-18T05:18:00+08:00",
+  "testIds": [
+    "J-03",
+    "Q5-07",
+    "Q5-08"
+  ],
+  "environment": "有线 ADB 真机 Sony XQ-BQ72 / QV780ZGG9H；com.synlove.androidterminal v2.2.34 versionCode 72；update Android Terminal",
+  "checks": [
+    {
+      "name": "APK/build",
+      "receipt": {
+        "package": "com.synlove.androidterminal",
+        "versionName": "2.2.34",
+        "versionCode": 72,
+        "buildTag": "synlove-ui-v21"
+      }
+    },
+    {
+      "name": "GUI",
+      "receipt": {
+        "activity": "MainActivity",
+        "focus": "com.synlove.androidterminal/.MainActivity",
+        "screenshot": "runtime/android-current.jpg",
+        "layout": "横屏欣爱桌面"
+      }
+    },
+    {
+      "name": "sensorLandscape declaration",
+      "receipt": {
+        "manifest": "android:screenOrientation=\"sensorLandscape\"",
+        "physicalFlip": "not_tested_by_adb"
+      }
+    },
+    {
+      "name": "screen off/wake/unlock",
+      "receipt": {
+        "before": "Awake",
+        "off": "Dozing",
+        "afterUnlock": "Awake",
+        "focusRestored": "MainActivity"
+      }
+    },
+    {
+      "name": "foreground service",
+      "receipt": {
+        "TerminalService": "isForeground=true",
+        "notificationId": 1001,
+        "startForegroundCount": 3
+      }
+    },
+    {
+      "name": "local auth",
+      "receipt": {
+        "unauthorized": "HTTP 403",
+        "authorizedHealth": "HTTP 200",
+        "route": "/health",
+        "bind": "127.0.0.1:18763"
+      }
+    },
+    {
+      "name": "GUI data endpoints",
+      "receipt": {
+        "deviceState": 200,
+        "weatherLocation": 200,
+        "audioLevels": 200,
+        "permissions": 200,
+        "notices": 200,
+        "apps": 200,
+        "mediaPending": 404,
+        "permissionsValue": {
+          "camera": true,
+          "audio": true,
+          "media": true,
+          "location": true
+        }
+      }
+    }
+  ],
+  "conclusion": "J-03/Q5-07/Q5-08 的真机接口、前台服务、息屏恢复、本机鉴权和横屏声明已验证；物理两方向翻转未通过软件模拟，V-02 KWS完整语音闭环仍未执行。"
+}

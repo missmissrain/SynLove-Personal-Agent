@@ -3294,10 +3294,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "安卓VPS重连与设置抽屉实测20261215.json"
+        "安卓VPS重连与设置抽屉实测20261215.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "VPS 真机打开及关闭设置抽屉，读取动作、媒体、时间、天气、音频、电量及 Wi-Fi 入口。其余模块的交互及数据变化待实测。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 路由返回404，完整交互仍待补测。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3386,12 +3387,13 @@
       "section": "J. Console GUI 与 Android GUI",
       "item": "Android 横屏两方向布局、息屏恢复欣爱、前台服务、权限和本机鉴权 HTTP。",
       "priorStatus": "uncovered",
-      "testStatus": "uncovered",
+      "testStatus": "partial",
       "evidence": [
-        "安卓与语音端点在线边界续测20261217.json"
+        "安卓与语音端点在线边界续测20261217.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 路由返回404，完整交互仍待补测。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3400,12 +3402,13 @@
       "section": "Q. 真实任务验收规则",
       "item": "横屏两个方向、息屏唤醒、后台恢复和前台服务恢复真实验证。",
       "priorStatus": "uncovered",
-      "testStatus": "uncovered",
+      "testStatus": "partial",
       "evidence": [
-        "安卓与语音端点在线边界续测20261217.json"
+        "安卓与语音端点在线边界续测20261217.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 路由返回404，完整交互仍待补测。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
