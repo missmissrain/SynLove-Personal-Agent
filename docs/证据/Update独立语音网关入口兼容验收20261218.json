@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-18T20:45:00+08:00",
+  "branch":"update-20261130",
+  "change":"补回 voice/runVoiceGateway.py 独立入口，按 ServiceCatalog 装配 VoicePipeline/PrimaryAgentClient/VoiceGateway",
+  "checks":[
+    {"command":"python -m py_compile voice/runVoiceGateway.py","status":"passed"},
+    {"command":"unittest PrimaryAgent* + ChannelClientCatalogTests","status":"passed","tests":8},
+    {"command":"临时配置构造网关","status":"passed","receipt":{"host":"127.0.0.1","port":18812}}
+  ],
+  "boundary":"仅证明 update 入口可装配；未部署生产 main，不能替代生产 8813 PrimaryAgent 真实回执。"
+}
