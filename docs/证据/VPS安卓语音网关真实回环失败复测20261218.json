@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-18T18:20:00+08:00",
+  "testIds": ["V-02", "Q3-01", "Q3-03"],
+  "environment": "家庭服务器本机 voice gateway 8812；输入 runtime/KwsRealAcceptance/wake-command.wav；X-Device-Id=sonyXperia5III",
+  "input": {"bytes": 107240, "format": "WAV 16kHz mono", "wakeHeader": true},
+  "steps": [
+    {"route": "/v1/voice/turn", "http": 500, "receipt": {"ok": false, "errorType": "URLError", "error": "WinError 10061"}},
+    {"route": "/v1/voice/turn/stream", "http": 200, "event": "error", "receipt": {"errorType": "URLError", "error": "WinError 10061"}}
+  ],
+  "conclusion": "真实语音网关已接收 WAV 并进入处理，但网关到下游服务连接被拒绝，未取得 ASR/Core/TTS 终态；该失败已保留，不能将设备声学测试标为通过。"
+}

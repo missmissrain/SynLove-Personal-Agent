@@ -1638,10 +1638,11 @@
         "流式ASR多句丢失与终态超时修复实测20261216.json",
         "Breeze真实流式PCM与首块后取消实测20261216.json",
         "Models千问路由与流式适配续测20261218.json",
-        "ServiceBoundary流式TTS契约修复复测20261218.json"
+        "ServiceBoundary流式TTS契约修复复测20261218.json",
+        "VPS安卓语音网关真实回环失败复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。",
+      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3132,10 +3133,11 @@
       "evidence": [
         "TTS流式首块取消重试实测20261216.json",
         "VPS安卓声学唤醒真实输入复测20261218.json",
-        "VPS安卓媒体注入重试复测20261218.json"
+        "VPS安卓媒体注入重试复测20261218.json",
+        "VPS安卓语音网关真实回环失败复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": " 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。",
+      "note": " 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3165,10 +3167,11 @@
         "Breeze真实流式PCM与首块后取消实测20261216.json",
         "TTS流式首块取消重试实测20261216.json",
         "音频路由指定设备离线与QQ回退复测20261216.json",
-        "安卓真机监听暂停恢复补测20261218.json"
+        "安卓真机监听暂停恢复补测20261218.json",
+        "VPS安卓语音网关真实回环失败复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。",
+      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3549,9 +3552,10 @@
         "安卓本机连接与服务器设备登记差异20261218.json",
         "VPS安卓真实远控截图控件树输入闭环20261218.json",
         "VPS安卓声学唤醒真实输入复测20261218.json",
-        "VPS安卓媒体注入重试复测20261218.json"
+        "VPS安卓媒体注入重试复测20261218.json",
+        "VPS安卓语音网关真实回环失败复测20261218.json"
       ],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
