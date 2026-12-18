@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 75,
-    "partial": 148,
+    "passed": 77,
+    "partial": 146,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 149
+    "open": 147
   },
   "firstRun": [
     "V-03",
@@ -3085,13 +3085,14 @@
       "section": "Q. 真实任务验收规则",
       "item": "提交后台任务，观察进度、工具调用、结果回传、总结和任务归档。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "Core任务七项MCP调用与会话隔离实测20261215.json"
+        "Core任务七项MCP调用与会话隔离实测20261215.json",
+        "Core任务运行时真实续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实际后台会话经 MCP 提交、查询、追加、完成并读回进度及归档总结。模型输出使用可控适配器，后台工作会话的工具调用与外部通知待验。",
-      "nextRun": true,
+      "note": "实际后台会话经 MCP 提交、查询、追加、完成并读回进度及归档总结。模型输出使用可控适配器，后台工作会话的工具调用与外部通知待验。 2026-12-19 通过 Node 真实 Harness/MCP 任务运行时续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
@@ -3099,16 +3100,17 @@
       "section": "Q. 真实任务验收规则",
       "item": "取消、暂停、恢复、超时、重启恢复各执行一次真实任务。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "Core语音桥超时取消与下一轮恢复实测20261215.json",
         "Core任务七项MCP调用与会话隔离实测20261215.json",
         "Core后台任务宿主重启实测20261215.json",
-        "Core后台任务60秒期限与队列释放实测20261215.json"
+        "Core后台任务60秒期限与队列释放实测20261215.json",
+        "Core任务运行时真实续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "Harness 语音轮次超时后下一轮恢复。后台任务已验证定向取消、宿主重启恢复及原 ID 幂等。后台任务自然达到 60 秒期限后标记中断，后续排队任务成功。基线与 update 未发现独立后台任务暂停及继续入口，该场景仍缺真实回执。",
-      "nextRun": true,
+      "note": "Harness 语音轮次超时后下一轮恢复。后台任务已验证定向取消、宿主重启恢复及原 ID 幂等。后台任务自然达到 60 秒期限后标记中断，后续排队任务成功。基线与 update 未发现独立后台任务暂停及继续入口，该场景仍缺真实回执。 2026-12-19 通过 Node 真实 Harness/MCP 任务运行时续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

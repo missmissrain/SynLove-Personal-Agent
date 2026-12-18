@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "title": "Core任务运行时真实续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "tests/AgentTaskTests.mjs",
+  "command": "node --test tests/AgentTaskTests.mjs",
+  "scope": "真实 Harness + MCP SDK + 临时 SQLite；不连接安卓、外部消息账号或生产数据库",
+  "result": "passed",
+  "cases": 20,
+  "assertions": [
+    "任务状态幂等、用户隔离、租约与崩溃恢复",
+    "后台任务提交、进度、状态、取消和超时终态",
+    "主人格七工具边界、鉴权、中文与幂等提交",
+    "期限提醒独立会话、通知重发、报告落盘和路径越界拒绝",
+    "60 任务并发有界且定向取消不影响其他任务"
+  ],
+  "durationMs": 7833,
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\AgentTaskTests-20261219.log",
+  "rawLogSha256": "ec5b0bd6e1ae15c62472beb0244c80254048c5ee58cff42b57716035245ab378",
+  "androidTesting": "paused"
+}
