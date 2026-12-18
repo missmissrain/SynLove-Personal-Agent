@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "title": "终端音频焦点播放隔离续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/AudioFocusAcceptance.py",
+  "result": "passed",
+  "scope": "PC 终端 AudioPlayback + SystemAudioPause 隔离端点；不连接安卓",
+  "phases": [
+    "listen-start",
+    "play",
+    "listen-stop",
+    "play-error",
+    "restore-failure",
+    "restore-retry"
+  ],
+  "assertions": [
+    "监听暂停系统音频后播放焦点执行并恢复",
+    "播放异常不误恢复错误状态",
+    "恢复失败显式返回 restoreFailed，重试后 resumed",
+    "音频终态和资源采样记录"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\AudioFocus-20261219-034359228.log",
+  "rawLogSha256": "4a723d6212955d59a1bb4f55ec3f40c5ad54cc8ffb78f636fd13ccf9ef7a900f",
+  "androidTesting": "paused"
+}
