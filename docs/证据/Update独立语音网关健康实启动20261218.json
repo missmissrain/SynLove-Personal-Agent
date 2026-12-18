@@ -1,0 +1,7 @@
+{
+  "date":"2026-12-18T20:55:00+08:00",
+  "scope":"隔离临时配置，不触碰生产端口",
+  "command":"VoiceGatewayRunner(tempRoot).run()",
+  "receipt":{"health":true,"endpoint":"http://127.0.0.1:18812/health","body":{"ok":true,"service":"voice-gateway"},"processStopped":true},
+  "conclusion":"update 新增独立语音网关入口能够真实启动、返回健康回执并正常释放进程；生产 8813 主人格/8812 计划任务仍需部署后才能完成 V-02。"
+}
