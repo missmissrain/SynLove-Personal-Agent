@@ -5,14 +5,14 @@
     "Q5-07",
     "Q5-08"
   ],
-  "environment": "有线 ADB 真机 Sony XQ-BQ72 / QV780ZGG9H；com.synlove.androidterminal v2.2.34 versionCode 72；update Android Terminal",
+  "environment": "有线 ADB 真机 Sony XQ-BQ72 / QV780ZGG9H；com.synlove.androidterminal v2.2.34 versionCode 73；update Android Terminal",
   "checks": [
     {
       "name": "APK/build",
       "receipt": {
         "package": "com.synlove.androidterminal",
-        "versionName": "2.2.34",
-        "versionCode": 72,
+        "versionName": "2.2.35",
+        "versionCode": 73,
         "buildTag": "synlove-ui-v21"
       }
     },
@@ -83,7 +83,17 @@
         "levels": "active=true,state=等待说出欣爱,error=\"\"",
         "stop": "HTTP 200 {ok:true,active:false}"
       }
+    },
+    {
+      "name": "process restart recovery",
+      "receipt": {
+        "forceStop": "completed",
+        "relaunch": "MainActivity focused",
+        "TerminalService": "isForeground=true",
+        "statusConnected": true,
+        "versionCode": 73
+      }
     }
   ],
-  "conclusion": "J-03/Q5-07/Q5-08 的真机接口、前台服务、息屏唤醒、本机鉴权、音频监听控制和横屏声明已验证；物理两方向翻转未由ADB模拟，媒体 pending 已在 Android commit b167a4b 修复并重装验证为 HTTP 200，V-02 KWS完整语音闭环仍未执行。"
+  "conclusion": "跳过物理翻转；有线ADB真机 v73 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒、进程重启恢复和 TerminalService 前台状态；媒体 pending 已修复并 HTTP 200，V-02 KWS完整语音闭环仍未执行。"
 }

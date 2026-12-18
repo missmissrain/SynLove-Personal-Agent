@@ -3281,7 +3281,8 @@
       "testStatus": "partial",
       "evidence": [
         "终端心跳抽样与大黄蜂离线20261215.json",
-        "PC终端独立包签名心跳与重复派单复测20261216.json"
+        "PC终端独立包签名心跳与重复派单复测20261216.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
       "note": "本轮重新执行隔离 PC 发布包，4 次签名心跳、重复派单只执行一次、成功回执、连接状态和端口释放均通过。真实 VPS、Windows 计划任务与安卓守护仍待实测。",
@@ -3296,6 +3297,7 @@
       "testStatus": "partial",
       "evidence": [
         "安卓VPS重连与设置抽屉实测20261215.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
@@ -3391,6 +3393,7 @@
       "testStatus": "partial",
       "evidence": [
         "安卓与语音端点在线边界续测20261217.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
@@ -3406,6 +3409,7 @@
       "testStatus": "partial",
       "evidence": [
         "安卓与语音端点在线边界续测20261217.json",
+        "安卓真机GUI息屏前台服务鉴权续测20261218.json",
         "安卓真机GUI息屏前台服务鉴权续测20261218.json"
       ],
       "missingEvidence": [],
