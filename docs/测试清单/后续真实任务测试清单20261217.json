@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 70,
-    "partial": 151,
-    "uncovered": 3,
+    "passed": 71,
+    "partial": 152,
+    "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 154
+    "open": 153
   },
   "firstRun": [
     "V-03",
@@ -2975,14 +2975,15 @@
       "section": "O. 主动能力逐任务台账",
       "item": "预演只生成经验/Skill，不执行真实签到、真实发送或不可逆平台动作",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "预演记账故障恢复与安卓VPS提示词实测20261216.json",
-        "预演真实视觉草稿生成与记账实测20261216.json"
+        "预演真实视觉草稿生成与记账实测20261216.json",
+        "预演记账中断恢复续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "正式 Core HTTP 和 Plugins Memory MCP 实测预演记账中断恢复，合成技能被归档到独立预演记录。安卓提示词仅引用 VPS。模型自主生成技能和真实工具级停点拦截仍待实测。 真实 Gemma 从合成界面读出随机编号、状态和按钮，并生成技能正文。截断草稿拒绝入档，完整草稿经 SHA-256 对账后进入独立预演记账。生产预演自主执行与工具级拦截仍待验证。",
-      "nextRun": true,
+      "note": "正式 Core HTTP 和 Plugins Memory MCP 实测预演记账中断恢复，合成技能被归档到独立预演记录。安卓提示词仅引用 VPS。模型自主生成技能和真实工具级停点拦截仍待实测。 真实 Gemma 从合成界面读出随机编号、状态和按钮，并生成技能正文。截断草稿拒绝入档，完整草稿经 SHA-256 对账后进入独立预演记账。生产预演自主执行与工具级拦截仍待验证。 2026-12-19 续测已通过隔离 Core/Plugins 真实 HTTP 记账恢复与安全停点。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

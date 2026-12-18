@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "title": "预演记账中断恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "tools/acceptance/RehearsalJournalAcceptance.py",
+  "scope": "隔离 Core HTTP + Plugins Memory MCP；不连接安卓、设备或外部账号；只验证预演安全停点与记账恢复",
+  "command": "python tools/acceptance/RehearsalJournalAcceptance.py <isolated-root>",
+  "result": "passed",
+  "phases": [
+    "render-rehearsal-prompt",
+    "index-write-failed",
+    "retry-after-index-restored",
+    "repeat-after-completion",
+    "read-journal",
+    "normal-search",
+    "verified"
+  ],
+  "assertions": [
+    "预演提示词包含设备安全边界与禁止签到/发送/支付约束",
+    "timeline index 写入故障产生可追踪拒绝回执并保留 pending 状态",
+    "恢复 index 后重试成功且重复执行幂等",
+    "Memory MCP 读回一条 rehearsal 记录，技能文件 SHA-256 可核验",
+    "normal-search 对本地夹具返回未找到，避免错误暴露"
+  ],
+  "measurements": {
+    "phases": 7,
+    "lastRssBytes": 61407232,
+    "logBytes": 6670
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\RehearsalJournal-20261219-010231.log",
+  "rawLogSha256": "60b705b493fbe787688a4a6e62a815fd2d572cfc2a9c8441d1c808d9f3d2cf09",
+  "androidTesting": "paused"
+}
