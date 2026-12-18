@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 95,
-    "partial": 128,
+    "passed": 96,
+    "partial": 127,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 129
+    "open": 128
   },
   "firstRun": [
     "V-03",
@@ -2928,14 +2928,15 @@
       "section": "O. 主动能力逐任务台账",
       "item": "`AudioRouteService/Policy/Store` 偏好、询问占位、媒体/蓝牙优先级和状态过期",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "音频路由蓝牙证据与偏好衰减实测20261215.json",
-        "音频路由澄清与重试实测20261215.json"
+        "音频路由澄清与重试实测20261215.json",
+        "AudioRoute蓝牙优先显式目标衰减续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "修复采音状态覆盖蓝牙播放证据。实测显式偏好、蓝牙输出、目标离线及偏好过期。询问占位待测。 已验证澄清入队失败、冷却、恢复入队、待答去重和明确偏好清除待答。使用 Channels 协议夹具，真实 QQ 收发待测。",
-      "nextRun": true,
+      "note": "修复采音状态覆盖蓝牙播放证据。实测显式偏好、蓝牙输出、目标离线及偏好过期。询问占位待测。 已验证澄清入队失败、冷却、恢复入队、待答去重和明确偏好清除待答。使用 Channels 协议夹具，真实 QQ 收发待测。 2026-12-19 通过 AudioRoute 蓝牙优先、显式目标、离线 QQ clarification、置信度衰减和过期恢复。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "title": "AudioRoute蓝牙优先显式目标衰减续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/AudioRouteAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 Proactive AudioRoute HTTP + fixture devices；不连接安卓/生产终端",
+  "phases": [
+    "bluetooth",
+    "explicit",
+    "offline",
+    "decay",
+    "expired"
+  ],
+  "assertions": [
+    "蓝牙媒体输出优先路由并置信度0.95",
+    "用户显式目标置信度1并写入 revision",
+    "目标离线转 QQ clarification 不投送",
+    "偏好随时间衰减",
+    "过期偏好清除后回到蓝牙优先"
+  ],
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\AudioRoute-20261219.log",
+  "rawLogSha256": "949685d2506d6566cdc512b817dbc420239f846fad0046f81cbc9bb5e45842f0",
+  "limit": "后台 ProactiveResearchTick 夹具缺少生产 models/repos 配置，产生独立启动日志错误；AudioRoute 五阶段 HTTP 回执均通过",
+  "androidTesting": "paused"
+}
