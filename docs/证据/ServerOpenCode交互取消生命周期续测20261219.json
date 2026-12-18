@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "title": "Server OpenCode交互取消生命周期续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "isolated PluginService MCP + native opencode-cli v2.4.3 + isolated OpenCode serve",
+  "result": "passed",
+  "scope": "隔离 OpenCode server 4096，OPENCODE_PASSWORD 随机值；不连接生产 workspace/外部账号",
+  "phases": [
+    "interactive_start",
+    "interactive_cancel",
+    "interactive_status"
+  ],
+  "assertions": [
+    "原生 OpenCode MCP interactive_start 返回 running/jobId",
+    "立即 cancel 返回 cancelled/finishedAt",
+    "后续 status 保持 cancelled"
+  ],
+  "receipt": {
+    "jobId": "3d2a2fe2169e400095165a46e0752d16",
+    "serverPort": 4096,
+    "engine": "opencode",
+    "cancelled": true
+  },
+  "limit": "自然完成回复和其他 list/stats/export action 仍需独立覆盖",
+  "androidTesting": "paused"
+}

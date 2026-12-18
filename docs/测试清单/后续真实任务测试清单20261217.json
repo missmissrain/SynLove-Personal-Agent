@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 90,
-    "partial": 133,
+    "passed": 91,
+    "partial": 132,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 134
+    "open": 133
   },
   "firstRun": [
     "V-03",
@@ -2137,15 +2137,16 @@
       "section": "N. 插件逐 action 台账",
       "item": "`server_opencode.opencode(interactive_start/interactive_status/interactive_cancel)`",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "编码插件原生版本与工作区边界实测20261215.json",
         "OpenCode真实只读分析与交互回执实测20261216.json",
-        "ServerOpenCode原生交互失败边界续测20261219.json"
+        "ServerOpenCode原生交互失败边界续测20261219.json",
+        "ServerOpenCode交互取消生命周期续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 原生 OpenCode 的交互提交、done 报告、取消及持久状态回读通过。取消已验证插件子进程与回执，服务端推理取消仍待验。 2026-12-19 原生 OpenCode CLI 交互启动进入 running 后因 4096 服务未运行失败，保留 ECONNREFUSED；待隔离 server 启动后重跑。",
-      "nextRun": true,
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 原生 OpenCode 的交互提交、done 报告、取消及持久状态回读通过。取消已验证插件子进程与回执，服务端推理取消仍待验。 2026-12-19 原生 OpenCode CLI 交互启动进入 running 后因 4096 服务未运行失败，保留 ECONNREFUSED；待隔离 server 启动后重跑。 2026-12-19 使用隔离 OpenCode server + 原生 CLI 真实 interactive_start/cancel/status 通过。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
