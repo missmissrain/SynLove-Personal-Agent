@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "title": "TTS流式取消与重试续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/TtsStreamWireAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 TTS HTTP 回环服务；验证首块到达、客户端取消、连接关闭和下一次重试；不连接安卓播放端",
+  "phases": [
+    "cancel",
+    "retry"
+  ],
+  "assertions": [
+    "取消场景在首块到达后返回 audio/pcm、24kHz、cancelled=true 且 peer closed",
+    "下一次 stream 请求返回完整未取消回执",
+    "首块延迟、CPU/RSS 已记录"
+  ],
+  "receipt": {
+    "cancelFirstChunkMs": 231,
+    "retryMs": 266,
+    "sampleRate": 24000,
+    "retryBytes": 8
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\TtsStreamWire-20261219.log",
+  "rawLogSha256": "ff3c58f82369be28ef9038a71a4fbfce7b81804659c7c846643d9074d1715024",
+  "limit": "仅覆盖 TTS 流式 wire，不覆盖真实 Breeze 权重、ASR/Core 或终端播放",
+  "androidTesting": "paused"
+}

@@ -1674,10 +1674,11 @@
         "Breeze真实流式PCM与首块后取消实测20261216.json",
         "Models千问路由与流式适配续测20261218.json",
         "ServiceBoundary流式TTS契约修复复测20261218.json",
-        "VPS安卓语音网关真实回环失败复测20261218.json"
+        "VPS安卓语音网关真实回环失败复测20261218.json",
+        "TTS流式取消与重试续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。",
+      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 2026-12-19 补充 TTS 首块、取消关闭和下一次重试 wire 证据；真实 Breeze→终端播放仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3234,10 +3235,11 @@
         "音频路由指定设备离线与QQ回退复测20261216.json",
         "安卓真机监听暂停恢复补测20261218.json",
         "VPS安卓语音网关真实回环失败复测20261218.json",
-        "生产语音网关下游拒连根因20261218.json"
+        "生产语音网关下游拒连根因20261218.json",
+        "TTS流式取消与重试续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。",
+      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 2026-12-19 补充 TTS 首块、取消关闭和下一次重试 wire 证据；真实 Breeze→终端播放仍未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
