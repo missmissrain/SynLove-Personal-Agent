@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "title": "PC端KWS唤醒词与静音误触发续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/KwsAcceptance.py",
+  "interpreter": "D:/py39/python.exe",
+  "result": "passed",
+  "scope": "PC 端 KeywordSpotter + sherpa ONNX 真实模型；不调用安卓",
+  "phases": [
+    "init",
+    "wake",
+    "other",
+    "quiet"
+  ],
+  "assertions": [
+    "sherpa 后端可用",
+    "欣爱唤醒词命中且记录音频位置/keyword",
+    "普通话和静音均无误触发",
+    "CPU/RSS 和音频 SHA-256 已记录"
+  ],
+  "receipt": {
+    "wakeHit": true,
+    "keyword": "欣爱",
+    "wakeAtAudioMs": 2120,
+    "otherHits": 0,
+    "quietHits": 0,
+    "rssBytes": 95354880
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\KwsAcceptance-20261219-py39.log",
+  "rawLogSha256": "c2d9dcc60c277f068287fa4e001281e33706b84f4b74c41340f94bdfa5aa311e",
+  "androidTesting": "paused"
+}
