@@ -1186,10 +1186,11 @@
         "插件MCP鉴权实测20261215.json",
         "插件MCP逐工具覆盖索引20261215.json",
         "插件注册发现与技能读取实测20261215.json",
-        "Plugins统一MCP与提醒音乐续测20261218.json"
+        "Plugins统一MCP与提醒音乐续测20261218.json",
+        "生产服务与Update入口差异复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "统一 MCP、插件注册/鉴权/权限、提醒 CRUD、音乐适配器和 Worker 装配本轮47项全部通过；外部酷狗登录态与真实终端播放仍单独记录。",
+      "note": "统一 MCP、插件注册/鉴权/权限、提醒 CRUD、音乐适配器和 Worker 装配本轮47项全部通过；外部酷狗登录态与真实终端播放仍单独记录。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1501,10 +1502,11 @@
       "testStatus": "partial",
       "evidence": [
         "PC终端独立包签名心跳与重复派单实测20261215.json",
-        "TerminalRelay协议续测20261218.json"
+        "TerminalRelay协议续测20261218.json",
+        "生产服务与Update入口差异复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1552,10 +1554,11 @@
         "PC终端独立包签名心跳与重复派单实测20261215.json",
         "整栈终端依赖修复与Facts停机复测20261215.json",
         "独立TLS中继重启与PC节点重连实测20261215.json",
-        "TerminalRelay协议续测20261218.json"
+        "TerminalRelay协议续测20261218.json",
+        "生产服务与Update入口差异复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1667,10 +1670,11 @@
       "evidence": [
         "真实模型烟测服务目录缺失实测20261216.json",
         "ModelHub临时启动GPU健康与配置缺失实测20261216.json",
-        "ModelHub脱敏目录代理协议与故障转移实测20261216.json"
+        "ModelHub脱敏目录代理协议与故障转移实测20261216.json",
+        "生产服务与Update入口差异复测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "本轮临时迁移配置后真实启动 ModelHub，/health 与 /healthz 返回 GPU、RAM 和 NVIDIA RTX 4070 资源回执。模型配置接口因临时根缺少 modelConfig.json 返回503。Core真实模型烟测仍失败，待补齐配置后重跑。 临时 ModelHub 补齐脱敏 modelConfig 后，health、models、harness-bootstrap、failover 四个接口均返回200，代理路径和凭据脱敏校验通过。无有效外部凭据，真实 Responses 调用仍未通过。",
+      "note": "本轮临时迁移配置后真实启动 ModelHub，/health 与 /healthz 返回 GPU、RAM 和 NVIDIA RTX 4070 资源回执。模型配置接口因临时根缺少 modelConfig.json 返回503。Core真实模型烟测仍失败，待补齐配置后重跑。 临时 ModelHub 补齐脱敏 modelConfig 后，health、models、harness-bootstrap、failover 四个接口均返回200，代理路径和凭据脱敏校验通过。无有效外部凭据，真实 Responses 调用仍未通过。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
