@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "title": "统一诊断日志资源探针续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "drivers": [
+    "runtime/LogSwitchAcceptance.py",
+    "runtime/DiagnosticsAcceptance.py"
+  ],
+  "result": "passed",
+  "scope": "隔离日志目录与 Langfuse ingestion 夹具；验证模块开关、DEBUG 过滤、轮转、TraceSpan 父子关系、资源采样、队列背压和敏感错误抑制",
+  "assertions": [
+    "启用 verbose 日志可见，禁用模块不写入",
+    "800 字节轮转生成多个文件",
+    "批量事件成功送入 ingestion",
+    "trace/span/taskId 在子 ASR 事件中保持关联",
+    "GPU/CPU/RSS 资源字段存在",
+    "队列满时保留可追踪错误而不阻塞调用方",
+    "敏感 fixture 错误未写入原始日志"
+  ],
+  "logs": [
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\Diagnostics-20261219-013139.log",
+      "sha256": "968925b0af81583f1e75b99a6c2085921f88032d2895c6c953b87b296c86115d"
+    },
+    {
+      "path": "G:\\SynLove\\dev\\personal-agent\\runtime\\LogSwitch-20261219-013118.log",
+      "sha256": "bbbcb963ba111d5adaec05e640e7788993d4022dd50622ee79057f91c61bb008"
+    }
+  ],
+  "androidTesting": "paused"
+}

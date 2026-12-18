@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 78,
-    "partial": 145,
+    "passed": 79,
+    "partial": 144,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 146
+    "open": 145
   },
   "firstRun": [
     "V-03",
@@ -1060,16 +1060,17 @@
       "section": "B. Kernel 基础设施",
       "item": "`kernel/diagnostics`：LogManager、TraceSpan、ResourceProbe、异常钩子、模块开关、日志轮转和脱敏。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "统一日志资源与Langfuse降级实测20261215.json",
         "Facts观测写入去重与控制台追踪评分实测20261215.json",
         "模块日志开关与服务日志轮转实测20261215.json",
-        "语音ASR故障与追踪恢复实测20261215.json"
+        "语音ASR故障与追踪恢复实测20261215.json",
+        "统一诊断日志资源探针续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。 Facts 经鉴权接收探针跨度与资源事件，控制台读回父子跨度与资源。 修复标准日志处理器绕过模块级别和开关，服务日志轮转通过。 ASR 故障后根跨度及上下文已恢复，JSONL 子跨度记录任务和资源。",
-      "nextRun": true,
+      "note": " 实际运行嵌套跨度及 HTTP 批量导出，接收端超时时本地记录保留。Windows RSS 从空值修复为实际峰值驻留内存。 Facts 经鉴权接收探针跨度与资源事件，控制台读回父子跨度与资源。 修复标准日志处理器绕过模块级别和开关，服务日志轮转通过。 ASR 故障后根跨度及上下文已恢复，JSONL 子跨度记录任务和资源。 2026-12-19 通过统一日志开关/轮转、Langfuse ingestion、TraceSpan 关联、资源采样与背压续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
