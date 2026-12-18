@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-18T15:55:00+08:00",
+  "testIds": ["V-02", "G-01", "G-02", "P-05", "Q4-04"],
+  "environment": "家庭服务器 47.111.64.20:21118；Terminal admin 17864；Android Sony XQ-BQ72 / sonyXperia5III；经 VPS 设备中继",
+  "precondition": {
+    "online": true,
+    "capabilities": ["shell.exec", "screen.capture", "gui.tree", "gui.control", "voice.turn"],
+    "accessibility": "已通过有线 ADB 启用 SynLove AndroidAccessibilityService"
+  },
+  "steps": [
+    {"action": "device.probe", "http": 200, "state": "done", "receipt": {"ok": true, "model": "XQ-BQ72", "locked": false, "interactive": true}},
+    {"action": "shell.exec", "http": 200, "state": "done", "receipt": {"ok": true, "exitCode": 0, "stdout": "XQ-BQ72"}},
+    {"action": "screen.capture", "http": 200, "state": "done", "receipt": {"ok": true, "bytes": 6568, "mime": "image/jpeg", "dataBase64": "returned"}},
+    {"action": "gui.tree", "http": 200, "state": "done", "receipt": {"ok": true, "packageName": "com.synlove.androidterminal", "rootBounds": [0, 0, 2520, 1080], "nodes": 2}},
+    {"action": "gui.action", "http": 200, "state": "done", "receipt": {"ok": true, "action": "tap"}},
+    {"action": "vps_android_offline_guard", "note": "此前 Android 离线时拒绝执行；本次在线后才执行上述动作。"}
+  ],
+  "conclusion": "VPS→家庭服务器→Android 终端的 shell、截图、控件树和模拟触控闭环已取得真实回执。KWS→ASR→Core→TTS→played 语音闭环仍需真实音频输入，未冒充通过。"
+}
