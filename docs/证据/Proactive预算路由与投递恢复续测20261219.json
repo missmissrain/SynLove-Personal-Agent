@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "title": "Proactive预算路由与投递恢复续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "runtime/ActivationAcceptance.py",
+  "result": "passed",
+  "scope": "隔离 ActivationRuntime HTTP + fixture terminal/channel；不连接安卓、QQ/微信或生产 Facts",
+  "phases": [
+    "busy-channel",
+    "delivery-rejected",
+    "submitted",
+    "budget-after-restart"
+  ],
+  "assertions": [
+    "busy channel 进入 quietOrCooldown 不重复开口",
+    "投递失败保留明确 RuntimeError 且不伪造成功",
+    "恢复后经 QQ fixture 路由提交一次并返回 deviceId/route/过期时间",
+    "重启状态保留 chatsToday=1 且预算阻止额外投递"
+  ],
+  "receipt": {
+    "deliveryAttempts": 1,
+    "routeMode": "qq",
+    "deviceId": "fixture-pc",
+    "dailyBudgetAfterRestart": 1,
+    "state": "quietOrCooldown"
+  },
+  "rawLog": "G:\\SynLove\\dev\\personal-agent\\runtime\\Activation-20261219-021238.log",
+  "rawLogSha256": "78acb1a3da971f154becbf517db92c49f8997055075a053c3ffb4854dc16cf0c",
+  "androidTesting": "paused"
+}

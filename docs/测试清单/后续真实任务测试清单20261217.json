@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 84,
-    "partial": 139,
+    "passed": 85,
+    "partial": 138,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 140
+    "open": 139
   },
   "firstRun": [
     "V-03",
@@ -2882,7 +2882,7 @@
       "section": "O. 主动能力逐任务台账",
       "item": "`ActivationRuntime` 开口预算、目标路由、投递失败恢复",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "主动开口预算与通道拒绝实测20261215.json",
         "主动文字投递通道恢复实测20261215.json",
@@ -2892,11 +2892,12 @@
         "主动语音异步取消签名回执实测20261215.json",
         "安卓语音取消回执与构建验证20261215.json",
         "安卓过期语音清理与播放错误回执20261215.json",
-        "PC过期语音暂存清理实测20261215.json"
+        "PC过期语音暂存清理实测20261215.json",
+        "Proactive预算路由与投递恢复续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": "实际单轮验证忙碌静默、文字路由、通道拒绝、持久预算与重建实例后不重复投递。真实通道恢复及音频设备待验。 真实 Channels HTTP 和 NotificationRelay 验证拒绝与恢复。推进冷却并调整验收预算后，新请求入队，隔离 QQ 发送器返回 textQueued。 实际 Channels 与 PC 播放协议验证路由改变时抑制 play，路由一致时产生 played 回执。使用静音 WAV 和测试播放接收器。 上传前已失效的路由在任何分块入队前拦截，保留播前复核。上传途中失效时发送 stop，PC 执行器在隔离环境清理了 WAV 和元数据。隔离环境中的真实异步队列和签名心跳已确认 stopped 回执。实体设备待验。 安卓已修正取消清理失败和 MediaPlayer 错误的回执，构建及缓存回归通过。VPS 真机回执待验。 安卓过期请求的缓存清理回归失败已修复。模拟播放错误回调返回失败，三项回归和 Debug APK 构建通过。 PC 过期指令拒绝并移除暂存会话，保留正常播放和防重复回执。",
-      "nextRun": true,
+      "note": "实际单轮验证忙碌静默、文字路由、通道拒绝、持久预算与重建实例后不重复投递。真实通道恢复及音频设备待验。 真实 Channels HTTP 和 NotificationRelay 验证拒绝与恢复。推进冷却并调整验收预算后，新请求入队，隔离 QQ 发送器返回 textQueued。 实际 Channels 与 PC 播放协议验证路由改变时抑制 play，路由一致时产生 played 回执。使用静音 WAV 和测试播放接收器。 上传前已失效的路由在任何分块入队前拦截，保留播前复核。上传途中失效时发送 stop，PC 执行器在隔离环境清理了 WAV 和元数据。隔离环境中的真实异步队列和签名心跳已确认 stopped 回执。实体设备待验。 安卓已修正取消清理失败和 MediaPlayer 错误的回执，构建及缓存回归通过。VPS 真机回执待验。 安卓过期请求的缓存清理回归失败已修复。模拟播放错误回调返回失败，三项回归和 Debug APK 构建通过。 PC 过期指令拒绝并移除暂存会话，保留正常播放和防重复回执。 2026-12-19 通过 ActivationRuntime 忙碌抑制、投递失败、QQ fixture 路由、重启预算恢复续测。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
