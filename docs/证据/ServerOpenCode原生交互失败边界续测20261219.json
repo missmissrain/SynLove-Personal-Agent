@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "title": "Server OpenCode原生交互失败边界续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "driver": "isolated PluginService MCP one-shot",
+  "result": "failed",
+  "scope": "隔离 Plugins MCP + 本机原生 opencode-cli.exe v2.4.3；不连接外部账号",
+  "receipt": {
+    "engine": "opencode",
+    "state": "failed",
+    "exitCode": 1,
+    "error": "Could not reach server at http://127.0.0.1:4096: ECONNREFUSED"
+  },
+  "rootCause": "原生 CLI 启动成功，但配置的 OpenCode 服务端 4096 未运行；未伪造成功",
+  "limit": "需要隔离启动 OpenCode server 后重跑 interactive/list/status/cancel",
+  "androidTesting": "paused"
+}

@@ -2110,10 +2110,11 @@
       "testStatus": "partial",
       "evidence": [
         "编码插件原生版本与工作区边界实测20261215.json",
-        "OpenCode真实只读分析与交互回执实测20261216.json"
+        "OpenCode真实只读分析与交互回执实测20261216.json",
+        "ServerOpenCode原生交互失败边界续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 修正 OpenCode v2 版本前缀与鉴权变量后，同步 run 通过实际模型读取隔离源码并返回正确分析。其余动作待实测。",
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 修正 OpenCode v2 版本前缀与鉴权变量后，同步 run 通过实际模型读取隔离源码并返回正确分析。其余动作待实测。 2026-12-19 原生 OpenCode CLI 交互启动进入 running 后因 4096 服务未运行失败，保留 ECONNREFUSED；待隔离 server 启动后重跑。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2139,10 +2140,11 @@
       "testStatus": "partial",
       "evidence": [
         "编码插件原生版本与工作区边界实测20261215.json",
-        "OpenCode真实只读分析与交互回执实测20261216.json"
+        "OpenCode真实只读分析与交互回执实测20261216.json",
+        "ServerOpenCode原生交互失败边界续测20261219.json"
       ],
       "missingEvidence": [],
-      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 原生 OpenCode 的交互提交、done 报告、取消及持久状态回读通过。取消已验证插件子进程与回执，服务端推理取消仍待验。",
+      "note": " 原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 原生 OpenCode 的交互提交、done 报告、取消及持久状态回读通过。取消已验证插件子进程与回执，服务端推理取消仍待验。 2026-12-19 原生 OpenCode CLI 交互启动进入 running 后因 4096 服务未运行失败，保留 ECONNREFUSED；待隔离 server 启动后重跑。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
