@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-18T21:40:00+08:00",
+  "environment":"家庭服务器 47.111.64.20:21118；17864；sonyXperia5III Android 13",
+  "heartbeat":{"online":true,"lastSeenAdvanced":true,"sampleIntervalSeconds":35,"capabilities":["shell.exec","screen.capture","gui.tree","gui.control","update.install"]},
+  "commands":[
+    {"id":"626fde07696c42ba9b7161cf7bd5f748","type":"update.install","input":"缓存安装+全零摘要","accepted":true,"stateAfter30Seconds":"queued","result":null},
+    {"id":"6c990a942062490e868ec087d7b8e4a4","type":"probe","accepted":true,"stateAfter4Seconds":"queued","result":null}
+  ],
+  "daemon":{"keeperTask":"SynLoveTerminalKeeper","lastResult":0,"serverPort17864":"LISTENING","serverProcess":"RunTerminal.py --role server"},
+  "classification":"失败：心跳在线但终端下行消费/回执链路未闭合；不能宣称 shell、GUI、OTA 或回滚通过。",
+  "nextInvestigation":"核对终端客户端实际 relayURL、设备 bootId/owner、heartbeat results 回传和 server command DB。"
+}
