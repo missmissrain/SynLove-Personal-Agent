@@ -1108,7 +1108,7 @@
         "Core服务入口会话与宿主续测20261218.json"
       ],
       "missingEvidence": [],
-      "note": "Core 入口、健康/认证、会话恢复、任务 API、终端管理、环境配置及源码/产物唯一宿主本轮27项全部通过；生产主 Agent 8813/安卓语音独立边界保留。",
+      "note": "Core 入口、健康/认证、会话恢复、任务 API、终端管理、环境配置及源码/产物唯一宿主本轮27项全部通过；生产主 Agent 8813/安卓语音独立边界保留。 CoreConversationFixture.mjs built mode补测通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

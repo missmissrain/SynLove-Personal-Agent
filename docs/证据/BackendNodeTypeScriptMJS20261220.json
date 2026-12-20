@@ -40,5 +40,18 @@
     "rerunObservation": "Some scripts individually show Node assertions passing but still exit nonzero; keep partial until entrypoint exit codes are fixed."
   },
   "android": "paused",
-  "physicalFlip": "skipped"
+  "physicalFlip": "skipped",
+  "followupRuns": [
+    {
+      "script": "CoreConversationFixture.mjs",
+      "mode": "built",
+      "result": "passed",
+      "checks": [
+        "healthz",
+        "cross-origin rejection",
+        "lazy agents/models",
+        "port release"
+      ]
+    }
+  ]
 }
