@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:15:00+08:00",
+  "branch": "update-20261130",
+  "ledger": "后续真实任务测试清单20261217.json",
+  "totalItems": 231,
+  "counts": {
+    "passed": 110,
+    "partial": 113,
+    "uncovered": 1,
+    "failed": 0,
+    "skipped": 1,
+    "reviewed": 6,
+    "open": 114
+  },
+  "percent": {
+    "passed": 47.62,
+    "partial": 48.92,
+    "uncovered": 0.43,
+    "failed": 0.0,
+    "skipped": 0.43,
+    "reviewed": 2.6
+  },
+  "evidenceIntegrity": {
+    "missingReferencedFiles": 0,
+    "itemsWithoutEvidence": [
+      "J-06",
+      "MAIN-01",
+      "MAIN-02",
+      "MAIN-03",
+      "MAIN-04",
+      "MAIN-05"
+    ],
+    "reason": "J-06为跳过项；MAIN条目为main只读审阅项"
+  },
+  "explicitBoundaries": [
+    "安卓测试按用户要求暂停；V-02保持uncovered",
+    "测试通道人格回复因8813未启动失败",
+    "生产main不修改",
+    "完整服务栈与外部模型依赖不以插件独立进程结果替代"
+  ],
+  "latestCommits": [
+    "61f462a",
+    "c975c50",
+    "e306190"
+  ]
+}
