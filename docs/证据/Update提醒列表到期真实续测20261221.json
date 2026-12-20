@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:01:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "service": "服务器 update 独立插件服务 127.0.0.1:18830",
+  "input": {
+    "tool": "remind_add",
+    "text": "真实续测提醒-可清理",
+    "inSeconds": 3
+  },
+  "observations": [
+    {
+      "step": "create",
+      "httpStatus": 200,
+      "receipt": "创建提醒 #7，目标时间 2026-12-21 00:00:37"
+    },
+    {
+      "step": "list_before_due",
+      "delaySeconds": 1,
+      "httpStatus": 200,
+      "receipt": "列表包含 #7"
+    },
+    {
+      "step": "list_after_due",
+      "delaySeconds": 6,
+      "httpStatus": 200,
+      "receipt": "列表仍包含 #7，等待调度处理"
+    },
+    {
+      "step": "list_after_scheduler",
+      "delaySeconds": 14,
+      "httpStatus": 200,
+      "receipt": "#7 已从待处理列表移除，仅保留长期提醒 #2"
+    }
+  ],
+  "runtime": {
+    "pluginPid": "独立测试进程",
+    "gpu": "未使用 GPU",
+    "rawLog": "MCP JSON-RPC 原始回执留存于本轮命令输出"
+  },
+  "conclusion": "真实提醒创建、列表读取、到期后由调度器移出待处理列表均通过；列表分页/状态过滤参数在当前 MCP schema 未提供，保持 partial。"
+}
