@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:08:42+08:00",
+  "branch": "update-20261130",
+  "command": "PYTHONPATH=G:\\SynLove\\dev\\personal-agent D:/py39/python.exe -m unittest discover -s tests -p Plugin*Tests.py",
+  "status": "passed",
+  "result": {
+    "testsRun": 41,
+    "failures": 0,
+    "errors": 0,
+    "durationSeconds": 7.847
+  },
+  "note": "首次未设置 PYTHONPATH 导致导入错误；按工程根目录与正确 PYTHONPATH 重跑后 41 项全部通过。测试输出中的 reminders/digest schedule failed 为受控异常日志，不影响断言。"
+}

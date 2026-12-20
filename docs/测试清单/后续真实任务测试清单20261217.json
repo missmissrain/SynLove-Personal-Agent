@@ -2093,10 +2093,11 @@
         "TerminalPCPython全量回归20261220.json",
         "RelayHubJavaScript静态回归20261220.json",
         "ArchitectureCapabilities20261220.json",
-        "服务器Update能力探测真实回归20261220.json"
+        "服务器Update能力探测真实回归20261220.json",
+        "Update插件服务回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused. 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
+      "note": "Plugin*Tests 在正确 PYTHONPATH 下 41项全部通过；全量跨语言回归仍未完成，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
