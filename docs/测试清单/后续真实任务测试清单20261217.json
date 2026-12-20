@@ -1322,10 +1322,11 @@
         "酷狗MCP音频获取失败复现20261215.json",
         "酷狗MCP上游错误回执修复复测20261215.json",
         "酷狗播放失败队列回滚实测20261215.json",
-        "Plugins统一MCP与提醒音乐续测20261218.json"
+        "Plugins统一MCP与提醒音乐续测20261218.json",
+        "生产终端音乐上下曲真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "统一 MCP、插件注册/鉴权/权限、提醒 CRUD、音乐适配器和 Worker 装配本轮47项全部通过；外部酷狗登录态与真实终端播放仍单独记录。",
+      "note": "统一 MCP、插件注册/鉴权/权限、提醒 CRUD、音乐适配器和 Worker 装配本轮47项全部通过；外部酷狗登录态与真实终端播放仍单独记录。 生产 tianxuanLaptop 在线且声明 music.play；真实 next 经正确鉴权和JSON传输进入终端，但返回 ValueError，确认上下曲执行器缺口，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2045,8 +2046,8 @@
         "服务器宿主优雅停止同端口重启续测20261219.json",
         "隔离五服务健康矩阵与清理续测20261219.json",
         "BackendServicePython回归与UTF8迁移复测20261220.json",
-        "RelayHubJavaScript静态回归20261220.json"
-        ,"KernelRestartStackLifecycle续测20261221.json"
+        "RelayHubJavaScript静态回归20261220.json",
+        "KernelRestartStackLifecycle续测20261221.json"
       ],
       "missingEvidence": [],
       "note": "已验证五个隔离 HTTP 服务按顺序关闭监听和线程。独立进程树、重复启动和其余服务待验。 本轮确认 Terminal 与 Core 关闭，Hub、ModelHub 与控制台独立进程已强制回收，五个端口不可连接。独立进程优雅关闭与重复启动仍待验。 ModelHub 和控制台各以正式入口正常退出两次，原端口重启健康检查通过。ModelHub 已关停完成实际转写且权重仍驻留的 Whisper 子进程，退出码为 0。Hub 优雅关闭、请求执行中的关闭及其他模型仍待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。 旧版故障和当前恢复两轮的十个进程均回收，端口关闭。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-19 使用 D:/py39 复测受管 Whisper 真实转写、驻留和 shutdown 释放通过；GPU/OOM 全边界仍待补齐。 2026-12-19 补充隔离 Hub/ModelHub/Terminal/Console 健康、优雅停止、同端口重启和端口回收证据；七服务全量仍待补齐。 2026-12-19 五服务健康矩阵真实启动、健康检查、优雅关闭与端口回收通过；范围仅含 Facts/Plugins/Channels/Core/Proactive，七服务及 GUI/Hub/Harness 仍未覆盖，状态保持 partial。 Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 公共 RestartStack 入口新增3项真实临时子进程测试通过：超时保活、失败诊断、成功退出和 stderr 日志；整栈边界仍保持 partial。",
@@ -2157,8 +2158,8 @@
         "编码插件原生版本与工作区边界实测20261215.json",
         "OpenCode真实只读分析与交互回执实测20261216.json",
         "ServerOpenCode原生交互失败边界续测20261219.json",
-    "ServerOpenCodeRunResume真实续测20261221.json",
-    "ServerOpenCodePersistentActions真实续测20261221.json"
+        "ServerOpenCodeRunResume真实续测20261221.json",
+        "ServerOpenCodePersistentActions真实续测20261221.json"
       ],
       "missingEvidence": [],
       "note": "已有真实证据覆盖 server_opencode run/resume、sessions/stats；本轮在服务器 update 工作区通过 CodingJobRouter 实际执行 start→status→cancel→status，任务子进程失败被明确保留为 failed，取消回执和终态查询均成功，未重复提交。",
@@ -2388,10 +2389,11 @@
       "testStatus": "partial",
       "evidence": [
         "酷狗MCP曲库与错误回执实测20261215.json",
-        "终端文件播放控制与队列清空实测20261215.json"
+        "终端文件播放控制与队列清空实测20261215.json",
+        "生产终端音乐上下曲真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 本机实际终端执行器验证文件播放进度、暂停恢复、停止时清空预取及拒绝旧播放 ID。MCP 跨设备调用及上下曲待验。",
+      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 本机实际终端执行器验证文件播放进度、暂停恢复、停止时清空预取及拒绝旧播放 ID。MCP 跨设备调用及上下曲待验。 生产 tianxuanLaptop 在线且声明 music.play；真实 next 经正确鉴权和JSON传输进入终端，但返回 ValueError，确认上下曲执行器缺口，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

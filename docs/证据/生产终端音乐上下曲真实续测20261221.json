@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T23:15:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "target": "tianxuanLaptop",
+  "deviceFacts": {"online": true, "capability": "music.play"},
+  "observations": [
+    {
+      "action": "next",
+      "commandId": "2930fafd11ab42ad9379de72586b17a7",
+      "httpStatus": 200,
+      "state": "done",
+      "receipt": {"ok": false, "error": "终端执行失败：ValueError"}
+    }
+  ],
+  "conclusion": "管理接口鉴权和 JSON 传输均已修正，设备在线；next 动作进入终端并返回 ValueError，说明终端音乐执行器尚未支持上下曲动作。未将失败算作通过。",
+  "limits": ["本轮未重复发送 prev，避免在同一未支持动作上制造无效请求"]
+}
