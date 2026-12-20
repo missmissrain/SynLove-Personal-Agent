@@ -2044,9 +2044,10 @@
         "隔离五服务健康矩阵与清理续测20261219.json",
         "BackendServicePython回归与UTF8迁移复测20261220.json",
         "RelayHubJavaScript静态回归20261220.json"
+        ,"KernelRestartStackLifecycle续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "已验证五个隔离 HTTP 服务按顺序关闭监听和线程。独立进程树、重复启动和其余服务待验。 本轮确认 Terminal 与 Core 关闭，Hub、ModelHub 与控制台独立进程已强制回收，五个端口不可连接。独立进程优雅关闭与重复启动仍待验。 ModelHub 和控制台各以正式入口正常退出两次，原端口重启健康检查通过。ModelHub 已关停完成实际转写且权重仍驻留的 Whisper 子进程，退出码为 0。Hub 优雅关闭、请求执行中的关闭及其他模型仍待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。 旧版故障和当前恢复两轮的十个进程均回收，端口关闭。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-19 使用 D:/py39 复测受管 Whisper 真实转写、驻留和 shutdown 释放通过；GPU/OOM 全边界仍待补齐。 2026-12-19 补充隔离 Hub/ModelHub/Terminal/Console 健康、优雅停止、同端口重启和端口回收证据；七服务全量仍待补齐。 2026-12-19 五服务健康矩阵真实启动、健康检查、优雅关闭与端口回收通过；范围仅含 Facts/Plugins/Channels/Core/Proactive，七服务及 GUI/Hub/Harness 仍未覆盖，状态保持 partial。 Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。",
+      "note": "已验证五个隔离 HTTP 服务按顺序关闭监听和线程。独立进程树、重复启动和其余服务待验。 本轮确认 Terminal 与 Core 关闭，Hub、ModelHub 与控制台独立进程已强制回收，五个端口不可连接。独立进程优雅关闭与重复启动仍待验。 ModelHub 和控制台各以正式入口正常退出两次，原端口重启健康检查通过。ModelHub 已关停完成实际转写且权重仍驻留的 Whisper 子进程，退出码为 0。Hub 优雅关闭、请求执行中的关闭及其他模型仍待验。 独立 Plugins 进程正常关停并在原端口重启，记忆 MCP 读回的摘要、图谱和水位与停机前一致。 旧版故障和当前恢复两轮的十个进程均回收，端口关闭。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-19 使用 D:/py39 复测受管 Whisper 真实转写、驻留和 shutdown 释放通过；GPU/OOM 全边界仍待补齐。 2026-12-19 补充隔离 Hub/ModelHub/Terminal/Console 健康、优雅停止、同端口重启和端口回收证据；七服务全量仍待补齐。 2026-12-19 五服务健康矩阵真实启动、健康检查、优雅关闭与端口回收通过；范围仅含 Facts/Plugins/Channels/Core/Proactive，七服务及 GUI/Hub/Harness 仍未覆盖，状态保持 partial。 Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 公共 RestartStack 入口新增3项真实临时子进程测试通过：超时保活、失败诊断、成功退出和 stderr 日志；整栈边界仍保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

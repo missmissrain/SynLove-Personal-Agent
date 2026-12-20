@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T22:35:00+08:00",
+  "branch": "update-20261130",
+  "command": "D:/py39/python.exe -m unittest discover -s tests -p RestartStackLifecycleTests.py -v",
+  "status": "passed",
+  "target": "RestartStack.start_stack + ProcessManager 临时子进程",
+  "tests": [
+    {"name": "test_failed_exit_keeps_diagnostic", "status": "passed"},
+    {"name": "test_successful_exit_returns_success", "status": "passed"},
+    {"name": "test_timeout_keeps_launcher_and_live_stderr", "status": "passed"}
+  ],
+  "scope": "验证启动超时保活、失败退出诊断、成功退出协议和实时 stderr 日志；不代表七服务/GUI 整栈重启已完成。"
+}
