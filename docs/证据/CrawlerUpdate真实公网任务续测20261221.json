@@ -16,12 +16,46 @@
         "limit": 5
       },
       "httpStatus": 200,
-      "elapsedMs": 893,
-      "rssBeforeBytes": 32641024,
-      "rssAfterBytes": 37507072,
-      "rssDeltaBytes": 4866048,
+      "elapsedMs": 6253,
+      "rssBeforeBytes": 32669696,
+      "rssAfterBytes": 38002688,
+      "rssDeltaBytes": 5332992,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
+    },
+    {
+      "case": "raw-limit-one",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 1
+      },
+      "httpStatus": 200,
+      "elapsedMs": 877,
+      "rssBeforeBytes": 38002688,
+      "rssAfterBytes": 37826560,
+      "rssDeltaBytes": -176128,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-limit-one\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
+    },
+    {
+      "case": "raw-limit-fifty",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 50
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1210,
+      "rssBeforeBytes": 37826560,
+      "rssAfterBytes": 37965824,
+      "rssDeltaBytes": 139264,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-limit-fifty\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
     },
     {
       "case": "text-public-example",
@@ -31,10 +65,10 @@
         "maxChars": 400
       },
       "httpStatus": 200,
-      "elapsedMs": 4177,
-      "rssBeforeBytes": 37507072,
-      "rssAfterBytes": 37613568,
-      "rssDeltaBytes": 106496,
+      "elapsedMs": 1152,
+      "rssBeforeBytes": 37965824,
+      "rssAfterBytes": 38068224,
+      "rssDeltaBytes": 102400,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"text-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://example.com\\\", \\\"chars\\\": 171, \\\"text\\\": \\\"Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\\\", \\\"truncated\\\": false}\"}]}}"
     },
@@ -46,12 +80,12 @@
         "limit": 3
       },
       "httpStatus": 200,
-      "elapsedMs": 10129,
-      "rssBeforeBytes": 37613568,
-      "rssAfterBytes": 37920768,
-      "rssDeltaBytes": 307200,
+      "elapsedMs": 2592,
+      "rssBeforeBytes": 37916672,
+      "rssAfterBytes": 39038976,
+      "rssDeltaBytes": 1122304,
       "error": "",
-      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-rss\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://hnrss.org/frontpage\\\", \\\"items\\\": [{\\\"title\\\": \\\"Block Anthropic traffic from your websites\\\", \\\"link\\\": \\\"https://github.com/LEXUGE/robotic\\\", \\\"snippet\\\": \\\"Article URL: https://github.com/LEXUGE/robotic\\\\nComments URL: https://news.ycombinator.com/item?id=50976255\\\\nPoints: 199\\\\n# Comments: 100\\\"}, {\\\"title\\\": \\\"Cloudflare blocks users who try to avoid being fingerprinted\\\", \\\"link\\\": \\\"https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg\\\", \\\"snippet\\\": \\\"Article URL: https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg\\\\nComments URL: https://news.ycombinator.com/item?id=50975635\\\\nPoints: 148\\\\n# Comments: 84\\\"}, {\\\"title\\\": \\\"US found forever chemicals, sewage sludge in milk, beef; downplayed risk\\\", \\\"link\\\": \\\"https://apnews.com/article/forever-chemicals-investigation-4645c8ca5a52ea82419a0a3601027388\\\", \\\"snippet\\\": \\\"Article URL: https://apnews.com/article/forever-chemicals-investigation-4645c8ca5a52ea82419a0a3601027388\\\\nComments URL: https://news.ycombinator.com/item?id=50975457\\\\nPoints: 88\\\\n# Comments: 30\\\"}]}\"}]}}"
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-rss\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://hnrss.org/frontpage\\\", \\\"items\\\": [{\\\"title\\\": \\\"A Genetics Firm Said It Recreated Extinct Dire Wolves. What Really  Happened\\\", \\\"link\\\": \\\"https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-deextinction-dire-wolf.html\\\", \\\"snippet\\\": \\\"Article URL: https://www.nytimes.com/2026/12/18/climate/colossal-biosciences-deextinction-dire-wolf.html\\\\nComments URL: https://news.ycombinator.com/item?id=50976636\\\\nPoints: 12\\\\n# Comments: 1\\\"}, {\\\"title\\\": \\\"Block Anthropic traffic from your websites\\\", \\\"link\\\": \\\"https://github.com/LEXUGE/robotic\\\", \\\"snippet\\\": \\\"Article URL: https://github.com/LEXUGE/robotic\\\\nComments URL: https://news.ycombinator.com/item?id=50976255\\\\nPoints: 315\\\\n# Comments: 164\\\"}, {\\\"title\\\": \\\"Cloudflare blocks users who try to avoid being fingerprinted\\\", \\\"link\\\": \\\"https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg\\\", \\\"snippet\\\": \\\"Article URL: https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg\\\\nComments URL: https://news.ycombinator.com/item?id=50975635\\\\nPoints: 185\\\\n# Comments: 111\\\"}]}\"}]}}"
     },
     {
       "case": "feed-public-atom",
@@ -61,10 +95,10 @@
         "limit": 2
       },
       "httpStatus": 200,
-      "elapsedMs": 83711,
-      "rssBeforeBytes": 37920768,
-      "rssAfterBytes": 31268864,
-      "rssDeltaBytes": -6651904,
+      "elapsedMs": 76800,
+      "rssBeforeBytes": 39038976,
+      "rssAfterBytes": 38793216,
+      "rssDeltaBytes": -245760,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-atom\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://planet.mozilla.org/atom.xml\\\", \\\"items\\\": [{\\\"title\\\": \\\"Firefox Profiler Deployment (December 18, 2026)\\\", \\\"link\\\": \\\"https://discourse.mozilla.org/t/firefox-profiler-deployment-december-18-2026/150830\\\", \\\"snippet\\\": \\\"The latest version of the Firefox Profiler is now live! Check out the full changelog below to see what’s changed:\\\\nHighlights:\\\\n\\\\n[mstange] Upload profiles in the JSLB format (faster encoding + decoding that JSON) (#6193)\\\\n\\\\nOther Changes:\\\\n\\\\n[mstange] Exit with status 1 when a node build script fails (#6562)\\\\n[canova] Ignore comments when pairing nodes in the source-map scope tree (#6565)\\\\n[canova] Name source-mapped class constructors after their class (#6383)\\\\n[robin11030o] Support window.persistTooltips in the activity graph (#6539)\\\\n[mstange] Stop bundling React into profiler-edit and profiler-cli (#6566)\\\\n[fatadel] Sync main to l10n after each push (#6568)\\\\n[fatadel] Bump profiler-cli version to 0.19.0 (#6580)\\\\n\\\\nBig thanks to our amazing localizers for making this release possible:\\\\nde: Ger\\\\nel: Jim Spentzos\\\\nen-GB: Ian Neal\\\\nfr: Théo Chevalier\\\\nfy-NL, nl: Fjoerfoks\\\\nit: Francesco Lodolo\\\\nru: Valery Ledovskoy\\\\nsv-SE: Andreas Pettersson, Luna Jernberg\\\\nzh-TW: Pin-guang Chen\\\\nFind out more about the Firef\\\"}, {\\\"title\\\": \\\"crates.io: API changes for crate versions\\\", \\\"link\\\": \\\"https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/\\\", \\\"snippet\\\": \\\"\\\"}]}\"}]}}"
     },
@@ -76,10 +110,10 @@
         "limit": 2
       },
       "httpStatus": 200,
-      "elapsedMs": 78,
-      "rssBeforeBytes": 31272960,
-      "rssAfterBytes": 32296960,
-      "rssDeltaBytes": 1024000,
+      "elapsedMs": 71,
+      "rssBeforeBytes": 38793216,
+      "rssAfterBytes": 38850560,
+      "rssDeltaBytes": 57344,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-unregistered-rsshub\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"RSSHub 服务地址未登记\"}]}}"
     },
@@ -91,10 +125,10 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 72,
-      "rssBeforeBytes": 32239616,
-      "rssAfterBytes": 32272384,
-      "rssDeltaBytes": 32768,
+      "elapsedMs": 76,
+      "rssBeforeBytes": 38850560,
+      "rssAfterBytes": 38850560,
+      "rssDeltaBytes": 0,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-private-address\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许80和443端口\"}]}}"
     },
@@ -106,9 +140,9 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 97,
-      "rssBeforeBytes": 32272384,
-      "rssAfterBytes": 32272384,
+      "elapsedMs": 72,
+      "rssBeforeBytes": 38850560,
+      "rssAfterBytes": 38850560,
       "rssDeltaBytes": 0,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-non-http\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许公开HTTP(S)地址\"}]}}"
@@ -121,10 +155,10 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 1025,
-      "rssBeforeBytes": 32272384,
-      "rssAfterBytes": 32120832,
-      "rssDeltaBytes": -151552,
+      "elapsedMs": 963,
+      "rssBeforeBytes": 38850560,
+      "rssAfterBytes": 38846464,
+      "rssDeltaBytes": -4096,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-redirect\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 302；不自动跟随跳转\"}]}}"
     },
@@ -136,10 +170,10 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 2298,
-      "rssBeforeBytes": 32120832,
-      "rssAfterBytes": 32305152,
-      "rssDeltaBytes": 184320,
+      "elapsedMs": 939,
+      "rssBeforeBytes": 38846464,
+      "rssAfterBytes": 38842368,
+      "rssDeltaBytes": -4096,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-over-two-mebibytes\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 400；不自动跟随跳转\"}]}}"
     },
@@ -153,10 +187,10 @@
         "limit": 5
       },
       "httpStatus": 200,
-      "elapsedMs": 87,
-      "rssBeforeBytes": 32305152,
-      "rssAfterBytes": 33153024,
-      "rssDeltaBytes": 847872,
+      "elapsedMs": 70,
+      "rssBeforeBytes": 38842368,
+      "rssAfterBytes": 39038976,
+      "rssDeltaBytes": 196608,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"browser-summary\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页抓取失败：ModuleNotFoundError\"}]}}"
     }

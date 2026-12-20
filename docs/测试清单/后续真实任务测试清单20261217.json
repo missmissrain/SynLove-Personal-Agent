@@ -2239,7 +2239,7 @@
         "CrawlerUpdate服务器浏览器HTTP续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "关闭摘要通过，RSSHub 测试端的 2MiB+1 响应被通用抓取器拒绝。模型摘要和 raw 条数参数待测。 摘要开启时真实浏览器正文经正常服务路由交付至模型 HTTP 夹具，回执正确。真实模型摘要质量与 raw 条数参数仍待核验。 update真实插件服务执行crawler_fetch raw HTTP与browser summary：raw 200，browser返回ModuleNotFoundError；limit/summary已发送并留原始回执，2MiB公网端点返回HTTP 400，未将其算作大小限制通过。",
+      "note": "关闭摘要通过，RSSHub 测试端的 2MiB+1 响应被通用抓取器拒绝。模型摘要和 raw 条数参数待测。 摘要开启时真实浏览器正文经正常服务路由交付至模型 HTTP 夹具，回执正确。真实模型摘要质量与 raw 条数参数仍待核验。 update真实插件服务执行crawler_fetch raw HTTP与browser summary：raw 200，browser返回ModuleNotFoundError；2MiB公网端点返回HTTP 400，未将其算作大小限制通过。新增真实对照 limit=1 与 limit=50：原文回执字节完全一致，确认 raw limit 参数当前未生效，保留为实现缺口。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

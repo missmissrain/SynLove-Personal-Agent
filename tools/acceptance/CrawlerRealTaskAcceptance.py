@@ -80,6 +80,10 @@ class CrawlerRealTaskAcceptance:
         cases = [
             ("crawler_fetch", {"url": "https://example.com", "mode": "http",
                                "summarize": False, "limit": 5}, "raw-public-example"),
+            ("crawler_fetch", {"url": "https://example.com", "mode": "http",
+                               "summarize": False, "limit": 1}, "raw-limit-one"),
+            ("crawler_fetch", {"url": "https://example.com", "mode": "http",
+                               "summarize": False, "limit": 50}, "raw-limit-fifty"),
             ("crawler_text", {"url": "https://example.com", "maxChars": 400},
              "text-public-example"),
             ("crawler_feed", {"route": "https://hnrss.org/frontpage",
