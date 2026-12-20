@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "title": "Architecture and capability gates 20261220",
+  "date": "2026-12-20",
+  "branch": "update-20261130",
+  "architecture": {
+    "command": "D:/py39/python.exe -X utf8 tools/CheckArchitecture.py",
+    "violations": 0,
+    "status": "passed"
+  },
+  "capabilities": {
+    "command": "D:/py39/python.exe -X utf8 tools/VerifyCapabilities.py",
+    "total": 41,
+    "passed": 0,
+    "failed": 29,
+    "skipped": 12,
+    "status": "environment_unavailable",
+    "reason": "all services not started locally; Android paused; no --deep",
+    "report": "runtime/verification/latest.md"
+  },
+  "notes": [
+    "Architecture scan passed. Capability failures are recorded as environment unavailable, not code failures."
+  ]
+}

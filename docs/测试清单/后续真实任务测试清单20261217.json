@@ -1005,10 +1005,11 @@
       "evidence": [
         "更新分支构建与基线核验20261215.json",
         "架构扫描统一传输入口复测20261218.json",
-        "语音入口修复后全量回归20261218.json"
+        "语音入口修复后全量回归20261218.json",
+        "ArchitectureCapabilities20261220.json"
       ],
       "missingEvidence": [],
-      "note": "架构扫描复测 0 项违规；数据归属、运行时旧实现删除等更宽范围仍由独立条目覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
+      "note": "架构扫描复测 0 项违规；数据归属、运行时旧实现删除等更宽范围仍由独立条目覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused.",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2074,10 +2075,11 @@
         "BackendNodeTypeScriptMJS20261220.json",
         "BackendServicePython回归与UTF8迁移复测20261220.json",
         "TerminalPCPython全量回归20261220.json",
-        "RelayHubJavaScript静态回归20261220.json"
+        "RelayHubJavaScript静态回归20261220.json",
+        "ArchitectureCapabilities20261220.json"
       ],
       "missingEvidence": [],
-      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。",
+      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused.",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2089,10 +2091,11 @@
       "testStatus": "partial",
       "evidence": [
         "Update全量真实任务阶段报告20261216.json",
-        "语音入口修复后全量回归20261218.json"
+        "语音入口修复后全量回归20261218.json",
+        "ArchitectureCapabilities20261220.json"
       ],
       "missingEvidence": [],
-      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
+      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused.",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
