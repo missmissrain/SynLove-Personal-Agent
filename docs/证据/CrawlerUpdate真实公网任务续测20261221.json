@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "real_update_plugin_service_public_network",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/CrawlerRealTaskAcceptance.py",
+  "target": "Plugins MCP crawler_fetch/crawler_text/crawler_feed",
+  "observations": [
+    {
+      "case": "raw-public-example",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 5
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1838,
+      "rssBeforeBytes": 32677888,
+      "rssAfterBytes": 37490688,
+      "rssDeltaBytes": 4812800,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
+    },
+    {
+      "case": "text-public-example",
+      "tool": "crawler_text",
+      "input": {
+        "url": "https://example.com",
+        "maxChars": 400
+      },
+      "httpStatus": 200,
+      "elapsedMs": 2903,
+      "rssBeforeBytes": 37494784,
+      "rssAfterBytes": 38248448,
+      "rssDeltaBytes": 753664,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"text-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://example.com\\\", \\\"chars\\\": 171, \\\"text\\\": \\\"Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\\\", \\\"truncated\\\": false}\"}]}}"
+    },
+    {
+      "case": "feed-public-rss",
+      "tool": "crawler_feed",
+      "input": {
+        "route": "https://feeds.bbci.co.uk/news/rss.xml",
+        "limit": 3
+      },
+      "httpStatus": 200,
+      "elapsedMs": 20206,
+      "rssBeforeBytes": 38248448,
+      "rssAfterBytes": 38432768,
+      "rssDeltaBytes": 184320,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-rss\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"timed out\"}]}}"
+    },
+    {
+      "case": "feed-public-atom",
+      "tool": "crawler_feed",
+      "input": {
+        "route": "https://planetpython.org/atom.xml",
+        "limit": 2
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1744,
+      "rssBeforeBytes": 38432768,
+      "rssAfterBytes": 38457344,
+      "rssDeltaBytes": 24576,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-atom\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 404；不自动跟随跳转\"}]}}"
+    },
+    {
+      "case": "feed-unregistered-rsshub",
+      "tool": "crawler_feed",
+      "input": {
+        "route": "relative/test",
+        "limit": 2
+      },
+      "httpStatus": 200,
+      "elapsedMs": 83,
+      "rssBeforeBytes": 38457344,
+      "rssAfterBytes": 38055936,
+      "rssDeltaBytes": -401408,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-unregistered-rsshub\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"RSSHub 服务地址未登记\"}]}}"
+    },
+    {
+      "case": "reject-private-address",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "http://127.0.0.1:8830/health",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 107,
+      "rssBeforeBytes": 38055936,
+      "rssAfterBytes": 38060032,
+      "rssDeltaBytes": 4096,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-private-address\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许80和443端口\"}]}}"
+    },
+    {
+      "case": "reject-non-http",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "ftp://example.com/file",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 111,
+      "rssBeforeBytes": 38060032,
+      "rssAfterBytes": 38117376,
+      "rssDeltaBytes": 57344,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-non-http\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许公开HTTP(S)地址\"}]}}"
+    },
+    {
+      "case": "reject-redirect",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://httpbin.org/redirect/1",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 2052,
+      "rssBeforeBytes": 38117376,
+      "rssAfterBytes": 38682624,
+      "rssDeltaBytes": 565248,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-redirect\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 302；不自动跟随跳转\"}]}}"
+    },
+    {
+      "case": "reject-over-two-mebibytes",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://httpbin.org/bytes/2100000",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 992,
+      "rssBeforeBytes": 38682624,
+      "rssAfterBytes": 38436864,
+      "rssDeltaBytes": -245760,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-over-two-mebibytes\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 400；不自动跟随跳转\"}]}}"
+    },
+    {
+      "case": "browser-summary",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "browser",
+        "summarize": true,
+        "limit": 5
+      },
+      "httpStatus": 200,
+      "elapsedMs": 85,
+      "rssBeforeBytes": 38379520,
+      "rssAfterBytes": 38473728,
+      "rssDeltaBytes": 94208,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"browser-summary\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页抓取失败：ModuleNotFoundError\"}]}}"
+    }
+  ],
+  "limits": [
+    "生产服务器 8830 仍为旧入口，/mcp 返回404，未将本地 update 结果冒充生产通过",
+    "browser 任务按实际浏览器依赖结果记账"
+  ]
+}
