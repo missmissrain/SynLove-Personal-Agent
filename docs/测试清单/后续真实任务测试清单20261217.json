@@ -2595,10 +2595,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "天气提醒与视频插件批次实测20261215.json"
+        "天气提醒与视频插件批次实测20261215.json",
+        "Update视频插件失败边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "实际上传视频，经抽帧、音频与模型替身生成并回读 ZIP，摘要超时待测。",
+      "note": "update MCP 真实失败边界已补测：视频摘要需 artifact、不可直接使用不存在路径；成功媒体处理链路仍未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2613,10 +2614,11 @@
         "天气提醒与视频插件批次实测20261215.json",
         "插件业务MCP当前实测20261216.json",
         "Video插件依赖缺失续测20261219.json",
-        "Video下载参数边界与依赖续测20261219.json"
+        "Video下载参数边界与依赖续测20261219.json",
+        "Update视频插件失败边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "公开 MP4 下载回读、AAC 转 MP3、限时 1 秒输出实际 1.068 秒、无效时长拒绝、上游 HTTP 404 与临时目录清理已实测。下载产物为媒体附件，ZIP 证据归 video_digest。下载大小边界待核验。 复测默认代理连接拒绝，测试进程对样例域名直连后通过 MP3 转码、限时裁剪和 HTTP 404 清理。下载大小限制待测。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。 2026-12-19 续测确认 video_download audio/clip 因 yt_dlp 缺失失败；pip 安装因代理 WinError 10061 失败，missing URL 边界通过。 2026-12-19 补充 video_download 依赖失败和 maxSeconds Schema 边界；真实下载/转码仍待依赖安装。",
+      "note": "update MCP 真实失败边界已补测：下载拒绝非 HTTP(S) 与私网地址；成功媒体处理链路仍未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2628,10 +2630,11 @@
       "testStatus": "partial",
       "evidence": [
         "天气提醒与视频插件批次实测20261215.json",
-        "Video下载参数边界与依赖续测20261219.json"
+        "Video下载参数边界与依赖续测20261219.json",
+        "Update视频插件失败边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "上游 HTTP 404 后临时下载目录清空。其余失败分支待测。 2026-12-19 补充 video_download 依赖失败和 maxSeconds Schema 边界；真实下载/转码仍待依赖安装。",
+      "note": "update MCP 真实失败边界已补测：下载拒绝非 HTTP(S) 与私网地址；成功媒体处理链路仍未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3247,10 +3250,11 @@
       "testStatus": "partial",
       "evidence": [
         "视频摘要MCP实测20261215.json",
-        "Video插件依赖缺失续测20261219.json"
+        "Video插件依赖缺失续测20261219.json",
+        "Update视频插件失败边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "合成视频经过真实抽帧、转写接口和报表下载，模型为隔离响应。 2026-12-19 续测确认 video_download audio/clip 因 yt_dlp 缺失失败；pip 安装因代理 WinError 10061 失败，missing URL 边界通过。",
+      "note": "update MCP 真实失败边界已补测：视频摘要需 artifact、不可直接使用不存在路径；成功媒体处理链路仍未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

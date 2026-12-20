@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:18:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "service": "服务器 update 独立插件服务 127.0.0.1:18830",
+  "observations": [
+    {
+      "action": "video_download",
+      "input": {
+        "url": "ftp://127.0.0.1/file.mp4"
+      },
+      "receipt": {
+        "isError": true,
+        "error": "只允许使用HTTP(S)地址"
+      }
+    },
+    {
+      "action": "video_download",
+      "input": {
+        "url": "http://127.0.0.1/private.mp4"
+      },
+      "receipt": {
+        "isError": true,
+        "error": "拒绝抓取：目标是私有地址；目标没有可用地址"
+      }
+    },
+    {
+      "action": "video_digest",
+      "input": {
+        "pathOrUrl": "G:\\does-not-exist\\sample.mp4"
+      },
+      "receipt": {
+        "isError": true,
+        "error": "视频文件需先上传为 artifact"
+      }
+    }
+  ],
+  "runtime": {
+    "pluginPid": "独立测试进程",
+    "gpu": "未使用 GPU",
+    "rawLog": "MCP JSON-RPC 原始回执留存本轮命令输出"
+  },
+  "conclusion": "视频插件真实确认协议、私网地址和未上传 artifact 的失败回执；可访问视频下载、ffmpeg、抽帧、摘要与 ZIP 成功路径仍未覆盖，保持 partial。"
+}
