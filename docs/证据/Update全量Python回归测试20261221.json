@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:11:27+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": {
+    "python": "D:/py39",
+    "PYTHONPATH": "G:/SynLove/dev/personal-agent"
+  },
+  "command": "python -m unittest discover -s tests -p \"*.py\"",
+  "result": {
+    "testsRun": 816,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "durationSeconds": 231.158
+  },
+  "notes": [
+    "输出中的主动研究 fixture FileNotFoundError、提醒/摘要受控异常和回滚 fixture 失败均由测试预期捕获，最终断言通过",
+    "未将安卓真实设备测试包含在本回归中，安卓仍按用户要求暂停"
+  ],
+  "conclusion": "update 分支 Python 测试全集在正确环境下通过。"
+}

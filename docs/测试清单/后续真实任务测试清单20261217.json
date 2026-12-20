@@ -1011,10 +1011,11 @@
         "语音入口修复后全量回归20261218.json",
         "ArchitectureCapabilities20261220.json",
         "UpdateKernel重构边界回归测试20261221.json",
-        "Update架构扫描与能力探测真实续测20261221.json"
+        "Update架构扫描与能力探测真实续测20261221.json",
+        "Update全量Python回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "架构扫描无违规；VerifyCapabilities 在未启动本机完整服务栈时 29失败/12跳过，完整运行态验收待服务栈启动后重跑，保持 partial。",
+      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2056,10 +2057,11 @@
         "Update架构扫描与能力探测真实续测20261221.json",
         "服务器Update运行态能力探测真实续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
-        "服务器UpdateHarness启动冲突与依赖失败20261221.json"
+        "服务器UpdateHarness启动冲突与依赖失败20261221.json",
+        "Update全量Python回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。",
+      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2083,10 +2085,11 @@
         "BackendServicePython回归与UTF8迁移复测20261220.json",
         "RelayHubJavaScript静态回归20261220.json",
         "KernelRestartStackLifecycle续测20261221.json",
-        "服务器Update服务栈修复后能力探测20261221.json"
+        "服务器Update服务栈修复后能力探测20261221.json",
+        "Update全量Python回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器 update 服务栈修复后 VerifyCapabilities 真实结果20通过/9失败/3跳过；新增通过项与剩余边界见证据，保持 partial。",
+      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2134,10 +2137,11 @@
         "服务器Update运行态能力探测真实续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
-        "服务器Update干净克隆插件装配验证20261221.json"
+        "服务器Update干净克隆插件装配验证20261221.json",
+        "Update全量Python回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器干净克隆3e74a39独立启动插件服务并返回全量 MCP 工具目录；逐 action真实业务测试仍按各项证据统计。",
+      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2156,10 +2160,11 @@
         "服务器Update运行态能力探测真实续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
-        "服务器Update干净克隆插件装配验证20261221.json"
+        "服务器Update干净克隆插件装配验证20261221.json",
+        "Update全量Python回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器干净克隆3e74a39独立启动插件服务并返回全量 MCP 工具目录；逐 action真实业务测试仍按各项证据统计。",
+      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
