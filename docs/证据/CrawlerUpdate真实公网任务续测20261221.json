@@ -16,10 +16,10 @@
         "limit": 5
       },
       "httpStatus": 200,
-      "elapsedMs": 1838,
-      "rssBeforeBytes": 32677888,
-      "rssAfterBytes": 37490688,
-      "rssDeltaBytes": 4812800,
+      "elapsedMs": 893,
+      "rssBeforeBytes": 32641024,
+      "rssAfterBytes": 37507072,
+      "rssDeltaBytes": 4866048,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
     },
@@ -31,10 +31,10 @@
         "maxChars": 400
       },
       "httpStatus": 200,
-      "elapsedMs": 2903,
-      "rssBeforeBytes": 37494784,
-      "rssAfterBytes": 38248448,
-      "rssDeltaBytes": 753664,
+      "elapsedMs": 4177,
+      "rssBeforeBytes": 37507072,
+      "rssAfterBytes": 37613568,
+      "rssDeltaBytes": 106496,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"text-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://example.com\\\", \\\"chars\\\": 171, \\\"text\\\": \\\"Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\\\", \\\"truncated\\\": false}\"}]}}"
     },
@@ -42,31 +42,31 @@
       "case": "feed-public-rss",
       "tool": "crawler_feed",
       "input": {
-        "route": "https://feeds.bbci.co.uk/news/rss.xml",
+        "route": "https://hnrss.org/frontpage",
         "limit": 3
       },
       "httpStatus": 200,
-      "elapsedMs": 20206,
-      "rssBeforeBytes": 38248448,
-      "rssAfterBytes": 38432768,
-      "rssDeltaBytes": 184320,
+      "elapsedMs": 10129,
+      "rssBeforeBytes": 37613568,
+      "rssAfterBytes": 37920768,
+      "rssDeltaBytes": 307200,
       "error": "",
-      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-rss\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"timed out\"}]}}"
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-rss\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://hnrss.org/frontpage\\\", \\\"items\\\": [{\\\"title\\\": \\\"Block Anthropic traffic from your websites\\\", \\\"link\\\": \\\"https://github.com/LEXUGE/robotic\\\", \\\"snippet\\\": \\\"Article URL: https://github.com/LEXUGE/robotic\\\\nComments URL: https://news.ycombinator.com/item?id=50976255\\\\nPoints: 199\\\\n# Comments: 100\\\"}, {\\\"title\\\": \\\"Cloudflare blocks users who try to avoid being fingerprinted\\\", \\\"link\\\": \\\"https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg\\\", \\\"snippet\\\": \\\"Article URL: https://lemmy.ml/pictrs/image/62b066e7-d3b4-43c0-b8a2-b4b4f6d5fe2f.jpeg\\\\nComments URL: https://news.ycombinator.com/item?id=50975635\\\\nPoints: 148\\\\n# Comments: 84\\\"}, {\\\"title\\\": \\\"US found forever chemicals, sewage sludge in milk, beef; downplayed risk\\\", \\\"link\\\": \\\"https://apnews.com/article/forever-chemicals-investigation-4645c8ca5a52ea82419a0a3601027388\\\", \\\"snippet\\\": \\\"Article URL: https://apnews.com/article/forever-chemicals-investigation-4645c8ca5a52ea82419a0a3601027388\\\\nComments URL: https://news.ycombinator.com/item?id=50975457\\\\nPoints: 88\\\\n# Comments: 30\\\"}]}\"}]}}"
     },
     {
       "case": "feed-public-atom",
       "tool": "crawler_feed",
       "input": {
-        "route": "https://planetpython.org/atom.xml",
+        "route": "https://planet.mozilla.org/atom.xml",
         "limit": 2
       },
       "httpStatus": 200,
-      "elapsedMs": 1744,
-      "rssBeforeBytes": 38432768,
-      "rssAfterBytes": 38457344,
-      "rssDeltaBytes": 24576,
+      "elapsedMs": 83711,
+      "rssBeforeBytes": 37920768,
+      "rssAfterBytes": 31268864,
+      "rssDeltaBytes": -6651904,
       "error": "",
-      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-atom\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 404；不自动跟随跳转\"}]}}"
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-atom\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://planet.mozilla.org/atom.xml\\\", \\\"items\\\": [{\\\"title\\\": \\\"Firefox Profiler Deployment (December 18, 2026)\\\", \\\"link\\\": \\\"https://discourse.mozilla.org/t/firefox-profiler-deployment-december-18-2026/150830\\\", \\\"snippet\\\": \\\"The latest version of the Firefox Profiler is now live! Check out the full changelog below to see what’s changed:\\\\nHighlights:\\\\n\\\\n[mstange] Upload profiles in the JSLB format (faster encoding + decoding that JSON) (#6193)\\\\n\\\\nOther Changes:\\\\n\\\\n[mstange] Exit with status 1 when a node build script fails (#6562)\\\\n[canova] Ignore comments when pairing nodes in the source-map scope tree (#6565)\\\\n[canova] Name source-mapped class constructors after their class (#6383)\\\\n[robin11030o] Support window.persistTooltips in the activity graph (#6539)\\\\n[mstange] Stop bundling React into profiler-edit and profiler-cli (#6566)\\\\n[fatadel] Sync main to l10n after each push (#6568)\\\\n[fatadel] Bump profiler-cli version to 0.19.0 (#6580)\\\\n\\\\nBig thanks to our amazing localizers for making this release possible:\\\\nde: Ger\\\\nel: Jim Spentzos\\\\nen-GB: Ian Neal\\\\nfr: Théo Chevalier\\\\nfy-NL, nl: Fjoerfoks\\\\nit: Francesco Lodolo\\\\nru: Valery Ledovskoy\\\\nsv-SE: Andreas Pettersson, Luna Jernberg\\\\nzh-TW: Pin-guang Chen\\\\nFind out more about the Firef\\\"}, {\\\"title\\\": \\\"crates.io: API changes for crate versions\\\", \\\"link\\\": \\\"https://blog.rust-lang.org/2026/12/18/crates-io-api-crate-versions/\\\", \\\"snippet\\\": \\\"\\\"}]}\"}]}}"
     },
     {
       "case": "feed-unregistered-rsshub",
@@ -76,10 +76,10 @@
         "limit": 2
       },
       "httpStatus": 200,
-      "elapsedMs": 83,
-      "rssBeforeBytes": 38457344,
-      "rssAfterBytes": 38055936,
-      "rssDeltaBytes": -401408,
+      "elapsedMs": 78,
+      "rssBeforeBytes": 31272960,
+      "rssAfterBytes": 32296960,
+      "rssDeltaBytes": 1024000,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-unregistered-rsshub\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"RSSHub 服务地址未登记\"}]}}"
     },
@@ -91,10 +91,10 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 107,
-      "rssBeforeBytes": 38055936,
-      "rssAfterBytes": 38060032,
-      "rssDeltaBytes": 4096,
+      "elapsedMs": 72,
+      "rssBeforeBytes": 32239616,
+      "rssAfterBytes": 32272384,
+      "rssDeltaBytes": 32768,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-private-address\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许80和443端口\"}]}}"
     },
@@ -106,10 +106,10 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 111,
-      "rssBeforeBytes": 38060032,
-      "rssAfterBytes": 38117376,
-      "rssDeltaBytes": 57344,
+      "elapsedMs": 97,
+      "rssBeforeBytes": 32272384,
+      "rssAfterBytes": 32272384,
+      "rssDeltaBytes": 0,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-non-http\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许公开HTTP(S)地址\"}]}}"
     },
@@ -121,10 +121,10 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 2052,
-      "rssBeforeBytes": 38117376,
-      "rssAfterBytes": 38682624,
-      "rssDeltaBytes": 565248,
+      "elapsedMs": 1025,
+      "rssBeforeBytes": 32272384,
+      "rssAfterBytes": 32120832,
+      "rssDeltaBytes": -151552,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-redirect\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 302；不自动跟随跳转\"}]}}"
     },
@@ -136,10 +136,10 @@
         "mode": "http"
       },
       "httpStatus": 200,
-      "elapsedMs": 992,
-      "rssBeforeBytes": 38682624,
-      "rssAfterBytes": 38436864,
-      "rssDeltaBytes": -245760,
+      "elapsedMs": 2298,
+      "rssBeforeBytes": 32120832,
+      "rssAfterBytes": 32305152,
+      "rssDeltaBytes": 184320,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-over-two-mebibytes\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 400；不自动跟随跳转\"}]}}"
     },
@@ -153,10 +153,10 @@
         "limit": 5
       },
       "httpStatus": 200,
-      "elapsedMs": 85,
-      "rssBeforeBytes": 38379520,
-      "rssAfterBytes": 38473728,
-      "rssDeltaBytes": 94208,
+      "elapsedMs": 87,
+      "rssBeforeBytes": 32305152,
+      "rssAfterBytes": 33153024,
+      "rssDeltaBytes": 847872,
       "error": "",
       "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"browser-summary\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页抓取失败：ModuleNotFoundError\"}]}}"
     }

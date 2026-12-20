@@ -2248,7 +2248,7 @@
         "生产插件入口404真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "配置内 RSSHub 协议夹具验证 RSS、Atom 解析和 RSS 条数限制。现役 RSSHub 路由待验。 update真实插件服务执行BBC RSS、PlanetPython Atom与相对RSSHub路由；BBC超时、Atom 404、未登记RSSHub明确返回错误，当前没有成功feed回执，保持partial。",
+      "note": "配置内 RSSHub 协议夹具验证 RSS、Atom 解析和 RSS 条数限制。update真实插件服务已用 hnrss.org RSS（limit=3）和 Planet Mozilla Atom（limit=2）取得非空真实条目；相对 RSSHub 路由明确返回“服务地址未登记”，现役 RSSHub 路由仍待部署后验收，保持partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2264,7 +2264,7 @@
         "生产插件入口404真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "实测配置内订阅源响应超过 2MiB 时返回错误。其余子项待验。 update真实插件服务执行私网、ftp、302重定向、超大响应和浏览器失败边界；私网/非HTTP/重定向明确拒绝，超大端点返回HTTP 400、浏览器依赖缺失，RSS失败均留原始回执。",
+      "note": "实测配置内订阅源响应超过 2MiB 时返回错误。update真实插件服务执行私网、ftp、302重定向、超大响应和浏览器失败边界；私网/非HTTP/重定向明确拒绝，公开 RSS/Atom 可解析，超大公网端点返回HTTP 400且未证明大小限制，浏览器依赖缺失，保持partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
