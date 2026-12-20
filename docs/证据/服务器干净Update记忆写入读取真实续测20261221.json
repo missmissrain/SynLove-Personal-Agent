@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:28:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831",
+  "observations": [
+    {
+      "action": "memory_append",
+      "input": {
+        "entryId": "clean-memory-test-1",
+        "role": "user",
+        "channel": "test"
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "written": true
+      }
+    },
+    {
+      "action": "memory_days",
+      "httpStatus": 200,
+      "receipt": {
+        "days": [
+          {
+            "date": "2026-12-21",
+            "entries": 1,
+            "user_entries": 1
+          }
+        ]
+      }
+    },
+    {
+      "action": "memory_read",
+      "input": {
+        "date": "2026-12-21",
+        "includeEntries": true
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "entries": [
+          {
+            "id": "clean-memory-test-1",
+            "text": "clean-clone-memory-test",
+            "role": "user"
+          }
+        ]
+      }
+    }
+  ],
+  "conclusion": "干净 Update 克隆记忆插件真实追加→日期索引→按日期读取闭环通过。"
+}

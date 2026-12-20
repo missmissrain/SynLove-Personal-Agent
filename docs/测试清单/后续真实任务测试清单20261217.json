@@ -1321,10 +1321,11 @@
       "evidence": [
         "记忆插件时间线记事簿图谱MCP实测20261215.json",
         "记忆过滤与无效调研日期实测20261215.json",
-        "Update记忆MCP初始化与部署路径差异20261221.json"
+        "Update记忆MCP初始化与部署路径差异20261221.json",
+        "服务器干净Update记忆写入读取真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
+      "note": "干净 Update 真实 memory_append→memory_days→memory_read 通过；图谱、长文本分块和失败恢复仍按原范围保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2716,10 +2717,11 @@
         "安卓天气卡缓存串城与异步覆盖修复20261215.json",
         "天气搜索与提醒规则续测20261219.json",
         "天气Forecast实况与经纬度边界续测20261219.json",
-        "天气Forecast上游失败超时与校验续测20261219.json"
+        "天气Forecast上游失败超时与校验续测20261219.json",
+        "服务器干净Update记忆写入读取真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-19 通过 forecast 正常、503、超时、非法 JSON、坐标校验及 MCP 失败回执。",
+      "note": "干净 Update 真实 memory_append→memory_days→memory_read 通过；图谱、长文本分块和失败恢复仍按原范围保留。",
       "nextRun": false,
       "basis": "现有证据与续测"
     },
@@ -3372,10 +3374,11 @@
         "服务器干净Update提醒调度Tick真实闭环20261221.json",
         "服务器干净Update新闻计划与DryRun真实续测20261221.json",
         "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json",
-        "服务器干净Update编码Dispatch边界真实续测20261221.json"
+        "服务器干净Update编码Dispatch边界真实续测20261221.json",
+        "服务器干净Update记忆写入读取真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。",
+      "note": "干净 Update 真实 memory_append→memory_days→memory_read 通过；图谱、长文本分块和失败恢复仍按原范围保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
