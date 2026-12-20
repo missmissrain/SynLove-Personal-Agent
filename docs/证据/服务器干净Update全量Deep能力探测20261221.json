@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:25:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，VerifyCapabilities.py --deep",
+  "result": {
+    "total": 41,
+    "passed": 10,
+    "failed": 21,
+    "skipped": 10,
+    "durationSeconds": 159.1
+  },
+  "passed": [
+    "消息通道在线",
+    "活动流",
+    "Breeze真实TTS→ASR",
+    "定时任务调度"
+  ],
+  "failed": [
+    "干净克隆未启动插件/Facts/Terminal/语音外部服务，导致运行态探测失败",
+    "测试通道人格回复为空，8813未启动",
+    "主动服务端点404"
+  ],
+  "skipped": [
+    "安卓全部深测按用户要求暂停",
+    "终端依赖设备在线"
+  ],
+  "rawLog": "服务器 G:\\SynLove-houtai\\repos\\personal-agent-update-clean2\\runtime\\verification\\latest.md",
+  "conclusion": "本轮作为干净克隆环境验收，不能替代已启动服务栈的真实证据；Breeze→ASR真实往返再次通过。"
+}

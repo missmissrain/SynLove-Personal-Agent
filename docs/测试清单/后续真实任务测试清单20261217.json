@@ -1733,10 +1733,11 @@
         "Breeze十分钟冷启动超时与资源调度阻塞续测20261219.json",
         "Breeze资源零等待永久排队修复与回归20261219.json",
         "Breeze生产恢复与ASR真实闭环20261220.json",
-        "服务器Breeze真实TTS到ASR深度续测20261221.json"
+        "服务器Breeze真实TTS到ASR深度续测20261221.json",
+        "服务器干净Update全量Deep能力探测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2061,10 +2062,11 @@
         "服务器Update运行态能力探测真实续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
         "服务器UpdateHarness启动冲突与依赖失败20261221.json",
-        "Update全量Python回归测试20261221.json"
+        "Update全量Python回归测试20261221.json",
+        "服务器干净Update全量Deep能力探测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2142,10 +2144,11 @@
         "Update记忆MCP初始化与部署路径差异20261221.json",
         "服务器Update干净克隆插件装配验证20261221.json",
         "Update全量Python回归测试20261221.json",
-        "UpdateNodeTypeScript跨语言回归20261221.json"
+        "UpdateNodeTypeScript跨语言回归20261221.json",
+        "服务器干净Update全量Deep能力探测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2166,10 +2169,11 @@
         "Update记忆MCP初始化与部署路径差异20261221.json",
         "服务器Update干净克隆插件装配验证20261221.json",
         "Update全量Python回归测试20261221.json",
-        "UpdateNodeTypeScript跨语言回归20261221.json"
+        "UpdateNodeTypeScript跨语言回归20261221.json",
+        "服务器干净Update全量Deep能力探测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3390,10 +3394,11 @@
         "生产语音网关入口缺失复测20261218.json",
         "Update独立语音网关入口兼容验收20261218.json",
         "PC端KWS模型依赖失败续测20261219.json",
-        "服务器Breeze真实TTS到ASR深度续测20261221.json"
+        "服务器Breeze真实TTS到ASR深度续测20261221.json",
+        "服务器干净Update全量Deep能力探测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
