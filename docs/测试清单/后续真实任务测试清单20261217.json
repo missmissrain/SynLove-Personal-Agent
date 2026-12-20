@@ -657,10 +657,11 @@
         "安卓天气真机搜索失败与中继路径复测20261215.json",
         "安卓天气VPS真机复验20261215.json",
         "天气提醒与视频插件批次实测20261215.json",
-        "插件业务MCP当前实测20261216.json"
+        "插件业务MCP当前实测20261216.json",
+        "服务器干净Update知识图谱写入读取真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "已经实际向上游查询杭州并返回多个地点，隔离无匹配词返回空结果。字符限制待验。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 实测真实多城市、空结果、空白与超长名称。无令牌 HTTP 401，跨插件入口 MCP -32602。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "note": "干净 Update 真实 graph_ensure_center/person/edge/snapshot 闭环通过；中文终端显示乱码边界已记录，底层结构化字段正确。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1322,10 +1323,11 @@
         "记忆插件时间线记事簿图谱MCP实测20261215.json",
         "记忆过滤与无效调研日期实测20261215.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
-        "服务器干净Update记忆写入读取真实续测20261221.json"
+        "服务器干净Update记忆写入读取真实续测20261221.json",
+        "服务器干净Update知识图谱写入读取真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 memory_append→memory_days→memory_read 通过；图谱、长文本分块和失败恢复仍按原范围保留。",
+      "note": "干净 Update 真实 graph_ensure_center/person/edge/snapshot 闭环通过；中文终端显示乱码边界已记录，底层结构化字段正确。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3375,10 +3377,11 @@
         "服务器干净Update新闻计划与DryRun真实续测20261221.json",
         "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json",
         "服务器干净Update编码Dispatch边界真实续测20261221.json",
-        "服务器干净Update记忆写入读取真实续测20261221.json"
+        "服务器干净Update记忆写入读取真实续测20261221.json",
+        "服务器干净Update知识图谱写入读取真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 memory_append→memory_days→memory_read 通过；图谱、长文本分块和失败恢复仍按原范围保留。",
+      "note": "干净 Update 真实 graph_ensure_center/person/edge/snapshot 闭环通过；中文终端显示乱码边界已记录，底层结构化字段正确。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

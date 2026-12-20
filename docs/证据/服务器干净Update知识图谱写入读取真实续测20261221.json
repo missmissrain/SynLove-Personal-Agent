@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:30:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831",
+  "observations": [
+    {
+      "action": "graph_ensure_center",
+      "httpStatus": 200,
+      "receipt": {
+        "updated": true
+      }
+    },
+    {
+      "action": "graph_upsert_person",
+      "httpStatus": 200,
+      "receipt": {
+        "id": "p3",
+        "notes": "graph action test"
+      }
+    },
+    {
+      "action": "graph_upsert_edge",
+      "httpStatus": 200,
+      "receipt": {
+        "from": "p1",
+        "to": "p3",
+        "label": "test-relation",
+        "kind": "relation"
+      }
+    },
+    {
+      "action": "graph_snapshot",
+      "httpStatus": 200,
+      "receipt": {
+        "nodes": 3,
+        "edges": 3,
+        "containsTestRelation": true
+      }
+    }
+  ],
+  "conclusion": "干净 Update 知识图谱中心初始化、人物写入、关系边写入和快照读取闭环通过；中文终端输出存在编码显示问题，底层结构化字段正确。"
+}
