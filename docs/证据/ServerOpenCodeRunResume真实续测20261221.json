@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T22:14:00+08:00",
+  "branch": "update-20261130",
+  "target": "服务器 personal-agent-update PluginService 临时端口 18830 → OpenCode 4096",
+  "status": "passed",
+  "scope": "真实 server_opencode run、sessions、stats、resume；工作区为临时只读 acceptance 目录，未修改生产仓库",
+  "resource": {
+    "pid": 15796,
+    "runtime": "G:/runtimes/Python312/python.exe",
+    "rssBytes": 32382976,
+    "cpuSeconds": 0.625
+  },
+  "observations": [
+    {
+      "case": "run-invalid-model",
+      "input": {"action": "run", "workspace": "acceptance", "model": "deepseek-v4.1-flash", "timeoutSec": 120},
+      "httpStatus": 200,
+      "elapsedMs": 4221,
+      "isError": true,
+      "rawReceipt": "编码失败，退出码1；OpenCode UnknownError: Unexpected server error"
+    },
+    {
+      "case": "run-default-model",
+      "input": {"action": "run", "workspace": "acceptance", "timeoutSec": 120, "prompt": "只读 queue.py，报告 PROBE，不修改文件"},
+      "httpStatus": 200,
+      "elapsedMs": 3241,
+      "isError": false,
+      "rawReceipt": "> build · deepseek-v4.1-flash"
+    },
+    {
+      "case": "sessions-and-stats",
+      "input": {"action": "sessions", "workspace": "acceptance", "limit": 5},
+      "httpStatus": 200,
+      "isError": false,
+      "sessionId": "ses_d6c3436bfffehomfKdyG9btr6X",
+      "itemsReturned": 5,
+      "stats": {"sessions": 11, "messages": 21}
+    },
+    {
+      "case": "resume",
+      "input": {"action": "resume", "workspace": "acceptance", "sessionId": "ses_d6c3436bfffehomfKdyG9btr6X", "timeoutSec": 120},
+      "httpStatus": 200,
+      "elapsedMs": 3295,
+      "isError": false,
+      "rawReceipt": "> build · deepseek-v4.1-flash"
+    }
+  ],
+  "cleanup": "临时 PluginService 进程和 18830 端口已停止释放；临时 executionConfig 与 acceptance 工作区留在服务器 update 工作区/运行目录，未进入 Git。"
+}
