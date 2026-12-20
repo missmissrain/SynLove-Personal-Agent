@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:55:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件端口18831",
+  "observations": [
+    {
+      "action": "music_search",
+      "httpStatus": 200,
+      "receipt": "返回1首候选及 hash/duration"
+    },
+    {
+      "action": "weather_forecast",
+      "httpStatus": 200,
+      "receipt": "返回当前温度与日高低温"
+    },
+    {
+      "action": "remind_add",
+      "httpStatus": 200,
+      "receipt": "创建 #8，2秒到期"
+    },
+    {
+      "action": "remind_list_before/after",
+      "httpStatus": 200,
+      "receipt": "创建后可见；5秒后仍可见，独立插件进程未装配调度器"
+    },
+    {
+      "action": "video_download",
+      "httpStatus": 200,
+      "receipt": {
+        "isError": true,
+        "error": "只允许使用HTTP(S)地址"
+      }
+    }
+  ],
+  "conclusion": "干净克隆上的音乐搜索、天气预报、提醒创建/读取和视频协议边界真实可用；提醒到期移除需由统一调度服务运行，本次独立插件进程未将其冒充通过。"
+}
