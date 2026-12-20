@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 104,
-    "partial": 119,
+    "passed": 105,
+    "partial": 118,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 120
+    "open": 119
   },
   "firstRun": [
     "V-03",
@@ -1102,7 +1102,7 @@
       "section": "C. Core 服务",
       "item": "Harness 启动、健康检查、认证、会话创建/恢复/关闭。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "Harness会话启动鉴权与模型缺失实测20261215.json",
         "Harness真实Gemma回合与重启失败实测20261215.json",
@@ -1113,7 +1113,7 @@
       ],
       "missingEvidence": [],
       "note": "Core 入口、健康/认证、会话恢复、任务 API、终端管理、环境配置及源码/产物唯一宿主本轮27项全部通过；生产主 Agent 8813/安卓语音独立边界保留。 CoreConversationFixture.mjs built mode补测通过。",
-      "nextRun": true,
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
