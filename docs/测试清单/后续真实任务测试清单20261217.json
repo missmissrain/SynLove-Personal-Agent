@@ -1426,10 +1426,11 @@
         "Breeze真实流式PCM与首块后取消实测20261216.json",
         "Channels通知语音QQ续测20261218.json",
         "安卓真机监听暂停恢复补测20261218.json",
-        "生产语音网关入口缺失复测20261218.json"
+        "生产语音网关入口缺失复测20261218.json",
+        "服务器Breeze真实TTS到ASR深度续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1715,10 +1716,11 @@
         "TTS流式取消与重试续测20261219.json",
         "Breeze十分钟冷启动超时与资源调度阻塞续测20261219.json",
         "Breeze资源零等待永久排队修复与回归20261219.json",
-        "Breeze生产恢复与ASR真实闭环20261220.json"
+        "Breeze生产恢复与ASR真实闭环20261220.json",
+        "服务器Breeze真实TTS到ASR深度续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 2026-12-19 补充 TTS 首块、取消关闭和下一次重试 wire 证据；真实 Breeze→终端播放仍未覆盖。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 生产真实复测：卡死 Gemma 进程导致 Torch 访问冲突；回收 Gemma 后 Breeze 合成与 ASR 恢复，资源边界证据已记录。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3345,10 +3347,11 @@
         "生产语音网关下游拒连根因20261218.json",
         "生产语音网关入口缺失复测20261218.json",
         "Update独立语音网关入口兼容验收20261218.json",
-        "PC端KWS模型依赖失败续测20261219.json"
+        "PC端KWS模型依赖失败续测20261219.json",
+        "服务器Breeze真实TTS到ASR深度续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 2026-12-19 PC KWS 续测因 sherpa_onnx 模块缺失返回 unconfigured，未虚报唤醒成功。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3381,10 +3384,11 @@
         "安卓真机监听暂停恢复补测20261218.json",
         "VPS安卓语音网关真实回环失败复测20261218.json",
         "生产语音网关下游拒连根因20261218.json",
-        "TTS流式取消与重试续测20261219.json"
+        "TTS流式取消与重试续测20261219.json",
+        "服务器Breeze真实TTS到ASR深度续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Zipformer 实测多段 partial/final、两句结果合并和输入取消后下一轮恢复。回环 WebSocket 测试握手与终态超时。TTS 流式和真实模型切换仍待验。 真实 Breeze 已验收 PCM 多块、首块后取消与下一请求正常合成 WAV。端到端边播、参考音频双引导和跨模型切换待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 本轮真实隔离链路确认指定设备离线时返回 selected_output_unavailable，只询问一次且不投送正文，明确 QQ 后入队。真实 ASR/TTS、物理播放仍待覆盖。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 2026-12-19 补充 TTS 首块、取消关闭和下一次重试 wire 证据；真实 Breeze→终端播放仍未覆盖。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3574,10 +3578,11 @@
       "evidence": [
         "统一日志资源与Langfuse降级实测20261215.json",
         "预演真实视觉草稿生成与记账实测20261216.json",
-        "语音ASR父子Trace与下一轮恢复续测20261219.json"
+        "语音ASR父子Trace与下一轮恢复续测20261219.json",
+        "服务器Breeze真实TTS到ASR深度续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "已修复 GPU 超时使资源日志中断，专项日志 runtime/DiagnosticsGpuTimeout20261215.log。端侧采样仍待补齐。 已补链日志上报降级和真实视觉推理记录，包含 token、往返耗时、CPU、内存与退出状态。 2026-12-19 补充 VoicePipeline ASR 503/200、父子 Trace、资源探针和下一轮恢复证据；Core/LLM/TTS/终端播放仍未覆盖。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
