@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:03:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831，RSSHub本机1200",
+  "observations": [
+    {
+      "action": "crawler_feed",
+      "input": {
+        "route": "/zhihu/hot",
+        "limit": 3
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "url": "http://127.0.0.1:1200/zhihu/hot",
+        "itemsCount": 3,
+        "itemsHaveTitleAndLink": true
+      }
+    }
+  ],
+  "conclusion": "干净 Update 克隆真实调用 RSSHub 路由并解析3条条目通过；网络失败/私网/浏览器边界由既有证据覆盖。"
+}

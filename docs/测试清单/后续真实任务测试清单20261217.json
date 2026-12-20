@@ -372,10 +372,11 @@
       "priorStatus": "passed",
       "testStatus": "passed",
       "evidence": [
-        "网页抓取浏览器与订阅MCP实测20261215.json"
+        "网页抓取浏览器与订阅MCP实测20261215.json",
+        "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "真实抓取 W3C 页面并读回 HTML 标题。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1233,10 +1234,11 @@
         "网页摘要路由与浏览器退出实测20261215.json",
         "生产插件入口404真实续测20261221.json",
         "CrawlerUpdate服务器浏览器真实续测20261221.json",
-        "CrawlerUpdate服务器浏览器HTTP续测20261221.json"
+        "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
+        "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "真实网页、浏览器、RSS 与 Atom 夹具及超限回执已有实测，RSSHub 线上转发和失败重试边界待验。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2322,10 +2324,11 @@
         "生产插件入口404真实续测20261221.json",
         "CrawlerUpdate服务器浏览器真实续测20261221.json",
         "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
-        "UpdateCrawler网络边界真实续测20261221.json"
+        "UpdateCrawler网络边界真实续测20261221.json",
+        "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "update MCP 真实复测确认公网超时、TLS证书失败和私网地址拒绝；重定向/超大响应/浏览器成功路径仍未覆盖，保持 partial。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3350,10 +3353,11 @@
         "服务器Update干净克隆插件装配验证20261221.json",
         "服务器干净Update插件真实Action续测20261221.json",
         "服务器干净Update提醒调度Tick真实闭环20261221.json",
-        "服务器干净Update新闻计划与DryRun真实续测20261221.json"
+        "服务器干净Update新闻计划与DryRun真实续测20261221.json",
+        "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
