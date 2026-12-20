@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T23:55:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "service": "服务器 update 工作区独立插件服务 127.0.0.1:18830",
+  "observations": [
+    {
+      "action": "tools/list",
+      "receipt": "MCP 注册包含 kugou_fetch，quality enum=128/320/flac"
+    },
+    {
+      "action": "kugou_fetch",
+      "quality": "128",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "format": "mp3",
+        "bytes": 2924302,
+        "path": "runtime/kugou-downloads/0E2C5DE91A2BFC31BCEFBA74D8D2DF78.mp3"
+      }
+    },
+    {
+      "action": "kugou_fetch",
+      "quality": "320",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "format": "mp3",
+        "bytes": 2924302,
+        "sameFile": true
+      }
+    },
+    {
+      "action": "kugou_fetch",
+      "quality": "flac",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "format": "mp3",
+        "bytes": 2924302,
+        "sameFile": true
+      }
+    }
+  ],
+  "runtime": {
+    "pluginPid": "独立端口18830测试进程",
+    "gpu": "未使用 GPU",
+    "rawLog": "MCP JSON-RPC 回执已留存于本轮命令输出"
+  },
+  "conclusion": "update 版 MCP 注册与参数校验真实可用；128/320/flac 三个选项均接受，但当前未登录/上游免费地址统一返回 mp3 且大小一致，无法证明 320/flac 质量生效，因此 N4-05 保持 partial。",
+  "limits": [
+    "未使用真实酷狗登录态，未把匿名上游降级结果当作质量通过"
+  ]
+}

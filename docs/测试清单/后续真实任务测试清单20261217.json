@@ -2425,10 +2425,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "酷狗播放失败队列回滚实测20261215.json"
+        "酷狗播放失败队列回滚实测20261215.json",
+        "Update酷狗MCP质量选项真实续测20261220.json"
       ],
       "missingEvidence": [],
-      "note": "触发真实酷狗搜索及 128 码率下载，音频获取失败。",
+      "note": "update 独立 MCP 真实接受 128/320/flac；匿名上游三次均回 mp3 同文件，质量参数效果未证实，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
