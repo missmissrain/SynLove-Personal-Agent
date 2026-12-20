@@ -38,8 +38,8 @@
       ]
     },
     "rerunObservation": "Some scripts individually show Node assertions passing but still exit nonzero; keep partial until entrypoint exit codes are fixed.",
-    "directPassedAfterFollowup": 35,
-    "invocationFailedAfterFollowup": 10,
+    "directPassedAfterFollowup": 36,
+    "invocationFailedAfterFollowup": 9,
     "note": "Initial 15 failures included PowerShell pipeline exit-code misclassification; two scripts were rerun directly and passed. Remaining 13 retain partial until parameterized fixtures or module issues are resolved."
   },
   "android": "paused",
@@ -92,6 +92,17 @@
       "mode": "src",
       "command": "node --experimental-transform-types",
       "result": "passed"
+    },
+    {
+      "script": "RemoteControlMcpTest.mjs",
+      "command": "DSH_PYTHON=D:/py39/python.exe node tests/RemoteControlMcpTest.mjs",
+      "result": "passed",
+      "checks": [
+        "stdio MCP handshake",
+        "terminal and Android tool schemas",
+        "ping",
+        "invalid parameter response"
+      ]
     }
   ]
 }
