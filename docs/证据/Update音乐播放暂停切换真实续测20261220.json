@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T23:49:32+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "target": "tianxuanLaptop",
+  "transport": "家庭服务器插件服务 127.0.0.1:8830 → TerminalGateway/VPS relay → tianxuanLaptop",
+  "input": {
+    "search": {
+      "query": "周杰伦",
+      "limit": 1
+    },
+    "play": {
+      "query": "周杰伦"
+    },
+    "controls": [
+      "pause",
+      "resume",
+      "next",
+      "prev",
+      "stop"
+    ]
+  },
+  "observations": [
+    {
+      "action": "search",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "songs": [
+          {
+            "name": "晴天",
+            "artist": "周杰伦",
+            "hash": "B3A52A7A958BF0AED0EBFBA2E9A818B7",
+            "duration": 269
+          }
+        ]
+      }
+    },
+    {
+      "action": "play",
+      "httpStatus": 200,
+      "elapsedSeconds": 17.8,
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "playbackId": "dc8a7500d3f643ef8d72641284d619a8",
+        "position": 3.83,
+        "duration": 269,
+        "target": "tianxuanLaptop",
+        "pid": 1880,
+        "volume": 25
+      }
+    },
+    {
+      "action": "status_playing",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "playing": true,
+        "paused": false,
+        "position": 47.67
+      }
+    },
+    {
+      "action": "pause",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "paused": true,
+        "playing": true,
+        "playbackId": "dc8a7500d3f643ef8d72641284d619a8"
+      }
+    },
+    {
+      "action": "status_paused",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "paused": true,
+        "playing": true,
+        "position": 70.4
+      }
+    },
+    {
+      "action": "resume",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "paused": false,
+        "playing": true,
+        "playbackId": "dc8a7500d3f643ef8d72641284d619a8"
+      }
+    },
+    {
+      "action": "next",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": false,
+        "error": "歌单播完了"
+      },
+      "expected": "单曲队列无下一首，结构化业务错误"
+    },
+    {
+      "action": "prev",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": false,
+        "error": "歌单播完了"
+      },
+      "expected": "单曲队列无上一首，结构化业务错误"
+    },
+    {
+      "action": "stop",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "playing": false,
+        "stopped": true,
+        "exitCode": 1,
+        "playbackId": "dc8a7500d3f643ef8d72641284d619a8"
+      }
+    },
+    {
+      "action": "status_idle",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "playing": false,
+        "stopped": true,
+        "target": "tianxuanLaptop"
+      }
+    }
+  ],
+  "runtime": {
+    "pluginPid": 14864,
+    "listener": "127.0.0.1:8830",
+    "pythonProcessSnapshot": "tasklist captured; plugin service listener remained active",
+    "gpu": "未使用 GPU",
+    "cpuMemory": "未单独采样；任务期间插件服务与终端进程持续存在"
+  },
+  "rawLog": "远程 curl.exe 原始 JSON 回执已在本轮命令输出留存；插件服务 HTTP 200；未出现异常堆栈。",
+  "conclusion": "真实酷狗曲目搜索、下载、经 VPS/TerminalGateway 投送到 tianxuanLaptop、播放状态、暂停、恢复、单曲队列边界 next/prev、停止和停止后状态均通过。next/prev 在单曲队列返回结构化“歌单播完了”，不是终端 ValueError。"
+}

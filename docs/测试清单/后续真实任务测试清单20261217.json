@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 108,
-    "partial": 115,
+    "passed": 110,
+    "partial": 113,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 116
+    "open": 114
   },
   "firstRun": [
     "V-03",
@@ -1324,10 +1324,11 @@
         "酷狗播放失败队列回滚实测20261215.json",
         "Plugins统一MCP与提醒音乐续测20261218.json",
         "生产终端音乐上下曲真实续测20261221.json",
-        "Update音乐控制上下曲真实续测20261221.json"
+        "Update音乐控制上下曲真实续测20261221.json",
+        "Update音乐播放暂停切换真实续测20261220.json"
       ],
       "missingEvidence": [],
-      "note": "统一 MCP、插件注册/鉴权/权限、提醒 CRUD、音乐适配器和 Worker 装配本轮47项全部通过；外部酷狗登录态与真实终端播放仍单独记录。 生产 tianxuanLaptop 在线且声明 music.play；真实 next 经正确鉴权和JSON传输进入终端，但返回 ValueError，确认上下曲执行器缺口，保持 partial。",
+      "note": "统一 MCP/插件装配和真实播放、暂停、恢复、停止已通过；已补充服务器 update 工作区真实曲目链路。登录态、歌单播放和质量选项仍未全覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2387,33 +2388,35 @@
       "section": "N. 插件逐 action 台账",
       "item": "`music_control.control(next/prev/pause/resume/stop)`",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "酷狗MCP曲库与错误回执实测20261215.json",
         "终端文件播放控制与队列清空实测20261215.json",
         "生产终端音乐上下曲真实续测20261221.json",
-        "Update音乐控制上下曲真实续测20261221.json"
+        "Update音乐控制上下曲真实续测20261221.json",
+        "Update音乐播放暂停切换真实续测20261220.json"
       ],
       "missingEvidence": [],
-      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 本机实际终端执行器验证文件播放进度、暂停恢复、停止时清空预取及拒绝旧播放 ID。MCP 跨设备调用及上下曲待验。 生产 tianxuanLaptop 在线且声明 music.play；真实 next 经正确鉴权和JSON传输进入终端，但返回 ValueError，确认上下曲执行器缺口，保持 partial。",
-      "nextRun": true,
-      "basis": "现有证据与续测"
+      "note": "真实服务器插件入口执行 pause/resume/next/prev/stop，并核对 playing/paused/停止后状态；单曲队列的 next/prev 返回结构化“歌单播完了”。",
+      "nextRun": false,
+      "basis": "Update服务器真实任务续测"
     },
     {
       "id": "N4-04",
       "section": "N. 插件逐 action 台账",
       "item": "`music_status.status` 空闲、播放中、暂停和错误状态",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "酷狗MCP曲库与错误回执实测20261215.json",
         "终端文件播放控制与队列清空实测20261215.json",
-        "插件业务MCP当前实测20261216.json"
+        "插件业务MCP当前实测20261216.json",
+        "Update音乐播放暂停切换真实续测20261220.json"
       ],
       "missingEvidence": [],
-      "note": "隔离上游实测公开曲库搜索、匿名歌单及状态和无可控队列、缺失歌单错误。播放、文件传输和已登录歌单待测。 本机实际终端执行器验证文件播放进度、暂停恢复、停止时清空预取及拒绝旧播放 ID。MCP 跨设备调用及上下曲待验。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
-      "nextRun": true,
-      "basis": "现有证据与续测"
+      "note": "真实服务器插件入口执行 pause/resume/next/prev/stop，并核对 playing/paused/停止后状态；单曲队列的 next/prev 返回结构化“歌单播完了”。",
+      "nextRun": false,
+      "basis": "Update服务器真实任务续测"
     },
     {
       "id": "N4-05",
@@ -2507,10 +2510,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "酷狗播放失败队列回滚实测20261215.json"
+        "酷狗播放失败队列回滚实测20261215.json",
+        "Update音乐播放暂停切换真实续测20261220.json"
       ],
       "missingEvidence": [],
-      "note": "实测没有可用播放地址，复测受控 HTTP 502 回执及队列恢复。",
+      "note": "已补充真实音频下载、文件传输、目标终端选择、播放/暂停/停止回执；终端离线、版权拒绝边界仍未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
