@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:35:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831",
+  "observations": [
+    {
+      "case": "invalid_jsonrpc",
+      "receipt": {
+        "code": -32600,
+        "message": "无效 JSON-RPC 请求"
+      }
+    },
+    {
+      "case": "schema_out_of_range",
+      "receipt": {
+        "code": -32602,
+        "message": "latitude maximum 90"
+      }
+    },
+    {
+      "case": "unknown_windows_tool",
+      "receipt": {
+        "isError": true,
+        "text": "Unknown tool: '__no_such_tool__'"
+      }
+    },
+    {
+      "case": "private_url",
+      "receipt": {
+        "isError": true,
+        "text": "拒绝抓取：目标是私有地址"
+      }
+    }
+  ],
+  "conclusion": "统一 MCP 层真实执行协议、Schema、未知工具和私网 URL 边界拒绝，均返回结构化错误。"
+}

@@ -1013,10 +1013,11 @@
         "ArchitectureCapabilities20261220.json",
         "UpdateKernel重构边界回归测试20261221.json",
         "Update架构扫描与能力探测真实续测20261221.json",
-        "Update全量Python回归测试20261221.json"
+        "Update全量Python回归测试20261221.json",
+        "服务器干净UpdateMCP安全边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1381,10 +1382,11 @@
       "evidence": [
         "Plugins统一MCP注册与安全边界实测20261216.json",
         "Plugins旧实现与导入边界续测20261221.json",
-        "服务器Update干净克隆插件装配验证20261221.json"
+        "服务器Update干净克隆插件装配验证20261221.json",
+        "服务器干净UpdateMCP安全边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器干净克隆3e74a39独立启动插件服务并返回全量 MCP 工具目录；逐 action真实业务测试仍按各项证据统计。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
       "nextRun": false,
       "basis": "现有证据与续测"
     },
@@ -2756,10 +2758,11 @@
       "evidence": [
         "Windows插件MCP桌面实测20261215.json",
         "插件业务MCP当前实测20261216.json",
-        "UpdateWindowsMCP工具目录权限真实续测20261221.json"
+        "UpdateWindowsMCP工具目录权限真实续测20261221.json",
+        "服务器干净UpdateMCP安全边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "update MCP 真实列出 Windows 工具目录，并对未知工具返回 isError；无权限设备/越权路径正向拒绝尚未覆盖，保持 partial。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3381,10 +3384,11 @@
         "服务器干净Update编码Dispatch边界真实续测20261221.json",
         "服务器干净Update记忆写入读取真实续测20261221.json",
         "服务器干净Update知识图谱写入读取真实续测20261221.json",
-        "服务器干净Update记忆检索真实续测20261221.json"
+        "服务器干净Update记忆检索真实续测20261221.json",
+        "服务器干净UpdateMCP安全边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 记忆写入/读取/检索真实闭环通过；长文本分块、模型路由和失败恢复仍按原范围保留。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3656,10 +3660,11 @@
         "Channels鉴权跨源与探针脱敏实测20261216.json",
         "ServiceBoundary流式TTS契约修复复测20261218.json",
         "Channels鉴权跨源与脱敏续测20261219.json",
-        "编码调度与终端鉴权边界续测20261219.json"
+        "编码调度与终端鉴权边界续测20261219.json",
+        "服务器干净UpdateMCP安全边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。 2026-12-19 补测边界：coding_dispatch 非法 job/空提示词拒绝通过，但真实 interactive_start 子进程提前退出；TerminalAdminHandler 鉴权、设备和命令边界通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
