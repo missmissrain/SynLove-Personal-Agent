@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "title": "Breeze十分钟冷启动超时与资源调度阻塞续测20261219",
+  "date": "2026-12-19",
+  "branch": "update-20261130",
+  "testType": "家庭服务器生产 Breeze TTS 真实合成长等待复测",
+  "command": "SSH homeServer -> POST http://127.0.0.1:7862/v1/audio/speech，HttpClient timeout=600s",
+  "input": {
+    "text": "现在几点了？请告诉我当前时间。",
+    "instruction": "清甜、自然、轻快，像熟悉的少女在说话。",
+    "response_format": "wav",
+    "cfgScale": 1.0,
+    "seed": 42,
+    "maxChars": 120
+  },
+  "receipt": {
+    "http": null,
+    "ok": false,
+    "bytes": 0,
+    "elapsedMs": 600212,
+    "errorType": "TaskCanceledException",
+    "error": "HttpClient 在 600 秒等待预算耗尽；未生成 WAV"
+  },
+  "service": {
+    "ttsPort": 7862,
+    "pid": 11740,
+    "processAliveAfter": true,
+    "healthUnauthenticatedHttp": 401,
+    "modelHubHealthHttp": 200,
+    "gpuFreeMiB": 5584,
+    "gpuTotalMiB": 6144,
+    "availableRamMiB": 4048.87,
+    "commitFreeMiB": 6806.73
+  },
+  "scheduler": {
+    "active": {
+      "model": "llm",
+      "phase": "waitingResources",
+      "reason": "GPU/系统内存/提交容量不足"
+    },
+    "waitingCount": 9,
+    "ttsRequestsQueued": 4,
+    "llmRequestsQueued": 5,
+    "ttsRequestWasNotCompleted": true
+  },
+  "resources": {
+    "beforeProcessCpuMs": 348718.75,
+    "beforeProcessRssBytes": 18911232,
+    "audioBytes": 0
+  },
+  "result": {
+    "passed": false,
+    "classification": "failed_reproduction",
+    "rootCauseEvidence": "ModelHub 当前 active LLM 处于 waitingResources；TTS 请求进入等待队列，十分钟内未获得资源或返回终态。"
+  },
+  "limitations": [
+    "本次只验证 Breeze 合成子步骤，未重复完整 ASR/Core/播放闭环。",
+    "没有重发同一合成请求，避免重复排队。",
+    "安卓端未参与，按用户要求暂停。"
+  ],
+  "rawEvidence": {
+    "remoteStatusCaptured": "/v1/health 返回401；/v1/gpu/status 返回200；远端 PowerShell 回执保留在本轮工具日志。"
+  }
+}
