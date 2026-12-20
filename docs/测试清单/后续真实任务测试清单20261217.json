@@ -1007,10 +1007,11 @@
         "更新分支构建与基线核验20261215.json",
         "架构扫描统一传输入口复测20261218.json",
         "语音入口修复后全量回归20261218.json",
-        "ArchitectureCapabilities20261220.json"
+        "ArchitectureCapabilities20261220.json",
+        "UpdateKernel重构边界回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "架构扫描复测 0 项违规；数据归属、运行时旧实现删除等更宽范围仍由独立条目覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused.",
+      "note": "重构契约和服务边界回归通过；完整架构扫描及所有服务边界仍需续测，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1022,10 +1023,11 @@
       "testStatus": "partial",
       "evidence": [
         "公共HTTP与TLS传输实测20261215.json",
-        "Kernel传输边界续测20261218.json"
+        "Kernel传输边界续测20261218.json",
+        "UpdateKernel重构边界回归测试20261221.json"
       ],
       "missingEvidence": [],
-      "note": "TLS、证书固定、二进制限制、超时、重定向拒绝、MCP JSON/SSE、业务错误和Relay超时本轮20项全部通过；公网代理/安卓中继仍单独覆盖。",
+      "note": "Kernel/ServiceBoundary 回归22项通过；HTTP完整真实网络矩阵仍未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2094,7 +2096,8 @@
         "RelayHubJavaScript静态回归20261220.json",
         "ArchitectureCapabilities20261220.json",
         "服务器Update能力探测真实回归20261220.json",
-        "Update插件服务回归测试20261221.json"
+        "Update插件服务回归测试20261221.json",
+        "UpdateKernel重构边界回归测试20261221.json"
       ],
       "missingEvidence": [],
       "note": "Plugin*Tests 在正确 PYTHONPATH 下 41项全部通过；全量跨语言回归仍未完成，保持 partial。",
