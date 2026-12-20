@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:20:00+08:00",
+  "branch": "update-20261130",
+  "environment": "家庭服务器 G:\\SynLove-houtai\\repos\\personal-agent-update，Python312，VerifyCapabilities.py",
+  "status": "partial",
+  "result": {
+    "total": 32,
+    "passed": 13,
+    "failed": 16,
+    "skipped": 3,
+    "durationSeconds": 34.9
+  },
+  "passed": [
+    "插件服务健康",
+    "终端服务鉴权与存活",
+    "Magpie代理",
+    "插件清单",
+    "音乐状态与队列",
+    "tianxuan设备探针/命令/能力",
+    "文件传输完整性",
+    "版本备份"
+  ],
+  "failed": [
+    "语音网关/模型网关/自迭代服务未监听",
+    "微信/活动流/Facts/记忆目录",
+    "主动任务与技能沉淀",
+    "安卓离线"
+  ],
+  "skipped": [
+    "真实模型语音往返（未加--deep）",
+    "测试通道消息",
+    "无待确认自迭代轮次"
+  ],
+  "conclusion": "在服务器 update 工作区运行态探测获得13项真实通过；仍有16项失败和3项跳过，未宣称全栈完成。安卓离线按当前测试约束不处理。",
+  "rawLog": "完整表格输出留存于服务器 G:\\SynLove-houtai\\repos\\personal-agent-update\\runtime\\verification\\latest.md"
+}
