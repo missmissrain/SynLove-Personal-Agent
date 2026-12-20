@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:18:24+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "environment": "家庭服务器 personal-agent-update；先同步本地已验证的 runFactsService.py 与 facts/ServiceWatchdog.py，再启动 Facts 和 optional services",
+  "result": {
+    "total": 32,
+    "passed": 20,
+    "failed": 9,
+    "skipped": 3,
+    "durationSeconds": 14.1,
+    "beforePassed": 13
+  },
+  "newlyPassed": [
+    "voice-gateway",
+    "self-iteration",
+    "channels/weixin online",
+    "activity stream",
+    "scheduled tasks",
+    "facts services/presence",
+    "terminal probe/cmd/capabilities/file transfer"
+  ],
+  "remainingFailures": [
+    "model gateway/LLM 8080",
+    "facts capabilities endpoint 404",
+    "graph/timeline/notebook runtime directories absent",
+    "skills and proactive cards empty",
+    "android offline"
+  ],
+  "skipped": [
+    "deep model reply",
+    "deep TTS→ASR roundtrip",
+    "no pending self-iteration round"
+  ],
+  "rawLog": "服务器报告 G:\\SynLove-houtai\\repos\\personal-agent-update\\runtime\\verification\\latest.md；Facts 运行日志显示服务健康探测与缺失服务拉起记录。",
+  "conclusion": "Facts 入口旧版本导致的启动错误已消除，运行态通过项由13增至20；完整验收仍未完成。"
+}
