@@ -1368,10 +1368,11 @@
       "testStatus": "passed",
       "evidence": [
         "Plugins统一MCP注册与安全边界实测20261216.json",
-        "Plugins旧实现与导入边界续测20261221.json"
+        "Plugins旧实现与导入边界续测20261221.json",
+        "服务器Update干净克隆插件装配验证20261221.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Plugins HTTP 入口已发现 48 个工具，验证 MCP 参数错误、未知工具、插件入口隔离、技能资源越界和 ping。新增对 61 个 canonical pluginService/plugins 源文件及旧 plugins 目录的 AST/架构扫描：无插件互相 import、无直连基础设施、无反向 Core/主人格 import，旧目录无 Python 业务源文件。",
+      "note": "服务器干净克隆3e74a39独立启动插件服务并返回全量 MCP 工具目录；逐 action真实业务测试仍按各项证据统计。",
       "nextRun": false,
       "basis": "现有证据与续测"
     },
@@ -2125,10 +2126,11 @@
         "Update架构扫描与能力探测真实续测20261221.json",
         "服务器Update运行态能力探测真实续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
-        "Update记忆MCP初始化与部署路径差异20261221.json"
+        "Update记忆MCP初始化与部署路径差异20261221.json",
+        "服务器Update干净克隆插件装配验证20261221.json"
       ],
       "missingEvidence": [],
-      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
+      "note": "服务器干净克隆3e74a39独立启动插件服务并返回全量 MCP 工具目录；逐 action真实业务测试仍按各项证据统计。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2146,10 +2148,11 @@
         "Update架构扫描与能力探测真实续测20261221.json",
         "服务器Update运行态能力探测真实续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
-        "Update记忆MCP初始化与部署路径差异20261221.json"
+        "Update记忆MCP初始化与部署路径差异20261221.json",
+        "服务器Update干净克隆插件装配验证20261221.json"
       ],
       "missingEvidence": [],
-      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
+      "note": "服务器干净克隆3e74a39独立启动插件服务并返回全量 MCP 工具目录；逐 action真实业务测试仍按各项证据统计。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3334,10 +3337,11 @@
       "evidence": [
         "插件MCP逐工具覆盖索引20261215.json",
         "插件MCP鉴权实测20261215.json",
-        "提醒延期取消与到期入队实测20261215.json"
+        "提醒延期取消与到期入队实测20261215.json",
+        "服务器Update干净克隆插件装配验证20261221.json"
       ],
       "missingEvidence": [],
-      "note": "48 项 MCP 鉴权通过，46 项具实际业务回执，另有 1 项错误场景、1 项协议夹具。子操作及故障覆盖见索引。",
+      "note": "服务器干净克隆3e74a39独立启动插件服务并返回全量 MCP 工具目录；逐 action真实业务测试仍按各项证据统计。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

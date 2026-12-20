@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:55:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": "服务器 G:/SynLove-houtai/repos/personal-agent-update-clean2，由本地 update bundle 克隆，提交3e74a39；私有 serviceConfig/terminal/windowsMcp 配置复制到测试目录；插件端口18831",
+  "observations": [
+    {
+      "action": "plugin_service_start",
+      "receipt": {
+        "health": "服务成功启动"
+      }
+    },
+    {
+      "action": "mcp_tools_list",
+      "receipt": {
+        "toolCount": "完整工具目录返回",
+        "includes": [
+          "memory_days",
+          "graph_snapshot",
+          "music_play",
+          "kugou_fetch",
+          "remind_add",
+          "video_download",
+          "weather_forecast",
+          "windows_tools"
+        ]
+      }
+    }
+  ],
+  "conclusion": "干净克隆的 update 代码可独立装配插件服务并注册全量 MCP 工具；此前损坏工作区不再作为代码依据。"
+}
