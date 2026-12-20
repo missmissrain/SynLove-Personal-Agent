@@ -1129,10 +1129,11 @@
       "evidence": [
         "Core控制台思考档位鉴权与重启实测20261215.json",
         "Core服务入口会话与宿主续测20261218.json",
-        "服务器深度对话测试通道人格回复失败20261221.json"
+        "服务器深度对话测试通道人格回复失败20261221.json",
+        "服务器UpdateHarness启动冲突与依赖失败20261221.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。",
+      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1148,10 +1149,11 @@
         "Harness重启与Gemma卸载后真实续聊实测20261215.json",
         "Core真实模型直接创建签到提醒与到期入队实测20261216.json",
         "生产语音网关下游拒连根因20261218.json",
-        "服务器深度对话测试通道人格回复失败20261221.json"
+        "服务器深度对话测试通道人格回复失败20261221.json",
+        "服务器UpdateHarness启动冲突与依赖失败20261221.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。",
+      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1176,10 +1178,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "Core真实工具调用与跨度配对实测20261215.json"
+        "Core真实工具调用与跨度配对实测20261215.json",
+        "服务器UpdateHarness启动冲突与依赖失败20261221.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Core 轮次中 notebook_query 通过 Plugins MCP 读回随机种子。其他服务的 Core 入口尚待逐项联验。",
+      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2044,10 +2047,11 @@
         "隔离五服务健康矩阵与清理续测20261219.json",
         "Update架构扫描与能力探测真实续测20261221.json",
         "服务器Update运行态能力探测真实续测20261221.json",
-        "服务器Update服务栈修复后能力探测20261221.json"
+        "服务器Update服务栈修复后能力探测20261221.json",
+        "服务器UpdateHarness启动冲突与依赖失败20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器 update 服务栈修复后 VerifyCapabilities 真实结果20通过/9失败/3跳过；新增通过项与剩余边界见证据，保持 partial。",
+      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3368,10 +3372,11 @@
       "evidence": [
         "QQ入站回执503与重连去重实测20261216.json",
         "微信iLink入站传输与错误分类实测20261216.json",
-        "服务器深度对话测试通道人格回复失败20261221.json"
+        "服务器深度对话测试通道人格回复失败20261221.json",
+        "服务器UpdateHarness启动冲突与依赖失败20261221.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。",
+      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

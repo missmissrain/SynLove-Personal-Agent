@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:36:00+08:00",
+  "branch": "update-20261130",
+  "status": "failed",
+  "command": "服务器 update 工作区 G:/runtimes/Python312/python.exe -X utf8 start_stack.py",
+  "observations": [
+    {
+      "failure": "webserver EADDRINUSE",
+      "detail": "127.0.0.1:3080 已被生产 main Harness PID 18772 占用"
+    },
+    {
+      "failure": "windows-mcp command missing",
+      "detail": "windows-mcp 不是可执行命令"
+    },
+    {
+      "failure": "webhook-weixin config",
+      "detail": "token missing required value，导致插件树启动失败"
+    },
+    {
+      "failure": "downstream",
+      "detail": "connection/webRuntime pending，未生成 8813 主人格桥接"
+    }
+  ],
+  "rawLog": "服务器 G:\\SynLove-houtai\\repos\\personal-agent-update\\runtime\\harness-run.log",
+  "conclusion": "未关闭或修改生产 main；update Harness 未启动，测试通道人格回复为空的端口与依赖根因已确认。"
+}
