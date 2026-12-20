@@ -37,7 +37,10 @@
         "UnifiedRolesTests.mjs"
       ]
     },
-    "rerunObservation": "Some scripts individually show Node assertions passing but still exit nonzero; keep partial until entrypoint exit codes are fixed."
+    "rerunObservation": "Some scripts individually show Node assertions passing but still exit nonzero; keep partial until entrypoint exit codes are fixed.",
+    "directPassedAfterFollowup": 32,
+    "invocationFailedAfterFollowup": 13,
+    "note": "Initial 15 failures included PowerShell pipeline exit-code misclassification; two scripts were rerun directly and passed. Remaining 13 retain partial until parameterized fixtures or module issues are resolved."
   },
   "android": "paused",
   "physicalFlip": "skipped",
@@ -52,6 +55,18 @@
         "lazy agents/models",
         "port release"
       ]
+    },
+    {
+      "script": "AgentReasoningTests.mjs",
+      "result": "passed",
+      "tests": 4,
+      "exitCode": 0
+    },
+    {
+      "script": "AgentTaskTests.mjs",
+      "result": "passed",
+      "tests": 20,
+      "exitCode": 0
     }
   ]
 }
