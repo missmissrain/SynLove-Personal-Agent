@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:06:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "service": "服务器 update 独立插件服务 127.0.0.1:18830",
+  "observations": [
+    {
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 1
+      },
+      "receipt": {
+        "isError": true,
+        "error": "网页抓取失败：访问目标站点超时"
+      }
+    },
+    {
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 50
+      },
+      "receipt": {
+        "isError": true,
+        "error": "网页抓取失败：目标站点TLS证书链未通过校验；没有关闭证书校验"
+      }
+    },
+    {
+      "input": {
+        "url": "http://127.0.0.1:80",
+        "mode": "http",
+        "summarize": false,
+        "limit": 1
+      },
+      "receipt": {
+        "isError": true,
+        "error": "拒绝抓取：目标是私有地址；目标没有可用地址"
+      }
+    },
+    {
+      "input": {
+        "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        "mode": "http",
+        "summarize": false,
+        "limit": 1
+      },
+      "receipt": {
+        "isError": true,
+        "error": "网页抓取失败：访问目标站点超时"
+      }
+    }
+  ],
+  "runtime": {
+    "pluginPid": "独立测试进程",
+    "gpu": "未使用 GPU",
+    "rawLog": "MCP JSON-RPC 原始回执留存本轮命令输出"
+  },
+  "conclusion": "真实 update MCP 继续确认超时、TLS证书失败和私网地址拒绝边界；当前服务器网络无法取得成功公网原文，因此 limit 与 summarize 的成功路径仍保持 partial。"
+}

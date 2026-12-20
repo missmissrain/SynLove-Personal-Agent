@@ -2242,10 +2242,11 @@
         "CrawlerUpdate真实公网任务续测20261221.json",
         "生产插件入口404真实续测20261221.json",
         "CrawlerUpdate服务器浏览器真实续测20261221.json",
-        "CrawlerUpdate服务器浏览器HTTP续测20261221.json"
+        "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
+        "UpdateCrawler网络边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "关闭摘要通过，RSSHub 测试端的 2MiB+1 响应被通用抓取器拒绝。模型摘要和 raw 条数参数待测。 摘要开启时真实浏览器正文经正常服务路由交付至模型 HTTP 夹具，回执正确。真实模型摘要质量与 raw 条数参数仍待核验。 update真实插件服务执行crawler_fetch raw HTTP与browser summary：raw 200，browser返回ModuleNotFoundError；2MiB公网端点返回HTTP 400，未将其算作大小限制通过。新增真实对照 limit=1 与 limit=50：原文回执字节完全一致，确认 raw limit 参数当前未生效，保留为实现缺口。",
+      "note": "update MCP 真实请求记录 summarize/limit 参数，但公网成功路径受服务器网络超时/TLS失败影响，limit效果未证实，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2277,10 +2278,11 @@
         "CrawlerUpdate真实公网任务续测20261221.json",
         "生产插件入口404真实续测20261221.json",
         "CrawlerUpdate服务器浏览器真实续测20261221.json",
-        "CrawlerUpdate服务器浏览器HTTP续测20261221.json"
+        "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
+        "UpdateCrawler网络边界真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "实测配置内订阅源响应超过 2MiB 时返回错误。update真实插件服务执行私网、ftp、302重定向、超大响应和浏览器失败边界；私网/非HTTP/重定向明确拒绝，公开 RSS/Atom 可解析，超大公网端点返回HTTP 400且未证明大小限制，浏览器依赖缺失，保持partial。",
+      "note": "update MCP 真实复测确认公网超时、TLS证书失败和私网地址拒绝；重定向/超大响应/浏览器成功路径仍未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
