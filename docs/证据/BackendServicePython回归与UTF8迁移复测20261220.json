@@ -16,5 +16,17 @@
     "failed": 0
   },
   "scope": "backend-service Python tests; Android excluded",
-  "result": "migration failures resolved by UTF-8 runtime environment; no business assertion failure observed."
+  "result": "migration failures resolved by UTF-8 runtime environment; no business assertion failure observed.",
+  "fullRerun": {
+    "command": "D:/py39/python.exe -X utf8 -m unittest discover -s backend-service/tests -p *Tests.py with PYTHONUTF8=1",
+    "testsRun": 67,
+    "passed": 67,
+    "failed": 0,
+    "errors": 0,
+    "status": "OK",
+    "elapsedSeconds": 20.212
+  },
+  "notes": [
+    "ConnectionResetError 10054 appeared only in ModelConfigApiTests intentional client-disconnect boundary and did not fail the suite."
+  ]
 }
