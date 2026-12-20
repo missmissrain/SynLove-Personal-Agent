@@ -199,10 +199,11 @@
         "流式文件回执超时与续传对账实测20261215.json",
         "PC与隔离VPS双工二进制实测20261215.json",
         "安卓VPS上传取消与暂存清理实测20261215.json",
-        "安卓VPS写入回执超时与续传对账实测20261215.json"
+        "安卓VPS写入回执超时与续传对账实测20261215.json",
+        "TerminalPCPython全量回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "PC 经隔离 Hub 实测二进制 WS 与 HTTP 附件，两个方向的执行槽独立，并验证回读、发布和摘要。安卓真机通过 VPS 验证并发、173556027 字节大包断点续传和全量回读、上传取消及暂存清理。验收客户端在实际写入完成时注入回执超时，按设备确认的 65536 字节偏移续传并全量核对 SHA-256，错误摘要拒绝发布。",
+      "note": "PC 经隔离 Hub 实测二进制 WS 与 HTTP 附件，两个方向的执行槽独立，并验证回读、发布和摘要。安卓真机通过 VPS 验证并发、173556027 字节大包断点续传和全量回读、上传取消及暂存清理。验收客户端在实际写入完成时注入回执超时，按设备确认的 65536 字节偏移续传并全量核对 SHA-256，错误摘要拒绝发布。 terminal-pc 全量 Python 回归128项通过、1项跳过。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1533,10 +1534,11 @@
         "安卓本机连接与服务器设备登记差异20261218.json",
         "VPS安卓真实远控截图控件树输入闭环20261218.json",
         "终端守护心跳与安卓OTA失败路径续测20261218.json",
-        "BackendServicePython回归与UTF8迁移复测20261220.json"
+        "BackendServicePython回归与UTF8迁移复测20261220.json",
+        "TerminalPCPython全量回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1556,10 +1558,11 @@
         "安卓在线但下行队列未消费复测20261218.json",
         "终端队列优先级修复与回归20261218.json",
         "服务器干净Update队列修复验收20261218.json",
-        "编码调度与终端鉴权边界续测20261219.json"
+        "编码调度与终端鉴权边界续测20261219.json",
+        "TerminalPCPython全量回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-19 补测边界：coding_dispatch 非法 job/空提示词拒绝通过，但真实 interactive_start 子进程提前退出；TerminalAdminHandler 鉴权、设备和命令边界通过。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-19 补测边界：coding_dispatch 非法 job/空提示词拒绝通过，但真实 interactive_start 子进程提前退出；TerminalAdminHandler 鉴权、设备和命令边界通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1617,10 +1620,11 @@
       "evidence": [
         "Windows计划任务异常恢复及安卓守护诊断实测20261215.json",
         "续测插件终端音频与守护20261218.json",
-        "终端守护心跳与安卓OTA失败路径续测20261218.json"
+        "终端守护心跳与安卓OTA失败路径续测20261218.json",
+        "TerminalPCPython全量回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。",
+      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2065,10 +2069,11 @@
         "语音入口修复后全量回归20261218.json",
         "Update个人代理Python全量回归20261220.json",
         "BackendNodeTypeScriptMJS20261220.json",
-        "BackendServicePython回归与UTF8迁移复测20261220.json"
+        "BackendServicePython回归与UTF8迁移复测20261220.json",
+        "TerminalPCPython全量回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。",
+      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
