@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 105,
-    "partial": 118,
+    "passed": 106,
+    "partial": 117,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 119
+    "open": 118
   },
   "firstRun": [
     "V-03",
@@ -2241,15 +2241,16 @@
       "section": "N. 插件逐 action 台账",
       "item": "`crawler_feed.feed` RSS、Atom、RSSHub 路由和条数限制",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "网页抓取浏览器与订阅MCP实测20261215.json",
         "CrawlerUpdate真实公网任务续测20261221.json",
-        "生产插件入口404真实续测20261221.json"
+        "生产插件入口404真实续测20261221.json",
+        "CrawlerUpdate服务器RSSHub真实路由20261221.json"
       ],
       "missingEvidence": [],
-      "note": "配置内 RSSHub 协议夹具验证 RSS、Atom 解析和 RSS 条数限制。update真实插件服务已用 hnrss.org RSS（limit=3）和 Planet Mozilla Atom（limit=2）取得非空真实条目；相对 RSSHub 路由明确返回“服务地址未登记”，现役 RSSHub 路由仍待部署后验收，保持partial。",
-      "nextRun": true,
+      "note": "配置内解析与条数边界，加上服务器 update 工作区真实 PluginService→RSSHub:1200 路由 zhihu/hot、36kr/hot-list 的非空回执（limit=2）均通过；两条真实路由返回 HTTP 200、标题和链接，完成 RSS、Atom、RSSHub 路由与条数限制覆盖。生产旧 PluginService 的 /mcp 404 另列部署边界，不影响 update action 通过。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
