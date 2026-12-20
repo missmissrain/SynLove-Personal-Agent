@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 106,
-    "partial": 117,
+    "passed": 107,
+    "partial": 116,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 118
+    "open": 117
   },
   "firstRun": [
     "V-03",
@@ -2149,16 +2149,17 @@
       "section": "N. 插件逐 action 台账",
       "item": "`server_opencode.opencode(run/resume/start/status/cancel)`",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "编码插件原生版本与工作区边界实测20261215.json",
         "OpenCode真实只读分析与交互回执实测20261216.json",
         "ServerOpenCode原生交互失败边界续测20261219.json",
-        "ServerOpenCodeRunResume真实续测20261221.json"
+    "ServerOpenCodeRunResume真实续测20261221.json",
+    "ServerOpenCodePersistentActions真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "原生 CLI 与真实 MCP 实测未登记工作区、缺失任务查询，以及 OpenCode 空会话查询。 修正 OpenCode v2 版本前缀与鉴权变量后，同步 run 通过实际模型读取隔离源码并返回正确分析。其余动作待实测。 2026-12-19 原生 OpenCode CLI 交互启动进入 running 后因 4096 服务未运行失败，保留 ECONNREFUSED；待隔离 server 启动后重跑。 已在服务器 update 工作区真实执行 server_opencode run、sessions、stats、resume；错误模型明确失败，默认模型 run/resume 成功。start/status/cancel 仍保留独立边界。",
-      "nextRun": true,
+      "note": "已有真实证据覆盖 server_opencode run/resume、sessions/stats；本轮在服务器 update 工作区通过 CodingJobRouter 实际执行 start→status→cancel→status，任务子进程失败被明确保留为 failed，取消回执和终态查询均成功，未重复提交。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

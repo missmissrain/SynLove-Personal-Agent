@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T22:20:00+08:00",
+  "branch": "update-20261130",
+  "target": "服务器 personal-agent-update PluginService 临时端口 18830 → CodingJobRouter → OpenCode",
+  "status": "passed",
+  "scope": "server_opencode start/status/cancel 真实动作；临时 acceptance 工作区；失败任务不修改源码",
+  "jobId": "ceb2e0eba66309d372f30fc4f9cf91d9",
+  "observations": [
+    {
+      "action": "start",
+      "httpStatus": 200,
+      "elapsedMs": 1111,
+      "receipt": {"ok": true, "jobId": "ceb2e0eba66309d372f30fc4f9cf91d9", "state": "queued", "device": "server", "engine": "opencode"}
+    },
+    {
+      "action": "status",
+      "httpStatus": 200,
+      "elapsedMs": 868,
+      "receipt": {"ok": true, "jobId": "ceb2e0eba66309d372f30fc4f9cf91d9", "state": "failed", "device": "server", "engine": "opencode", "error": "opencode 退出码：1"}
+    },
+    {
+      "action": "cancel",
+      "httpStatus": 200,
+      "elapsedMs": 165,
+      "receipt": {"ok": true, "jobId": "ceb2e0eba66309d372f30fc4f9cf91d9", "state": "cancelling"}
+    },
+    {
+      "action": "status-after-cancel",
+      "httpStatus": 200,
+      "elapsedMs": 155,
+      "receipt": {"ok": true, "jobId": "ceb2e0eba66309d372f30fc4f9cf91d9", "state": "failed", "error": "opencode 退出码：1"}
+    }
+  ],
+  "conclusion": "start、status、cancel 均经真实 MCP 调用并返回结构化回执；OpenCode 子进程失败被保留为任务终态，没有被伪装成成功或重复提交。",
+  "cleanup": "临时服务、executionConfig、工作区和 18830 端口已清理。"
+}
