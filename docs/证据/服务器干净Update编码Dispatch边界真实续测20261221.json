@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:05:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831",
+  "observations": [
+    {
+      "action": "coding_dispatch.status",
+      "input": {
+        "purpose": "skillReview",
+        "operation": "status",
+        "jobId": "00000000000000000000000000000000"
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "isError": true,
+        "error": "任务不存在：00000000000000000000000000000000"
+      }
+    },
+    {
+      "action": "coding_dispatch.start",
+      "input": {
+        "purpose": "skillReview",
+        "operation": "start",
+        "engine": "codex",
+        "timeoutSec": 30
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "isError": true,
+        "error": "任务服务不可用：URLError"
+      }
+    }
+  ],
+  "conclusion": "编码任务的未知 job 和任务服务不可用边界均真实返回结构化错误；未启动真实编码任务，保持 partial。"
+}
