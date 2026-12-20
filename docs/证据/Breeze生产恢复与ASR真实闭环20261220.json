@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "title": "Breeze生产恢复与ASR真实闭环20261220",
+  "date": "2026-12-20",
+  "branch": "update-20261130",
+  "target": "V-01 生产 Breeze → Whisper ASR 真实链路",
+  "diagnosis": {
+    "ttsCrash": "Application Error 1000, torch_cpu.dll, exception 0xc0000005",
+    "hardware": "Intel i5-9400F 6逻辑核、16GB RAM、GTX1060 6GB",
+    "blockingProcess": "Gemma llama trace_model_node.py 约8.8GB RSS，health loaded=false,busy=true，卸载接口409"
+  },
+  "recovery": {
+    "action": "通过 VPS 仅停止 Gemma 模型子进程，保留 llm watchdog 自动拉起",
+    "memoryBeforeFreeMiB": 3593,
+    "memoryAfterFreeMiB": 9532,
+    "ttsPort": "7862",
+    "asrPort": "8081"
+  },
+  "tts": {
+    "request": {
+      "input": "现在几点了？请告诉我当前时间。",
+      "instruction": "清甜、自然、轻快，像熟悉的少女在说话",
+      "response_format": "wav",
+      "cfgScale": 1.0,
+      "seed": 42,
+      "maxChars": 120
+    },
+    "http": 200,
+    "elapsedMs": 91218,
+    "bytes": 145964,
+    "contentType": "audio/wav",
+    "artifact": "G:/SynLove-houtai/runtime/breeze-production-20261220.wav"
+  },
+  "asr": {
+    "inputArtifact": "G:/SynLove-houtai/runtime/breeze-production-20261220.wav",
+    "http": 200,
+    "elapsedMs": 58180,
+    "device": "cpu",
+    "model": "small",
+    "language": "zh",
+    "text": "现在几点了请告诉我当前时间",
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 1.32,
+        "text": "现在几点了"
+      },
+      {
+        "start": 1.32,
+        "end": 3.0,
+        "text": "请告诉我当前时间"
+      }
+    ]
+  },
+  "result": {
+    "passed": true,
+    "phraseMatched": true,
+    "audioNonEmpty": true,
+    "serviceRecovered": true
+  },
+  "resources": {
+    "afterTtsFreeMemoryMiB": 8053.5,
+    "ttsHealthAfter": "loaded=false,busy=false",
+    "ports": "8080 and 7862 listening"
+  },
+  "limitations": [
+    "本次闭环未包含 Core 工具调用和终端播放；对应 V-02 仍未覆盖。",
+    "安卓端按用户要求暂停。"
+  ]
+}

@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 100,
-    "partial": 123,
+    "passed": 101,
+    "partial": 122,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 124
+    "open": 123
   },
   "firstRun": [
     "V-03",
@@ -1681,10 +1681,11 @@
         "VPS安卓语音网关真实回环失败复测20261218.json",
         "TTS流式取消与重试续测20261219.json",
         "Breeze十分钟冷启动超时与资源调度阻塞续测20261219.json",
-        "Breeze资源零等待永久排队修复与回归20261219.json"
+        "Breeze资源零等待永久排队修复与回归20261219.json",
+        "Breeze生产恢复与ASR真实闭环20261220.json"
       ],
       "missingEvidence": [],
-      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 2026-12-19 补充 TTS 首块、取消关闭和下一次重试 wire 证据；真实 Breeze→终端播放仍未覆盖。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。",
+      "note": "修复流式 TTS 测试替身 on_audio 契约后，ServiceBoundary 22项全部通过；覆盖鉴权、429、WAV、流式回调、大小限制、并发和CLI。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 2026-12-19 补充 TTS 首块、取消关闭和下一次重试 wire 证据；真实 Breeze→终端播放仍未覆盖。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 生产真实复测：卡死 Gemma 进程导致 Torch 访问冲突；回收 Gemma 后 Breeze 合成与 ASR 恢复，资源边界证据已记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1707,10 +1708,11 @@
         "TTS流式首块取消重试实测20261216.json",
         "ModelHub管理Whisper转写与释放复测20261219.json",
         "Breeze十分钟冷启动超时与资源调度阻塞续测20261219.json",
-        "Breeze资源零等待永久排队修复与回归20261219.json"
+        "Breeze资源零等待永久排队修复与回归20261219.json",
+        "Breeze生产恢复与ASR真实闭环20261220.json"
       ],
       "missingEvidence": [],
-      "note": "缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 以真实显存和 7000 MiB 登记需求完成等待超时及启动前拒绝验收。分配阶段 OOM 和跨模型互斥待验。 本机独立进程的模型调度互斥和持锁进程退出恢复已验证，双模型带权重联动与实际分配阶段 OOM 仍待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 SSE 协议夹具证实续聊携带原历史。真实 Gemma 在关闭标题生成后仍返回 502，采样时调度器处于 waitingResources。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 模型服务在内存余量不足时回收自身空闲进程后重新准入。真实 Gemma 经 Harness 重启续聊返回 BIRCH-472，用时 18.5 秒。会话完整关闭流程仍待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 2026-12-19 使用 D:/py39 复测受管 Whisper 真实转写、驻留和 shutdown 释放通过；GPU/OOM 全边界仍待补齐。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。",
+      "note": "缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 以真实显存和 7000 MiB 登记需求完成等待超时及启动前拒绝验收。分配阶段 OOM 和跨模型互斥待验。 本机独立进程的模型调度互斥和持锁进程退出恢复已验证，双模型带权重联动与实际分配阶段 OOM 仍待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 SSE 协议夹具证实续聊携带原历史。真实 Gemma 在关闭标题生成后仍返回 502，采样时调度器处于 waitingResources。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 模型服务在内存余量不足时回收自身空闲进程后重新准入。真实 Gemma 经 Harness 重启续聊返回 BIRCH-472，用时 18.5 秒。会话完整关闭流程仍待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 2026-12-19 使用 D:/py39 复测受管 Whisper 真实转写、驻留和 shutdown 释放通过；GPU/OOM 全边界仍待补齐。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 生产真实复测：卡死 Gemma 进程导致 Torch 访问冲突；回收 Gemma 后 Breeze 合成与 ASR 恢复，资源边界证据已记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3663,16 +3665,17 @@
       "id": "V-01",
       "section": "K. 跨服务真实闭环",
       "item": "向 Breeze 请求合成「现在几点了？请告诉我当前时间」，转换为 16 kHz 单声道并流式送入 Zipformer，要求返回非空终态且命中「几点」「当前时间」。",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "生产Breeze到流式ASR合成失败续测.json",
         "生产语音内存与卸载接口续测.json",
         "生产真实合成与流式ASR句尾修复验收.json",
         "Breeze十分钟冷启动超时与资源调度阻塞续测20261219.json",
-        "Breeze资源零等待永久排队修复与回归20261219.json"
+        "Breeze资源零等待永久排队修复与回归20261219.json",
+        "Breeze生产恢复与ASR真实闭环20261220.json"
       ],
-      "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。",
-      "nextRun": true,
+      "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 发现并回收卡死 Gemma 后，通过生产 Breeze 真实合成（200，91218ms，145964字节）并送生产 Whisper ASR（200，58180ms），识别文本精确命中“现在几点了/当前时间”；V-01 完整步骤通过。",
+      "nextRun": false,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
     {
