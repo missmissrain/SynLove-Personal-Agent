@@ -38,8 +38,8 @@
       ]
     },
     "rerunObservation": "Some scripts individually show Node assertions passing but still exit nonzero; keep partial until entrypoint exit codes are fixed.",
-    "directPassedAfterFollowup": 34,
-    "invocationFailedAfterFollowup": 11,
+    "directPassedAfterFollowup": 35,
+    "invocationFailedAfterFollowup": 10,
     "note": "Initial 15 failures included PowerShell pipeline exit-code misclassification; two scripts were rerun directly and passed. Remaining 13 retain partial until parameterized fixtures or module issues are resolved."
   },
   "android": "paused",
@@ -86,6 +86,12 @@
         "empty prompt rejection",
         "no page errors"
       ]
+    },
+    {
+      "script": "CoreConversationFixture.mjs",
+      "mode": "src",
+      "command": "node --experimental-transform-types",
+      "result": "passed"
     }
   ]
 }
