@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "title": "Server update capability real regression 20261220",
+  "date": "2026-12-20",
+  "branch": "update-20261130",
+  "remote": "homeServer via VPS SSH",
+  "command": "G:/runtimes/Python312/python.exe -X utf8 tools/VerifyCapabilities.py",
+  "result": {
+    "total": 32,
+    "passed": 21,
+    "failed": 8,
+    "skipped": 3,
+    "status": "partial"
+  },
+  "passed": [
+    "facts",
+    "message gateway",
+    "voice gateway",
+    "self iteration",
+    "plugins",
+    "terminal admin",
+    "magpie proxy",
+    "QQ/Weixin online",
+    "activity stream",
+    "facts read/write",
+    "plugin inventory",
+    "music state",
+    "TTS readiness",
+    "tianxuan probe",
+    "tianxuan command",
+    "tianxuan capabilities",
+    "file transfer integrity",
+    "scheduled tasks",
+    "backups"
+  ],
+  "failed": [
+    "injection service",
+    "model gateway connection refused",
+    "memory graph/timeline/notebook directories missing",
+    "Android offline",
+    "skills empty",
+    "proactive research/cards empty"
+  ],
+  "skipped": [
+    "deep test-channel reply",
+    "deep voice roundtrip",
+    "no pending skill review"
+  ],
+  "android": "kept as failed/paused boundary, not converted to pass"
+}

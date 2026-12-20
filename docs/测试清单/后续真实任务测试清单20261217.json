@@ -1500,10 +1500,11 @@
         "微信Facts入站游标与去重实测20261215.json",
         "微信Facts出站分段及恢复实测20261215.json",
         "Facts并发持久化失败与恢复实测20261215.json",
-        "Facts状态重启磁盘故障恢复续测20261219.json"
+        "Facts状态重启磁盘故障恢复续测20261219.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。 QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。 连接器在退避期间重启后继续使用原任务和下一重试时间，隔离投递成功。 微信事实 RPC 已实测投递去重、游标恢复、原请求回执重读、请求标识冲突拒绝与处理状态收尾。 微信出站状态 RPC 已验证分段回执去重、重启恢复、退避查询边界及发送终态。平台实际发送待验。 在场事实 8 个并发写入完整合并。隔离存储故障时在场与监听写入返回 503，恢复后读回写入值。 2026-12-19 补充 Facts presence/listening 状态重启、过期快照、磁盘故障与恢复证据；QQ/微信 StateRepository 全边界仍待补齐。",
+      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。 QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。 连接器在退避期间重启后继续使用原任务和下一重试时间，隔离投递成功。 微信事实 RPC 已实测投递去重、游标恢复、原请求回执重读、请求标识冲突拒绝与处理状态收尾。 微信出站状态 RPC 已验证分段回执去重、重启恢复、退避查询边界及发送终态。平台实际发送待验。 在场事实 8 个并发写入完整合并。隔离存储故障时在场与监听写入返回 503，恢复后读回写入值。 2026-12-19 补充 Facts presence/listening 状态重启、过期快照、磁盘故障与恢复证据；QQ/微信 StateRepository 全边界仍待补齐。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1538,10 +1539,11 @@
         "终端守护心跳与安卓OTA失败路径续测20261218.json",
         "BackendServicePython回归与UTF8迁移复测20261220.json",
         "TerminalPCPython全量回归20261220.json",
-        "RelayHubJavaScript静态回归20261220.json"
+        "RelayHubJavaScript静态回归20261220.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1562,10 +1564,11 @@
         "终端队列优先级修复与回归20261218.json",
         "服务器干净Update队列修复验收20261218.json",
         "编码调度与终端鉴权边界续测20261219.json",
-        "TerminalPCPython全量回归20261220.json"
+        "TerminalPCPython全量回归20261220.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-19 补测边界：coding_dispatch 非法 job/空提示词拒绝通过，但真实 interactive_start 子进程提前退出；TerminalAdminHandler 鉴权、设备和命令边界通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-19 补测边界：coding_dispatch 非法 job/空提示词拒绝通过，但真实 interactive_start 子进程提前退出；TerminalAdminHandler 鉴权、设备和命令边界通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1798,10 +1801,11 @@
       "testStatus": "partial",
       "evidence": [
         "主动屏幕观察退避去重与投递实测20261215.json",
-        "主动在场推理与迭代续测20261218.json"
+        "主动在场推理与迭代续测20261218.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "在场推理、画像、主动监听/屏幕服务、排期与迭代本轮47项全部通过；物理摄像头/安卓主动语音仍单独边界。",
+      "note": "在场推理、画像、主动监听/屏幕服务、排期与迭代本轮47项全部通过；物理摄像头/安卓主动语音仍单独边界。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1814,10 +1818,11 @@
       "evidence": [
         "主动服务动作与任务回执重启恢复实测20261215.json",
         "主动服务定时器自然触发实测20261215.json",
-        "主动服务重复启动与停止收尾实测20261215.json"
+        "主动服务重复启动与停止收尾实测20261215.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": " 主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。 五秒间隔任务到期自然触发，子进程返回 0，重启后仍能读取退出码和下一次时间。 实测手动 tick 与自然调度，重复宿主因服务锁退出，同一运行中任务重投返回 409，关闭完成时已回收测试子进程。",
+      "note": " 主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。 五秒间隔任务到期自然触发，子进程返回 0，重启后仍能读取退出码和下一次时间。 实测手动 tick 与自然调度，重复宿主因服务锁退出，同一运行中任务重投返回 409，关闭完成时已回收测试子进程。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1845,10 +1850,11 @@
         "控制台与真实Core目录启动实测20261215.json",
         "Facts观测写入去重与控制台追踪评分实测20261215.json",
         "控制台观测趋势与日志尾部实测20261215.json",
-        "控制台服务设备任务与凭据降级验收20261215.json"
+        "控制台服务设备任务与凭据降级验收20261215.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。 控制台实际查询调用树、资源探针，并提交和读回模型跨度评分。 控制台经 Facts 实测调用树、重复事件去重、评分及趋势平均分。超过 512 KiB 的日志尾部、缺失日志与未知日志名回执通过。观测坏行和远端缺口仍待测。 Models 不可用时，概览列表仍能显示其余服务状态，引用 Models 凭据的探活单独报告不可用。",
+      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。 控制台实际查询调用树、资源探针，并提交和读回模型跨度评分。 控制台经 Facts 实测调用树、重复事件去重、评分及趋势平均分。超过 512 KiB 的日志尾部、缺失日志与未知日志名回执通过。观测坏行和远端缺口仍待测。 Models 不可用时，概览列表仍能显示其余服务状态，引用 Models 凭据的探活单独报告不可用。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2076,10 +2082,11 @@
         "BackendServicePython回归与UTF8迁移复测20261220.json",
         "TerminalPCPython全量回归20261220.json",
         "RelayHubJavaScript静态回归20261220.json",
-        "ArchitectureCapabilities20261220.json"
+        "ArchitectureCapabilities20261220.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused.",
+      "note": "当前隔离 update 的六套命令全部退出 0。主仓 Python 810 项含 1 跳过，Node 207 项，TypeScript 通过，Models 65 项，PC 128 项含 1 跳过，Android Debug/Release 各 50 项。跳过用例与业务场景须按对应条目验收。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused. 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2092,10 +2099,11 @@
       "evidence": [
         "Update全量真实任务阶段报告20261216.json",
         "语音入口修复后全量回归20261218.json",
-        "ArchitectureCapabilities20261220.json"
+        "ArchitectureCapabilities20261220.json",
+        "服务器Update能力探测真实回归20261220.json"
       ],
       "missingEvidence": [],
-      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused.",
+      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused. 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
