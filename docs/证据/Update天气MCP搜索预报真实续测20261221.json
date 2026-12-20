@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:14:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "service": "服务器 update 独立插件服务 127.0.0.1:18830",
+  "observations": [
+    {
+      "action": "weather_search",
+      "input": {
+        "name": "London"
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "resultsCount": 6,
+        "contains": "London"
+      }
+    },
+    {
+      "action": "weather_forecast",
+      "input": {
+        "latitude": 30.2741,
+        "longitude": 120.1551
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "current": {
+          "temperature_2m": -3.5,
+          "weather_code": 0
+        },
+        "daily": {
+          "temperature_2m_min": [
+            -7.0
+          ],
+          "temperature_2m_max": [
+            4.8
+          ]
+        }
+      }
+    },
+    {
+      "action": "weather_forecast_invalid",
+      "input": {
+        "latitude": 999,
+        "longitude": 999
+      },
+      "receipt": {
+        "jsonrpcError": -32602,
+        "error": "latitude maximum 90"
+      }
+    }
+  ],
+  "runtime": {
+    "pluginPid": "独立测试进程",
+    "gpu": "未使用 GPU",
+    "rawLog": "MCP JSON-RPC 原始回执留存本轮命令输出"
+  },
+  "conclusion": "天气搜索、预报和参数校验真实通过；安卓调用路径、代理停机和失败回退仍未在本轮覆盖，保持 partial。"
+}
