@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T22:45:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "scope": "只记录文件是否存在、类型和字节数，不读取密钥或配置值",
+  "localUpdate": [
+    {"path":"config/serviceConfig.json","exists":true,"kind":"file","bytes":4112},
+    {"path":"config/modelConfig.json","exists":false,"kind":"missing","bytes":0},
+    {"path":"config/executionConfig.json","exists":false,"kind":"missing","bytes":0},
+    {"path":"config/secrets.json","exists":false,"kind":"missing","bytes":0},
+    {"path":"backend/package-lock.json","exists":true,"kind":"file","bytes":331832},
+    {"path":"console/package-lock.json","exists":true,"kind":"file","bytes":30500},
+    {"path":"backend/apps/web/dist","exists":true,"kind":"directory","bytes":0},
+    {"path":"console/dist","exists":false,"kind":"missing","bytes":0},
+    {"path":"requirements.txt","exists":true,"kind":"file","bytes":90}
+  ],
+  "serverUpdate": [
+    {"path":"config/serviceConfig.json","exists":true,"kind":"file","bytes":3720},
+    {"path":"config/modelConfig.json","exists":true,"kind":"file","bytes":10537},
+    {"path":"config/executionConfig.json","exists":false,"kind":"missing","bytes":0},
+    {"path":"config/secrets.json","exists":true,"kind":"file","bytes":857},
+    {"path":"backend/package-lock.json","exists":true,"kind":"file","bytes":330776},
+    {"path":"console/package-lock.json","exists":true,"kind":"file","bytes":30500},
+    {"path":"backend/apps/web/dist","exists":true,"kind":"directory","bytes":0},
+    {"path":"console/dist","exists":false,"kind":"missing","bytes":0},
+    {"path":"requirements.txt","exists":true,"kind":"file","bytes":52}
+  ],
+  "conclusion": "依赖锁文件、服务配置、服务器模型配置和 web 产物存在；本机私有模型/密钥配置与 console/dist 缺失，executionConfig 未登记，因此保持 partial。"
+}
