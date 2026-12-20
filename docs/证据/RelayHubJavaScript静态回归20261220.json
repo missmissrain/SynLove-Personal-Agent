@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "title": "Relay Hub JavaScript static regression 20261220",
+  "date": "2026-12-20",
+  "branch": "update-20261130",
+  "command": "node terminalService/relayHub/deploy/CheckRuntime.mjs",
+  "result": {
+    "status": "passed",
+    "filesParsed": 13,
+    "exitCode": 0
+  },
+  "scope": "migrated terminalService/relayHub current entry",
+  "legacyRepo": "G:/SynLove/dev/relay is historical archive and has no active runtime entry",
+  "android": "paused"
+}
