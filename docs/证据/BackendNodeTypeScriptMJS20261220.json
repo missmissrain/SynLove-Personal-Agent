@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "title": "Backend Node TypeScript and MJS regression 20261220",
+  "date": "2026-12-20",
+  "branch": "update-20261130",
+  "typecheck": {
+    "command": "node 24 npm run typecheck (backend)",
+    "status": "passed",
+    "exitCode": 0
+  },
+  "mjs": {
+    "total": 45,
+    "directPassed": 30,
+    "invocationFailed": 15,
+    "failureClasses": {
+      "missingExplicitEnvOrServiceTarget": [
+        "CoreConversationFixture.mjs",
+        "HarnessMemoryOwnershipFixture.mjs",
+        "MemoryAdministrationFixture.mjs",
+        "PluginMemoryClientFixture.mjs",
+        "RemoteFileLiveSmoke.mjs"
+      ],
+      "liveOrExternalServiceUnavailable": [
+        "AgentTaskLiveSmoke.mjs",
+        "RemoteControlMcpTest.mjs",
+        "SoftwareAndNoticeTests.mjs"
+      ],
+      "moduleOrRuntimeCompatibility": [
+        "CoreHostOwnershipTests.mjs",
+        "PersonaUiSmoke.mjs"
+      ],
+      "exitCodeMismatchDespiteNodeAssertionsPassing": [
+        "AgentReasoningTests.mjs",
+        "AgentTaskTests.mjs",
+        "RemoteSessionIntegrationTests.mjs",
+        "TaskRepairBaselineTests.mjs",
+        "UnifiedRolesTests.mjs"
+      ]
+    },
+    "rerunObservation": "Some scripts individually show Node assertions passing but still exit nonzero; keep partial until entrypoint exit codes are fixed."
+  },
+  "android": "paused",
+  "physicalFlip": "skipped"
+}
