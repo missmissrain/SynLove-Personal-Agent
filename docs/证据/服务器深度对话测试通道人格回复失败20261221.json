@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:30:02+08:00",
+  "branch": "update-20261130",
+  "status": "failed",
+  "environment": "家庭服务器 personal-agent-update，VerifyCapabilities.py --deep --only 对话",
+  "observations": [
+    {
+      "case": "消息通道与微信在线",
+      "result": "PASS",
+      "detail": "channels=['qq','test','voice','weixin']; weixin=True; agent=True"
+    },
+    {
+      "case": "活动流查询",
+      "result": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "case": "测试通道人格回复",
+      "result": "FAIL",
+      "elapsedSeconds": 2.0,
+      "reply": "",
+      "detail": "测试消息已提交但没有人格回复"
+    }
+  ],
+  "totalElapsedSeconds": 98.1,
+  "rawLog": "服务器报告 G:\\SynLove-houtai\\repos\\personal-agent-update\\runtime\\verification\\latest.md",
+  "conclusion": "深度对话测试确认通道和活动流可用，但主人格回复为空；保留为真实失败，未把通道在线视为对话闭环通过。"
+}
