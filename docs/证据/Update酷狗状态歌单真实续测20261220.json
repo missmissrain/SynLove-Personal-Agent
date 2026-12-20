@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T23:59:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "service": "服务器 update 独立插件服务 127.0.0.1:18830",
+  "observations": [
+    {
+      "action": "kugou_status",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "server": true,
+        "auth": false,
+        "playing": false,
+        "stopped": true,
+        "target": "tianxuanLaptop"
+      }
+    },
+    {
+      "action": "kugou_playlists",
+      "httpStatus": 200,
+      "mcpIsError": true,
+      "receipt": {
+        "error": "酷狗 API /user/playlist 返回 HTTP 502"
+      }
+    }
+  ],
+  "runtime": {
+    "pluginPid": "独立测试进程",
+    "gpu": "未使用 GPU",
+    "rawLog": "MCP JSON-RPC 原始回执已留存本轮命令输出"
+  },
+  "conclusion": "酷狗服务在线、未登录状态和当前停止播放状态均有真实回执；歌单接口真实返回上游 HTTP 502，保留失败边界，未将匿名歌单当作通过。"
+}

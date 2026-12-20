@@ -2454,10 +2454,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "酷狗播放失败队列回滚实测20261215.json"
+        "酷狗播放失败队列回滚实测20261215.json",
+        "Update酷狗状态歌单真实续测20261220.json"
       ],
       "missingEvidence": [],
-      "note": "实测酷狗服务在线、匿名未登录及隔离配置缺少终端时的状态回执。",
+      "note": "update MCP 真实返回 server=true、auth=false、当前停止状态和目标终端；保持 partial 以覆盖错误状态边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2468,10 +2469,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "酷狗播放失败队列回滚实测20261215.json"
+        "酷狗播放失败队列回滚实测20261215.json",
+        "Update酷狗状态歌单真实续测20261220.json"
       ],
       "missingEvidence": [],
-      "note": "实测匿名歌单返回空列表，查询测试歌单时返回未找到。",
+      "note": "update MCP 真实调用歌单接口返回上游 HTTP 502；匿名/空歌单与失败边界有证据，登录歌单分页未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
