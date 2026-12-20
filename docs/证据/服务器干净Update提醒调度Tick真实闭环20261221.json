@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:56:20+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831",
+  "observations": [
+    {
+      "step": "remind_add",
+      "receipt": "创建 #9，2秒到期"
+    },
+    {
+      "step": "schedule_tick",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "key": "reminder-tick-59926192"
+      }
+    },
+    {
+      "step": "list_immediate",
+      "receipt": "tick后短暂仍可见，调度线程异步处理"
+    },
+    {
+      "step": "list_after_wait",
+      "delaySeconds": 3,
+      "receipt": "#9 已移出待处理列表，仅剩长期提醒 #2"
+    }
+  ],
+  "conclusion": "在干净 update 克隆中通过统一 /v1/schedule/tick 触发提醒调度，真实到期提醒最终从列表移除；完整通知通道回执另由现有提醒证据覆盖。"
+}

@@ -1249,10 +1249,11 @@
         "提醒到期经主动调度入队实测20261215.json",
         "提醒投递失败保留与服务重启复测20261215.json",
         "Plugins统一MCP与提醒音乐续测20261218.json",
-        "续测插件终端音频与守护20261218.json"
+        "续测插件终端音频与守护20261218.json",
+        "服务器干净Update提醒调度Tick真实闭环20261221.json"
       ],
       "missingEvidence": [],
-      "note": "已有真实隔离服务证据覆盖提醒 CRUD、到期调度与领取、重复 tick 幂等、Channels 停机时失败保留、插件/Channels 重启恢复；续测插件终端音频与守护20261218.json 汇总的 ReminderMcp、ReminderDue、ReminderRestart 均通过。",
+      "note": "干净 Update 克隆真实 add→/v1/schedule/tick→异步到期移除通过；分页/状态过滤或外部通道回执仍按原范围保持 partial。",
       "nextRun": false,
       "basis": "现有证据与续测"
     },
@@ -1966,10 +1967,11 @@
       "testStatus": "partial",
       "evidence": [
         "提醒到期经主动调度入队实测20261215.json",
-        "提醒投递失败保留与服务重启复测20261215.json"
+        "提醒投递失败保留与服务重启复测20261215.json",
+        "服务器干净Update提醒调度Tick真实闭环20261221.json"
       ],
       "missingEvidence": [],
-      "note": " 真实提醒经 MCP 创建，Proactive 到期触发并经 Channels 写入 Facts，待触发列表已清空，重复 tick 后仍为一条通知。 Channels 停机时保留到期提醒，插件重启可查，恢复 Channels 后一次入队。",
+      "note": "干净 Update 克隆真实 add→/v1/schedule/tick→异步到期移除通过；分页/状态过滤或外部通道回执仍按原范围保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2605,10 +2607,11 @@
         "续测插件终端音频与守护20261218.json",
         "天气搜索与提醒规则续测20261219.json",
         "Update提醒列表到期真实续测20261221.json",
-        "服务器干净Update插件真实Action续测20261221.json"
+        "服务器干净Update插件真实Action续测20261221.json",
+        "服务器干净Update提醒调度Tick真实闭环20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 克隆真实 action 续测：音乐搜索、天气预报、提醒创建/读取、视频协议拒绝均有回执；调度器到期处理未在独立插件进程中运行，保持原状态。",
+      "note": "干净 Update 克隆真实 add→/v1/schedule/tick→异步到期移除通过；分页/状态过滤或外部通道回执仍按原范围保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3343,10 +3346,11 @@
         "插件MCP鉴权实测20261215.json",
         "提醒延期取消与到期入队实测20261215.json",
         "服务器Update干净克隆插件装配验证20261221.json",
-        "服务器干净Update插件真实Action续测20261221.json"
+        "服务器干净Update插件真实Action续测20261221.json",
+        "服务器干净Update提醒调度Tick真实闭环20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 克隆真实 action 续测：音乐搜索、天气预报、提醒创建/读取、视频协议拒绝均有回执；调度器到期处理未在独立插件进程中运行，保持原状态。",
+      "note": "干净 Update 克隆真实 add→/v1/schedule/tick→异步到期移除通过；分页/状态过滤或外部通道回执仍按原范围保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
