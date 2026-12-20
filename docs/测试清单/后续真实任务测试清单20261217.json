@@ -1182,10 +1182,11 @@
       "testStatus": "partial",
       "evidence": [
         "Core真实工具调用与跨度配对实测20261215.json",
-        "服务器UpdateHarness启动冲突与依赖失败20261221.json"
+        "服务器UpdateHarness启动冲突与依赖失败20261221.json",
+        "UpdateNodeTypeScript跨语言回归20261221.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。",
+      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1889,10 +1890,11 @@
         "控制台观测趋势与日志尾部实测20261215.json",
         "控制台服务设备任务与凭据降级验收20261215.json",
         "服务器Update能力探测真实回归20261220.json",
-        "服务器Update运行态能力探测真实续测20261221.json"
+        "服务器Update运行态能力探测真实续测20261221.json",
+        "UpdateNodeTypeScript跨语言回归20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器 update 运行态探测真实结果：32项中13通过、16失败、3跳过；具体服务未监听和安卓离线边界已记录，保持 partial。",
+      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1905,10 +1907,11 @@
       "evidence": [
         "控制台与真实Core目录启动实测20261215.json",
         "Core控制台思考档位鉴权与重启实测20261215.json",
-        "控制台服务设备任务与凭据降级验收20261215.json"
+        "控制台服务设备任务与凭据降级验收20261215.json",
+        "UpdateNodeTypeScript跨语言回归20261221.json"
       ],
       "missingEvidence": [],
-      "note": " 启动时通过 HTTP 取得真实 Core 目录，首页与脚本返回 200，缺失资源返回 404，Core 停止后控制台启动退出码为 1。 控制台经鉴权 Core 实际保存主子角色思考档位，Core 重启后回读成功。 跨源终端和后台管理查询实际返回 403，匿名 Core 终端查询实际返回 401。",
+      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2138,10 +2141,11 @@
         "服务器Update服务栈修复后能力探测20261221.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
         "服务器Update干净克隆插件装配验证20261221.json",
-        "Update全量Python回归测试20261221.json"
+        "Update全量Python回归测试20261221.json",
+        "UpdateNodeTypeScript跨语言回归20261221.json"
       ],
       "missingEvidence": [],
-      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
+      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2161,10 +2165,11 @@
         "服务器Update服务栈修复后能力探测20261221.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
         "服务器Update干净克隆插件装配验证20261221.json",
-        "Update全量Python回归测试20261221.json"
+        "Update全量Python回归测试20261221.json",
+        "UpdateNodeTypeScript跨语言回归20261221.json"
       ],
       "missingEvidence": [],
-      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
+      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

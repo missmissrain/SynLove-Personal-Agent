@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:20:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "observations": [
+    {
+      "command": "npm run typecheck",
+      "workdir": "backend",
+      "result": "exit 0，tsc --noEmit通过"
+    },
+    {
+      "command": "node --check server.mjs",
+      "workdir": "console",
+      "result": "exit 0"
+    },
+    {
+      "command": "node --check ../backend/apps/cli/lib/bin.js",
+      "workdir": "console",
+      "result": "exit 0"
+    }
+  ],
+  "conclusion": "update 分支 Node/TypeScript 静态回归通过；与816项 Python回归共同覆盖主要代码层。"
+}
