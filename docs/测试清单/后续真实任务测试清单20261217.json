@@ -1307,10 +1307,11 @@
       "testStatus": "partial",
       "evidence": [
         "记忆插件时间线记事簿图谱MCP实测20261215.json",
-        "记忆过滤与无效调研日期实测20261215.json"
+        "记忆过滤与无效调研日期实测20261215.json",
+        "Update记忆MCP初始化与部署路径差异20261221.json"
       ],
       "missingEvidence": [],
-      "note": "时间线、记事簿、图谱与过滤已有隔离 MCP 实测，模型路由、长文本分块、仓储和故障回滚待验。",
+      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1515,10 +1516,11 @@
         "微信Facts出站分段及恢复实测20261215.json",
         "Facts并发持久化失败与恢复实测20261215.json",
         "Facts状态重启磁盘故障恢复续测20261219.json",
-        "服务器Update能力探测真实回归20261220.json"
+        "服务器Update能力探测真实回归20261220.json",
+        "Update记忆MCP初始化与部署路径差异20261221.json"
       ],
       "missingEvidence": [],
-      "note": "通知入队、确认失败后重试、QQ 出站队列幂等及本地协议投递已有实测。 QQ 隔离平台模拟端返回 HTTP 503 后，真实出站队列等待退避并自动重试，最终回执为 sent。 连接器在退避期间重启后继续使用原任务和下一重试时间，隔离投递成功。 微信事实 RPC 已实测投递去重、游标恢复、原请求回执重读、请求标识冲突拒绝与处理状态收尾。 微信出站状态 RPC 已验证分段回执去重、重启恢复、退避查询边界及发送终态。平台实际发送待验。 在场事实 8 个并发写入完整合并。隔离存储故障时在场与监听写入返回 503，恢复后读回写入值。 2026-12-19 补充 Facts presence/listening 状态重启、过期快照、磁盘故障与恢复证据；QQ/微信 StateRepository 全边界仍待补齐。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
+      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2112,10 +2114,11 @@
         "UpdateKernel重构边界回归测试20261221.json",
         "Update架构扫描与能力探测真实续测20261221.json",
         "服务器Update运行态能力探测真实续测20261221.json",
-        "服务器Update服务栈修复后能力探测20261221.json"
+        "服务器Update服务栈修复后能力探测20261221.json",
+        "Update记忆MCP初始化与部署路径差异20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器 update 服务栈修复后 VerifyCapabilities 真实结果20通过/9失败/3跳过；新增通过项与剩余边界见证据，保持 partial。",
+      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2132,10 +2135,11 @@
         "服务器Update能力探测真实回归20261220.json",
         "Update架构扫描与能力探测真实续测20261221.json",
         "服务器Update运行态能力探测真实续测20261221.json",
-        "服务器Update服务栈修复后能力探测20261221.json"
+        "服务器Update服务栈修复后能力探测20261221.json",
+        "Update记忆MCP初始化与部署路径差异20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器 update 服务栈修复后 VerifyCapabilities 真实结果20通过/9失败/3跳过；新增通过项与剩余边界见证据，保持 partial。",
+      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
