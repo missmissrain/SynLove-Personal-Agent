@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:00:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831",
+  "observations": [
+    {
+      "action": "news_schedule.get",
+      "httpStatus": 200,
+      "receipt": {
+        "time": "08:55",
+        "enabled": true,
+        "lastClaimedDate": "2026-12-20"
+      }
+    },
+    {
+      "action": "news_run",
+      "input": {
+        "dry_run": true,
+        "limit": 3
+      },
+      "httpStatus": 200,
+      "elapsedSeconds": 163.7,
+      "receipt": "RSSHub采集3条；热点源部分HTTP503并自动记录；共9条，经筛选6项，模型返回摘要，dry-run未投递"
+    }
+  ],
+  "conclusion": "新闻计划读取和真实 dry-run 采集/筛选/模型摘要通过；部分热点源 HTTP503 已显式记录，未发送外部通知，保持 partial。"
+}

@@ -430,10 +430,11 @@
       "priorStatus": "passed",
       "testStatus": "passed",
       "evidence": [
-        "记忆插件时间线记事簿图谱MCP实测20261215.json"
+        "记忆插件时间线记事簿图谱MCP实测20261215.json",
+        "服务器干净Update新闻计划与DryRun真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "实测新增、按 ID 查询、列表及最近条目。",
+      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1283,10 +1284,11 @@
       "testStatus": "partial",
       "evidence": [
         "新闻计划与天气MCP实测20261215.json",
-        "新闻摘要依赖故障重启与去重实测20261215.json"
+        "新闻摘要依赖故障重启与去重实测20261215.json",
+        "服务器干净Update新闻计划与DryRun真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "计划、依赖停机重启与去重有实测，真实模型和持久投递链路待验。",
+      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3347,10 +3349,11 @@
         "提醒延期取消与到期入队实测20261215.json",
         "服务器Update干净克隆插件装配验证20261221.json",
         "服务器干净Update插件真实Action续测20261221.json",
-        "服务器干净Update提醒调度Tick真实闭环20261221.json"
+        "服务器干净Update提醒调度Tick真实闭环20261221.json",
+        "服务器干净Update新闻计划与DryRun真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 克隆真实 add→/v1/schedule/tick→异步到期移除通过；分页/状态过滤或外部通道回执仍按原范围保持 partial。",
+      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
