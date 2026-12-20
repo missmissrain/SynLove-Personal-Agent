@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:12:00+08:00",
+  "branch": "update-20261130",
+  "counts": {
+    "passed": 110,
+    "partial": 113,
+    "uncovered": 1,
+    "failed": 0,
+    "skipped": 1,
+    "reviewed": 6,
+    "open": 114
+  },
+  "statusItemCounts": {
+    "passed": 110,
+    "partial": 113,
+    "skipped": 1,
+    "reviewed": 6,
+    "uncovered": 1
+  },
+  "evidenceFilesReferenced": 865,
+  "missingEvidenceFiles": [],
+  "itemsWithoutEvidence": [
+    {
+      "id": "J-06",
+      "status": "skipped"
+    },
+    {
+      "id": "MAIN-01",
+      "status": "reviewed"
+    },
+    {
+      "id": "MAIN-02",
+      "status": "reviewed"
+    },
+    {
+      "id": "MAIN-03",
+      "status": "reviewed"
+    },
+    {
+      "id": "MAIN-04",
+      "status": "reviewed"
+    },
+    {
+      "id": "MAIN-05",
+      "status": "reviewed"
+    }
+  ],
+  "conclusion": "证据引用存在性复审：所有已引用证据文件均存在；无证据项仅为跳过或 main 只读审阅条目。"
+}
