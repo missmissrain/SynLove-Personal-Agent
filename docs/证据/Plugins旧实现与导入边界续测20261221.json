@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "date": "2026-12-20T22:55:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "command": "D:/py39/python.exe tools/CheckArchitecture.py + AST plugin boundary scan",
+  "scope": "扫描 61 个 pluginService/plugins Python 源文件和旧 plugins 目录",
+  "architectureViolations": 0,
+  "canonicalPluginSourceFiles": 61,
+  "legacyPythonSources": [],
+  "checks": [
+    "插件之间不得互相 import",
+    "插件不得直连 sqlite3/subprocess/requests/urllib.request",
+    "插件不得反向 import Core/Backend/主人格实现",
+    "旧 plugins 目录没有 Python 业务源文件"
+  ],
+  "conclusion": "插件统一入口、导入边界和旧 Python 实现删除检查通过；只读扫描不替代业务 action 逐项测试。"
+}

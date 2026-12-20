@@ -15,13 +15,13 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 107,
-    "partial": 116,
+    "passed": 108,
+    "partial": 115,
     "uncovered": 1,
     "failed": 0,
     "skipped": 1,
     "reviewed": 6,
-    "open": 117
+    "open": 116
   },
   "firstRun": [
     "V-03",
@@ -1353,13 +1353,14 @@
       "section": "D. Plugins 服务与 MCP/Skill 层",
       "item": "每个插件检查旧实现是否删除，禁止插件互相 import、反向调用人格或直连他人数据库。",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
-        "Plugins统一MCP注册与安全边界实测20261216.json"
+        "Plugins统一MCP注册与安全边界实测20261216.json",
+        "Plugins旧实现与导入边界续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": " 真实 Plugins HTTP 入口已发现 48 个工具，验证 MCP 参数错误、未知工具、插件入口隔离、技能资源越界和 ping。旧实现删除及全量 import 边界仍需独立扫描。",
-      "nextRun": true,
+      "note": "真实 Plugins HTTP 入口已发现 48 个工具，验证 MCP 参数错误、未知工具、插件入口隔离、技能资源越界和 ping。新增对 61 个 canonical pluginService/plugins 源文件及旧 plugins 目录的 AST/架构扫描：无插件互相 import、无直连基础设施、无反向 Core/主人格 import，旧目录无 Python 业务源文件。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {
