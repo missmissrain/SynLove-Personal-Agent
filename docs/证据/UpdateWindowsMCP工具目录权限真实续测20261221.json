@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:10:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "service": "服务器 update 独立插件服务 127.0.0.1:18830",
+  "observations": [
+    {
+      "action": "windows_tools",
+      "httpStatus": 200,
+      "receipt": "返回真实 Windows MCP 工具目录，包含 Snapshot、Screenshot、Click、Type、PowerShell、FileSystem、Process 等工具及 schema/annotations"
+    },
+    {
+      "action": "windows_call",
+      "tool": "__not_registered__",
+      "httpStatus": 200,
+      "receipt": {
+        "isError": true,
+        "error": "Unknown tool: '__not_registered__'"
+      }
+    }
+  ],
+  "runtime": {
+    "pluginPid": "独立测试进程",
+    "gpu": "未使用 GPU",
+    "rawLog": "MCP JSON-RPC 原始回执留存本轮命令输出"
+  },
+  "conclusion": "工具发现和未知工具拒绝真实通过；尚未执行无权限设备或越权路径的正向拒绝用例，保持 partial。"
+}

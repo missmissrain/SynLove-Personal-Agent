@@ -2677,10 +2677,11 @@
       "testStatus": "partial",
       "evidence": [
         "Windows插件MCP桌面实测20261215.json",
-        "插件业务MCP当前实测20261216.json"
+        "插件业务MCP当前实测20261216.json",
+        "UpdateWindowsMCP工具目录权限真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "经真实上游发现 20 个工具，匿名返回 401，能力策略待验。 本轮通过真实隔离 Plugins MCP 入口触发该插件业务动作并记录当前回执。",
+      "note": "update MCP 真实列出 Windows 工具目录，并对未知工具返回 isError；无权限设备/越权路径正向拒绝尚未覆盖，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
