@@ -38,8 +38,8 @@
       ]
     },
     "rerunObservation": "Some scripts individually show Node assertions passing but still exit nonzero; keep partial until entrypoint exit codes are fixed.",
-    "directPassedAfterFollowup": 33,
-    "invocationFailedAfterFollowup": 12,
+    "directPassedAfterFollowup": 34,
+    "invocationFailedAfterFollowup": 11,
     "note": "Initial 15 failures included PowerShell pipeline exit-code misclassification; two scripts were rerun directly and passed. Remaining 13 retain partial until parameterized fixtures or module issues are resolved."
   },
   "android": "paused",
@@ -73,6 +73,19 @@
       "command": "node --experimental-transform-types tests/CoreHostOwnershipTests.mjs",
       "result": "passed",
       "tests": 4
+    },
+    {
+      "script": "PersonaUiSmoke.mjs",
+      "command": "node tests/PersonaUiSmoke.mjs <NodePlaywright> <Chromium>",
+      "result": "passed",
+      "checks": [
+        "dual editor",
+        "independent save",
+        "unsaved content protection",
+        "reload",
+        "empty prompt rejection",
+        "no page errors"
+      ]
     }
   ]
 }
