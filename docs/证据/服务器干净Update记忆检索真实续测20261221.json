@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T01:32:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "environment": "服务器 personal-agent-update-clean2 提交3e74a39，插件服务18831",
+  "observations": [
+    {
+      "action": "memory_search",
+      "input": {
+        "keyword": "clean-clone-memory-test",
+        "limit": 10
+      },
+      "httpStatus": 200,
+      "receipt": {
+        "hits": 1,
+        "date": "2026-12-21",
+        "entryId": "clean-memory-test-1",
+        "role": "user"
+      }
+    }
+  ],
+  "conclusion": "干净 Update 记忆检索按关键词命中刚写入记录，返回日期与完整条目字段通过。"
+}

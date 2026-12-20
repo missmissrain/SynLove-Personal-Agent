@@ -1324,10 +1324,11 @@
         "记忆过滤与无效调研日期实测20261215.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
         "服务器干净Update记忆写入读取真实续测20261221.json",
-        "服务器干净Update知识图谱写入读取真实续测20261221.json"
+        "服务器干净Update知识图谱写入读取真实续测20261221.json",
+        "服务器干净Update记忆检索真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 graph_ensure_center/person/edge/snapshot 闭环通过；中文终端显示乱码边界已记录，底层结构化字段正确。",
+      "note": "干净 Update 记忆写入/读取/检索真实闭环通过；长文本分块、模型路由和失败恢复仍按原范围保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2720,10 +2721,11 @@
         "天气搜索与提醒规则续测20261219.json",
         "天气Forecast实况与经纬度边界续测20261219.json",
         "天气Forecast上游失败超时与校验续测20261219.json",
-        "服务器干净Update记忆写入读取真实续测20261221.json"
+        "服务器干净Update记忆写入读取真实续测20261221.json",
+        "服务器干净Update记忆检索真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 memory_append→memory_days→memory_read 通过；图谱、长文本分块和失败恢复仍按原范围保留。",
+      "note": "干净 Update 记忆写入/读取/检索真实闭环通过；长文本分块、模型路由和失败恢复仍按原范围保留。",
       "nextRun": false,
       "basis": "现有证据与续测"
     },
@@ -3378,10 +3380,11 @@
         "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json",
         "服务器干净Update编码Dispatch边界真实续测20261221.json",
         "服务器干净Update记忆写入读取真实续测20261221.json",
-        "服务器干净Update知识图谱写入读取真实续测20261221.json"
+        "服务器干净Update知识图谱写入读取真实续测20261221.json",
+        "服务器干净Update记忆检索真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 graph_ensure_center/person/edge/snapshot 闭环通过；中文终端显示乱码边界已记录，底层结构化字段正确。",
+      "note": "干净 Update 记忆写入/读取/检索真实闭环通过；长文本分块、模型路由和失败恢复仍按原范围保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
