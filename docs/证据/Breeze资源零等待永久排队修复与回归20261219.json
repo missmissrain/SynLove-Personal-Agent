@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "title": "Breeze资源零等待永久排队修复与回归20261219",
+  "date": "2026-12-19",
+  "sourceRepo": "G:/SynLove/dev/backend-service",
+  "branch": "update-20261130",
+  "commit": "4d52642",
+  "problem": "GpuCoordinator 将 wait=0/memory_seconds=0 转成 deadline=None，资源不足或槽位冲突时无限循环。",
+  "change": "0 改为零等待预算；正数仍按有界秒数等待；避免生产 Breeze 请求永久排队。",
+  "tests": [
+    {
+      "command": "D:/py39/python.exe -X utf8 -m unittest discover -s backend-service/tests -p Gpu*Tests.py",
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "command": "D:/py39/python.exe -X utf8 -m unittest discover -s backend-service/tests -p ModelHubServiceTests.py",
+      "passed": 9,
+      "failed": 0
+    }
+  ],
+  "result": {
+    "codeFixPassed": true,
+    "productionRedeployed": false,
+    "productionRetestPending": true
+  },
+  "limitations": [
+    "本证据是代码回归，不等同于生产进程已加载新提交。",
+    "生产 Breeze 需在切换 backend-service update 后重新以600秒预算实测。",
+    "安卓端按用户要求暂停。"
+  ]
+}
