@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T00:12:00+08:00",
+  "branch": "update-20261130",
+  "status": "partial",
+  "commands": [
+    {
+      "command": "D:/py39/python.exe tools/CheckArchitecture.py",
+      "result": {
+        "violations": [],
+        "count": 0
+      }
+    },
+    {
+      "command": "D:/py39/python.exe tools/VerifyCapabilities.py",
+      "result": {
+        "total": 41,
+        "passed": 0,
+        "failed": 29,
+        "skipped": 12,
+        "durationSeconds": 59.4
+      }
+    }
+  ],
+  "failures": [
+    "本机 7 个业务服务、模型服务、Facts、Channels、Terminal 等均未启动，连接返回 WinError 10061",
+    "终端与安卓探测按当前安卓暂停约束跳过"
+  ],
+  "conclusion": "架构边界静态扫描通过；运行态能力探测未通过，不能据此宣称全栈可用，需在完整 update 服务栈启动后重跑。"
+}

@@ -1008,10 +1008,11 @@
         "架构扫描统一传输入口复测20261218.json",
         "语音入口修复后全量回归20261218.json",
         "ArchitectureCapabilities20261220.json",
-        "UpdateKernel重构边界回归测试20261221.json"
+        "UpdateKernel重构边界回归测试20261221.json",
+        "Update架构扫描与能力探测真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "重构契约和服务边界回归通过；完整架构扫描及所有服务边界仍需续测，保持 partial。",
+      "note": "架构扫描无违规；VerifyCapabilities 在未启动本机完整服务栈时 29失败/12跳过，完整运行态验收待服务栈启动后重跑，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2025,10 +2026,11 @@
         "隔离宿主与记忆MCP验收20261215.json",
         "隔离全栈七服务宿主与恢复实测20261218.json",
         "服务器宿主优雅停止同端口重启续测20261219.json",
-        "隔离五服务健康矩阵与清理续测20261219.json"
+        "隔离五服务健康矩阵与清理续测20261219.json",
+        "Update架构扫描与能力探测真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器十个进程通过，安卓前端单独验收。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-19 补充隔离 Hub/ModelHub/Terminal/Console 健康、优雅停止、同端口重启和端口回收证据；七服务全量仍待补齐。 2026-12-19 五服务健康矩阵真实启动、健康检查、优雅关闭与端口回收通过；范围仅含 Facts/Plugins/Channels/Core/Proactive，七服务及 GUI/Hub/Harness 仍未覆盖，状态保持 partial。",
+      "note": "架构扫描无违规；VerifyCapabilities 在未启动本机完整服务栈时 29失败/12跳过，完整运行态验收待服务栈启动后重跑，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2097,10 +2099,11 @@
         "ArchitectureCapabilities20261220.json",
         "服务器Update能力探测真实回归20261220.json",
         "Update插件服务回归测试20261221.json",
-        "UpdateKernel重构边界回归测试20261221.json"
+        "UpdateKernel重构边界回归测试20261221.json",
+        "Update架构扫描与能力探测真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "Plugin*Tests 在正确 PYTHONPATH 下 41项全部通过；全量跨语言回归仍未完成，保持 partial。",
+      "note": "架构扫描无违规；VerifyCapabilities 在未启动本机完整服务栈时 29失败/12跳过，完整运行态验收待服务栈启动后重跑，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2114,10 +2117,11 @@
         "Update全量真实任务阶段报告20261216.json",
         "语音入口修复后全量回归20261218.json",
         "ArchitectureCapabilities20261220.json",
-        "服务器Update能力探测真实回归20261220.json"
+        "服务器Update能力探测真实回归20261220.json",
+        "Update架构扫描与能力探测真实续测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "已生成当前台账和各域证据索引，但 A-L 仍有安卓、完整语音和外部模型/平台边界未覆盖。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 Architecture scan had 0 violations; VerifyCapabilities recorded environment unavailable because services were not started and Android was paused. 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。",
+      "note": "架构扫描无违规；VerifyCapabilities 在未启动本机完整服务栈时 29失败/12跳过，完整运行态验收待服务栈启动后重跑，保持 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
