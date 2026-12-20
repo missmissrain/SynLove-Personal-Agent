@@ -51,14 +51,43 @@
   "result": {
     "passed": false,
     "classification": "failed_reproduction",
-    "rootCauseEvidence": "ModelHub 当前 active LLM 处于 waitingResources；TTS 请求进入等待队列，十分钟内未获得资源或返回终态。"
+    "rootCauseEvidence": "ModelHub 当前 active LLM 处于 waitingResources；TTS 请求进入等待队列，十分钟内未获得资源或返回终态。",
+    "isolatedRetestPassed": false
   },
   "limitations": [
     "本次只验证 Breeze 合成子步骤，未重复完整 ASR/Core/播放闭环。",
     "没有重发同一合成请求，避免重复排队。",
-    "安卓端未参与，按用户要求暂停。"
+    "安卓端未参与，按用户要求暂停。",
+    "隔离测试工作区已将 waitSeconds/memoryWaitSeconds 设为600秒，仍在600074ms超时；服务器同时观察到Gemma占用约8.8GB RSS。"
   ],
   "rawEvidence": {
     "remoteStatusCaptured": "/v1/health 返回401；/v1/gpu/status 返回200；远端 PowerShell 回执保留在本轮工具日志。"
+  },
+  "isolatedRetest": {
+    "worktree": "G:/SynLove-houtai/repos/backend-service-update-20261210",
+    "patchCommit": "4150899 (server test worktree cherry-pick of 4d52642)",
+    "port": 17862,
+    "config": {
+      "waitSeconds": 600,
+      "memoryWaitSeconds": 600
+    },
+    "serviceStartup": "真实 Breeze-TTS INT8 服务启动成功，监听 17862",
+    "request": {
+      "text": "现在几点了？请告诉我当前时间。",
+      "timeoutSeconds": 600
+    },
+    "receipt": {
+      "ok": false,
+      "http": null,
+      "elapsedMs": 600074,
+      "errorType": "TaskCanceledException",
+      "audioBytes": 0
+    },
+    "concurrentResourceObservation": {
+      "gemmaProcessObserved": true,
+      "gemmaRssBytes": 8844525568,
+      "portAliveDuringWait": true
+    },
+    "result": "即使把等待预算提高到600秒，资源未释放时仍无法在预算内获得 Breeze 推理槽；不是客户端两分钟超时。"
   }
 }
