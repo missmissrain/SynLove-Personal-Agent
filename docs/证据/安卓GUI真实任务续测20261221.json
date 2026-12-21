@@ -10,7 +10,9 @@
     "uiHasSettings": true,
     "uiHasMedia": true,
     "uiHasAudio": true,
-    "screenshotBytes": 1679659
+    "screenshotBytes": 1679659,
+    "foregroundProcessPid": "29032",
+    "foregroundService": "* ServiceRecord{968a5bb u0 com.synlove.androidterminal/.TerminalService}\r\n    isForeground=true foregroundId=1001 foregroundNoti=Notification(channel=synlove shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xffc9638c category=service vis=PRIVATE)\r\n  * ServiceRecord{e648ec6 u0 com.synlove.androidterminal/.NotificationRelay}\r\n  * ServiceRecord{6177e57 u0 com.synlove.androidterminal/org.chromium.content.app.SandboxedProcessService0:0}"
   },
   "limitations": [
     "未执行横屏翻转，按要求跳过",
