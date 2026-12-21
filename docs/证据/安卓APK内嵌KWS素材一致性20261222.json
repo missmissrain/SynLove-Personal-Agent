@@ -1,0 +1,47 @@
+{
+  "timestamp": "2026-12-22T01:11:43.582704",
+  "apk": "G:\\SynLove\\repos\\SynLove-Android-Terminal\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+  "files": [
+    {
+      "file": "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+      "sourceSha256": "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48",
+      "apkSha256": "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48",
+      "same": true,
+      "sourceBytes": 4599656,
+      "apkBytes": 4599656
+    },
+    {
+      "file": "decoder-epoch-13-avg-2-chunk-16-left-64.onnx",
+      "sourceSha256": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21",
+      "apkSha256": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21",
+      "same": true,
+      "sourceBytes": 759829,
+      "apkBytes": 759829
+    },
+    {
+      "file": "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+      "sourceSha256": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1",
+      "apkSha256": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1",
+      "same": true,
+      "sourceBytes": 86629,
+      "apkBytes": 86629
+    },
+    {
+      "file": "keywords.txt",
+      "sourceSha256": "e6943e3a56eff8eed74c64761aa4c57a73dbea2ddeacb981227fa1f570268377",
+      "apkSha256": "e6943e3a56eff8eed74c64761aa4c57a73dbea2ddeacb981227fa1f570268377",
+      "same": true,
+      "sourceBytes": 39,
+      "apkBytes": 39
+    },
+    {
+      "file": "tokens.txt",
+      "sourceSha256": "59d74854c61119e6500de65e1ffbce4f5523d88fd2587cfe77ac8caa6df21898",
+      "apkSha256": "59d74854c61119e6500de65e1ffbce4f5523d88fd2587cfe77ac8caa6df21898",
+      "same": true,
+      "sourceBytes": 2191,
+      "apkBytes": 2191
+    }
+  ],
+  "allSame": true
+}
