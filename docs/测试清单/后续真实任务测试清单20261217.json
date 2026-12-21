@@ -4,7 +4,7 @@
   "source": "414b8c5",
   "mainBaseline": "83061c1",
   "baselineMap": "docs/Main功能基线与Update测试映射20261214.md",
-  "sourceReport": "docs/证据/Update全量真实任务最终边界报告20261216.json；补测：docs/证据/安卓ADB与VPS下行续测20261221.json、docs/证据/安卓VPS下行真实命令复测20261221.json",
+  "sourceReport": "docs/证据/Update全量真实任务最终边界报告20261216.json；安卓补测：docs/证据/安卓VPS下行真实命令复测20261221.json、docs/证据/安卓语音监听与Breeze声学续测20261221.json",
   "goal": "按本清单续测 update-20261130，核对历史通过项的证据，只对缺失覆盖与失败任务补测。保留 main 基线映射，失败修复后重跑，交付全量结果和未完成边界。",
   "rules": [
     "历史通过项保留当时的运行范围与证据，证据文件存在仅表示可追溯",
@@ -3889,9 +3889,10 @@
         "终端队列优先级修复与回归20261218.json",
         "服务器干净Update队列修复验收20261218.json",
         "安卓ADB与VPS下行续测20261221.json",
-        "安卓VPS下行真实命令复测20261221.json"
+        "安卓VPS下行真实命令复测20261221.json",
+        "安卓语音监听与Breeze声学续测20261221.json"
       ],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-21 ADB 续测：本机 shell/gui.tree/screen.capture/gui.control 均实际通过；服务器管理接口命令含 shell.exec、gui.tree、screen.capture、gui.action 均保持 queued，含过期命令 45 秒后仍 queued。心跳在线且 lastSeen 持续前进，故完整闭环仍未覆盖。 2026-12-21 修正测试协议后，VPS 下行 shell、gui.tree、screen.capture、gui.action 四类命令真实通过；完整 KWS→ASR→Core→Breeze→played 仍未覆盖。",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-21 ADB 续测：本机 shell/gui.tree/screen.capture/gui.control 均实际通过；服务器管理接口命令含 shell.exec、gui.tree、screen.capture、gui.action 均保持 queued，含过期命令 45 秒后仍 queued。心跳在线且 lastSeen 持续前进，故完整闭环仍未覆盖。 2026-12-21 修正测试协议后，VPS 下行 shell、gui.tree、screen.capture、gui.action 四类命令真实通过；完整 KWS→ASR→Core→Breeze→played 仍未覆盖。 2026-12-21 已补 Breeze 真实生成、ADB 反向媒体下载、远程监听启停和声学播放尝试；KWS 未命中，未将部分链路冒充完整通过。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },

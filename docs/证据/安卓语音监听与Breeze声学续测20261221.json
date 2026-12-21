@@ -1,0 +1,15 @@
+{
+  "title":"安卓语音监听与 Breeze 声学续测",
+  "at":"2026-12-21",
+  "device":{"id":"sonyXperia5III","adbSerial":"QV780ZGG9H","package":"com.synlove.androidterminal","version":"2.2.35"},
+  "breeze":{"endpoint":"家庭服务器 127.0.0.1:7862/v1/audio/speech（经 SSH）","input":"欣爱，现在几点了？请告诉我当前时间。","bytes":149804,"format":"wav","generationSeconds":58,"auth":"通过服务器 SYNLOVE_TTS_API_KEY"},
+  "listener":[
+    {"command":"listening_start","state":"done","receipt":{"ok":true},"ms":3686},
+    {"command":"listening_status","state":"done","receipt":{"ok":true,"active":true,"state":"等待说出欣爱","error":""},"ms":4508},
+    {"command":"listening_stop","state":"done","receipt":{"ok":true,"active":false},"ms":4383}
+  ],
+  "mediaInjection":{"adbReverse":"tcp:8766 -> tcp:8766","download":"HTTP 200, 149804 bytes","mediaPrepare":{"ok":true,"started":true},"audioFocus":"WebView requested USAGE_MEDIA focus; Android media path reached","phoneSelfPlayback":"未触发 KWS，手机自身扬声器不作为自身麦克风的有效声学回灌"},
+  "externalSpeaker":{"played":"Breeze WAV 通过电脑默认扬声器真实播放","kws":"未命中","asr":"未进入（无 KWS 命中）","error":"没有可证明的外部声学回灌到手机麦克风；不冒充完整闭环"},
+  "status":"partial",
+  "boundary":"监听启停、音频状态、Breeze 生成和手机媒体注入均真实通过；V-02 的设备侧 KWS 命中及其后 ASR/Core/TTS/played 全链路仍未覆盖。"
+}
