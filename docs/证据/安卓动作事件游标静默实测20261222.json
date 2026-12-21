@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-22T00:51:12.3250519+08:00",
+  "after2Before": {
+    "status": 200,
+    "body": "{\"ok\":true,\"latest\":2,\"gap\":false,\"events\":[]}"
+  },
+  "publish": "{\"ok\":true}",
+  "after2After": {
+    "status": 200,
+    "body": "{\"ok\":true,\"latest\":3,\"gap\":false,\"events\":[{\"requestId\":3,\"action\":\"双臂张开掌心朝上\",\"text\":\"\",\"duration\":3000}]}"
+  },
+  "staleCursor": {
+    "status": 200,
+    "body": "{\"ok\":true,\"latest\":3,\"gap\":false,\"events\":[{\"requestId\":3,\"action\":\"双臂张开掌心朝上\",\"text\":\"\",\"duration\":3000}]}"
+  }
+}
