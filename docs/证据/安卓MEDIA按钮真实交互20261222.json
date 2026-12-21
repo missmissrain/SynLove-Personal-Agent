@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-22T00:19:54.7276765+08:00",
+  "device": "QV780ZGG9H",
+  "before": "topResumedActivity=ActivityRecord{a2cfe3d u0 com.synlove.androidterminal/.MainActivity} t16}",
+  "mediaTap": "topResumedActivity=ActivityRecord{2d3a55a u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity} t16}",
+  "afterBack": "topResumedActivity=ActivityRecord{a2cfe3d u0 com.synlove.androidterminal/.MainActivity} t16}",
+  "checks": {
+    "openedAndroidDocumentPicker": true,
+    "returnedToSynLove": true
+  }
+}
