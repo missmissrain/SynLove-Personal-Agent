@@ -1,0 +1,133 @@
+{
+  "title": "安卓 ADB 与 VPS 下行续测",
+  "at": "2026-12-21",
+  "device": {
+    "adbSerial": "QV780ZGG9H",
+    "deviceId": "sonyXperia5III",
+    "model": "Sony XQ-BQ72",
+    "android": "13",
+    "packageVersion": "2.2.35",
+    "versionCode": 73
+  },
+  "scope": "用户恢复 ADB 后继续安卓测试；横屏翻转按要求跳过",
+  "directAdb": [
+    {
+      "action": "shell.exec",
+      "input": "echo synlove_android_shell_ok",
+      "receipt": "synlove_android_shell_ok",
+      "exitCode": 0,
+      "ms": 45
+    },
+    {
+      "action": "gui.tree",
+      "input": "uiautomator dump /sdcard/window.xml",
+      "exitCode": 0,
+      "ms": 3151,
+      "rootPackage": "com.synlove.androidterminal",
+      "bounds": "2394x1080",
+      "nodeCountObserved": 5
+    },
+    {
+      "action": "screen.capture",
+      "input": "adb exec-out screencap -p",
+      "exitCode": 0,
+      "bytes": 2090286,
+      "ms": 2143,
+      "sha256Recorded": true
+    },
+    {
+      "action": "gui.control",
+      "input": "input tap 1 1",
+      "exitCode": 0,
+      "beforeAfterScreenshot": "different",
+      "ms": 300
+    }
+  ],
+  "serverRelay": {
+    "adminEndpoint": "http://127.0.0.1:17864",
+    "deviceOnline": true,
+    "lastSeenAdvanced": true,
+    "bootId": "fcada32d09c04ff080876d40b917c544",
+    "commands": [
+      {
+        "id": "f61e52f2d3224e888f2c56371cb45110",
+        "type": "shell.exec",
+        "state": "queued"
+      },
+      {
+        "id": "c53780490d774ca792da5c1a2de7ce26",
+        "type": "shell.exec",
+        "state": "queued"
+      },
+      {
+        "id": "b7a9f16a32dc4600bd52fd3e23e2ba01",
+        "type": "gui.tree",
+        "state": "queued"
+      },
+      {
+        "id": "9607f82513294543a3c2befd868ed999",
+        "type": "screen.capture",
+        "state": "queued"
+      },
+      {
+        "id": "de204417bdce4f67ac30201b82064fd4",
+        "type": "gui.action",
+        "state": "queued"
+      },
+      {
+        "id": "2e852e93d11c4538b69051b4458fefb2",
+        "type": "gui.tree",
+        "expiresAt": "now+35s",
+        "stateAfter45s": "queued"
+      }
+    ],
+    "rawFinding": "设备心跳在线且 lastSeen 持续前进，但 VPS/服务器管理接口下发的 Android 命令未被消费；带 expiresAt 的命令过期后仍为 queued。"
+  },
+  "status": "partial",
+  "failureBoundary": "VPS/终端下行队列消费未通过；不能把服务器中继 shell、gui.tree、screen.capture、gui.control 记为通过。",
+  "next": "检查生产 terminal-pc Relay Node 与 VPS Hub 的任务注册/下行通道，修复后重跑同四类命令；不重复声学 KWS 测试。",
+  "heartbeatSamples": [
+    {
+      "i": 1,
+      "checkedAt": 1797850997,
+      "lastSeen": 1797850999.0280879,
+      "online": true,
+      "pid": "7049"
+    },
+    {
+      "i": 2,
+      "checkedAt": 1797850997,
+      "lastSeen": 1797850999.0280879,
+      "online": true,
+      "pid": "7049"
+    },
+    {
+      "i": 3,
+      "checkedAt": 1797851006,
+      "lastSeen": 1797851007.6309829,
+      "online": true,
+      "pid": "7049"
+    },
+    {
+      "i": 4,
+      "checkedAt": 1797851015,
+      "lastSeen": 1797851007.6309829,
+      "online": true,
+      "pid": "7049"
+    },
+    {
+      "i": 5,
+      "checkedAt": 1797851015,
+      "lastSeen": 1797851016.568349,
+      "online": true,
+      "pid": "7049"
+    },
+    {
+      "i": 6,
+      "checkedAt": 1797851024,
+      "lastSeen": 1797851025.216014,
+      "online": true,
+      "pid": "7049"
+    }
+  ]
+}
