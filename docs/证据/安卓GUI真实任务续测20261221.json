@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-22T00:08:18.9048079+08:00",
+  "device": "QV780ZGG9H",
+  "package": "com.synlove.androidterminal",
+  "checks": {
+    "package": "versionCode=73 minSdk=33 targetSdk=33\r\n    versionName=2.2.35",
+    "status": "cat: /data/user/0/com.synlove.androidterminal/files/status.json: Permission denied",
+    "battery": "AC powered: true\r\n  USB powered: false\r\n  status: 5\r\n  level: 100",
+    "uiHasWeather": true,
+    "uiHasSettings": true,
+    "uiHasMedia": true,
+    "uiHasAudio": true,
+    "screenshotBytes": 1679659
+  },
+  "limitations": [
+    "未执行横屏翻转，按要求跳过",
+    "未将VPS完整语音闭环冒充通过，8813仍是独立阻塞"
+  ]
+}
