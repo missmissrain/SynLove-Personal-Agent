@@ -1540,10 +1540,11 @@
         "Facts并发持久化失败与恢复实测20261215.json",
         "Facts状态重启磁盘故障恢复续测20261219.json",
         "服务器Update能力探测真实回归20261220.json",
-        "Update记忆MCP初始化与部署路径差异20261221.json"
+        "Update记忆MCP初始化与部署路径差异20261221.json",
+        "服务器Facts最小修复与健康复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "update 独立 MCP 记忆读写真实成功，但 VerifyCapabilities 默认 8830 生产实例仍有运行路径差异；保留两套结果，保持 partial。",
+      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2069,10 +2070,11 @@
         "服务器Update服务栈修复后能力探测20261221.json",
         "服务器UpdateHarness启动冲突与依赖失败20261221.json",
         "Update全量Python回归测试20261221.json",
-        "服务器干净Update全量Deep能力探测20261221.json"
+        "服务器干净Update全量Deep能力探测20261221.json",
+        "服务器Facts最小修复与健康复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
+      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2097,10 +2099,11 @@
         "RelayHubJavaScript静态回归20261220.json",
         "KernelRestartStackLifecycle续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
-        "Update全量Python回归测试20261221.json"
+        "Update全量Python回归测试20261221.json",
+        "服务器Facts最小修复与健康复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "全量 Python unittest 816项通过、1项跳过；真实运行态和安卓边界仍按各自证据保留。",
+      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2192,10 +2195,11 @@
       "evidence": [
         "真实模型烟测服务目录缺失实测20261216.json",
         "主动服务提醒重启恢复复测20261216.json",
-        "语音入口修复后全量回归20261218.json"
+        "语音入口修复后全量回归20261218.json",
+        "服务器Facts最小修复与健康复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "已保留模型烟测失败、隔离副本复制缺失失败及修复后重跑日志，其他历史失败项尚未逐项关联修复提交和受影响范围重跑。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。",
+      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T11:07:00+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "repair": "仅同步 runFactsService.py/ServiceWatchdog.py，使 ServiceWatchdog 按构造器要求注入 guardian；未修改生产main或其他模块",
+  "target": "G:/SynLove-houtai/repos/personal-agent-update",
+  "observations": [
+    {
+      "step": "start",
+      "receipt": "facts service on 127.0.0.1:8802；进程未立即退出"
+    },
+    {
+      "step": "health_v1",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "service": "facts",
+        "protocol": 1
+      }
+    },
+    {
+      "step": "health_legacy",
+      "httpStatus": 200,
+      "receipt": {
+        "ok": true,
+        "service": "facts",
+        "protocol": 1
+      }
+    },
+    {
+      "step": "stop",
+      "receipt": "测试进程已结束，8802监听释放"
+    }
+  ],
+  "conclusion": "Facts 启动根因修复后真实启动和健康复测通过，终端刷新仍因终端HTTP边界产生警告，未扩大修改范围。"
+}
