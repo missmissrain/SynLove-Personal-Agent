@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-22T00:45:26.5467881+08:00",
+  "device": "QV780ZGG9H",
+  "intervalSeconds": 5,
+  "samples": [
+    {
+      "sample": 0,
+      "connection": "{\"ok\":true,\"configured\":true,\"enabled\":true,\"paired\":true,\"online\":true,\"name\":\"索尼手机\",\"restricted\":false}",
+      "device": "{\"batteryPercent\":100,\"charging\":true,\"networkType\":\"Wi-Fi\",\"networkName\":\"1505\",\"wifiLevel\":4,\"musicActive\":false}"
+    },
+    {
+      "sample": 1,
+      "connection": "{\"ok\":true,\"configured\":true,\"enabled\":true,\"paired\":true,\"online\":true,\"name\":\"索尼手机\",\"restricted\":false}",
+      "device": "{\"batteryPercent\":100,\"charging\":true,\"networkType\":\"Wi-Fi\",\"networkName\":\"1505\",\"wifiLevel\":4,\"musicActive\":false}"
+    },
+    {
+      "sample": 2,
+      "connection": "{\"ok\":true,\"configured\":true,\"enabled\":true,\"paired\":true,\"online\":true,\"name\":\"索尼手机\",\"restricted\":false}",
+      "device": "{\"batteryPercent\":100,\"charging\":true,\"networkType\":\"Wi-Fi\",\"networkName\":\"1505\",\"wifiLevel\":4,\"musicActive\":false}"
+    },
+    {
+      "sample": 3,
+      "connection": "{\"ok\":true,\"configured\":true,\"enabled\":true,\"paired\":true,\"online\":true,\"name\":\"索尼手机\",\"restricted\":false}",
+      "device": "{\"batteryPercent\":100,\"charging\":true,\"networkType\":\"Wi-Fi\",\"networkName\":\"1505\",\"wifiLevel\":4,\"musicActive\":false}"
+    }
+  ]
+}
