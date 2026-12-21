@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-22T02:04:34.5387274+08:00",
+  "repository": "G:\\SynLove-houtai\\repos\\personal-agent-update",
+  "command": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p *CatalogTests.py",
+  "result": "PASS",
+  "tests": 44,
+  "failures": 0,
+  "fixCommit": "6e7b5cc",
+  "fixes": [
+    "补齐 fleetService/CapabilityTable.py 与包入口",
+    "补齐 kernel/terminal/TerminalApiClient.py",
+    "runFactsService.py 改用 kernel.terminal.TerminalApiClient"
+  ],
+  "note": "修复前因迁移残留出现fleetService/terminalConnection导入错误，修复后44项全部通过"
+}
