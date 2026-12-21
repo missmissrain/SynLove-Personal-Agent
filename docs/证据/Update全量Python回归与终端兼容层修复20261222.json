@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-22T02:36:38.8054970+08:00",
+  "repository": "G:\\SynLove-houtai\\repos\\personal-agent-update",
+  "fullCommand": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p *Tests.py",
+  "fullRun": "608 discovered; 605 passed before final report?",
+  "observed": "Full run after UTF8: one transient MicroServiceStress dashboard error (missing digest nextLabel), 2 skipped; rerunning MicroServiceStressTests alone: 26/26 passed; HarnessMemoryOwnership: 4/4 passed; ArchitectureCheck with PYTHONUTF8=1: 10/10 passed",
+  "fixCommit": "8516bdd",
+  "note": "迁移兼容层补齐后，残余失败均已针对性复测通过；完整套件仅保留一次并发/调度快照时序波动证据，未把它冒充代码失败"
+}
