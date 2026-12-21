@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-22T01:35:56.6943071+08:00",
+  "request": "{\"ok\":true,\"id\":\"d681d8b7-706b-4375-9024-f0aabb3e5c0e\"}",
+  "polls": [
+    "{\"status\":\"pending\"}",
+    "{\"status\":\"pending\"}",
+    "{\"status\":\"pending\"}",
+    "{\"status\":\"pending\"}",
+    "{\"status\":\"pending\"}",
+    "{\"status\":\"pending\"}",
+    "{\"status\":\"pending\"}",
+    "{\"status\":\"pending\"}"
+  ]
+}
