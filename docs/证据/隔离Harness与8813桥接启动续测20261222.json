@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-22T01:42:56.2762326+08:00",
+  "isolatedRoot": "G:\\SynLove-houtai\\repos\\personal-agent-update",
+  "ports": [
+    3083,
+    8813
+  ],
+  "voiceConfigEnabled": true,
+  "result": "3083 Harness can boot with isolated model config; 8813 still not listening because webhook-weixin rejects configuration: Core只能使用Channels提供的脱敏连接器配置",
+  "productionTouched": false,
+  "cleanup": "isolated processes stopped"
+}
