@@ -1,0 +1,14 @@
+{
+  "title":"Breeze TTS 文字一致性复测",
+  "at":"2026-12-21",
+  "service":"家庭服务器 127.0.0.1:7862",
+  "cases":[
+    {"endpoint":"/v1/audio/speech","input":"欣爱，现在几点了？请告诉我当前时间。","instruction":"只准确朗读下面的文字，不要改写","cfgScale":1.0,"responseBytes":149804,"asrText":"我和他们一起跳舞让你们一起跳舞","match":false},
+    {"endpoint":"/speak","text":"欣爱，现在几点了？请告诉我当前时间。","instruction":"只准确朗读下面的文字，不要改写，不要补充内容","cfgScale":4.0,"responsePath":"tts-20261221-203955-aa2c9e.wav","responseBytes":337964,"asrText":"我们就来","match":false},
+    {"endpoint":"/speak","text":"欣爱","instruction":"只朗读：欣爱。不要添加任何其他文字。","cfgScale":4.0,"responsePath":"tts-20261221-204453-ee9ba8.wav","asrText":"我们就来","match":false}
+  ],
+  "status":"failed",
+  "failure":"HTTP 合成返回成功，但文字内容与输入不一致；当前生成音频不能作为 KWS 唤醒词测试输入。",
+  "impact":"V-01 当前回归失败；V-02 的声学 KWS 测试暂停在有效音频素材准备阶段。",
+  "next":"检查 Breeze checkpoint、推理模板和文字引导参数，修复后重新生成并以 ASR 反查确认文字一致，再继续手机 KWS 闭环。"
+}

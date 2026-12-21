@@ -4,7 +4,7 @@
   "source": "414b8c5",
   "mainBaseline": "83061c1",
   "baselineMap": "docs/Main功能基线与Update测试映射20261214.md",
-  "sourceReport": "docs/证据/Update全量真实任务最终边界报告20261216.json；安卓补测：docs/证据/安卓VPS下行真实命令复测20261221.json、docs/证据/安卓语音监听与Breeze声学续测20261221.json",
+  "sourceReport": "docs/证据/Update全量真实任务最终边界报告20261216.json；安卓与模型补测：docs/证据/安卓VPS下行真实命令复测20261221.json、docs/证据/安卓语音监听与Breeze声学续测20261221.json、docs/证据/Breeze文字一致性复测20261221.json",
   "goal": "按本清单续测 update-20261130，核对历史通过项的证据，只对缺失覆盖与失败任务补测。保留 main 基线映射，失败修复后重跑，交付全量结果和未完成边界。",
   "rules": [
     "历史通过项保留当时的运行范围与证据，证据文件存在仅表示可追溯",
@@ -15,10 +15,10 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 110,
+    "passed": 109,
     "partial": 113,
     "uncovered": 1,
-    "failed": 0,
+    "failed": 1,
     "skipped": 1,
     "reviewed": 6,
     "open": 114
@@ -3856,16 +3856,17 @@
       "id": "V-01",
       "section": "K. 跨服务真实闭环",
       "item": "向 Breeze 请求合成「现在几点了？请告诉我当前时间」，转换为 16 kHz 单声道并流式送入 Zipformer，要求返回非空终态且命中「几点」「当前时间」。",
-      "testStatus": "passed",
+      "testStatus": "failed",
       "evidence": [
         "生产Breeze到流式ASR合成失败续测.json",
         "生产语音内存与卸载接口续测.json",
         "生产真实合成与流式ASR句尾修复验收.json",
         "Breeze十分钟冷启动超时与资源调度阻塞续测20261219.json",
         "Breeze资源零等待永久排队修复与回归20261219.json",
-        "Breeze生产恢复与ASR真实闭环20261220.json"
+        "Breeze生产恢复与ASR真实闭环20261220.json",
+        "Breeze文字一致性复测20261221.json"
       ],
-      "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 发现并回收卡死 Gemma 后，通过生产 Breeze 真实合成（200，91218ms，145964字节）并送生产 Whisper ASR（200，58180ms），识别文本精确命中“现在几点了/当前时间”；V-01 完整步骤通过。",
+      "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 发现并回收卡死 Gemma 后，通过生产 Breeze 真实合成（200，91218ms，145964字节）并送生产 Whisper ASR（200，58180ms），识别文本精确命中“现在几点了/当前时间”；V-01 完整步骤通过。 2026-12-21 当前回归：/v1/audio/speech 与 /speak 均返回非空音频，但服务器 ASR 反查未命中输入文字；连“欣爱”最小输入也失败，当前状态改为 failed。",
       "nextRun": false,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
