@@ -3079,10 +3079,11 @@
       "testStatus": "partial",
       "evidence": [
         "Windows截图坐标与界面点击闭环实测20261216.json",
-        "Core执行会话截图点击复核实测20261216.json"
+        "Core执行会话截图点击复核实测20261216.json",
+        "安卓应用控制与返回静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。 已补真实 Core 执行会话，通过正式 MCP 工具获得三步实际回执，同一夹具点击一次并复拍。Core 的工具选择使用可控模型响应，Proactive、真实模型选择和跨设备仍待验。",
+      "note": "正式 Terminal 截图与摘要回传后，按回执中的源屏幕与图像尺寸换算识别点。Windows MCP 在隔离本机真实点击一次，操作后截图颜色与计数相符。远程设备、Core/Proactive 和真实模型决策仍待验。 已补真实 Core 执行会话，通过正式 MCP 工具获得三步实际回执，同一夹具点击一次并复拍。Core 的工具选择使用可控模型响应，Proactive、真实模型选择和跨设备仍待验。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3668,10 +3669,11 @@
         "安卓GUI真实任务续测20261221.json",
         "安卓MEDIA按钮真实交互20261222.json",
         "安卓静默状态与能力API续测20261222.json",
-        "安卓权限拒绝与恢复静默实测20261222.json"
+        "安卓权限拒绝与恢复静默实测20261222.json",
+        "安卓应用控制与返回静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3777,10 +3779,11 @@
         "安卓GUI真实任务续测20261221.json",
         "安卓息屏解锁恢复实测20261222.json",
         "安卓MEDIA按钮真实交互20261222.json",
-        "安卓静默状态与能力API续测20261222.json"
+        "安卓静默状态与能力API续测20261222.json",
+        "安卓应用控制与返回静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实息屏→解锁复测：锁屏信号 mAwake=false/mDreamingLockscreen=true；输入PIN 5268后 topResumedActivity 恢复 com.synlove.androidterminal/.MainActivity，TerminalService 仍 isForeground=true，恢复通过。横屏翻转按要求跳过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实息屏→解锁复测：锁屏信号 mAwake=false/mDreamingLockscreen=true；输入PIN 5268后 topResumedActivity 恢复 com.synlove.androidterminal/.MainActivity，TerminalService 仍 isForeground=true，恢复通过。横屏翻转按要求跳过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
