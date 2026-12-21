@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-22T00:54:45.1875800+08:00",
+  "repo": "G:\\SynLove\\repos\\SynLove-Android-Terminal",
+  "assembleDebug": "PASS (Gradle 8.7, app:assembleDebug)",
+  "unitTest": "INFRA_FAILURE (Gradle worker ClassNotFoundException worker.org.gradle.process.internal.worker.GradleWorkerMain; no test assertion failure)",
+  "retry": "same failure with --max-workers=1",
+  "device": "QV780ZGG9H",
+  "note": "业务APK可构建；单元测试执行器环境异常，待修复Gradle worker缓存/路径后重跑"
+}
