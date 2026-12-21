@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-22T00:43:08.9298311+08:00",
+  "invalidWeatherPoll": {
+    "status": 200,
+    "body": "{\"status\":\"error\",\"message\":\"请求不存在\"}"
+  },
+  "invalidAppOpen": {
+    "status": 200,
+    "body": "{\"ok\":false}"
+  },
+  "unknownRoute": {
+    "error": 404,
+    "message": "Response status code does not indicate success: 404 (Error)."
+  },
+  "mediaAckMalformed": {
+    "status": 200,
+    "body": "{\"ok\":true}"
+  }
+}
