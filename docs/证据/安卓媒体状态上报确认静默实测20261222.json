@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-22T00:49:08.1227214+08:00",
+  "report": {
+    "status": 200,
+    "body": "{\"ok\":true}"
+  },
+  "pendingAfterReport": {
+    "status": 200,
+    "body": "{\"mediaId\":0,\"media\":null,\"controlId\":0,\"control\":\"\",\"ok\":true}"
+  },
+  "ack": {
+    "status": 200,
+    "body": "{\"ok\":true}"
+  },
+  "pendingAfterAck": {
+    "status": 200,
+    "body": "{\"mediaId\":0,\"media\":null,\"controlId\":0,\"control\":\"\",\"ok\":true}"
+  }
+}
