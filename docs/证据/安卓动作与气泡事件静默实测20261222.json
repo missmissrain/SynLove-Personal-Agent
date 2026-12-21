@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-22T00:50:00.6273736+08:00",
+  "orbit": {
+    "status": 200,
+    "body": "{\"ok\":true}"
+  },
+  "speak": {
+    "status": 200,
+    "body": "{\"ok\":true}"
+  },
+  "events": {
+    "status": 200,
+    "body": "{\"ok\":true,\"latest\":2,\"gap\":false,\"events\":[{\"requestId\":1,\"action\":\"双臂张开掌心朝上\",\"text\":\"\",\"duration\":3000},{\"requestId\":2,\"action\":\"基础动作\",\"text\":\"静默测试气泡\",\"duration\":5200}]}"
+  }
+}

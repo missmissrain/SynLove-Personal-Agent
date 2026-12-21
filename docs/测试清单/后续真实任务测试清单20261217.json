@@ -1950,10 +1950,11 @@
         "安卓在线但下行指令队列未消费复测20261218.json",
         "终端队列优先级修复与回归20261218.json",
         "服务器干净Update队列修复验收20261218.json",
-        "安卓媒体状态上报确认静默实测20261222.json"
+        "安卓媒体状态上报确认静默实测20261222.json",
+        "安卓动作与气泡事件静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "主动服务列出 23 个注册动作，明确选中双臂张开并在重启后保留动作编号。播放端需真机验收。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-22 静默媒体状态闭环：/media/report 返回200，pending保持空队列；/media/ack 对测试序号返回200，确认后仍为空，未播放媒体。",
+      "note": "主动服务列出 23 个注册动作，明确选中双臂张开并在重启后保留动作编号。播放端需真机验收。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 经 VPS 校验传输与安装，回报 installed。升级后天气输入 Hangzhou 与清除复测通过。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-22 静默媒体状态闭环：/media/report 返回200，pending保持空队列；/media/ack 对测试序号返回200，确认后仍为空，未播放媒体。 2026-12-22 静默动作事件：/avatar/orbit 与 /avatar/speak 均200；/avatar/events 返回双臂张开动作与测试气泡，latest递增、gap=false，动作绑定事件通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3574,10 +3575,11 @@
         "Windows视觉截图识别点击闭环复测20261216.json",
         "安卓真机截图控件树输入闭环补测20261218.json",
         "家庭服务器终端真实中继探测20261218.json",
-        "VPS安卓真实远控截图控件树输入闭环20261218.json"
+        "VPS安卓真实远控截图控件树输入闭环20261218.json",
+        "安卓动作与气泡事件静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。",
+      "note": " 本轮真实 Windows 隔离桌面完成截图回传、颜色区域识别、MCP点击、前后截图复核，前后坐标一致且点击回执成功。安卓/VPS屏幕观察和主动搭话仍未覆盖。 已补有线真机截图、控件树和模拟触控真实回执；VPS中继路径仍待单独验收。 已补家庭服务器经终端管理接口到在线 tianxuanLaptop 的真实 probe；screen.capture 保留明确失败回执，Android离线保护生效。 已通过 VPS→家庭服务器→Android 真机取得 shell、截图、控件树和模拟触控真实回执。 2026-12-22 静默动作事件：/avatar/orbit 与 /avatar/speak 均200；/avatar/events 返回双臂张开动作与测试气泡，latest递增、gap=false，动作绑定事件通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3678,10 +3680,11 @@
         "安卓应用控制与返回静默实测20261222.json",
         "安卓静默无效输入边界实测20261222.json",
         "安卓天气定位状态机静默实测20261222.json",
-        "安卓媒体状态上报确认静默实测20261222.json"
+        "安卓媒体状态上报确认静默实测20261222.json",
+        "安卓动作与气泡事件静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 天气定位状态机静默实测：location/start 返回ok=true，连续轮询从 resolving 最终进入 ready，未播放音频。 2026-12-22 静默媒体状态闭环：/media/report 返回200，pending保持空队列；/media/ack 对测试序号返回200，确认后仍为空，未播放媒体。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 天气定位状态机静默实测：location/start 返回ok=true，连续轮询从 resolving 最终进入 ready，未播放音频。 2026-12-22 静默媒体状态闭环：/media/report 返回200，pending保持空队列；/media/ack 对测试序号返回200，确认后仍为空，未播放媒体。 2026-12-22 静默动作事件：/avatar/orbit 与 /avatar/speak 均200；/avatar/events 返回双臂张开动作与测试气泡，latest递增、gap=false，动作绑定事件通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
