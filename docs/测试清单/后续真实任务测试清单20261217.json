@@ -1452,10 +1452,11 @@
         "安卓真机监听暂停恢复补测20261218.json",
         "生产语音网关入口缺失复测20261218.json",
         "服务器Breeze真实TTS到ASR深度续测20261221.json",
-        "安卓本机监听API真实闭环20261222.json"
+        "安卓本机监听API真实闭环20261222.json",
+        "安卓物理音频KWS尝试20261222.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3432,10 +3433,11 @@
         "PC端KWS模型依赖失败续测20261219.json",
         "服务器Breeze真实TTS到ASR深度续测20261221.json",
         "服务器干净Update全量Deep能力探测20261221.json",
-        "安卓本机监听API真实闭环20261222.json"
+        "安卓本机监听API真实闭环20261222.json",
+        "安卓物理音频KWS尝试20261222.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3546,10 +3548,11 @@
         "VPS安卓媒体注入重试复测20261218.json",
         "VPS安卓媒体注入成功复测20261218.json",
         "安卓GUI真实任务续测20261221.json",
-        "安卓本机监听API真实闭环20261222.json"
+        "安卓本机监听API真实闭环20261222.json",
+        "安卓物理音频KWS尝试20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。",
+      "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3906,9 +3909,10 @@
         "安卓ADB与VPS下行续测20261221.json",
         "安卓VPS下行真实命令复测20261221.json",
         "安卓语音监听与Breeze声学续测20261221.json",
-        "安卓KWS到语音网关闭环续测20261221.json"
+        "安卓KWS到语音网关闭环续测20261221.json",
+        "安卓物理音频KWS尝试20261222.json"
       ],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-21 ADB 续测：本机 shell/gui.tree/screen.capture/gui.control 均实际通过；服务器管理接口命令含 shell.exec、gui.tree、screen.capture、gui.action 均保持 queued，含过期命令 45 秒后仍 queued。心跳在线且 lastSeen 持续前进，故完整闭环仍未覆盖。 2026-12-21 修正测试协议后，VPS 下行 shell、gui.tree、screen.capture、gui.action 四类命令真实通过；完整 KWS→ASR→Core→Breeze→played 仍未覆盖。 2026-12-21 已补 Breeze 真实生成、ADB 反向媒体下载、远程监听启停和声学播放尝试；KWS 未命中，未将部分链路冒充完整通过。 2026-12-21 Android 修复后真实复测：wake=true 已进入服务器 job，ASR 已上传；8813 primaryAgent 未监听导致 HTTP 10061，Core/TTS/played 仍失败，状态改为 partial。",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-21 ADB 续测：本机 shell/gui.tree/screen.capture/gui.control 均实际通过；服务器管理接口命令含 shell.exec、gui.tree、screen.capture、gui.action 均保持 queued，含过期命令 45 秒后仍 queued。心跳在线且 lastSeen 持续前进，故完整闭环仍未覆盖。 2026-12-21 修正测试协议后，VPS 下行 shell、gui.tree、screen.capture、gui.action 四类命令真实通过；完整 KWS→ASR→Core→Breeze→played 仍未覆盖。 2026-12-21 已补 Breeze 真实生成、ADB 反向媒体下载、远程监听启停和声学播放尝试；KWS 未命中，未将部分链路冒充完整通过。 2026-12-21 Android 修复后真实复测：wake=true 已进入服务器 job，ASR 已上传；8813 primaryAgent 未监听导致 HTTP 10061，Core/TTS/played 仍失败，状态改为 partial。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },

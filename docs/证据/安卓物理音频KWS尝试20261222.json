@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-12-22T00:26:45.7979568+08:00",
+  "device": "QV780ZGG9H",
+  "file": "C:\\hybrid3.wav",
+  "transport": "adb push /sdcard/Download + Sony Music Player",
+  "levelsAfter3s": "{\"active\":true,\"state\":\"等待说出欣爱\",\"error\":\"\"}",
+  "levelsAfter7s": "{\"active\":true,\"state\":\"等待说出欣爱\",\"error\":\"\"}",
+  "stop": "{\"ok\":true,\"active\":false}",
+  "result": "播放产生非零音频电平，但未触发KWS，保留失败边界"
+}
