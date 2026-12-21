@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-22T00:15:10.7686855+08:00",
+  "device": "QV780ZGG9H",
+  "before": "topResumedActivity=ActivityRecord{d738a08 u0 com.synlove.androidterminal/.MainActivity} t14}",
+  "lockSignals": "mAwake=false mScreenOnEarly=false mScreenOnFully=false\r\n    mShowingDream=false mDreamingLockscreen=true",
+  "after": "topResumedActivity=ActivityRecord{d738a08 u0 com.synlove.androidterminal/.MainActivity} t14}",
+  "foregroundService": "isForeground=true foregroundId=1001 foregroundNoti=Notification(channel=synlove shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0xffc9638c category=service vis=PRIVATE)",
+  "screenshotBytes": 1667261
+}
