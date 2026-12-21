@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-22T00:40:46.9853679+08:00",
+  "unauthorized": {
+    "error": 403,
+    "message": "Response status code does not indicate success: 403 (Error)."
+  },
+  "authorized": {
+    "status": 200,
+    "body": "{\"ok\":true,\"service\":\"terminal-local\",\"protocol\":1}"
+  }
+}

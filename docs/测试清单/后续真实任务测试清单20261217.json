@@ -1618,10 +1618,11 @@
         "TerminalPCPython全量回归20261220.json",
         "服务器Update能力探测真实回归20261220.json",
         "服务器Update运行态能力探测真实续测20261221.json",
-        "服务器终端Facts兼容修复与复测20261221.json"
+        "服务器终端Facts兼容修复与复测20261221.json",
+        "安卓本机API鉴权边界静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3705,10 +3706,11 @@
         "Channels鉴权跨源与脱敏续测20261219.json",
         "编码调度与终端鉴权边界续测20261219.json",
         "服务器干净UpdateMCP安全边界真实续测20261221.json",
-        "安卓权限拒绝与恢复静默实测20261222.json"
+        "安卓权限拒绝与恢复静默实测20261222.json",
+        "安卓本机API鉴权边界静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
