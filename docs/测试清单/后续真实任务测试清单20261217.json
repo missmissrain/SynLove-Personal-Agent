@@ -3526,10 +3526,11 @@
       "evidence": [
         "安卓真机VPS感知采样与相机候选修复实测20261215.json",
         "安卓本机连接与服务器设备登记差异20261218.json",
-        "VPS安卓设备探针音频定位与摄像头实测20261218.json"
+        "VPS安卓设备探针音频定位与摄像头实测20261218.json",
+        "安卓静默状态与能力API续测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "真机扬声器、定位及电量通过连续 VPS 采样，相机返回未知。持续融合仍需和真实蓝牙、屏幕与时间画像联验。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已补 VPS 真实 audio.route、location.coarse 和 camera.presence；摄像头本次超时失败保留原始回执。",
+      "note": "真机扬声器、定位及电量通过连续 VPS 采样，相机返回未知。持续融合仍需和真实蓝牙、屏幕与时间画像联验。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 已补 VPS 真实 audio.route、location.coarse 和 camera.presence；摄像头本次超时失败保留原始回执。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3663,10 +3664,11 @@
         "安卓ADB与VPS下行续测20261221.json",
         "安卓VPS下行真实命令复测20261221.json",
         "安卓GUI真实任务续测20261221.json",
-        "安卓MEDIA按钮真实交互20261222.json"
+        "安卓MEDIA按钮真实交互20261222.json",
+        "安卓静默状态与能力API续测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3769,10 +3771,11 @@
         "安卓真机接口与监听补测20261218.json",
         "安卓GUI真实任务续测20261221.json",
         "安卓息屏解锁恢复实测20261222.json",
-        "安卓MEDIA按钮真实交互20261222.json"
+        "安卓MEDIA按钮真实交互20261222.json",
+        "安卓静默状态与能力API续测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实息屏→解锁复测：锁屏信号 mAwake=false/mDreamingLockscreen=true；输入PIN 5268后 topResumedActivity 恢复 com.synlove.androidterminal/.MainActivity，TerminalService 仍 isForeground=true，恢复通过。横屏翻转按要求跳过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实息屏→解锁复测：锁屏信号 mAwake=false/mDreamingLockscreen=true；输入PIN 5268后 topResumedActivity 恢复 com.synlove.androidterminal/.MainActivity，TerminalService 仍 isForeground=true，恢复通过。横屏翻转按要求跳过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

@@ -1,0 +1,16 @@
+{
+  "timestamp": "2026-12-22T00:38:52.4773983+08:00",
+  "device": "QV780ZGG9H",
+  "checks": {
+    "deviceState": "200 battery=100 charging=true network=Wi-Fi wifiLevel=4 musicActive=false",
+    "connection": "200 paired=true online=true name=索尼手机",
+    "permissions": "200 camera/audio/media/location all allowed=true available=true",
+    "apps": "200 app inventory returned",
+    "weatherBefore": "200 ready 大理白族自治州·大理市 fixAgeSeconds=0",
+    "weatherStart": "200 ok=true",
+    "weatherAfter": "200 resolving fixAgeSeconds=43",
+    "mediaPending": "200 ok=true mediaId=0",
+    "notices": "200 enabled=true (content omitted for privacy)",
+    "audioLevels": "200 active=false state=未监听"
+  }
+}
