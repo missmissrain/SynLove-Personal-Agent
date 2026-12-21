@@ -1,32 +1,29 @@
 {
-  "timestamp": "2026-12-22T01:06:34.2716309+08:00",
+  "timestamp": "2026-12-22T01:08:53.4921624+08:00",
   "model": "sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01",
   "keywords": "x īn ài @欣爱 / x iǎo ài @小爱",
+  "protocol": "官方尾部0.66秒补零 + input_finished + decode_stream",
   "inputs": [
     {
+      "file": "C:\\hybrid3.wav",
       "sampleRate": 24000,
-      "keyword": "",
-      "hits": 0,
-      "file": "C:\\hybrid3.wav"
+      "hits": []
     },
     {
+      "file": "test_wavs/0.wav",
       "sampleRate": 16000,
-      "keyword": "",
-      "hits": 0,
-      "file": "test_wavs/0.wav"
+      "hits": []
     },
     {
+      "file": "test_wavs/1.wav",
       "sampleRate": 16000,
-      "keyword": "",
-      "hits": 0,
-      "file": "test_wavs/1.wav"
+      "hits": []
     },
     {
+      "file": "test_wavs/2.wav",
       "sampleRate": 16000,
-      "keyword": "",
-      "hits": 0,
-      "file": "test_wavs/2.wav"
+      "hits": []
     }
   ],
-  "result": "同一离线KWS模型对所有输入均未命中，保留模型/音频匹配失败边界；未触发手机扬声器"
+  "result": "按官方协议重跑仍未命中；测试音频是否为正样本尚未确认，因此只记录未命中，不推断模型整体失效。"
 }
