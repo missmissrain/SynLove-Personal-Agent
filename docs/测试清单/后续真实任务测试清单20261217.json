@@ -1678,10 +1678,11 @@
         "Windows计划任务异常恢复及安卓守护诊断实测20261215.json",
         "续测插件终端音频与守护20261218.json",
         "终端守护心跳与安卓OTA失败路径续测20261218.json",
-        "TerminalPCPython全量回归20261220.json"
+        "TerminalPCPython全量回归20261220.json",
+        "安卓终端重启恢复实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。",
+      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3633,10 +3634,11 @@
         "终端队列优先级修复与回归20261218.json",
         "服务器干净Update队列修复验收20261218.json",
         "服务器终端Facts兼容修复与复测20261221.json",
-        "安卓ADB与VPS下行续测20261221.json"
+        "安卓ADB与VPS下行续测20261221.json",
+        "安卓终端重启恢复实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
