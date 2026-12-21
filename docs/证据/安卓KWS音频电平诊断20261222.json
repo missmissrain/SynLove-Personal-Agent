@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-22T00:34:50.5705270+08:00",
+  "device": "QV780ZGG9H",
+  "volumeIndex": 30,
+  "inputFormat": "16000Hz mono",
+  "durationSeconds": 15,
+  "observed": "audio/levels active=true, state=等待说出欣爱",
+  "kwsHit": false,
+  "audioRmsIndicator": "levels peaks around 0.02",
+  "logEvidence": "AudioRecord initialized at 16000Hz; audio HAL route handset-mic-asr; no KWS hit log",
+  "conclusion": "麦克风采集正常，当前合成音频经扬声器回放未达到唤醒判定，保留为KWS未命中，不修改阈值"
+}
