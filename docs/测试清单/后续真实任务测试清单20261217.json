@@ -1542,10 +1542,11 @@
         "服务器Update能力探测真实回归20261220.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
         "服务器Facts最小修复与健康复测20261221.json",
-        "服务器终端Facts兼容修复与复测20261221.json"
+        "服务器终端Facts兼容修复与复测20261221.json",
+        "服务器ChannelsConsole健康路径最小修复复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
+      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2075,10 +2076,11 @@
         "Update全量Python回归测试20261221.json",
         "服务器干净Update全量Deep能力探测20261221.json",
         "服务器Facts最小修复与健康复测20261221.json",
-        "服务器终端Facts兼容修复与复测20261221.json"
+        "服务器终端Facts兼容修复与复测20261221.json",
+        "服务器ChannelsConsole健康路径最小修复复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
+      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2105,10 +2107,11 @@
         "服务器Update服务栈修复后能力探测20261221.json",
         "Update全量Python回归测试20261221.json",
         "服务器Facts最小修复与健康复测20261221.json",
-        "服务器终端Facts兼容修复与复测20261221.json"
+        "服务器终端Facts兼容修复与复测20261221.json",
+        "服务器ChannelsConsole健康路径最小修复复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
+      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2202,10 +2205,11 @@
         "主动服务提醒重启恢复复测20261216.json",
         "语音入口修复后全量回归20261218.json",
         "服务器Facts最小修复与健康复测20261221.json",
-        "服务器终端Facts兼容修复与复测20261221.json"
+        "服务器终端Facts兼容修复与复测20261221.json",
+        "服务器ChannelsConsole健康路径最小修复复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
+      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3492,10 +3496,11 @@
         "Facts签名心跳与事实接口实测20261215.json",
         "Facts自然租约到期与指令防重放实测20261215.json",
         "安卓本机连接与服务器设备登记差异20261218.json",
-        "服务器终端Facts兼容修复与复测20261221.json"
+        "服务器终端Facts兼容修复与复测20261221.json",
+        "服务器ChannelsConsole健康路径最小修复复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
+      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
