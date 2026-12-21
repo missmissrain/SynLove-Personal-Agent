@@ -1595,10 +1595,11 @@
         "服务器Update服务栈修复后能力探测20261221.json",
         "服务器终端Facts兼容修复与复测20261221.json",
         "服务器Facts终端健康最终复测20261221.json",
-        "安卓连接持久性静默采样20261222.json"
+        "安卓连接持久性静默采样20261222.json",
+        "安卓连接开关恢复静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3524,10 +3525,11 @@
         "服务器终端Facts兼容修复与复测20261221.json",
         "服务器ChannelsConsole健康路径最小修复复测20261221.json",
         "服务器Facts终端健康最终复测20261221.json",
-        "安卓连接持久性静默采样20261222.json"
+        "安卓连接持久性静默采样20261222.json",
+        "安卓连接开关恢复静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3666,10 +3668,11 @@
         "服务器终端Facts兼容修复与复测20261221.json",
         "安卓ADB与VPS下行续测20261221.json",
         "安卓终端重启恢复实测20261222.json",
-        "安卓连接持久性静默采样20261222.json"
+        "安卓连接持久性静默采样20261222.json",
+        "安卓连接开关恢复静默实测20261222.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
