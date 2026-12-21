@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T13:10:23+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "observations": [
+    {
+      "durationSeconds": 40,
+      "factsService": "started on 127.0.0.1:8802",
+      "watchdog": "未出现新的 terminal/channels/console 离线误报日志"
+    },
+    {
+      "endpoint": "/v1/facts/devices",
+      "httpStatus": 200,
+      "receipt": {
+        "tianxuanLaptop": "online",
+        "server": "online",
+        "androidGateway": "offline",
+        "sonyXperia5III": "offline",
+        "checkedAt": "fresh"
+      }
+    }
+  ],
+  "conclusion": "终端健康路径、Facts兼容回退和看门狗身份兼容修复后的服务器最终复测通过；安卓设备仍离线，按当前测试边界保留。"
+}
