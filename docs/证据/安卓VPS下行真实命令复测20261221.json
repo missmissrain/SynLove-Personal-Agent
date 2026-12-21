@@ -1,0 +1,16 @@
+{
+  "title": "安卓 VPS 下行真实命令复测",
+  "at": "2026-12-21",
+  "device": {"id":"sonyXperia5III","adbSerial":"QV780ZGG9H","model":"Sony XQ-BQ72","android":"13"},
+  "protocolNote": "Android 兼容映射要求 shell 使用 type=cmd 并在 params.command 传入命令；直接 type=shell.exec 不属于服务器兼容映射格式，会得到空命令。",
+  "transport": {"admin":"http://127.0.0.1:17864","relayHealth":{"http":200,"relayConnected":true},"deviceOnline":true},
+  "cases": [
+    {"action":"shell.exec","submittedType":"cmd","id":"c37b0daf402e4299b9965f12fb63d839","input":{"command":"echo synlove_android_shell_ok","timeoutSec":20},"state":"done","ms":5715,"receipt":{"ok":true,"exitCode":0,"stdout":"synlove_android_shell_ok\\n","root":false}},
+    {"action":"gui.tree","submittedType":"gui.tree","id":"72cf5ad183e04b7f82dbbc2172eb4396","state":"done","ms":6386,"receipt":{"ok":true,"packageName":"com.synlove.androidterminal","bounds":[0,0,2520,1080],"viewIds":["quick-info","weather-card","system-settings","orbit-back","character","speech-bubble","media-dock","orbit-front","orbit-tools","magic","device-status","toast"]}},
+    {"action":"screen.capture","submittedType":"screen.capture","id":"1e6048aa2ffe4f17ad987e3114d4eefe","state":"done","ms":6549,"receipt":{"ok":true,"format":"jpeg","width":480,"height":206,"bytes":10788,"dataBase64Omitted":true}},
+    {"action":"gui.control","submittedType":"gui.action","id":"c057b16af46e492e9da68024d5ef6465","input":{"action":"tap","x":1,"y":1},"state":"done","ms":6403,"receipt":{"ok":true,"action":"tap"}}
+  ],
+  "heartbeat": {"online":true,"lastSeenAdvanced":true,"bootId":"fcada32d09c04ff080876d40b917c544"},
+  "status":"passed",
+  "boundary":"VPS 到 Android 的 shell、控件树、截图、模拟触控四类下行命令均已真实通过；KWS→ASR→Core→TTS→played 完整语音闭环仍由 V-02 单独追踪。"
+}
