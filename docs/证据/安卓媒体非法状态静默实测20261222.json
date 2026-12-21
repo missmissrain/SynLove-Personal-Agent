@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-22T01:00:18.3661010+08:00",
+  "before": "{\"mediaId\":0,\"media\":null,\"controlId\":0,\"control\":\"\",\"ok\":true}",
+  "badMissingState": {
+    "error": 500,
+    "message": "Response status code does not indicate success: 500 (Error)."
+  },
+  "badStateType": {
+    "error": 500,
+    "message": "Response status code does not indicate success: 500 (Error)."
+  },
+  "after": "{\"mediaId\":0,\"media\":null,\"controlId\":0,\"control\":\"\",\"ok\":true}"
+}
