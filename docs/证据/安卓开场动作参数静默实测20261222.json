@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-22T01:01:19.4917650+08:00",
+  "valid": {
+    "status": 200,
+    "body": "{\"ok\":true,\"index\":0}"
+  },
+  "zero": {
+    "error": 400,
+    "message": "Response status code does not indicate success: 400 (Error)."
+  },
+  "large": {
+    "error": 400,
+    "message": "Response status code does not indicate success: 400 (Error)."
+  }
+}
