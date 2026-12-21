@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-12-22T01:39:44.5482870+08:00",
+  "ledger": "G:\\SynLove\\dev\\personal-agent\\docs\\测试清单\\后续真实任务测试清单20261217.json",
+  "total": 231,
+  "passed": 110,
+  "partial": 114,
+  "reviewed": 6,
+  "skipped": 1,
+  "nextRun": 114,
+  "androidScope": "安卓静默API、连接、GUI、天气、权限、事件、前台恢复已大量补测；完整KWS/Core/TTS/played与横屏翻转仍未完成/跳过",
+  "serverScope": "隔离Core可到3083，8813受Channels脱敏连接器与生产配置边界阻塞"
+}
