@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-12-22T01:10:41.6628560+08:00",
+  "model": "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20",
+  "protocol": "官方尾零+input_finished",
+  "positiveControl": [
+    {
+      "file": "en_0.wav",
+      "hits": [
+        "LIGHT_UP"
+      ]
+    },
+    {
+      "file": "en_1.wav",
+      "hits": [
+        "LOVELY_CHILD",
+        "女儿"
+      ]
+    },
+    {
+      "file": "zh_3.wav",
+      "hits": [
+        "文森特卡索",
+        "法国"
+      ]
+    },
+    {
+      "file": "zh_6.wav",
+      "hits": [
+        "朱丽楠",
+        "见面会"
+      ]
+    }
+  ],
+  "conclusion": "sherpa离线推理与正样本流程有效；安卓当前2024模型目录没有对应欣爱正样本，无法据此判定其模型失效或阈值错误"
+}
