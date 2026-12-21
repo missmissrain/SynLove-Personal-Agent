@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-12-22T00:40:02.6480921+08:00",
+  "disableAudio": {
+    "status": 200,
+    "body": "{\"ok\":true,\"permissions\":{\"camera\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.CAMERA\":true}},\"audio\":{\"allowed\":false,\"available\":false,\"system\":{\"android.permission.RECORD_AUDIO\":true}},\"media\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.READ_MEDIA_IMAGES\":true,\"android.permission.READ_MEDIA_VIDEO\":true}},\"location\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.ACCESS_COARSE_LOCATION\":true,\"android.permission.ACCESS_FINE_LOCATION\":true}}}}"
+  },
+  "permissionsAfterDisable": {
+    "status": 200,
+    "body": "{\"ok\":true,\"permissions\":{\"camera\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.CAMERA\":true}},\"audio\":{\"allowed\":false,\"available\":false,\"system\":{\"android.permission.RECORD_AUDIO\":true}},\"media\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.READ_MEDIA_IMAGES\":true,\"android.permission.READ_MEDIA_VIDEO\":true}},\"location\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.ACCESS_COARSE_LOCATION\":true,\"android.permission.ACCESS_FINE_LOCATION\":true}}}}"
+  },
+  "startWhileDisabled": {
+    "status": 200,
+    "body": "{\"ok\":false,\"reason\":\"请在权限面板允许麦克风\"}"
+  },
+  "restoreAudio": {
+    "status": 200,
+    "body": "{\"ok\":true,\"permissions\":{\"camera\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.CAMERA\":true}},\"audio\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.RECORD_AUDIO\":true}},\"media\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.READ_MEDIA_IMAGES\":true,\"android.permission.READ_MEDIA_VIDEO\":true}},\"location\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.ACCESS_COARSE_LOCATION\":true,\"android.permission.ACCESS_FINE_LOCATION\":true}}}}"
+  },
+  "permissionsAfterRestore": {
+    "status": 200,
+    "body": "{\"ok\":true,\"permissions\":{\"camera\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.CAMERA\":true}},\"audio\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.RECORD_AUDIO\":true}},\"media\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.READ_MEDIA_IMAGES\":true,\"android.permission.READ_MEDIA_VIDEO\":true}},\"location\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.ACCESS_COARSE_LOCATION\":true,\"android.permission.ACCESS_FINE_LOCATION\":true}}}}"
+  },
+  "levelsAfterRestore": {
+    "status": 200,
+    "body": "{\"active\":false,\"levels\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"state\":\"未监听\",\"error\":\"\",\"speaking\":false}"
+  }
+}
