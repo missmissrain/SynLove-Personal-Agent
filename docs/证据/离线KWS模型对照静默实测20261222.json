@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-12-22T01:06:34.2716309+08:00",
+  "model": "sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01",
+  "keywords": "x īn ài @欣爱 / x iǎo ài @小爱",
+  "inputs": [
+    {
+      "sampleRate": 24000,
+      "keyword": "",
+      "hits": 0,
+      "file": "C:\\hybrid3.wav"
+    },
+    {
+      "sampleRate": 16000,
+      "keyword": "",
+      "hits": 0,
+      "file": "test_wavs/0.wav"
+    },
+    {
+      "sampleRate": 16000,
+      "keyword": "",
+      "hits": 0,
+      "file": "test_wavs/1.wav"
+    },
+    {
+      "sampleRate": 16000,
+      "keyword": "",
+      "hits": 0,
+      "file": "test_wavs/2.wav"
+    }
+  ],
+  "result": "同一离线KWS模型对所有输入均未命中，保留模型/音频匹配失败边界；未触发手机扬声器"
+}
