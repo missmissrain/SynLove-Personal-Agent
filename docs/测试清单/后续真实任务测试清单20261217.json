@@ -1626,10 +1626,11 @@
         "服务器Update运行态能力探测真实续测20261221.json",
         "服务器终端Facts兼容修复与复测20261221.json",
         "安卓本机API鉴权边界静默实测20261222.json",
-        "安卓本机API大小限制静默实测20261222.json"
+        "安卓本机API大小限制静默实测20261222.json",
+        "安卓本机API连续请求稳定性20261222.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3708,10 +3709,11 @@
         "安卓开场动作参数静默实测20261222.json",
         "安卓APK内嵌KWS素材一致性20261222.json",
         "安卓KWS与2025模型权重对应性20261222.json",
-        "安卓天气请求队列静默实测20261222.json"
+        "安卓天气请求队列静默实测20261222.json",
+        "安卓本机API连续请求稳定性20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 天气定位状态机静默实测：location/start 返回ok=true，连续轮询从 resolving 最终进入 ready，未播放音频。 2026-12-22 静默媒体状态闭环：/media/report 返回200，pending保持空队列；/media/ack 对测试序号返回200，确认后仍为空，未播放媒体。 2026-12-22 静默动作事件：/avatar/orbit 与 /avatar/speak 均200；/avatar/events 返回双臂张开动作与测试气泡，latest递增、gap=false，动作绑定事件通过。 2026-12-22 静默事件游标：after=latest 返回空事件且gap=false；发布新动作后同一游标只返回新requestId，latest递增，未重复消费。 2026-12-22 安卓构建续测：app:assembleDebug成功；app:testDebugUnitTest及--max-workers=1均因Gradle worker ClassNotFoundException失败，属于执行器环境故障，未计为业务断言失败。 2026-12-22 静默媒体协议校验：缺少state或state类型错误均返回HTTP500，pending前后保持空队列，非法payload未改变媒体状态。 2026-12-22 静默开场参数校验：count=1返回200/index=0；count=0与17均返回400，参数边界明确。 2026-12-22 静默APK素材审计：debug APK 内5个KWS模型/关键词文件与源码assets SHA-256完全一致，排除打包丢失或替换。 2026-12-22 静默模型对应性审计：APK epoch-13 二进制权重与本机2025中文KWS模型完全一致，keywords/tokens仅CRLF/LF换行差异，归一化后内容一致。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 天气定位状态机静默实测：location/start 返回ok=true，连续轮询从 resolving 最终进入 ready，未播放音频。 2026-12-22 静默媒体状态闭环：/media/report 返回200，pending保持空队列；/media/ack 对测试序号返回200，确认后仍为空，未播放媒体。 2026-12-22 静默动作事件：/avatar/orbit 与 /avatar/speak 均200；/avatar/events 返回双臂张开动作与测试气泡，latest递增、gap=false，动作绑定事件通过。 2026-12-22 静默事件游标：after=latest 返回空事件且gap=false；发布新动作后同一游标只返回新requestId，latest递增，未重复消费。 2026-12-22 安卓构建续测：app:assembleDebug成功；app:testDebugUnitTest及--max-workers=1均因Gradle worker ClassNotFoundException失败，属于执行器环境故障，未计为业务断言失败。 2026-12-22 静默媒体协议校验：缺少state或state类型错误均返回HTTP500，pending前后保持空队列，非法payload未改变媒体状态。 2026-12-22 静默开场参数校验：count=1返回200/index=0；count=0与17均返回400，参数边界明确。 2026-12-22 静默APK素材审计：debug APK 内5个KWS模型/关键词文件与源码assets SHA-256完全一致，排除打包丢失或替换。 2026-12-22 静默模型对应性审计：APK epoch-13 二进制权重与本机2025中文KWS模型完全一致，keywords/tokens仅CRLF/LF换行差异，归一化后内容一致。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3822,10 +3824,11 @@
         "安卓MEDIA按钮真实交互20261222.json",
         "安卓静默状态与能力API续测20261222.json",
         "安卓应用控制与返回静默实测20261222.json",
-        "安卓构建与单测执行器续测20261222.json"
+        "安卓构建与单测执行器续测20261222.json",
+        "安卓本机API连续请求稳定性20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实息屏→解锁复测：锁屏信号 mAwake=false/mDreamingLockscreen=true；输入PIN 5268后 topResumedActivity 恢复 com.synlove.androidterminal/.MainActivity，TerminalService 仍 isForeground=true，恢复通过。横屏翻转按要求跳过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。 2026-12-22 安卓构建续测：app:assembleDebug成功；app:testDebugUnitTest及--max-workers=1均因Gradle worker ClassNotFoundException失败，属于执行器环境故障，未计为业务断言失败。",
+      "note": "有线ADB真机 v72 实测界面、设备/天气/音频/权限接口、本机鉴权、息屏唤醒和 TerminalService 前台状态；Manifest 为 sensorLandscape，但物理两方向翻转未由ADB模拟，媒体 pending 已修复并返回200，完整交互仍待补测。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实息屏→解锁复测：锁屏信号 mAwake=false/mDreamingLockscreen=true；输入PIN 5268后 topResumedActivity 恢复 com.synlove.androidterminal/.MainActivity，TerminalService 仍 isForeground=true，恢复通过。横屏翻转按要求跳过。 2026-12-22 真实点击 MEDIA：从欣爱 MainActivity 打开 Android DocumentsUI 文件选择器，返回键后恢复 MainActivity，按钮交互和返回路径通过；完整媒体播放内容仍按边界保留。 2026-12-22 静默API真实续测：设备状态、电量100%/充电/Wi-Fi、在线配对、权限、应用清单、天气定位启动与状态转换、媒体待处理和通知启用均返回200；未播放任何音频。 2026-12-22 静默应用控制：经本机API /apps/open 打开 com.android.settings/.Settings 返回ok=true，真实 topResumedActivity切到系统设置；返回键后恢复欣爱 MainActivity。 2026-12-22 安卓构建续测：app:assembleDebug成功；app:testDebugUnitTest及--max-workers=1均因Gradle worker ClassNotFoundException失败，属于执行器环境故障，未计为业务断言失败。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
