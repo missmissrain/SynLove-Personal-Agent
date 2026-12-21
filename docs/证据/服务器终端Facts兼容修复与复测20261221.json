@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "date": "2026-12-21T12:56:53+08:00",
+  "branch": "update-20261130",
+  "status": "passed",
+  "repair": [
+    "Facts在终端观测接口404时回退到同鉴权/v1/devices，并补齐offlineSeconds=60",
+    "看门狗终端探活复用TerminalApiClient鉴权，兼容旧健康响应protocol synlove-terminal-v1 + relayConnected；显式错误身份仍拒绝"
+  ],
+  "serverChanges": [
+    "只同步 scripts/runFactsService.py 与 facts/ServiceWatchdog.py 到服务器 update",
+    "终端历史处理器只做过备份/路由尝试，未改生产main"
+  ],
+  "verification": [
+    {
+      "command": "unittest discover -s tests -p *Watchdog*Tests.py",
+      "result": "5 passed"
+    },
+    {
+      "command": "unittest discover -s tests -p Facts*Tests.py",
+      "result": "31 passed"
+    },
+    {
+      "server": "Facts启动127.0.0.1:8802",
+      "health": "/v1/health 200；/health 200"
+    },
+    {
+      "serverLog": "终端刷新HTTPError/ValueError消失；看门狗只报告channels/console，未再报告terminal离线"
+    }
+  ],
+  "conclusion": "服务器终端健康/设备事实链路最小修复通过，未扩大改动范围。"
+}

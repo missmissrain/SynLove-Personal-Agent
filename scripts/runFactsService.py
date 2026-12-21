@@ -7,6 +7,7 @@
 import os
 import sys
 import threading
+import urllib.error
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,7 +53,15 @@ def main():
         """无参数；通过终端管理 HTTP 读取设备状态，供 Facts 对外发布。"""
         if terminal is None:
             raise RuntimeError("终端管理未配置")
-        return terminal.request_json("GET", "/v1/device-observations")
+        try:
+            return terminal.request_json("GET", "/v1/device-observations")
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+            value = terminal.request_json("GET", "/v1/devices")
+            if isinstance(value, dict) and "offlineSeconds" not in value:
+                value = {"offlineSeconds": 60, **value}
+            return value
 
     device_store = DeviceFactStore(ROOT / "runtime" / "facts" / "devices.sqlite")
     local_path = RuntimePaths(ROOT).state

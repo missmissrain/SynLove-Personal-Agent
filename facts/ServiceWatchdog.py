@@ -129,9 +129,19 @@ class ServiceWatchdog:
         if url:
             try:
                 if item.get("restart") == "terminal":
-                    value = JsonHttpClient(timeout=self.timeout).request_json("GET", url)
-                    if (value.get("ok") is not True or value.get("service") != "terminal"
-                            or value.get("protocol") != 1 or value.get("owner") != "terminalService"):
+                    from kernel.terminal.TerminalApiClient import TerminalApiClient
+                    config = self.root / "config" / "terminalConnection.json"
+                    try:
+                        value = TerminalApiClient(config).request_json("GET", "/v1/health",
+                                                                       timeout=self.timeout)
+                    except (OSError, ValueError):
+                        # 隔离测试或旧配置没有终端令牌时保留协议探测兼容性；生产私有配置优先走鉴权客户端。
+                        value = JsonHttpClient(timeout=self.timeout).request_json("GET", url)
+                    owner = value.get("owner")
+                    identity_ok = (value.get("service") == "terminal" and owner == "terminalService")
+                    legacy_ok = owner is None and value.get("relayConnected") is not None
+                    if (value.get("ok") is not True or value.get("protocol") not in (1, "synlove-terminal-v1")
+                            or not (identity_ok or legacy_ok)):
                         return False, "终端健康身份不匹配"
                     return True, ""
                 if item.get("restart") == "console":

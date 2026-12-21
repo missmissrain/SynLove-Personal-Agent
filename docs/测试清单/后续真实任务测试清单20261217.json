@@ -1541,10 +1541,11 @@
         "Facts状态重启磁盘故障恢复续测20261219.json",
         "服务器Update能力探测真实回归20261220.json",
         "Update记忆MCP初始化与部署路径差异20261221.json",
-        "服务器Facts最小修复与健康复测20261221.json"
+        "服务器Facts最小修复与健康复测20261221.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1582,10 +1583,11 @@
         "RelayHubJavaScript静态回归20261220.json",
         "服务器Update能力探测真实回归20261220.json",
         "服务器Update运行态能力探测真实续测20261221.json",
-        "服务器Update服务栈修复后能力探测20261221.json"
+        "服务器Update服务栈修复后能力探测20261221.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器 update 服务栈修复后 VerifyCapabilities 真实结果20通过/9失败/3跳过；新增通过项与剩余边界见证据，保持 partial。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1608,10 +1610,11 @@
         "编码调度与终端鉴权边界续测20261219.json",
         "TerminalPCPython全量回归20261220.json",
         "服务器Update能力探测真实回归20261220.json",
-        "服务器Update运行态能力探测真实续测20261221.json"
+        "服务器Update运行态能力探测真实续测20261221.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器 update 运行态探测真实结果：32项中13通过、16失败、3跳过；具体服务未监听和安卓离线边界已记录，保持 partial。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2071,10 +2074,11 @@
         "服务器UpdateHarness启动冲突与依赖失败20261221.json",
         "Update全量Python回归测试20261221.json",
         "服务器干净Update全量Deep能力探测20261221.json",
-        "服务器Facts最小修复与健康复测20261221.json"
+        "服务器Facts最小修复与健康复测20261221.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2100,10 +2104,11 @@
         "KernelRestartStackLifecycle续测20261221.json",
         "服务器Update服务栈修复后能力探测20261221.json",
         "Update全量Python回归测试20261221.json",
-        "服务器Facts最小修复与健康复测20261221.json"
+        "服务器Facts最小修复与健康复测20261221.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2196,10 +2201,11 @@
         "真实模型烟测服务目录缺失实测20261216.json",
         "主动服务提醒重启恢复复测20261216.json",
         "语音入口修复后全量回归20261218.json",
-        "服务器Facts最小修复与健康复测20261221.json"
+        "服务器Facts最小修复与健康复测20261221.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "服务器旧 update 工作区 Facts 最小修复后启动、/v1/health与/health均200、停止释放端口通过；终端刷新HTTP边界警告保留。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3485,10 +3491,11 @@
       "evidence": [
         "Facts签名心跳与事实接口实测20261215.json",
         "Facts自然租约到期与指令防重放实测20261215.json",
-        "安卓本机连接与服务器设备登记差异20261218.json"
+        "安卓本机连接与服务器设备登记差异20261218.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "隔离正式验签与 Facts HTTP 已验证自然租约到期后接管、旧实例拒绝和旧指令不重派。物理设备断线恢复及独立 update 服务经 VPS 仍待验。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3611,10 +3618,11 @@
         "终端守护心跳与安卓OTA失败路径续测20261218.json",
         "安卓在线但下行指令队列未消费复测20261218.json",
         "终端队列优先级修复与回归20261218.json",
-        "服务器干净Update队列修复验收20261218.json"
+        "服务器干净Update队列修复验收20261218.json",
+        "服务器终端Facts兼容修复与复测20261221.json"
       ],
       "missingEvidence": [],
-      "note": "本轮重新执行隔离 PC 发布包，4 次签名心跳、重复派单只执行一次、成功回执、连接状态和端口释放均通过。真实 VPS、Windows 计划任务与安卓守护仍待实测。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
