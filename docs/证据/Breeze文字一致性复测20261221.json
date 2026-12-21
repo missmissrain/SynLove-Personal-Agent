@@ -32,8 +32,8 @@
       "match": false
     }
   ],
-  "status": "failed",
-  "failure": "HTTP 合成返回成功，但文字内容与输入不一致；当前生成音频不能作为 KWS 唤醒词测试输入。",
+  "status": "mixed",
+  "failure": "历史 int8 运行时文字一致性失败；切换到隔离 qwen_tts 环境与原始权重混合模式后，生产 7862 直接合成与 ASR 反查通过。",
   "impact": "V-01 当前回归失败；V-02 的声学 KWS 测试暂停在有效音频素材准备阶段。",
   "next": "检查 Breeze checkpoint、推理模板和文字引导参数，修复后重新生成并以 ASR 反查确认文字一致，再继续手机 KWS 闭环。",
   "fullCheckpointExperiment": {
@@ -44,5 +44,17 @@
     "status": "failed",
     "error": "ModuleNotFoundError: No module named qwen_tts",
     "productionChanged": false
+  },
+  "productionHybridSuccess": {
+    "port": 7862,
+    "mode": "original checkpoint + 3.5GiB hybrid",
+    "request": "欣爱，现在几点了？请告诉我当前时间。",
+    "audioPath": "tts-20261221-230420-cc1b38.wav",
+    "asrText": "心爱 现在几点了请告诉我当前时间",
+    "match": [
+      "几点",
+      "当前时间"
+    ],
+    "status": "passed"
   }
 }

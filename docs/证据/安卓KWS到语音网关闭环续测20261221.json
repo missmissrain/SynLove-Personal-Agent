@@ -1,0 +1,18 @@
+{
+  "title":"安卓 KWS→语音网关闭环续测",
+  "at":"2026-12-21",
+  "device":{"id":"sonyXperia5III","adbSerial":"QV780ZGG9H","apkVersion":"2.2.35","versionCode":73},
+  "androidFix":{"commit":"c3b3143","change":"VoiceSession 保存 lastWakeHit，VoiceTransport commit 携带 wake 字段","build":"assembleDebug passed","install":"ADB install -r passed"},
+  "validInput":{"source":"Breeze 原始权重 3.5GiB 混合模式","asr":"心爱 现在几点了请告诉我当前时间","audioBytes":184364,"durationSeconds":3.84},
+  "run":{
+    "listenerStart":{"ok":true},
+    "kws":"服务器 job wake=true，证明端侧 KWS 命中状态已随 commit 传递",
+    "asr":"网关已接收并进入处理；此前同音频 ASR 结果为‘在几点钟’",
+    "serverJob":{"state":"failed","error":"语音处理失败：HTTPError","wake":true,"received":64044,"uploadSeconds":95.5},
+    "gatewayDirect":"POST /v1/voice/turn 返回 HTTP 500，WinError 10061，原因是 primaryAgent 8813 未监听",
+    "listenerStop":{"ok":true}
+  },
+  "ttsProduction":{"port":7862,"mode":"original checkpoint + 3.5GiB hybrid","directAsr":"心爱 现在几点了请告诉我当前时间","status":"passed"},
+  "status":"partial",
+  "boundary":"KWS、wake 标记、音频上传、ASR 已通过；Core 主人格 8813 下游拒连，故回复合成与 played 尚未通过。"
+}

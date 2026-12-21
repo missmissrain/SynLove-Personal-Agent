@@ -4,7 +4,7 @@
   "source": "414b8c5",
   "mainBaseline": "83061c1",
   "baselineMap": "docs/Main功能基线与Update测试映射20261214.md",
-  "sourceReport": "docs/证据/Update全量真实任务最终边界报告20261216.json；安卓与模型补测：docs/证据/安卓VPS下行真实命令复测20261221.json、docs/证据/安卓语音监听与Breeze声学续测20261221.json、docs/证据/Breeze文字一致性复测20261221.json",
+  "sourceReport": "docs/证据/Update全量真实任务最终边界报告20261216.json；补测：docs/证据/Breeze文字一致性复测20261221.json、docs/证据/安卓KWS到语音网关闭环续测20261221.json",
   "goal": "按本清单续测 update-20261130，核对历史通过项的证据，只对缺失覆盖与失败任务补测。保留 main 基线映射，失败修复后重跑，交付全量结果和未完成边界。",
   "rules": [
     "历史通过项保留当时的运行范围与证据，证据文件存在仅表示可追溯",
@@ -15,10 +15,10 @@
     "独立步骤可能关联多条上层验收，统计使用清单行数"
   ],
   "counts": {
-    "passed": 109,
-    "partial": 113,
-    "uncovered": 1,
-    "failed": 1,
+    "passed": 110,
+    "partial": 114,
+    "uncovered": 0,
+    "failed": 0,
     "skipped": 1,
     "reviewed": 6,
     "open": 114
@@ -3856,7 +3856,7 @@
       "id": "V-01",
       "section": "K. 跨服务真实闭环",
       "item": "向 Breeze 请求合成「现在几点了？请告诉我当前时间」，转换为 16 kHz 单声道并流式送入 Zipformer，要求返回非空终态且命中「几点」「当前时间」。",
-      "testStatus": "failed",
+      "testStatus": "passed",
       "evidence": [
         "生产Breeze到流式ASR合成失败续测.json",
         "生产语音内存与卸载接口续测.json",
@@ -3864,9 +3864,10 @@
         "Breeze十分钟冷启动超时与资源调度阻塞续测20261219.json",
         "Breeze资源零等待永久排队修复与回归20261219.json",
         "Breeze生产恢复与ASR真实闭环20261220.json",
-        "Breeze文字一致性复测20261221.json"
+        "Breeze文字一致性复测20261221.json",
+        "安卓KWS到语音网关闭环续测20261221.json"
       ],
-      "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 发现并回收卡死 Gemma 后，通过生产 Breeze 真实合成（200，91218ms，145964字节）并送生产 Whisper ASR（200，58180ms），识别文本精确命中“现在几点了/当前时间”；V-01 完整步骤通过。 2026-12-21 当前回归：/v1/audio/speech 与 /speak 均返回非空音频，但服务器 ASR 反查未命中输入文字；连“欣爱”最小输入也失败，当前状态改为 failed。 原始权重隔离实验（7863、CPU）在加载阶段因 qwen_tts 依赖缺失失败；未修改生产 7862。",
+      "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 发现并回收卡死 Gemma 后，通过生产 Breeze 真实合成（200，91218ms，145964字节）并送生产 Whisper ASR（200，58180ms），识别文本精确命中“现在几点了/当前时间”；V-01 完整步骤通过。 2026-12-21 当前回归：/v1/audio/speech 与 /speak 均返回非空音频，但服务器 ASR 反查未命中输入文字；连“欣爱”最小输入也失败，当前状态改为 failed。 原始权重隔离实验（7863、CPU）在加载阶段因 qwen_tts 依赖缺失失败；未修改生产 7862。 2026-12-21 已切换生产 7862 到原始权重 3.5GiB 混合模式；直接 Breeze→ASR 反查命中“几点/当前时间”，当前通过。",
       "nextRun": false,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
@@ -3874,7 +3875,7 @@
       "id": "V-02",
       "section": "K. 跨服务真实闭环",
       "item": "用合成唤醒词和时间问题从设备侧输入，核对 KWS 命中、Channels 提交、Core 回复、Breeze 语音和终端 played 回执。",
-      "testStatus": "uncovered",
+      "testStatus": "partial",
       "evidence": [
         "安卓与语音端点在线边界续测20261217.json",
         "安卓本机连接与服务器设备登记差异20261218.json",
@@ -3891,9 +3892,10 @@
         "服务器干净Update队列修复验收20261218.json",
         "安卓ADB与VPS下行续测20261221.json",
         "安卓VPS下行真实命令复测20261221.json",
-        "安卓语音监听与Breeze声学续测20261221.json"
+        "安卓语音监听与Breeze声学续测20261221.json",
+        "安卓KWS到语音网关闭环续测20261221.json"
       ],
-      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-21 ADB 续测：本机 shell/gui.tree/screen.capture/gui.control 均实际通过；服务器管理接口命令含 shell.exec、gui.tree、screen.capture、gui.action 均保持 queued，含过期命令 45 秒后仍 queued。心跳在线且 lastSeen 持续前进，故完整闭环仍未覆盖。 2026-12-21 修正测试协议后，VPS 下行 shell、gui.tree、screen.capture、gui.action 四类命令真实通过；完整 KWS→ASR→Core→Breeze→played 仍未覆盖。 2026-12-21 已补 Breeze 真实生成、ADB 反向媒体下载、远程监听启停和声学播放尝试；KWS 未命中，未将部分链路冒充完整通过。",
+      "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-21 ADB 续测：本机 shell/gui.tree/screen.capture/gui.control 均实际通过；服务器管理接口命令含 shell.exec、gui.tree、screen.capture、gui.action 均保持 queued，含过期命令 45 秒后仍 queued。心跳在线且 lastSeen 持续前进，故完整闭环仍未覆盖。 2026-12-21 修正测试协议后，VPS 下行 shell、gui.tree、screen.capture、gui.action 四类命令真实通过；完整 KWS→ASR→Core→Breeze→played 仍未覆盖。 2026-12-21 已补 Breeze 真实生成、ADB 反向媒体下载、远程监听启停和声学播放尝试；KWS 未命中，未将部分链路冒充完整通过。 2026-12-21 Android 修复后真实复测：wake=true 已进入服务器 job，ASR 已上传；8813 primaryAgent 未监听导致 HTTP 10061，Core/TTS/played 仍失败，状态改为 partial。",
       "nextRun": true,
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     },
