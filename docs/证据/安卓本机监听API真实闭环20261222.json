@@ -1,0 +1,52 @@
+{
+  "timestamp": "2026-12-22T00:21:15.5442453+08:00",
+  "device": "QV780ZGG9H",
+  "health": {
+    "status": 200,
+    "body": "{\"ok\":true,\"service\":\"terminal-local\",\"protocol\":1}"
+  },
+  "connection": {
+    "status": 200,
+    "body": "{\"ok\":true,\"configured\":true,\"enabled\":true,\"paired\":true,\"online\":true,\"name\":\"索尼手机\",\"restricted\":false}"
+  },
+  "permissions": {
+    "status": 200,
+    "body": "{\"ok\":true,\"permissions\":{\"camera\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.CAMERA\":true}},\"audio\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.RECORD_AUDIO\":true}},\"media\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.READ_MEDIA_IMAGES\":true,\"android.permission.READ_MEDIA_VIDEO\":true}},\"location\":{\"allowed\":true,\"available\":true,\"system\":{\"android.permission.ACCESS_COARSE_LOCATION\":true,\"android.permission.ACCESS_FINE_LOCATION\":true}}}}"
+  },
+  "levelsBefore": {
+    "status": 200,
+    "body": "{\"active\":false,\"levels\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"state\":\"未监听\",\"error\":\"\",\"speaking\":false}"
+  },
+  "start": {
+    "status": 200,
+    "body": "{\"ok\":true}"
+  },
+  "levelsActive": {
+    "status": 200,
+    "body": "{\"active\":true,\"levels\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"state\":\"等待说出欣爱\",\"error\":\"\",\"speaking\":false}"
+  },
+  "suspend": {
+    "status": 200,
+    "body": "{\"ok\":true,\"active\":false}"
+  },
+  "levelsSuspended": {
+    "status": 200,
+    "body": "{\"active\":false,\"levels\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"state\":\"未监听\",\"error\":\"\",\"speaking\":false}"
+  },
+  "resume": {
+    "status": 200,
+    "body": "{\"ok\":true}"
+  },
+  "levelsResumed": {
+    "status": 200,
+    "body": "{\"active\":true,\"levels\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"state\":\"等待说出欣爱\",\"error\":\"\",\"speaking\":false}"
+  },
+  "stop": {
+    "status": 200,
+    "body": "{\"ok\":true,\"active\":false}"
+  },
+  "levelsAfter": {
+    "status": 200,
+    "body": "{\"active\":false,\"levels\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"state\":\"未监听\",\"error\":\"\",\"speaking\":false}"
+  }
+}

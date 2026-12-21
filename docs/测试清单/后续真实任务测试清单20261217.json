@@ -1451,10 +1451,11 @@
         "Channels通知语音QQ续测20261218.json",
         "安卓真机监听暂停恢复补测20261218.json",
         "生产语音网关入口缺失复测20261218.json",
-        "服务器Breeze真实TTS到ASR深度续测20261221.json"
+        "服务器Breeze真实TTS到ASR深度续测20261221.json",
+        "安卓本机监听API真实闭环20261222.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1840,10 +1841,11 @@
       "testStatus": "partial",
       "evidence": [
         "监听终端确认切换及独立播放路由实测20261215.json",
-        "主动在场推理与迭代续测20261218.json"
+        "主动在场推理与迭代续测20261218.json",
+        "安卓本机监听API真实闭环20261222.json"
       ],
       "missingEvidence": [],
-      "note": "在场推理、画像、主动监听/屏幕服务、排期与迭代本轮47项全部通过；物理摄像头/安卓主动语音仍单独边界。",
+      "note": "在场推理、画像、主动监听/屏幕服务、排期与迭代本轮47项全部通过；物理摄像头/安卓主动语音仍单独边界。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3429,10 +3431,11 @@
         "Update独立语音网关入口兼容验收20261218.json",
         "PC端KWS模型依赖失败续测20261219.json",
         "服务器Breeze真实TTS到ASR深度续测20261221.json",
-        "服务器干净Update全量Deep能力探测20261221.json"
+        "服务器干净Update全量Deep能力探测20261221.json",
+        "安卓本机监听API真实闭环20261222.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3542,10 +3545,11 @@
         "VPS安卓声学唤醒真实输入复测20261218.json",
         "VPS安卓媒体注入重试复测20261218.json",
         "VPS安卓媒体注入成功复测20261218.json",
-        "安卓GUI真实任务续测20261221.json"
+        "安卓GUI真实任务续测20261221.json",
+        "安卓本机监听API真实闭环20261222.json"
       ],
       "missingEvidence": [],
-      "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。",
+      "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
