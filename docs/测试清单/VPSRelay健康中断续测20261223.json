@@ -1,0 +1,31 @@
+{
+  "schema": "synlove.relay.health.outage.v1",
+  "title": "VPSRelay健康中断续测20261223",
+  "endpoint": "https://47.111.64.20/health",
+  "precedingReport": "VPSRelay健康连续采样20261223.json",
+  "samples": [
+    {
+      "sample": 1,
+      "ok": false,
+      "timeoutMs": 12000
+    },
+    {
+      "sample": 2,
+      "ok": false,
+      "timeoutMs": 12000
+    },
+    {
+      "sample": 3,
+      "ok": false,
+      "timeoutMs": 12000
+    },
+    {
+      "sample": 4,
+      "ok": false,
+      "timeoutMs": 15000,
+      "waitBeforeSeconds": 10
+    }
+  ],
+  "result": "failed",
+  "conclusion": "在先前间歇超时后，后续4次健康请求全部超时。之前已完成的模型和TTS→ASR任务保持原始回执，不因本次中断改写；后续生产运行态测试应等待Relay恢复后重跑。"
+}
