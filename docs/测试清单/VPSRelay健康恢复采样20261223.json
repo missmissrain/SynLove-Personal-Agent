@@ -1,0 +1,35 @@
+{
+  "schema": "synlove.relay.health.recovery.v1",
+  "title": "VPSRelay健康恢复采样20261223",
+  "endpoint": "https://47.111.64.20/health",
+  "precedingReport": "VPSRelay健康中断续测20261223.json",
+  "samples": [
+    {
+      "sample": 1,
+      "ok": false,
+      "timeoutMs": 8000
+    },
+    {
+      "sample": 2,
+      "ok": false,
+      "timeoutMs": 8000
+    },
+    {
+      "sample": 3,
+      "ok": true,
+      "latencyMs": 761
+    },
+    {
+      "sample": 4,
+      "ok": true,
+      "latencyMs": 705
+    },
+    {
+      "sample": 5,
+      "ok": true,
+      "latencyMs": 664
+    }
+  ],
+  "result": "partial",
+  "conclusion": "Relay 从连续超时中恢复；恢复后3次健康请求均成功且节点保持在线，但恢复采样前仍有2次超时，因此记录为抖动恢复，不判定连续稳定。"
+}
