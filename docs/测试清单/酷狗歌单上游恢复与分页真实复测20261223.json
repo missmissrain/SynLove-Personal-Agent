@@ -1,0 +1,36 @@
+{
+  "schema": "synlove.kugou.playlist.recovery.v1",
+  "title": "酷狗歌单上游恢复与分页真实复测20261223",
+  "timestamp": "2026-12-23",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "playback": false,
+  "precondition": {
+    "playlistCount": 43,
+    "gcid": "collection_3_709995465_10_0"
+  },
+  "cases": [
+    {
+      "name": "limit1",
+      "httpStatus": 200,
+      "mcpIsError": false,
+      "songCount": 1,
+      "result": "passed"
+    },
+    {
+      "name": "limit5",
+      "httpStatus": 200,
+      "mcpIsError": false,
+      "songCount": 5,
+      "result": "passed"
+    },
+    {
+      "name": "invalidPlaylist",
+      "httpStatus": 200,
+      "mcpIsError": true,
+      "errorCode": "PLAYLIST_NOT_FOUND",
+      "result": "passed"
+    }
+  ],
+  "overall": "passed",
+  "conclusion": "此前上游502已恢复；有效歌单分页与无效歌单边界均通过，未播放。"
+}

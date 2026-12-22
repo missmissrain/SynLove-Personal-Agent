@@ -2621,14 +2621,15 @@
       "section": "N. 插件逐 action 台账",
       "item": "`kugou_playlists`、`kugou_playlist_tracks` 分页和空歌单",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "酷狗播放失败队列回滚实测20261215.json",
         "Update酷狗状态歌单真实续测20261220.json",
-        "酷狗歌单分页与空歌单真实复测20261223.json"
+        "酷狗歌单分页与空歌单真实复测20261223.json",
+        "酷狗歌单上游恢复与分页真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "update MCP 真实调用歌单接口返回上游 HTTP 502；匿名/空歌单与失败边界有证据，登录歌单分页未覆盖，保持 partial。 2026-12-23 生产酷狗歌单复测：歌单列表43项真实可读；有效歌单曲目接口两次返回上游HTTP 502，分页保持partial；无效歌单返回可解释业务错误。",
+      "note": "update MCP 真实调用歌单接口返回上游 HTTP 502；匿名/空歌单与失败边界有证据，登录歌单分页未覆盖，保持 partial。 2026-12-23 生产酷狗歌单复测：歌单列表43项真实可读；有效歌单曲目接口两次返回上游HTTP 502，分页保持partial；无效歌单返回可解释业务错误。 2026-12-23 重试后酷狗上游恢复：有效歌单limit=1返回1首、limit=5返回5首；无效歌单返回PLAYLIST_NOT_FOUND；未播放。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
