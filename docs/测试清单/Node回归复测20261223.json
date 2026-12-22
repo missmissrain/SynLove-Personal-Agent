@@ -1,0 +1,33 @@
+{
+  "schema": "synlove.regression.node.v1",
+  "title": "Node回归复测20261223",
+  "command": "node --test tests/*.mjs",
+  "nodeVersion": "v24.14.0",
+  "result": "partial",
+  "total": 156,
+  "passed": 142,
+  "failed": 14,
+  "skipped": 0,
+  "failures": [
+    "AgentTaskLiveSmoke.mjs：必须显式--live",
+    "CoreConversationFixture.mjs：缺少fixture路径参数",
+    "CoreHostOwnershipTests.mjs：Node24 strip-only不支持TypeScript parameter property（src）",
+    "HarnessMemoryOwnershipFixture.mjs：缺少Channels地址",
+    "MemoryAdministrationFixture.mjs：缺少服务配置",
+    "PersonaUiSmoke.mjs：缺少playwright依赖",
+    "PluginMemoryClientFixture.mjs：缺少有效服务URL",
+    "RemoteControlMcpTest.mjs：远程控制连接关闭",
+    "RemoteFileLiveSmoke.mjs：必须显式提供SSH目标和远程目录",
+    "SoftwareAndNoticeTests.mjs 4项：Facts fixture启动失败"
+  ],
+  "passedScopes": [
+    "Core任务与MCP",
+    "Live2D动作",
+    "插件Relay",
+    "QQ/微信协议",
+    "任务恢复",
+    "安全边界",
+    "控制台目录投影"
+  ],
+  "conclusion": "可在当前环境执行的Node测试大部分通过；现场测试和依赖/运行时门槛保留为未覆盖或环境失败，没有冒充系统通过。"
+}
