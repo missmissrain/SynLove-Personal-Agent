@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "testId": "STREAMING-ASR-PRODUCTION-SILENT-20261223",
+  "timestamp": "2026-12-23T06:16:31.2829947+08:00",
+  "endpoint": "ws://127.0.0.1:10095",
+  "input": {
+    "pcmFrames": 8,
+    "frameBytes": 3200,
+    "played": false,
+    "silence": true
+  },
+  "status": 200,
+  "seconds": 1.656,
+  "result": "passed_protocol",
+  "final": {
+    "text": "",
+    "elapsedSeconds": 1.563,
+    "streaming": true
+  },
+  "note": "静音帧连接、ready、发送、终止和终态均完成；静音没有伪造文字"
+}
