@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "testId": "NEWS-SCHEDULE-MCP-CRUD-20261223",
+  "timestamp": "2026-12-23T06:02:24.1040575+08:00",
+  "seconds": 0.484,
+  "operations": [
+    {
+      "enabled": false,
+      "time": "23:59",
+      "action": "set",
+      "interest": "隔离测试排期",
+      "status": 200
+    },
+    {
+      "enabled": false,
+      "time": "23:59",
+      "action": "get",
+      "confirmed": true,
+      "status": 200
+    },
+    {
+      "action": "delete",
+      "cleared": true,
+      "status": 200
+    }
+  ],
+  "notificationSent": false,
+  "result": "passed"
+}
