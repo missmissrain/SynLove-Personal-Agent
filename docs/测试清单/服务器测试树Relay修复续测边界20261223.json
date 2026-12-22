@@ -1,0 +1,12 @@
+{
+  "schema": "synlove.server.relay.fix.followup.v1",
+  "title": "服务器测试树Relay修复续测边界20261223",
+  "target": "G:\\SynLove-houtai\\repos\\personal-agent-update",
+  "wsDependency": "已复制到测试树node_modules/ws",
+  "testCommand": "node --test tests/BusinessRelayTests.mjs",
+  "result": "not_run_dependency_failure",
+  "error": "spawn D:/py39/python.exe ENOENT",
+  "pythonCommand": "服务器未找到可用python/py39解释器",
+  "productionTouched": false,
+  "conclusion": "Relay修复文件和ws依赖已到测试树，但插件回归需要Python夹具，服务器当前缺少解释器，仍不能宣称服务器回归通过。"
+}
