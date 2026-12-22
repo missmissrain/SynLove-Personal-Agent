@@ -1,0 +1,28 @@
+{
+  "schema": "synlove.relay.tts.asr.live.v1",
+  "title": "VPS真实TTS到ASR闭环复测20261223",
+  "endpoint": "https://47.111.64.20:443/v1",
+  "silent": true,
+  "playback": false,
+  "inputText": "现在几点了请告诉我当前时间",
+  "tts": {
+    "endpoint": "/v1/audio/speech",
+    "requestFormat": "wav",
+    "httpStatus": 200,
+    "elapsedMs": 148102,
+    "bytes": 165164
+  },
+  "asr": {
+    "endpoint": "/v1/audio/transcriptions",
+    "httpStatus": 200,
+    "elapsedMs": 50536,
+    "response": {
+      "text": "现在几点了请告诉我当前时间",
+      "language": "zh",
+      "duration": null
+    }
+  },
+  "result": "passed",
+  "totalElapsedMs": 198638,
+  "conclusion": "Breeze真实合成音频直接作为ASR文件输入，文本完整命中；全程只写临时文件并上传，没有扬声器播放、终端播放或外部通知。"
+}
