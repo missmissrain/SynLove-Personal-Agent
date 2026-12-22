@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.production.android.gui.boundary.v1",
+  "title": "服务器生产AndroidGUI能力边界复测20261223",
+  "transport": "SSH local forward -> Terminal Admin 17864",
+  "device": "sonyXperia5III",
+  "cases": [
+    {
+      "type": "gui.tree",
+      "result": "rejected",
+      "httpStatus": 400,
+      "detail": "设备不支持该能力：gui.tree"
+    },
+    {
+      "type": "screen.capture",
+      "result": "rejected",
+      "httpStatus": 400,
+      "detail": "终端请求失败，未声明/不支持该能力"
+    }
+  ],
+  "result": "partial",
+  "conclusion": "手机shell.exec真实通过，但当前生产设备能力表未提供gui.tree和screen.capture，GUI控件树/截图闭环不能标记通过；未强行绕过能力白名单。"
+}
