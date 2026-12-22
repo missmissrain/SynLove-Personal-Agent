@@ -1,0 +1,36 @@
+{
+  "schema": "synlove.production.terminal.probe.v1",
+  "title": "服务器生产终端Probe真实闭环复测20261223",
+  "transport": "SSH local forward -> Terminal Admin 17864",
+  "devices": [
+    {
+      "id": "tianxuanLaptop",
+      "state": "done",
+      "elapsedMs": 2403,
+      "result": "ok=true protocol=synlove-terminal-v1"
+    },
+    {
+      "id": "sonyXperia5III",
+      "state": "done",
+      "elapsedMs": 2884,
+      "platform": "Android 13",
+      "model": "XQ-BQ72",
+      "batteryLevel": 100,
+      "locked": false,
+      "permissions": {
+        "camera": true,
+        "audio": true,
+        "media": true,
+        "location": true
+      }
+    },
+    {
+      "id": "server",
+      "state": "done",
+      "elapsedMs": 870,
+      "result": "ok=true protocol=synlove-terminal-v1"
+    }
+  ],
+  "result": "passed",
+  "conclusion": "生产终端管理、Relay和三类终端真实probe回执均通过；未执行shell、GUI、媒体或写操作。"
+}
