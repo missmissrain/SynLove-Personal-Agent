@@ -1,0 +1,16 @@
+{
+  "schema": "synlove.crawler.browser.boundary.v1",
+  "title": "Crawler浏览器模式真实边界复测20261223",
+  "timestamp": "2026-12-23T07:44:02.9380118+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "input": {
+    "summarize": true,
+    "url": "http://neverssl.com",
+    "mode": "browser"
+  },
+  "httpStatus": 200,
+  "mcpIsError": true,
+  "errorCode": "BROWSER_RUNTIME_ERROR",
+  "result": "partial",
+  "note": "公开页面浏览器模式返回RuntimeError，保留真实失败边界；HTTP模式已通过"
+}
