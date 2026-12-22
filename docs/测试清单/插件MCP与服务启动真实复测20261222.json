@@ -88,6 +88,16 @@
       "name": "reminder_crud_isolated",
       "result": "passed",
       "detail": "真实创建一年后提醒#10、列表读回、删除、再次列表确认已移除；未触发通知"
+    },
+    {
+      "name": "kugou_search",
+      "result": "passed",
+      "detail": "真实MCP搜索返回歌曲、hash和时长"
+    },
+    {
+      "name": "kugou_fetch",
+      "result": "passed",
+      "detail": "真实MCP下载128kbps音频，返回MP3路径与2924302字节；随后删除测试文件，未播放"
     }
   ],
   "limitations": [
