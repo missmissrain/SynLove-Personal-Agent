@@ -1,0 +1,24 @@
+{
+  "schema": "synlove.relay.nodes.direct.v1",
+  "title": "VPSRelay节点目录直连复测20261223",
+  "endpoint": "https://47.111.64.20:443/v1/nodes",
+  "transport": "curl --noproxy *",
+  "samples": 5,
+  "success": 5,
+  "failed": 0,
+  "each": {
+    "nodes": 7,
+    "terminalManager": true,
+    "sonyFileNodes": true,
+    "tianxuanFileNodes": true,
+    "latencyMs": [
+      268,
+      264,
+      216,
+      214,
+      246
+    ]
+  },
+  "result": "passed",
+  "conclusion": "直连节点目录连续5次成功，终端管理器、索尼手机文件流和天选文件流均持续登记。"
+}
