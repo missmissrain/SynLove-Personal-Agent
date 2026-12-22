@@ -1,0 +1,23 @@
+{
+  "schema": "synlove.plugins.restart.acceptance.v1",
+  "title": "Plugins服务隔离重启真实复测20261223",
+  "silent": true,
+  "method": "随机回环端口，跳过生产计划任务迁移检查；启动→health/tools/list→shutdown→再次启动",
+  "cycles": [
+    {
+      "port": 10873,
+      "healthStatus": 200,
+      "mcpStatus": 200,
+      "mcpBytes": 16290,
+      "serverClosed": true
+    },
+    {
+      "port": 12492,
+      "healthStatus": 200,
+      "mcpStatus": 200,
+      "mcpBytes": 16290,
+      "serverClosed": true
+    }
+  ],
+  "result": "passed"
+}
