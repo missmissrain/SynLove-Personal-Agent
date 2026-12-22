@@ -1,0 +1,43 @@
+{
+  "schema": "synlove.logredactor.acceptance.v1",
+  "title": "统一日志脱敏真实复测20261223",
+  "silent": true,
+  "cases": [
+    {
+      "inputClass": "Bearer",
+      "containsOriginal": false,
+      "output": "Bearer [REDACTED]",
+      "expectedMarker": "Bearer [REDACTED]",
+      "passed": true
+    },
+    {
+      "inputClass": "apiKey",
+      "containsOriginal": false,
+      "output": "apiKey=[REDACTED]",
+      "expectedMarker": "[REDACTED]",
+      "passed": true
+    },
+    {
+      "inputClass": "https://user:pass@example.com/x",
+      "containsOriginal": false,
+      "output": "https://[HOST]/x",
+      "expectedMarker": "[HOST]",
+      "passed": true
+    },
+    {
+      "inputClass": "mail",
+      "containsOriginal": false,
+      "output": "mail [EMAIL]",
+      "expectedMarker": "[EMAIL]",
+      "passed": true
+    },
+    {
+      "inputClass": "C:\\Users\\Administrator\\secret.txt",
+      "containsOriginal": false,
+      "output": "C:\\Users\\[USER]\\secret.txt",
+      "expectedMarker": "C:\\Users\\[USER]\\secret.txt",
+      "passed": true
+    }
+  ],
+  "result": "passed"
+}
