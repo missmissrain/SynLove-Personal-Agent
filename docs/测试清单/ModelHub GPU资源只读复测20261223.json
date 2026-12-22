@@ -1,0 +1,23 @@
+{
+  "schema": "synlove.modelhub.gpu.snapshot.v1",
+  "title": "ModelHub GPU资源只读复测20261223",
+  "timestamp": "2026-12-23T07:38:29.7365020+08:00",
+  "target": "生产 ModelHub 8810",
+  "readOnly": true,
+  "health": {
+    "totalMiB": 6144,
+    "deviceName": "NVIDIA GeForce GTX 1060 6GB",
+    "utilizationPercent": 1,
+    "usedMiB": 471,
+    "freeMiB": 5559,
+    "httpStatus": 200
+  },
+  "models": {
+    "count": 8,
+    "loaded": 0,
+    "weightsReady": 7,
+    "serviceOnline": 0
+  },
+  "result": "passed",
+  "scope": "只读GPU/模型目录状态，未加载或卸载模型"
+}
