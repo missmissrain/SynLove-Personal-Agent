@@ -1,0 +1,26 @@
+{
+  "schema": "synlove.production.plugins.mcp.v1",
+  "title": "服务器生产PluginsMCP真实复测20261223",
+  "transport": "SSH local port forward 18830 -> server 127.0.0.1:8830",
+  "health": {
+    "status": 200,
+    "ok": true,
+    "service": "plugins",
+    "protocol": 1,
+    "toolCount": 9
+  },
+  "toolsList": {
+    "status": 200,
+    "jsonrpc": "2.0",
+    "registeredTools": 9
+  },
+  "weatherSearch": {
+    "status": 200,
+    "elapsedMs": 1585,
+    "name": "杭州",
+    "returnedResults": true
+  },
+  "result": "passed",
+  "productionTouched": false,
+  "conclusion": "生产插件服务实际在线，MCP工具发现和只读天气调用均通过；隔离夹具节点能力为空不代表生产插件服务失败。"
+}
