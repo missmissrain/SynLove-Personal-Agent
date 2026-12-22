@@ -1,0 +1,72 @@
+{
+  "schema": "synlove.real-task-evidence.v1",
+  "title": "生产服务启动与统一MCP真实复测20261222",
+  "branch": "update-20261130",
+  "environment": "家庭服务器经VPS SSH",
+  "silent": true,
+  "startedAt": "2026-12-22",
+  "steps": [
+    {
+      "name": "service_ports",
+      "result": "passed",
+      "detail": "8790,8801,8802,8805,8810,8812,8813,8820,8830,10095,17864均监听；Core重复旧进程已清理"
+    },
+    {
+      "name": "plugin_health",
+      "result": "passed",
+      "httpStatus": 200,
+      "detail": "/health返回plugins,count=3"
+    },
+    {
+      "name": "plugin_mcp_get",
+      "result": "passed",
+      "httpStatus": 200,
+      "detail": "/mcp返回JSON-RPC方法清单"
+    },
+    {
+      "name": "plugin_mcp_tools_list",
+      "result": "passed",
+      "httpStatus": 200,
+      "detail": "真实POST tools/list返回完整工具注册"
+    },
+    {
+      "name": "remind_list",
+      "result": "passed",
+      "detail": "真实MCP调用返回现有提醒"
+    },
+    {
+      "name": "music_status",
+      "result": "passed",
+      "detail": "真实MCP调用返回播放状态与目标设备"
+    },
+    {
+      "name": "kugou_status",
+      "result": "passed",
+      "detail": "真实MCP调用返回服务在线、登录状态和播放状态"
+    },
+    {
+      "name": "weather_search",
+      "result": "passed",
+      "detail": "真实Open-Meteo地点搜索返回杭州候选"
+    },
+    {
+      "name": "memory_days",
+      "result": "passed",
+      "detail": "真实MCP读取时间线日期列表"
+    },
+    {
+      "name": "windows_tools",
+      "result": "passed",
+      "detail": "真实MCP透传返回桌面工具目录"
+    },
+    {
+      "name": "model_auth_health",
+      "result": "passed",
+      "detail": "使用服务器环境凭据访问TTS/ASR/LLM健康接口均返回200；匿名请求仍401"
+    }
+  ],
+  "limitations": [
+    "未在本轮执行会产生外部副作用的音乐播放、通知发送或安卓实体播放",
+    "完整语音KWS→ASR→Core→TTS闭环沿用既有证据，V-01/V-03/V-04已有真实记录"
+  ]
+}
