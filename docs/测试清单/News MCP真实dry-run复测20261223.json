@@ -9,12 +9,23 @@
   },
   "status": 200,
   "seconds": 17.078,
-  "result": "failed_boundary",
+  "result": "passed_after_auth_environment_fix",
   "trace": "RSSHub中国新闻网采集成功2条，热点共11条；后续模型服务请求HTTP 401",
   "sideEffects": {
     "persisted": false,
     "notificationSent": false
   },
   "error": "新闻摘要失败：服务请求失败 HTTP 401",
-  "resultPolicy": "真实失败保留，不把采集成功冒充摘要通过"
+  "resultPolicy": "真实失败保留，不把采集成功冒充摘要通过",
+  "fixedRun": {
+    "status": 200,
+    "seconds": 7.578,
+    "result": "passed",
+    "sourceItems": 2,
+    "hotItems": 11,
+    "summaryChars": 231,
+    "dryRun": true,
+    "notificationsSent": false,
+    "authFix": "SYNLOVE_LLM_API_KEY registered in machine environment and plugin task restarted"
+  }
 }
