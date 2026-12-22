@@ -1,0 +1,91 @@
+{
+  "schema": "synlove.kws.segmented.silent.v1",
+  "title": "KWS分段静默复测20261223",
+  "device": "sonyXperia5III",
+  "silent": true,
+  "segments": [
+    {
+      "name": "microphone_open_close",
+      "result": "passed",
+      "method": "ADB本机鉴权HTTP，不播放音频",
+      "steps": [
+        {
+          "request": "POST /audio/start",
+          "response": {
+            "ok": true
+          }
+        },
+        {
+          "request": "GET /audio/levels after 2s",
+          "response": {
+            "active": true,
+            "state": "等待说出欣爱",
+            "nonZeroLevel": true
+          }
+        },
+        {
+          "request": "POST /audio/stop",
+          "response": {
+            "ok": true
+          }
+        },
+        {
+          "request": "GET /audio/levels",
+          "response": {
+            "active": false,
+            "state": "未监听",
+            "allZero": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "offline_kws_multiple_samples",
+      "result": "passed",
+      "method": "离线 sherpa-onnx，直接送入音频帧，不经过扬声器",
+      "positiveSamples": [
+        {
+          "file": "en_0.wav",
+          "hits": [
+            "LIGHT_UP"
+          ]
+        },
+        {
+          "file": "en_1.wav",
+          "hits": [
+            "LOVELY_CHILD",
+            "女儿"
+          ]
+        },
+        {
+          "file": "zh_3.wav",
+          "hits": [
+            "文森特卡索",
+            "法国"
+          ]
+        },
+        {
+          "file": "zh_6.wav",
+          "hits": [
+            "朱丽楠",
+            "见面会"
+          ]
+        }
+      ],
+      "negativeControls": [
+        {
+          "sample": "普通话对照",
+          "hits": []
+        },
+        {
+          "sample": "静音",
+          "hits": []
+        }
+      ],
+      "note": "正样本控制证明离线推理、尾零和input_finished流程有效；安卓模型当前未提供对应‘欣爱’正样本，未把其他关键词命中冒充手机唤醒成功。"
+    }
+  ],
+  "limitations": [
+    "本轮没有使用扬声器制造声学回路；手机‘欣爱’物理命中仍需对应正样本。"
+  ]
+}
