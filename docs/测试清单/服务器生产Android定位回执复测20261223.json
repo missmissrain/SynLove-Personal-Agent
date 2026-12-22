@@ -1,0 +1,18 @@
+{
+  "schema": "synlove.production.android.location.v1",
+  "title": "服务器生产Android定位回执复测20261223",
+  "device": "sonyXperia5III",
+  "state": "done",
+  "result": {
+    "ok": true,
+    "hasFix": true,
+    "accuracyMeters": 40,
+    "ageSeconds": 0,
+    "provider": "network",
+    "source": "cached",
+    "coordinates": "redacted"
+  },
+  "privacy": "原始经纬度不写入报告",
+  "resultStatus": "passed",
+  "conclusion": "通过生产Terminal Admin读取安卓粗略定位回执，定位有有效fix且为实时缓存；报告已脱敏，不保存原始经纬度。"
+}
