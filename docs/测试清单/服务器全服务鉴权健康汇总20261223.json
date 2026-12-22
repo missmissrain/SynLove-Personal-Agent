@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "testId": "SERVER-HEALTH-AUTH-SUMMARY-20261223",
+  "timestamp": "2026-12-23T06:14:55.0345344+08:00",
+  "authenticated": true,
+  "services": {
+    "facts": 200,
+    "primary": 200,
+    "modelhub": 200,
+    "voice": 200,
+    "tts": 200,
+    "proactive": 200,
+    "channels": 200,
+    "asr": 200,
+    "plugins": 200,
+    "core": 200,
+    "llm": 200,
+    "terminal": 200
+  },
+  "result": "passed",
+  "unauthenticatedProtectedServicesNotUsed": true
+}
