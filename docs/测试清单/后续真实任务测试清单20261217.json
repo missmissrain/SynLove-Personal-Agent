@@ -1456,6 +1456,7 @@
         "安卓真机监听暂停恢复补测20261218.json",
         "生产语音网关入口缺失复测20261218.json",
         "服务器Breeze真实TTS到ASR深度续测20261221.json",
+    "VPS真实TTS到ASR闭环复测20261223.json",
         "安卓本机监听API真实闭环20261222.json",
         "KWS手机麦克风单独静默复测20261223.json",
         "安卓物理音频KWS尝试20261222.json",
@@ -1765,6 +1766,7 @@
         "Breeze资源零等待永久排队修复与回归20261219.json",
         "Breeze生产恢复与ASR真实闭环20261220.json",
         "服务器Breeze真实TTS到ASR深度续测20261221.json",
+    "VPS真实TTS到ASR闭环复测20261223.json",
         "服务器干净Update全量Deep能力探测20261221.json"
       ],
       "missingEvidence": [],
@@ -3456,6 +3458,7 @@
         "Update独立语音网关入口兼容验收20261218.json",
         "PC端KWS模型依赖失败续测20261219.json",
         "服务器Breeze真实TTS到ASR深度续测20261221.json",
+    "VPS真实TTS到ASR闭环复测20261223.json",
         "服务器干净Update全量Deep能力探测20261221.json",
         "安卓本机监听API真实闭环20261222.json",
         "KWS手机麦克风单独静默复测20261223.json",
@@ -3949,6 +3952,7 @@
         "Breeze资源零等待永久排队修复与回归20261219.json",
         "Breeze生产恢复与ASR真实闭环20261220.json",
         "Breeze文字一致性复测20261221.json",
+    "VPS真实TTS到ASR闭环复测20261223.json",
         "安卓KWS到语音网关闭环续测20261221.json"
       ],
       "note": "生产 Breeze HTTP 200 后直接送入生产流式 ASR，终态包含「几点」「当前时间」，总耗时 40.84 秒。保留语音开头漏字和冷启动超时证据。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 发现并回收卡死 Gemma 后，通过生产 Breeze 真实合成（200，91218ms，145964字节）并送生产 Whisper ASR（200，58180ms），识别文本精确命中“现在几点了/当前时间”；V-01 完整步骤通过。 2026-12-21 当前回归：/v1/audio/speech 与 /speak 均返回非空音频，但服务器 ASR 反查未命中输入文字；连“欣爱”最小输入也失败，当前状态改为 failed。 原始权重隔离实验（7863、CPU）在加载阶段因 qwen_tts 依赖缺失失败；未修改生产 7862。 2026-12-21 已切换生产 7862 到原始权重 3.5GiB 混合模式；直接 Breeze→ASR 反查命中“几点/当前时间”，当前通过。",
