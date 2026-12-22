@@ -1,0 +1,48 @@
+{
+  "schema": "synlove.kws.microphone.segment.v1",
+  "title": "KWS手机麦克风单独静默复测20261223",
+  "device": "sonyXperia5III",
+  "serial": "QV780ZGG9H",
+  "silent": true,
+  "playback": false,
+  "method": "ADB forward 到应用本机回环接口，仅验证麦克风生命周期，不注入或播放音频",
+  "steps": [
+    {
+      "request": "POST /audio/start",
+      "response": {
+        "ok": true
+      }
+    },
+    {
+      "request": "GET /audio/levels after 2s",
+      "response": {
+        "active": true,
+        "state": "等待说出欣爱",
+        "nonZeroLevel": true,
+        "speaking": false
+      }
+    },
+    {
+      "request": "POST /audio/stop",
+      "response": {
+        "ok": true,
+        "active": false
+      }
+    },
+    {
+      "request": "GET /audio/levels after stop",
+      "response": {
+        "active": false,
+        "state": "未监听",
+        "allZero": true,
+        "speaking": false
+      }
+    }
+  ],
+  "result": "passed",
+  "evidence": [
+    "adb devices -l: QV780ZGG9H device XQ-BQ72",
+    "应用回环端口 18763 已 forward",
+    "未访问音频播放/media 路由"
+  ]
+}
