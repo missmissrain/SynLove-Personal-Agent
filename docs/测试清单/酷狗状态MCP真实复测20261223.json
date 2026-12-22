@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "testId": "KUGOU-STATUS-MCP-LIVE-20261223",
+  "timestamp": "2026-12-23T06:13:23.7521008+08:00",
+  "status": 200,
+  "seconds": 2.266,
+  "result": "passed",
+  "server": true,
+  "auth": true,
+  "playing": false,
+  "queue": 0,
+  "target": "tianxuanLaptop",
+  "playbackInvoked": false
+}
