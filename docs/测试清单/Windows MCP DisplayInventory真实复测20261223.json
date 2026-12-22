@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "testId": "WINDOWS-MCP-DISPLAY-INVENTORY-20261223",
+  "timestamp": "2026-12-23T06:07:25.3229040+08:00",
+  "tool": "DisplayInventory",
+  "status": 200,
+  "seconds": 0.453,
+  "result": "passed",
+  "displays": [
+    {
+      "resolution": "1920x1080",
+      "index": 0,
+      "orientation": "landscape",
+      "dpi": 96,
+      "scale": 1.0,
+      "primary": true
+    }
+  ],
+  "sideEffects": false
+}
