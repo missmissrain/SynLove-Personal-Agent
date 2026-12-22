@@ -3581,7 +3581,8 @@
         "离线KWS模型对照静默实测20261222.json",
         "KWS正样本离线对照静默实测20261222.json",
         "安卓APK内嵌KWS素材一致性20261222.json",
-        "安卓KWS与2025模型权重对应性20261222.json"
+        "安卓KWS与2025模型权重对应性20261222.json",
+    "VPS终端中继签名心跳边界复测20261223.json"
       ],
       "missingEvidence": [],
       "note": "有线ADB真机实际启动/停止监听，接口回执补测通过；audio/levels 返回 active=true 与“等待说出欣爱”，停止后 active=false；KWS、系统混音器暂停恢复仍未执行。 已补真实 start/suspend/levels/resume/stop 回执；KWS命中和完整语音链路仍待执行。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 2026-12-22 ADB真机续测：确认 v2.2.35/versionCode73，主页控件树存在天气、设置、MEDIA、音频状态，截图成功（1.68MB），电量100%且USB供电；横屏翻转按要求跳过。ADB读取应用私有status.json受权限拒绝，VPS完整语音闭环仍受8813未监听阻塞，故保持partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默离线对照：同一 sherpa KWS 模型直接处理 hybrid3.wav 与模型测试音频均未命中；未经过手机扬声器，进一步保留模型/音频匹配边界。 2026-12-22 更正离线对照协议：补齐官方尾零与input_finished后仍未命中；但测试音频是否正样本未确认，只保留未命中事实，不推断模型整体失效。 2026-12-22 正样本控制：2025 中文 sherpa 模型自带音频按官方协议成功命中多个关键词，确认推理流程有效；安卓2024模型没有对应欣爱正样本，不能据此判定其模型失效。 2026-12-22 静默APK素材审计：debug APK 内5个KWS模型/关键词文件与源码assets SHA-256完全一致，排除打包丢失或替换。 2026-12-22 静默模型对应性审计：APK epoch-13 二进制权重与本机2025中文KWS模型完全一致，keywords/tokens仅CRLF/LF换行差异，归一化后内容一致。",
@@ -3713,6 +3714,7 @@
         "安卓开场动作参数静默实测20261222.json",
         "安卓APK内嵌KWS素材一致性20261222.json",
         "安卓KWS与2025模型权重对应性20261222.json",
+    "VPS终端中继签名心跳边界复测20261223.json",
         "安卓天气请求队列静默实测20261222.json",
         "安卓本机API连续请求稳定性20261222.json"
       ],
@@ -3974,7 +3976,8 @@
         "离线KWS模型对照静默实测20261222.json",
         "KWS正样本离线对照静默实测20261222.json",
         "安卓APK内嵌KWS素材一致性20261222.json",
-        "安卓KWS与2025模型权重对应性20261222.json"
+        "安卓KWS与2025模型权重对应性20261222.json",
+    "VPS终端中继签名心跳边界复测20261223.json"
       ],
       "note": "现场核对生产 terminal admin：Android 端当前 offline，无法把端到端/GUI 测试冒充通过。 已核对真机 Pairing.json 与服务器清单：本机 sonyXperia5III 已连接，但服务器仍登记旧 androidGateway，故 VPS 端到手机链路保留未覆盖。 设备在线后 VPS 远控基础链路已通过；完整 KWS→ASR→Core→TTS→played 仍未覆盖。 已执行真实扬声器→手机麦克风声学输入复测；本次 KWS 未命中，保留失败证据。 已补媒体下载 ready、play 控制和监听状态真实回执；本次仍未触发 KWS。 已用真实 16kHz WAV 直达 voice gateway 复测；网关到下游连接被拒绝，保留 WinError 10061 失败回执。 已补媒体文件下载到手机缓存并执行播放控制的真实回执；KWS仍未命中。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 复测确认生产 SynLoveVoiceGateway 指向不存在的 runVoiceGateway.py，8813 未监听；保留真实失败边界。 update 已补回独立 voice/runVoiceGateway.py 并完成 8 项入口装配测试；生产部署与 8813 主人格回执仍未完成。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-21 ADB 续测：本机 shell/gui.tree/screen.capture/gui.control 均实际通过；服务器管理接口命令含 shell.exec、gui.tree、screen.capture、gui.action 均保持 queued，含过期命令 45 秒后仍 queued。心跳在线且 lastSeen 持续前进，故完整闭环仍未覆盖。 2026-12-21 修正测试协议后，VPS 下行 shell、gui.tree、screen.capture、gui.action 四类命令真实通过；完整 KWS→ASR→Core→Breeze→played 仍未覆盖。 2026-12-21 已补 Breeze 真实生成、ADB 反向媒体下载、远程监听启停和声学播放尝试；KWS 未命中，未将部分链路冒充完整通过。 2026-12-21 Android 修复后真实复测：wake=true 已进入服务器 job，ASR 已上传；8813 primaryAgent 未监听导致 HTTP 10061，Core/TTS/played 仍失败，状态改为 partial。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。 2026-12-22 静默离线对照：同一 sherpa KWS 模型直接处理 hybrid3.wav 与模型测试音频均未命中；未经过手机扬声器，进一步保留模型/音频匹配边界。 2026-12-22 更正离线对照协议：补齐官方尾零与input_finished后仍未命中；但测试音频是否正样本未确认，只保留未命中事实，不推断模型整体失效。 2026-12-22 正样本控制：2025 中文 sherpa 模型自带音频按官方协议成功命中多个关键词，确认推理流程有效；安卓2024模型没有对应欣爱正样本，不能据此判定其模型失效。 2026-12-22 静默APK素材审计：debug APK 内5个KWS模型/关键词文件与源码assets SHA-256完全一致，排除打包丢失或替换。 2026-12-22 静默模型对应性审计：APK epoch-13 二进制权重与本机2025中文KWS模型完全一致，keywords/tokens仅CRLF/LF换行差异，归一化后内容一致。",
       "nextRun": true,
