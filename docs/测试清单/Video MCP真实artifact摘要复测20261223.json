@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "testId": "VIDEO-MCP-LIVE-ARTIFACT-20261223",
+  "timestamp": "2026-12-23T05:59:33.6435144+08:00",
+  "action": "video_digest",
+  "input": {
+    "durationSeconds": 1,
+    "frames": 2,
+    "videoBytes": 12100,
+    "language": "zh-CN",
+    "artifactUploaded": true,
+    "hasAudio": true
+  },
+  "status": 200,
+  "seconds": 18.547,
+  "result": "passed",
+  "summaryReturned": true,
+  "reportArtifact": "dfb20f7995d043d896eecbd13f28d429.zip",
+  "cleanup": {
+    "notificationSent": false,
+    "inputArtifactRemoved": true,
+    "played": false,
+    "temporaryVideoRemoved": true
+  },
+  "boundary": {
+    "resolvedBy": "使用带音频轨道的本地测试视频重跑",
+    "noAudioVideo": "抽音频失败；Output file does not contain any stream"
+  }
+}
