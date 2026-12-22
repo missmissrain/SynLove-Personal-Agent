@@ -113,6 +113,11 @@
       "name": "terminal_probe_android",
       "result": "failed_pending",
       "detail": "sonyXperia5III显示online但probe提交后12次轮询仍queued；未伪报成功，安卓下行消费链路仍待修复"
+    },
+    {
+      "name": "android_probe_expiry_confirmed",
+      "result": "failed_expired",
+      "detail": "终端数据库复核该Android probe最终done但result为指令已过期；设备心跳在线却未在有效期内回传结果，问题定位为Android下行消费/回执链路，未改手机"
     }
   ],
   "limitations": [
