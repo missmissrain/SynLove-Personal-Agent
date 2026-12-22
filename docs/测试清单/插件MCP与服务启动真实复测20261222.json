@@ -158,6 +158,11 @@
       "name": "android_shell_readonly_after_fix",
       "result": "passed",
       "detail": "真实cmd类型映射经VPS执行 getprop ro.product.model，返回XQ-BQ72、exitCode=0、timedOut=false"
+    },
+    {
+      "name": "android_gui_capability_check",
+      "result": "not_covered",
+      "detail": "设备在线且shell/audio/location等能力正常，但当前心跳能力表未声明gui.tree/gui.control/screen.capture；未强行启用无障碍或操作界面"
     }
   ],
   "limitations": [
