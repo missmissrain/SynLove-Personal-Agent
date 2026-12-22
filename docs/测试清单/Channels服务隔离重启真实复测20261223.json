@@ -1,0 +1,74 @@
+{
+  "schema": "synlove.channels.restart.acceptance.v1",
+  "title": "Channels服务隔离重启真实复测20261223",
+  "silent": true,
+  "cycles": [
+    {
+      "port": 7770,
+      "cases": [
+        {
+          "path": "/health",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"channels\", \"protocol\": 1}"
+          }
+        },
+        {
+          "path": "/v1/status",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {\"updatedAt\": 1797981236.5905452, \"registered\": [], \"agent\": false, \"last\": {}, \"channels\": {\"updatedAt\": 1797981240.6528034, \"channels\": {\"weixin\": {\"name\": \"weixin\", \"state\": \"error\", \"error\": \"RuntimeError\"}, \"qq\": {\"name\": \"qq\", \"state\": \"error\", \"error\": \"RuntimeError\"}}, \"errors\": {\"weixin\": \"RuntimeError\", \"qq\": \"RuntimeError\"}}}}"
+          }
+        },
+        {
+          "path": "/v1/probes/recent",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"available\": false, \"rows\": []}"
+          }
+        },
+        {
+          "path": "/unknown",
+          "receipt": {
+            "status": 404,
+            "body": "{\"ok\": false, \"error\": \"未找到该路由\"}"
+          }
+        }
+      ]
+    },
+    {
+      "port": 2167,
+      "cases": [
+        {
+          "path": "/health",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"channels\", \"protocol\": 1}"
+          }
+        },
+        {
+          "path": "/v1/status",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {\"updatedAt\": 1797981241.2480273, \"registered\": [], \"agent\": false, \"last\": {}, \"channels\": {\"updatedAt\": 1797981245.3130744, \"channels\": {\"weixin\": {\"name\": \"weixin\", \"state\": \"error\", \"error\": \"RuntimeError\"}, \"qq\": {\"name\": \"qq\", \"state\": \"error\", \"error\": \"RuntimeError\"}}, \"errors\": {\"weixin\": \"RuntimeError\", \"qq\": \"RuntimeError\"}}}}"
+          }
+        },
+        {
+          "path": "/v1/probes/recent",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"available\": false, \"rows\": []}"
+          }
+        },
+        {
+          "path": "/unknown",
+          "receipt": {
+            "status": 404,
+            "body": "{\"ok\": false, \"error\": \"未找到该路由\"}"
+          }
+        }
+      ]
+    }
+  ],
+  "result": "passed"
+}
