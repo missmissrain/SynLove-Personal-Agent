@@ -408,6 +408,11 @@ class hubServer {
             (0, httpUtils_1.send_error)(res, 400, 'invalid_request', '缺少 capability（例如 chat / tts / asr）');
             return;
         }
+        // 能力目录明确不存在或当前没有空闲节点时直接失败，避免未知任务排队到超时。
+        if (!this.hub.capability_online(capability)) {
+            (0, httpUtils_1.send_error)(res, 503, 'capability_offline', `当前没有在线的 ${capability} 节点`);
+            return;
+        }
         const timeout_ms = Number.isFinite(body.timeoutMs) ? Number(body.timeoutMs) : undefined;
         const { view, dispatched } = this.hub.create_task({
             capability,

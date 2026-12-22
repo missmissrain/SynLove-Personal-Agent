@@ -180,6 +180,13 @@ class BusinessRelayTests {
       const input = { mcp: { jsonrpc: '2.0', id: name, method: 'tools/call',
         params: { name, arguments: args } } }
       const headers = { Authorization: 'Bearer ' + this.token, 'Content-Type': 'application/json' }
+      if (name === 'weather_search') {
+        const missing = await fetch(baseURL + '/tasks', { method: 'POST', headers,
+          body: JSON.stringify({ capability: 'synlove.nonexistent.test', input: {} }) })
+        assert.equal(missing.status, 503)
+        const missingBody = await missing.json()
+        assert.equal(missingBody.error?.code, 'capability_offline')
+      }
       const pending = await fetch(baseURL + '/tasks', { method: 'POST', headers,
         body: JSON.stringify({ capability: 'plugins', input }) })
       assert.equal(pending.ok, true)
