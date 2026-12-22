@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "testId": "WINDOWS-MCP-SNAPSHOT-UI-TREE-20261223",
+  "timestamp": "2026-12-23T06:09:58.9334532+08:00",
+  "tool": "Snapshot",
+  "status": 200,
+  "seconds": 1.563,
+  "result": "passed",
+  "contentTypes": [
+    "text"
+  ],
+  "uiTreeTextBytes": 3271,
+  "imageReturned": false,
+  "sideEffects": {
+    "click": false,
+    "typing": false,
+    "windowAction": false
+  }
+}
