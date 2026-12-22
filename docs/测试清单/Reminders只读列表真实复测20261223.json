@@ -1,0 +1,13 @@
+{
+  "schema": "synlove.reminders.list.acceptance.v1",
+  "title": "Reminders只读列表真实复测20261223",
+  "timestamp": "2026-12-23T07:33:58.6241296+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "operation": "remind_list",
+  "httpStatus": 200,
+  "mcpIsError": false,
+  "responseTextLength": 43,
+  "contentNotLogged": true,
+  "result": "passed",
+  "scope": "只读调用，不创建、删除或修改提醒"
+}

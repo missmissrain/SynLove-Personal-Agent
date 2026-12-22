@@ -2716,10 +2716,11 @@
         "天气搜索与提醒规则续测20261219.json",
         "Update提醒列表到期真实续测20261221.json",
         "服务器干净Update插件真实Action续测20261221.json",
-        "服务器干净Update提醒调度Tick真实闭环20261221.json"
+        "服务器干净Update提醒调度Tick真实闭环20261221.json",
+        "Reminders只读列表真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 克隆真实 add→/v1/schedule/tick→异步到期移除通过；分页/状态过滤或外部通道回执仍按原范围保持 partial。",
+      "note": "干净 Update 克隆真实 add→/v1/schedule/tick→异步到期移除通过；分页/状态过滤或外部通道回执仍按原范围保持 partial。 2026-12-23 生产remind_list只读MCP回执200，未读取正文或修改提醒数据。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
