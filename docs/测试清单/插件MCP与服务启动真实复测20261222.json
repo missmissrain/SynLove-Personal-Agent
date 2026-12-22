@@ -98,6 +98,21 @@
       "name": "kugou_fetch",
       "result": "passed",
       "detail": "真实MCP下载128kbps音频，返回MP3路径与2924302字节；随后删除测试文件，未播放"
+    },
+    {
+      "name": "terminal_inventory",
+      "result": "passed",
+      "detail": "17864真实鉴权读取设备清单：sonyXperia5III与tianxuanLaptop在线，androidGateway离线；能力表正常返回"
+    },
+    {
+      "name": "terminal_probe_tianxuan",
+      "result": "passed",
+      "detail": "真实probe提交并在2秒内done，返回synlove-terminal-v1"
+    },
+    {
+      "name": "terminal_probe_android",
+      "result": "failed_pending",
+      "detail": "sonyXperia5III显示online但probe提交后12次轮询仍queued；未伪报成功，安卓下行消费链路仍待修复"
     }
   ],
   "limitations": [
