@@ -1,0 +1,19 @@
+{
+  "schema": "synlove.production.android.audio_route.v1",
+  "title": "服务器生产Android音频路由状态复测20261223",
+  "device": "sonyXperia5III",
+  "action": "status",
+  "state": "done",
+  "result": {
+    "ok": true,
+    "route": "speaker",
+    "bluetooth": false,
+    "wired": false,
+    "usb": false,
+    "musicActive": false,
+    "mode": "normal"
+  },
+  "playback": false,
+  "resultStatus": "passed",
+  "conclusion": "通过生产Terminal Admin读取安卓音频路由，当前为speaker且没有蓝牙/有线/USB路由；未播放或切换音频。"
+}
