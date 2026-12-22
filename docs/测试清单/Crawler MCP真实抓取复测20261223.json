@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "testId": "CRAWLER-MCP-LIVE-20261223",
+  "timestamp": "2026-12-23T04:15:00.2100967+08:00",
+  "endpoint": "http://127.0.0.1:8830/mcp",
+  "tests": [
+    {
+      "error": "TLS证书链未通过校验；没有关闭证书校验",
+      "status": 200,
+      "url": "https://example.com",
+      "seconds": 0.531,
+      "result": "isError"
+    },
+    {
+      "contentBytes": 15920,
+      "url": "http://neverssl.com",
+      "summarize": false,
+      "mode": "http",
+      "seconds": 0.5,
+      "status": 200,
+      "result": "passed"
+    }
+  ],
+  "policy": {
+    "tlsVerificationDisabled": false,
+    "privateNetworkAccess": false
+  },
+  "result": "passed_with_tls_failure_boundary"
+}
