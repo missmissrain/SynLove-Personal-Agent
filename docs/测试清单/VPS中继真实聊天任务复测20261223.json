@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.relay.chat.live.v1",
+  "title": "VPS中继真实聊天任务复测20261223",
+  "endpoint": "https://47.111.64.20:443/v1/chat/completions",
+  "capability": "chat",
+  "request": {
+    "model": "qwen3.8-flash",
+    "messages": "只回答：中继模型测试通过",
+    "stream": false,
+    "max_tokens": 32
+  },
+  "result": "partial",
+  "httpStatus": 200,
+  "elapsedMs": 70532,
+  "response": {
+    "id": "chatcmpl-tsk_5689ba361987dcc7ac",
+    "model": "gemma-4-E4B-it-Q4_K_M",
+    "content": "中继模型测试通过",
+    "finishReason": "stop"
+  },
+  "conclusion": "公网中继、节点派单和真实模型响应均通过；请求的qwen3.8-flash被节点返回为gemma-4-E4B-it-Q4_K_M，保留模型路由契约不一致，不能标记为千问路由通过。无终端命令、媒体播放或外部通知。"
+}
