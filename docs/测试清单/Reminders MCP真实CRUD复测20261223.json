@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "testId": "REMINDERS-MCP-CRUD-LIVE-20261223",
+  "timestamp": "2026-12-23T06:29:43.4169123+08:00",
+  "seconds": 0.36,
+  "operations": [
+    {
+      "id": 11,
+      "inSeconds": 3600,
+      "status": 200,
+      "action": "remind_add"
+    },
+    {
+      "confirmed": true,
+      "status": 200,
+      "action": "remind_list"
+    },
+    {
+      "statusText": "已删除",
+      "id": 11,
+      "status": 200,
+      "action": "remind_delete"
+    }
+  ],
+  "notificationSent": false,
+  "cleanup": true,
+  "result": "passed"
+}
