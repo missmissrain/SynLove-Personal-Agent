@@ -1,0 +1,10 @@
+{
+  "schema": "synlove.evidence.integrity.v1",
+  "title": "验收台账证据文件完整性审计20261223",
+  "timestamp": "2026-12-23",
+  "items": 231,
+  "references": 1067,
+  "missingCount": 0,
+  "missing": [],
+  "result": "passed"
+}
