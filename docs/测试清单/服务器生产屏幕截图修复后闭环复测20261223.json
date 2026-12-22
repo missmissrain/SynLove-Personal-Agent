@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.production.screen_capture.fix.v1",
+  "title": "服务器生产屏幕截图修复后闭环复测20261223",
+  "fix": {
+    "source": "G:\\SynLove-houtai\\repos\\terminal-pc\\terminalConnection\\client\\CommandExecutor.py",
+    "change": "kind == screen_capture 扩展为 screen_capture 或 screen.capture",
+    "backup": "CommandExecutor.py.bak-screen-20261223"
+  },
+  "device": "server",
+  "command": "screen.capture",
+  "state": "done",
+  "result": {
+    "ok": true,
+    "format": "png",
+    "bytes": 438752,
+    "sha256": "b0be3094b6ee868665219f7ed0874f071c8b2fd7936a4f9a02ede35499bd4cee",
+    "remotePath": "G:\\SynLove-houtai\\repos\\terminal-pc\\runtime\\server\\fileTransfers\\screenshots\\a165d5a78b084bd689d7572dcaa70fb6.png"
+  },
+  "productionRestart": "SynLoveTerminalServer restarted",
+  "resultStatus": "passed",
+  "conclusion": "配置开关与命令类型兼容修复后，生产屏幕截图闭环通过。截图文件留在服务器临时传输目录，未上传到聊天或提交仓库。"
+}
