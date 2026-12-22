@@ -63,6 +63,26 @@
       "name": "model_auth_health",
       "result": "passed",
       "detail": "使用服务器环境凭据访问TTS/ASR/LLM健康接口均返回200；匿名请求仍401"
+    },
+    {
+      "name": "crawler_fetch_example",
+      "result": "business_failed_explicit",
+      "detail": "目标站点超时，MCP返回isError，失败边界正确保留"
+    },
+    {
+      "name": "weather_forecast",
+      "result": "passed",
+      "detail": "真实Open-Meteo返回当前温度与日高低温"
+    },
+    {
+      "name": "news_schedule_get",
+      "result": "passed",
+      "detail": "真实MCP读取新闻计划时间、启用状态和领取日期"
+    },
+    {
+      "name": "graph_snapshot",
+      "result": "passed",
+      "detail": "真实MCP读取欣爱与主人节点及关系边"
     }
   ],
   "limitations": [
