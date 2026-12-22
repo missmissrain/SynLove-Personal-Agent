@@ -1,0 +1,14 @@
+{
+  "schema": "synlove.production.screen_capture.boundary.v1",
+  "title": "服务器生产屏幕截图能力边界复测20261223",
+  "device": "server",
+  "declaredCapability": "screen.capture",
+  "command": "screen.capture",
+  "state": "done",
+  "result": {
+    "ok": false,
+    "error": "终端未开放该远控能力"
+  },
+  "resultStatus": "partial",
+  "conclusion": "设备清单声明screen.capture，但实际终端执行器拒绝该能力，存在能力表与执行器不一致；未绕过权限或重试写操作。"
+}
