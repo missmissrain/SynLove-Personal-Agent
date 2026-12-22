@@ -1,0 +1,32 @@
+{
+  "schema": "synlove.relay.heartbeat.boundary.v1",
+  "title": "VPS终端中继签名心跳边界复测20261223",
+  "endpoint": "https://47.111.64.20:443/v1",
+  "capability": "terminal.connection",
+  "target": "tianxuanLaptop",
+  "silent": true,
+  "commandDispatched": false,
+  "mediaPlayed": false,
+  "steps": [
+    {
+      "action": "GET /health",
+      "result": "passed",
+      "response": "Hub healthy; nodes=7; terminal.connection capability online"
+    },
+    {
+      "action": "GET /v1/nodes",
+      "result": "passed",
+      "response": "terminal manager and tianxuan/sony file nodes present"
+    },
+    {
+      "action": "POST /v1/tasks heartbeat",
+      "result": "failed",
+      "taskId": "tsk_745d29aa0690c193cf",
+      "status": "failed",
+      "attempts": 1,
+      "nodeId": "synlove-terminal-manager",
+      "error": "node_error: 终端报文拒绝：ValueError"
+    }
+  ],
+  "conclusion": "Relay公网可达且能派单到终端管理器；当前在线设备租约下，使用独立测试bootId的签名心跳被管理器拒绝，未执行任何命令。该结果保留为租约/身份边界失败，不能判定完整终端闭环通过。"
+}
