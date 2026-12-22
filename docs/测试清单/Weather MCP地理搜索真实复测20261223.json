@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "testId": "WEATHER-SEARCH-MCP-LIVE-20261223",
+  "timestamp": "2026-12-23T06:32:43.6761717+08:00",
+  "action": "weather_search",
+  "query": "杭州",
+  "status": 200,
+  "seconds": 1.125,
+  "result": "passed",
+  "results": [
+    {
+      "admin1": "浙江",
+      "name": "杭州",
+      "latitude": 30.29365,
+      "country": "中国",
+      "longitude": 120.16142
+    },
+    {
+      "admin1": "四川",
+      "name": "杭州",
+      "latitude": 30.06517,
+      "country": "中国",
+      "longitude": 102.19527
+    }
+  ]
+}
