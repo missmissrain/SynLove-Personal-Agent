@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "testId": "TERMINAL-SECURITY-BOUNDARY-20261223",
+  "timestamp": "2026-12-23T06:35:11.7910703+08:00",
+  "unauthenticatedDevicesEndpoint": {
+    "passed": true,
+    "status": 401
+  },
+  "pathTraversal": {
+    "path": "../Windows/System32",
+    "action": "file.stat",
+    "rejected": true,
+    "ok": false,
+    "errorType": "ValueError"
+  },
+  "result": "passed"
+}
