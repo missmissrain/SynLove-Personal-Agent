@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "testId": "KUGOU-PLAYLIST-TRACKS-LIVE-20261223",
+  "timestamp": "2026-12-23T06:41:45.0168229+08:00",
+  "playlist": "collection_3_709995465_1_0",
+  "limit": 2,
+  "status": 200,
+  "seconds": 0.313,
+  "result": "passed",
+  "songs": [
+    {
+      "artist": "土屋安娜",
+      "duration": 0,
+      "name": "LUCY"
+    },
+    {
+      "artist": "土屋安娜",
+      "duration": 0,
+      "name": "Zero"
+    }
+  ],
+  "playback": false
+}
