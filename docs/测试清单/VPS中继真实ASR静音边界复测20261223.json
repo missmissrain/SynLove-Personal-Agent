@@ -1,0 +1,20 @@
+{
+  "schema": "synlove.relay.asr.live.v1",
+  "title": "VPS中继真实ASR静音边界复测20261223",
+  "endpoint": "https://47.111.64.20:443/v1/audio/transcriptions",
+  "input": {
+    "format": "16kHz mono WAV",
+    "bytes": 16044,
+    "durationSeconds": 0.5,
+    "content": "静音",
+    "played": false
+  },
+  "result": "failed_boundary",
+  "httpTransport": "passed",
+  "elapsedMs": 52306,
+  "response": {
+    "code": "failed",
+    "message": "handler_error: upstream_empty: 上游没有给出转写文本"
+  },
+  "conclusion": "音频上传和中继请求到达ASR节点；静音输入被上游明确拒绝为空转写，符合失败边界。未播放音频，未触发终端或通知。非静音语音识别仍需使用真实语音样本复测。"
+}
