@@ -1,0 +1,13 @@
+{
+  "schema": "synlove.server.relay.plugin.capability.v1",
+  "title": "服务器测试树Relay插件能力装配失败20261223",
+  "target": "G:\\SynLove-houtai\\repos\\personal-agent-update",
+  "python": "G:\\runtimes\\Python312\\python.exe",
+  "ws": "已补齐",
+  "testCommand": "SYNLOVE_TEST_PYTHON=G:\\runtimes\\Python312\\python.exe node --test tests/BusinessRelayTests.mjs",
+  "result": "failed",
+  "error": "隔离插件节点 connected=true 但 capabilities=[]，等待服务目录超时",
+  "durationMs": 13010,
+  "productionTouched": false,
+  "conclusion": "服务器测试已越过解释器缺失边界，但插件服务没有成功注册能力，不能标记Relay生产回归通过。"
+}
