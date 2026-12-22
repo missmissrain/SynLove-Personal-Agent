@@ -123,6 +123,11 @@
       "name": "android_probe_60s_recheck",
       "result": "failed_no_consumer",
       "detail": "新probe在有效期内连续60秒12次轮询均queued；手机心跳仍在线但未回传结果，排除短暂延迟，安卓下行消费链路失败"
+    },
+    {
+      "name": "android_local_diagnostic",
+      "result": "partial",
+      "detail": "ADB只读确认Android versionName 2.2.35、TerminalService前台服务存在；带本机令牌访问/health与/connection/state均200且online=true，说明本机服务和上行心跳正常，下行回执仍缺失"
     }
   ],
   "limitations": [
