@@ -22,25 +22,42 @@
     "status": 200
   },
   "read": {
-    "rawError": "HTTP 404",
-    "passed": false,
-    "error": "FactsClient调用/v1/facts/devices返回404；直接流式回读又因/v1/device-identity/<id>返回404无法取得公钥"
+    "sha256": "9f0bacdb886651f83d546311a0d9cb4deea62f49a132b18f829522d2d77c8811",
+    "method": "StreamFileClient direct duplex",
+    "verified": true,
+    "passed": true
   },
   "cleanup": {
-    "path": "C:/Users/Public/synlove-terminal-file-live-20261223.bin",
-    "largePayloadRemoved": true,
+    "reason": "协议无delete动作；已缩回21字节标记",
     "markerRemains": true,
-    "reason": "当前终端协议无delete，且shell.exec未授权"
+    "path": "C:/Users/Public/synlove-terminal-file-live-20261223.bin",
+    "largePayloadRemoved": true
   },
-  "result": "partial",
+  "result": "passed_for_direct_stream_partial_for_high_level_facts_adapter",
   "rootCauses": [
     "生产FactsService未提供/v1/facts/devices路由（当前Facts代码未装配DeviceFactStore）",
     "生产终端管理接口未提供/v1/device-identity/<id>路由；流式回读无法完成签名身份校验",
     "tianxuan终端shell.exec回执为终端未开放该远控能力"
   ],
   "limitations": [
-    "未修改生产personal-agent主目录",
-    "未操作安卓和媒体播放",
-    "保留21字节测试标记以避免未授权删除"
-  ]
+    "高层TerminalArtifacts.read_file仍依赖Facts /v1/facts/devices，而生产Facts当前未暴露该路由",
+    "直接file.stream双工已完整通过",
+    "未修改personal-agent生产主目录"
+  ],
+  "identityFix": {
+    "serverBackup": "G:\\SynLove-houtai\\repos\\backend-service\\备份\\TerminalAdminHandler-device-identity-20261223-040640.py",
+    "deviceStoreBackup": "G:\\SynLove-houtai\\repos\\backend-service\\备份\\DeviceStore-device-identity-20261223-040757.py",
+    "routeStatus": 200,
+    "publicKeyPresent": true
+  },
+  "directStream": {
+    "status": "passed",
+    "uploadedBytes": 98345,
+    "committedBytes": 98345,
+    "readBytes": 98345,
+    "sha256": "9f0bacdb886651f83d546311a0d9cb4deea62f49a132b18f829522d2d77c8811",
+    "verified": true,
+    "markerBytes": 21,
+    "playback": false
+  }
 }
