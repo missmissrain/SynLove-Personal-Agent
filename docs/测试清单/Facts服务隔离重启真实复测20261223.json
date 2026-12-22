@@ -1,0 +1,74 @@
+{
+  "schema": "synlove.facts.restart.acceptance.v1",
+  "title": "Facts服务隔离重启真实复测20261223",
+  "silent": true,
+  "cycles": [
+    {
+      "port": 2223,
+      "cases": [
+        {
+          "path": "/health",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"facts\", \"protocol\": 1}"
+          }
+        },
+        {
+          "path": "/v1/facts/devices",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"checkedAt\": 1797981182.942983, \"devices\": []}}"
+          }
+        },
+        {
+          "path": "/v1/facts/presence",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {}}"
+          }
+        },
+        {
+          "path": "/unknown",
+          "receipt": {
+            "status": 404,
+            "body": "{\"ok\": false, \"error\": \"未找到该事实\"}"
+          }
+        }
+      ]
+    },
+    {
+      "port": 2228,
+      "cases": [
+        {
+          "path": "/health",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"facts\", \"protocol\": 1}"
+          }
+        },
+        {
+          "path": "/v1/facts/devices",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"checkedAt\": 1797981183.5238678, \"devices\": []}}"
+          }
+        },
+        {
+          "path": "/v1/facts/presence",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {}}"
+          }
+        },
+        {
+          "path": "/unknown",
+          "receipt": {
+            "status": 404,
+            "body": "{\"ok\": false, \"error\": \"未找到该事实\"}"
+          }
+        }
+      ]
+    }
+  ],
+  "result": "passed"
+}
