@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "testId": "MUSIC-MCP-SEARCH-LIVE-20261223",
+  "timestamp": "2026-12-23T06:33:59.9800642+08:00",
+  "action": "music_search",
+  "query": "周杰伦 稻香",
+  "status": 200,
+  "seconds": 0.531,
+  "result": "passed",
+  "matches": 3,
+  "first": {
+    "name": "稻香",
+    "artist": "周杰伦",
+    "duration": 223
+  },
+  "playbackInvoked": false
+}
