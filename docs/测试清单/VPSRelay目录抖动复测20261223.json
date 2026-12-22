@@ -1,0 +1,37 @@
+{
+  "schema": "synlove.relay.catalog.jitter.v1",
+  "title": "VPSRelay目录抖动复测20261223",
+  "endpoints": [
+    "/v1/nodes",
+    "/v1/capabilities"
+  ],
+  "sequence": [
+    {
+      "sample": 1,
+      "result": "timeout",
+      "timeoutMs": 10000
+    },
+    {
+      "sample": 2,
+      "result": "passed",
+      "latencyMs": 2437,
+      "nodes": 7,
+      "capabilities": 14
+    },
+    {
+      "sample": 3,
+      "result": "timeout",
+      "timeoutMs": 10000
+    },
+    {
+      "sample": 4,
+      "result": "passed",
+      "nodes": 7,
+      "capabilities": 14,
+      "nodesLatencyMs": 801,
+      "capabilitiesLatencyMs": 719
+    }
+  ],
+  "result": "partial",
+  "conclusion": "节点和能力目录在恢复后仍间歇超时，单独重试可以成功；Relay可用但公网链路存在抖动，不能判为稳定。"
+}
