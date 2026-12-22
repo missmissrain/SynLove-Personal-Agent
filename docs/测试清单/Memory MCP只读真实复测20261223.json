@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "testId": "MEMORY-MCP-READ-20261223",
+  "timestamp": "2026-12-23T06:04:26.7084293+08:00",
+  "action": "self_memory_recent",
+  "arguments": {
+    "days": 1,
+    "limit": 3,
+    "channel": "qq"
+  },
+  "status": 200,
+  "seconds": 0.094,
+  "response": "最近 1 天没有找到对话记录。",
+  "writePerformed": false,
+  "result": "passed_empty_result"
+}
