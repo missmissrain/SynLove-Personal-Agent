@@ -252,7 +252,7 @@
     ]
   },
   "recentEvidence": [
-    "酷狗歌单分页与空歌单真实复测20261223.jsonKWS手机麦克风单独静默复测20261223-rerun.json KWS离线多语音样本静默复测20261223-rerun.json KWS手机麦克风单独静默复测20261223.json KWS分段静默复测20261223.json 全量Python回归复测20261223.json VPS真实TTS到ASR闭环复测20261223.json VPS真实SSE流式聊天复测20261223.json VPSRelay直连稳定复测20261223.json VPSRelay节点目录直连复测20261223.json Node回归复测20261223.json 服务器生产服务健康与设备清单复测20261223.json 服务器生产终端Probe真实闭环复测20261223.json 服务器生产Android音频路由状态复测20261223.json 服务器生产Android定位回执复测20261223.json 服务器生产屏幕截图修复后闭环复测20261223.json 服务器生产屏幕截图连续回归20261223.json 服务器服务启动鉴权与静默TTS复测20261223.json 酷狗MCP真实搜索鉴权与取流复测20261223.json K01 Core回复到TTS静默补测20261223.json 终端中继心跳连续采样20261223.json 终端文件双工真实复测边界20261223.json Crawler MCP真实抓取复测20261223.json News MCP真实dry-run复测20261223.json Video MCP真实artifact摘要复测20261223.json 控制台GUI真实入口复测20261223.json Memory MCP只读真实复测20261223.json Windows MCP能力目录真实复测20261223.json Windows MCP DisplayInventory真实复测20261223.json Windows MCP Screenshot真实复测20261223.json Windows MCP Snapshot控件树真实复测20261223.json Weather MCP天气预报真实复测20261223.json 终端音频路由状态真实复测20261223.json 流式ASR生产WebSocket静默复测20261223.json TTS到流式ASR真实静默闭环20261223.json Plugins MCP工具注册回归复测20261223.json Reminders MCP真实CRUD复测20261223.json 终端安全边界真实复测20261223.json Music统一入口搜索真实复测20261223.json Windows MCP PowerShell只读真实复测20261223.json 服务器全服务鉴权健康汇总20261223.json"
+    "安装APK内嵌KWS多语音静默复测20261223.json酷狗歌单分页与空歌单真实复测20261223.jsonKWS手机麦克风单独静默复测20261223-rerun.json KWS离线多语音样本静默复测20261223-rerun.json KWS手机麦克风单独静默复测20261223.json KWS分段静默复测20261223.json 全量Python回归复测20261223.json VPS真实TTS到ASR闭环复测20261223.json VPS真实SSE流式聊天复测20261223.json VPSRelay直连稳定复测20261223.json VPSRelay节点目录直连复测20261223.json Node回归复测20261223.json 服务器生产服务健康与设备清单复测20261223.json 服务器生产终端Probe真实闭环复测20261223.json 服务器生产Android音频路由状态复测20261223.json 服务器生产Android定位回执复测20261223.json 服务器生产屏幕截图修复后闭环复测20261223.json 服务器生产屏幕截图连续回归20261223.json 服务器服务启动鉴权与静默TTS复测20261223.json 酷狗MCP真实搜索鉴权与取流复测20261223.json K01 Core回复到TTS静默补测20261223.json 终端中继心跳连续采样20261223.json 终端文件双工真实复测边界20261223.json Crawler MCP真实抓取复测20261223.json News MCP真实dry-run复测20261223.json Video MCP真实artifact摘要复测20261223.json 控制台GUI真实入口复测20261223.json Memory MCP只读真实复测20261223.json Windows MCP能力目录真实复测20261223.json Windows MCP DisplayInventory真实复测20261223.json Windows MCP Screenshot真实复测20261223.json Windows MCP Snapshot控件树真实复测20261223.json Weather MCP天气预报真实复测20261223.json 终端音频路由状态真实复测20261223.json 流式ASR生产WebSocket静默复测20261223.json TTS到流式ASR真实静默闭环20261223.json Plugins MCP工具注册回归复测20261223.json Reminders MCP真实CRUD复测20261223.json 终端安全边界真实复测20261223.json Music统一入口搜索真实复测20261223.json Windows MCP PowerShell只读真实复测20261223.json 服务器全服务鉴权健康汇总20261223.json"
   ],
   "limitations": [
     "完整KWS→ASR→Core→工具→TTS→终端播放仍未完成",
@@ -260,7 +260,8 @@
     "部分Node现场测试需要显式远端参数",
     "PowerShell代理路径超时不作为Relay故障，直连结果为准",
     "2026-12-23 KWS拆分复测：麦克风连续5次start/stop生命周期通过；静默条件下未注入语音，电平采样保持partial；端侧同源KWS两条唤醒样本均命中“欣爱”，普通话对照无误触发。",
-    "2026-12-23 酷狗歌单真实复测：歌单列表43项可读；有效歌单曲目接口两次上游HTTP 502，分页保持partial；无效歌单返回可解释PLAYLIST_NOT_FOUND。"
+    "2026-12-23 酷狗歌单真实复测：歌单列表43项可读；有效歌单曲目接口两次上游HTTP 502，分页保持partial；无效歌单返回可解释PLAYLIST_NOT_FOUND。",
+    "2026-12-23 直接提取当前安装APK的assets/kws离线复测：两条唤醒语音均命中“欣爱”，普通话对照无误触发；未经过扬声器。"
   ],
   "conclusion": "已将N4-05和N4-07酷狗 action 收口为通过；其余未覆盖及部分覆盖项保持原状态。"
 }

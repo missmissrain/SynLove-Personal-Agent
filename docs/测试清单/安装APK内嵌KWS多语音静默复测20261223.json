@@ -1,0 +1,69 @@
+{
+  "schema": "synlove.kws.apk.multisample.v1",
+  "title": "安装APK内嵌KWS多语音静默复测20261223",
+  "timestamp": "2026-12-23T06:57:18+0800",
+  "deviceSerial": "QV780ZGG9H",
+  "apkAssetSource": "adb pull installed base.apk -> assets/kws",
+  "silent": true,
+  "playback": false,
+  "modelFiles": [
+    "decoder-epoch-13-avg-2-chunk-16-left-64.onnx",
+    "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx",
+    "keywords.txt",
+    "tokens.txt"
+  ],
+  "modelSha256": {
+    "decoder-epoch-13-avg-2-chunk-16-left-64.onnx": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21",
+    "encoder-epoch-13-avg-2-chunk-16-left-64.int8.onnx": "408bbd740838c42d5bf6d1c5b80b3c88b616c7860b92d980328b5b068c76ae48",
+    "joiner-epoch-13-avg-2-chunk-16-left-64.int8.onnx": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1",
+    "keywords.txt": "e6943e3a56eff8eed74c64761aa4c57a73dbea2ddeacb981227fa1f570268377",
+    "tokens.txt": "59d74854c61119e6500de65e1ffbce4f5523d88fd2587cfe77ac8caa6df21898"
+  },
+  "backend": "sherpa",
+  "cases": [
+    {
+      "file": "wake.wav",
+      "sha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+      "expectedHit": true,
+      "hits": [
+        {
+          "score": 1.0,
+          "keyword": "欣爱",
+          "atAudioMs": 2120
+        }
+      ],
+      "passed": true,
+      "elapsedMs": 224.56,
+      "cpuMs": 234.38,
+      "rssBytes": 91754496
+    },
+    {
+      "file": "wake-command.wav",
+      "sha256": "b01c54abec16089fc773c6bd8464ef4bd7a49b98971bec35d17d65d6271468c5",
+      "expectedHit": true,
+      "hits": [
+        {
+          "score": 1.0,
+          "keyword": "欣爱",
+          "atAudioMs": 2120
+        }
+      ],
+      "passed": true,
+      "elapsedMs": 282.77,
+      "cpuMs": 281.25,
+      "rssBytes": 91824128
+    },
+    {
+      "file": "other.wav",
+      "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "expectedHit": false,
+      "hits": [],
+      "passed": true,
+      "elapsedMs": 536.96,
+      "cpuMs": 531.25,
+      "rssBytes": 91955200
+    }
+  ],
+  "result": "passed"
+}
