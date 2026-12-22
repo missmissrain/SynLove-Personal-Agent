@@ -1,0 +1,33 @@
+{
+  "schema": "synlove.langfuse.logging.acceptance.v1",
+  "title": "Langfuse统一日志真实边界复测20261223",
+  "silent": true,
+  "cases": [
+    {
+      "case": "disabled_default",
+      "eventIdExists": true,
+      "exporterEnabled": false,
+      "localObservationLines": 1
+    },
+    {
+      "case": "enabled_success",
+      "eventIdExists": true,
+      "receivedBatches": 1,
+      "receivedBytes": 304,
+      "localObservationLines": 2
+    },
+    {
+      "case": "remote_failure_fallback",
+      "eventIdExists": true,
+      "localObservationLines": 3,
+      "receivedBatches": 1
+    },
+    {
+      "case": "module_disabled",
+      "eventId": null,
+      "linesBefore": 3,
+      "linesAfter": 3
+    }
+  ],
+  "result": "passed"
+}
