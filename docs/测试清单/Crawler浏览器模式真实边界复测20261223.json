@@ -12,5 +12,6 @@
   "mcpIsError": true,
   "errorCode": "BROWSER_RUNTIME_ERROR",
   "result": "partial",
-  "note": "公开页面浏览器模式返回RuntimeError，保留真实失败边界；HTTP模式已通过"
+  "note": "公开页面浏览器模式返回RuntimeError，保留真实失败边界；HTTP模式已通过",
+  "failureRootCause": "本机D:/py39缺少playwright模块（ModuleNotFoundError），无法启动浏览器；未自动下载浏览器或修改环境"
 }
