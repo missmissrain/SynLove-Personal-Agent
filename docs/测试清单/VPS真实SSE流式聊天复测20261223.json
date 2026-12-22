@@ -1,0 +1,25 @@
+{
+  "schema": "synlove.relay.chat.sse.v1",
+  "title": "VPS真实SSE流式聊天复测20261223",
+  "endpoint": "https://47.111.64.20:443/v1/chat/completions",
+  "request": {
+    "model": "qwen3.8-flash",
+    "stream": true,
+    "prompt": "只回答：流式测试通过",
+    "maxTokens": 32
+  },
+  "result": "passed",
+  "elapsedMs": 95188,
+  "frames": 4,
+  "doneMarker": true,
+  "observed": [
+    "relay stream open",
+    "首个chunk含role",
+    "增量内容流：流 + 式测试通过",
+    "finish_reason=stop",
+    "data: [DONE]"
+  ],
+  "responseModel": "qwen3.8-flash",
+  "content": "流式测试通过",
+  "conclusion": "真实公网Relay SSE链路打开、增量帧、终态和DONE标记均收到；没有终端命令、媒体播放或外部通知。"
+}
