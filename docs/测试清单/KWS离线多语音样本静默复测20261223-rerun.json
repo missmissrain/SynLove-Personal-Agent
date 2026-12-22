@@ -1,0 +1,57 @@
+{
+  "schema": "synlove.kws.offline.multisample.v2",
+  "title": "KWS离线多语音样本静默复测20261223-rerun",
+  "timestamp": "2026-12-23T06:50:13+0800",
+  "silent": true,
+  "playback": false,
+  "model": "sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01",
+  "backend": "sherpa",
+  "method": "直接加载端侧同源sherpa-onnx权重，逐帧离线处理本地WAV，不经过扬声器或手机音频路由",
+  "cases": [
+    {
+      "file": "wake.wav",
+      "sha256": "7a05d867b368a9854045443f1259023cde39e451685591422454a570ae629bad",
+      "expectedHit": true,
+      "hits": [
+        {
+          "hit": true,
+          "score": 1.0,
+          "keyword": "欣爱",
+          "atAudioMs": 2120
+        }
+      ],
+      "passed": true,
+      "elapsedMs": 219.13,
+      "cpuMs": 203.12,
+      "rssBytes": 92479488
+    },
+    {
+      "file": "wake-command.wav",
+      "sha256": "b01c54abec16089fc773c6bd8464ef4bd7a49b98971bec35d17d65d6271468c5",
+      "expectedHit": true,
+      "hits": [
+        {
+          "hit": true,
+          "score": 1.0,
+          "keyword": "欣爱",
+          "atAudioMs": 2120
+        }
+      ],
+      "passed": true,
+      "elapsedMs": 275.46,
+      "cpuMs": 250.0,
+      "rssBytes": 92635136
+    },
+    {
+      "file": "other.wav",
+      "sha256": "aa6a492438ef59e7e7cb81e35ebb9548fda35e78d0a85dbe88d23d9901116c90",
+      "expectedHit": false,
+      "hits": [],
+      "passed": true,
+      "elapsedMs": 545.14,
+      "cpuMs": 531.25,
+      "rssBytes": 92635136
+    }
+  ],
+  "result": "passed"
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "synlove.kws.microphone.segment.v2",
+  "title": "KWS手机麦克风单独静默复测20261223-rerun",
+  "timestamp": "2026-12-23T06:49:36.6980095+08:00",
+  "device": "sonyXperia5III",
+  "serial": "QV780ZGG9H",
+  "silent": true,
+  "playback": false,
+  "method": "ADB forward到应用本机回环接口，仅验证麦克风生命周期，不注入、不播放音频",
+  "iterations": [
+    {
+      "iteration": 1,
+      "startOk": true,
+      "activeDuring": true,
+      "stateDuring": "等待说出欣爱",
+      "nonZeroLevel": false,
+      "stopOk": true,
+      "activeAfter": false,
+      "stateAfter": "未监听",
+      "allZeroAfter": true,
+      "elapsedMs": 2213
+    },
+    {
+      "iteration": 2,
+      "startOk": true,
+      "activeDuring": true,
+      "stateDuring": "等待说出欣爱",
+      "nonZeroLevel": false,
+      "stopOk": true,
+      "activeAfter": false,
+      "stateAfter": "未监听",
+      "allZeroAfter": true,
+      "elapsedMs": 2152
+    },
+    {
+      "iteration": 3,
+      "startOk": true,
+      "activeDuring": true,
+      "stateDuring": "等待说出欣爱",
+      "nonZeroLevel": false,
+      "stopOk": true,
+      "activeAfter": false,
+      "stateAfter": "未监听",
+      "allZeroAfter": true,
+      "elapsedMs": 2102
+    },
+    {
+      "iteration": 4,
+      "startOk": true,
+      "activeDuring": true,
+      "stateDuring": "等待说出欣爱",
+      "nonZeroLevel": false,
+      "stopOk": true,
+      "activeAfter": false,
+      "stateAfter": "未监听",
+      "allZeroAfter": true,
+      "elapsedMs": 2096
+    },
+    {
+      "iteration": 5,
+      "startOk": true,
+      "activeDuring": true,
+      "stateDuring": "等待说出欣爱",
+      "nonZeroLevel": false,
+      "stopOk": true,
+      "activeAfter": false,
+      "stateAfter": "未监听",
+      "allZeroAfter": true,
+      "elapsedMs": 2122
+    }
+  ],
+  "result": "partial",
+  "segments": {
+    "microphone_open_close": {
+      "result": "passed",
+      "iterations": 5,
+      "allStartOk": true,
+      "allActiveDuring": true,
+      "allStopOk": true,
+      "allInactiveAfter": true
+    },
+    "microphone_signal_sample": {
+      "result": "partial",
+      "nonZeroIterations": 0,
+      "note": "静默测试期间未向麦克风注入语音，5次采样均为零电平；这只说明未捕获到环境声，不能据此判定录音硬件失效"
+    }
+  },
+  "limitation": "按静默要求未播放或注入语音；麦克风生命周期通过，信号采样保持部分覆盖"
+}
