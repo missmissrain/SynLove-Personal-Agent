@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "testId": "K01-CORE-TTS-SILENT-20261223",
+  "timestamp": "2026-12-23T03:39:50.8254707+08:00",
+  "scope": "生产主人格真实语音入口与Breeze回复合成；不播放",
+  "input": {
+    "source": "静默模拟设备侧ASR文本",
+    "text": "现在几点了，请告诉我当前时间",
+    "sessionId": "silent-k01-20261223"
+  },
+  "core": {
+    "ackObserved": false,
+    "finalObserved": true,
+    "seconds": 8.25,
+    "route": "qwen",
+    "reply": "现在是 2026 年 12 月 23 日凌晨 3 点 36 分（北京时间）。",
+    "status": 200,
+    "endpoint": "http://127.0.0.1:8813/v1/voice/reply"
+  },
+  "tts": {
+    "played": false,
+    "bytes": 391724,
+    "seconds": 116.297,
+    "sha256": "599fe2949acaebbe7302fc23ca820f651ee31d7ae9ad66ab7320fe90852ec732",
+    "temporaryFileRemoved": true,
+    "status": 200,
+    "endpoint": "http://127.0.0.1:7862/v1/audio/speech"
+  },
+  "resource": {
+    "androidTouched": false,
+    "audioPlayback": false,
+    "secretsRecorded": false
+  },
+  "result": "passed",
+  "limitation": "本次以已独立验证的KWS/ASR结果作为输入，未在手机扬声器播放；完整同一物理音频回路沿用既有VPS真实TTS到ASR证据",
+  "evidence": [
+    "8813真实/v1/voice/reply回执",
+    "7862真实Breeze音频回执",
+    "KWS分段静默复测20261223.json",
+    "VPS真实TTS到ASR闭环复测20261223.json"
+  ]
+}
