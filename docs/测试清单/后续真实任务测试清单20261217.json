@@ -2246,10 +2246,11 @@
         "服务器Update干净克隆插件装配验证20261221.json",
         "Update全量Python回归测试20261221.json",
         "UpdateNodeTypeScript跨语言回归20261221.json",
-        "服务器干净Update全量Deep能力探测20261221.json"
+        "服务器干净Update全量Deep能力探测20261221.json",
+        "A-L专项清单覆盖审计20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

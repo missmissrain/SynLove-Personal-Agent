@@ -1,0 +1,222 @@
+{
+  "schema": "synlove.coverage.audit.v1",
+  "title": "A-L专项清单覆盖审计20261223",
+  "timestamp": "2026-12-23",
+  "items": 231,
+  "emptyEvidenceIds": [
+    "J-06",
+    "MAIN-01",
+    "MAIN-02",
+    "MAIN-03",
+    "MAIN-04",
+    "MAIN-05"
+  ],
+  "partialCount": 112,
+  "partialIds": [
+    "A-02",
+    "A-05",
+    "B-01",
+    "B-03",
+    "B-08",
+    "C-02",
+    "C-03",
+    "C-04",
+    "C-05",
+    "C-06",
+    "D-03",
+    "D-06",
+    "D-07",
+    "D-08",
+    "D-09",
+    "D-10",
+    "D-11",
+    "E-01",
+    "E-02",
+    "E-03",
+    "E-04",
+    "E-05",
+    "E-06",
+    "F-02",
+    "G-01",
+    "G-02",
+    "G-04",
+    "G-06",
+    "H-02",
+    "H-03",
+    "H-04",
+    "H-05",
+    "I-01",
+    "I-03",
+    "I-04",
+    "I-05",
+    "I-06",
+    "J-01",
+    "J-02",
+    "J-04",
+    "J-05",
+    "K-01",
+    "K-02",
+    "K-03",
+    "K-04",
+    "K-05",
+    "K-06",
+    "L-01",
+    "L-02",
+    "L-03",
+    "M-01",
+    "M-02",
+    "M-03",
+    "N1-14",
+    "N1-15",
+    "N2-03",
+    "N2-07",
+    "N4-06",
+    "N4-08",
+    "N4-09",
+    "N4-11",
+    "N6-02",
+    "N7-01",
+    "N7-02",
+    "N7-03",
+    "N8-03",
+    "N9-01",
+    "O1-01",
+    "O1-02",
+    "O1-03",
+    "O1-05",
+    "O1-06",
+    "O2-01",
+    "O2-03",
+    "O2-05",
+    "O2-06",
+    "O2-07",
+    "O2-08",
+    "O2-09",
+    "O3-01",
+    "O3-03",
+    "O3-04",
+    "O3-05",
+    "P-01",
+    "P-02",
+    "P-03",
+    "P-05",
+    "P-06",
+    "P-07",
+    "Q2-06",
+    "Q2-08",
+    "Q2-10",
+    "Q3-01",
+    "Q3-02",
+    "Q3-03",
+    "Q3-04",
+    "Q4-01",
+    "Q4-02",
+    "Q4-03",
+    "Q4-04",
+    "Q4-05",
+    "Q4-06",
+    "Q5-04",
+    "Q5-05",
+    "Q5-07",
+    "Q6-01",
+    "Q6-02",
+    "Q6-03",
+    "Q6-04",
+    "J-03",
+    "Q5-08",
+    "V-02"
+  ],
+  "sections": {
+    "A": {
+      "items": 5,
+      "emptyEvidence": 0,
+      "partial": 2
+    },
+    "B": {
+      "items": 8,
+      "emptyEvidence": 0,
+      "partial": 3
+    },
+    "D": {
+      "items": 12,
+      "emptyEvidence": 0,
+      "partial": 7
+    },
+    "F": {
+      "items": 5,
+      "emptyEvidence": 0,
+      "partial": 1
+    },
+    "G": {
+      "items": 8,
+      "emptyEvidence": 0,
+      "partial": 4
+    },
+    "I": {
+      "items": 7,
+      "emptyEvidence": 0,
+      "partial": 5
+    },
+    "M": {
+      "items": 4,
+      "emptyEvidence": 0,
+      "partial": 3
+    },
+    "N": {
+      "items": 65,
+      "emptyEvidence": 0,
+      "partial": 14
+    },
+    "O": {
+      "items": 31,
+      "emptyEvidence": 0,
+      "partial": 16
+    },
+    "P": {
+      "items": 7,
+      "emptyEvidence": 0,
+      "partial": 6
+    },
+    "Q": {
+      "items": 38,
+      "emptyEvidence": 0,
+      "partial": 21
+    },
+    "C": {
+      "items": 6,
+      "emptyEvidence": 0,
+      "partial": 5
+    },
+    "E": {
+      "items": 6,
+      "emptyEvidence": 0,
+      "partial": 6
+    },
+    "H": {
+      "items": 6,
+      "emptyEvidence": 0,
+      "partial": 4
+    },
+    "J": {
+      "items": 6,
+      "emptyEvidence": 1,
+      "partial": 5
+    },
+    "K": {
+      "items": 8,
+      "emptyEvidence": 0,
+      "partial": 7
+    },
+    "L": {
+      "items": 4,
+      "emptyEvidence": 0,
+      "partial": 3
+    },
+    "Main 功能基线审阅": {
+      "items": 5,
+      "emptyEvidence": 5,
+      "partial": 0
+    }
+  },
+  "result": "partial"
+}
