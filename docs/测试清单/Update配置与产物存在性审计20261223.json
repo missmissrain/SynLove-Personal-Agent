@@ -1,0 +1,30 @@
+{
+  "schema": "synlove.config.artifact.audit.v1",
+  "title": "Update配置与产物存在性审计20261223",
+  "timestamp": "2026-12-23T07:30:29.7653868+08:00",
+  "local": {
+    "config/serviceConfig.json": true,
+    "config/logging.json": true,
+    "config/modelConfig.json": false,
+    "config/secrets.json": false,
+    "package-lock.json": false,
+    "backend/package-lock.json": true,
+    "backend/apps/web/dist": true,
+    "config/executionConfig.json": false,
+    "prompts/InferenceResearch.md": true
+  },
+  "serverUpdate": {
+    "config/serviceConfig.json": true,
+    "config/logging.json": true,
+    "config/modelConfig.json": true,
+    "config/secrets.json": true,
+    "package-lock.json": false,
+    "backend/package-lock.json": true,
+    "backend/apps/web/dist": true,
+    "config/executionConfig.json": false,
+    "prompts/InferenceResearch.md": true
+  },
+  "readSecrets": false,
+  "result": "partial",
+  "conclusion": "只记录存在性；缺失项不读取密钥，保持A-02 partial"
+}

@@ -1005,10 +1005,11 @@
       "testStatus": "partial",
       "evidence": [
         "Update构建基线与配置齐备实测20261216.json",
-        "Update配置与产物齐备续测20261221.json"
+        "Update配置与产物齐备续测20261221.json",
+        "Update配置与产物存在性审计20261223.json"
       ],
       "missingEvidence": [],
-      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。新增本机与服务器 update 工作区的私有配置/锁文件/生成产物存在性审计：服务器模型配置与 web 产物齐备，但本机私有模型/密钥配置、两处 console/dist 和 executionConfig 未齐备；只记录存在性，不读取密钥，因此保持 partial。",
+      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。新增本机与服务器 update 工作区的私有配置/锁文件/生成产物存在性审计：服务器模型配置与 web 产物齐备，但本机私有模型/密钥配置、两处 console/dist 和 executionConfig 未齐备；只记录存在性，不读取密钥，因此保持 partial。 2026-12-23 只读审计本机/服务器update配置与产物存在性，未读取密钥；本机部分模型/执行配置缺失，保持partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
