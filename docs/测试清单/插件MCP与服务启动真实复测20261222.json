@@ -133,6 +133,11 @@
       "name": "android_command_journal_boundary",
       "result": "failed_relay_delivery",
       "detail": "ADB只读检查commands.xml：存在大量历史probe处理结果，但本轮173180...与f18afe...两个服务器命令ID均不存在；证明手机本地执行器可工作，当前故障在已入队命令未送达Android的中继段"
+    },
+    {
+      "name": "android_command_journal_fix",
+      "result": "passed_build_only",
+      "detail": "确认SharedPreferences commands.xml膨胀37MB为下行阻塞根因；CommandJournal新增512条上限与旧缓存裁剪；Android :app:assembleDebug BUILD SUCCESSFUL 35秒。未安装APK，实体设备续测保留边界"
     }
   ],
   "limitations": [
