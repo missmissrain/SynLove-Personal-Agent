@@ -1,0 +1,26 @@
+{
+  "schema": "synlove.relay.unknown_capability.v1",
+  "title": "VPSRelay未知能力排队过期复测20261223",
+  "endpoint": "https://47.111.64.20:443/v1/tasks",
+  "capability": "synlove.nonexistent.test",
+  "timeoutMs": 5000,
+  "submit": {
+    "httpStatus": 202,
+    "status": "queued",
+    "nodeId": null,
+    "taskId": "tsk_de478fc758adbfad2b",
+    "elapsedMs": 269
+  },
+  "afterDeadline": {
+    "status": "queued",
+    "attempts": 0,
+    "nodeId": null
+  },
+  "cleanup": {
+    "action": "cancel",
+    "status": "expired",
+    "error": "task_timeout: 超过任务时限仍未完成"
+  },
+  "result": "failed_boundary",
+  "conclusion": "未知能力未快速拒绝，而是排队至deadline后过期；任务最终可收敛到明确expired终态，未执行终端、模型或外部动作。"
+}
