@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "testId": "WINDOWS-MCP-SCREENSHOT-LIVE-20261223",
+  "timestamp": "2026-12-23T06:08:42.4868387+08:00",
+  "tool": "Screenshot",
+  "status": 200,
+  "seconds": 3.468,
+  "result": "passed",
+  "contentTypes": [
+    "text",
+    "image"
+  ],
+  "imageReturned": true,
+  "sideEffects": {
+    "windowAction": false,
+    "typing": false,
+    "click": false,
+    "audioPlayback": false
+  }
+}
