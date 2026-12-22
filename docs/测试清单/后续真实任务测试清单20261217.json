@@ -59,10 +59,11 @@
         "BackendServicePython回归与UTF8迁移复测20261220.json",
         "安卓构建与单测执行器续测20261222.json",
         "服务边界与插件回归复测20261223.json",
-        "Update个人代理Python全量回归复测20261223.json"
+        "Update个人代理Python全量回归复测20261223.json",
+        "BackendTypeScript与MJS语法回归20261223.json"
       ],
       "missingEvidence": [],
-      "note": "657 个 Python、2065 个 Node 文件的语法检查和后端 TypeScript 类型检查通过。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 2026-12-22 安卓构建续测：app:assembleDebug成功；app:testDebugUnitTest及--max-workers=1均因Gradle worker ClassNotFoundException失败，属于执行器环境故障，未计为业务断言失败。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-23 Python全量回归816项通过、0失败、0错误、1跳过。",
+      "note": "657 个 Python、2065 个 Node 文件的语法检查和后端 TypeScript 类型检查通过。 语音入口修复后补跑全量回归：Python 815项、架构0违规、Backend TypeScript、入口目录测试均通过。 2026-12-20 personal-agent Python full regression: 792 passed, 0 failed, 0 errors, 1 skipped; other repositories and Android retain their separate boundaries. 2026-12-20 backend Node24 TypeScript typecheck passed; 45 MJS scripts: 30 direct pass, 15 require explicit fixture/service parameters or have script exit-code/module issues, retained as partial. Backend-service Python回归67项中，UTF-8环境复跑设备数据库迁移13项全部通过。 2026-12-22 安卓构建续测：app:assembleDebug成功；app:testDebugUnitTest及--max-workers=1均因Gradle worker ClassNotFoundException失败，属于执行器环境故障，未计为业务断言失败。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-23 Python全量回归816项通过、0失败、0错误、1跳过。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -2221,10 +2222,11 @@
         "服务器Update干净克隆插件装配验证20261221.json",
         "Update全量Python回归测试20261221.json",
         "UpdateNodeTypeScript跨语言回归20261221.json",
-        "服务器干净Update全量Deep能力探测20261221.json"
+        "服务器干净Update全量Deep能力探测20261221.json",
+        "BackendTypeScript与MJS语法回归20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

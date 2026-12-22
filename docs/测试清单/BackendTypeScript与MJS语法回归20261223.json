@@ -1,0 +1,21 @@
+{
+  "schema": "synlove.backend.node.regression.v1",
+  "title": "BackendTypeScript与MJS语法回归20261223",
+  "timestamp": "2026-12-23T07:32:55.1519430+08:00",
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "workingDirectory": "backend",
+      "exitCode": 0,
+      "result": "passed"
+    },
+    {
+      "command": "node --check each backend MJS",
+      "files": 5,
+      "failed": 0,
+      "result": "passed"
+    }
+  ],
+  "overall": "passed",
+  "scope": "本机静态回归，不启动服务"
+}
