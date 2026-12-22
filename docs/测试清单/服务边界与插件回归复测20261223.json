@@ -1,0 +1,50 @@
+{
+  "schema": "synlove.service.regression.v1",
+  "title": "服务边界与插件回归复测20261223",
+  "timestamp": "2026-12-23T07:22:56.0649003+08:00",
+  "checks": [
+    {
+      "suite": "KernelTests.py",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 1.073,
+      "result": "passed"
+    },
+    {
+      "suite": "ServiceBoundaryTest.py",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 25.973,
+      "result": "passed"
+    },
+    {
+      "suite": "PluginLoaderTests.py",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.069,
+      "result": "passed"
+    },
+    {
+      "suite": "PluginServiceAppTests.py",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.084,
+      "result": "passed"
+    },
+    {
+      "suite": "MicroServiceTests.py",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 2.743,
+      "result": "passed"
+    }
+  ],
+  "totalTests": 59,
+  "overall": "passed",
+  "scope": "本机隔离回归，不修改生产服务"
+}
