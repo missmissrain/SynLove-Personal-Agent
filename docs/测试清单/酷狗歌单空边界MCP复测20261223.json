@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "testId": "KUGOU-PLAYLIST-EMPTY-BOUNDARY-20261223",
+  "timestamp": "2026-12-23T06:42:56.1520281+08:00",
+  "playlist": "collection_invalid_for_test",
+  "status": 200,
+  "seconds": 0.266,
+  "result": "failed_boundary",
+  "error": "酷狗 API /playlist/track/all 返回 HTTP 502",
+  "playback": false,
+  "note": "无效歌单未静默当作空歌单，保留上游错误边界"
+}
