@@ -1,0 +1,75 @@
+{
+  "schema": "synlove.proactive.restart.acceptance.v1",
+  "title": "Proactive服务隔离重启真实复测20261223",
+  "silent": true,
+  "method": "隔离stub调度器，仅验证服务壳生命周期，不执行真实主动任务",
+  "cycles": [
+    {
+      "port": 4240,
+      "cases": [
+        {
+          "path": "/health",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 5, \"pluginSchedules\": {\"ok\": true}, \"researchTick\": {\"lastResult\": null, \"lastError\": null}, \"memoryTick\": {\"lastResult\": null, \"lastError\": null}, \"iteration\": null, \"jobs\": [], \"lastError\": null}"
+          }
+        },
+        {
+          "path": "/v1/status",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {\"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 5, \"pluginSchedules\": {\"ok\": true}, \"researchTick\": {\"lastResult\": null, \"lastError\": null}, \"memoryTick\": {\"lastResult\": null, \"lastError\": null}, \"iteration\": null, \"jobs\": [], \"lastError\": null, \"activities\": []}}"
+          }
+        },
+        {
+          "path": "/v1/research/status",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {\"nextAt\": 1797055200000, \"cards\": 2, \"pending\": 1}}"
+          }
+        },
+        {
+          "path": "/unknown",
+          "receipt": {
+            "status": 404,
+            "body": "{\"ok\": false, \"error\": \"未找到路由\"}"
+          }
+        }
+      ]
+    },
+    {
+      "port": 4246,
+      "cases": [
+        {
+          "path": "/health",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 5, \"pluginSchedules\": {\"ok\": true}, \"researchTick\": {\"lastResult\": null, \"lastError\": null}, \"memoryTick\": {\"lastResult\": null, \"lastError\": null}, \"iteration\": null, \"jobs\": [], \"lastError\": null}"
+          }
+        },
+        {
+          "path": "/v1/status",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {\"service\": \"proactive\", \"protocol\": 1, \"running\": true, \"pluginInterval\": 5, \"pluginSchedules\": {\"ok\": true}, \"researchTick\": {\"lastResult\": null, \"lastError\": null}, \"memoryTick\": {\"lastResult\": null, \"lastError\": null}, \"iteration\": null, \"jobs\": [], \"lastError\": null, \"activities\": []}}"
+          }
+        },
+        {
+          "path": "/v1/research/status",
+          "receipt": {
+            "status": 200,
+            "body": "{\"ok\": true, \"value\": {\"nextAt\": 1797055200000, \"cards\": 2, \"pending\": 1}}"
+          }
+        },
+        {
+          "path": "/unknown",
+          "receipt": {
+            "status": 404,
+            "body": "{\"ok\": false, \"error\": \"未找到路由\"}"
+          }
+        }
+      ]
+    }
+  ],
+  "result": "passed"
+}

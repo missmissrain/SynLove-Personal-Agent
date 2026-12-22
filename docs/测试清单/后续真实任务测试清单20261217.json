@@ -3822,10 +3822,11 @@
         "隔离全栈七服务宿主与恢复实测20261218.json",
         "Plugins服务隔离重启真实复测20261223.json",
         "Facts服务隔离重启真实复测20261223.json",
-        "Channels服务隔离重启真实复测20261223.json"
+        "Channels服务隔离重启真实复测20261223.json",
+        "Proactive服务隔离重启真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 隔离 Plugins 实例两轮启动/关闭/重启通过，端口释放、health和tools/list恢复；其他服务逐个重启仍按原边界。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。",
+      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 隔离 Plugins 实例两轮启动/关闭/重启通过，端口释放、health和tools/list恢复；其他服务逐个重启仍按原边界。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-23 Proactive隔离服务壳两轮启动/关闭通过，health/status/research状态和未知路由正常；使用stub调度器，真实主动任务仍按边界保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
