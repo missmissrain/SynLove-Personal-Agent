@@ -1,0 +1,24 @@
+{
+  "schema": "synlove.architecture.kernel.regression.v1",
+  "title": "架构扫描与Kernel回归复测20261223",
+  "timestamp": "2026-12-23T07:21:40.5303931+08:00",
+  "branch": "update-20261130",
+  "checks": [
+    {
+      "command": "python tools/CheckArchitecture.py",
+      "exitCode": 0,
+      "violations": 0,
+      "result": "passed"
+    },
+    {
+      "command": "python -m unittest discover -s tests -p KernelTests.py",
+      "exitCode": 0,
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "result": "passed"
+    }
+  ],
+  "overall": "passed",
+  "scope": "只读架构扫描与Kernel基础回归，未启动或修改服务"
+}

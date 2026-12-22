@@ -85,10 +85,11 @@
       "priorStatus": "passed",
       "testStatus": "passed",
       "evidence": [
-        "SQLite并发与迁移回滚实测20261215.json"
+        "SQLite并发与迁移回滚实测20261215.json",
+        "架构扫描与Kernel回归复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "真实 SQLite 文件验证 WAL、8 个并发工作线程、写事务回滚、只读拒写及迁移批次原子回滚。修复前后回执均已保留。",
+      "note": "真实 SQLite 文件验证 WAL、8 个并发工作线程、写事务回滚、只读拒写及迁移批次原子回滚。修复前后回执均已保留。 2026-12-23 架构扫描0违规，KernelTests 21项全部通过。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1021,10 +1022,11 @@
         "UpdateKernel重构边界回归测试20261221.json",
         "Update架构扫描与能力探测真实续测20261221.json",
         "Update全量Python回归测试20261221.json",
-        "服务器干净UpdateMCP安全边界真实续测20261221.json"
+        "服务器干净UpdateMCP安全边界真实续测20261221.json",
+        "架构扫描与Kernel回归复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-23 架构扫描0违规，KernelTests 21项全部通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
