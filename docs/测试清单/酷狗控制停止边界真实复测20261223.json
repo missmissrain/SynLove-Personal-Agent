@@ -1,0 +1,23 @@
+{
+  "schema": "synlove.kugou.control.boundary.v1",
+  "title": "酷狗控制停止边界真实复测20261223",
+  "timestamp": "2026-12-23T07:36:21.0603058+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "playback": false,
+  "status": {
+    "playing": false,
+    "server": true,
+    "auth": true,
+    "target": "tianxuanLaptop",
+    "httpStatus": 200,
+    "queue": 0
+  },
+  "stop": {
+    "errorCode": "NO_ACTIVE_PLAYBACK",
+    "result": "passed",
+    "httpStatus": 200,
+    "mcpIsError": true
+  },
+  "overall": "passed",
+  "scope": "只读状态与无活动播放stop边界，未启动播放"
+}

@@ -2591,10 +2591,11 @@
       "priorStatus": "partial",
       "testStatus": "partial",
       "evidence": [
-        "酷狗播放失败队列回滚实测20261215.json"
+        "酷狗播放失败队列回滚实测20261215.json",
+        "酷狗控制停止边界真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "触发无所属播放的停止请求并收到失败回执。",
+      "note": "触发无所属播放的停止请求并收到失败回执。 2026-12-23 真实读取播放状态playing=false/queue=0，stop返回可解释NO_ACTIVE_PLAYBACK，未播放声音。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
