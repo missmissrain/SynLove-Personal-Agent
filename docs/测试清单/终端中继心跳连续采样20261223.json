@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "testId": "TERMINAL-HEARTBEAT-3SAMPLES-20261223",
+  "timestamp": "2026-12-23T03:42:45.5008625+08:00",
+  "endpoint": "http://127.0.0.1:17864/v1/devices",
+  "authenticated": true,
+  "intervalSeconds": 10,
+  "samples": 3,
+  "devices": {
+    "server": {
+      "online": true,
+      "lastSeenUpdated": true,
+      "capabilitiesCount": 11
+    },
+    "sonyXperia5III": {
+      "online": true,
+      "lastSeenUpdated": true,
+      "capabilitiesCount": 15
+    },
+    "tianxuanLaptop": {
+      "online": true,
+      "lastSeenUpdated": true,
+      "capabilitiesCount": 11
+    },
+    "androidGateway": {
+      "online": false,
+      "note": "当前离线，未强行重启或伪造在线",
+      "capabilitiesCount": 14
+    }
+  },
+  "result": "passed_for_online_devices",
+  "limitations": [
+    "只读采样；未操作离线androidGateway",
+    "未执行断网/重启注入，保留为恢复专项测试"
+  ]
+}
