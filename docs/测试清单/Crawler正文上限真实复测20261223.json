@@ -1,0 +1,20 @@
+{
+  "schema": "synlove.crawler.text.limit.v1",
+  "title": "Crawler正文上限真实复测20261223",
+  "timestamp": "2026-12-23T07:34:46.7339033+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "tool": "crawler_text",
+  "input": {
+    "url": "http://neverssl.com",
+    "maxChars": 120
+  },
+  "receipt": {
+    "httpStatus": 200,
+    "mcpIsError": false,
+    "truncated": true,
+    "textLength": 120,
+    "chars": 1443
+  },
+  "result": "passed",
+  "scope": "只读抓取，无写入"
+}

@@ -2388,10 +2388,11 @@
         "生产插件入口404真实续测20261221.json",
         "CrawlerUpdate服务器浏览器真实续测20261221.json",
         "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
-        "UpdateCrawler网络边界真实续测20261221.json"
+        "UpdateCrawler网络边界真实续测20261221.json",
+        "Crawler正文上限真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "update MCP 真实请求记录 summarize/limit 参数，但公网成功路径受服务器网络超时/TLS失败影响，limit效果未证实，保持 partial。",
+      "note": "update MCP 真实请求记录 summarize/limit 参数，但公网成功路径受服务器网络超时/TLS失败影响，limit效果未证实，保持 partial。 2026-12-23 crawler_text正文上限真实验证：原文1443字符，maxChars=120返回120字符且truncated=true。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
