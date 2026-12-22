@@ -1,0 +1,21 @@
+{
+  "schema": "synlove.coding.workspace.boundary.v1",
+  "title": "Coding插件工作区边界真实复测20261223",
+  "timestamp": "2026-12-23T07:20:19.4384083+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "silent": true,
+  "playback": false,
+  "case": {
+    "tool": "server_codex",
+    "action": "start",
+    "workspace": "__synlove_invalid_workspace__",
+    "prompt": "boundary probe; do not execute",
+    "httpStatus": 200,
+    "mcpIsError": true,
+    "errorCode": "WORKSPACE_NOT_CONFIGURED",
+    "result": "passed",
+    "note": "无效工作区别名被拒绝，未创建job或启动外部编码进程"
+  },
+  "overall": "passed",
+  "resourceImpact": "无任务创建、无源码写入、无进程启动"
+}

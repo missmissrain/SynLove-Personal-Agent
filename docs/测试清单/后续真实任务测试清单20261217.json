@@ -1289,10 +1289,11 @@
         "Codex零退出码失败回执复测20261215.json",
         "编码插件原生新建续聊与会话查询实测20261215.json",
         "ServerOpenCodeRunResume真实续测20261221.json",
-        "服务器干净Update编码Dispatch边界真实续测20261221.json"
+        "服务器干净Update编码Dispatch边界真实续测20261221.json",
+        "Coding插件工作区边界真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。",
+      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。 2026-12-23 生产coding MCP无效工作区别名被显式拒绝，未启动外部编码进程；真实有效Codex/OpenCode任务仍按原边界保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
