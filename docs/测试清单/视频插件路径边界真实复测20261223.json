@@ -1,0 +1,42 @@
+{
+  "schema": "synlove.video.boundary.acceptance.v1",
+  "title": "视频插件路径边界真实复测20261223",
+  "timestamp": "2026-12-23T06:59:27.3767907+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "playback": false,
+  "cases": [
+    {
+      "name": "missing_local_file",
+      "input": "G:\\does-not-exist\\synlove-video.mp4",
+      "httpStatus": 200,
+      "mcpIsError": true,
+      "errorCode": "VIDEO_REQUIRES_ARTIFACT",
+      "elapsedMs": 1142,
+      "result": "passed",
+      "note": "未访问任意本地路径，要求先上传artifact"
+    },
+    {
+      "name": "path_traversal",
+      "input": "..\\..\\Windows\\win.ini",
+      "httpStatus": 200,
+      "mcpIsError": true,
+      "errorCode": "VIDEO_REQUIRES_ARTIFACT",
+      "elapsedMs": 64,
+      "result": "passed",
+      "note": "路径穿越未被当作视频读取"
+    },
+    {
+      "name": "private_url",
+      "input": "http://127.0.0.1:9/synlove.mp4",
+      "httpStatus": 200,
+      "mcpIsError": true,
+      "errorCode": "VIDEO_URL_NOT_PREPARED",
+      "elapsedMs": 65,
+      "result": "passed",
+      "note": "未连接私网地址，要求先准备视频artifact"
+    }
+  ],
+  "overall": "passed",
+  "resourceImpact": "只读失败边界，无下载、无ffmpeg、无残留文件",
+  "evidence": "生产插件MCP JSON-RPC真实回执"
+}
