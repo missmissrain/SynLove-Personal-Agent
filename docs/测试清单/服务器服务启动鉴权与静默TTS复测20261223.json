@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "testId": "SERVER-SERVICE-AUTH-TTS-20261223",
+  "timestamp": "2026-12-23T03:22:35.7562455+08:00",
+  "scope": "服务器服务监听、鉴权和静默TTS冷启动",
+  "policy": {
+    "audioPlayback": false,
+    "secretsRecorded": false,
+    "productionPersonalAgentModified": false
+  },
+  "listeners": [
+    {
+      "observed": true,
+      "service": "tts",
+      "port": 7862
+    },
+    {
+      "observed": true,
+      "service": "llm",
+      "port": 8080
+    },
+    {
+      "observed": true,
+      "service": "asr",
+      "port": 8081
+    },
+    {
+      "observed": true,
+      "service": "core",
+      "port": 8790
+    },
+    {
+      "observed": true,
+      "service": "facts",
+      "port": 8802
+    },
+    {
+      "observed": true,
+      "service": "channels",
+      "port": 8805
+    },
+    {
+      "observed": true,
+      "service": "modelhub",
+      "port": 8810
+    },
+    {
+      "observed": true,
+      "service": "voice",
+      "port": 8812
+    },
+    {
+      "observed": true,
+      "service": "primaryAgent",
+      "port": 8813
+    },
+    {
+      "observed": true,
+      "service": "proactive",
+      "port": 8820
+    },
+    {
+      "observed": true,
+      "service": "plugins",
+      "port": 8830
+    },
+    {
+      "observed": true,
+      "note": "WebSocket端口，HTTP GET返回426 Upgrade Required，符合协议",
+      "service": "streamingAsr",
+      "port": 10095
+    },
+    {
+      "observed": true,
+      "service": "terminalAdmin",
+      "port": 17864
+    }
+  ],
+  "health": [
+    {
+      "body": "ok=true, service=core",
+      "status": 200,
+      "service": "core"
+    },
+    {
+      "body": "ok=true, service=facts",
+      "status": 200,
+      "service": "facts"
+    },
+    {
+      "body": "ok=true, service=message-gateway",
+      "status": 200,
+      "service": "channels"
+    },
+    {
+      "body": "ok=true, gpu ok=true",
+      "status": 200,
+      "service": "modelhub"
+    },
+    {
+      "body": "ok=true, service=voice-gateway",
+      "status": 200,
+      "service": "voice"
+    },
+    {
+      "body": "ok=true, busy=false",
+      "status": 200,
+      "service": "primaryAgent"
+    },
+    {
+      "body": "ok=true, service=self-iteration",
+      "status": 200,
+      "service": "proactive"
+    },
+    {
+      "body": "ok=true, count=9",
+      "status": 200,
+      "service": "plugins"
+    },
+    {
+      "body": "json-rpc methods available",
+      "status": 200,
+      "service": "pluginsMcp"
+    },
+    {
+      "body": "Upgrade Required; WebSocket endpoint is listening",
+      "status": 426,
+      "service": "streamingAsr"
+    },
+    {
+      "body": "ok=true, loaded=true after smoke",
+      "status": 200,
+      "service": "tts"
+    },
+    {
+      "body": "authenticated bearer health",
+      "status": 200,
+      "service": "llm"
+    },
+    {
+      "body": "authenticated bearer health",
+      "status": 200,
+      "service": "asr"
+    },
+    {
+      "body": "authenticated bearer health, relayConnected=true",
+      "status": 200,
+      "service": "terminalAdmin"
+    }
+  ],
+  "auth": {
+    "llm": true,
+    "tts": true,
+    "terminalAdmin": true,
+    "asr": true,
+    "unauthenticatedProtectedRequestsRejected": true
+  },
+  "ttsSmoke": {
+    "ok": true,
+    "seconds": 124.4,
+    "played": false,
+    "sha256": "1B0936971881593D90BA2394D4730283D8A47ABCD5027514DFA97E9561",
+    "bytes": 126764,
+    "output": "C:WindowsTempsynlove-tts-smoke.wav"
+  },
+  "result": "passed",
+  "notes": [
+    "所有业务端口均已监听并通过健康检查。",
+    "Core旧版重复计划任务保持禁用，当前由SynLove-Backend提供8790，避免双实例抢占端口。",
+    "Ready状态的守护任务由监听进程提供服务，不以计划任务状态单独判定在线。"
+  ]
+}
