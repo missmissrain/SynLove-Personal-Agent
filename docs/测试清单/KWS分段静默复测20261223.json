@@ -37,7 +37,13 @@
             "allZero": true
           }
         }
-      ]
+      ],
+      "repeatStability": {
+        "iterations": 5,
+        "successful": 5,
+        "nonZeroSamples": 5,
+        "result": "passed"
+      }
     },
     {
       "name": "offline_kws_android_epoch13_multiple_samples",
