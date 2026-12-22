@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "testId": "TERMINAL-AUDIO-ROUTE-READ-20261223",
+  "timestamp": "2026-12-23T06:12:21.1974436+08:00",
+  "endpoint": "/v1/audio/route",
+  "status": 200,
+  "result": "passed",
+  "playbackPerformed": false,
+  "route": {
+    "target": "sonyXperia5III",
+    "confidence": 0.5,
+    "reason": "presenceTarget",
+    "mode": "tts",
+    "needsTarget": false
+  },
+  "preference": {
+    "target": null,
+    "expired": null,
+    "mode": "auto"
+  }
+}
