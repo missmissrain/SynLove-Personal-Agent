@@ -1,0 +1,37 @@
+{
+  "schema": "synlove.core.tasks.api.isolated.acceptance.v1",
+  "title": "Update Core任务API隔离真实复测20261223",
+  "silent": true,
+  "port": 1988,
+  "cases": [
+    {
+      "query": "health",
+      "receipt": {
+        "status": 200,
+        "body": "{\"ok\": true, \"service\": \"core\", \"protocol\": 1, \"busy\": false}"
+      }
+    },
+    {
+      "query": "active_count",
+      "receipt": {
+        "status": 200,
+        "body": "{\"ok\": true, \"value\": 0}"
+      }
+    },
+    {
+      "query": "recent_requests",
+      "receipt": {
+        "status": 200,
+        "body": "{\"ok\": true, \"value\": []}"
+      }
+    },
+    {
+      "query": "invalid",
+      "receipt": {
+        "status": 400,
+        "body": "{\"error\": \"invalid request\"}"
+      }
+    }
+  ],
+  "result": "passed"
+}
