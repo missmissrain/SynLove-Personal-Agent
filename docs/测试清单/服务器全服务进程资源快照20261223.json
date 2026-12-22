@@ -1,0 +1,139 @@
+{
+  "schema": "synlove.runtime.resource.snapshot.v1",
+  "title": "服务器全服务进程资源快照20261223",
+  "timestamp": "2026-12-23T07:06:10+08:00",
+  "host": "PC-20260228WZTF",
+  "method": "SSH远程只读采样Get-NetTCPConnection/Get-Process；未重启服务",
+  "services": [
+    {
+      "service": "core",
+      "port": 8790,
+      "pid": 6284,
+      "process": "python",
+      "workingSetBytes": 32911360,
+      "cpuSeconds": 0.953,
+      "startTime": "2026-12-21T00:24:03.5220587+08:00",
+      "health": 200
+    },
+    {
+      "service": "facts",
+      "port": 8802,
+      "pid": 11572,
+      "process": "pythonw",
+      "workingSetBytes": 28745728,
+      "cpuSeconds": 1796.672,
+      "startTime": "2026-12-22T23:17:33.2893414+08:00",
+      "health": 200
+    },
+    {
+      "service": "channels",
+      "port": 8805,
+      "pid": 16648,
+      "process": "pythonw",
+      "workingSetBytes": 19546112,
+      "cpuSeconds": 160.453,
+      "startTime": "2026-12-21T00:18:09.9176803+08:00",
+      "health": 200
+    },
+    {
+      "service": "modelhub",
+      "port": 8810,
+      "pid": 19448,
+      "process": "python",
+      "workingSetBytes": 9601024,
+      "cpuSeconds": 1.625,
+      "startTime": "2026-12-20T10:54:20.3577025+08:00",
+      "health": 200
+    },
+    {
+      "service": "voice",
+      "port": 8812,
+      "pid": 16648,
+      "process": "pythonw",
+      "workingSetBytes": 19546112,
+      "cpuSeconds": 160.453,
+      "startTime": "2026-12-21T00:18:09.9176803+08:00",
+      "health": 200
+    },
+    {
+      "service": "primaryAgent",
+      "port": 8813,
+      "pid": 19140,
+      "process": "node",
+      "workingSetBytes": 131375104,
+      "cpuSeconds": 322.062,
+      "startTime": "2026-12-22T23:12:44.6140854+08:00",
+      "health": 200
+    },
+    {
+      "service": "proactive",
+      "port": 8820,
+      "pid": 20812,
+      "process": "pythonw",
+      "workingSetBytes": 13414400,
+      "cpuSeconds": 26.797,
+      "startTime": "2026-12-21T00:18:13.0272374+08:00",
+      "health": 200
+    },
+    {
+      "service": "plugins",
+      "port": 8830,
+      "pid": 16972,
+      "process": "pythonw",
+      "workingSetBytes": 18120704,
+      "cpuSeconds": 5.156,
+      "startTime": "2026-12-23T05:54:26.7168702+08:00",
+      "health": 200
+    },
+    {
+      "service": "tts",
+      "port": 7862,
+      "pid": 3844,
+      "process": "python",
+      "workingSetBytes": 19050496,
+      "cpuSeconds": 305.141,
+      "startTime": "2026-12-22T11:11:42.5855250+08:00",
+      "health": "listening_no_health_route"
+    },
+    {
+      "service": "asr",
+      "port": 8081,
+      "pid": 19312,
+      "process": "python",
+      "workingSetBytes": 18591744,
+      "cpuSeconds": 297.062,
+      "startTime": "2026-12-17T13:35:07.7244464+08:00",
+      "health": "listening_no_health_route"
+    },
+    {
+      "service": "llm",
+      "port": 8080,
+      "pid": 20504,
+      "process": "python",
+      "workingSetBytes": 18128896,
+      "cpuSeconds": 161.094,
+      "startTime": "2026-12-20T19:18:58.7105945+08:00",
+      "health": "listening_no_health_route"
+    },
+    {
+      "service": "streamAsr",
+      "port": 10095,
+      "pid": 15776,
+      "process": "python",
+      "workingSetBytes": 19578880,
+      "cpuSeconds": 10.844,
+      "startTime": "2026-12-20T13:45:03.1818293+08:00",
+      "health": "listening_no_health_route"
+    },
+    {
+      "service": "terminal",
+      "port": 17864,
+      "pid": 17540,
+      "process": "pythonw",
+      "workingSetBytes": 21286912,
+      "cpuSeconds": 47.266,
+      "startTime": "2026-12-23T04:10:20.4993059+08:00",
+      "health": "listening_no_health_route"
+    }
+  ]
+}
