@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "testId": "WINDOWS-MCP-TOOLS-LIVE-20261223",
+  "timestamp": "2026-12-23T06:05:32.7491308+08:00",
+  "action": "windows_tools",
+  "status": 200,
+  "seconds": 0.594,
+  "result": "passed",
+  "toolsDiscovered": [
+    "App",
+    "DisplayInventory",
+    "PowerShell",
+    "FileSystem",
+    "Snapshot",
+    "Screenshot",
+    "Click",
+    "Type",
+    "Scroll",
+    "Move",
+    "Shortcut",
+    "Wait",
+    "WaitFor",
+    "Scrape",
+    "MultiSelect",
+    "MultiEdit",
+    "Clipboard",
+    "Process",
+    "Notification",
+    "Registry"
+  ],
+  "executionPerformed": false,
+  "sideEffects": false
+}
