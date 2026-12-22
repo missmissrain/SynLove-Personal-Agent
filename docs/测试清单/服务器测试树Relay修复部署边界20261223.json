@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.server.relay.fix.boundary.v1",
+  "title": "服务器测试树Relay修复部署边界20261223",
+  "target": "G:\\SynLove-houtai\\repos\\personal-agent-update",
+  "copied": [
+    "terminalService/relayHub/dist/hub/hubServer.js",
+    "tests/BusinessRelayTests.mjs"
+  ],
+  "productionTouched": false,
+  "testCommand": "node --test tests/BusinessRelayTests.mjs",
+  "testResult": "not_run_dependency_failure",
+  "error": "Error: Cannot find module ws",
+  "nodeVersion": "v24.22.2",
+  "conclusion": "修复文件已复制到服务器测试工作树，但该树缺少Node依赖，回归无法启动；生产目录未修改，不能将服务器验证标为通过。"
+}
