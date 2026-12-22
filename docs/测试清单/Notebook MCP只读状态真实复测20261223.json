@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "testId": "NOTEBOOK-MCP-STATE-READ-20261223",
+  "timestamp": "2026-12-23T06:45:32.8760797+08:00",
+  "action": "notebook_state",
+  "status": 200,
+  "seconds": 0.094,
+  "responseBytes": 92,
+  "result": "passed",
+  "writePerformed": false
+}
