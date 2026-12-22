@@ -1,0 +1,54 @@
+{
+  "schema": "synlove.crawler.boundary.acceptance.v1",
+  "title": "Crawler网络边界与重定向真实复测20261223",
+  "timestamp": "2026-12-23T07:00:30.0468690+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "cases": [
+    {
+      "name": "public_http",
+      "tool": "crawler_fetch",
+      "input": "http://neverssl.com",
+      "mcpIsError": false,
+      "httpStatus": 200,
+      "elapsedMs": 915,
+      "result": "passed",
+      "returnedChars": 6362
+    },
+    {
+      "name": "redirect_rejected",
+      "tool": "crawler_fetch",
+      "input": "http://httpbin.org/redirect/1",
+      "mcpIsError": true,
+      "httpStatus": 200,
+      "elapsedMs": 613,
+      "errorCode": "REDIRECT_REJECTED",
+      "result": "passed",
+      "note": "HTTP 302被拒绝，未自动跟随"
+    },
+    {
+      "name": "private_host_rejected",
+      "tool": "crawler_fetch",
+      "input": "http://127.0.0.1:9/",
+      "mcpIsError": true,
+      "httpStatus": 200,
+      "elapsedMs": 71,
+      "errorCode": "PORT_NOT_ALLOWED",
+      "result": "passed",
+      "note": "私网地址/非允许端口被拒绝"
+    },
+    {
+      "name": "rss_private_rejected",
+      "tool": "crawler_feed",
+      "input": "http://127.0.0.1:9/rss.xml",
+      "mcpIsError": true,
+      "httpStatus": 200,
+      "elapsedMs": 70,
+      "errorCode": "PORT_NOT_ALLOWED",
+      "result": "passed",
+      "note": "RSS私网地址同样被拒绝"
+    }
+  ],
+  "overall": "passed",
+  "resourceImpact": "只读抓取，无写入、无外部投递",
+  "evidence": "服务器生产插件服务真实JSON-RPC回执"
+}
