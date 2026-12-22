@@ -1,0 +1,16 @@
+{
+  "schema": "synlove.relay.unknown_capability.fix.v1",
+  "title": "VPSRelay未知能力快速失败修复回归20261223",
+  "fixCommit": "7368151",
+  "scope": "本地隔离Hub回归，尚未部署生产VPS",
+  "before": "未知能力进入queued并等待deadline后expired",
+  "after": {
+    "httpStatus": 503,
+    "errorCode": "capability_offline",
+    "message": "当前没有在线的 synlove.nonexistent.test 节点",
+    "queued": false
+  },
+  "test": "BusinessRelayTests.mjs",
+  "testResult": "passed",
+  "conclusion": "最小修复在隔离Hub中通过：任务创建前检查能力目录，未知能力立即返回503，不再产生排队任务。生产VPS需部署该提交后再做公网复测。"
+}
