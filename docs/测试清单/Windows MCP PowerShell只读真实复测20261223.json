@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "testId": "WINDOWS-MCP-POWERSHELL-READONLY-20261223",
+  "timestamp": "2026-12-23T06:27:40.0108448+08:00",
+  "tool": "PowerShell",
+  "command": "PSVersionTable.PSVersion.ToString()",
+  "status": 200,
+  "seconds": 2.515,
+  "result": "passed",
+  "response": "5.1.19041.5129",
+  "sideEffects": {
+    "fileWrite": false,
+    "processChange": false,
+    "windowAction": false
+  }
+}
