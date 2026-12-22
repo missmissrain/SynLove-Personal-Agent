@@ -83,6 +83,11 @@
       "name": "graph_snapshot",
       "result": "passed",
       "detail": "真实MCP读取欣爱与主人节点及关系边"
+    },
+    {
+      "name": "reminder_crud_isolated",
+      "result": "passed",
+      "detail": "真实创建一年后提醒#10、列表读回、删除、再次列表确认已移除；未触发通知"
     }
   ],
   "limitations": [
