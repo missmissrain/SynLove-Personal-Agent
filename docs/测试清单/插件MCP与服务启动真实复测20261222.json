@@ -118,6 +118,11 @@
       "name": "android_probe_expiry_confirmed",
       "result": "failed_expired",
       "detail": "终端数据库复核该Android probe最终done但result为指令已过期；设备心跳在线却未在有效期内回传结果，问题定位为Android下行消费/回执链路，未改手机"
+    },
+    {
+      "name": "android_probe_60s_recheck",
+      "result": "failed_no_consumer",
+      "detail": "新probe在有效期内连续60秒12次轮询均queued；手机心跳仍在线但未回传结果，排除短暂延迟，安卓下行消费链路失败"
     }
   ],
   "limitations": [
