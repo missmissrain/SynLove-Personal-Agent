@@ -259,7 +259,9 @@
     "VPS真实SSE流式聊天复测20261223.json",
     "VPSRelay直连稳定复测20261223.json",
     "VPSRelay节点目录直连复测20261223.json",
-    "Node回归复测20261223.json"
+    "Node回归复测20261223.json",
+    "VPSRelay节点目录直连复测20261223.json",
+    "VPSRelay直连稳定复测20261223.json"
   ],
   "limitations": [
     "完整KWS→ASR→Core→工具→TTS→终端播放仍未完成",
