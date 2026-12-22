@@ -148,6 +148,11 @@
       "name": "android_command_journal_fix_entity_retest",
       "result": "passed",
       "detail": "安装修复APK后commands.xml从37MB降至约165KB；真实服务器probe在10秒内done，返回XQ-BQ72/Android13；手机端Journal包含本次命令ID，证明VPS下行与回执恢复"
+    },
+    {
+      "name": "android_readonly_commands_after_fix",
+      "result": "passed",
+      "detail": "真实audio.route与location.coarse连续下发均done；分别返回speaker与hasFix=true；commands.xml保持约164KB，连接状态持续online"
     }
   ],
   "limitations": [
