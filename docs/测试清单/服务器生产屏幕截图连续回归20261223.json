@@ -1,0 +1,30 @@
+{
+  "schema": "synlove.production.screen_capture.regression.v1",
+  "title": "服务器生产屏幕截图连续回归20261223",
+  "device": "server",
+  "samples": [
+    {
+      "sample": 1,
+      "state": "done",
+      "elapsedMs": 2845,
+      "bytes": 440457,
+      "sha256": "dce1341033a2c8333dbcfef1cbb57c824d8285b12b58d7a8ef17f0e296d2ddf8"
+    },
+    {
+      "sample": 2,
+      "state": "done",
+      "elapsedMs": 2098,
+      "bytes": 440437,
+      "sha256": "595ab1d29530051703a098bf1d98f643dc28ca778bc456f80418708aa56593e3"
+    },
+    {
+      "sample": 3,
+      "state": "done",
+      "elapsedMs": 1991,
+      "bytes": 440437,
+      "sha256": "595ab1d29530051703a098bf1d98f643dc28ca778bc456f80418708aa56593e3"
+    }
+  ],
+  "result": "passed",
+  "conclusion": "修复后连续3次生产截图均done且ok=true，截图大小约440KB，闭环稳定。未下载或展示图片内容。"
+}
