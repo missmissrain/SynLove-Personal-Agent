@@ -51,9 +51,15 @@
       "server": true,
       "status": 200,
       "auth": true
+    },
+    "playlists": {
+      "status": 200,
+      "seconds": 0.438,
+      "count": 43,
+      "authConfirmed": true
     }
   },
-  "result": "passed_for_search_and_fetch",
+  "result": "passed_for_status_search_fetch_playlists",
   "limitation": "按静默测试要求未调用 music_play；终端播放回执留待单独获授权的非静默测试",
   "evidence": [
     "生产插件服务 MCP JSON-RPC tools/call",
