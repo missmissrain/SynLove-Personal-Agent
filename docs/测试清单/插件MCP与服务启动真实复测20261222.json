@@ -138,6 +138,11 @@
       "name": "android_command_journal_fix",
       "result": "passed_build_only",
       "detail": "确认SharedPreferences commands.xml膨胀37MB为下行阻塞根因；CommandJournal新增512条上限与旧缓存裁剪；Android :app:assembleDebug BUILD SUCCESSFUL 35秒。未安装APK，实体设备续测保留边界"
+    },
+    {
+      "name": "post_android_fix_service_stability",
+      "result": "passed_partial",
+      "detail": "服务器关键端口持续监听；天选只读probe提交后7秒done，Android实体未安装修复APK，故安卓下行修复仍待实体复测"
     }
   ],
   "limitations": [
