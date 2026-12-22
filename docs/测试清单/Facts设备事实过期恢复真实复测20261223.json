@@ -1,0 +1,20 @@
+{
+  "schema": "synlove.facts.recovery.acceptance.v1",
+  "title": "Facts设备事实过期恢复真实复测20261223",
+  "silent": true,
+  "cases": {
+    "fresh": {
+      "status": 200,
+      "body": "{\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"checkedAt\": 1797981811.3086183, \"devices\": []}}"
+    },
+    "stale": {
+      "status": 503,
+      "body": "{\"ok\": false, \"error\": \"终端状态查询失败\"}"
+    },
+    "recovered": {
+      "status": 200,
+      "body": "{\"ok\": true, \"service\": \"facts\", \"protocol\": 1, \"value\": {\"checkedAt\": 1797981811.3825955, \"devices\": []}}"
+    }
+  },
+  "result": "passed"
+}

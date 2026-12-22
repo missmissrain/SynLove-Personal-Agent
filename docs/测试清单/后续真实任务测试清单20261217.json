@@ -167,10 +167,11 @@
         "Facts并发持久化失败与恢复实测20261215.json",
         "Facts状态设备与租约续测20261218.json",
         "隔离全栈七服务宿主与恢复实测20261218.json",
-        "Facts服务隔离重启真实复测20261223.json"
+        "Facts服务隔离重启真实复测20261223.json",
+        "Facts设备事实过期恢复真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "Facts 设备在线/租约、通道事实、运行时目录、状态仓储和工具根调用方本轮40项全部通过；安卓实机在线仍单独边界。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。",
+      "note": "Facts 设备在线/租约、通道事实、运行时目录、状态仓储和工具根调用方本轮40项全部通过；安卓实机在线仍单独边界。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。 2026-12-23 隔离设备事实快照过期后返回503，刷新快照恢复200，故障恢复路径通过。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -3572,10 +3573,11 @@
         "服务器ChannelsConsole健康路径最小修复复测20261221.json",
         "服务器Facts终端健康最终复测20261221.json",
         "安卓连接持久性静默采样20261222.json",
-        "安卓连接开关恢复静默实测20261222.json"
+        "安卓连接开关恢复静默实测20261222.json",
+        "Facts设备事实过期恢复真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-23 隔离设备事实快照过期后返回503，刷新快照恢复200，故障恢复路径通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
