@@ -291,7 +291,8 @@
     "2026-12-23 酷狗歌单上游恢复：N4-08有效分页limit=1/5和无效歌单边界均通过，状态由partial收口为passed。",
     "2026-12-23 crawler非HTTP协议边界：ftp URL被协议层拒绝，未发起FTP连接。",
     "2026-12-23 crawler浏览器模式对公开页面返回RuntimeError，HTTP模式正常；浏览器运行时失败边界保留，N2-07保持partial。",
-    "2026-12-23 crawler browser失败根因确认：D:/py39缺少playwright模块；未自动安装或下载依赖，保持失败边界。"
+    "2026-12-23 crawler browser失败根因确认：D:/py39缺少playwright模块；未自动安装或下载依赖，保持失败边界。",
+    "2026-12-23 crawler browser补测example.com：TLS证书链校验失败，未关闭证书校验。"
   ],
   "conclusion": "已将N4-05和N4-07酷狗 action 收口为通过；其余未覆盖及部分覆盖项保持原状态。"
 }
