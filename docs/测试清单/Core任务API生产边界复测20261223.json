@@ -1,0 +1,33 @@
+{
+  "schema": "synlove.core.tasks.api.boundary.v1",
+  "title": "Core任务API生产边界复测20261223",
+  "timestamp": "2026-12-23T07:10:44.8140609+08:00",
+  "target": "生产 Core 8790",
+  "method": "SSH本机回环GET，只读，不创建或取消任务",
+  "cases": [
+    {
+      "query": "operation=active_count",
+      "httpStatus": 404,
+      "result": "failed",
+      "errorCode": "ROUTE_NOT_FOUND",
+      "elapsedMs": 591
+    },
+    {
+      "query": "operation=recent_requests&limit=2",
+      "httpStatus": 404,
+      "result": "failed",
+      "errorCode": "ROUTE_NOT_FOUND",
+      "elapsedMs": 4
+    },
+    {
+      "query": "operation=invalid_task_op",
+      "httpStatus": 404,
+      "result": "failed",
+      "errorCode": "ROUTE_NOT_FOUND",
+      "elapsedMs": 10
+    }
+  ],
+  "overall": "partial",
+  "conclusion": "生产8790当前未暴露update CoreHttpHandler定义的/v1/core/tasks路由；保留真实失败边界，未伪造任务状态机通过",
+  "resourceImpact": "只读请求，无任务创建、无状态修改"
+}
