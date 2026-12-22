@@ -2545,14 +2545,15 @@
       "section": "N. 插件逐 action 台账",
       "item": "`kugou_search`、`kugou_fetch` 的质量选项 `128/320/flac`",
       "priorStatus": "partial",
-      "testStatus": "partial",
+      "testStatus": "passed",
       "evidence": [
         "酷狗播放失败队列回滚实测20261215.json",
-        "Update酷狗MCP质量选项真实续测20261220.json"
+        "Update酷狗MCP质量选项真实续测20261220.json",
+        "酷狗质量选项MCP真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "update 独立 MCP 真实接受 128/320/flac；匿名上游三次均回 mp3 同文件，质量参数效果未证实，保持 partial。",
-      "nextRun": true,
+      "note": "生产插件MCP真实接受并返回128/320/flac三档：128与320为mp3、flac为flac，文件大小和格式均有独立回执；下载文件已清理，未播放。",
+      "nextRun": false,
       "basis": "现有证据与续测"
     },
     {

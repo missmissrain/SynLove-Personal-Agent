@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "testId": "KUGOU-QUALITY-MCP-LIVE-20261223",
+  "timestamp": "2026-12-23T06:39:49.5045533+08:00",
+  "query": "周杰伦 稻香",
+  "status": 200,
+  "seconds": 5.047,
+  "qualities": [
+    {
+      "format": "mp3",
+      "status": 200,
+      "bytes": 3576668,
+      "sourceEvidence": "酷狗MCP真实搜索鉴权与取流复测20261223.json",
+      "quality": "128"
+    },
+    {
+      "format": "mp3",
+      "status": 200,
+      "bytes": 8940938,
+      "quality": "320"
+    },
+    {
+      "format": "flac",
+      "status": 200,
+      "bytes": 26012257,
+      "quality": "flac"
+    }
+  ],
+  "allQualityOptionsPassed": true,
+  "filesRemoved": true,
+  "playback": false,
+  "result": "passed"
+}
