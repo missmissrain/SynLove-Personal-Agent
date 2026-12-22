@@ -1,0 +1,34 @@
+{
+  "schema": "synlove.regression.python.v1",
+  "title": "全量Python回归复测20261223",
+  "branch": "update-20261130",
+  "command": "D:/py39/python.exe -m unittest discover -s tests -p *Tests.py",
+  "result": "passed",
+  "tests": 792,
+  "skipped": 1,
+  "failed": 0,
+  "durationSeconds": 221.393,
+  "environment": {
+    "python": "D:/py39/python.exe",
+    "pythonUtf8": true,
+    "pythonPath": "G:/SynLove/dev/personal-agent"
+  },
+  "scopes": [
+    "Kernel",
+    "Plugins/MCP",
+    "Channels",
+    "Voice",
+    "Terminal/Relay",
+    "Models",
+    "Facts",
+    "Proactive",
+    "Core",
+    "Lifecycle",
+    "Security/Boundary",
+    "Video",
+    "Memory",
+    "Weather",
+    "Music"
+  ],
+  "note": "测试夹具中的异常注入均按预期被捕获并通过断言；本报告不替代生产服务运行态验证，当前本机业务端口未启动的连接失败另行保留。"
+}
