@@ -1,0 +1,32 @@
+{
+  "schema": "synlove.production.terminal.shell.v1",
+  "title": "服务器生产终端Shell能力复测20261223",
+  "transport": "SSH local forward -> Terminal Admin 17864",
+  "cases": [
+    {
+      "device": "sonyXperia5III",
+      "command": "getprop ro.product.model",
+      "state": "done",
+      "elapsedMs": 3547,
+      "result": {
+        "ok": true,
+        "exitCode": 0,
+        "stdout": "XQ-BQ72",
+        "root": false,
+        "timedOut": false
+      }
+    },
+    {
+      "device": "tianxuanLaptop",
+      "command": "echo SynLoveTerminalReadOnly",
+      "state": "done",
+      "elapsedMs": 1573,
+      "result": {
+        "ok": false,
+        "error": "终端未开放该远控能力"
+      }
+    }
+  ],
+  "result": "partial",
+  "conclusion": "Android shell.exec经VPS/Terminal Admin真实通过；Windows天选终端明确拒绝未开放的远控能力，保留为能力白名单边界，未重试或绕过权限。"
+}
