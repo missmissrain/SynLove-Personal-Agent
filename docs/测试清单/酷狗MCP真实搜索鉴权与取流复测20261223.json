@@ -57,6 +57,12 @@
       "seconds": 0.438,
       "count": 43,
       "authConfirmed": true
+    },
+    "controlStop": {
+      "status": 200,
+      "isError": true,
+      "error": "当前会话没有可控制的音乐",
+      "safeNoPlayback": true
     }
   },
   "result": "passed_for_status_search_fetch_playlists",
