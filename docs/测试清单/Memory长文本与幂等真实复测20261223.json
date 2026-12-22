@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.memory.longtext.acceptance.v1",
+  "title": "Memory长文本与幂等真实复测20261223",
+  "silent": true,
+  "cases": {
+    "firstAppend": true,
+    "duplicateAppend": false,
+    "entries": 1,
+    "textLength": 70000,
+    "searchHits": 1,
+    "windowEntries": 1,
+    "tooLongRejected": true
+  },
+  "result": "passed"
+}
