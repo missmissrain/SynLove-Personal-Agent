@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "testId": "CONSOLE-GUI-LIVE-20261223",
+  "timestamp": "2026-12-23T06:03:22.9840271+08:00",
+  "endpoint": "http://127.0.0.1:3082",
+  "root": {
+    "htmlReturned": true,
+    "status": 200
+  },
+  "health": {
+    "note": "控制台静态宿主未声明/health路由，不影响静态入口",
+    "status": 404
+  },
+  "listener": {
+    "address": "127.0.0.1",
+    "port": 3082
+  },
+  "sideEffects": {
+    "actionsTriggered": false,
+    "windowOpened": false
+  },
+  "result": "passed_static_entry"
+}
