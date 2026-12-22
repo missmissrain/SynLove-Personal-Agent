@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "testId": "TTS-STREAMING-ASR-SILENT-CLOSED-20261223",
+  "timestamp": "2026-12-23T06:26:19.6370628+08:00",
+  "inputText": "欣爱，现在几点了",
+  "tts": {
+    "bytes": 130604,
+    "status": 200,
+    "sha256": "6580ca1ced4febfb6edb1deca32b9d23a5e0c1d3a867d91e938bed4e87003ad3",
+    "seconds": 379.937,
+    "played": false
+  },
+  "asr": {
+    "final": true,
+    "endpoint": "ws://127.0.0.1:10095",
+    "status": 200,
+    "text": "现在急电了",
+    "seconds": 1.36,
+    "streaming": true
+  },
+  "result": "partial_transcription",
+  "note": "真实Breeze音频已静默送入生产流式ASR，协议闭环和终态通过；短句识别内容与输入不完全一致，保留为识别质量边界"
+}
