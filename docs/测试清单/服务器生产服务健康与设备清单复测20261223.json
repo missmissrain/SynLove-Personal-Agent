@@ -1,0 +1,83 @@
+{
+  "schema": "synlove.production.services.health.v1",
+  "title": "服务器生产服务健康与设备清单复测20261223",
+  "transport": "SSH local forwards via 47.111.64.20:21118",
+  "services": [
+    {
+      "name": "Core",
+      "port": 8790,
+      "status": 200,
+      "body": "ok=true service=core busy=false"
+    },
+    {
+      "name": "Facts",
+      "port": 8802,
+      "status": 200,
+      "body": "ok=true service=facts"
+    },
+    {
+      "name": "Channels",
+      "port": 8805,
+      "status": 200,
+      "body": "ok=true service=message-gateway"
+    },
+    {
+      "name": "ModelHub",
+      "port": 8810,
+      "status": 200,
+      "body": "ok=true GPU online"
+    },
+    {
+      "name": "Voice",
+      "port": 8812,
+      "status": 200,
+      "body": "ok=true service=voice-gateway"
+    },
+    {
+      "name": "PrimaryAgent",
+      "port": 8813,
+      "status": 200,
+      "body": "ok=true busy=false"
+    },
+    {
+      "name": "Proactive",
+      "port": 8820,
+      "status": 200,
+      "body": "ok=true service=self-iteration"
+    },
+    {
+      "name": "Terminal",
+      "port": 17864,
+      "status": 200,
+      "body": "v1/health relayConnected=true"
+    }
+  ],
+  "devices": [
+    {
+      "id": "androidGateway",
+      "kind": "windows",
+      "online": false,
+      "capabilities": 14
+    },
+    {
+      "id": "tianxuanLaptop",
+      "kind": "windows",
+      "online": true,
+      "capabilities": 11
+    },
+    {
+      "id": "server",
+      "kind": "windows",
+      "online": true,
+      "capabilities": 10
+    },
+    {
+      "id": "sonyXperia5III",
+      "kind": "android",
+      "online": true,
+      "capabilities": 15
+    }
+  ],
+  "result": "passed",
+  "conclusion": "生产服务均已监听并通过健康检查；Terminal 管理接口需要鉴权，鉴权后健康正常。安卓手机在线，大黄蜂当前离线。"
+}
