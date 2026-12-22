@@ -1,0 +1,50 @@
+{
+  "schema": "synlove.relay.health.stability.v1",
+  "title": "VPSRelay健康连续采样20261223",
+  "endpoint": "https://47.111.64.20/health",
+  "samples": 5,
+  "intervalSeconds": 2,
+  "results": [
+    {
+      "sample": 1,
+      "ok": true,
+      "uptimeSeconds": 3890053,
+      "nodes": 7,
+      "tasksTotal": 1909,
+      "tasksDone": 1905,
+      "latencyMs": 1121
+    },
+    {
+      "sample": 2,
+      "ok": false,
+      "latencyMs": 8022,
+      "error": "请求超时"
+    },
+    {
+      "sample": 3,
+      "ok": true,
+      "uptimeSeconds": 3890065,
+      "nodes": 7,
+      "tasksTotal": 1897,
+      "tasksDone": 1893,
+      "latencyMs": 628
+    },
+    {
+      "sample": 4,
+      "ok": false,
+      "latencyMs": 8018,
+      "error": "请求超时"
+    },
+    {
+      "sample": 5,
+      "ok": true,
+      "uptimeSeconds": 3890078,
+      "nodes": 7,
+      "tasksTotal": 1916,
+      "tasksDone": 1912,
+      "latencyMs": 804
+    }
+  ],
+  "result": "partial",
+  "conclusion": "健康接口在5次采样中3次成功、2次超时；成功样本显示uptime持续前进且节点数保持7。存在间歇性公网健康请求超时，不能判定连续稳定通过。"
+}
