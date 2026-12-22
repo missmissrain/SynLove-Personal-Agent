@@ -1,0 +1,32 @@
+{
+  "schema": "synlove.relay.health.direct.v1",
+  "title": "VPSRelay直连稳定复测20261223",
+  "endpoint": "https://47.111.64.20/health",
+  "transport": "curl --noproxy *",
+  "samples": 8,
+  "success": 8,
+  "failed": 0,
+  "nodes": 7,
+  "latencyMs": [
+    382,
+    227,
+    267,
+    220,
+    265,
+    258,
+    242,
+    334
+  ],
+  "uptimeSeconds": [
+    3890515,
+    3890516,
+    3890517,
+    3890518,
+    3890520,
+    3890521,
+    3890522,
+    3890524
+  ],
+  "result": "passed",
+  "conclusion": "绕过本机代理后，Relay健康接口连续8次成功，节点数保持7，uptime单调前进，延迟0.22至0.38秒。之前PowerShell客户端超时属于代理路径问题，不代表Relay服务不稳定。"
+}
