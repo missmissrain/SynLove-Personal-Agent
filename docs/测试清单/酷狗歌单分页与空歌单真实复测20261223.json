@@ -1,0 +1,59 @@
+{
+  "schema": "synlove.kugou.playlist.acceptance.v1",
+  "title": "酷狗歌单分页与空歌单真实复测20261223",
+  "timestamp": "2026-12-23T06:55:26.7975193+08:00",
+  "silent": true,
+  "playback": false,
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "precondition": {
+    "kugouPlaylists": "通过",
+    "playlistCount": 43,
+    "loginState": "已登录",
+    "source": "kugou_playlists真实回执"
+  },
+  "cases": [
+    {
+      "name": "valid_playlist_limit_1",
+      "input": {
+        "limit": 1,
+        "playlist": "collection_3_709995465_10_0"
+      },
+      "httpStatus": 200,
+      "isError": true,
+      "errorCode": "KUGOU_UPSTREAM_502",
+      "elapsedMs": 534,
+      "result": "failed",
+      "note": "酷狗 /playlist/track/all 上游HTTP 502，未伪造分页成功"
+    },
+    {
+      "name": "valid_playlist_limit_20",
+      "input": {
+        "limit": 20,
+        "playlist": "collection_3_709995465_10_0"
+      },
+      "httpStatus": 200,
+      "isError": true,
+      "errorCode": "KUGOU_UPSTREAM_502",
+      "elapsedMs": 85,
+      "result": "failed",
+      "note": "同一有效歌单再次返回上游HTTP 502"
+    },
+    {
+      "name": "invalid_playlist",
+      "input": {
+        "limit": 5,
+        "playlist": "__synlove_nonexistent_playlist__"
+      },
+      "httpStatus": 200,
+      "isError": true,
+      "errorCode": "PLAYLIST_NOT_FOUND",
+      "elapsedMs": 177,
+      "result": "passed",
+      "note": "无效歌单被业务层拒绝，未访问播放"
+    }
+  ],
+  "overall": "partial",
+  "conclusion": "歌单列表接口真实可用；歌单曲目分页受酷狗上游HTTP 502阻塞，空歌单/无效歌单边界可返回可解释业务错误；保持N4-08 partial",
+  "resourceImpact": "只读查询，无下载、无播放、无终端操作",
+  "evidence": "服务器生产插件服务真实JSON-RPC回执"
+}
