@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.crawler.protocol.boundary.v1",
+  "title": "Crawler非HTTP协议边界真实复测20261223",
+  "timestamp": "2026-12-23T07:42:18.5275653+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "input": {
+    "url": "ftp://example.com/file",
+    "mode": "http"
+  },
+  "httpStatus": 200,
+  "mcpIsError": true,
+  "errorCode": "HTTP_SCHEME_REQUIRED",
+  "result": "passed",
+  "scope": "请求被协议层拒绝，未发起FTP连接"
+}
