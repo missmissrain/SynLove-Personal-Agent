@@ -153,6 +153,11 @@
       "name": "android_readonly_commands_after_fix",
       "result": "passed",
       "detail": "真实audio.route与location.coarse连续下发均done；分别返回speaker与hasFix=true；commands.xml保持约164KB，连接状态持续online"
+    },
+    {
+      "name": "android_shell_readonly_after_fix",
+      "result": "passed",
+      "detail": "真实cmd类型映射经VPS执行 getprop ro.product.model，返回XQ-BQ72、exitCode=0、timedOut=false"
     }
   ],
   "limitations": [
