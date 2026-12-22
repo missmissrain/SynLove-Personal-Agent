@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "testId": "GRAPH-SNAPSHOT-MCP-READ-20261223",
+  "timestamp": "2026-12-23T06:44:10.7033899+08:00",
+  "action": "graph_snapshot",
+  "status": 200,
+  "seconds": 0.093,
+  "responseBytes": 411,
+  "result": "passed",
+  "writePerformed": false
+}
