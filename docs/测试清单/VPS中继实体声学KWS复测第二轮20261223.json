@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.android.relay.acoustic.kws.v3",
+  "title": "VPS中继实体声学KWS复测第二轮20261223",
+  "timestamp": "2026-12-23T18:40:00+08:00",
+  "device": "sonyXperia5III",
+  "transport": "服务器终端中继17864",
+  "playback": {
+    "source": "runtime/KwsRealAcceptance/wake-command.wav",
+    "method": "本机扬声器 System.Media.SoundPlayer PlaySync",
+    "authorized": true,
+    "completed": true
+  },
+  "steps": [
+    {"command": "listening_start", "state": "done", "ok": true},
+    {"action": "实体扬声器播放已通过端侧离线KWS验证的唤醒样本", "result": "played"},
+    {"command": "listening_status", "state": "done", "active": true,
+     "error": "", "speechState": "等待说出欣爱", "nonZeroLevels": true},
+    {"command": "listening_stop", "state": "done", "ok": true, "active": false}
+  ],
+  "result": "partial",
+  "conclusion": "中继监听、实体采音和电平读取均通过；播放已完成但端侧状态仍为等待唤醒，未观察到KWS命中或后续ASR/Core/TTS回执。保留为实体声学环境/采样链路边界，不冒充闭环通过。"
+}
