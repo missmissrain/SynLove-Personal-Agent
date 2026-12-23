@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.reminders.mcp.reschedule-real.v1",
+  "title": "Reminders MCP延期真实复测20261223",
+  "timestamp": "2026-12-23T21:30:00+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "receipt": {
+    "createdId": 13,
+    "createHttp": 200,
+    "rescheduleHttp": 200,
+    "deleteHttp": 200
+  },
+  "result": "passed",
+  "cleanup": "测试提醒已删除",
+  "conclusion": "提醒延期规则的真实 MCP 闭环通过。"
+}
