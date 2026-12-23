@@ -44,6 +44,8 @@ class StackHostAcceptance:
         self.names = []
         self.urls = {}
         self.env = dict(os.environ)
+        # 直接以脚本路径启动 Plugins 时，显式保留隔离主仓根以解析 pluginService 包。
+        self.env["PYTHONPATH"] = str(self.root)
 
     def is_ready(self, name, client):
         """name为服务名；Harness使用本轮CLI生成的访问令牌，仅在内存使用且不输出。"""
