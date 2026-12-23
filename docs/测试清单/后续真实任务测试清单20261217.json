@@ -1487,10 +1487,11 @@
         "KWS离线多语音样本静默复测20261223-rerun.json",
         "安装APK内嵌KWS多语音静默复测20261223.json",
         "安卓真实声学KWS到语音网完整复测20261223.json",
-        "ModelHub修复后语音网关真实复测20261223.json"
+        "ModelHub修复后语音网关真实复测20261223.json",
+        "Breeze热驻留真实性能复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。 2026-12-22 静默离线对照：同一 sherpa KWS 模型直接处理 hybrid3.wav 与模型测试音频均未命中；未经过手机扬声器，进一步保留模型/音频匹配边界。 2026-12-22 更正离线对照协议：补齐官方尾零与input_finished后仍未命中；但测试音频是否正样本未确认，只保留未命中事实，不推断模型整体失效。 2026-12-22 正样本控制：2025 中文 sherpa 模型自带音频按官方协议成功命中多个关键词，确认推理流程有效；安卓2024模型没有对应欣爱正样本，不能据此判定其模型失效。 2026-12-23 分段补测：手机麦克风连续5次启停生命周期通过；静默条件下未注入语音，电平采样保持partial；直接提取安装APK内嵌KWS，两个唤醒样本均命中“欣爱”，普通话对照无误触发。完整ASR/Core/TTS仍按原边界保留。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。 2026-12-22 静默离线对照：同一 sherpa KWS 模型直接处理 hybrid3.wav 与模型测试音频均未命中；未经过手机扬声器，进一步保留模型/音频匹配边界。 2026-12-22 更正离线对照协议：补齐官方尾零与input_finished后仍未命中；但测试音频是否正样本未确认，只保留未命中事实，不推断模型整体失效。 2026-12-22 正样本控制：2025 中文 sherpa 模型自带音频按官方协议成功命中多个关键词，确认推理流程有效；安卓2024模型没有对应欣爱正样本，不能据此判定其模型失效。 2026-12-23 分段补测：手机麦克风连续5次启停生命周期通过；静默条件下未注入语音，电平采样保持partial；直接提取安装APK内嵌KWS，两个唤醒样本均命中“欣爱”，普通话对照无误触发。完整ASR/Core/TTS仍按原边界保留。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。 2026-12-23 Breeze已驻留时真实语音复测仍耗时238.125秒（ASR0.5秒、Core4.297秒）；排除单纯冷启动，性能问题保持partial，未改模型参数。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1799,10 +1800,11 @@
         "KWS离线多语音样本静默复测20261223-rerun.json",
         "安装APK内嵌KWS多语音静默复测20261223.json",
         "安卓真实声学KWS到语音网完整复测20261223.json",
-        "ModelHub修复后语音网关真实复测20261223.json"
+        "ModelHub修复后语音网关真实复测20261223.json",
+        "Breeze热驻留真实性能复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 直接使用安装APK内嵌KWS权重进行离线多样本推理：两条唤醒样本命中，普通话对照未误触发；全程静默。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 直接使用安装APK内嵌KWS权重进行离线多样本推理：两条唤醒样本命中，普通话对照未误触发；全程静默。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。 2026-12-23 Breeze已驻留时真实语音复测仍耗时238.125秒（ASR0.5秒、Core4.297秒）；排除单纯冷启动，性能问题保持partial，未改模型参数。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3515,10 +3517,11 @@
         "离线KWS模型对照静默实测20261222.json",
         "KWS正样本离线对照静默实测20261222.json",
         "安卓真实声学KWS到语音网完整复测20261223.json",
-        "ModelHub修复后语音网关真实复测20261223.json"
+        "ModelHub修复后语音网关真实复测20261223.json",
+        "Breeze热驻留真实性能复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。 2026-12-22 静默离线对照：同一 sherpa KWS 模型直接处理 hybrid3.wav 与模型测试音频均未命中；未经过手机扬声器，进一步保留模型/音频匹配边界。 2026-12-22 更正离线对照协议：补齐官方尾零与input_finished后仍未命中；但测试音频是否正样本未确认，只保留未命中事实，不推断模型整体失效。 2026-12-22 正样本控制：2025 中文 sherpa 模型自带音频按官方协议成功命中多个关键词，确认推理流程有效；安卓2024模型没有对应欣爱正样本，不能据此判定其模型失效。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-22 ADB 本机回环 API 真实验证：run-as 读取应用令牌后，/health、connection/state、permissions 均200；audio start→active=true/等待说出欣爱，suspend→active=false，resume→active=true，stop→active=false，全程200且状态一致。物理KWS命中与完整Core/TTS仍单独保留。 2026-12-22 真实物理音频尝试：adb 推送 C:\\hybrid3.wav，经 Sony Music Player 播放；监听 API 返回非零音频电平且 active=true，但状态持续“等待说出欣爱”，未命中KWS，随后 stop 正常。失败边界保留，未冒充唤醒成功。 2026-12-22 静默离线对照：同一 sherpa KWS 模型直接处理 hybrid3.wav 与模型测试音频均未命中；未经过手机扬声器，进一步保留模型/音频匹配边界。 2026-12-22 更正离线对照协议：补齐官方尾零与input_finished后仍未命中；但测试音频是否正样本未确认，只保留未命中事实，不推断模型整体失效。 2026-12-22 正样本控制：2025 中文 sherpa 模型自带音频按官方协议成功命中多个关键词，确认推理流程有效；安卓2024模型没有对应欣爱正样本，不能据此判定其模型失效。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。 2026-12-23 Breeze已驻留时真实语音复测仍耗时238.125秒（ASR0.5秒、Core4.297秒）；排除单纯冷启动，性能问题保持partial，未改模型参数。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

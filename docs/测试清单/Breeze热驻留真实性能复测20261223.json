@@ -1,0 +1,10 @@
+{
+  "schema": "synlove.breeze.warm.performance.v1",
+  "title": "Breeze热驻留真实性能复测20261223",
+  "timestamp": "2026-12-23T14:20:00+08:00",
+  "precondition": {"healthLoaded": true, "busy": false, "idleSeconds": 178.48, "device": "int8-convrot(gpu 3.6GiB+te-cpu)"},
+  "request": {"endpoint": "production Voice Gateway 8812 /v1/voice/turn", "wakeHit": true, "sessionId": "warm-rerun"},
+  "result": {"httpStatus": 200, "state": "replied", "asrSeconds": 0.5, "agentSeconds": 4.297, "ttsSeconds": 238.125, "gatewaySeconds": 242.969},
+  "resultStatus": "partial",
+  "conclusion": "模型已驻留时真实请求仍需约238秒，无法归因于单纯冷启动；Breeze 推理性能问题继续保留，未擅自修改模型参数。"
+}
