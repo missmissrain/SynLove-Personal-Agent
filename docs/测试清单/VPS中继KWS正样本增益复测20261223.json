@@ -1,0 +1,11 @@
+{
+  "schema": "synlove.android.relay.kws.amplified.v1",
+  "title": "VPS中继KWS正样本增益复测20261223",
+  "timestamp": "2026-12-23T18:10:00+08:00",
+  "device": "sonyXperia5III",
+  "input": "runtime/KwsRealAcceptance/wake.wav，3倍增益",
+  "relay": {"listeningStart": true, "listeningStop": true, "microphoneLevels": "nonzero"},
+  "voiceJob": {"receivedBytes": 640044, "wake": false, "state": "failed", "error": "语音处理失败：HTTPError"},
+  "result": "partial",
+  "conclusion": "增益后的离线正样本经电脑扬声器仍未被端侧KWS标记为wake=true；能量门启动了录音但未命中KWS，保留模型与实体声学链路边界。"
+}
