@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.core.qwen.stream-real.v1",
+  "title": "Qwen Core流式请求真实复测20261223",
+  "timestamp": "2026-12-23T19:45:00+08:00",
+  "endpoint": "家庭服务器 127.0.0.1:8813/v1/voice/reply",
+  "request": {
+    "text": "请简短回答：STREAM_CORE_REAL_OK",
+    "stream": true,
+    "returnAck": true,
+    "sessionId": "acceptance-core-stream-20261223"
+  },
+  "receipt": {
+    "httpStatus": 200,
+    "contentType": "application/json; charset=utf-8",
+    "elapsedMs": 1672,
+    "replyContains": "STREAM_CORE_REAL_OK",
+    "eventCount": 1,
+    "eventTypes": ["unknown"]
+  },
+  "result": "partial",
+  "conclusion": "真实流式参数请求能得到最终文本，但服务返回JSON fallback而非SSE/NDJSON事件；普通回复通过，真正流式首事件能力仍未通过。"
+}
