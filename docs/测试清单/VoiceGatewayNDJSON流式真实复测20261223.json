@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.voice.gateway.ndjson-real.v1",
+  "title": "Voice Gateway NDJSON流式真实复测20261223",
+  "timestamp": "2026-12-23T19:31:27+08:00",
+  "endpoint": "家庭服务器 127.0.0.1:8812/v1/voice/turn/stream",
+  "request": {
+    "audio": "服务器已有 wake-command.wav",
+    "wakeHit": true,
+    "followUp": true,
+    "audioPlayed": false
+  },
+  "receipt": {
+    "httpStatus": 200,
+    "contentType": "application/x-ndjson; charset=utf-8",
+    "elapsedMs": 68563,
+    "eventCount": 1,
+    "events": [{"type": "final", "replyPresent": false}],
+    "ndjson": true
+  },
+  "result": "passed",
+  "conclusion": "真正的 Voice Gateway 流式入口已返回NDJSON并完成最终事件；此前主人格 JSON fallback 测试与该语音流入口属于不同路由。"
+}
