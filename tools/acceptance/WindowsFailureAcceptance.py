@@ -34,6 +34,17 @@ class WindowsFailureAcceptance:
         config = {"url": f"http://127.0.0.1:{port}/mcp", "enabled": True,
                   "token": token, "toolCallTimeoutMs": 5000}
         (root / "config/windowsMcpConfig.json").write_text(json.dumps(config), encoding="utf8")
+        # 为隔离插件宿主登记唯一的数据归属，避免从退役业务服务配置回退。
+        service_config = {"version": 1, "services": {"plugins": {
+            "baseURL": "http://127.0.0.1:8830", "management": "managed",
+            "timelineDir": "runtime/timeline", "graphDir": "runtime/graph",
+            "notebookDir": "runtime/dsh/notebook", "pluginData": {
+                "reminders": {"root": "runtime/pluginData/reminders"},
+                "news": {"root": "runtime/pluginData/news"},
+                "video": {"root": "runtime/pluginData/video"}
+            }}}}
+        (root / "config/serviceConfig.json").write_text(
+            json.dumps(service_config, ensure_ascii=False), encoding="utf8")
         env = dict(os.environ, WINDOWS_MCP_AUTH_KEY=token, PYTHONUTF8="1",
                    ANONYMIZED_TELEMETRY="false", DO_NOT_TRACK="1")
         manager = ProcessManager(root)
