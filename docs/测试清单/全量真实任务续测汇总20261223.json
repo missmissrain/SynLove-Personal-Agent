@@ -252,6 +252,7 @@
     ]
   },
   "recentEvidence": [
+    "ModelHub鉴权修复与GPU动态复测20261223.json",
     "Crawler服务器TLS证书链修复真实复测20261223.json",
     "Crawler浏览器运行时修复后真实复测20261223.json",
     "安卓真实声学KWS到语音网完整复测20261223.json",
@@ -298,7 +299,8 @@
     "2026-12-23 crawler browser补测example.com：TLS证书链校验失败，未关闭证书校验。",
     "2026-12-23 实体声学闭环已跑通，但 Breeze TTS 约132.8秒，完整实时语音项仍为 partial；QQ生产凭据状态为 offline，未进行外部发送。",
     "2026-12-23 Crawler浏览器运行时本机依赖已修复并验证渲染；摘要阶段仍需可用 ModelHub/LLM，保持 N2-07 partial。",
-    "2026-12-23 Crawler HTTPS certifi 修复已在服务器 update 工作区真实验证；生产 main 尚未部署，生产验收保持边界。"
+    "2026-12-23 Crawler HTTPS certifi 修复已在服务器 update 工作区真实验证；生产 main 尚未部署，生产验收保持边界。",
+    "2026-12-23 ModelHub鉴权缺陷已修复；生产三类模型健康探针和ASR按需加载/卸载真实通过，OOM边界未触发。"
   ],
   "conclusion": "已将N4-05和N4-07酷狗 action 收口为通过；其余未覆盖及部分覆盖项保持原状态。"
 }

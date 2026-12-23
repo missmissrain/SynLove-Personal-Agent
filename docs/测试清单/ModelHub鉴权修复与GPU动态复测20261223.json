@@ -1,0 +1,21 @@
+{
+  "schema": "synlove.modelhub.gpu.dynamic.retest.v1",
+  "title": "ModelHub鉴权修复与GPU动态复测20261223",
+  "timestamp": "2026-12-23T13:20:00+08:00",
+  "rootCause": "ModelHub JsonHttpClient 默认空 token 覆盖了显式 Authorization，导致模型健康探针全部401",
+  "repair": "JsonHttpClient(token=None) 保留显式 Authorization；服务器同步部署 env 文件并重启 ModelHub",
+  "unit": {"suite": "ModelHubServiceTests.py", "passed": 9, "failed": 0},
+  "production": {
+    "services": {
+      "llm-gemma": {"serviceOnline": true, "httpStatus": 200},
+      "tts-breeze": {"serviceOnline": true, "httpStatus": 200},
+      "asr-whisper": {"serviceOnline": true, "httpStatus": 200}
+    },
+    "gpuBefore": {"freeMiB": 5562, "usedMiB": 468, "totalMiB": 6144},
+    "load": {"model": "asr-whisper", "ok": true, "mode": "lazy"},
+    "unload": {"model": "asr-whisper", "ok": true},
+    "gpuAfter": {"loaded": false, "serviceOnline": true}
+  },
+  "result": "passed",
+  "conclusion": "ModelHub鉴权、模型健康探针、按需加载契约、卸载和资源状态恢复均真实通过；未触发高风险OOM。"
+}
