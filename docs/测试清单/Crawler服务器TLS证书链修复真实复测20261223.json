@@ -1,0 +1,19 @@
+{
+  "schema": "synlove.crawler.server.tls.repair.v1",
+  "title": "Crawler服务器TLS证书链修复真实复测20261223",
+  "timestamp": "2026-12-23T12:30:00+08:00",
+  "target": "家庭服务器 update 工作区 G:/SynLove-houtai/repos/personal-agent-update",
+  "repair": "HttpText HTTPSConnection 显式使用 certifi CA bundle，仍保留 hostname、证书链和 TLS 校验",
+  "runtime": "G:/runtimes/Python312/python.exe -X utf8",
+  "task": {
+    "action": "crawler_fetch",
+    "url": "https://example.com",
+    "mode": "browser",
+    "summarize": false,
+    "httpStatus": 200,
+    "textChars": 958,
+    "result": "passed"
+  },
+  "productionBoundary": "生产 main 未修改；生产实例需从 update 部署后才会采用该修复",
+  "conclusion": "服务器 update 工作区 HTTPS 浏览器抓取已通过，证书校验未被关闭；生产部署保持独立边界。"
+}

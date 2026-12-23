@@ -2433,10 +2433,11 @@
         "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json",
         "Crawler非HTTP协议边界真实复测20261223.json",
         "Crawler浏览器模式真实边界复测20261223.json",
-        "Crawler浏览器运行时修复后真实复测20261223.json"
+        "Crawler浏览器运行时修复后真实复测20261223.json",
+        "Crawler服务器TLS证书链修复真实复测20261223.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 ftp协议被明确拒绝，未发起FTP连接。 2026-12-23 公开页面browser模式返回RuntimeError，HTTP模式已通过；保留浏览器运行时失败边界。 2026-12-23 本机 D:/py39 补齐 Playwright 并用 -X utf8 启动后，BrowserRuntime.probe、公开页面 render、browser 无摘要均真实通过；browser+LLM 摘要仍因 ModelHub/LLM 依赖 URLError 保持 partial。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 ftp协议被明确拒绝，未发起FTP连接。 2026-12-23 公开页面browser模式返回RuntimeError，HTTP模式已通过；保留浏览器运行时失败边界。 2026-12-23 本机 D:/py39 补齐 Playwright 并用 -X utf8 启动后，BrowserRuntime.probe、公开页面 render、browser 无摘要均真实通过；browser+LLM 摘要仍因 ModelHub/LLM 依赖 URLError 保持 partial。 2026-12-23 服务器 update 工作区采用 certifi CA bundle 后，HTTPS browser 公开页面真实抓取通过；生产 main 未修改，待部署后再做生产验收。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

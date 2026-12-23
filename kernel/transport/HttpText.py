@@ -4,6 +4,7 @@
 """
 import http.client
 import ipaddress
+import ssl
 import socket
 from email.message import Message
 from urllib.parse import urlsplit
@@ -39,7 +40,9 @@ class HttpText:
         url, ip = self.validate_url(value, trusted_origin)
         port = url.port or (443 if url.scheme == "https" else 80)
         kind = http.client.HTTPSConnection if url.scheme == "https" else http.client.HTTPConnection
-        conn = kind(url.hostname, port, timeout=self.timeout)
+        context = self._tls_context() if url.scheme == "https" else None
+        conn = (kind(url.hostname, port, timeout=self.timeout, context=context)
+                if context is not None else kind(url.hostname, port, timeout=self.timeout))
         conn._create_connection = lambda address, timeout, source_address=None: socket.create_connection(
             (ip, port), timeout, source_address)
         try:
@@ -57,3 +60,12 @@ class HttpText:
             return (value, headers.get_content_type()) if with_headers else value
         finally:
             conn.close()
+
+    @staticmethod
+    def _tls_context():
+        """无参数；返回保持证书校验的 TLS 上下文，优先使用部署环境的 certifi CA 包。"""
+        try:
+            import certifi
+            return ssl.create_default_context(cafile=certifi.where())
+        except (ImportError, OSError, ValueError):
+            return ssl.create_default_context()

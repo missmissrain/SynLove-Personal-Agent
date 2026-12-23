@@ -83,7 +83,11 @@ class CrawlerPluginTests(unittest.TestCase):
                         HttpText().get("https://example.com/a?q=1")
                 else:
                     self.assertEqual(HttpText().get("https://example.com/a?q=1"), "hello")
-                factory.assert_called_once_with("example.com", 443, timeout=30.0)
+                factory.assert_called_once()
+                args, kwargs = factory.call_args
+                self.assertEqual(args, ("example.com", 443))
+                self.assertEqual(kwargs["timeout"], 30.0)
+                self.assertIsNotNone(kwargs["context"])
                 with patch("socket.create_connection") as connect:
                     conn._create_connection(("changed", 443), 3)
                     connect.assert_called_once_with(("93.184.216.34", 443), 3, None)
