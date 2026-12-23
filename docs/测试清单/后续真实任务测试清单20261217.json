@@ -1437,10 +1437,11 @@
         "微信Facts出站分段及恢复实测20261215.json",
         "Channels通知语音QQ续测20261218.json",
         "服务器Update服务栈修复后能力探测20261221.json",
-        "服务器深度对话测试通道人格回复失败20261221.json"
+        "服务器深度对话测试通道人格回复失败20261221.json",
+        "服务器纯净Update微信入站批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。",
+      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1459,10 +1460,11 @@
         "Channels通知语音QQ续测20261218.json",
         "服务器Update服务栈修复后能力探测20261221.json",
         "服务器深度对话测试通道人格回复失败20261221.json",
-        "QQ生产通道凭据状态真实复测20261223.json"
+        "QQ生产通道凭据状态真实复测20261223.json",
+        "服务器纯净Update QQ入站批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。 2026-12-23 生产状态只读复测：QQ 已登记但 connected=false、state=offline、gatewayAlive=false；管理查询路由在生产实例返回404，未进行外部发送，保持 partial。",
+      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。 2026-12-23 生产状态只读复测：QQ 已登记但 connected=false、state=offline、gatewayAlive=false；管理查询路由在生产实例返回404，未进行外部发送，保持 partial。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1524,10 +1526,12 @@
         "QQ进程重启后续发实测20261215.json",
         "Channels通知语音QQ续测20261218.json",
         "Channels鉴权跨源与脱敏续测20261219.json",
-        "Channels服务隔离重启真实复测20261223.json"
+        "Channels服务隔离重启真实复测20261223.json",
+        "服务器纯净Update QQ入站批测20261224.json",
+        "服务器纯净Update微信入站批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。",
+      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1556,10 +1560,12 @@
       "evidence": [
         "QQ出站平台503自动重试实测20261215.json",
         "QQ入站回执503与重连去重实测20261216.json",
-        "微信iLink入站传输与错误分类实测20261216.json"
+        "微信iLink入站传输与错误分类实测20261216.json",
+        "服务器纯净Update QQ入站批测20261224.json",
+        "服务器纯净Update微信入站批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "QQ/微信隔离协议已真实验证入站、出站重试、失败回执、游标、重连和去重。真实外部平台账号发送未执行。",
+      "note": "QQ/微信隔离协议已真实验证入站、出站重试、失败回执、游标、重连和去重。真实外部平台账号发送未执行。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3572,10 +3578,12 @@
         "微信iLink入站传输与错误分类实测20261216.json",
         "服务器深度对话测试通道人格回复失败20261221.json",
         "服务器UpdateHarness启动冲突与依赖失败20261221.json",
-        "QQ生产通道凭据状态真实复测20261223.json"
+        "QQ生产通道凭据状态真实复测20261223.json",
+        "服务器纯净Update QQ入站批测20261224.json",
+        "服务器纯净Update微信入站批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。 2026-12-23 生产状态只读复测：QQ 已登记但 connected=false、state=offline、gatewayAlive=false；管理查询路由在生产实例返回404，未进行外部发送，保持 partial。",
+      "note": "深度对话后进一步尝试启动 update Harness；因生产 main 占用3080、缺 windows-mcp、微信 token 缺失而失败，8813 未生成，保留真实边界。 2026-12-23 生产状态只读复测：QQ 已登记但 connected=false、state=offline、gatewayAlive=false；管理查询路由在生产实例返回404，未进行外部发送，保持 partial。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

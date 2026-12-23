@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/QqIngressAcceptance.py",
+  "target": "QQ WebSocket 入站、写前失败重试、重放、去重与确认",
+  "observations": [
+    {
+      "phase": "handshake",
+      "status": "passed",
+      "receipt": {
+        "op": 2,
+        "seq": null
+      },
+      "elapsedMs": 375,
+      "rssBytes": 35758080
+    },
+    {
+      "phase": "injected-storage-error",
+      "status": "expected_failure",
+      "receipt": {
+        "error": "OSError"
+      },
+      "elapsedMs": 375
+    },
+    {
+      "phase": "facts-pending-before-retry",
+      "status": 200,
+      "receipt": {
+        "events": []
+      },
+      "elapsedMs": 406
+    },
+    {
+      "phase": "resumed-handshake",
+      "status": "passed",
+      "receipt": {
+        "op": 6,
+        "seq": 1
+      },
+      "elapsedMs": 1406
+    },
+    {
+      "phase": "poll",
+      "status": 200,
+      "receipt": {
+        "eventCount": 1
+      },
+      "elapsedMs": 2422
+    },
+    {
+      "phase": "duplicate-ack-1",
+      "status": 200,
+      "receipt": {
+        "acknowledged": true
+      },
+      "elapsedMs": 2500
+    },
+    {
+      "phase": "duplicate-ack-2",
+      "status": 200,
+      "receipt": {
+        "acknowledged": true
+      },
+      "elapsedMs": 2516
+    },
+    {
+      "phase": "facts-after-ack",
+      "status": 200,
+      "receipt": {
+        "events": []
+      },
+      "elapsedMs": 2547
+    },
+    {
+      "phase": "sequence-confirmed",
+      "status": "passed",
+      "receipt": {
+        "resumes": [
+          1
+        ],
+        "heartbeatSequences": [
+          1,
+          1,
+          2
+        ],
+        "attempts": 3,
+        "connectorRssBytes": 74964992
+      }
+    }
+  ],
+  "result": {
+    "handshake": true,
+    "retryAfterStorageError": true,
+    "resume": true,
+    "dedupe": true,
+    "idempotentAck": true,
+    "factsDrained": true
+  },
+  "limits": [
+    "隔离 QQ 协议夹具，不连接真实 QQ 账号"
+  ]
+}
