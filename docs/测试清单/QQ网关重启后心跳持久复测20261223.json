@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.qq.gateway.persistence.v1",
+  "title": "QQ网关重启后心跳持久复测20261223",
+  "timestamp": "2026-12-23T19:25:00+08:00",
+  "environment": "家庭服务器 SynLove-Agent",
+  "evidence": {
+    "source": "runtime/server-harness-run.log",
+    "tailMatchingRows": 10,
+    "pattern": "[webhook-qq] gateway 心跳已确认",
+    "gatewayReadyPreviouslyObserved": true,
+    "processRunning": true
+  },
+  "result": "passed",
+  "conclusion": "QQ 凭据 BOM 修复后的 Harness 重启实例持续收到平台心跳确认；网关连接不是一次性启动假象。"
+}
