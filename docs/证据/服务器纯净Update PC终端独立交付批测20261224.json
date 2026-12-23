@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/TerminalStandaloneAcceptance.py --terminal-root <terminal-pc> --out <isolated>",
+  "target": "PC 终端独立发布包、签名心跳、重复指令去重和端口释放",
+  "observations": [
+    {
+      "phase": "package",
+      "status": "passed",
+      "zipFiles": 126,
+      "zipSha256": "944a3fac0a2c07fc4ba9d5f68a7cb5e237bddff3dd46bed2c95a983e382b6e51"
+    },
+    {
+      "phase": "isolated-regression",
+      "status": "passed",
+      "moduleProvenance": "package_only"
+    },
+    {
+      "phase": "signed-heartbeats",
+      "status": "passed",
+      "count": 4
+    },
+    {
+      "phase": "command-result",
+      "status": "passed",
+      "executionCount": 1,
+      "resultAcknowledged": true
+    },
+    {
+      "phase": "cleanup",
+      "status": "passed",
+      "portReleased": true
+    }
+  ],
+  "result": {
+    "ok": true,
+    "clientConnected": true,
+    "duplicateCommandExecutedOnce": true,
+    "noAdjacentMainImport": true
+  },
+  "limits": [
+    "未连接生产 VPS/Android",
+    "回环中继夹具"
+  ]
+}
