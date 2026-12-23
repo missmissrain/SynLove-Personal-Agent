@@ -1,18 +1,30 @@
 {
   "schema": 1,
-  "status": "partial",
+  "status": "passed",
   "source": "update-20261130",
   "execution": "server-clean-snapshot",
   "command": "unittest BackgroundTaskEntrypoint/IterationScheduler/NewsScheduleClaim/PluginScheduler/Reminder tests",
   "target": "主动排期、提醒与新闻调度回归",
   "result": {
     "tests": 32,
-    "passed": 31,
-    "failed": 1,
-    "failure": "test_real_news_http_claim_is_not_repeated: expected notDue, got busy after state done"
+    "passed": 32,
+    "failed": 0,
+    "fixCommit": "pending"
   },
   "limits": [
     "未修改锁顺序",
     "未连接真实通道"
+  ],
+  "observations": [
+    {
+      "phase": "full-regression",
+      "status": "passed",
+      "tests": 32
+    },
+    {
+      "phase": "race-fix",
+      "status": "passed",
+      "detail": "新闻 done 后释放调度锁，第二次 tick 返回 notDue"
+    }
   ]
 }

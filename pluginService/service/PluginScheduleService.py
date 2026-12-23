@@ -66,6 +66,10 @@ class PluginScheduleService:
             store.finish(key, {"errorType": type(error).__name__}, "unknown")
         else:
             if name == "news":
+                # 结果已持久化后先释放调度锁；后续 tick 由新闻库返回 notDue，避免
+                # done 状态与锁释放之间出现短暂 busy 竞态，同时不重复执行新闻任务。
+                lock.release()
+                lock = None
                 try:
                     self.app.invoke("news", "confirm_enqueued", {"key": key})
                 except Exception:
