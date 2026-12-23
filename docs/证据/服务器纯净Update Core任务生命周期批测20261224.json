@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot-with-temporary-dependency-junction",
+  "command": "node --test tests/AgentTaskTests.mjs",
+  "target": "Core 任务状态、工具调用、取消/超时、恢复和提示词边界",
+  "observations": [
+    {
+      "name": "任务状态幂等、跨用户隔离、单租约和崩溃恢复",
+      "status": "passed"
+    },
+    {
+      "name": "双端同轮输入来源隔离",
+      "status": "passed"
+    },
+    {
+      "name": "时间快照来源保持",
+      "status": "passed"
+    },
+    {
+      "name": "未知来源拒绝",
+      "status": "passed"
+    },
+    {
+      "name": "创建会话取消与超时",
+      "status": "passed"
+    },
+    {
+      "name": "结束状态与成功状态分离",
+      "status": "passed"
+    },
+    {
+      "name": "并发任务有界与定向取消",
+      "status": "passed"
+    },
+    {
+      "name": "MCP SDK工具鉴权幂等",
+      "status": "passed"
+    },
+    {
+      "name": "Harness主人格工具可见性",
+      "status": "passed"
+    },
+    {
+      "name": "期限提醒独立会话",
+      "status": "passed"
+    },
+    {
+      "name": "提示词热加载边界",
+      "status": "passed"
+    },
+    {
+      "name": "失败结果隔离",
+      "status": "passed"
+    },
+    {
+      "name": "超时屏蔽结果流",
+      "status": "passed"
+    },
+    {
+      "name": "长报告落盘路径边界",
+      "status": "passed"
+    },
+    {
+      "name": "调研报告权限边界",
+      "status": "passed"
+    },
+    {
+      "name": "统一搜索服务",
+      "status": "passed"
+    },
+    {
+      "name": "通知超时新上下文重发",
+      "status": "passed"
+    },
+    {
+      "name": "进度缓存",
+      "status": "passed"
+    },
+    {
+      "name": "task_progress/task_status",
+      "status": "passed"
+    },
+    {
+      "name": "任务状态完整回归",
+      "status": "passed"
+    }
+  ],
+  "result": {
+    "tests": 20,
+    "passed": 20,
+    "failed": 0,
+    "cancelled": 0
+  },
+  "limits": [
+    "依赖目录为服务器已有只读 junction，仅用于纯净快照测试",
+    "未执行外部模型真实请求"
+  ]
+}
