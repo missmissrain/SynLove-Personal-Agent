@@ -1046,10 +1046,11 @@
         "公共HTTP与TLS传输实测20261215.json",
         "Kernel传输边界续测20261218.json",
         "UpdateKernel重构边界回归测试20261221.json",
-        "服务边界与插件回归复测20261223.json"
+        "服务边界与插件回归复测20261223.json",
+        "服务器纯净Update Kernel与边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Kernel/ServiceBoundary 回归22项通过；HTTP完整真实网络矩阵仍未覆盖，保持 partial。 2026-12-23 服务边界与插件回归59项全部通过。",
+      "note": "Kernel/ServiceBoundary 回归22项通过；HTTP完整真实网络矩阵仍未覆盖，保持 partial。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1064,10 +1065,11 @@
         "Kernel进程锁与守护续测20261218.json",
         "Breeze性能修复与启动守护真实复测20261223.json",
         "Breeze守护自动恢复真实复测20261223.json",
-        "Breeze守护恢复后性能复测20261223.json"
+        "Breeze守护恢复后性能复测20261223.json",
+        "服务器纯净Update Kernel与边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "锁竞争、重复启动、停止/端口释放、守护恢复和后台入口回执本轮19项全部通过；生产计划任务和安卓守护仍待实机边界。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。",
+      "note": "锁竞争、重复启动、停止/端口释放、守护恢复和后台入口回执本轮19项全部通过；生产计划任务和安卓守护仍待实机边界。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1119,10 +1121,11 @@
         "Facts观测写入去重与控制台追踪评分实测20261215.json",
         "Langfuse日志导出降级复测20261218.json",
         "Langfuse队列满与远端失败降级复测20261218.json",
-        "Langfuse统一日志真实边界复测20261223.json"
+        "Langfuse统一日志真实边界复测20261223.json",
+        "服务器纯净Update Kernel与边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "已实测默认关闭、开启异步提交、队列满拒绝、远端发送失败降级及本地观测保留；部署级超时/真实网络恢复仍单独保留边界。 2026-12-23 隔离真实HTTP观测端点验证默认关闭、本地JSONL保留、启用后批量发送、远端500静默降级和模块禁用；真实云端凭据未使用。",
+      "note": "已实测默认关闭、开启异步提交、队列满拒绝、远端发送失败降级及本地观测保留；部署级超时/真实网络恢复仍单独保留边界。 2026-12-23 隔离真实HTTP观测端点验证默认关闭、本地JSONL保留、启用后批量发送、远端500静默降级和模块禁用；真实云端凭据未使用。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2283,10 +2286,11 @@
         "UpdateNodeTypeScript跨语言回归20261221.json",
         "服务器干净Update全量Deep能力探测20261221.json",
         "BackendTypeScript与MJS语法回归20261223.json",
-        "服务器纯净Update Core任务生命周期批测20261224.json"
+        "服务器纯净Update Core任务生命周期批测20261224.json",
+        "服务器纯净Update Kernel与边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2329,10 +2333,11 @@
         "服务器Facts最小修复与健康复测20261221.json",
         "服务器终端Facts兼容修复与复测20261221.json",
         "服务器ChannelsConsole健康路径最小修复复测20261221.json",
-        "服务器Facts终端健康最终复测20261221.json"
+        "服务器Facts终端健康最终复测20261221.json",
+        "服务器纯净Update Kernel与边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

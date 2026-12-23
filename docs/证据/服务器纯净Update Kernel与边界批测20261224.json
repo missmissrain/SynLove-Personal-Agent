@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 -m unittest tests/KernelTests.py tests/BusinessHttpTransportTests.py tests/ServiceBoundaryTest.py",
+  "target": "Kernel transport/process/service boundary",
+  "observations": [
+    {
+      "suite": "KernelTests + BusinessHttpTransportTests",
+      "tests": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    {
+      "suite": "ServiceBoundaryTest",
+      "tests": 22,
+      "passed": 20,
+      "failed": 1,
+      "errors": 1,
+      "failures": [
+        {
+          "test": "test_asr_wrong_content_type_keeps_400_and_recovers",
+          "error": "WinError 10053 during large rejected JSON response"
+        },
+        {
+          "test": "test_busy_json_and_upload_keep_429_without_model_calls",
+          "error": "Breeze busy lock returned HTTP 400 instead of expected 429"
+        }
+      ]
+    }
+  ],
+  "result": {
+    "kernel": true,
+    "httpTransport": true,
+    "serviceBoundary": false
+  },
+  "limits": [
+    "未修改模型生产服务",
+    "失败项保留原始错误，待单独最小修复"
+  ]
+}
