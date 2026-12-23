@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "OpenCodeReadAcceptance.py with isolated provider config",
+  "target": "coding 插件 OpenCode 只读与交互取消",
+  "observations": [
+    {
+      "phase": "modelConfig",
+      "status": "not_covered",
+      "error": "服务器 personal-agent-update/config/modelConfig.json JSON malformed"
+    },
+    {
+      "phase": "secrets",
+      "status": "not_covered",
+      "error": "服务器 config/secrets.json JSON malformed; qwen key unavailable"
+    },
+    {
+      "phase": "isolatedProvider",
+      "status": "not_covered",
+      "detail": "temporary file removed; no credential persisted"
+    }
+  ],
+  "result": {
+    "opencodeBinaryFound": true,
+    "providerConfigValid": false,
+    "realTaskExecuted": false
+  },
+  "limits": [
+    "未启动真实 OpenCode 任务",
+    "未使用替身冒充编码任务通过"
+  ]
+}

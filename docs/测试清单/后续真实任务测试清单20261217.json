@@ -1322,10 +1322,11 @@
         "ServerOpenCodeRunResume真实续测20261221.json",
         "服务器干净Update编码Dispatch边界真实续测20261221.json",
         "Coding插件工作区边界真实复测20261223.json",
-        "服务器纯净Update插件MCP边界批测20261224.json"
+        "服务器纯净Update插件MCP边界批测20261224.json",
+        "服务器纯净Update OpenCode配置损坏边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。 2026-12-23 生产coding MCP无效工作区别名被显式拒绝，未启动外部编码进程；真实有效Codex/OpenCode任务仍按原边界保留。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
+      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。 2026-12-23 生产coding MCP无效工作区别名被显式拒绝，未启动外部编码进程；真实有效Codex/OpenCode任务仍按原边界保留。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2435,10 +2436,11 @@
       "evidence": [
         "夜间维护补丁验收失败与审批隔离实测20261215.json",
         "编码调度与终端鉴权边界续测20261219.json",
-        "服务器干净Update编码Dispatch边界真实续测20261221.json"
+        "服务器干净Update编码Dispatch边界真实续测20261221.json",
+        "服务器纯净Update OpenCode配置损坏边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。",
+      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2451,10 +2453,11 @@
       "evidence": [
         "编码异步任务幂等与取消实测20261215.json",
         "编码文件分析产物领取与超时实测20261215.json",
-        "服务器干净Update编码Dispatch边界真实续测20261221.json"
+        "服务器干净Update编码Dispatch边界真实续测20261221.json",
+        "服务器纯净Update OpenCode配置损坏边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。",
+      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3570,10 +3573,11 @@
         "服务器干净Update记忆检索真实续测20261221.json",
         "服务器干净UpdateMCP安全边界真实续测20261221.json",
         "服务器纯净Update插件MCP边界批测20261224.json",
-        "服务器纯净UpdateCrawler公网批测20261224.json"
+        "服务器纯净UpdateCrawler公网批测20261224.json",
+        "服务器纯净Update OpenCode配置损坏边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
