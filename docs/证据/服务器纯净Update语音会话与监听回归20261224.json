@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "voice/ASR session, gateway listening/audio route, pipeline/probe, QQ voice, audio routing and proactive listening tests",
+  "target": "语音会话、KWS/ASR入口、音频路由与主动监听单元回归",
+  "result": {
+    "tests": 51,
+    "passed": 51,
+    "failed": 0
+  },
+  "limits": [
+    "单元夹具",
+    "未调用真实麦克风或播放"
+  ]
+}
