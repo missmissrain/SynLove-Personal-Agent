@@ -1,0 +1,18 @@
+{
+  "schema": "synlove.tts.streaming-contract-real.v1",
+  "title": "生产Breeze流式PCM契约边界复测20261223",
+  "timestamp": "2026-12-23T20:20:00+08:00",
+  "endpoint": "http://127.0.0.1:7862/v1/audio/speech",
+  "request": {
+    "stream": true,
+    "response_format": "pcm",
+    "referenceAudio": "服务器固定声线配置已带入",
+    "audioPlayed": false
+  },
+  "receipt": {
+    "httpStatus": 400,
+    "error": "Breeze 服务只支持 response_format=wav"
+  },
+  "result": "partial",
+  "conclusion": "生产 TTS 当前部署实例拒绝 PCM 流式格式，与健康信息中的 streamingFormats=[pcm] 不一致；此前回环客户端流式测试通过的是代码协议夹具，不能代表该生产实例。"
+}
