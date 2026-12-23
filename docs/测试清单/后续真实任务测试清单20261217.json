@@ -150,10 +150,11 @@
       "testStatus": "passed",
       "evidence": [
         "Windows插件MCP桌面实测20261215.json",
-        "Windows插件真实桌面聚焦截图与输入复验20261215.json"
+        "Windows插件真实桌面聚焦截图与输入复验20261215.json",
+        "服务器纯净Update WindowsMCP依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "先前无权访问输入桌面，Win32 错误 5。交互桌面复测匿名请求 401，识别独立窗口、切换前台、截图解码与输入框读回 7093 均通过。另保留一次工具报告输入成功但控件未读回的记录。",
+      "note": "先前无权访问输入桌面，Win32 错误 5。交互桌面复测匿名请求 401，识别独立窗口、切换前台、截图解码与输入框读回 7093 均通过。另保留一次工具报告输入成功但控件未读回的记录。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -682,10 +683,11 @@
       "testStatus": "passed",
       "evidence": [
         "Windows插件MCP桌面实测20261215.json",
-        "Windows插件真实桌面聚焦截图与输入复验20261215.json"
+        "Windows插件真实桌面聚焦截图与输入复验20261215.json",
+        "服务器纯净Update WindowsMCP依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "先前无权访问输入桌面，Win32 错误 5。交互桌面复测匿名请求 401，识别独立窗口、切换前台、截图解码与输入框读回 7093 均通过。另保留一次工具报告输入成功但控件未读回的记录。",
+      "note": "先前无权访问输入桌面，Win32 错误 5。交互桌面复测匿名请求 401，识别独立窗口、切换前台、截图解码与输入框读回 7093 均通过。另保留一次工具报告输入成功但控件未读回的记录。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1761,10 +1763,11 @@
         "TerminalPCPython全量回归20261220.json",
         "安卓终端重启恢复实测20261222.json",
         "Breeze性能修复与启动守护真实复测20261223.json",
-        "Breeze守护自动恢复真实复测20261223.json"
+        "Breeze守护自动恢复真实复测20261223.json",
+        "服务器纯净Update WindowsMCP依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。",
+      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3831,10 +3834,11 @@
         "安卓ADB与VPS下行续测20261221.json",
         "安卓终端重启恢复实测20261222.json",
         "安卓连接持久性静默采样20261222.json",
-        "安卓连接开关恢复静默实测20261222.json"
+        "安卓连接开关恢复静默实测20261222.json",
+        "服务器纯净Update WindowsMCP依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

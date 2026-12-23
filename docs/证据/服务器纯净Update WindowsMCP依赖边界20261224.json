@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/WindowsFailureAcceptance.py <isolated-root> <python312>",
+  "target": "Windows MCP 上游异常退出、无效窗口和重启恢复",
+  "observations": [
+    {
+      "phase": "fixture-config",
+      "status": "fixed",
+      "detail": "isolated plugins.pluginData config added in c126298b"
+    },
+    {
+      "phase": "upstream-start",
+      "status": "not_covered",
+      "error": "windows_mcp module missing; child exited 1"
+    },
+    {
+      "phase": "dependency-install",
+      "status": "not_covered",
+      "error": "windows-mcp==0.8.5 pip resolution exceeded 150 seconds and was stopped"
+    }
+  ],
+  "result": {
+    "fixtureConfig": true,
+    "windowsMcpStarted": false,
+    "restartRecovery": false
+  },
+  "limits": [
+    "未连接真实桌面",
+    "需要服务器独立安装 windows-mcp 0.8.5 后重跑"
+  ]
+}
