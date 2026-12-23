@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "ModelHubTests/ModelHubGatewayTests/ModelHubManagedStartupTests + ServiceCatalog Node tests",
+  "target": "ModelHub、服务目录、鉴权与路由回归",
+  "result": {
+    "pythonTests": 12,
+    "nodeTests": 4,
+    "passed": 16,
+    "failed": 0
+  },
+  "limits": [
+    "未执行长时间模型推理"
+  ]
+}
