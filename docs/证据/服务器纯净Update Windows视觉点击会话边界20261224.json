@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot-ssh-session",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/VisualClickAcceptance.py <root> <python312>",
+  "target": "Windows 截图→识别→点击→回读闭环",
+  "observations": [
+    {
+      "phase": "startup",
+      "status": "not_covered",
+      "error": "测试窗口没有取得前台，不执行界面输入"
+    }
+  ],
+  "result": {
+    "windowsMcpDependencyReady": true,
+    "foregroundFixture": false,
+    "clickExecuted": false
+  },
+  "limits": [
+    "服务器当前为 SSH 非交互会话",
+    "需要交互桌面会话后重跑，不执行任何输入"
+  ]
+}
