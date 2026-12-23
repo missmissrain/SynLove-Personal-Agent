@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "OpenCodeReadAcceptance.py with isolated local gemma provider",
+  "target": "coding 插件 OpenCode 本地模型只读任务",
+  "observations": [
+    {
+      "phase": "provider",
+      "status": "prepared",
+      "detail": "isolated gemma-local provider, no external secret"
+    },
+    {
+      "phase": "startup",
+      "status": "timeout",
+      "error": "OpenCode process did not expose HTTP endpoint within acceptance window"
+    },
+    {
+      "phase": "cleanup",
+      "status": "passed",
+      "detail": "temporary provider removed"
+    }
+  ],
+  "result": {
+    "realTaskExecuted": false,
+    "credentialsPersisted": false
+  },
+  "limits": [
+    "未执行真实只读/交互任务",
+    "需排查 OpenCode 本地模型服务启动协议"
+  ]
+}
