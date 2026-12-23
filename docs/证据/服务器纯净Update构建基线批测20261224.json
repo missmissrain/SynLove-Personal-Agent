@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "target": "update 构建基线",
+  "branch": "update-20261130",
+  "commands": [
+    {
+      "command": [
+        "D:/py39/python.exe",
+        "--version"
+      ],
+      "exitCode": null,
+      "stdout": "",
+      "stderr": "[WinError 2] 系统找不到指定的文件。",
+      "elapsedMs": 0
+    },
+    {
+      "command": [
+        "node",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "v24.22.2\r\n",
+      "stderr": "",
+      "elapsedMs": 25
+    },
+    {
+      "command": [
+        "npm",
+        "--version"
+      ],
+      "exitCode": null,
+      "stdout": "",
+      "stderr": "[WinError 2] 系统找不到指定的文件。",
+      "elapsedMs": 1
+    },
+    {
+      "command": [
+        "java",
+        "-version"
+      ],
+      "exitCode": null,
+      "stdout": "",
+      "stderr": "[WinError 2] 系统找不到指定的文件。",
+      "elapsedMs": 1
+    },
+    {
+      "command": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exitCode": 128,
+      "stdout": "",
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+      "elapsedMs": 42
+    },
+    {
+      "command": [
+        "git",
+        "status",
+        "--short",
+        "--branch"
+      ],
+      "exitCode": 128,
+      "stdout": "",
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+      "elapsedMs": 37
+    },
+    {
+      "command": [
+        "git",
+        "show",
+        "main:README.md"
+      ],
+      "exitCode": 128,
+      "stdout": "",
+      "stderr": "fatal: not a git repository (or any of the parent directories): .git\n",
+      "elapsedMs": 37
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "backend/packages/webhook/webhook-weixin/lib/types/transport/weixinIngress.js"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "elapsedMs": 51
+    },
+    {
+      "command": [
+        "D:/py39/python.exe",
+        "-X",
+        "utf8",
+        "-m",
+        "compileall",
+        "-q",
+        "kernel",
+        "pluginService",
+        "facts",
+        "terminalService"
+      ],
+      "exitCode": null,
+      "stdout": "",
+      "stderr": "[WinError 2] 系统找不到指定的文件。",
+      "elapsedMs": 1
+    }
+  ],
+  "files": [
+    {
+      "path": "config/serviceConfig.example.json",
+      "exists": true,
+      "bytes": 4112
+    },
+    {
+      "path": "config/modelConfig.example.json",
+      "exists": true,
+      "bytes": 9571
+    },
+    {
+      "path": "config/secrets.example.json",
+      "exists": true,
+      "bytes": 528
+    },
+    {
+      "path": "backend/package-lock.json",
+      "exists": true,
+      "bytes": 331832
+    },
+    {
+      "path": "pluginService/plugins/music/config/Kugou.json",
+      "exists": true,
+      "bytes": 510
+    }
+  ],
+  "privateValues": "未读取私有配置正文"
+}
