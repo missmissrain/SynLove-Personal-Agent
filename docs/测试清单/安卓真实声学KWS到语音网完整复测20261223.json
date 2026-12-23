@@ -1,0 +1,40 @@
+{
+  "schema": "synlove.android.acoustic.voice.e2e.v1",
+  "title": "安卓真实声学KWS到语音网完整复测20261223",
+  "timestamp": "2026-12-23T11:33:20+08:00",
+  "device": "sonyXperia5III",
+  "serial": "QV780ZGG9H",
+  "playback": {
+    "source": "runtime/KwsRealAcceptance/wake-command.wav",
+    "sha256": "B01C54ABEC16089FC773C6BD8464EF4BD7A49B98971BEC35D17D65D6271468C5",
+    "method": "电脑System.Media.SoundPlayer扬声器播放，手机麦克风实体采集",
+    "authorized": true
+  },
+  "phone": {
+    "audioStart": {"ok": true},
+    "signal": {"active": true, "nonZero": true},
+    "stateBefore": "等待说出欣爱",
+    "stateAfterWake": "正在识别与思考",
+    "stateAfterReply": "等待说出欣爱",
+    "error": "",
+    "audioStop": {"ok": true, "active": false},
+    "connectionState": {"online": true, "paired": true}
+  },
+  "timing": {
+    "pollIntervalSeconds": 5,
+    "replyTransitionObservedSeconds": 135,
+    "maxWaitSeconds": 240,
+    "previous120SecondStop": "上一轮在120秒手动停止；不是链路失败，Breeze尚未完成"
+  },
+  "serverDirectControl": {
+    "endpoint": "production voice gateway /v1/voice/turn",
+    "httpStatus": 200,
+    "wake": true,
+    "transcript": "心爱今天的天气很好",
+    "replyState": "replied",
+    "timings": {"asrSeconds": 0.531, "agentSeconds": 2.344, "ttsSeconds": 132.844, "gatewaySeconds": 135.75},
+    "conclusion": "服务器ASR、Core和Breeze均完成；主要耗时为Breeze TTS冷/慢合成"
+  },
+  "result": "partial",
+  "conclusion": "实体扬声器→手机麦克风→端侧KWS→VPS中继→ASR→Core→Breeze→手机回到待命状态已真实跑通。KWS与闭环通过；由于Breeze TTS约132.8秒，交互延迟不满足实时体验，因此整体项目项仍保持partial。"
+}

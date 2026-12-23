@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.qq.channel.status.v1",
+  "title": "QQ生产通道凭据状态真实复测20261223",
+  "timestamp": "2026-12-23T11:10:00+08:00",
+  "endpoint": "家庭服务器 Channels 8805，经 SSH 本机回环读取",
+  "微信": "按用户要求跳过",
+  "status": {
+    "httpStatus": 200,
+    "qqRegistered": true,
+    "qqConnected": false,
+    "qqState": "offline",
+    "gatewayAlive": false,
+    "pending": 0,
+    "failedTerminal": 0
+  },
+  "managementRoutes": {
+    "/v1/credentials/status": "生产实例返回404，未冒充凭据可用",
+    "/v1/qq/bot": "生产实例返回404，未冒充机器人在线"
+  },
+  "result": "partial",
+  "conclusion": "生产 Channels 状态明确显示 QQ 已登记但离线，未进行真实外部 QQ 发送；保留为凭据/连接前置条件失败，待 QQ 网关上线后再测出站闭环。"
+}
