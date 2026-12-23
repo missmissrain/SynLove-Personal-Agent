@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/GraphMutationAcceptance.py",
+  "target": "Plugins MCP 图谱人物/关系幂等写入",
+  "observations": [
+    {
+      "action": "graph_upsert_person",
+      "result": "p1, aliases deduplicated"
+    },
+    {
+      "action": "repeat upsert",
+      "result": "same id p1"
+    },
+    {
+      "action": "rename",
+      "result": "old name retained as alias"
+    },
+    {
+      "action": "edge upsert repeat",
+      "result": "single edge"
+    },
+    {
+      "action": "edge label change",
+      "result": "previous_labels retained"
+    },
+    {
+      "action": "invalid target",
+      "result": "edge null"
+    },
+    {
+      "action": "snapshot",
+      "result": "2 nodes, 1 edge"
+    }
+  ],
+  "result": {
+    "idempotentPerson": true,
+    "aliasDedup": true,
+    "edgeHistory": true,
+    "invalidTargetRejected": true,
+    "snapshotConsistent": true
+  },
+  "limits": [
+    "隔离临时目录",
+    "不读取生产图谱"
+  ]
+}
