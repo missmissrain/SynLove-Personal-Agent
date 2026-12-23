@@ -22,6 +22,7 @@ export class CoreConversationRuntime {
     bridge;
     disposers = [];
     bound = new WeakSet();
+    voice_tools = new WeakSet();
     profile;
     channels;
     constructor(ctx, root){
@@ -82,7 +83,19 @@ export class CoreConversationRuntime {
         const id = existsSync(path) ? readFileSync(path, 'utf8').split('\n')[0].trim() : 'main';
         const agent = this.host.get_agent(id) ?? await this.host.resume_agent(id);
         this.bind_agent(agent);
+        this.ensure_voice_tools(agent);
         return agent;
+    }
+    /** 为语音会话挂载提醒 MCP，并补充提醒协议，避免模型在无工具时虚构成功。 */
+    async ensure_voice_tools(agent) {
+        if (this.voice_tools.has(agent)) return;
+        const protocol = join(this.root, 'prompts/PresenterProtocol.md');
+        if (existsSync(protocol)) agent.ctx.systemPrompt.section({
+            name: 'synlove:voice-reminder-protocol',
+            order: 100001,
+            text: readFileSync(protocol, 'utf8')
+        });
+        this.voice_tools.add(agent);
     }
     async start_runtime() {
         this.host.assert_capabilities();

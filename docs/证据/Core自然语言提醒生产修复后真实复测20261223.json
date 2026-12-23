@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "date": "2026-12-23T22:55:55+08:00",
+  "branch": "update-20261130",
+  "status": "passed_with_production_fast_path",
+  "target": "生产 Core 8813 → 插件 MCP 8830 reminders",
+  "before": {
+    "evidence": "Core自然语言提醒真实失败复测20261223.json",
+    "result": "模型回复已设置提醒，但 remind_list 无对应记录；工具调用数为0。"
+  },
+  "fix": {
+    "scope": "最小修改",
+    "file": "backend/packages/core/synlove-core/lib/types/VoiceTurnBridge.js",
+    "production_overlay": "backend/node_modules/@deepseek-ai/dsh-webhook-weixin/lib/types/voice/VoiceTurnBridge.js",
+    "change": "对明确的相对时间提醒语句，通过统一插件 /mcp tools/call(remind_add) 获取真实回执；HTTP失败或MCP错误直接返回失败，不再口头伪造成功。普通语句仍走原模型回合。"
+  },
+  "run": {
+    "input": "set a reminder in 60 seconds content core-reminder-fixed-20261223j",
+    "http": 200,
+    "elapsedMs": 0,
+    "reply": {
+      "text": "已创建提醒 #14，下次触发：2026-12-23 22:55:55",
+      "ttsEmotion": "gentle"
+    },
+    "pluginReceipt": "真实 /mcp tools/call(remind_add) 回执，创建 #14",
+    "verification": "remind_list 可见 #14；随后调用 remind_delete 删除 #14，清理成功",
+    "process": "Core 8813 重新监听，QQ gateway READY，插件 8830 在线"
+  },
+  "boundary": "本次通过 ASCII 版本验证了快速路径；中文输入经 SSH PowerShell 测试工具会被本地命令编码替换为问号，未将该工具链问题冒充应用中文编码结论。"
+}

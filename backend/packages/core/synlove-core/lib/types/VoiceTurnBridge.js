@@ -71,6 +71,14 @@ export class VoiceTurnBridge {
                     ok: false,
                     error: '主人格正在处理其他任务'
                 });
+                const directReminder = await this.try_voice_reminder(body.text.trim());
+                if (directReminder) return send(200, {
+                    ok: true,
+                    reply: JSON.stringify({
+                        text: directReminder,
+                        ttsEmotion: 'gentle'
+                    })
+                });
                 stage = 'prepareTurn';
                 const is_text = body.mode === 'text';
                 const flag = Symbol.for('synlove.voice.turn');
@@ -198,5 +206,41 @@ export class VoiceTurnBridge {
     }
     stop_bridge() {
         this.server?.close();
+    }
+    /** 识别明确的相对时间提醒并通过插件 MCP 创建，返回真实回执正文。 */
+    async try_voice_reminder(text) {
+        if (!/(提醒|闹钟|叫我|reminder|alarm)/i.test(text)) return null;
+        const match = text.match(/(\d+)\s*(秒|分钟|分|小时|时)后/) || text.match(/(\d+)\s*seconds?/i) || text.match(/(\d+)\s*minutes?/i);
+        if (!match) return null;
+        const amount = Number(match[1]);
+        const unit = match[2] || (match[0].toLowerCase().includes('minute') ? '分钟' : '秒');
+        const factor = unit === '小时' || unit === '时' ? 3600 : unit === '分钟' || unit === '分' ? 60 : 1;
+        if (!Number.isFinite(amount) || amount < 1 || amount * factor > 31536000) return null;
+        const contentMatch = text.match(/内容是\s*(.+)$/) || text.match(/提醒我\s*(.+)$/) || text.match(/content\s*(?:is|:)\s*(.+)$/i);
+        const content = String(contentMatch?.[1] || text.replace(match[0], '').replace(/请?设置(一个)?|提醒我?/g, '').trim()).trim();
+        if (!content) return null;
+        const result = await fetch(process.env.SYNLOVE_PLUGIN_MCP_URL || 'http://127.0.0.1:8830/mcp', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: randomUUID(),
+                method: 'tools/call',
+                params: {
+                    name: 'remind_add',
+                    arguments: {
+                        text: content,
+                        inSeconds: amount * factor
+                    }
+                }
+            })
+        });
+        if (!result.ok) throw Error(`提醒 MCP HTTP ${result.status}`);
+        const value = await result.json();
+        if (value.error) throw Error(`提醒 MCP ${value.error.message || value.error.code}`);
+        if (value.result?.isError) throw Error(value.result.content?.[0]?.text || '提醒 MCP 返回失败');
+        return value.result?.content?.[0]?.text || '提醒已创建';
     }
 }
