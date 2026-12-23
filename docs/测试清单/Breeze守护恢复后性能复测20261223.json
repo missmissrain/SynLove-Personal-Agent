@@ -1,0 +1,12 @@
+{
+  "schema": "synlove.breeze.watchdog.performance.v1",
+  "title": "Breeze守护恢复后性能复测20261223",
+  "timestamp": "2026-12-23T17:00:00+08:00",
+  "task": "SynLoveTtsWatchdog 自动恢复后的新进程",
+  "httpStatus": 200,
+  "input": "你好",
+  "bytes": 395564,
+  "elapsedMs": 61084,
+  "result": "passed",
+  "conclusion": "守护重启后的新 Breeze 进程仍使用性能修复配置，短文本约61秒完成。"
+}
