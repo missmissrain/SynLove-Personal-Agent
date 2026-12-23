@@ -1,0 +1,18 @@
+{
+  "schema": "synlove.breeze.performance.fix.live.v1",
+  "title": "Breeze性能修复后真实语音复测20261223",
+  "timestamp": "2026-12-23T16:00:00+08:00",
+  "repair": {"fp32Attention": false, "cudaLaunchBlocking": false, "fastBackbone": false},
+  "shortTts": {"input": "你好", "httpStatus": 200, "bytes": 395564, "elapsedMs": 62176, "beforeElapsedMs": 313074},
+  "voiceGateway": {
+    "httpStatus": 200,
+    "state": "replied",
+    "asrSeconds": 2.969,
+    "agentSeconds": 4.469,
+    "ttsSeconds": 59.062,
+    "gatewaySeconds": 66.547,
+    "beforeTtsSeconds": 238.125
+  },
+  "result": "passed",
+  "conclusion": "真实语音链路仍完成 ASR→Core→Breeze→replied；Breeze 延迟从约238秒降至59秒，短文本从313秒降至62秒。"
+}
