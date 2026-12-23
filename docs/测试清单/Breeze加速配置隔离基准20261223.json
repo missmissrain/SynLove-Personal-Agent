@@ -1,0 +1,11 @@
+{
+  "schema": "synlove.breeze.fastpath.isolated.v1",
+  "title": "Breeze加速配置隔离基准20261223",
+  "timestamp": "2026-12-23T15:10:00+08:00",
+  "isolatedConfig": {"fastBackbone": true, "fp32Attention": false, "cudaLaunchBlocking": false, "port": 7863},
+  "startup": {"log": "稳定性模式：GPU推理保留，CUDA Graph=True", "initialProcess": true},
+  "benchmark": {"healthReady": false, "audioGenerated": false, "listenerAfterStartup": false},
+  "productionAfter": {"port": 7862, "healthStatus": 200, "loaded": false, "fastBackbone": false, "fp32Attention": true, "freeVramMb": 5151},
+  "result": "partial",
+  "conclusion": "CUDA Graph 加速配置在隔离端口启动后未能保持监听，未生成音频；生产稳定配置保持不变，未把未经验证的加速路径部署到生产。"
+}
