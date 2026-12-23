@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.voice.modelhub.fix.rerun.v1",
+  "title": "ModelHub修复后语音网关真实复测20261223",
+  "timestamp": "2026-12-23T13:50:00+08:00",
+  "endpoint": "production Voice Gateway 8812 /v1/voice/turn",
+  "input": "runtime/KwsRealAcceptance/wake-command.wav",
+  "headers": {"wakeHit": true, "deviceId": "sonyXperia5III", "sessionId": "modelhub-fix-rerun"},
+  "httpStatus": 200,
+  "wake": true,
+  "transcript": "心爱今天的天气很好",
+  "state": "replied",
+  "timings": {"asrSeconds": 0.484, "asrStreaming": true, "agentSeconds": 2.891, "ttsSeconds": 163.75, "gatewaySeconds": 167.141},
+  "result": "passed",
+  "conclusion": "ModelHub鉴权修复后，真实音频仍可完成 ASR、Core 和 Breeze 回复；主要延迟仍来自 Breeze TTS。"
+}
