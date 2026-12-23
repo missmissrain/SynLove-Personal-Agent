@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "PowerShell Invoke-WebRequest against 127.0.0.1 model services",
+  "target": "Models 服务健康、配置契约、流式入口与鉴权边界",
+  "observations": [
+    {
+      "target": "ModelHub /health",
+      "status": 200,
+      "elapsedMs": 772,
+      "receipt": {
+        "gpu": "GTX 1060 6GB",
+        "freeMiB": 5564,
+        "usedMiB": 466,
+        "availableRamMiB": 8473.32
+      }
+    },
+    {
+      "target": "ModelHub /v1/config/models",
+      "status": 200,
+      "elapsedMs": 12,
+      "receipt": {
+        "defaultProvider": "qwen",
+        "defaultModel": "qwen3.8-flash",
+        "credentialsRedacted": true
+      }
+    },
+    {
+      "target": "ModelHub /v1/config/harness-bootstrap",
+      "status": 200,
+      "elapsedMs": 26,
+      "receipt": {
+        "modelProxyProtocol": 1,
+        "credentialsRedacted": true
+      }
+    },
+    {
+      "target": "ModelHub /v1/config/failover",
+      "status": 200,
+      "elapsedMs": 4,
+      "receipt": {
+        "enabled": true,
+        "candidateCount": 3,
+        "defaultProvider": "qwen"
+      }
+    },
+    {
+      "target": "ModelHub /v1/health",
+      "status": 404,
+      "elapsedMs": 34,
+      "error": "endpoint absent; service health is /health"
+    },
+    {
+      "target": "Streaming ASR /health",
+      "status": 426,
+      "elapsedMs": 35,
+      "error": "WebSocket upgrade required; listener is present on 10095"
+    },
+    {
+      "target": "Breeze /health unauthenticated",
+      "status": 401,
+      "elapsedMs": 69,
+      "error": "authentication required"
+    }
+  ],
+  "result": {
+    "modelHubHealth": true,
+    "configModels": true,
+    "harnessBootstrap": true,
+    "failover": true,
+    "streamingAsrListener": true,
+    "ttsAuthBoundary": true
+  },
+  "limits": [
+    "未执行长时间Breeze合成",
+    "未播放音频",
+    "未执行OOM/模型加载卸载动态边界"
+  ]
+}

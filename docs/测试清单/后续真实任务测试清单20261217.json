@@ -1264,10 +1264,11 @@
         "CrawlerUpdate服务器浏览器真实续测20261221.json",
         "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
         "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json",
-        "Crawler网络边界与重定向真实复测20261223.json"
+        "Crawler网络边界与重定向真实复测20261223.json",
+        "服务器纯净Update插件业务批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 生产MCP真实边界：公开HTTP抓取成功；HTTP 302、私网主机/非允许端口和RSS私网地址均明确拒绝。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 生产MCP真实边界：公开HTTP抓取成功；HTTP 302、私网主机/非允许端口和RSS私网地址均明确拒绝。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1302,10 +1303,11 @@
         "编码插件原生新建续聊与会话查询实测20261215.json",
         "ServerOpenCodeRunResume真实续测20261221.json",
         "服务器干净Update编码Dispatch边界真实续测20261221.json",
-        "Coding插件工作区边界真实复测20261223.json"
+        "Coding插件工作区边界真实复测20261223.json",
+        "服务器纯净Update插件MCP边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。 2026-12-23 生产coding MCP无效工作区别名被显式拒绝，未启动外部编码进程；真实有效Codex/OpenCode任务仍按原边界保留。",
+      "note": "干净 Update 真实 coding_dispatch 未知job和任务服务不可用边界通过；真实 Codex/OpenCode start/resume 工作区任务仍未本轮执行，保持 partial。 2026-12-23 生产coding MCP无效工作区别名被显式拒绝，未启动外部编码进程；真实有效Codex/OpenCode任务仍按原边界保留。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1318,10 +1320,11 @@
       "evidence": [
         "新闻计划与天气MCP实测20261215.json",
         "新闻摘要依赖故障重启与去重实测20261215.json",
-        "服务器干净Update新闻计划与DryRun真实续测20261221.json"
+        "服务器干净Update新闻计划与DryRun真实续测20261221.json",
+        "服务器纯净Update插件业务批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。",
+      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1334,10 +1337,11 @@
       "evidence": [
         "视频下载MCP实测20261215.json",
         "天气提醒与视频插件批次实测20261215.json",
-        "视频插件路径边界真实复测20261223.json"
+        "视频插件路径边界真实复测20261223.json",
+        "服务器纯净Update插件业务批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "下载及处理路径已有隔离实测，路径边界和异常后的文件清理仍待验。 2026-12-23 生产MCP路径边界：缺失文件、路径穿越和私网URL均拒绝，未触发下载或ffmpeg；artifact成功处理证据仍沿用既有记录。",
+      "note": "下载及处理路径已有隔离实测，路径边界和异常后的文件清理仍待验。 2026-12-23 生产MCP路径边界：缺失文件、路径穿越和私网URL均拒绝，未触发下载或ffmpeg；artifact成功处理证据仍沿用既有记录。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1354,10 +1358,11 @@
         "服务器干净Update记忆写入读取真实续测20261221.json",
         "服务器干净Update知识图谱写入读取真实续测20261221.json",
         "服务器干净Update记忆检索真实续测20261221.json",
-        "Memory长文本与幂等真实复测20261223.json"
+        "Memory长文本与幂等真实复测20261223.json",
+        "服务器纯净Update插件业务批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 记忆写入/读取/检索真实闭环通过；长文本分块、模型路由和失败恢复仍按原范围保留。 2026-12-23 临时Memory仓储真实验证7万字符写入、重复追加幂等、搜索和时间窗读取，超长输入被拒；未写入生产记忆库。",
+      "note": "干净 Update 记忆写入/读取/检索真实闭环通过；长文本分块、模型路由和失败恢复仍按原范围保留。 2026-12-23 临时Memory仓储真实验证7万字符写入、重复追加幂等、搜索和时间窗读取，超长输入被拒；未写入生产记忆库。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1375,10 +1380,11 @@
         "Plugins统一MCP与提醒音乐续测20261218.json",
         "生产终端音乐上下曲真实续测20261221.json",
         "Update音乐控制上下曲真实续测20261221.json",
-        "Update音乐播放暂停切换真实续测20261220.json"
+        "Update音乐播放暂停切换真实续测20261220.json",
+        "服务器纯净Update插件业务批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "统一 MCP/插件装配和真实播放、暂停、恢复、停止已通过；已补充服务器 update 工作区真实曲目链路。登录态、歌单播放和质量选项仍未全覆盖，保持 partial。",
+      "note": "统一 MCP/插件装配和真实播放、暂停、恢复、停止已通过；已补充服务器 update 工作区真实曲目链路。登录态、歌单播放和质量选项仍未全覆盖，保持 partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1395,10 +1401,11 @@
         "安卓天气VPS真机复验20261215.json",
         "天气搜索与提醒规则续测20261219.json",
         "天气Forecast实况与经纬度边界续测20261219.json",
-        "安卓天气请求队列静默实测20261222.json"
+        "安卓天气请求队列静默实测20261222.json",
+        "服务器纯净Update插件业务批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": " 天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。",
+      "note": "天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1820,10 +1827,11 @@
         "Breeze守护恢复后性能复测20261223.json",
         "VPS中继实体声学KWS复测20261223.json",
         "VPS中继KWS正样本增益复测20261223.json",
-        "VPS中继失败录音ASR空文本诊断20261223.json"
+        "VPS中继失败录音ASR空文本诊断20261223.json",
+        "服务器纯净Update模型服务协议批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 直接使用安装APK内嵌KWS权重进行离线多样本推理：两条唤醒样本命中，普通话对照未误触发；全程静默。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。 2026-12-23 Breeze已驻留时真实语音复测仍耗时238.125秒（ASR0.5秒、Core4.297秒）；排除单纯冷启动，性能问题保持partial，未改模型参数。 2026-12-23 隔离验证 fastBackbone/CUDA Graph 配置：进程启动日志显示启用，但未保持监听、未生成音频；生产稳定配置未改变。 2026-12-23 最小性能修复后真实复测：关闭 FP32 attention 与 CUDA_LAUNCH_BLOCKING，短文本TTS 313秒→62.2秒，完整语音网关 Breeze 238.1秒→59.1秒，总链路66.5秒、HTTP200、state=replied。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-23 通过服务器17864中继真实启动/停止Android监听并读到非零麦克风电平；电脑扬声器两次播放未触发端侧KWS，保留partial。 2026-12-23 端侧离线正样本3倍增益后经电脑扬声器实体播放，仍wake=false；能量门录音达到上限后语音HTTPError，保持partial。 2026-12-23 服务器重组实体失败录音直接送Whisper返回HTTP200但空文本；进一步确认声学内容未形成可识别语音，保持partial。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 直接使用安装APK内嵌KWS权重进行离线多样本推理：两条唤醒样本命中，普通话对照未误触发；全程静默。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。 2026-12-23 Breeze已驻留时真实语音复测仍耗时238.125秒（ASR0.5秒、Core4.297秒）；排除单纯冷启动，性能问题保持partial，未改模型参数。 2026-12-23 隔离验证 fastBackbone/CUDA Graph 配置：进程启动日志显示启用，但未保持监听、未生成音频；生产稳定配置未改变。 2026-12-23 最小性能修复后真实复测：关闭 FP32 attention 与 CUDA_LAUNCH_BLOCKING，短文本TTS 313秒→62.2秒，完整语音网关 Breeze 238.1秒→59.1秒，总链路66.5秒、HTTP200、state=replied。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-23 通过服务器17864中继真实启动/停止Android监听并读到非零麦克风电平；电脑扬声器两次播放未触发端侧KWS，保留partial。 2026-12-23 端侧离线正样本3倍增益后经电脑扬声器实体播放，仍wake=false；能量门录音达到上限后语音HTTPError，保持partial。 2026-12-23 服务器重组实体失败录音直接送Whisper返回HTTP200但空文本；进一步确认声学内容未形成可识别语音，保持partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1850,10 +1858,11 @@
         "Breeze生产恢复与ASR真实闭环20261220.json",
         "服务器全服务进程资源快照20261223.json",
         "ModelHub GPU资源只读复测20261223.json",
-        "ModelHub鉴权修复与GPU动态复测20261223.json"
+        "ModelHub鉴权修复与GPU动态复测20261223.json",
+        "服务器纯净Update模型服务协议批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 以真实显存和 7000 MiB 登记需求完成等待超时及启动前拒绝验收。分配阶段 OOM 和跨模型互斥待验。 本机独立进程的模型调度互斥和持锁进程退出恢复已验证，双模型带权重联动与实际分配阶段 OOM 仍待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 SSE 协议夹具证实续聊携带原历史。真实 Gemma 在关闭标题生成后仍返回 502，采样时调度器处于 waitingResources。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 模型服务在内存余量不足时回收自身空闲进程后重新准入。真实 Gemma 经 Harness 重启续聊返回 BIRCH-472，用时 18.5 秒。会话完整关闭流程仍待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 2026-12-19 使用 D:/py39 复测受管 Whisper 真实转写、驻留和 shutdown 释放通过；GPU/OOM 全边界仍待补齐。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 生产真实复测：卡死 Gemma 进程导致 Torch 访问冲突；回收 Gemma 后 Breeze 合成与 ASR 恢复，资源边界证据已记录。 2026-12-23 真实服务器资源快照补充13个服务进程的工作集、CPU时间和启动时间；模型加载/卸载/OOM动态边界仍按原状态保留。 2026-12-23 生产ModelHub只读资源：GTX 1060 6GB，已用471MiB/空闲5559MiB，8模型登记、7权重就绪、0加载；未执行加载卸载/OOM。 2026-12-23 修复 ModelHub JsonHttpClient 空 token 覆盖显式 Authorization 的鉴权缺陷；生产 LLM/TTS/ASR 健康探针均200，asr-whisper 按需 load 返回 lazy、unload 200，卸载后状态恢复。高风险OOM未触发。",
+      "note": "缺权重加载与缺卸载接口均明确返回 409，状态保持未加载，已实测真实 GPU 显存读数。成功加载、卸载、OOM 和并发互斥待验。 服务器隔离 Gemma 使用真实权重完成 CPU 按需加载、短推理和安全卸载。GPU 12 层加载和单槽并发提交已实测，卸载后显存回到基线。跨模型互斥和 OOM 待验。 以真实显存和 7000 MiB 登记需求完成等待超时及启动前拒绝验收。分配阶段 OOM 和跨模型互斥待验。 本机独立进程的模型调度互斥和持锁进程退出恢复已验证，双模型带权重联动与实际分配阶段 OOM 仍待验。 Breeze INT8 默认稳定设置首条合成超时。隔离复测使用 FP32 depth 并关闭 CUDA 同步调试，两次 HTTP 合成及卸载通过，合成耗时 39.2 和 27.7 秒。参考音色与流式链路待验。 SSE 协议夹具证实续聊携带原历史。真实 Gemma 在关闭标题生成后仍返回 502，采样时调度器处于 waitingResources。 首轮结束后软卸载 Gemma 并重启 Harness，真实模型在 22.2 秒内准确续聊。模型保持驻留时的资源等待问题仍开放。 模型服务在内存余量不足时回收自身空闲进程后重新准入。真实 Gemma 经 Harness 重启续聊返回 BIRCH-472，用时 18.5 秒。会话完整关闭流程仍待验。 本轮回环协议真实验证首块到达、首块后取消、后续重试和缺少终止块的 IncompleteRead。真实 Breeze 权重和终端播放仍未覆盖。 2026-12-19 使用 D:/py39 复测受管 Whisper 真实转写、驻留和 shutdown 释放通过；GPU/OOM 全边界仍待补齐。 2026-12-19 生产服务器按600秒预算复测 Breeze 合成：600212ms 后 TaskCanceledException，未生成音频；ModelHub 显示 active LLM waitingResources、GPU free 5584MiB、commitFree 6806.73MiB，TTS 请求排队未获资源。该次失败不以历史成功证据替代，待资源调度修复后重跑。 已在 backend-service update-20261130 提交 4d52642 修复零等待永久排队；15项 GPU 回归与9项 ModelHub 回归通过，但生产尚未部署，故保持 partial/待重跑。 隔离测试工作区将等待预算设为600秒并启动真实Breeze INT8实例，仍在600074ms超时；观察到Gemma约8.8GB RSS占用，说明需要先处理跨模型资源释放/提交容量，不能仅延长HTTP超时。 2026-12-20 生产真实复测：卡死 Gemma 进程导致 Torch 访问冲突；回收 Gemma 后 Breeze 合成与 ASR 恢复，资源边界证据已记录。 2026-12-23 真实服务器资源快照补充13个服务进程的工作集、CPU时间和启动时间；模型加载/卸载/OOM动态边界仍按原状态保留。 2026-12-23 生产ModelHub只读资源：GTX 1060 6GB，已用471MiB/空闲5559MiB，8模型登记、7权重就绪、0加载；未执行加载卸载/OOM。 2026-12-23 修复 ModelHub JsonHttpClient 空 token 覆盖显式 Authorization 的鉴权缺陷；生产 LLM/TTS/ASR 健康探针均200，asr-whisper 按需 load 返回 lazy、unload 200，卸载后状态恢复。高风险OOM未触发。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1868,10 +1877,11 @@
         "ModelHub临时启动GPU健康与配置缺失实测20261216.json",
         "ModelHub脱敏目录代理协议与故障转移实测20261216.json",
         "生产服务与Update入口差异复测20261218.json",
-        "生产语音网关下游拒连根因20261218.json"
+        "生产语音网关下游拒连根因20261218.json",
+        "服务器纯净Update模型服务协议批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "本轮临时迁移配置后真实启动 ModelHub，/health 与 /healthz 返回 GPU、RAM 和 NVIDIA RTX 4070 资源回执。模型配置接口因临时根缺少 modelConfig.json 返回503。Core真实模型烟测仍失败，待补齐配置后重跑。 临时 ModelHub 补齐脱敏 modelConfig 后，health、models、harness-bootstrap、failover 四个接口均返回200，代理路径和凭据脱敏校验通过。无有效外部凭据，真实 Responses 调用仍未通过。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。",
+      "note": "本轮临时迁移配置后真实启动 ModelHub，/health 与 /healthz 返回 GPU、RAM 和 NVIDIA RTX 4070 资源回执。模型配置接口因临时根缺少 modelConfig.json 返回503。Core真实模型烟测仍失败，待补齐配置后重跑。 临时 ModelHub 补齐脱敏 modelConfig 后，health、models、harness-bootstrap、failover 四个接口均返回200，代理路径和凭据脱敏校验通过。无有效外部凭据，真实 Responses 调用仍未通过。 已补生产端口真实探测与 update 隔离服务对照；生产运行目录仍为 main，差异保留为未完成边界。 已定位生产网关 WinError 10061：PrimaryAgent 8813 未监听，Core 8790 不提供 voice/reply；保留为真实失败边界。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1883,10 +1893,11 @@
       "testStatus": "partial",
       "evidence": [
         "ModelHub双路由与SSE代理实测20261215.json",
-        "ModelHub候选Trace与失败回退续测20261219.json"
+        "ModelHub候选Trace与失败回退续测20261219.json",
+        "服务器纯净Update模型服务协议批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "用量接口记录三次代理请求、一次失败、JSON token 计数和 SSE 请求数。其他 trace 与真实推理采样待验。 2026-12-19 在开启 SYNLOVE_LOG_DIR/observation 后，ModelHub candidate/failover 子 Trace、错误回退和凭据边界验收通过；token/TTFT 专项仍待覆盖。",
+      "note": "用量接口记录三次代理请求、一次失败、JSON token 计数和 SSE 请求数。其他 trace 与真实推理采样待验。 2026-12-19 在开启 SYNLOVE_LOG_DIR/observation 后，ModelHub candidate/failover 子 Trace、错误回退和凭据边界验收通过；token/TTFT 专项仍待覆盖。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3503,10 +3514,11 @@
         "服务器干净Update记忆写入读取真实续测20261221.json",
         "服务器干净Update知识图谱写入读取真实续测20261221.json",
         "服务器干净Update记忆检索真实续测20261221.json",
-        "服务器干净UpdateMCP安全边界真实续测20261221.json"
+        "服务器干净UpdateMCP安全边界真实续测20261221.json",
+        "服务器纯净Update插件MCP边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3584,10 +3596,11 @@
         "VPS中继真实聊天任务复测20261223.json",
         "VPS真实SSE流式聊天复测20261223.json",
         "TTS流式取消与重试续测20261219.json",
-        "服务器Breeze真实TTS到ASR深度续测20261221.json"
+        "服务器Breeze真实TTS到ASR深度续测20261221.json",
+        "服务器纯净Update模型服务协议批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。",
+      "note": "真实 Breeze 音频生成142124字节/50.9秒并送入 ASR 识别成功（14.0秒）；KWS、Core工具、终端播放或完整流式取消边界仍未本轮覆盖，保持 partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/PluginBusinessSmokeAcceptance.py",
+  "target": "Plugins MCP → 各插件业务入口",
+  "passedBusinessReceipts": 3,
+  "observations": [
+    {
+      "plugin": "crawler",
+      "tool": "crawler_text",
+      "input": {
+        "url": "https://example.com",
+        "maxChars": 400
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"1\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://example.com\\\", \\\"chars\\\": 171, \\\"text\\\": \\\"Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\\\", \\\"truncated\\\": false}\"}]}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"url\": \"https://example.com\", \"chars\": 171, \"text\": \"Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\", \"truncated\": false}"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 1968,
+      "rssBytes": 36028416,
+      "cpuMs": 453
+    },
+    {
+      "plugin": "memory",
+      "tool": "graph_snapshot",
+      "input": {},
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"2\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-y6ne5k5h 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "无法从 C:\\Users\\Administrator\\AppData\\Local\\Temp\\PluginBusinessSmoke-y6ne5k5h 定位生产根目录（需同时包含 repos 与 models）"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 113,
+      "rssBytes": 36708352,
+      "cpuMs": 562
+    },
+    {
+      "plugin": "memory",
+      "tool": "notebook_call",
+      "input": {
+        "operation": "notebook_entries",
+        "params": {}
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"3\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-y6ne5k5h 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "无法从 C:\\Users\\Administrator\\AppData\\Local\\Temp\\PluginBusinessSmoke-y6ne5k5h 定位生产根目录（需同时包含 repos 与 models）"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 86,
+      "rssBytes": 36839424,
+      "cpuMs": 656
+    },
+    {
+      "plugin": "music",
+      "tool": "music_status",
+      "input": {},
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"4\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"ok\\\": false, \\\"error\\\": \\\"本机音乐远控失败：FileNotFoundError\\\", \\\"target\\\": null, \\\"queue\\\": 0, \\\"index\\\": 0}\"}], \"isError\": true}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"ok\": false, \"error\": \"本机音乐远控失败：FileNotFoundError\", \"target\": null, \"queue\": 0, \"index\": 0}"
+            }
+          ],
+          "isError": true
+        }
+      },
+      "elapsedMs": 127,
+      "rssBytes": 37740544,
+      "cpuMs": 781
+    },
+    {
+      "plugin": "news",
+      "tool": "news_schedule",
+      "input": {
+        "action": "get"
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"5\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"time\\\": \\\"08:55\\\", \\\"enabled\\\": false, \\\"lastClaimedDate\\\": \\\"\\\"}\"}]}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "5",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"time\": \"08:55\", \"enabled\": false, \"lastClaimedDate\": \"\"}"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 181,
+      "rssBytes": 38318080,
+      "cpuMs": 891
+    },
+    {
+      "plugin": "video",
+      "tool": "video_download",
+      "input": {
+        "url": "http://127.0.0.1/private-test"
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"6\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"禁止爬取内网和本机地址，或目标没有可用地址\"}]}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "6",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "禁止爬取内网和本机地址，或目标没有可用地址"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 784,
+      "rssBytes": 51941376,
+      "cpuMs": 1125
+    },
+    {
+      "plugin": "weather",
+      "tool": "weather_search",
+      "input": {
+        "name": "杭州"
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"7\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"results\\\": [{\\\"name\\\": \\\"杭州\\\", \\\"admin1\\\": \\\"浙江\\\", \\\"country\\\": \\\"中国\\\", \\\"latitude\\\": 30.29365, \\\"longitude\\\": 120.16142}, {\\\"name\\\": \\\"杭州\\\", \\\"admin1\\\": \\\"四川\\\", \\\"country\\\": \\\"中国\\\", \\\"latitude\\\": 30.06517, \\\"longitude\\\": 102.19527}]}\"}]}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "7",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"results\": [{\"name\": \"杭州\", \"admin1\": \"浙江\", \"country\": \"中国\", \"latitude\": 30.29365, \"longitude\": 120.16142}, {\"name\": \"杭州\", \"admin1\": \"四川\", \"country\": \"中国\", \"latitude\": 30.06517, \"longitude\": 102.19527}]}"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 2284,
+      "rssBytes": 52293632,
+      "cpuMs": 1234
+    },
+    {
+      "plugin": "windows",
+      "tool": "windows_tools",
+      "input": {},
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"8\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"无法从 C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\PluginBusinessSmoke-y6ne5k5h 定位生产根目录（需同时包含 repos 与 models）\"}]}}",
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "8",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "无法从 C:\\Users\\Administrator\\AppData\\Local\\Temp\\PluginBusinessSmoke-y6ne5k5h 定位生产根目录（需同时包含 repos 与 models）"
+            }
+          ]
+        }
+      },
+      "elapsedMs": 95,
+      "rssBytes": 52776960,
+      "cpuMs": 1328
+    }
+  ],
+  "limits": [
+    "隔离临时数据根",
+    "不发送消息、不播放媒体、不操作真实终端"
+  ]
+}
