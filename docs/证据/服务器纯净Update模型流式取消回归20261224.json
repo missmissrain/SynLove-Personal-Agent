@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 -m unittest tests/ModelStreamingCancelTests.py",
+  "target": "模型流式取消、重试与终态边界",
+  "result": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0
+  },
+  "limits": [
+    "协议夹具",
+    "未加载真实权重"
+  ]
+}
