@@ -2219,10 +2219,11 @@
         "服务器Facts最小修复与健康复测20261221.json",
         "服务器终端Facts兼容修复与复测20261221.json",
         "服务器ChannelsConsole健康路径最小修复复测20261221.json",
-        "服务器Facts终端健康最终复测20261221.json"
+        "服务器Facts终端健康最终复测20261221.json",
+        "服务器纯净Update隔离宿主Harness依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2250,10 +2251,11 @@
         "Update全量Python回归测试20261221.json",
         "服务器Facts最小修复与健康复测20261221.json",
         "服务器终端Facts兼容修复与复测20261221.json",
-        "服务器ChannelsConsole健康路径最小修复复测20261221.json"
+        "服务器ChannelsConsole健康路径最小修复复测20261221.json",
+        "服务器纯净Update隔离宿主Harness依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。",
+      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2272,10 +2274,11 @@
         "终端网关白名单与Facts故障恢复实测20261215.json",
         "Hub重启任务状态与新请求实测20261215.json",
         "时间线损坏行与并发写入及离线恢复实测20261215.json",
-        "Facts状态重启磁盘故障恢复续测20261219.json"
+        "Facts状态重启磁盘故障恢复续测20261219.json",
+        "服务器纯净Update隔离宿主Harness依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。 旧版真实宿主在健康采样前注入故障，回退器保留失败码，并恢复全部当前源码。现有分域证据已纳入记忆插件重启、模型调度锁回收、QQ 通知重试、终端与 Facts 恢复及 Hub 新任务。真实模型负载下的分域恢复、在途任务对账与业务数据版本回退仍待验。 时间线已另测离线快照恢复及 MCP 原记录读回。 2026-12-19 补充 Facts presence/listening 状态重启、过期快照、磁盘故障与恢复证据；QQ/微信 StateRepository 全边界仍待补齐。",
+      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。 旧版真实宿主在健康采样前注入故障，回退器保留失败码，并恢复全部当前源码。现有分域证据已纳入记忆插件重启、模型调度锁回收、QQ 通知重试、终端与 Facts 恢复及 Hub 新任务。真实模型负载下的分域恢复、在途任务对账与业务数据版本回退仍待验。 时间线已另测离线快照恢复及 MCP 原记录读回。 2026-12-19 补充 Facts presence/listening 状态重启、过期快照、磁盘故障与恢复证据；QQ/微信 StateRepository 全边界仍待补齐。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2333,10 +2336,11 @@
         "Update全量Python回归测试20261221.json",
         "UpdateNodeTypeScript跨语言回归20261221.json",
         "服务器干净Update全量Deep能力探测20261221.json",
-        "A-L专项清单覆盖审计20261223.json"
+        "A-L专项清单覆盖审计20261223.json",
+        "服务器纯净Update隔离宿主Harness依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2356,10 +2360,11 @@
         "服务器Facts终端健康最终复测20261221.json",
         "服务器纯净Update Kernel与边界批测20261224.json",
         "服务器纯净Update ServiceBoundary修复复测20261224.json",
-        "服务器纯净Update预演技能沉淀批测20261224.json"
+        "服务器纯净Update预演技能沉淀批测20261224.json",
+        "服务器纯净Update隔离宿主Harness依赖边界20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

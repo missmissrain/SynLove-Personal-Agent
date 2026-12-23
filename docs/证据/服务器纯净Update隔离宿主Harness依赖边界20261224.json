@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/StackHostAcceptance.py --root <refactor-acceptance-root>",
+  "target": "隔离宿主 Hub/ModelHub/Harness/七服务连续存活与恢复",
+  "observations": [
+    {
+      "phase": "hub",
+      "status": "passed"
+    },
+    {
+      "phase": "modelhub",
+      "status": "passed"
+    },
+    {
+      "phase": "harness",
+      "status": "not_covered",
+      "error": "Harness Node dependencies missing; process exited before HTTP readiness"
+    },
+    {
+      "phase": "cleanup",
+      "status": "passed",
+      "portsReleased": true
+    }
+  ],
+  "result": {
+    "hubStarted": true,
+    "modelHubStarted": true,
+    "harnessStarted": false,
+    "allServicesObserved": false
+  },
+  "limits": [
+    "未启动完整七服务宿主",
+    "未执行 Android"
+  ]
+}
