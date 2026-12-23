@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "AudioPlaybackClientTests + ProactiveAudioRouteTests + GatewayAudioRouteTests",
+  "target": "音频播放客户端与主动路由单元回归",
+  "result": {
+    "tests": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "limits": [
+    "隔离夹具",
+    "未播放真实音频"
+  ]
+}
