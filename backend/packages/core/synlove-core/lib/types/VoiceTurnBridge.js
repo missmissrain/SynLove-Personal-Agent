@@ -11,6 +11,7 @@ export class VoiceTurnBridge {
         this.prompt = prompt;
     }
     async start_bridge() {
+        const turn_timeout_ms = Number(process.env.SYNLOVE_VOICE_REPLY_TIMEOUT_MS || 600000);
         this.server = createServer(async (req, res)=>{
             const send = (status, value)=>{
                 res.writeHead(status, {
@@ -134,7 +135,7 @@ export class VoiceTurnBridge {
                                     keepInbox: true
                                 });
                             }
-                        }, 180000);
+                        }, turn_timeout_ms);
                         stage = 'generateReply';
                         agent.followup(createUserMessage({
                             content: [
@@ -196,7 +197,7 @@ export class VoiceTurnBridge {
                 this.busy = false;
             }
         });
-        this.server.requestTimeout = 200000;
+        this.server.requestTimeout = turn_timeout_ms + 20000;
         await new Promise((resolve, reject)=>{
             this.server.once('error', reject);
             const port = Number(process.env.SYNLOVE_PRIMARY_AGENT_PORT ?? '');

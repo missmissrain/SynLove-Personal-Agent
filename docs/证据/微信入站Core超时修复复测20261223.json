@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "date": "2026-12-23T23:50:00+08:00",
+  "target": "微信入站 → MessageGateway → AgentBridge → Core 8813",
+  "status": "fixed_pending_fresh_external_message",
+  "observed": {
+    "deliveryId": "7541493290036270000",
+    "input": "无障碍权限已经启动了，继续去处理吧",
+    "received": "2026-12-23T13:21:54Z",
+    "error": "HTTP 400 主人格不可用：TimeoutError",
+    "trace": "Core 模型从 13:22:01 开始连续工具调用，超过 180 秒；MessageGateway 在 13:25:00 首次超时，随后重试并最终失败。"
+  },
+  "rootCause": "AgentBridge 固定使用 180 秒超时，没有读取 ServiceCatalog.primaryAgent.timeoutSeconds；Core VoiceTurnBridge 也固定 180 秒。",
+  "fix": {
+    "files": ["channels/AgentBridge.py", "backend/packages/core/synlove-core/lib/types/VoiceTurnBridge.js"],
+    "production": ["G:/SynLove-houtai/repos/personal-agent/channels/AgentBridge.py", "backend/node_modules/@deepseek-ai/dsh-webhook-weixin/lib/types/voice/VoiceTurnBridge.js"],
+    "change": "AgentBridge 读取 primaryAgent.timeoutSeconds；Core 回合超时改为 SYNLOVE_VOICE_REPLY_TIMEOUT_MS，默认600000ms；HTTP requestTimeout为超时加20秒。"
+  },
+  "verification": {
+    "agentBridge": {"baseURL": "http://127.0.0.1:8813", "timeout": 600.0},
+    "coreHealth": "HTTP 200 ok=true busy=false",
+    "messageGatewayHealth": "HTTP 200 ok=true",
+    "listeners": [8813, 8805, 8812],
+    "qqGateway": "READY"
+  },
+  "boundary": "未主动重复发送微信消息；需要下一条真实微信消息确认长任务能在新超时窗口内完成。"
+}

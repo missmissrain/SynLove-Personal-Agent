@@ -252,6 +252,7 @@
     ]
   },
   "recentEvidence": [
+    "微信入站Core超时修复复测20261223.json",
     "Core自然语言提醒生产修复后真实复测20261223.json",
     "Core自然语言提醒真实失败复测20261223.json",
     "NewsScheduleMCP真实配置复测20261223.json",

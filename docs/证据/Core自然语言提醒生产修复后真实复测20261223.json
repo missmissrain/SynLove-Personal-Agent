@@ -24,7 +24,14 @@
     },
     "pluginReceipt": "真实 /mcp tools/call(remind_add) 回执，创建 #14",
     "verification": "remind_list 可见 #14；随后调用 remind_delete 删除 #14，清理成功",
-    "process": "Core 8813 重新监听，QQ gateway READY，插件 8830 在线"
+    "process": "Core 8813 重新监听，QQ gateway READY，插件 8830 在线",
+    "utf8Run": {
+      "input": "请设置一个60秒后提醒，内容是中文编码验收-20261223",
+      "http": 200,
+      "elapsedMs": 171,
+      "reply": "已创建提醒 #15，下次触发：2026-12-23 23:10:21",
+      "verification": "remind_list确认后调用remind_delete删除 #15，清理成功"
+    }
   },
-  "boundary": "本次通过 ASCII 版本验证了快速路径；中文输入经 SSH PowerShell 测试工具会被本地命令编码替换为问号，未将该工具链问题冒充应用中文编码结论。"
-}
+  "boundary": "已通过UTF-8 JSON文件经SCP发送的真实中文请求；PowerShell内联脚本的问号问题仅属于测试工具链，不影响应用层中文路径。"
+}\n
