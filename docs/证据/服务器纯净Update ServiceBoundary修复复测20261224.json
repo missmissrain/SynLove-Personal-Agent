@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 -m unittest tests.ServiceBoundaryTest.ServiceBoundaryTest.test_asr_wrong_content_type_keeps_400_and_recovers tests.ServiceBoundaryTest.ServiceBoundaryTest.test_busy_json_and_upload_keep_429_without_model_calls -v",
+  "target": "Models 音频服务错误响应、忙锁和恢复边界",
+  "observations": [
+    {
+      "test": "test_asr_wrong_content_type_keeps_400_and_recovers",
+      "before": "WinError 10053 on rejected large JSON",
+      "after": "ok",
+      "result": "400 responses and subsequent valid ASR succeeded"
+    },
+    {
+      "test": "test_busy_json_and_upload_keep_429_without_model_calls",
+      "before": "Breeze 400 instead of 429 with stale server dependency",
+      "after": "ok",
+      "result": "Breeze/Whisper busy requests returned 429 and recovered"
+    }
+  ],
+  "result": {
+    "tests": 2,
+    "passed": 2,
+    "failed": 0,
+    "fixCommit": "29f824e",
+    "dependencySync": "server backend-service dependency updated to current update code"
+  },
+  "limits": [
+    "未执行真实模型权重推理",
+    "仅验证协议和错误恢复"
+  ]
+}
