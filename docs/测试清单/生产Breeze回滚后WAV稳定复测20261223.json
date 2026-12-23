@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.tts.wav.rollback-stability.v1",
+  "title": "生产Breeze回滚后WAV稳定复测20261223",
+  "timestamp": "2026-12-23T20:55:00+08:00",
+  "endpoint": "http://127.0.0.1:7862/v1/audio/speech",
+  "receipt": {
+    "format": "wav",
+    "bytes": 61484,
+    "elapsedMs": 27172,
+    "validRiff": true
+  },
+  "audioPlayed": false,
+  "result": "passed",
+  "conclusion": "流式实验回滚后，稳定 WAV TTS 仍能正常合成，未影响原有语音服务。"
+}

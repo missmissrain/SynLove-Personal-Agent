@@ -252,6 +252,7 @@
     ]
   },
   "recentEvidence": [
+    "生产Breeze回滚后WAV稳定复测20261223.json",
     "生产Breeze流式补丁回滚稳定性复测20261223.json",
     "生产Breeze流式补丁后复测20261223.json",
     "生产Breeze流式PCM契约边界复测20261223.json",
