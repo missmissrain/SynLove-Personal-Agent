@@ -1,0 +1,12 @@
+{
+  "schema": "synlove.update.python.regression.v2",
+  "title": "Update个人代理Python全量回归性能修复后20261223",
+  "timestamp": "2026-12-23T16:30:00+08:00",
+  "command": "D:/py39/python.exe -X utf8 -m unittest discover -s tests -p '*.py'",
+  "testsRun": 816,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 1,
+  "result": "passed",
+  "note": "测试输出中的主动研究临时fixture缺失提示未影响断言；最终全量回归通过。"
+}
