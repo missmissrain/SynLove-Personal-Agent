@@ -1,0 +1,17 @@
+{
+  "schema": "synlove.breeze.performance.watchdog.v1",
+  "title": "Breeze性能修复与启动守护真实复测20261223",
+  "timestamp": "2026-12-23T16:30:00+08:00",
+  "performance": {"shortTtsElapsedMs": 62176, "voiceTtsSeconds": 59.062, "voiceGatewaySeconds": 66.547, "httpStatus": 200, "state": "replied"},
+  "startupRepair": {
+    "oldFailure": "SynLoveTtsWatchdog 指向不存在的 StartTtsStability.ps1，且 services.ps1 使用旧版 Breeze 入口",
+    "newEntry": "G:/SynLove-houtai/ops/StartTtsStable.ps1",
+    "runtime": "backend-service/synlove-tts/services/breezeTtsService.py + Python312 + safe stability config",
+    "backup": "G:/SynLove-houtai/ops/SynLoveTtsWatchdog-20261223.xml",
+    "taskState": 4,
+    "port7862": true,
+    "pid": 22104
+  },
+  "result": "passed",
+  "conclusion": "性能修复和启动守护均已真实验证；TTS 端口在新任务下持续监听，真实语音网关回复成功。"
+}
