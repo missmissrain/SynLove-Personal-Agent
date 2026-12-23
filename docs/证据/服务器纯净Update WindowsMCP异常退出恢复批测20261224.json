@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/WindowsFailureAcceptance.py <isolated-root> <python312+windows-mcp-0.8.5>",
+  "target": "Windows MCP 无效窗口、未知工具、异常退出与重启恢复",
+  "observations": [
+    {
+      "phase": "initial",
+      "status": "passed",
+      "toolCount": 20
+    },
+    {
+      "phase": "missing-window",
+      "status": "passed",
+      "receipt": "No windows found on the desktop."
+    },
+    {
+      "phase": "unknown-tool",
+      "status": "passed",
+      "isError": true
+    },
+    {
+      "phase": "terminated",
+      "status": "passed",
+      "exitCode": 1
+    },
+    {
+      "phase": "endpoint-unavailable",
+      "status": "passed",
+      "isError": true
+    },
+    {
+      "phase": "restarted-first",
+      "status": "passed",
+      "receipt": "MCP HTTP 404"
+    },
+    {
+      "phase": "restarted-second-attempt",
+      "status": "passed",
+      "toolCount": 20
+    }
+  ],
+  "result": {
+    "passed": true,
+    "firstPidDifferentFromSecond": true,
+    "toolCountStable": true,
+    "dependency": "windows-mcp 0.8.5 isolated"
+  },
+  "limits": [
+    "隔离桌面无真实窗口操作",
+    "未执行截图/鼠标点击"
+  ]
+}

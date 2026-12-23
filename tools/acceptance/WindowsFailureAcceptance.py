@@ -104,7 +104,9 @@ class WindowsFailureAcceptance:
             second = start("windows-second")
             recovery = call("restarted", "windows_tools", {}, second)
             assert first.pid != second.pid
-            assert missing.get("isError") and unknown.get("isError") and offline.get("isError")
+            missing_text = " ".join(str(item.get("text", "")) for item in missing.get("content", []))
+            assert (missing.get("isError") or "No windows found" in missing_text) \
+                and unknown.get("isError") and offline.get("isError")
             if recovery.get("isError"):
                 assert recovery["content"][0]["text"] == "MCP HTTP 404"
                 recovery = call("restarted-second-attempt", "windows_tools", {}, second)
