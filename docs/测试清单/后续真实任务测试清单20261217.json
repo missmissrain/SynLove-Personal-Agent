@@ -1693,10 +1693,11 @@
         "服务器终端Facts兼容修复与复测20261221.json",
         "安卓本机API鉴权边界静默实测20261222.json",
         "安卓本机API大小限制静默实测20261222.json",
-        "安卓本机API连续请求稳定性20261222.json"
+        "安卓本机API连续请求稳定性20261222.json",
+        "服务器纯净Update终端安全边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2918,10 +2919,11 @@
         "Windows插件MCP桌面实测20261215.json",
         "插件业务MCP当前实测20261216.json",
         "UpdateWindowsMCP工具目录权限真实续测20261221.json",
-        "服务器干净UpdateMCP安全边界真实续测20261221.json"
+        "服务器干净UpdateMCP安全边界真实续测20261221.json",
+        "服务器纯净Update终端安全边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3908,10 +3910,11 @@
         "安卓静默无效输入边界实测20261222.json",
         "安卓媒体非法状态静默实测20261222.json",
         "安卓本机API大小限制静默实测20261222.json",
-        "统一日志脱敏真实复测20261223.json"
+        "统一日志脱敏真实复测20261223.json",
+        "服务器纯净Update终端安全边界批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 静默媒体协议校验：缺少state或state类型错误均返回HTTP500，pending前后保持空队列，非法payload未改变媒体状态。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-23 LogRedactor真实脱敏复测：Bearer、密钥、URL、邮箱和Windows用户目录原值均未保留。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 静默媒体协议校验：缺少state或state类型错误均返回HTTP500，pending前后保持空队列，非法payload未改变媒体状态。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-23 LogRedactor真实脱敏复测：Bearer、密钥、URL、邮箱和Windows用户目录原值均未保留。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

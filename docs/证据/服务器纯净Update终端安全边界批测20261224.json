@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/TerminalSecurityAcceptance.py",
+  "target": "隔离 TerminalAdminHandler HTTP",
+  "observations": [
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "GET",
+        "path": "/health",
+        "payload": null,
+        "authorized": false
+      },
+      "status": 200,
+      "rawReceipt": "{\"ok\": true, \"service\": \"terminal\", \"protocol\": 1, \"owner\": \"terminalService\"}",
+      "elapsedMs": 14,
+      "rssBytes": 26243072,
+      "cpuMs": 109,
+      "receipt": {
+        "ok": true,
+        "service": "terminal",
+        "protocol": 1,
+        "owner": "terminalService"
+      }
+    },
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "GET",
+        "path": "/v1/devices",
+        "payload": null,
+        "authorized": false
+      },
+      "status": 401,
+      "rawReceipt": "{\"ok\": false, \"error\": \"未授权\"}",
+      "elapsedMs": 35,
+      "rssBytes": 26583040,
+      "cpuMs": 125,
+      "receipt": {
+        "ok": false,
+        "error": "未授权"
+      }
+    },
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "GET",
+        "path": "/v1/devices",
+        "payload": null,
+        "authorized": true
+      },
+      "status": 200,
+      "rawReceipt": "{\"ok\": true, \"devices\": [{\"id\": \"fixture-device\", \"online\": true}]}",
+      "elapsedMs": 31,
+      "rssBytes": 26644480,
+      "cpuMs": 141,
+      "receipt": {
+        "ok": true,
+        "devices": [
+          {
+            "id": "fixture-device",
+            "online": true
+          }
+        ]
+      }
+    },
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/v1/commands",
+        "payload": "{bad",
+        "authorized": true
+      },
+      "status": 400,
+      "rawReceipt": "{\"ok\": false, \"error\": \"终端请求失败：JSONDecodeError\", \"detail-exc\": \"Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"}",
+      "elapsedMs": 32,
+      "rssBytes": 26828800,
+      "cpuMs": 156,
+      "receipt": {
+        "ok": false,
+        "error": "终端请求失败：JSONDecodeError",
+        "detail-exc": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      }
+    },
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/v1/commands",
+        "payload": {
+          "deviceId": "foreign-device",
+          "command": {
+            "id": "ffffffffffffffffffffffffffffffff",
+            "type": "probe"
+          }
+        },
+        "authorized": true
+      },
+      "status": 400,
+      "rawReceipt": "{\"ok\": false, \"error\": \"终端请求失败：ValueError\", \"detail-exc\": \"目标设备未登记\"}",
+      "elapsedMs": 31,
+      "rssBytes": 27025408,
+      "cpuMs": 172,
+      "receipt": {
+        "ok": false,
+        "error": "终端请求失败：ValueError",
+        "detail-exc": "目标设备未登记"
+      }
+    },
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/v1/commands",
+        "payload": {
+          "deviceId": "fixture-device",
+          "command": {
+            "id": "dddddddddddddddddddddddddddddddd",
+            "type": "shell.exec",
+            "params": {
+              "command": "whoami"
+            }
+          }
+        },
+        "authorized": true
+      },
+      "status": 400,
+      "rawReceipt": "{\"ok\": false, \"error\": \"终端请求失败：ValueError\", \"detail-exc\": \"指令类型未获准\"}",
+      "elapsedMs": 31,
+      "rssBytes": 27287552,
+      "cpuMs": 188,
+      "receipt": {
+        "ok": false,
+        "error": "终端请求失败：ValueError",
+        "detail-exc": "指令类型未获准"
+      }
+    },
+    {
+      "device": "fixture-device",
+      "command": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "probe"
+      }
+    },
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "POST",
+        "path": "/v1/commands",
+        "payload": {
+          "deviceId": "fixture-device",
+          "command": {
+            "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "type": "probe"
+          }
+        },
+        "authorized": true
+      },
+      "status": 200,
+      "rawReceipt": "{\"ok\": true, \"id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "elapsedMs": 31,
+      "rssBytes": 27582464,
+      "cpuMs": 203,
+      "receipt": {
+        "ok": true,
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "target": "TerminalAdminHandler HTTP",
+      "input": {
+        "method": "GET",
+        "path": "/v1/commands/../devices",
+        "payload": null,
+        "authorized": true
+      },
+      "status": 200,
+      "rawReceipt": "{\"ok\": true, \"state\": \"missing\"}",
+      "elapsedMs": 30,
+      "rssBytes": 27729920,
+      "cpuMs": 219,
+      "receipt": {
+        "ok": true,
+        "state": "missing"
+      }
+    }
+  ],
+  "limits": [
+    "仅随机回环端口",
+    "没有连接 VPS、手机或生产设备"
+  ]
+}
