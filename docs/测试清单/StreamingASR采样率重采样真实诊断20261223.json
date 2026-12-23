@@ -1,0 +1,24 @@
+{
+  "schema": "synlove.streaming-asr.sample-rate-diagnosis.v1",
+  "title": "Streaming ASR采样率重采样真实诊断20261223",
+  "timestamp": "2026-12-23T20:05:00+08:00",
+  "endpoint": "ws://127.0.0.1:10095",
+  "source": {
+    "sampleRate": 24000,
+    "sha256": "528b63f5a6f70fe1bc113bd8fec951c4cd44278f5709dd352cfe2f3d7d019c23"
+  },
+  "comparison": {
+    "direct24k": {
+      "finalText": "师哥直觉了请告诉我当前时间",
+      "elapsedMs": 1109
+    },
+    "resampled16k": {
+      "finalText": "在几点了请告诉我当前时间",
+      "elapsedMs": 719,
+      "partialCount": 5,
+      "finalCount": 1
+    }
+  },
+  "result": "passed",
+  "conclusion": "模型与WebSocket正常；识别偏差由24kHz输入与16kHz模型不匹配造成。VoicePipeline当前仅将16kHz WAV送入流式ASR，其他采样率走文件ASR回退。"
+}
