@@ -1,0 +1,33 @@
+{
+  "schema": "synlove.qq.external.delivery.v1",
+  "title": "QQ生产外部发送真实复测20261223",
+  "timestamp": "2026-12-23T18:36:59+08:00",
+  "environment": "家庭服务器 SynLove-Agent / update 工作区",
+  "preconditions": {
+    "credentials": "服务器 secrets.json 的 QQ 凭据已成功解析并注入 Harness；未记录凭据值",
+    "gateway": "Harness 日志确认 gateway connected、READY、heartbeat acknowledged",
+    "target": "新闻与提醒配置中的既有主人目标，两份配置一致",
+    "duplicate_gateway_started": false
+  },
+  "request": {
+    "kind": "official QQ text",
+    "text": "欣爱 QQ 链路验收：这是一条自动测试消息，无需回复。",
+    "allowWakeup": true
+  },
+  "receipt": {
+    "ok": true,
+    "mode": "active",
+    "state": "delivered",
+    "detail": "已发送",
+    "officialMessageIdPresent": true,
+    "elapsedMs": 1042
+  },
+  "resource": {
+    "cpuUserMicros": 187000,
+    "cpuSystemMicros": 31000,
+    "rssBytes": 84393984
+  },
+  "externalMessagesSent": 1,
+  "result": "passed",
+  "conclusion": "QQ 凭据解析、平台网关连接和一条真实外部文本投递均通过；未重复启动网关，未发送第二条消息。QQ 入站及完整 Core→QQ 对话仍按原 partial 边界保留。"
+}
