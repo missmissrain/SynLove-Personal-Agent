@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/RehearsalJournalAcceptance.py <isolated-root>",
+  "target": "Proactive 预演提示、安全红线、日志恢复与技能沉淀",
+  "observations": [
+    {
+      "phase": "prompt",
+      "status": "passed",
+      "forbiddenActions": [
+        "签到",
+        "发送",
+        "支付"
+      ],
+      "vpsRule": true
+    },
+    {
+      "phase": "index-write-failed",
+      "status": "expected_failure",
+      "error": "WinError 5 injected index replace failure"
+    },
+    {
+      "phase": "retry-after-index-restored",
+      "status": "passed"
+    },
+    {
+      "phase": "repeat-after-completion",
+      "status": "passed",
+      "idempotent": true
+    },
+    {
+      "phase": "read-journal",
+      "status": "passed",
+      "role": "rehearsal"
+    },
+    {
+      "phase": "skill",
+      "status": "passed",
+      "sha256": "7a514e92770f58d6cdcfbdaff4920aa86aa9030e1c7ae4b8d7d811b678d8a659"
+    }
+  ],
+  "result": {
+    "passed": true,
+    "skillPersisted": true,
+    "failureRecovery": true,
+    "externalActionExecuted": false
+  },
+  "limits": [
+    "隔离预演任务",
+    "不连接真实设备和通道"
+  ]
+}
