@@ -252,6 +252,7 @@
     ]
   },
   "recentEvidence": [
+    "生产Breeze流式补丁后复测20261223.json",
     "生产Breeze流式PCM契约边界复测20261223.json",
     "StreamingASR采样率重采样真实诊断20261223.json",
     "生产StreamingASR真实WebSocket复测20261223.json",

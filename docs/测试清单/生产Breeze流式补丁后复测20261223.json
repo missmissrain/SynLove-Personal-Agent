@@ -1,0 +1,17 @@
+{
+  "schema": "synlove.tts.streaming-contract-retest.v1",
+  "title": "生产Breeze流式补丁后复测20261223",
+  "timestamp": "2026-12-23T20:35:00+08:00",
+  "endpoint": "http://127.0.0.1:7862/v1/audio/speech",
+  "fix": "生产源码加入 stream=true 且 response_format=pcm 时允许流式分支；原文件已备份",
+  "receipt": {
+    "httpStatus": 200,
+    "firstChunkBytes": 8192,
+    "firstChunkElapsedMs": 42078,
+    "totalBytes": 61484,
+    "cancelled": false,
+    "format": "audio/wav"
+  },
+  "result": "partial",
+  "conclusion": "补丁后请求不再被400拒绝并能读取首块/完整字节，但响应格式仍报告audio/wav，尚未达到PCM流式契约；需要进一步核对运行实例的响应头分支。"
+}
