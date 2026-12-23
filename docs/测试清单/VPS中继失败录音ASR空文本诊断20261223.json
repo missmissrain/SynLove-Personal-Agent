@@ -1,0 +1,11 @@
+{
+  "schema": "synlove.android.relay.failed-audio.asr-diagnosis.v1",
+  "title": "VPS中继失败录音ASR空文本诊断20261223",
+  "timestamp": "2026-12-23T18:30:00+08:00",
+  "source": "服务器 terminal-pc runtime/server/voice/106cced1710307c7fa4e3a3a/a4dc79f6c771451ea9c0fdc0fee4c0a7",
+  "reassembled": {"bytes": 640044, "format": "16kHz mono PCM WAV"},
+  "asr": {"httpStatus": 200, "text": "", "segments": [], "device": "cpu", "model": "small"},
+  "voiceJob": {"wake": false, "state": "failed", "error": "语音处理失败：HTTPError"},
+  "result": "partial",
+  "conclusion": "服务器 ASR 对实体失败录音返回空文本，进一步确认声学采样内容没有形成可识别的唤醒/命令语音；不能把问题归因于 Core、Breeze 或中继心跳。"
+}
