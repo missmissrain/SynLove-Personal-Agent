@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 -m unittest tests/PluginLoaderTests.py tests/PluginServiceAppTests.py",
+  "target": "插件装载与MCP服务应用回归",
+  "result": {
+    "tests": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "limits": [
+    "未连接外部平台"
+  ]
+}

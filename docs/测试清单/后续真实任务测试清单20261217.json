@@ -1288,10 +1288,11 @@
         "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json",
         "Crawler网络边界与重定向真实复测20261223.json",
         "服务器纯净Update插件业务批测20261224.json",
-        "服务器纯净UpdateCrawler公网批测20261224.json"
+        "服务器纯净UpdateCrawler公网批测20261224.json",
+        "服务器纯净Update插件装载回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 生产MCP真实边界：公开HTTP抓取成功；HTTP 302、私网主机/非允许端口和RSS私网地址均明确拒绝。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 生产MCP真实边界：公开HTTP抓取成功；HTTP 302、私网主机/非允许端口和RSS私网地址均明确拒绝。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2324,10 +2325,11 @@
         "服务器纯净Update Kernel与边界批测20261224.json",
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
         "服务器纯净Update构建基线批测20261224.json",
-        "服务器纯净Update架构与服务边界回归20261224.json"
+        "服务器纯净Update架构与服务边界回归20261224.json",
+        "服务器纯净Update插件装载回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3610,10 +3612,11 @@
         "服务器纯净Update插件MCP边界批测20261224.json",
         "服务器纯净UpdateCrawler公网批测20261224.json",
         "服务器纯净Update OpenCode配置损坏边界20261224.json",
-        "服务器纯净Update OpenCode本地模型启动超时20261224.json"
+        "服务器纯净Update OpenCode本地模型启动超时20261224.json",
+        "服务器纯净Update插件装载回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。 2026-12-24 隔离 Gemma provider 已准备但 OpenCode 未在窗口内监听，coding 真实任务仍未覆盖。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。 2026-12-24 隔离 Gemma provider 已准备但 OpenCode 未在窗口内监听，coding 真实任务仍未覆盖。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
