@@ -1,0 +1,22 @@
+{
+  "schema": "synlove.crawler.browser.runtime.retest.v1",
+  "title": "Crawler浏览器运行时修复后真实复测20261223",
+  "timestamp": "2026-12-23T12:05:00+08:00",
+  "runtime": "本机 D:/py39 Python，-X utf8",
+  "repair": "补齐 Playwright Python 包并使用统一 UTF-8 启动参数；未关闭 TLS 校验，未下载个人浏览器配置",
+  "probe": {"result": true, "protocol": "Chromium Playwright"},
+  "render": {
+    "url": "https://example.com",
+    "title": "Example Domain",
+    "textChars": 917,
+    "links": 1,
+    "result": "passed"
+  },
+  "rawBrowserWithoutSummary": {"result": "passed", "textChars": 958},
+  "rawBrowserWithSummary": {
+    "result": "partial",
+    "error": "网页抓取失败：URLError",
+    "note": "浏览器渲染已通过，摘要阶段依赖的 ModelHub/LLM 当前不可用；未把渲染通过冒充完整摘要通过"
+  },
+  "conclusion": "浏览器依赖缺口已在本机修复并验证渲染链；完整 browser+LLM 摘要仍受模型服务可用性限制。"
+}
