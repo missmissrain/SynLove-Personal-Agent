@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "BackendCredentialMigrationTests + ChannelCredentialMigrationTests + CoreCredentialRetirementTests",
+  "target": "凭据迁移、旧密钥退役与脱敏边界",
+  "result": {
+    "tests": 9,
+    "passed": 9,
+    "failed": 0
+  },
+  "limits": [
+    "隔离凭据夹具",
+    "未连接真实平台"
+  ]
+}
