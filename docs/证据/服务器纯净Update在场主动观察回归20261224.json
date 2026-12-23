@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "presence/observation/proactive/screen/route unit tests",
+  "target": "在场推断、观察评分、主动服务、屏幕与状态归属",
+  "result": {
+    "tests": 62,
+    "passed": 62,
+    "failed": 0
+  },
+  "limits": [
+    "隔离单元夹具",
+    "未连接 Android/真实摄像头"
+  ]
+}
