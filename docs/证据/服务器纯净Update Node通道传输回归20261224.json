@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "node --test tests/QqHttpTransportTests.mjs tests/WeixinInboundTransportTests.mjs",
+  "target": "QQ/微信 Node公共HTTP传输与入站投递",
+  "result": {
+    "tests": 3,
+    "passed": 3,
+    "failed": 0
+  },
+  "limits": [
+    "隔离回环夹具",
+    "未连接真实平台"
+  ]
+}
