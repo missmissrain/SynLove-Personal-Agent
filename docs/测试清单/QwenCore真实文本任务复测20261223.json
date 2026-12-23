@@ -1,0 +1,20 @@
+{
+  "schema": "synlove.core.qwen.real-request.v1",
+  "title": "Qwen Core真实文本任务复测20261223",
+  "timestamp": "2026-12-23T19:35:00+08:00",
+  "endpoint": "家庭服务器 127.0.0.1:8813/v1/voice/reply",
+  "request": {
+    "text": "请只回复：QWEN_CORE_REAL_OK",
+    "sessionId": "acceptance-core-20261223"
+  },
+  "receipt": {
+    "httpStatus": 200,
+    "ok": true,
+    "replyContains": "QWEN_CORE_REAL_OK",
+    "elapsedMs": 9966,
+    "providerRoute": "qwen"
+  },
+  "note": "PowerShell打印响应时发生整数与字符串拼接错误，但不影响已取得的HTTP 200业务回执。",
+  "result": "passed",
+  "conclusion": "服务器当前主人格入口可实际调用 Qwen 路由并返回文本。"
+}
