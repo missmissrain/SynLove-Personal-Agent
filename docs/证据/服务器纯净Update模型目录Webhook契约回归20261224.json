@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "VideoModelCatalogTests + MemoryModelCatalogTests.mjs + WebhookModelContractTests.mjs",
+  "target": "视频/记忆模型目录与Webhook模型契约",
+  "result": {
+    "pythonTests": 2,
+    "nodeTests": 4,
+    "passed": 6,
+    "failed": 0
+  },
+  "limits": [
+    "未执行真实模型推理"
+  ]
+}
