@@ -1,0 +1,16 @@
+{
+  "schema": "synlove.android.relay.acoustic.kws.v2",
+  "title": "VPS中继实体声学KWS复测20261223",
+  "timestamp": "2026-12-23T17:30:00+08:00",
+  "device": "sonyXperia5III",
+  "transport": "服务器终端中继17864",
+  "steps": [
+    {"command": "listening_start", "result": "done", "ok": true},
+    {"action": "电脑扬声器播放 wake-command.wav", "result": "played"},
+    {"action": "再次播放2倍增益 WAV", "result": "played"},
+    {"command": "listening_status", "result": "done", "active": true, "nonZeroLevels": true, "state": "等待说出欣爱"},
+    {"command": "listening_stop", "result": "queued", "ok": true}
+  ],
+  "result": "partial",
+  "conclusion": "服务器中继可让 Android 开始/停止真实监听并读取非零麦克风电平；两次电脑扬声器播放均未触发端侧KWS，未将该次声学唤醒冒充通过。"
+}
