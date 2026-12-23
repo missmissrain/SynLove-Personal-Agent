@@ -1,0 +1,26 @@
+{
+  "schema": "synlove.android.relay.acoustic.kws.offline-diagnosis.v1",
+  "title": "VPS实体录音同源KWS离线诊断20261223",
+  "timestamp": "2026-12-23T19:05:00+08:00",
+  "input": {
+    "file": "runtime/FailedPhone20261223.wav",
+    "format": "16kHz mono PCM WAV",
+    "durationSeconds": 20.0,
+    "rms": 1380.93,
+    "peak": 23722,
+    "lowBandRatio0To100Hz": 0.7159
+  },
+  "model": {
+    "source": "与 APK 同源的 sherpa-onnx zipformer KWS 权重",
+    "windowSeconds": 2,
+    "hopSeconds": 0.1,
+    "directApkSampleEvidence": "安装APK内嵌KWS多语音静默复测20261223.json"
+  },
+  "result": {
+    "hits": 0,
+    "keyword": null,
+    "asrText": "",
+    "httpStatus": 200
+  },
+  "conclusion": "手机实体录音在与APK同源模型离线推理时也没有命中；APK模型和中继传输本身已有正样本证据。波形低频占比约71.59%，更符合扬声器/环境采样失真或音频路由问题，不能通过降低阈值安全修复。"
+}
