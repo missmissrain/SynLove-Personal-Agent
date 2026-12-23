@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/ReminderMcpAcceptance.py",
+  "target": "Plugins MCP → reminders Plugin → ReminderRepository",
+  "observations": [
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "method": "tools/call",
+        "params": {
+          "name": "remind_add",
+          "arguments": {
+            "text": "隔离提醒验收，不发送",
+            "inSeconds": 3600
+          }
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"1\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已创建提醒 #1，下次触发：2026-12-24 01:44:03\"}]}}",
+      "elapsedMs": 459,
+      "rssBytes": 35258368,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "1",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已创建提醒 #1，下次触发：2026-12-24 01:44:03"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "method": "tools/call",
+        "params": {
+          "name": "remind_list",
+          "arguments": {}
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"2\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"#1 2026-12-24 01:44:03 一次性 隔离提醒验收，不发送\"}]}}",
+      "elapsedMs": 94,
+      "rssBytes": 35414016,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "2",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "#1 2026-12-24 01:44:03 一次性 隔离提醒验收，不发送"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "method": "tools/call",
+        "params": {
+          "name": "remind_reschedule",
+          "arguments": {
+            "id": 1,
+            "inSeconds": 7200
+          }
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"3\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已调整提醒 #1，下次触发：2026-12-24 02:44:04\"}]}}",
+      "elapsedMs": 158,
+      "rssBytes": 35454976,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "3",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已调整提醒 #1，下次触发：2026-12-24 02:44:04"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "method": "tools/call",
+        "params": {
+          "name": "remind_reschedule",
+          "arguments": {
+            "id": 1,
+            "at": "bad"
+          }
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"4\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"一次性时间必须为YYYY-MM-DD HH:MM\"}]}}",
+      "elapsedMs": 92,
+      "rssBytes": 35430400,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "4",
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "一次性时间必须为YYYY-MM-DD HH:MM"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "5",
+        "method": "tools/call",
+        "params": {
+          "name": "remind_delete",
+          "arguments": {
+            "id": 1
+          }
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"5\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"已删除\"}]}}",
+      "elapsedMs": 146,
+      "rssBytes": 35446784,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "5",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "已删除"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "jsonrpc": "2.0",
+        "id": "6",
+        "method": "tools/call",
+        "params": {
+          "name": "remind_list",
+          "arguments": {}
+        }
+      },
+      "status": 200,
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"6\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"（没有待触发的提醒）\"}]}}",
+      "elapsedMs": 78,
+      "rssBytes": 35450880,
+      "receipt": {
+        "jsonrpc": "2.0",
+        "id": "6",
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "（没有待触发的提醒）"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "limits": [
+    "隔离临时数据库",
+    "不触发 Channels 投递"
+  ]
+}
