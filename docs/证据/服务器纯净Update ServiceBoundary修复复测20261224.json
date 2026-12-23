@@ -29,5 +29,11 @@
   "limits": [
     "未执行真实模型权重推理",
     "仅验证协议和错误恢复"
-  ]
+  ],
+  "fullRegression": {
+    "command": "D:/py39/python.exe -X utf8 -m unittest tests/ServiceBoundaryTest.py",
+    "tests": 22,
+    "passed": 22,
+    "failed": 0
+  }
 }
