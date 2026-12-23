@@ -1,0 +1,16 @@
+{
+  "schema": "synlove.reminders.mcp.real-crud.v1",
+  "title": "Reminders MCP真实CRUD复测20261223",
+  "timestamp": "2026-12-23T21:20:00+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "operation": {
+    "create": {"tool": "remind_add", "rule": "inSeconds=60", "text": "测试标记，已自动删除"},
+    "createdId": 12,
+    "list": {"tool": "remind_list", "httpStatus": 200},
+    "delete": {"tool": "remind_delete", "httpStatus": 200}
+  },
+  "createHttpStatus": 200,
+  "result": "passed",
+  "cleanup": "测试提醒已立即删除，未留下用户数据",
+  "conclusion": "提醒插件生产 MCP 的创建、列表和删除真实闭环通过。"
+}
