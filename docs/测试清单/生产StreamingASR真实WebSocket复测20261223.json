@@ -1,0 +1,18 @@
+{
+  "schema": "synlove.streaming-asr.production-real.v1",
+  "title": "生产Streaming ASR真实WebSocket复测20261223",
+  "timestamp": "2026-12-23T19:55:00+08:00",
+  "endpoint": "ws://127.0.0.1:10095",
+  "source": "服务器已有 Breeze WAV，sha256=528b63f5a6f70fe1bc113bd8fec951c4cd44278f5709dd352cfe2f3d7d019c23",
+  "receipt": {
+    "streaming": true,
+    "partialCount": 7,
+    "finalCount": 1,
+    "finalText": "师哥直觉了请告诉我当前时间",
+    "elapsedMs": 1109,
+    "finalElapsedSeconds": 1.078
+  },
+  "result": "passed",
+  "limitation": "该测试验证流式协议与终态回执；输入音频的识别文字存在内容偏差，不将识别准确率冒充通过。",
+  "conclusion": "生产10095端口已监听，真实WebSocket能持续返回partial并完成final。"
+}

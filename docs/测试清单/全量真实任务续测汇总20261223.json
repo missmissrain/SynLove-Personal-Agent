@@ -252,6 +252,7 @@
     ]
   },
   "recentEvidence": [
+    "生产StreamingASR真实WebSocket复测20261223.json",
     "VoiceGatewayNDJSON流式真实复测20261223.json",
     "QwenCore流式请求真实复测20261223.json",
     "QwenCore真实文本任务复测20261223.json",
