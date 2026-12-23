@@ -1,0 +1,13 @@
+{
+  "schema": "synlove.tts.streaming-patch.rollback.v1",
+  "title": "生产Breeze流式补丁回滚稳定性复测20261223",
+  "timestamp": "2026-12-23T20:45:00+08:00",
+  "action": "发现补丁实例真实合成长时间无完成回执后，恢复 .bak-stream-method-20261223 并重启守护实例",
+  "receipt": {
+    "port7862Listening": true,
+    "newProcessObserved": true,
+    "rollbackApplied": true
+  },
+  "result": "partial",
+  "conclusion": "已恢复稳定 WAV 服务，未留下卡死的流式实例；生产 PCM 流式仍未完成，后续需要针对当前 Breeze 运行时单独适配 send_pcm。"
+}
