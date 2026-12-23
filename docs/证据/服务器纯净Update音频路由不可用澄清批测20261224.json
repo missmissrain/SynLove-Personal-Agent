@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/OfflineAudioRouteAcceptance.py",
+  "target": "音频路由目标不可用、QQ澄清、幂等和文字模式",
+  "observations": [
+    {
+      "phase": "explicitTarget",
+      "status": "passed",
+      "target": "b"
+    },
+    {
+      "phase": "unavailableTarget",
+      "status": "passed",
+      "code": "selected_output_unavailable",
+      "clarificationAsked": true,
+      "replyTextLeaked": false
+    },
+    {
+      "phase": "repeatUnavailable",
+      "status": "passed",
+      "clarificationAsked": false
+    },
+    {
+      "phase": "explicitQQ",
+      "status": "passed",
+      "state": "textQueued"
+    }
+  ],
+  "result": {
+    "ttsNotPlayed": true,
+    "clarificationIdempotent": true,
+    "explicitTextPreference": true
+  },
+  "limits": [
+    "隔离设备事实",
+    "未播放真实音频"
+  ]
+}
