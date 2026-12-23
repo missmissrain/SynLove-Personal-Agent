@@ -1,0 +1,15 @@
+{
+  "schema": "synlove.news.schedule.mcp.real.v1",
+  "title": "NewsSchedule MCP真实配置复测20261223",
+  "timestamp": "2026-12-23T21:45:00+08:00",
+  "target": "生产 Plugins MCP 8830 /mcp",
+  "receipt": {
+    "getHttp": 200,
+    "setTemporaryHttp": 200,
+    "restoreDeleteHttp": 200,
+    "newsRunInvoked": false,
+    "externalNotificationSent": false
+  },
+  "result": "passed",
+  "conclusion": "新闻每日计划的读取、临时修改和恢复真实 MCP 闭环通过，原始配置已恢复。"
+}
