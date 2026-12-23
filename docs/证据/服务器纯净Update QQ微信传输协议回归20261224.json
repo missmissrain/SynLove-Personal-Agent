@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "OfficialQqTransportTests.py + IlinkTransportTests.mjs",
+  "target": "QQ官方HTTP与微信iLink公共传输协议",
+  "result": {
+    "qqTests": 4,
+    "weixinTests": 1,
+    "passed": 5,
+    "failed": 0
+  },
+  "limits": [
+    "回环协议夹具",
+    "未连接真实平台"
+  ]
+}
