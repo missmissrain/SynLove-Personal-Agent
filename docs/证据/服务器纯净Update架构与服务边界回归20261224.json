@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 -m unittest tests/ArchitectureCheckTests.py tests/ServiceBoundaryTest.py",
+  "target": "架构边界与音频服务协议回归",
+  "result": {
+    "tests": 34,
+    "passed": 34,
+    "failed": 0
+  },
+  "limits": [
+    "未执行 Android",
+    "未执行外部模型推理"
+  ]
+}

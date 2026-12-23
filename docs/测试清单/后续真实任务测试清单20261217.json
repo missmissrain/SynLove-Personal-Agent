@@ -1037,10 +1037,11 @@
         "Update架构扫描与能力探测真实续测20261221.json",
         "Update全量Python回归测试20261221.json",
         "服务器干净UpdateMCP安全边界真实续测20261221.json",
-        "架构扫描与Kernel回归复测20261223.json"
+        "架构扫描与Kernel回归复测20261223.json",
+        "服务器纯净Update架构与服务边界回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-23 架构扫描0违规，KernelTests 21项全部通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-23 架构扫描0违规，KernelTests 21项全部通过。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1056,10 +1057,11 @@
         "UpdateKernel重构边界回归测试20261221.json",
         "服务边界与插件回归复测20261223.json",
         "服务器纯净Update Kernel与边界批测20261224.json",
-        "服务器纯净Update ServiceBoundary修复复测20261224.json"
+        "服务器纯净Update ServiceBoundary修复复测20261224.json",
+        "服务器纯净Update架构与服务边界回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Kernel/ServiceBoundary 回归22项通过；HTTP完整真实网络矩阵仍未覆盖，保持 partial。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。",
+      "note": "Kernel/ServiceBoundary 回归22项通过；HTTP完整真实网络矩阵仍未覆盖，保持 partial。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1076,10 +1078,11 @@
         "Breeze守护自动恢复真实复测20261223.json",
         "Breeze守护恢复后性能复测20261223.json",
         "服务器纯净Update Kernel与边界批测20261224.json",
-        "服务器纯净Update ServiceBoundary修复复测20261224.json"
+        "服务器纯净Update ServiceBoundary修复复测20261224.json",
+        "服务器纯净Update架构与服务边界回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "锁竞争、重复启动、停止/端口释放、守护恢复和后台入口回执本轮19项全部通过；生产计划任务和安卓守护仍待实机边界。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。",
+      "note": "锁竞争、重复启动、停止/端口释放、守护恢复和后台入口回执本轮19项全部通过；生产计划任务和安卓守护仍待实机边界。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2320,10 +2323,11 @@
         "服务器纯净Update Core任务生命周期批测20261224.json",
         "服务器纯净Update Kernel与边界批测20261224.json",
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
-        "服务器纯净Update构建基线批测20261224.json"
+        "服务器纯净Update构建基线批测20261224.json",
+        "服务器纯净Update架构与服务边界回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2349,10 +2353,11 @@
         "A-L专项清单覆盖审计20261223.json",
         "服务器纯净Update隔离宿主Harness依赖边界20261224.json",
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
-        "服务器纯净Update构建基线批测20261224.json"
+        "服务器纯净Update构建基线批测20261224.json",
+        "服务器纯净Update架构与服务边界回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2374,10 +2379,11 @@
         "服务器纯净Update ServiceBoundary修复复测20261224.json",
         "服务器纯净Update预演技能沉淀批测20261224.json",
         "服务器纯净Update隔离宿主Harness依赖边界20261224.json",
-        "服务器纯净Update隔离宿主全服务恢复批测20261224.json"
+        "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
+        "服务器纯净Update架构与服务边界回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
