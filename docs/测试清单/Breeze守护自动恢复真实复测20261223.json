@@ -1,0 +1,13 @@
+{
+  "schema": "synlove.breeze.watchdog.recovery.v1",
+  "title": "Breeze守护自动恢复真实复测20261223",
+  "timestamp": "2026-12-23T16:45:00+08:00",
+  "action": "停止Breeze TTS进程，观察SynLoveTtsWatchdog拉起",
+  "beforePid": 22104,
+  "afterPid": 21736,
+  "recovered": true,
+  "taskState": 4,
+  "health": {"httpStatus": 200, "loaded": false, "fastBackbone": false, "fp32Attention": false},
+  "result": "passed",
+  "conclusion": "TTS进程被停止后，守护任务自动恢复端口7862并返回健康200。"
+}
