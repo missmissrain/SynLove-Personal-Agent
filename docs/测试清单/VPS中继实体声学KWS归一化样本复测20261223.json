@@ -1,0 +1,17 @@
+{
+  "schema": "synlove.android.relay.acoustic.kws.v4",
+  "title": "VPS中继实体声学KWS归一化样本复测20261223",
+  "timestamp": "2026-12-23T18:55:00+08:00",
+  "device": "sonyXperia5III",
+  "source": "runtime/KwsRealAcceptance/wake-command.wav",
+  "preprocess": "按峰值归一化到92%满幅，避免削波；未改变语音时序",
+  "sequence": [
+    {"action": "listening_start", "state": "done", "ok": true},
+    {"action": "本机扬声器播放归一化样本", "result": "played"},
+    {"action": "listening_status", "state": "done", "active": true,
+     "error": "", "nonZeroLevels": true, "speechState": "等待说出欣爱"},
+    {"action": "listening_stop", "state": "done", "active": false}
+  ],
+  "result": "partial",
+  "conclusion": "归一化后手机确实采到更高的非零电平，但端侧仍未报告KWS命中，未进入ASR；问题已收窄为端侧KWS输入/模型/声学路由匹配，而不是中继或能量门。"
+}
