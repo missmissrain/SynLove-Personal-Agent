@@ -1,0 +1,18 @@
+{
+  "schema": "synlove.tts.auth-health-real.v1",
+  "title": "生产Breeze鉴权健康复测20261223",
+  "timestamp": "2026-12-23T21:05:00+08:00",
+  "endpoint": "http://127.0.0.1:7862/health",
+  "receipt": {
+    "httpStatus": 200,
+    "ok": true,
+    "loaded": true,
+    "busy": false,
+    "device": "int8-convrot(gpu 3.6GiB+te-cpu)",
+    "freeVramMb": 571,
+    "keepAliveSeconds": 600,
+    "fp32Attention": false
+  },
+  "result": "passed",
+  "conclusion": "生产Breeze服务鉴权健康正常；未鉴权请求的错误不代表服务离线。"
+}
