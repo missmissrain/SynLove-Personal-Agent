@@ -1,0 +1,25 @@
+{
+  "schema": "synlove.android.kws.audio-source-candidate.v1",
+  "title": "安卓KWS音源切换候选构建20261223",
+  "timestamp": "2026-12-23T19:12:00+08:00",
+  "repository": "SynLove-Android-Terminal",
+  "commit": "862b147",
+  "change": "VoiceSession 优先使用 MediaRecorder.AudioSource.MIC，初始化失败回退 VOICE_RECOGNITION，并在监听状态回执 audioSource",
+  "build": {
+    "command": ":app:assembleDebug --no-daemon --max-workers=1",
+    "result": "passed",
+    "apkSha256": "fd35ffd97e00b9913265e465168da8bad1563f5608799b247dab82320a3ec7d8"
+  },
+  "unitTest": {
+    "result": "failed_execution_environment",
+    "error": "Gradle worker ClassNotFoundException: worker.org.gradle.process.internal.worker.GradleWorkerMain",
+    "businessAssertion": "未判定失败"
+  },
+  "installation": {
+    "transport": "VPS terminal relay",
+    "result": "rejected",
+    "needUnlock": true,
+    "installed": false
+  },
+  "conclusion": "候选 APK 编译通过并已推送 Android update-20261223；由于手机锁屏，未安装，音源切换尚未获得实机验证。"
+}
