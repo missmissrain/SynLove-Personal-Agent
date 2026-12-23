@@ -1265,10 +1265,11 @@
         "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
         "服务器干净UpdateCrawlerRSSHub真实路由续测20261221.json",
         "Crawler网络边界与重定向真实复测20261223.json",
-        "服务器纯净Update插件业务批测20261224.json"
+        "服务器纯净Update插件业务批测20261224.json",
+        "服务器纯净UpdateCrawler公网批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 生产MCP真实边界：公开HTTP抓取成功；HTTP 302、私网主机/非允许端口和RSS私网地址均明确拒绝。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 生产MCP真实边界：公开HTTP抓取成功；HTTP 302、私网主机/非允许端口和RSS私网地址均明确拒绝。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2442,10 +2443,11 @@
         "CrawlerUpdate服务器浏览器真实续测20261221.json",
         "CrawlerUpdate服务器浏览器HTTP续测20261221.json",
         "UpdateCrawler网络边界真实续测20261221.json",
-        "Crawler正文上限真实复测20261223.json"
+        "Crawler正文上限真实复测20261223.json",
+        "服务器纯净UpdateCrawler公网批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "update MCP 真实请求记录 summarize/limit 参数，但公网成功路径受服务器网络超时/TLS失败影响，limit效果未证实，保持 partial。 2026-12-23 crawler_text正文上限真实验证：原文1443字符，maxChars=120返回120字符且truncated=true。",
+      "note": "update MCP 真实请求记录 summarize/limit 参数，但公网成功路径受服务器网络超时/TLS失败影响，limit效果未证实，保持 partial。 2026-12-23 crawler_text正文上限真实验证：原文1443字符，maxChars=120返回120字符且truncated=true。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2483,10 +2485,11 @@
         "Crawler非HTTP协议边界真实复测20261223.json",
         "Crawler浏览器模式真实边界复测20261223.json",
         "Crawler浏览器运行时修复后真实复测20261223.json",
-        "Crawler服务器TLS证书链修复真实复测20261223.json"
+        "Crawler服务器TLS证书链修复真实复测20261223.json",
+        "服务器纯净UpdateCrawler公网批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 ftp协议被明确拒绝，未发起FTP连接。 2026-12-23 公开页面browser模式返回RuntimeError，HTTP模式已通过；保留浏览器运行时失败边界。 2026-12-23 本机 D:/py39 补齐 Playwright 并用 -X utf8 启动后，BrowserRuntime.probe、公开页面 render、browser 无摘要均真实通过；browser+LLM 摘要仍因 ModelHub/LLM 依赖 URLError 保持 partial。 2026-12-23 服务器 update 工作区采用 certifi CA bundle 后，HTTPS browser 公开页面真实抓取通过；生产 main 未修改，待部署后再做生产验收。",
+      "note": "干净 Update 真实 crawler_feed /zhihu/hot limit=3 返回并解析3条标题/链接；其它网络边界按既有证据保持原状态。 2026-12-23 ftp协议被明确拒绝，未发起FTP连接。 2026-12-23 公开页面browser模式返回RuntimeError，HTTP模式已通过；保留浏览器运行时失败边界。 2026-12-23 本机 D:/py39 补齐 Playwright 并用 -X utf8 启动后，BrowserRuntime.probe、公开页面 render、browser 无摘要均真实通过；browser+LLM 摘要仍因 ModelHub/LLM 依赖 URLError 保持 partial。 2026-12-23 服务器 update 工作区采用 certifi CA bundle 后，HTTPS browser 公开页面真实抓取通过；生产 main 未修改，待部署后再做生产验收。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3535,10 +3538,11 @@
         "服务器干净Update知识图谱写入读取真实续测20261221.json",
         "服务器干净Update记忆检索真实续测20261221.json",
         "服务器干净UpdateMCP安全边界真实续测20261221.json",
-        "服务器纯净Update插件MCP边界批测20261224.json"
+        "服务器纯净Update插件MCP边界批测20261224.json",
+        "服务器纯净UpdateCrawler公网批测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },

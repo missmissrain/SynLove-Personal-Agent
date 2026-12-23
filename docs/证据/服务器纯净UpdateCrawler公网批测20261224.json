@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "status": "partial",
+  "source": "update-20261130",
+  "execution": "real_update_plugin_service_public_network",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/CrawlerRealTaskAcceptance.py",
+  "target": "Plugins MCP crawler_fetch/crawler_text/crawler_feed",
+  "observations": [
+    {
+      "case": "raw-public-example",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 5
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1726,
+      "rssBeforeBytes": 34029568,
+      "rssAfterBytes": 35610624,
+      "rssDeltaBytes": 1581056,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
+    },
+    {
+      "case": "raw-limit-one",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 1
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1719,
+      "rssBeforeBytes": 35651584,
+      "rssAfterBytes": 35893248,
+      "rssDeltaBytes": 241664,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-limit-one\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
+    },
+    {
+      "case": "raw-limit-fifty",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "http",
+        "summarize": false,
+        "limit": 50
+      },
+      "httpStatus": 200,
+      "elapsedMs": 885,
+      "rssBeforeBytes": 36016128,
+      "rssAfterBytes": 36069376,
+      "rssDeltaBytes": 53248,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"raw-limit-fifty\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"<!doctype html><html lang=en><head><meta charset=utf-8><link rel=icon href=data:,><meta name=viewport content=\\\"width=device-width,initial-scale=1\\\"><title>Example Domain</title><style>html{color-scheme:light dark;background:light-dark(#eee,#222)}body{font:16px/1.6 system-ui,sans-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>\\n\"}]}}"
+    },
+    {
+      "case": "text-public-example",
+      "tool": "crawler_text",
+      "input": {
+        "url": "https://example.com",
+        "maxChars": 400
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1736,
+      "rssBeforeBytes": 36286464,
+      "rssAfterBytes": 36528128,
+      "rssDeltaBytes": 241664,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"text-public-example\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://example.com\\\", \\\"chars\\\": 171, \\\"text\\\": \\\"Example Domain This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\\\", \\\"truncated\\\": false}\"}]}}"
+    },
+    {
+      "case": "feed-public-rss",
+      "tool": "crawler_feed",
+      "input": {
+        "route": "https://hnrss.org/frontpage",
+        "limit": 3
+      },
+      "httpStatus": 200,
+      "elapsedMs": 7607,
+      "rssBeforeBytes": 36528128,
+      "rssAfterBytes": 36896768,
+      "rssDeltaBytes": 368640,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-rss\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://hnrss.org/frontpage\\\", \\\"items\\\": [{\\\"title\\\": \\\"GLM-5.4 Weights Released\\\", \\\"link\\\": \\\"https://huggingface.co/zai-org/GLM-5.4\\\", \\\"snippet\\\": \\\"Article URL: https://huggingface.co/zai-org/GLM-5.4\\\\nComments URL: https://news.ycombinator.com/item?id=51023701\\\\nPoints: 190\\\\n# Comments: 45\\\"}, {\\\"title\\\": \\\"Calgary Compression Challenge\\\", \\\"link\\\": \\\"https://mattmahoney.net/dc/calgary.html\\\", \\\"snippet\\\": \\\"Article URL: https://mattmahoney.net/dc/calgary.html\\\\nComments URL: https://news.ycombinator.com/item?id=51023585\\\\nPoints: 22\\\\n# Comments: 2\\\"}, {\\\"title\\\": \\\"What Claude 3D Builds produces\\\", \\\"link\\\": \\\"https://compilecad.com/claude-3d-builds\\\", \\\"snippet\\\": \\\"Article URL: https://compilecad.com/claude-3d-builds\\\\nComments URL: https://news.ycombinator.com/item?id=51023248\\\\nPoints: 25\\\\n# Comments: 21\\\"}]}\"}]}}"
+    },
+    {
+      "case": "feed-public-atom",
+      "tool": "crawler_feed",
+      "input": {
+        "route": "https://planet.mozilla.org/atom.xml",
+        "limit": 2
+      },
+      "httpStatus": 200,
+      "elapsedMs": 17483,
+      "rssBeforeBytes": 36896768,
+      "rssAfterBytes": 36671488,
+      "rssDeltaBytes": -225280,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-public-atom\", \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\\"url\\\": \\\"https://planet.mozilla.org/atom.xml\\\", \\\"items\\\": [{\\\"title\\\": \\\"AnchorBook and other \\\\\\\"design languages\\\\\\\"\\\", \\\"link\\\": \\\"https://smallcultfollowing.com/babysteps/blog/2026/12/23/anchorbook/?utm_source=atom_feed\\\", \\\"snippet\\\": \\\"\\\"}, {\\\"title\\\": \\\"What if AI wrote the patches, but humans kept the conversation?\\\", \\\"link\\\": \\\"https://tarekziade.github.io/2026/12/23/humans-kept-the-conversation/\\\", \\\"snippet\\\": \\\"\\\"}]}\"}]}}"
+    },
+    {
+      "case": "feed-unregistered-rsshub",
+      "tool": "crawler_feed",
+      "input": {
+        "route": "relative/test",
+        "limit": 2
+      },
+      "httpStatus": 200,
+      "elapsedMs": 83,
+      "rssBeforeBytes": 36683776,
+      "rssAfterBytes": 36777984,
+      "rssDeltaBytes": 94208,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"feed-unregistered-rsshub\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"RSSHub 服务地址未登记\"}]}}"
+    },
+    {
+      "case": "reject-private-address",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "http://127.0.0.1:8830/health",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 86,
+      "rssBeforeBytes": 36802560,
+      "rssAfterBytes": 36839424,
+      "rssDeltaBytes": 36864,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-private-address\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许80和443端口\"}]}}"
+    },
+    {
+      "case": "reject-non-http",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "ftp://example.com/file",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 82,
+      "rssBeforeBytes": 36900864,
+      "rssAfterBytes": 36913152,
+      "rssDeltaBytes": 12288,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-non-http\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"只允许公开HTTP(S)地址\"}]}}"
+    },
+    {
+      "case": "reject-redirect",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://httpbin.org/redirect/1",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 1005,
+      "rssBeforeBytes": 37060608,
+      "rssAfterBytes": 37134336,
+      "rssDeltaBytes": 73728,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-redirect\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 302；不自动跟随跳转\"}]}}"
+    },
+    {
+      "case": "reject-over-two-mebibytes",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://httpbin.org/bytes/2100000",
+        "mode": "http"
+      },
+      "httpStatus": 200,
+      "elapsedMs": 4210,
+      "rssBeforeBytes": 37105664,
+      "rssAfterBytes": 37236736,
+      "rssDeltaBytes": 131072,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"reject-over-two-mebibytes\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页返回HTTP 400；不自动跟随跳转\"}]}}"
+    },
+    {
+      "case": "browser-summary",
+      "tool": "crawler_fetch",
+      "input": {
+        "url": "https://example.com",
+        "mode": "browser",
+        "summarize": true,
+        "limit": 5
+      },
+      "httpStatus": 200,
+      "elapsedMs": 7329,
+      "rssBeforeBytes": 37236736,
+      "rssAfterBytes": 48402432,
+      "rssDeltaBytes": 11165696,
+      "error": "",
+      "rawReceipt": "{\"jsonrpc\": \"2.0\", \"id\": \"browser-summary\", \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"网页抓取失败：FileNotFoundError\"}]}}"
+    }
+  ],
+  "limits": [
+    "生产服务器 8830 仍为旧入口，/mcp 返回404，未将本地 update 结果冒充生产通过",
+    "browser 任务按实际浏览器依赖结果记账"
+  ]
+}
