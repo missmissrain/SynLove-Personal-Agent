@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source": "update-20261130",
+  "execution": "server-clean-snapshot",
+  "command": "D:/py39/python.exe -X utf8 tools/acceptance/StackHostAcceptance.py --root <refactor-acceptance-root>",
+  "target": "隔离宿主十类服务启动、连续存活、Facts依赖恢复和资源回收",
+  "observations": [
+    {
+      "phase": "services",
+      "status": "passed",
+      "services": [
+        "hub",
+        "modelhub",
+        "harness",
+        "core",
+        "plugins",
+        "channels",
+        "terminal",
+        "facts",
+        "proactive",
+        "console"
+      ]
+    },
+    {
+      "phase": "core-readiness",
+      "status": "passed",
+      "harness": true,
+      "conversation": true
+    },
+    {
+      "phase": "facts-stop",
+      "status": "passed",
+      "newCommandHttp": 503,
+      "priorIdRecovered": true,
+      "restartProbeExecuted": true
+    },
+    {
+      "phase": "heartbeat",
+      "status": "passed",
+      "samples": 4,
+      "observedSeconds": 37.75
+    },
+    {
+      "phase": "cleanup",
+      "status": "passed",
+      "portsReleased": true
+    }
+  ],
+  "result": {
+    "ok": true,
+    "allServicesRunning": true,
+    "factsRecovery": true,
+    "coreConversationReady": true,
+    "terminalRelayConnected": true
+  },
+  "limits": [
+    "未测试 Android",
+    "未执行真实外部模型推理"
+  ]
+}
