@@ -246,6 +246,20 @@ export class OutboundCoordinator {
                     });
                     return true;
                 }
+                if (attempt >= 3) {
+                    await this.store.mark_outbox_failed(record.outbound_id, 'failed_terminal',
+                        '微信上下文已被平台拒绝，停止旧凭据重试；下一条入站消息会使用新上下文');
+                    done({
+                        outcome: 'context_rejected',
+                        error: detail,
+                        attempt
+                    });
+                    probe('outbound', 'send.context_rejected', {
+                        outbound_id: record.outbound_id,
+                        attempt
+                    });
+                    return true;
+                }
                 this.rate_limit_streak += 1;
                 const cooldown = Math.min(this.rate_limit_cooldown_ms * 2 ** (this.rate_limit_streak - 1), this.rate_limit_cooldown_max_ms);
                 this.paused_until = Date.now() + cooldown;

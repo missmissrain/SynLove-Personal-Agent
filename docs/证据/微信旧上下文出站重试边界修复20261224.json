@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "date": "2026-12-24T00:12:00+08:00",
+  "target": "微信 outbox 旧 context_token 重试边界",
+  "status": "fixed",
+  "observed": "历史微信会话 outbound_id v04-20261217222126-c1:16/:17/:18 因 iLink ret=-2 prepare failed 持续 failed_retryable，退避到600秒仍继续重试。",
+  "fix": {
+    "file": "backend/packages/webhook/webhook-weixin/lib/types/coordination/outboundCoordinator.js",
+    "rule": "带 context_token 的 rate-limited 出站达到第3次尝试后标记 failed_terminal，保留错误并等待下一条新入站上下文；不再无限重试旧凭据。"
+  },
+  "verification": {
+    "production": "已部署并重启 Agent，微信网关 READY，8813 持续监听",
+    "startupState": "outbox pending=0，failed_retryable 保留历史计数，未继续产生旧上下文发送风暴",
+    "scope": "未删除历史记录，保留可审计状态；新入站消息仍会绑定新 context_token。"
+  }
+}
