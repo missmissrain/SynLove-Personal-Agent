@@ -1466,10 +1466,11 @@
         "Channels通知语音QQ续测20261218.json",
         "服务器Update服务栈修复后能力探测20261221.json",
         "服务器深度对话测试通道人格回复失败20261221.json",
-        "服务器纯净Update微信入站批测20261224.json"
+        "服务器纯净Update微信入站批测20261224.json",
+        "服务器纯净Update ChannelsFacts进程回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。",
+      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1489,10 +1490,11 @@
         "服务器Update服务栈修复后能力探测20261221.json",
         "服务器深度对话测试通道人格回复失败20261221.json",
         "QQ生产通道凭据状态真实复测20261223.json",
-        "服务器纯净Update QQ入站批测20261224.json"
+        "服务器纯净Update QQ入站批测20261224.json",
+        "服务器纯净Update ChannelsFacts进程回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。 2026-12-23 生产状态只读复测：QQ 已登记但 connected=false、state=offline、gatewayAlive=false；管理查询路由在生产实例返回404，未进行外部发送，保持 partial。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。",
+      "note": "深度对话真实测试：通道/活动流通过，但测试通道人格回复为空（2秒），保留失败边界，保持 partial。 2026-12-23 生产状态只读复测：QQ 已登记但 connected=false、state=offline、gatewayAlive=false；管理查询路由在生产实例返回404，未进行外部发送，保持 partial。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1557,10 +1559,11 @@
         "Channels服务隔离重启真实复测20261223.json",
         "服务器纯净Update QQ入站批测20261224.json",
         "服务器纯净Update微信入站批测20261224.json",
-        "服务器纯净Update音频路由不可用澄清批测20261224.json"
+        "服务器纯净Update音频路由不可用澄清批测20261224.json",
+        "服务器纯净Update ChannelsFacts进程回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。 2026-12-24 服务器纯净 AudioRoute 批次通过明确目标、目标离线错误、QQ澄清幂等和明确文字偏好；未播放真实音频。",
+      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。 2026-12-24 服务器纯净 AudioRoute 批次通过明确目标、目标离线错误、QQ澄清幂等和明确文字偏好；未播放真实音频。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1637,10 +1640,11 @@
         "服务器终端Facts兼容修复与复测20261221.json",
         "服务器ChannelsConsole健康路径最小修复复测20261221.json",
         "服务器Facts终端健康最终复测20261221.json",
-        "服务器纯净Update隔离宿主全服务恢复批测20261224.json"
+        "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
+        "服务器纯净Update ChannelsFacts进程回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2326,10 +2330,11 @@
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
         "服务器纯净Update构建基线批测20261224.json",
         "服务器纯净Update架构与服务边界回归20261224.json",
-        "服务器纯净Update插件装载回归20261224.json"
+        "服务器纯净Update插件装载回归20261224.json",
+        "服务器纯净Update ChannelsFacts进程回归20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
