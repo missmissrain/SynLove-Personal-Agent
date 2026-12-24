@@ -176,10 +176,11 @@
         "Facts状态设备与租约续测20261218.json",
         "隔离全栈七服务宿主与恢复实测20261218.json",
         "Facts服务隔离重启真实复测20261223.json",
-        "Facts设备事实过期恢复真实复测20261223.json"
+        "Facts设备事实过期恢复真实复测20261223.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Facts 设备在线/租约、通道事实、运行时目录、状态仓储和工具根调用方本轮40项全部通过；安卓实机在线仍单独边界。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。 2026-12-23 隔离设备事实快照过期后返回503，刷新快照恢复200，故障恢复路径通过。",
+      "note": "Facts 设备在线/租约、通道事实、运行时目录、状态仓储和工具根调用方本轮40项全部通过；安卓实机在线仍单独边界。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。 2026-12-23 隔离设备事实快照过期后返回503，刷新快照恢复200，故障恢复路径通过。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1021,10 +1022,11 @@
         "Update配置与产物存在性审计20261223.json",
         "服务器纯净Update构建基线批测20261224.json",
         "生产服务健康与契约续测20261224.json",
-        "生产main覆盖与插件服务修复复测20261224.json"
+        "生产main覆盖与插件服务修复复测20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。新增本机与服务器 update 工作区的私有配置/锁文件/生成产物存在性审计：服务器模型配置与 web 产物齐备，但本机私有模型/密钥配置、两处 console/dist 和 executionConfig 未齐备；只记录存在性，不读取密钥，因此保持 partial。 2026-12-23 只读审计本机/服务器update配置与产物存在性，未读取密钥；本机部分模型/执行配置缺失，保持partial。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
+      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。新增本机与服务器 update 工作区的私有配置/锁文件/生成产物存在性审计：服务器模型配置与 web 产物齐备，但本机私有模型/密钥配置、两处 console/dist 和 executionConfig 未齐备；只记录存在性，不读取密钥，因此保持 partial。 2026-12-23 只读审计本机/服务器update配置与产物存在性，未读取密钥；本机部分模型/执行配置缺失，保持partial。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1087,10 +1089,11 @@
         "Breeze守护恢复后性能复测20261223.json",
         "服务器纯净Update Kernel与边界批测20261224.json",
         "服务器纯净Update ServiceBoundary修复复测20261224.json",
-        "服务器纯净Update架构与服务边界回归20261224.json"
+        "服务器纯净Update架构与服务边界回归20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "锁竞争、重复启动、停止/端口释放、守护恢复和后台入口回执本轮19项全部通过；生产计划任务和安卓守护仍待实机边界。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。",
+      "note": "锁竞争、重复启动、停止/端口释放、守护恢复和后台入口回执本轮19项全部通过；生产计划任务和安卓守护仍待实机边界。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1238,10 +1241,11 @@
         "Core真实工具调用与跨度配对实测20261215.json",
         "服务器UpdateHarness启动冲突与依赖失败20261221.json",
         "UpdateNodeTypeScript跨语言回归20261221.json",
-        "服务器纯净Update Core任务生命周期批测20261224.json"
+        "服务器纯净Update Core任务生命周期批测20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。",
+      "note": "Python816项回归 + Node/TypeScript tsc与语法检查通过；真实运行态边界仍按独立证据保留。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1586,10 +1590,11 @@
         "服务器纯净Update QQ入站批测20261224.json",
         "服务器纯净Update微信入站批测20261224.json",
         "服务器纯净Update音频路由不可用澄清批测20261224.json",
-        "服务器纯净Update ChannelsFacts进程回归20261224.json"
+        "服务器纯净Update ChannelsFacts进程回归20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。 2026-12-24 服务器纯净 AudioRoute 批次通过明确目标、目标离线错误、QQ澄清幂等和明确文字偏好；未播放真实音频。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。",
+      "note": "Channels 通知、QQ/网关、VoicePipeline/Probe 与音频路由本轮51项全部通过；物理麦克风/KWS/安卓播放闭环仍单独保留。 2026-12-19 补跑 3 项 Channels HTTP 鉴权、跨源拒绝、坏批次原子性和脱敏测试；真实 QQ/微信投递仍未覆盖。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-24 服务器纯净 Channels 批次补充 QQ/微信入站、错误分类、重放/去重证据；真实平台凭证仍按 limits 保留边界。 2026-12-24 服务器纯净 AudioRoute 批次通过明确目标、目标离线错误、QQ澄清幂等和明确文字偏好；未播放真实音频。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1920,10 +1925,11 @@
         "生产TTS到ASR真实音频续测20261224.json",
         "生产Breeze流式TTS真实续测20261224.json",
         "生产流式ASR真实续测20261224.json",
-        "生产服务健康与契约续测20261224.json"
+        "生产服务健康与契约续测20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 直接使用安装APK内嵌KWS权重进行离线多样本推理：两条唤醒样本命中，普通话对照未误触发；全程静默。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。 2026-12-23 Breeze已驻留时真实语音复测仍耗时238.125秒（ASR0.5秒、Core4.297秒）；排除单纯冷启动，性能问题保持partial，未改模型参数。 2026-12-23 隔离验证 fastBackbone/CUDA Graph 配置：进程启动日志显示启用，但未保持监听、未生成音频；生产稳定配置未改变。 2026-12-23 最小性能修复后真实复测：关闭 FP32 attention 与 CUDA_LAUNCH_BLOCKING，短文本TTS 313秒→62.2秒，完整语音网关 Breeze 238.1秒→59.1秒，总链路66.5秒、HTTP200、state=replied。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-23 通过服务器17864中继真实启动/停止Android监听并读到非零麦克风电平；电脑扬声器两次播放未触发端侧KWS，保留partial。 2026-12-23 端侧离线正样本3倍增益后经电脑扬声器实体播放，仍wake=false；能量门录音达到上限后语音HTTPError，保持partial。 2026-12-23 服务器重组实体失败录音直接送Whisper返回HTTP200但空文本；进一步确认声学内容未形成可识别语音，保持partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净 ModelHub/ServiceCatalog 回归 16/16 通过。 2026-12-24 服务器纯净模型流式取消回归 2/2 通过。 2026-12-24 服务器纯净模型目录/Webhook契约回归 6/6 通过。 2026-12-24补测：已关联3份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 直接使用安装APK内嵌KWS权重进行离线多样本推理：两条唤醒样本命中，普通话对照未误触发；全程静默。 2026-12-23 实体声学完整复测：电脑扬声器播放授权 WAV，手机麦克风非零电平并触发端侧 KWS；状态由‘正在识别与思考’在约135秒后回到‘等待说出欣爱’，无错误，停止回执成功。服务器直连同源音频 HTTP 200，ASR 0.531秒、Core 2.344秒、Breeze TTS 132.844秒、总135.75秒。KWS→ASR→Core→Breeze→手机待命真实闭环通过，但延迟过高，完整项仍保留 partial。 2026-12-23 ModelHub鉴权修复后再次提交真实唤醒WAV：HTTP200、wake=true、ASR 0.484秒、Core 2.891秒、Breeze 163.75秒，state=replied；完整实时项因TTS延迟仍保持partial。 2026-12-23 Breeze已驻留时真实语音复测仍耗时238.125秒（ASR0.5秒、Core4.297秒）；排除单纯冷启动，性能问题保持partial，未改模型参数。 2026-12-23 隔离验证 fastBackbone/CUDA Graph 配置：进程启动日志显示启用，但未保持监听、未生成音频；生产稳定配置未改变。 2026-12-23 最小性能修复后真实复测：关闭 FP32 attention 与 CUDA_LAUNCH_BLOCKING，短文本TTS 313秒→62.2秒，完整语音网关 Breeze 238.1秒→59.1秒，总链路66.5秒、HTTP200、state=replied。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 守护恢复后的新TTS进程短文本真实复测HTTP200、约61秒，性能配置持久生效。 2026-12-23 通过服务器17864中继真实启动/停止Android监听并读到非零麦克风电平；电脑扬声器两次播放未触发端侧KWS，保留partial。 2026-12-23 端侧离线正样本3倍增益后经电脑扬声器实体播放，仍wake=false；能量门录音达到上限后语音HTTPError，保持partial。 2026-12-23 服务器重组实体失败录音直接送Whisper返回HTTP200但空文本；进一步确认声学内容未形成可识别语音，保持partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净 ModelHub/ServiceCatalog 回归 16/16 通过。 2026-12-24 服务器纯净模型流式取消回归 2/2 通过。 2026-12-24 服务器纯净模型目录/Webhook契约回归 6/6 通过。 2026-12-24补测：已关联3份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2068,10 +2074,11 @@
         "服务器纯净Update提醒MCP批测20261224.json",
         "服务器纯净Update提醒到期批测20261224.json",
         "服务器纯净Update预演技能沉淀批测20261224.json",
-        "服务器纯净Update排期提醒回归竞态20261224.json"
+        "服务器纯净Update排期提醒回归竞态20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。 五秒间隔任务到期自然触发，子进程返回 0，重启后仍能读取退出码和下一次时间。 实测手动 tick 与自然调度，重复宿主因服务锁退出，同一运行中任务重投返回 409，关闭完成时已回收测试子进程。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。 2026-12-24 服务器纯净提醒批次通过创建/查询/延期/删除、非法参数、到期失败保留、成功幂等；未向外部通道投递。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。 2026-12-24 服务器纯净排期回归 31/32 通过；新闻 done 后确认锁释放竞态导致第二次 tick 返回 busy，保留失败边界。 2026-12-24 最小修复后服务器纯净排期提醒全量回归 32/32 通过。",
+      "note": "主动服务实际进程验收两次正常启停，HTTP 派发两条本地任务，退出码 0 和 7 均在重启后保留。 五秒间隔任务到期自然触发，子进程返回 0，重启后仍能读取退出码和下一次时间。 实测手动 tick 与自然调度，重复宿主因服务锁退出，同一运行中任务重投返回 409，关闭完成时已回收测试子进程。 服务器本机VerifyCapabilities真实探测：21通过、8失败、3跳过；失败边界按服务器实际状态记录。 2026-12-24 服务器纯净提醒批次通过创建/查询/延期/删除、非法参数、到期失败保留、成功幂等；未向外部通道投递。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。 2026-12-24 服务器纯净排期回归 31/32 通过；新闻 done 后确认锁释放竞态导致第二次 tick 返回 busy，保留失败边界。 2026-12-24 最小修复后服务器纯净排期提醒全量回归 32/32 通过。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2296,10 +2303,11 @@
         "服务器Facts终端健康最终复测20261221.json",
         "服务器纯净Update隔离宿主Harness依赖边界20261224.json",
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
-        "服务器主动插件恢复三类续测20261224.json"
+        "服务器主动插件恢复三类续测20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2330,10 +2338,11 @@
         "服务器ChannelsConsole健康路径最小修复复测20261221.json",
         "服务器纯净Update隔离宿主Harness依赖边界20261224.json",
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
-        "服务器主动插件恢复三类续测20261224.json"
+        "服务器主动插件恢复三类续测20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。",
+      "note": "服务器channels健康路径与console看护配置最小修复后复测通过；终端Facts链路已单独修复，剩余历史任务拉起失败保留。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2405,10 +2414,11 @@
         "服务器纯净Update音频播放客户端回归20261224.json",
         "服务器纯净Update模型目录Webhook契约回归20261224.json",
         "服务器纯净Update凭据迁移退役回归20261224.json",
-        "服务器纯净Update在场主动观察回归20261224.json"
+        "服务器纯净Update在场主动观察回归20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。 2026-12-24 服务器纯净 QQ官方HTTP/iLink传输协议回归 5/5 通过。 2026-12-24 服务器纯净 Node QQ/微信通道传输回归 3/3 通过。 2026-12-24 服务器纯净 Windows 插件单元回归 9/9 通过。 2026-12-24 服务器纯净 ModelHub/ServiceCatalog 回归 16/16 通过。 2026-12-24 服务器纯净模型流式取消回归 2/2 通过。 2026-12-24 服务器纯净语音会话/监听/路由单元回归 51/51 通过；仅使用夹具。 2026-12-24 服务器纯净音频播放客户端/主动路由回归 9/9 通过。 2026-12-24 服务器纯净模型目录/Webhook契约回归 6/6 通过。 2026-12-24 服务器纯净凭据迁移/旧密钥退役回归 9/9 通过。 2026-12-24 服务器纯净在场/主动/观察/屏幕归属回归 62/62 通过；使用隔离夹具。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 Backend TypeScript typecheck通过，5个MJS语法检查全部通过。 2026-12-24 服务器纯净 Core 任务批次 20/20 通过，覆盖状态幂等、来源隔离、工具调用、取消/超时、恢复、提示词版本和通知重发；外部模型真实请求仍按独立项保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。 2026-12-24 服务器纯净 Channels/Facts 进程与目录回归 6/6 通过。 2026-12-24 服务器纯净 QQ官方HTTP/iLink传输协议回归 5/5 通过。 2026-12-24 服务器纯净 Node QQ/微信通道传输回归 3/3 通过。 2026-12-24 服务器纯净 Windows 插件单元回归 9/9 通过。 2026-12-24 服务器纯净 ModelHub/ServiceCatalog 回归 16/16 通过。 2026-12-24 服务器纯净模型流式取消回归 2/2 通过。 2026-12-24 服务器纯净语音会话/监听/路由单元回归 51/51 通过；仅使用夹具。 2026-12-24 服务器纯净音频播放客户端/主动路由回归 9/9 通过。 2026-12-24 服务器纯净模型目录/Webhook契约回归 6/6 通过。 2026-12-24 服务器纯净凭据迁移/旧密钥退役回归 9/9 通过。 2026-12-24 服务器纯净在场/主动/观察/屏幕归属回归 62/62 通过；使用隔离夹具。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2437,10 +2447,11 @@
         "服务器纯净Update构建基线批测20261224.json",
         "服务器纯净Update架构与服务边界回归20261224.json",
         "生产服务健康与契约续测20261224.json",
-        "生产main覆盖与插件服务修复复测20261224.json"
+        "生产main覆盖与插件服务修复复测20261224.json",
+        "生产main覆盖后全服务健康复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4425,6 +4436,19 @@
       "L-03",
       "M-02",
       "Q6-03"
+    ],
+    "生产main覆盖后全服务健康复测20261224.json": [
+      "A-02",
+      "B-03",
+      "C-05",
+      "E-04",
+      "F-03",
+      "H-02",
+      "I-05",
+      "L-01",
+      "L-02",
+      "M-01",
+      "M-02"
     ]
   }
 }

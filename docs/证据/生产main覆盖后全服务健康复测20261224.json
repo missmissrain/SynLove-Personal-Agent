@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-24",
+  "sourceCommit": "aa7b8b3",
+  "target": "生产 main 覆盖后的服务器服务矩阵",
+  "health": {
+    "core8790": 200,
+    "facts8802": 200,
+    "channels8805": 200,
+    "voice8812": 200,
+    "primaryAgent8813": 200,
+    "proactive8820": 200,
+    "plugins8830": 200,
+    "modelhub8810": 200,
+    "streamingAsr10095": "监听已验证，HTTP 探测按 WebSocket 返回 426"
+  },
+  "pluginMcp": {
+    "initialize": 200,
+    "weatherForecast": 200
+  },
+  "remaining": ["17866 未监听", "3081 微信注入服务未监听", "安卓/OpenCode 暂缓"]
+}
