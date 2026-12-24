@@ -13,6 +13,7 @@ from kernel.transport.HttpJson import split_url
 from voice.primaryAgentClient import PrimaryAgentClient
 from voice.voiceGateway import VoiceGateway
 from voice.voicePipeline import VoicePipeline
+from voice.wakeWordDetector import WakeWordDetector
 
 
 class VoiceGatewayRunner:
@@ -36,6 +37,8 @@ class VoiceGatewayRunner:
             registry=self.registry,
             agent=PrimaryAgentClient(root=self.root),
         )
+        voice_cfg = getattr(self.registry, "voice", {}) or {}
+        pipeline.detector = WakeWordDetector(voice_cfg.get("wakeWords"), voice_cfg.get("wakeWordAliases"))
         return VoiceGateway(host=address.hostname, port=address.port, pipeline=pipeline)
 
     def run(self):

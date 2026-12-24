@@ -11,14 +11,18 @@ import re
 class WakeWordDetector:
     """提供与具体关键词模型解耦的唤醒词检测接口。"""
 
-    def __init__(self, wake_words=None):
-        """wake_words 为允许触发本轮会话的关键词列表，默认包含“欣爱”。"""
+    def __init__(self, wake_words=None, aliases=None):
+        """wake_words 为关键词列表；aliases 为配置明确允许的 ASR 变体，默认包含“欣爱”。"""
         self.wake_words = tuple(
             str(item).strip() for item in (wake_words or ("欣爱",))
             if str(item).strip()
         )
         if not self.wake_words:
             raise ValueError("至少需要一个唤醒词")
+        self.aliases = tuple(
+            str(item).strip() for item in (aliases or ())
+            if str(item).strip() and str(item).strip() not in self.wake_words
+        )
 
     def detect(self, text):
         """text 为 ASR 输出文本；返回是否唤醒、去掉唤醒词后的指令和命中的关键词。"""
@@ -30,4 +34,9 @@ class WakeWordDetector:
             if index >= 0:
                 command = normalized[index + len(keyword):].strip(" ，。！？、,.!?：:；;")
                 return {"wake": True, "command": command, "keyword": keyword}
+        for alias in self.aliases:
+            index = normalized.find(alias)
+            if index >= 0:
+                command = normalized[index + len(alias):].strip(" ，。！？、,.!?：:；;")
+                return {"wake": True, "command": command, "keyword": self.wake_words[0]}
         return {"wake": False, "command": normalized, "keyword": ""}

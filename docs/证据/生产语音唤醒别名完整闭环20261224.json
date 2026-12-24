@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-24",
+  "fix": {
+    "wakeWordDetector": "支持配置显式wakeWordAliases，仅映射到主唤醒词，不做任意模糊匹配",
+    "productionAlias": "亲爱 -> 欣爱",
+    "voiceInbound": "ef056dbb，统一request_bytes headers兼容修复"
+  },
+  "input": "实际Breeze TTS生成的‘欣爱，现在几点’WAV",
+  "endpoint": "http://127.0.0.1:8812/v1/voice/turn",
+  "result": {
+    "http": 200,
+    "transcript": "亲爱 现在几点",
+    "wake": true,
+    "keyword": "欣爱",
+    "command": "现在几点",
+    "state": "replied",
+    "agentSeconds": 2.015,
+    "ttsSeconds": 61.672,
+    "gatewaySeconds": 77.469,
+    "replyGenerated": true,
+    "audioSegments": 1
+  },
+  "status": "passed",
+  "scope": "服务器真实TTS音频→ASR→受控唤醒别名→Core→TTS回复；未播放到终端"
+}

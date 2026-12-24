@@ -30,6 +30,7 @@ from kernel.registry.ServiceCatalog import ServiceCatalog  # noqa: E402
 from kernel.transport.HttpJson import split_url  # noqa: E402
 from channels.InitiativeExecutor import InitiativeExecutor  # noqa: E402
 from proactive.ProactiveClient import ProactiveClient  # noqa: E402
+from voice.wakeWordDetector import WakeWordDetector  # noqa: E402
 
 def main():
     """无参数；按配置装配发送器与入站适配器后常驻。"""
@@ -51,6 +52,8 @@ def main():
     }
     proactive = ProactiveClient(ROOT)
     pipeline = VoicePipeline(registry=catalog, agent=PrimaryAgentClient(root=ROOT))
+    voice_cfg = getattr(catalog, "voice", {}) or {}
+    pipeline.detector = WakeWordDetector(voice_cfg.get("wakeWords"), voice_cfg.get("wakeWordAliases"))
     active = threading.Event()
     # 监听决策在主动服务，事实只由Facts持有；通道仅提交请求与执行投递。
     service = GatewayService(ROOT, host=endpoint["host"], port=endpoint["port"],
