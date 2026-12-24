@@ -136,10 +136,11 @@
         "插件注册发现与技能读取实测20261215.json",
         "Plugins服务隔离重启真实复测20261223.json",
         "服务边界与插件回归复测20261223.json",
-        "生产终端管理员与MCP真实续测20261224.json"
+        "生产终端管理员与MCP真实续测20261224.json",
+        "生产main覆盖与插件服务修复复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "实际 HTTP 服务完成 47 个工具声明的发现。禁用 crawler 后工具和资源消失，非法版本被拒，恢复清单后重新发现。 2026-12-23 Plugins 服务随机回环端口重启后工具注册数量和 MCP 响应均恢复，生产托管迁移检查未绕过。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
+      "note": "实际 HTTP 服务完成 47 个工具声明的发现。禁用 crawler 后工具和资源消失，非法版本被拒，恢复清单后重新发现。 2026-12-23 Plugins 服务随机回环端口重启后工具注册数量和 MCP 响应均恢复，生产托管迁移检查未绕过。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1019,10 +1020,11 @@
         "Update配置与产物齐备续测20261221.json",
         "Update配置与产物存在性审计20261223.json",
         "服务器纯净Update构建基线批测20261224.json",
-        "生产服务健康与契约续测20261224.json"
+        "生产服务健康与契约续测20261224.json",
+        "生产main覆盖与插件服务修复复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。新增本机与服务器 update 工作区的私有配置/锁文件/生成产物存在性审计：服务器模型配置与 web 产物齐备，但本机私有模型/密钥配置、两处 console/dist 和 executionConfig 未齐备；只记录存在性，不读取密钥，因此保持 partial。 2026-12-23 只读审计本机/服务器update配置与产物存在性，未读取密钥；本机部分模型/执行配置缺失，保持partial。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。",
+      "note": "本轮实际检查 Python 3.9.20、Node v24.14.0、Java 17.0.12、compileall、Node语法、Git HEAD和配置模板/锁文件存在性。新增本机与服务器 update 工作区的私有配置/锁文件/生成产物存在性审计：服务器模型配置与 web 产物齐备，但本机私有模型/密钥配置、两处 console/dist 和 executionConfig 未齐备；只记录存在性，不读取密钥，因此保持 partial。 2026-12-23 只读审计本机/服务器update配置与产物存在性，未读取密钥；本机部分模型/执行配置缺失，保持partial。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1443,10 +1445,11 @@
         "天气Forecast实况与经纬度边界续测20261219.json",
         "安卓天气请求队列静默实测20261222.json",
         "服务器纯净Update插件业务批测20261224.json",
-        "生产终端管理员与MCP真实续测20261224.json"
+        "生产终端管理员与MCP真实续测20261224.json",
+        "生产main覆盖与插件服务修复复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
+      "note": "天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1774,10 +1777,11 @@
         "安卓在线但下行指令队列未消费复测20261218.json",
         "终端队列优先级修复与回归20261218.json",
         "服务器干净Update队列修复验收20261218.json",
-        "生产服务健康与契约续测20261224.json"
+        "生产服务健康与契约续测20261224.json",
+        "生产main覆盖与插件服务修复复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。",
+      "note": "本地 Terminal/Relay 协议边界21项通过；真实远控 MCP 端点连接关闭，生产/安卓中继仍未覆盖。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 进一步实测确认心跳在线但 probe/OTA 下行命令保持 queued，无终端结果；消费链路失败边界已保留。 update 已修复交互指令被主动采样队列饿死：过期清理+优先级；针对性回归通过，服务器旧实例尚未部署该修复。 服务器已建立干净 update 工作区并通过 Python312 队列修复验收；生产服务尚未切换。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2350,10 +2354,11 @@
         "时间线损坏行与并发写入及离线恢复实测20261215.json",
         "Facts状态重启磁盘故障恢复续测20261219.json",
         "服务器纯净Update隔离宿主Harness依赖边界20261224.json",
-        "服务器纯净Update隔离宿主全服务恢复批测20261224.json"
+        "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
+        "生产main覆盖与插件服务修复复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。 旧版真实宿主在健康采样前注入故障，回退器保留失败码，并恢复全部当前源码。现有分域证据已纳入记忆插件重启、模型调度锁回收、QQ 通知重试、终端与 Facts 恢复及 Hub 新任务。真实模型负载下的分域恢复、在途任务对账与业务数据版本回退仍待验。 时间线已另测离线快照恢复及 MCP 原记录读回。 2026-12-19 补充 Facts presence/listening 状态重启、过期快照、磁盘故障与恢复证据；QQ/微信 StateRepository 全边界仍待补齐。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。",
+      "note": "当前 update 隔离四仓按摘要回退并恢复，旧版及当前宿主均实际启动。Probe、Facts 故障及恢复通过。业务数据版本回退与各分域状态仍需分别验收。 旧版真实宿主在健康采样前注入故障，回退器保留失败码，并恢复全部当前源码。现有分域证据已纳入记忆插件重启、模型调度锁回收、QQ 通知重试、终端与 Facts 恢复及 Hub 新任务。真实模型负载下的分域恢复、在途任务对账与业务数据版本回退仍待验。 时间线已另测离线快照恢复及 MCP 原记录读回。 2026-12-19 补充 Facts presence/listening 状态重启、过期快照、磁盘故障与恢复证据；QQ/微信 StateRepository 全边界仍待补齐。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2431,10 +2436,11 @@
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
         "服务器纯净Update构建基线批测20261224.json",
         "服务器纯净Update架构与服务边界回归20261224.json",
-        "生产服务健康与契约续测20261224.json"
+        "生产服务健康与契约续测20261224.json",
+        "生产main覆盖与插件服务修复复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4120,10 +4126,11 @@
         "Facts服务隔离重启真实复测20261223.json",
         "Channels服务隔离重启真实复测20261223.json",
         "Proactive服务隔离重启真实复测20261223.json",
-        "生产服务健康与契约续测20261224.json"
+        "生产服务健康与契约续测20261224.json",
+        "生产main覆盖与插件服务修复复测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 隔离 Plugins 实例两轮启动/关闭/重启通过，端口释放、health和tools/list恢复；其他服务逐个重启仍按原边界。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-23 Proactive隔离服务壳两轮启动/关闭通过，health/status/research状态和未知路由正常；使用stub调度器，真实主动任务仍按边界保留。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。",
+      "note": "已归档 Core 任务、Facts 观测、Hub 指令、QQ 队列、主动任务、记忆插件及模型服务与控制台的进程重启回执。各服务的日志连续性和资源释放证据尚未逐一齐备。 补充验证 Proactive 重启后自动恢复到期提醒，Channels 与 Facts HTTP 入队一次。 本轮在全新临时副本真实启动 Facts/Channels/Plugins/Proactive，提醒在主动服务停机期间保持待触发，跨到期点重启后唯一通知入队并从待触发列表消失。首次副本复制遗漏 kernel/terminal/runtime 的失败及修复后重跑均留存。其他 Models/Terminal/Android 服务重启尚未全覆盖。 隔离全栈实测 10 个宿主全部就绪，连续观察 4 次；Facts 停机返回503、旧任务恢复、重启探针和端口回收通过。 2026-12-23 隔离 Plugins 实例两轮启动/关闭/重启通过，端口释放、health和tools/list恢复；其他服务逐个重启仍按原边界。 2026-12-23 Facts隔离实例两轮启动/关闭/重启通过，health、devices、presence和未知路由回执正常；未触碰生产实例。 2026-12-23 Channels隔离实例两轮启动/关闭通过，health/status/probes和未知路由回执正常；无凭据通道RuntimeError按边界记录。 2026-12-23 Proactive隔离服务壳两轮启动/关闭通过，health/status/research状态和未知路由正常；使用stub调度器，真实主动任务仍按边界保留。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4409,6 +4416,15 @@
       "Q2-10",
       "Q4-01",
       "Q6-02"
+    ],
+    "生产main覆盖与插件服务修复复测20261224.json": [
+      "A-02",
+      "D-01",
+      "D-11",
+      "G-04",
+      "L-03",
+      "M-02",
+      "Q6-03"
     ]
   }
 }

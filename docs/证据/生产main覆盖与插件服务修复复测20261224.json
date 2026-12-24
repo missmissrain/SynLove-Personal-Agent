@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-24",
+  "sourceCommit": "aa7b8b3",
+  "deployment": {
+    "target": "G:\\SynLove-houtai\\repos\\personal-agent",
+    "mode": "只覆盖代码目录与入口文件，保留 config/runtime/模型/虚拟环境/密钥",
+    "rollback": "G:\\SynLove-houtai\\repos\\personal-agent-before-main-20261224",
+    "productionCodeHashChecked": true
+  },
+  "rootCauseAndFix": {
+    "oldConfig": "serviceConfig.json 中仍登记 reminders/digest/video，且 plugins.pluginData 缺失；plugins.json 仍含已退役 host/port",
+    "fix": "备份后迁移 plugins.pluginData 到 ../backend-service/businessRuntime，删除旧业务登记和 plugins.json 的 host/port；将 SynLove-PluginService 任务改到生产 start_plugin.bat"
+  },
+  "realVerification": {
+    "pluginPort8830": true,
+    "mcpInitialize": 200,
+    "mcpWeatherForecast": 200,
+    "listenerCommandUsesProductionPath": true,
+    "weatherResponseStructured": true
+  },
+  "ports": {
+    "7862": true, "8081": true, "8790": true, "8802": true,
+    "8805": true, "8810": true, "8812": true, "8813": true,
+    "8820": true, "8830": true, "10095": true, "17864": true,
+    "17866": false, "3080": true, "3081": false
+  },
+  "remainingBoundaries": [
+    "17866 文件/OTA服务仍未监听",
+    "3081 微信注入服务未监听",
+    "安卓实机与OpenCode按用户要求暂缓"
+  ]
+}
