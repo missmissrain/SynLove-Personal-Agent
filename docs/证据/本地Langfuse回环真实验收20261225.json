@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-25",
+  "target": "kernel diagnostics LogManager/TraceSpan -> local Langfuse ingestion",
+  "config": {"enabled": true, "baseURL": "http://127.0.0.1:<ephemeral>", "credentials": "仅临时测试环境变量"},
+  "result": {"received": 1, "path": "/api/public/ingestion", "batchBytes": 1067, "http": 200},
+  "cloud": false,
+  "conclusion": "本地 Langfuse exporter 回环通过；生产云端上报仍保持默认关闭"
+}
