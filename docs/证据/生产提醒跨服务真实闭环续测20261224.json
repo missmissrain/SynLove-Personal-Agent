@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "environment": "服务器生产插件 MCP、Facts notifications.sqlite、Channels 通知拉取器",
+  "input": {"tool": "remind_add", "text": "SynLove生产闭环验收临时提醒", "inSeconds": 5},
+  "steps": [
+    {"step": "MCP创建", "http": 200, "result": "取得提醒ID 17"},
+    {"step": "到期调度", "waitSeconds": 15, "result": "Facts通知记录生成"},
+    {"step": "通知确认", "result": "notifications.sqlite acked 非空，约0.8秒内确认"},
+    {"step": "清理", "result": "通过 remind_delete 删除临时提醒"}
+  ],
+  "status": "passed",
+  "scope": "真实生产服务跨服务闭环；未触发外部账号消息或音频播放"
+}

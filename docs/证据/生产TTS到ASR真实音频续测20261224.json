@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-24",
+  "environment": "服务器生产 TTS 7862 + ASR 8081，未播放音频",
+  "inputText": "现在几点",
+  "tts": {"endpoint": "/v1/audio/speech", "format": "wav", "instruction": "甜美、清晰、年轻的中文少女声音", "elapsedMs": 80442, "audioHeader": "RIFF/WAVE", "status": "passed"},
+  "asr": {"endpoint": "/v1/audio/transcriptions", "language": "zh", "coldElapsedMs": 313363, "warmElapsedMs": 6494, "text": "现在几点", "segments": 1, "status": "passed"},
+  "scope": "实际TTS生成音频作为ASR输入；未触发KWS、Core或终端播放",
+  "limitation": "ASR首次冷启动约313秒；同一进程第二次识别约6.5秒，瓶颈主要是冷启动而非常态推理"
+}

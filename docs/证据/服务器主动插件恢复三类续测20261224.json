@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-24",
+  "branch": "main (由 update 分支改名)",
+  "environment": "Administrator@47.111.64.20:21118，G:/SynLove-houtai/repos/clean-update-20261224，Python312",
+  "scope": "主动能力、插件/MCP边界、恢复与资源释放；不含安卓实机和OpenCode",
+  "batches": [
+    {
+      "name": "proactive",
+      "tests": 45,
+      "passed": 45,
+      "failed": 0,
+      "commands": ["python -X utf8 -m unittest -v tests.PresenceInferenceTests tests.ProfilePresenceTests tests.ProactiveServiceTests tests.ProactiveListeningTests tests.ProactiveAudioRouteTests tests.ProactiveStateOwnershipTests tests.InitiativeDeliveryTests tests.ProactiveDrainTests"],
+      "evidenceLog": "G:/SynLove-houtai/repos/clean-update-20261224/runtime/acceptance-proactive-20261224-rerun.log",
+      "coverage": ["在场证据权重", "画像先验", "蓝牙/媒体冲突", "监听目标", "主动投递", "状态预算", "线程停止排空与恢复"],
+      "limitations": ["隔离替身，不含安卓麦克风和真实终端播放"]
+    },
+    {
+      "name": "plugins_mcp",
+      "tests": 71,
+      "passed": 71,
+      "failed": 0,
+      "commands": ["python -X utf8 -m unittest -v crawler/news/video/memory/music/plugin MCP tests", "python -X utf8 -m unittest -v tests.NewsBrowserMcpTests"],
+      "evidenceLog": "G:/SynLove-houtai/repos/clean-update-20261224/runtime/acceptance-plugins-20261224-rerun.log",
+      "supplementLog": "G:/SynLove-houtai/repos/clean-update-20261224/runtime/acceptance-news-browser-20261224.log",
+      "coverage": ["crawler网络边界", "news调度与MCP", "video路径与清理", "memory窗口与仓储", "music参数", "插件发现/鉴权/技能/跨插件边界"],
+      "limitations": ["外部账号真实发送和真实版权媒体播放另列"]
+    },
+    {
+      "name": "recovery_resources",
+      "tests": 46,
+      "passed": 46,
+      "failed": 0,
+      "commands": ["python -X utf8 -m unittest -v tests.MicroServiceTests tests.MicroServiceStressTests tests.OtaUpdaterTests tests.ManagedRelayNodeTests tests.InstanceLockTests tests.GuardPortCatalogTests tests.BackgroundTaskEntrypointTests", "node --test tests/ProductionRegressionTests.mjs tests/NodeProcessManager.test.mjs tests/ServiceBoundaryTest.mjs"],
+      "evidenceLog": "G:/SynLove-houtai/repos/clean-update-20261224/runtime/acceptance-recovery-20261224-rerun.log",
+      "nodeEvidenceLog": "G:/SynLove-houtai/repos/clean-update-20261224/runtime/acceptance-recovery-node-20261224.log",
+      "coverage": ["服务租约", "重复启动", "幂等", "文件中断清理", "OTA逻辑", "中继恢复", "锁释放", "后台任务隔离", "Node进程回收"],
+      "limitations": ["未覆盖安卓安装回执和真实设备断线恢复"]
+    }
+  ],
+  "testFixtureCorrection": "News浏览器首轮因纯净工作区缺少plugins.pluginData夹具出现6个宿主初始化错误；补入临时隔离服务目录后6/6通过，未修改生产配置。"
+}

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-24",
+  "fix": {"commit": "ef056dbb", "file": "channels/VoiceInbound.py", "change": "request_bytes改用headers传递audio/octet-stream，修复旧content_type参数TypeError"},
+  "configuration": {"voiceConfig": "恢复asrBaseURL=http://127.0.0.1:18881/v1", "tunnel": "临时本机18881→8081回环转发，仅用于验收"},
+  "tests": [
+    {"audio": "现在几点", "http": 200, "transcript": "现在几点", "wake": false, "state": "waiting_for_wake_word", "elapsedMs": 53244},
+    {"audio": "欣爱，现在几点", "http": 200, "transcript": "亲爱 现在几点", "wake": false, "state": "waiting_for_wake_word", "elapsedMs": 52818}
+  ],
+  "result": "VoiceInbound TypeError和ASR端口拒绝已修复；当前真实瓶颈是TTS音频将欣爱识别为亲爱，KWS未命中，因此Core/TTS回复未触发。"
+}

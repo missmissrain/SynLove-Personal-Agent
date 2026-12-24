@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-24",
+  "environment": "Administrator@47.111.64.20:21118，生产插件服务 http://127.0.0.1:8830/mcp",
+  "tasks": [
+    {"tool": "weather_forecast", "input": "杭州经纬度", "http": 200, "result": "返回当前温度与日温度"},
+    {"tool": "crawler_text", "input": "http://example.com", "http": 200, "result": "返回正文"},
+    {"tool": "remind_add/list/delete", "input": "60秒临时提醒", "http": 200, "result": "创建、查询、删除均完成，未保留临时任务"},
+    {"tool": "memory_search", "input": "keyword=SynLove, limit=3", "http": 200, "result": "空结果，协议正常"},
+    {"tool": "kugou_search", "input": "keyword=晴天, limit=3", "http": 200, "result": "返回搜索结果，未播放"},
+    {"tool": "weather_search", "input": "杭州", "http": 200, "result": "返回空结果，未报错"}
+  ],
+  "failedAttempts": [
+    {"tool": "crawler_text", "input": "https://example.com", "result": "TLS证书校验失败，随后用HTTP协议成功，保留为网络环境边界"},
+    {"tool": "memory_search/kugou_search", "input": "错误字段query", "result": "统一MCP正确返回参数校验错误，改用keyword后通过"}
+  ],
+  "scope": "生产MCP真实调用；未执行音乐播放、外部发送或不可逆操作"
+}

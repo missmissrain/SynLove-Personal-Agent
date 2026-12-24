@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-24",
+  "input": "上一轮生产Breeze生成的现在几点.wav",
+  "endpoint": "http://127.0.0.1:8805/v1/inbound/voice",
+  "result": {"http": 500, "errorType": "TypeError"},
+  "scope": "实际TTS音频提交到生产消息网关；未播放",
+  "diagnosis": "TTS→ASR直连已通过，但消息网关到Voice/Core整轮回复仍失败，不能将服务器语音闭环标记为通过。",
+  "next": "保留为生产语音入口失败边界，后续需定位VoiceInbound/VoiceGateway下游TypeError后重跑。"
+}
