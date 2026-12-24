@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-25",
+  "target": "生产 weather_search MCP 正确编码复测",
+  "request": {"name": "Hangzhou", "encoding": "UTF-8 JSON"},
+  "response": {"http": 200, "resultCount": 3, "coordinatesReturned": true},
+  "diagnosis": "此前中文杭州空结果来自 PowerShell 内嵌中文导致的请求编码损坏；插件直调与正确 JSON 请求均返回结果",
+  "remaining": "新闻 dry_run 120 秒超时仍待独立处理"
+}
