@@ -135,10 +135,11 @@
       "evidence": [
         "插件注册发现与技能读取实测20261215.json",
         "Plugins服务隔离重启真实复测20261223.json",
-        "服务边界与插件回归复测20261223.json"
+        "服务边界与插件回归复测20261223.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "实际 HTTP 服务完成 47 个工具声明的发现。禁用 crawler 后工具和资源消失，非法版本被拒，恢复清单后重新发现。 2026-12-23 Plugins 服务随机回环端口重启后工具注册数量和 MCP 响应均恢复，生产托管迁移检查未绕过。 2026-12-23 服务边界与插件回归59项全部通过。",
+      "note": "实际 HTTP 服务完成 47 个工具声明的发现。禁用 crawler 后工具和资源消失，非法版本被拒，恢复清单后重新发现。 2026-12-23 Plugins 服务随机回环端口重启后工具注册数量和 MCP 响应均恢复，生产托管迁移检查未绕过。 2026-12-23 服务边界与插件回归59项全部通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1441,10 +1442,11 @@
         "天气搜索与提醒规则续测20261219.json",
         "天气Forecast实况与经纬度边界续测20261219.json",
         "安卓天气请求队列静默实测20261222.json",
-        "服务器纯净Update插件业务批测20261224.json"
+        "服务器纯净Update插件业务批测20261224.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。",
+      "note": "天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1715,10 +1717,11 @@
         "安卓连接持久性静默采样20261222.json",
         "安卓连接开关恢复静默实测20261222.json",
         "服务器纯净Update PC终端独立交付批测20261224.json",
-        "服务器纯净Update隔离宿主全服务恢复批测20261224.json"
+        "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1747,10 +1750,11 @@
         "安卓本机API大小限制静默实测20261222.json",
         "安卓本机API连续请求稳定性20261222.json",
         "服务器纯净Update终端安全边界批测20261224.json",
-        "服务器纯净Update音频播放客户端回归20261224.json"
+        "服务器纯净Update音频播放客户端回归20261224.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。 2026-12-24 服务器纯净音频播放客户端/主动路由回归 9/9 通过。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。 2026-12-24 服务器纯净音频播放客户端/主动路由回归 9/9 通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1816,10 +1820,11 @@
         "Breeze守护自动恢复真实复测20261223.json",
         "服务器纯净Update WindowsMCP依赖边界20261224.json",
         "服务器纯净Update WindowsMCP异常退出恢复批测20261224.json",
-        "服务器纯净Update PC终端独立交付批测20261224.json"
+        "服务器纯净Update PC终端独立交付批测20261224.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。 2026-12-24 服务器纯净 Windows MCP 0.8.5 已安装到隔离目录并通过工具目录、无窗口回执、未知工具、进程异常退出、连接失败、重启首次404与第二次恢复闭环。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。",
+      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。 2026-12-24 服务器纯净 Windows MCP 0.8.5 已安装到隔离目录并通过工具目录、无窗口回执、未知工具、进程异常退出、连接失败、重启首次404与第二次恢复闭环。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3025,10 +3030,11 @@
         "安卓天气真机搜索失败与中继路径复测20261215.json",
         "安卓天气VPS真机复验20261215.json",
         "Update天气MCP搜索预报真实续测20261221.json",
-        "服务器干净Update插件真实Action续测20261221.json"
+        "服务器干净Update插件真实Action续测20261221.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 克隆真实 action 续测：音乐搜索、天气预报、提醒创建/读取、视频协议拒绝均有回执；调度器到期处理未在独立插件进程中运行，保持原状态。",
+      "note": "干净 Update 克隆真实 action 续测：音乐搜索、天气预报、提醒创建/读取、视频协议拒绝均有回执；调度器到期处理未在独立插件进程中运行，保持原状态。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3137,10 +3143,11 @@
       "evidence": [
         "主动语音路由衰减事实恢复与到期重推实测20261215.json",
         "在场证据权限缓存与知识图谱先验实测20261215.json",
-        "安卓真机VPS感知采样与相机候选修复实测20261215.json"
+        "安卓真机VPS感知采样与相机候选修复实测20261215.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "已证实设备失联时不投送，模拟蓝牙输出改变时改选。实际 Facts HTTP 停机返回 503，同数据根恢复后回用事实。摄像头及定位失败待验。 回环终端验证相机和定位权限失败保持未知、信号恢复、过期缓存和离线停止采样。真实设备权限仍待验。 真机旧版相机超时保持未知，同轮其余终端证据仍能取得。真机撤权路径待验。",
+      "note": "已证实设备失联时不投送，模拟蓝牙输出改变时改选。实际 Facts HTTP 停机返回 503，同数据根恢复后回用事实。摄像头及定位失败待验。 回环终端验证相机和定位权限失败保持未知、信号恢复、过期缓存和离线停止采样。真实设备权限仍待验。 真机旧版相机超时保持未知，同轮其余终端证据仍能取得。真机撤权路径待验。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3700,10 +3707,11 @@
         "服务器纯净UpdateCrawler公网批测20261224.json",
         "服务器纯净Update OpenCode配置损坏边界20261224.json",
         "服务器纯净Update OpenCode本地模型启动超时20261224.json",
-        "服务器纯净Update插件装载回归20261224.json"
+        "服务器纯净Update插件装载回归20261224.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。 2026-12-24 隔离 Gemma provider 已准备但 OpenCode 未在窗口内监听，coding 真实任务仍未覆盖。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。 2026-12-24 隔离 Gemma provider 已准备但 OpenCode 未在窗口内监听，coding 真实任务仍未覆盖。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3835,10 +3843,11 @@
         "安卓连接持久性静默采样20261222.json",
         "安卓连接开关恢复静默实测20261222.json",
         "Facts设备事实过期恢复真实复测20261223.json",
-        "服务器纯净Update PC终端独立交付批测20261224.json"
+        "服务器纯净Update PC终端独立交付批测20261224.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-23 隔离设备事实快照过期后返回503，刷新快照恢复200，故障恢复路径通过。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-23 隔离设备事实快照过期后返回503，刷新快照恢复200，故障恢复路径通过。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4082,10 +4091,11 @@
         "统一日志脱敏真实复测20261223.json",
         "服务器纯净Update终端安全边界批测20261224.json",
         "服务器纯净Update PC终端独立交付批测20261224.json",
-        "服务器纯净Update凭据迁移退役回归20261224.json"
+        "服务器纯净Update凭据迁移退役回归20261224.json",
+        "生产终端管理员与MCP真实续测20261224.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 静默媒体协议校验：缺少state或state类型错误均返回HTTP500，pending前后保持空队列，非法payload未改变媒体状态。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-23 LogRedactor真实脱敏复测：Bearer、密钥、URL、邮箱和Windows用户目录原值均未保留。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 服务器纯净凭据迁移/旧密钥退役回归 9/9 通过。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-22 静默权限边界：关闭应用音频开关后 /audio/start 返回 ok=false 且明确提示允许麦克风；恢复开关后权限可用、监听保持未启动，未播放音频。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默无效输入：无效天气ID返回业务 error“请求不存在”；无效应用ID返回 ok=false；未知路由返回404。media/ack 缺少媒体字段当前返回ok=true，作为待审的宽松幂等边界保留，未改变设备状态。 2026-12-22 静默媒体协议校验：缺少state或state类型错误均返回HTTP500，pending前后保持空队列，非法payload未改变媒体状态。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-23 LogRedactor真实脱敏复测：Bearer、密钥、URL、邮箱和Windows用户目录原值均未保留。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 服务器纯净凭据迁移/旧密钥退役回归 9/9 通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4387,6 +4397,18 @@
       "H-05",
       "M-02",
       "Q6-03"
+    ],
+    "生产终端管理员与MCP真实续测20261224.json": [
+      "D-01",
+      "D-11",
+      "G-01",
+      "G-02",
+      "G-06",
+      "N8-03",
+      "O1-06",
+      "Q2-10",
+      "Q4-01",
+      "Q6-02"
     ]
   }
 }

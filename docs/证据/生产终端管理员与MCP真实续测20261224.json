@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-24",
+  "target": "生产终端管理员鉴权、设备清单与插件 MCP 真实请求",
+  "server": "Administrator@47.111.64.20:21118",
+  "terminalAdmin": {
+    "endpoint": "http://127.0.0.1:17864",
+    "auth": "配置中的 Bearer 管理令牌（未写入证据）",
+    "health": {"status": 200, "relayConnected": true, "notificationsConfigured": true},
+    "devices": {"status": 200, "returned": true, "androidGateway": "offline", "tianxuanLaptop": "online"},
+    "deviceObservations": {"status": 404, "note": "生产旧终端实例未暴露该 Facts 原始观测路由，保留边界，不冒充通过"}
+  },
+  "pluginMcp": {
+    "initialize": {"status": 200, "protocolVersion": "2025-06-18"},
+    "toolsList": {"status": 200, "toolCountObserved": true},
+    "weatherForecast": {"status": 200, "structuredText": true}
+  },
+  "sideEffects": "仅查询和公开天气读取；未执行播放、写文件、OTA 或设备命令"
+}
