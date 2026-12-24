@@ -1,0 +1,144 @@
+{
+  "at": "2026-12-24 23:01:55",
+  "deep": false,
+  "git_head": "83061c1",
+  "seconds": 2.6,
+  "total": 12,
+  "passed": 9,
+  "failed": 3,
+  "skipped": 0,
+  "results": [
+    {
+      "id": "service-weixin-admin",
+      "title": "注入服务",
+      "category": "微服务",
+      "ok": false,
+      "skipped": false,
+      "detail": "HTTP 0 返回结构化响应",
+      "evidence": {
+        "status": 0
+      }
+    },
+    {
+      "id": "service-core-web",
+      "title": "控制台 Web",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "鉴权生效（HTTP 401），服务存活",
+      "evidence": {
+        "status": 401
+      }
+    },
+    {
+      "id": "service-facts",
+      "title": "事实服务",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：facts",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-channels",
+      "title": "消息网关",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：channels",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-voice",
+      "title": "语音网关",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：voice-gateway",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-proactive",
+      "title": "自迭代服务",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：proactive",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-plugins",
+      "title": "插件服务",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：plugins",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-primary-agent",
+      "title": "主人格服务",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-terminal",
+      "title": "终端服务",
+      "category": "微服务",
+      "ok": false,
+      "skipped": false,
+      "detail": "HTTP 401 HTTP 401",
+      "evidence": {
+        "status": 401
+      }
+    },
+    {
+      "id": "service-core",
+      "title": "内核管理服务",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：core",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-models",
+      "title": "模型服务",
+      "category": "微服务",
+      "ok": true,
+      "skipped": false,
+      "detail": "自报健康：modelhub",
+      "evidence": {
+        "status": 200
+      }
+    },
+    {
+      "id": "service-console",
+      "title": "控制台服务",
+      "category": "微服务",
+      "ok": false,
+      "skipped": false,
+      "detail": "HTTP 404 HTTP 404",
+      "evidence": {
+        "status": 404
+      }
+    }
+  ]
+}
