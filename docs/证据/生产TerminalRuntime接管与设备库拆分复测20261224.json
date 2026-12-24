@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-24",
+  "sourceCommit": "aa7b8b3",
+  "migration": {
+    "source": "G:\\SynLove-houtai\\repos\\terminal-pc\\runtime\\server\\devices.sqlite",
+    "runtime": "G:\\SynLove-houtai\\repos\\terminal-pc\\runtime\\server",
+    "backupCreated": true,
+    "tables": {
+      "devices": {"rows": 4, "hashMatched": true},
+      "pairs": {"rows": 4, "hashMatched": true},
+      "messages": {"rows": 10, "hashMatched": true},
+      "nonces": {"rows": 111, "hashMatched": true},
+      "commands": {"rows": 626791, "hashMatched": true}
+    },
+    "walCheckpoint": true,
+    "install": "DeviceDatabaseMigration.install completed"
+  },
+  "runtime": {
+    "scheduledTask": "SynLoveTerminalServer",
+    "entry": "G:\\SynLove-houtai\\repos\\personal-agent\\terminalService\\RunTerminalService.py",
+    "port17864": true,
+    "owner": "terminalService",
+    "relayConnected": true
+  },
+  "realEndpoints": {
+    "/health": 200,
+    "/v1/health": 200,
+    "/v1/devices": 200,
+    "/v1/device-observations": 200,
+    "/v1/artifacts": "新处理器已命中；空请求按设计 400"
+  },
+  "remaining": ["17866 独立端口未监听，但文件/产物入口已由 17864 TerminalRuntime 接管", "安卓实机/OpenCode/微信真实账号仍按边界处理"]
+}
