@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-25",
+  "target": "生产插件 MCP weather_forecast + 任务前后资源采样",
+  "request": {"tool": "weather_forecast", "latitude": 30.25, "longitude": 120.17},
+  "response": {"http": 200, "elapsedMs": 1826, "structuredResult": true},
+  "resourceProbe": {
+    "sampled": ["Python/Node PID", "累计 CPU 秒", "RSS 工作集", "NVIDIA used/free/utilization"],
+    "gpuBefore": "469 MiB used / 5561 MiB free / 0%",
+    "gpuAfter": "469 MiB used / 5561 MiB free / 0%",
+    "processCountBefore": 41,
+    "processCountAfter": 41,
+    "processLeakObserved": false
+  },
+  "boundary": "这是任务级前后采样；持续每类服务的自动探针仍需独立守护配置"
+}
