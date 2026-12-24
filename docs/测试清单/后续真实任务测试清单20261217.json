@@ -4463,7 +4463,7 @@
       "basis": "独立验收步骤，关联项通过需独立核对完整范围"
     }
   ],
-  "lastUpdated": "2026-12-24",
+  "lastUpdated": "2026-12-25",
   "supplementaryEvidence20261224": {
     "serverBatches": "服务器主动插件恢复三类续测20261224.json",
     "productionMcp": "生产插件MCP真实任务续测20261224.json",
