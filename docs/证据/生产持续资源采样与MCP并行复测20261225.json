@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-25",
+  "target": "生产 30 秒持续资源采样 + MCP 并行任务",
+  "sampling": {"intervalSeconds": 5, "samples": 6, "processCount": [40,40,40,40,40,40], "rssBytesRange": [834064384,850120704], "cpuSecondsRange": [10136.703125,10139.90625], "gpu": "5700MiB used / 330MiB free / 0-1%"},
+  "mcpDuringProbe": {"tool": "weather_forecast", "http": 200},
+  "conclusion": "持续采样期间服务进程数量稳定，资源读数可用，MCP任务正常；未观察到进程泄漏"
+}
