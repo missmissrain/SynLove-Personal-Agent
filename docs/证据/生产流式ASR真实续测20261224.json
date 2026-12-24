@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-24",
+  "endpoint": "ws://127.0.0.1:10095",
+  "input": "实际Breeze TTS生成的WAV，经24kHz→16kHz单声道PCM重采样",
+  "protocol": {"mode": "2pass", "onlineEvents": 4, "finalEvent": true},
+  "result": {"elapsedMs": 1109, "ready": true, "finalText": "�����ڻ���", "status": "protocol_passed_content_partial"},
+  "note": "流式端点、分块、online/final事件均正常；当前测试音频的中文内容识别不准确，不能标记语音质量通过。"
+}
