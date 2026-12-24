@@ -34,7 +34,7 @@ class VoiceInbound:
         try:
             raw = JsonHttpClient(self.base_url, timeout=self.timeout, limit=32 * 1024 * 1024).request_bytes(
                 "POST", "/v1/voice/turn", bytes(audio),
-                content_type="application/octet-stream", headers=headers,
+                headers={"Content-Type": "application/octet-stream", **headers},
                 message="语音入站响应过大")
             return json.loads(raw)
         except (OSError, ValueError, RuntimeError) as error:
