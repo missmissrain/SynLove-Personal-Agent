@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-25",
+  "target": "TerminalRuntime -> tianxuanLaptop 文件探针",
+  "fix": "TerminalTransferProbe 剥离远端 PowerShell #< CLIXML 进度包装后再解析 JSON",
+  "unitRegression": {"tests": 2, "passed": 2},
+  "realRun": {
+    "device": "tianxuanLaptop",
+    "streamAttempts": 8,
+    "streamResult": "失败后按设计回退分块命令",
+    "ok": true,
+    "bytes": 49,
+    "sha256": "5425dfb26b5f13dc1ebc0834c87268ed3823600e89b0971a2e160a95c9a07057",
+    "readBackVerified": true,
+    "cleaned": true
+  },
+  "conclusion": "真实上传、回读、摘要校验和清理通过；file.stream 直传仍有独立失败边界，但小文件回退链路可用"
+}

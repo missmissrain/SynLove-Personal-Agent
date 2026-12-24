@@ -29,7 +29,17 @@ class TerminalTransferProbe:
             "timeoutSec": 30}, nested=True)
         if reply.get("ok") is not True or reply.get("pending") or reply.get("exitCode") != 0:
             raise RuntimeError("临时文件命令未确认")
-        return str(reply.get("stdout") or "").strip()
+        return self._strip_clixml(str(reply.get("stdout") or "").strip())
+
+    @staticmethod
+    def _strip_clixml(output):
+        """output 为 Windows PowerShell 标准输出；剥离远端附加的 CLIXML 进度包装并保留正文。"""
+        if "#< CLIXML" not in output:
+            return output
+        body = output.split("#< CLIXML", 1)[1]
+        if "<Objs" in body:
+            body = body.split("<Objs", 1)[0]
+        return body.strip()
 
     def run(self, device):
         """device 为远端 PC 标识；生成无私人内容的小文件，回读校验后清理本轮文件。"""

@@ -217,10 +217,11 @@
         "安卓VPS上传取消与暂存清理实测20261215.json",
         "安卓VPS写入回执超时与续传对账实测20261215.json",
         "TerminalPCPython全量回归20261220.json",
-        "RelayHubJavaScript静态回归20261220.json"
+        "RelayHubJavaScript静态回归20261220.json",
+        "生产天选文件传输CLIXML修复后真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "PC 经隔离 Hub 实测二进制 WS 与 HTTP 附件，两个方向的执行槽独立，并验证回读、发布和摘要。安卓真机通过 VPS 验证并发、173556027 字节大包断点续传和全量回读、上传取消及暂存清理。验收客户端在实际写入完成时注入回执超时，按设备确认的 65536 字节偏移续传并全量核对 SHA-256，错误摘要拒绝发布。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。",
+      "note": "PC 经隔离 Hub 实测二进制 WS 与 HTTP 附件，两个方向的执行槽独立，并验证回读、发布和摘要。安卓真机通过 VPS 验证并发、173556027 字节大包断点续传和全量回读、上传取消及暂存清理。验收客户端在实际写入完成时注入回执超时，按设备确认的 65536 字节偏移续传并全量核对 SHA-256，错误摘要拒绝发布。 terminal-pc 全量 Python 回归128项通过、1项跳过。 Relay Hub迁移入口13个JavaScript解析通过；旧relay仓库仅历史归档。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1763,10 +1764,11 @@
         "服务器纯净Update音频播放客户端回归20261224.json",
         "生产终端管理员与MCP真实续测20261224.json",
         "生产TerminalRuntime接管与设备库拆分复测20261224.json",
-        "生产天选终端文件与Shell失败边界20261225.json"
+        "生产天选终端文件与Shell失败边界20261225.json",
+        "生产天选文件传输CLIXML修复后真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。 2026-12-24 服务器纯净音频播放客户端/主动路由回归 9/9 通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-22 静默本机API鉴权：无令牌 /health 返回403，正确应用令牌返回200，鉴权边界通过。 2026-12-22 静默大小边界：约17KB avatar/speak 请求返回413，事件游标保持latest=3且无新事件，未生成动作或气泡。 2026-12-22 静默稳定性：连续20次 /health 均200且无错误，最终audio状态仍 active=false/未监听。 2026-12-24 服务器纯净 TerminalAdmin 安全批次通过未授权、越权设备、危险命令、JSON错误和白名单探针边界；未连接真实设备。 2026-12-24 服务器纯净音频播放客户端/主动路由回归 9/9 通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1837,10 +1839,11 @@
         "服务器纯净Update PC终端独立交付批测20261224.json",
         "生产终端管理员与MCP真实续测20261224.json",
         "生产TerminalRuntime接管与设备库拆分复测20261224.json",
-        "生产天选终端文件与Shell失败边界20261225.json"
+        "生产天选终端文件与Shell失败边界20261225.json",
+        "生产天选文件传输CLIXML修复后真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。 2026-12-24 服务器纯净 Windows MCP 0.8.5 已安装到隔离目录并通过工具目录、无窗口回执、未知工具、进程异常退出、连接失败、重启首次404与第二次恢复闭环。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。",
+      "note": "Windows 实际计划任务复现退出 0xFFFFFFFF 与 1 后均未自动恢复。新增每分钟触发器后，强制结束后新 PID 恢复签名心跳，停用超过一个周期无重启且端口释放。安卓 v72 经 VPS 回读在线状态。系统诊断受权限限制，安卓前台服务异常恢复与停用仍待实测。 本轮补测已执行并记录于 续测插件终端音频与守护20261218.json；仅补充覆盖，未扩大为完整通过。 本轮核对终端Keeper lastResult=0、17864监听与sonyXperia5III在线心跳；OTA错误摘要命令入队后未收到安卓终态，仍为部分覆盖。 terminal-pc 全量 Python 回归128项通过、1项跳过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-23 Breeze性能修复及守护收口：新启动入口与SynLoveTtsWatchdog真实运行，7862持续监听；真实语音HTTP200/replied，TTS约59秒。 2026-12-23 Breeze进程被真实停止后，SynLoveTtsWatchdog自动恢复7862，任务状态Running，健康200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。 2026-12-24 服务器纯净 Windows MCP 0.8.5 已安装到隔离目录并通过工具目录、无窗口回执、未知工具、进程异常退出、连接失败、重启首次404与第二次恢复闭环。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2461,10 +2464,11 @@
         "生产TerminalRuntime接管与设备库拆分复测20261224.json",
         "生产Facts真实Trace与资源探针续测20261224.json",
         "生产MCP任务资源采样真实续测20261225.json",
-        "生产天选终端文件与Shell失败边界20261225.json"
+        "生产天选终端文件与Shell失败边界20261225.json",
+        "生产天选文件传输CLIXML修复后真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-24 生产 Facts trace 续测：生产 Facts observations/usage/logs 均 200，真实 Qwen trace、token 用量、耗时和日志尾部可查询；Langfuse 云端默认关闭且无凭据，完整外发与单任务资源采样继续保留边界。 2026-12-25 生产 MCP 资源采样：真实 weather_forecast HTTP 200/1.826s；任务前后采集 Python/Node CPU、RSS 与 NVIDIA 显存，进程数无泄漏，GPU 469/5561MiB 保持稳定；持续自动探针仍未完整覆盖。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-24 生产 Facts trace 续测：生产 Facts observations/usage/logs 均 200，真实 Qwen trace、token 用量、耗时和日志尾部可查询；Langfuse 云端默认关闭且无凭据，完整外发与单任务资源采样继续保留边界。 2026-12-25 生产 MCP 资源采样：真实 weather_forecast HTTP 200/1.826s；任务前后采集 Python/Node CPU、RSS 与 NVIDIA 显存，进程数无泄漏，GPU 469/5561MiB 保持稳定；持续自动探针仍未完整覆盖。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4034,10 +4038,11 @@
         "服务器纯净Update WindowsMCP异常退出恢复批测20261224.json",
         "服务器纯净Update PC终端独立交付批测20261224.json",
         "生产TerminalRuntime接管与设备库拆分复测20261224.json",
-        "生产天选终端文件与Shell失败边界20261225.json"
+        "生产天选终端文件与Shell失败边界20261225.json",
+        "生产天选文件传输CLIXML修复后真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。 2026-12-24 服务器纯净 Windows MCP 0.8.5 已安装到隔离目录并通过工具目录、无窗口回执、未知工具、进程异常退出、连接失败、重启首次404与第二次恢复闭环。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。",
+      "note": "服务器终端Facts兼容最小修复后，Watchdog/Facts回归与真实健康复测通过；channels/console仍为独立未监听边界。 2026-12-21 已补 ADB/服务器在线样本与下行队列边界，完整项仍按原状态保留。 2026-12-22 追加核验：pidof 返回 Android 终端 PID，dumpsys 明确显示 TerminalService isForeground=true、foregroundId=1001，前台守护状态通过。 2026-12-22 真实应用重启复测：force-stop 后重新启动 MainActivity，PID恢复，topResumedActivity 正确，TerminalService isForeground=true/foregroundId=1001；安卓应用级恢复通过，系统级异常拉起边界仍单独保留。 2026-12-22 静默持久性采样：每5秒连续4次读取 connection/state 与 device/state，4次均 paired=true、online=true，Wi-Fi与电量状态一致。 2026-12-22 静默连接开关：enabled=true/online=true → 关闭后enabled=false/online=false → 恢复后enabled=true/online=true，三阶段均200。 2026-12-24 服务器纯净 Windows MCP 批次已修正隔离配置，但因 windows-mcp 0.8.5 依赖缺失且安装超时，异常退出/重启真实步骤未覆盖。 2026-12-24 服务器纯净 Windows MCP 0.8.5 已安装到隔离目录并通过工具目录、无窗口回执、未知工具、进程异常退出、连接失败、重启首次404与第二次恢复闭环。 2026-12-24 服务器纯净 PC 终端独立交付批次通过 36 项设备回归、4 次签名心跳、重复指令只执行一次、结果确认和端口释放。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4176,10 +4181,11 @@
         "四仓源码回退与恢复宿主实测20261215.json",
         "验收台账证据文件完整性审计20261223.json",
         "验收台账证据链复核20261223.json",
-        "生产天选终端文件与Shell失败边界20261225.json"
+        "生产天选终端文件与Shell失败边界20261225.json",
+        "生产天选文件传输CLIXML修复后真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "已新增源码回退失败的原始日志、复现命令、修复与当前隔离四仓重跑证据。其他条目失败证据仍需逐条核对。 2026-12-23 审计231项共1067条证据引用，缺失文件0。 2026-12-23 新增证据链复核：231项共1075条引用，缺失文件0。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。",
+      "note": "已新增源码回退失败的原始日志、复现命令、修复与当前隔离四仓重跑证据。其他条目失败证据仍需逐条核对。 2026-12-23 审计231项共1067条证据引用，缺失文件0。 2026-12-23 新增证据链复核：231项共1075条引用，缺失文件0。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4499,6 +4505,14 @@
     ],
     "生产天选终端文件与Shell失败边界20261225.json": [
       "G-02",
+      "G-06",
+      "M-02",
+      "Q5-05",
+      "Q6-04"
+    ],
+    "生产天选文件传输CLIXML修复后真实通过20261225.json": [
+      "G-02",
+      "G-03",
       "G-06",
       "M-02",
       "Q5-05",

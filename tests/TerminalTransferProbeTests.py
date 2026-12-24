@@ -30,3 +30,9 @@ class TerminalTransferProbeTests(unittest.TestCase):
         self.assertIn(target, script)
         self.assertIn("Remove-Item -LiteralPath", script)
         self.assertNotIn("-Recurse", script)
+
+    def test_powershell_clixml_progress_wrapper_is_removed(self):
+        """无参数；远端 PowerShell 混入 CLIXML 进度记录时仍能解析 JSON 正文。"""
+        wrapped = '#< CLIXML\r\n"C:\\\\Users\\\\fixture\\\\Temp\\\\"\r\n<Objs Version="1.1.0.1">'
+        self.assertEqual(TerminalTransferProbe._strip_clixml(wrapped),
+                         '"C:\\\\Users\\\\fixture\\\\Temp\\\\"')
