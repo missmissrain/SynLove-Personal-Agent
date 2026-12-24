@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-25",
+  "target": "TerminalRuntime 服务器本机/天选 shell 与文件闭环",
+  "shell": {
+    "server": {"commandType": "cmd", "command": "echo synlove-local-probe", "ok": true, "stdout": "synlove-local-probe"},
+    "tianxuanLaptop": {"commandType": "cmd", "command": "echo synlove-remote-probe", "ok": true, "stdout": "synlove-remote-probe"}
+  },
+  "fileProbe": {"device": "tianxuanLaptop", "ok": true, "bytes": 49, "readBackVerified": true, "cleaned": true},
+  "protocolBoundary": "旧 shell.exec 外层类型会被终端执行器拒绝；统一入口应使用 cmd + params.command。file.stream 直传仍失败，分块回退已通过。"
+}
