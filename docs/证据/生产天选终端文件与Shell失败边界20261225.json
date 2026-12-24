@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-25",
+  "target": "生产 TerminalRuntime -> tianxuanLaptop shell/file real task",
+  "facts": {"tianxuanLaptop": "online", "leaseActive": true, "lastSeenFresh": true},
+  "shell": {
+    "enqueue": {"http": 200, "commandId": "33b520f4f7d440129de30303526fb211"},
+    "result": {"state": "done", "ok": false, "error": "远端命令未响应"}
+  },
+  "fileProbe": "未继续执行；shell 依赖失败，避免重复写入",
+  "conclusion": "在线心跳不能证明终端命令消费者可用，生产 PC 终端控制/文件闭环仍为 partial"
+}
