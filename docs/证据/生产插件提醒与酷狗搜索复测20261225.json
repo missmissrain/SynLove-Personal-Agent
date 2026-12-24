@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-25",
+  "target": "生产插件 MCP 配置迁移后真实回归",
+  "reminders": {
+    "add": 200,
+    "list": 200,
+    "delete": 200,
+    "testReminderCleaned": true
+  },
+  "kugou": {
+    "search": 200,
+    "resultReturned": true,
+    "playback": false
+  },
+  "conclusion": "插件服务迁移后提醒 CRUD 和酷狗搜索真实可用"
+}
