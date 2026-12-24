@@ -1366,10 +1366,11 @@
         "新闻摘要依赖故障重启与去重实测20261215.json",
         "服务器干净Update新闻计划与DryRun真实续测20261221.json",
         "服务器纯净Update插件业务批测20261224.json",
-        "生产插件MCP真实任务续测20261224.json"
+        "生产插件MCP真实任务续测20261224.json",
+        "生产新闻干跑超时与天气搜索空结果20261225.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。",
+      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。 2026-12-25 生产新闻/天气边界复测：news_schedule.get 200；news_run dry_run 120 秒超时，weather_search(杭州) 200 但空结果，失败边界已保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -1456,10 +1457,11 @@
         "服务器纯净Update插件业务批测20261224.json",
         "生产终端管理员与MCP真实续测20261224.json",
         "生产main覆盖与插件服务修复复测20261224.json",
-        "生产插件提醒与酷狗搜索复测20261225.json"
+        "生产插件提醒与酷狗搜索复测20261225.json",
+        "生产新闻干跑超时与天气搜索空结果20261225.json"
       ],
       "missingEvidence": [],
-      "note": "天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-25 生产插件提醒/酷狗复测：插件配置迁移后 remind_add/list/delete 均 200，测试提醒已清理；kugou_search 200 返回曲目，未播放音频。",
+      "note": "天气插件兼容 HTTP 入口实测正常、上游 503、超时、无效数据和恢复，MCP 返回业务错误。客户端缓存仍待验。 安卓天气卡逻辑复现旧城市温度残留和旧请求覆盖缓存，修复后同城超时标记缓存，换城清空旧温度，新请求结果保留。真机仍待复测。 v71 与经 VPS 安装的 v72 真机搜索均失败。v72 修正了重复中继路径，实际插件链路仍需继续定位。 恢复 VPS 天气能力后，真机搜到浙江杭州并切换，截图显示 4°C，恢复自动定位。缓存超时真机验证待补。 2026-12-19 补充 weather_search 多城市/失败/鉴权和 reminders 三种规则/校验/删除的隔离 MCP 真实回执；forecast 实况或外部投递仍待覆盖。 2026-12-19 补充 weather_forecast 真实 Open-Meteo 实况、越界纬度和缺参拒绝回执；超时/代理失败边界仍待覆盖。 2026-12-22 静默天气请求队列：合法 /weather/v1/forecast 请求返回ID并入队，连续轮询保持 pending；本机插件服务未运行，未冒充天气终态通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-25 生产插件提醒/酷狗复测：插件配置迁移后 remind_add/list/delete 均 200，测试提醒已清理；kugou_search 200 返回曲目，未播放音频。 2026-12-25 生产新闻/天气边界复测：news_schedule.get 200；news_run dry_run 120 秒超时，weather_search(杭州) 200 但空结果，失败边界已保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2504,10 +2506,11 @@
         "服务器纯净Update隔离宿主Harness依赖边界20261224.json",
         "服务器纯净Update隔离宿主全服务恢复批测20261224.json",
         "服务器纯净Update架构与服务边界回归20261224.json",
-        "服务器纯净Update排期提醒回归竞态20261224.json"
+        "服务器纯净Update排期提醒回归竞态20261224.json",
+        "生产新闻干跑超时与天气搜索空结果20261225.json"
       ],
       "missingEvidence": [],
-      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 服务器纯净排期回归 31/32 通过；新闻 done 后确认锁释放竞态导致第二次 tick 返回 busy，保留失败边界。 2026-12-24 最小修复后服务器纯净排期提醒全量回归 32/32 通过。",
+      "note": "服务器最终复测：Facts启动、终端健康、设备事实快照均通过；天选/服务器在线，安卓离线按边界保留。 2026-12-24 服务器纯净 Kernel/HTTP 批次 24/24 通过；ServiceBoundary 仍有两个独立失败边界，已保留错误码与复现测试名，未冒充通过。 2026-12-24 ServiceBoundary 两个失败项已同步当前 backend-service update 依赖并最小修复；服务器重跑 2/2 通过。 2026-12-24 服务器纯净预演批次通过安全提示、禁止不可逆操作、日志写入失败恢复、幂等和中文技能沉淀。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 服务器纯净排期回归 31/32 通过；新闻 done 后确认锁释放竞态导致第二次 tick 返回 busy，保留失败边界。 2026-12-24 最小修复后服务器纯净排期提醒全量回归 32/32 通过。 2026-12-25 生产新闻/天气边界复测：news_schedule.get 200；news_run dry_run 120 秒超时，weather_search(杭州) 200 但空结果，失败边界已保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3081,10 +3084,11 @@
         "安卓天气VPS真机复验20261215.json",
         "Update天气MCP搜索预报真实续测20261221.json",
         "服务器干净Update插件真实Action续测20261221.json",
-        "生产终端管理员与MCP真实续测20261224.json"
+        "生产终端管理员与MCP真实续测20261224.json",
+        "生产新闻干跑超时与天气搜索空结果20261225.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 克隆真实 action 续测：音乐搜索、天气预报、提醒创建/读取、视频协议拒绝均有回执；调度器到期处理未在独立插件进程中运行，保持原状态。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。",
+      "note": "干净 Update 克隆真实 action 续测：音乐搜索、天气预报、提醒创建/读取、视频协议拒绝均有回执；调度器到期处理未在独立插件进程中运行，保持原状态。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-25 生产新闻/天气边界复测：news_schedule.get 200；news_run dry_run 120 秒超时，weather_search(杭州) 200 但空结果，失败边界已保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -3760,10 +3764,11 @@
         "服务器纯净Update OpenCode本地模型启动超时20261224.json",
         "服务器纯净Update插件装载回归20261224.json",
         "生产终端管理员与MCP真实续测20261224.json",
-        "生产插件提醒与酷狗搜索复测20261225.json"
+        "生产插件提醒与酷狗搜索复测20261225.json",
+        "生产新闻干跑超时与天气搜索空结果20261225.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。 2026-12-24 隔离 Gemma provider 已准备但 OpenCode 未在窗口内监听，coding 真实任务仍未覆盖。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-25 生产插件提醒/酷狗复测：插件配置迁移后 remind_add/list/delete 均 200，测试提醒已清理；kugou_search 200 返回曲目，未播放音频。",
+      "note": "干净 Update MCP 真实验证无效协议、Schema越界、未知工具和私网URL拒绝均通过。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24 服务器纯净公网 Crawler 批次完成公开网页、RSS/Atom、未注册路由、私网/非HTTP/重定向/超大响应和浏览器路径实测；生产入口与外部模型边界仍按原状态保留。 2026-12-24 服务器 OpenCode 二进制存在，但 modelConfig.json 与 secrets.json 均无法解析，真实 coding 任务未执行，已保留配置损坏边界。 2026-12-24 隔离 Gemma provider 已准备但 OpenCode 未在窗口内监听，coding 真实任务仍未覆盖。 2026-12-24 服务器纯净插件装载与服务应用回归 11/11 通过。 2026-12-24 生产终端/MCP续测：17864 鉴权 /v1/health 与 /v1/devices 均 200，插件 MCP initialize/tools/list/weather 真实请求均 200；原始 device-observations 404、androidGateway 当前 offline，故完整边界继续保留 partial。 2026-12-25 生产插件提醒/酷狗复测：插件配置迁移后 remind_add/list/delete 均 200，测试提醒已清理；kugou_search 200 返回曲目，未播放音频。 2026-12-25 生产新闻/天气边界复测：news_schedule.get 200；news_run dry_run 120 秒超时，weather_search(杭州) 200 但空结果，失败边界已保留。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -4566,6 +4571,13 @@
       "N4-09",
       "N6-02",
       "Q2-08",
+      "Q2-10"
+    ],
+    "生产新闻干跑超时与天气搜索空结果20261225.json": [
+      "D-07",
+      "D-11",
+      "M-03",
+      "N8-03",
       "Q2-10"
     ]
   }

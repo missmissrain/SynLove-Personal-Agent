@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-25",
+  "target": "生产插件配置迁移后 news/weather 边界",
+  "news": {
+    "news_schedule_get": {"http": 200, "enabled": false, "time": null},
+    "news_run_dry_run": {"http": 0, "error": "请求超时", "limit": 2, "waitSeconds": 120, "externalDelivery": false}
+  },
+  "weather": {
+    "weather_search_hangzhou": {"http": 200, "results": 0}
+  },
+  "conclusion": "计划读取可用；新闻干跑外部采集超时、天气搜索空结果，保留失败边界"
+}
