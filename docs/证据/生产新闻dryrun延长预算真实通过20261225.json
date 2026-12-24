@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-25",
+  "target": "生产 news_run dry_run 正确调用预算复测",
+  "request": {"dry_run": true, "limit": 1, "clientTimeoutSeconds": 300},
+  "response": {"http": 200, "elapsedMs": 9333, "collection": true, "filter": true, "summary": true, "externalDelivery": false},
+  "diagnosis": "此前 120 秒超时是调用端预算不足；插件流水线在正确预算下成功完成",
+  "conclusion": "新闻 dry_run 真实通过，保留 120 秒调用预算不足的边界"
+}

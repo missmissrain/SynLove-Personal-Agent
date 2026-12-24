@@ -908,10 +908,11 @@
       "priorStatus": "passed",
       "testStatus": "passed",
       "evidence": [
-        "新闻摘要MCP实测20261215.json"
+        "新闻摘要MCP实测20261215.json",
+        "生产新闻dryrun延长预算真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "实际 Worker 调用隔离 HTTP 上游生成摘要。",
+      "note": "实际 Worker 调用隔离 HTTP 上游生成摘要。 2026-12-25 news_run 延长预算复测：正确 300 秒调用预算下 news_run(dry_run,limit=1) HTTP 200/9.3s，采集、筛选、摘要和不投递均完成；此前 120 秒为调用预算边界。",
       "nextRun": false,
       "basis": "2026-12-16 历史结果"
     },
@@ -1367,10 +1368,11 @@
         "服务器干净Update新闻计划与DryRun真实续测20261221.json",
         "服务器纯净Update插件业务批测20261224.json",
         "生产插件MCP真实任务续测20261224.json",
-        "生产新闻干跑超时与天气搜索空结果20261225.json"
+        "生产新闻干跑超时与天气搜索空结果20261225.json",
+        "生产新闻dryrun延长预算真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。 2026-12-25 生产新闻/天气边界复测：news_schedule.get 200；news_run dry_run 120 秒超时，weather_search(杭州) 200 但空结果，失败边界已保留。",
+      "note": "干净 Update 真实 news_schedule.get 与 news_run dry_run 通过；部分热点源HTTP503被显式记录，外部投递和失败恢复仍未全覆盖，保持 partial。 2026-12-24 服务器纯净 Update 批测已补充协议/业务证据；仍按 limits 保留 partial，未把隔离或只读结果冒充完整通过。 2026-12-24补测：已关联1份服务器真实/流式证据；当前状态保留为partial，安卓、外部账号或真实终端播放范围仍需独立验收。 2026-12-25 生产新闻/天气边界复测：news_schedule.get 200；news_run dry_run 120 秒超时，weather_search(杭州) 200 但空结果，失败边界已保留。 2026-12-25 news_run 延长预算复测：正确 300 秒调用预算下 news_run(dry_run,limit=1) HTTP 200/9.3s，采集、筛选、摘要和不投递均完成；此前 120 秒为调用预算边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2481,10 +2483,11 @@
         "生产终端Shell类型修正与文件闭环20261225.json",
         "生产天选file.stream直传Unicode路径修复后通过20261225.json",
         "生产插件提醒与酷狗搜索复测20261225.json",
-        "生产天气搜索UTF8复测通过20261225.json"
+        "生产天气搜索UTF8复测通过20261225.json",
+        "生产新闻dryrun延长预算真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-24 生产 Facts trace 续测：生产 Facts observations/usage/logs 均 200，真实 Qwen trace、token 用量、耗时和日志尾部可查询；Langfuse 云端默认关闭且无凭据，完整外发与单任务资源采样继续保留边界。 2026-12-25 生产 MCP 资源采样：真实 weather_forecast HTTP 200/1.826s；任务前后采集 Python/Node CPU、RSS 与 NVIDIA 显存，进程数无泄漏，GPU 469/5561MiB 保持稳定；持续自动探针仍未完整覆盖。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。 2026-12-25 生产终端 shell/file 闭环复测：服务器本机与天选使用统一 cmd+params.command 均真实执行成功；49 字节文件上传/回读/清理通过，file.stream 直传失败但分块回退可用。 2026-12-25 天选 file.stream Unicode 路径修复复测：临时目录改用 UTF-16LE Base64 后，天选 file.stream 直传无回退日志，49 字节上传/回读/sha256/清理真实通过。 2026-12-25 生产插件提醒/酷狗复测：插件配置迁移后 remind_add/list/delete 均 200，测试提醒已清理；kugou_search 200 返回曲目，未播放音频。 2026-12-25 weather_search UTF-8 复测：正确 UTF-8 JSON 的 Hangzhou 请求 HTTP 200、返回 3 个地点和坐标；此前中文空结果确认是 PowerShell 测试请求编码损坏。",
+      "note": "干净克隆 --deep 运行态探测41项：10通过/21失败/10跳过；失败主要是未启动外部服务或安卓暂停，Breeze→ASR真实往返通过，保持原状态。 2026-12-23 A-L覆盖审计完成：231项中112项partial；空证据仅J-06用户豁免与5个MAIN基线审阅项。 2026-12-24 隔离宿主批次 Hub/ModelHub 启动并回收通过，但 Harness 因 Node 依赖缺失未就绪，完整宿主未覆盖。 2026-12-24 服务器纯净隔离宿主全服务批次通过十类服务启动、Core readiness、Facts停机依赖、重启恢复、4次心跳观察、资源回收和端口释放。 2026-12-24 服务器纯净构建基线只读批次通过版本、Git状态、配置模板、依赖锁文件、Node语法和Python compileall检查。 2026-12-24 服务器纯净架构与ServiceBoundary回归 34/34 通过。 2026-12-24 生产服务健康续测：插件 /mcp 200、ModelHub health 200、/v1/config/models 200、10095 已监听；生产目录仍为 83061c1 且 Git pack 损坏，17866 未监听，故相关完整项继续保留 partial。 2026-12-24 生产 main 覆盖与插件修复复测：代码目录已覆盖到 aa7b8b3，插件配置迁移后计划任务从生产路径启动，MCP initialize/weather 均 200；17866、3081 及安卓/OpenCode边界仍未完成。 2026-12-24 生产 main 覆盖后健康复测：Core/Facts/Channels/Voice/PrimaryAgent/Proactive/Plugins/ModelHub 健康均 200；插件 MCP initialize/weather 均 200，17866、3081 与安卓/OpenCode边界仍保留。 2026-12-24 生产 TerminalRuntime 接管复测：设备库离线拆分 5 表哈希一致，TerminalRuntime 已接管 17864，/v1/health、devices、device-observations 均 200；安卓真实终态与 OTA 安装仍保留独立边界。 2026-12-24 生产 Facts trace 续测：生产 Facts observations/usage/logs 均 200，真实 Qwen trace、token 用量、耗时和日志尾部可查询；Langfuse 云端默认关闭且无凭据，完整外发与单任务资源采样继续保留边界。 2026-12-25 生产 MCP 资源采样：真实 weather_forecast HTTP 200/1.826s；任务前后采集 Python/Node CPU、RSS 与 NVIDIA 显存，进程数无泄漏，GPU 469/5561MiB 保持稳定；持续自动探针仍未完整覆盖。 2026-12-25 生产天选终端失败边界：Facts 显示天选在线且租约有效，但真实 shell.exec commandId=33b520f4f7d440129de30303526fb211 最终 done/ok:false，远端命令未响应；文件探测未冒险重复执行。 2026-12-25 天选文件传输 CLIXML 修复复测：PowerShell CLIXML 回执解析修复后，天选 49 字节文件真实上传/回读/sha256 校验/清理通过；file.stream 8 次失败后按设计回退分块，直传边界继续保留。 2026-12-25 生产终端 shell/file 闭环复测：服务器本机与天选使用统一 cmd+params.command 均真实执行成功；49 字节文件上传/回读/清理通过，file.stream 直传失败但分块回退可用。 2026-12-25 天选 file.stream Unicode 路径修复复测：临时目录改用 UTF-16LE Base64 后，天选 file.stream 直传无回退日志，49 字节上传/回读/sha256/清理真实通过。 2026-12-25 生产插件提醒/酷狗复测：插件配置迁移后 remind_add/list/delete 均 200，测试提醒已清理；kugou_search 200 返回曲目，未播放音频。 2026-12-25 weather_search UTF-8 复测：正确 UTF-8 JSON 的 Hangzhou 请求 HTTP 200、返回 3 个地点和坐标；此前中文空结果确认是 PowerShell 测试请求编码损坏。 2026-12-25 news_run 延长预算复测：正确 300 秒调用预算下 news_run(dry_run,limit=1) HTTP 200/9.3s，采集、筛选、摘要和不投递均完成；此前 120 秒为调用预算边界。",
       "nextRun": true,
       "basis": "现有证据与续测"
     },
@@ -2940,10 +2943,11 @@
       "testStatus": "passed",
       "evidence": [
         "新闻摘要依赖故障重启与去重实测20261215.json",
-        "News插件采集摘要投递失败恢复续测20261219.json"
+        "News插件采集摘要投递失败恢复续测20261219.json",
+        "生产新闻dryrun延长预算真实通过20261225.json"
       ],
       "missingEvidence": [],
-      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。 2026-12-19 通过 news_run 采集/筛选/摘要/投递，RSS/模型/通知失败恢复和 guid 去重。",
+      "note": "实际 MCP 摘要子进程通过隔离订阅源、筛选与通知入队协议测试，覆盖 dry_run、三类 503、宿主重建和内容去重。独立卡片、日报日期与外部投递待验证。 2026-12-19 通过 news_run 采集/筛选/摘要/投递，RSS/模型/通知失败恢复和 guid 去重。 2026-12-25 news_run 延长预算复测：正确 300 秒调用预算下 news_run(dry_run,limit=1) HTTP 200/9.3s，采集、筛选、摘要和不投递均完成；此前 120 秒为调用预算边界。",
       "nextRun": false,
       "basis": "现有证据与续测"
     },
@@ -4587,6 +4591,12 @@
       "D-11",
       "M-02",
       "N8-03"
+    ],
+    "生产新闻dryrun延长预算真实通过20261225.json": [
+      "D-07",
+      "M-02",
+      "N5-02",
+      "Q2-05"
     ]
   }
 }
