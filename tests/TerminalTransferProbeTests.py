@@ -16,7 +16,8 @@ class TerminalTransferProbeTests(unittest.TestCase):
         probe = TerminalTransferProbe(".")
         probe.gateway = Mock()
         probe.gateway.dispatch.side_effect = [
-            {"ok": True, "exitCode": 0, "stdout": json.dumps("C:\\Users\\fixture\\Temp\\")},
+            {"ok": True, "exitCode": 0,
+             "stdout": base64.b64encode("C:\\Users\\fixture\\Temp\\".encode("utf-16-le")).decode()},
             {"ok": True, "exitCode": 0, "stdout": ""}]
         with patch("terminalService.TerminalTransferProbe.TerminalArtifacts") as artifacts:
             artifacts.return_value.read_file.side_effect = RuntimeError("fixture")
@@ -36,3 +37,10 @@ class TerminalTransferProbeTests(unittest.TestCase):
         wrapped = '#< CLIXML\r\n"C:\\\\Users\\\\fixture\\\\Temp\\\\"\r\n<Objs Version="1.1.0.1">'
         self.assertEqual(TerminalTransferProbe._strip_clixml(wrapped),
                          '"C:\\\\Users\\\\fixture\\\\Temp\\\\"')
+
+    def test_base64_windows_path_decodes_unicode(self):
+        """无参数；远端以 UTF-16LE Base64 返回中文路径时恢复原始路径。"""
+        import base64
+        raw = "C:\\Users\\洪嘉锴\\AppData\\Local\\Temp\\"
+        encoded = base64.b64encode(raw.encode("utf-16-le"))
+        self.assertEqual(base64.b64decode(encoded, validate=True).decode("utf-16-le"), raw)

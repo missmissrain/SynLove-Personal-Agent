@@ -45,7 +45,15 @@ class TerminalTransferProbe:
         """device 为远端 PC 标识；生成无私人内容的小文件，回读校验后清理本轮文件。"""
         if not isinstance(device, str) or not device or device == "server":
             raise ValueError("文件探测需要明确的远端设备")
-        folder = json.loads(self._powershell(device, "[IO.Path]::GetTempPath() | ConvertTo-Json -Compress"))
+        encoded_folder = self._powershell(
+            device,
+            "[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes([IO.Path]::GetTempPath()))",
+        )
+        try:
+            folder = base64.b64decode(encoded_folder, validate=True).decode("utf-16-le")
+        except (ValueError, UnicodeDecodeError):
+            # 兼容旧终端：仅在 Base64 能力不存在时解析原来的 JSON 路径回执。
+            folder = json.loads(self._powershell(device, "[IO.Path]::GetTempPath() | ConvertTo-Json -Compress"))
         base = PureWindowsPath(folder)
         if not base.is_absolute() or base.drive.startswith("\\\\") or ".." in base.parts:
             raise ValueError("设备临时目录无效")

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-25",
+  "target": "TerminalRuntime -> tianxuanLaptop file.stream 直传",
+  "fix": "临时目录路径改为远端 UTF-16LE Base64 输出，避免中文用户名在终端 stdout 解码中损坏",
+  "unitRegression": {"tests": 3, "passed": 3},
+  "realRun": {
+    "device": "tianxuanLaptop",
+    "streamDirect": true,
+    "fallbackLogs": 0,
+    "ok": true,
+    "bytes": 49,
+    "sha256": "fac2b75848476bfc1a32a52872561e1b262b78fbc9a7181c8b43cadfaa434f2d",
+    "readBackVerified": true,
+    "cleaned": true
+  },
+  "conclusion": "file.stream 直传、回读、摘要校验和清理真实通过"
+}
