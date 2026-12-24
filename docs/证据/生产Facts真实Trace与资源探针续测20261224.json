@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-24",
+  "target": "生产 Facts 观测、模型用量和日志探针",
+  "endpoints": {
+    "/v1/facts/observations": {"status": 200, "traceCountObserved": true, "latestModel": "qwen3.8-flash", "latestStatus": "ok", "hasRoot": true},
+    "/v1/facts/usage": {"status": 200, "model": "qwen3.8-flash", "calls": 116, "totalTokens": 4667312},
+    "/v1/facts/logs": {"status": 200, "logExists": true, "qqRecoveryEventsObserved": true}
+  },
+  "traceFieldsObserved": ["traceId", "sessionId", "startedAt", "lastAt", "models", "promptVersions", "modelCalls", "toolCalls", "errors", "durationMs", "rootStartAt", "rootEndAt"],
+  "langfuse": {"enabled": false, "reason": "生产 logging.json 默认关闭且未提供云端凭据；内部 Facts trace 正常"},
+  "resourceBoundary": "CPU/GPU/内存的完整单任务采样仍需独立资源探针任务"
+}
