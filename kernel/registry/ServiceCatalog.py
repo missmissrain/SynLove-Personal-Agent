@@ -100,7 +100,13 @@ class ServiceCatalog:
                 and console_policy.get("enabled", True) is not False):
             entries["console"] = {"name": "console", "note": "服务器控制台 HTTP 服务"}
         for name, row in entries.items():
-            entry = self.get(name)
+            try:
+                entry = self.get(name)
+            except ValueError as exc:
+                # 插件已统一收容后，旧看门狗清单中的条目不再是独立服务；跳过并保留可追踪日志。
+                if "已归统一插件服务" in str(exc):
+                    continue
+                raise
             if entry.get("management") == "disabled":
                 continue
             task = "" if entry.get("management") == "external" else entry.get("task", "")
