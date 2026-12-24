@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-24",
+  "endpoint": "/v1/audio/speech",
+  "input": "你好",
+  "request": {"stream": true, "response_format": "pcm"},
+  "result": {"http": 200, "firstChunkMs": 7797, "totalMs": 7797, "chunks": 7, "bytes": 26924},
+  "status": "passed",
+  "scope": "生产流式TTS分块传输；未播放"
+}
